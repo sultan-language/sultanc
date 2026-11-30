@@ -1,0 +1,61 @@
+// std.ops.bits (المكتبة.عوامل.بتات): the bitwise operator traits
+// (docs/en/reference/traits.md, "Operator traits"). The compiler knows each
+// trait by this module's key and its name
+// (compiler/frontend/types/language_traits.sn). `a & b`, `a | b`, `a ^ b`,
+// `a << b` and `a >> b` on operands that are not both built-in are
+// `BitAnd.bitand(&a, &b)` and the others; `!a` and `~a` are `Not.not(&a)`.
+// The operands are borrowed.
+//
+// The compiler implements BitAnd, BitOr, BitXor, Shl and Shr for the integer
+// types, each with the same type on both sides and as Output, Not for the
+// integer types (the complement `~`) and bool (`!`); their methods are the
+// functions marked "built-in" below at that type.
+//
+// This module joins every program (frontend/semantic_pipeline.sn,
+// حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
+
+عام سمة و_بتي<الأيمن = الذات> {
+    نوع الناتج;
+    عرف و_بتيا(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف BitAnd = و_بتي;
+
+عام سمة أو_بتي<الأيمن = الذات> {
+    نوع الناتج;
+    عرف أو_بتيا(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف BitOr = أو_بتي;
+
+عام سمة أو_حصري<الأيمن = الذات> {
+    نوع الناتج;
+    عرف أو_حصريا(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف BitXor = أو_حصري;
+
+عام سمة إزاحة_يسرى<الأيمن = الذات> {
+    نوع الناتج;
+    عرف أزح_يسارا(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Shl = إزاحة_يسرى;
+
+عام سمة إزاحة_يمنى<الأيمن = الذات> {
+    نوع الناتج;
+    عرف أزح_يمينا(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Shr = إزاحة_يمنى;
+
+عام سمة نفي {
+    نوع الناتج;
+    عرف انف(هذا: &الذات): الذات.الناتج;
+}
+عام مرادف Not = نفي;
+
+// ---- Built-in: the methods of the compiler's impls ----
+
+عرف و_بتيا_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول & *الثاني; }
+عرف أو_بتيا_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول | *الثاني; }
+عرف أو_حصريا_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول ^ *الثاني; }
+عرف أزح_يسارا_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول << *الثاني; }
+عرف أزح_يمينا_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول >> *الثاني; }
+عرف تمم_مدمج__<ق>(الأول: &ق): ق { أرجع ~*الأول; }
+عرف انف_منطقيا_مدمج__(الأول: &منطقي): منطقي { أرجع !*الأول; }

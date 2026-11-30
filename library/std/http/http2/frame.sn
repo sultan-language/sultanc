@@ -2,12 +2,12 @@
 // types, flags, error codes and settings identifiers, and the payload
 // layouts of the fixed-size frames.
 
-عام نوع إطار_ويب2 = {
+عام بنية إطار_ويب2 {
     النوع: طبيعي,
     الأعلام: طبيعي,
     التيار: طبيعي,
     الحمولة: متجه ط8
-};
+}
 
 // Frame types (6).
 عام عرف إطار_بيانات_ويب2(): طبيعي { أرجع 0; }

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-REQUIRES
+// نظير: tests/ar/language/derive/reject_derive_requires.sn
+// Copy has Clone as its supertrait: deriving Copy alone, for a type that
+// does not implement Clone, needs Clone in the list.
+@@derive(Copy)
+struct lone_spot { x: int }
+
+def main(): int { return 0; }

@@ -1,0 +1,31 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/stdlib/thread/reject_scoped_thread_write_while_shared.sn
+// The view a scoped thread reads stays borrowed until the scope ends, joined
+// or not: writing the vector behind it while the thread may still read it
+// conflicts.
+import std.thread.thread;
+
+def add_all(v: [] int): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    let n: int = length(v) as int;
+    while (i < n) {
+        total := total + v[i];
+        i := i + 1;
+    }
+    return total;
+}
+
+def run(s: &mutable thread_scope, data: &mutable vector int): int {
+    let view: [] int = (*data)[0..2];
+    let h: mutable scoped_handle<int> = s.spawn(fn(): int -> add_all(view));
+    (*data)[0] := 9;
+    return h.join();
+}
+
+def main(): int {
+    let data: mutable vector int = [1, 2, 3];
+    let r: &mutable vector int = &mutable data;
+    return scope(fn(s: &mutable thread_scope): int -> run(s, r));
+}

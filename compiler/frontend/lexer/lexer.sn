@@ -16,27 +16,27 @@
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.ترميز.يوتيف8;
 // يمسح مصدرا واحدا إلى دفق رموز دلالي مع النطاقات والحمولات اللازمة.
-عام نوع سلسلة_رموز = {
+عام بنية سلسلة_رموز {
     الرموز: متجه رمز_مصدر
-};
+}
 
-عام نوع نتيجة_تحليل_معجمي =
-    | سلسلة بنوع سلسلة_رموز
-    | مرفوض بنوع خطأ_معجمي
-;
+عام تعداد نتيجة_تحليل_معجمي {
+    سلسلة بنوع سلسلة_رموز,
+    مرفوض بنوع خطأ_معجمي,
+}
 
 // The token stream with its trivia (trivia.sn), for tools that rewrite
 // source: the same tokens as حلل_معجميا, plus the comments and marks between
 // them in source order.
-عام نوع سلسلة_رموز_بتوافه = {
+عام بنية سلسلة_رموز_بتوافه {
     الرموز: متجه رمز_مصدر,
     التوافه: متجه تافهة_مصدر
-};
+}
 
-عام نوع نتيجة_تحليل_معجمي_بتوافه =
-    | سلسلة بنوع سلسلة_رموز_بتوافه
-    | مرفوض بنوع خطأ_معجمي
-;
+عام تعداد نتيجة_تحليل_معجمي_بتوافه {
+    سلسلة بنوع سلسلة_رموز_بتوافه,
+    مرفوض بنوع خطأ_معجمي,
+}
 
 // The UTF-8 length of a non-ASCII separator at البايت, or 0. Separators are
 // the Unicode White_Space characters outside ASCII (NBSP U+00A0, U+2000-200A,
@@ -281,6 +281,9 @@
         );
     }
     | مطابقة_كلمة.غير_محجوزة -> {
+        // A renamed keyword spelling (renamed_registry.sn) is an identifier
+        // too, which the frontend rejects where the keyword was written
+        // (frontend/former_syntax.sn).
         أرجع نجاح_بلا_حمولة(الحالي, رمز.معرف(), معرف_المصدر, البداية, الحالي);
     };
 }

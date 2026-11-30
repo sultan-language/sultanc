@@ -7,13 +7,13 @@
 // is copied out, a field is borrowed through the reference (and the borrow
 // may be returned, it borrows the referent), `&mutable` writes through, and
 // a reference to a reference is dereferenced twice.
-type Point = { x: int, y: int };
-type Person = { name: string, age: int, home: Point };
+struct Point { x: int, y: int }
+struct Person { name: string, age: int, home: Point }
 
 def sum(p: &Point): int { return p.x + p.y; }
 def name_of(p: &Person): &string { return &p.name; }
-def move_right(p: &mutable Point, by: int): void { p.x := p.x + by; }
-def birthday(p: &mutable Person): void { p.age := p.age + 1; p.home.y := 0; }
+def move_right(p: &mutable Point, by: int): unit { p.x := p.x + by; }
+def birthday(p: &mutable Person): unit { p.age := p.age + 1; p.home.y := 0; }
 def twice(pp: & &Point): int { return pp.x * 2; }
 
 def main(): int {

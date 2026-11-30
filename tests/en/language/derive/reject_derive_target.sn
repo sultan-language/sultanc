@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-TARGET
+// نظير: tests/ar/language/derive/reject_derive_target.sn
+// @@derive writes impls from a struct's fields or an enum's constructors:
+// a function has neither.
+@@derive(Clone)
+def helper_value(): int { return 1; }
+
+def main(): int { return helper_value() - 1; }

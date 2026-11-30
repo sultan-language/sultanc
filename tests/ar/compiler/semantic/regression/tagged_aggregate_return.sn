@@ -1,5 +1,5 @@
-نوع Node = { a: عدد, b: عدد, c: عدد, d: عدد, e: عدد, f: عدد };
-نوع Holder = { items: متجه عدد };
+بنية Node { a: عدد, b: عدد, c: عدد, d: عدد, e: عدد, f: عدد }
+بنية Holder { items: متجه عدد }
 
 عرف node(value: عدد): Node {
     ليكن n: Node = { a: value, b: 1, c: 2, d: 3, e: 4, f: 5 };
@@ -33,7 +33,7 @@
 عرف consume_result(value: نتيجة Node, عدد): عدد {
     طابق value مع
     | نتيجة.نجح(n) -> { أرجع n.a + n.f; }
-    | نتيجة.خطأ(code) -> { أرجع code; }
+    | نتيجة.فشل(code) -> { أرجع code; }
 }
 
 عرف make_owned(): اختياري Holder {

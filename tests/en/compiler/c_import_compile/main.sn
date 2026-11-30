@@ -18,7 +18,7 @@ def main(): int {
     let failure: i32 = run_all();
     if (failure != 0) { return 1; };
     // A C object written by the C code, read here.
-    if (counter_value != 101) { return 2; };
+    unsafe { if (counter_value != 101) { return 2; } };
     if (add_points({ x: 1, y: 2 }, { x: 3, y: 4 }).y != 6) { return 3; };
     return 42;
 }

@@ -1,7 +1,7 @@
 // اختبار: رفض
 // تشخيص: SULTANC-TYPE-MISSING-RECORD-FIELD
 // نظير: tests/en/diagnostics/semantic/missing_record_field.sn
-نوع نقطة = { س: ص32, ص: ص32 };
+بنية نقطة { س: ص32, ص: ص32 }
 عرف الرئيسية(): ص32 {
     ليكن النقطة: نقطة = { س: 1 };
     أرجع النقطة.س;

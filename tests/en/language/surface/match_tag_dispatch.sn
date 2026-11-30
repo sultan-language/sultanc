@@ -7,13 +7,15 @@
 // (P6(0) before P6(x)), a failing payload test falls through to the final
 // wildcard, and a match over a high subrange of tags (W12..W16) dispatches
 // through a table offset by the lowest tag.
-type Code =
-    | C0 | C1 | C2 | C3 | C4 | C5
-    | P6 of int | P7 of int | C8 | C9 | P10 of int | C11;
+enum Code {
+    C0, C1, C2, C3, C4, C5,
+    P6 of int, P7 of int, C8, C9, P10 of int, C11,
+}
 
-type Wide =
-    | W0 | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9
-    | W10 | W11 | W12 | W13 | W14 | W15 | W16 | W17 | W18 | W19;
+enum Wide {
+    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9,
+    W10, W11, W12, W13, W14, W15, W16, W17, W18, W19,
+}
 
 def score(code: Code): int {
     match code with

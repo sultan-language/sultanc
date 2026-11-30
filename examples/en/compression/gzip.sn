@@ -7,8 +7,8 @@ import std.text.transform;
 import std.compression.gzip;
 
 def main(): int {
-    let unit: string = "SultanC ";
-    let original_text: string = repeat_text(&unit, 50);
+    let unit_value: string = "SultanC ";
+    let original_text: string = repeat_text(&unit_value, 50);
     let original: vector u8 = bytes_from_text(clone(&original_text));
     let packed: vector u8 = gzip_compress(&original);
     println(uint_to_text(length(original) as uint));

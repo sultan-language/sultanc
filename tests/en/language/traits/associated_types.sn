@@ -1,0 +1,42 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/associated_types.sn
+// An associated type, `type Item;`, is a type each impl defines
+// (`type Item = int;`). In the trait, `Self.Item` stands for it, in a
+// signature and in a default body; a call's result is the selected impl's.
+trait Container {
+    type Item;
+    def first(self: &Self): Self.Item;
+    def count(self: &Self): int;
+    def first_again(self: &Self): Self.Item {
+        let item: Self.Item = Container.first(self);
+        return item;
+    }
+}
+
+struct digits { a: int, b: int, c: int }
+struct flags { on: bool }
+
+impl Container for digits {
+    type Item = int;
+    def first(self: &Self): int { return self.a; }
+    def count(self: &Self): int { return 3; }
+}
+
+impl Container for flags {
+    type Item = bool;
+    def first(self: &Self): Self.Item { return self.on; }
+    def count(self: &Self): int { return 1; }
+}
+
+def main(): int {
+    let d: digits = { a: 30, b: 4, c: 5 };
+    let f: flags = { on: true };
+    let n: int = Container.first_again(&d);
+    let on: bool = Container.first(&f);
+    // 30 + 3 + 1 + 8
+    let total: mutable int = n + Container.count(&d) + Container.count(&f);
+    if (on) { total := total + 8; };
+    return total;
+}

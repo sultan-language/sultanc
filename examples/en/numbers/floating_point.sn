@@ -1,4 +1,4 @@
-type Pair = { left: f64, right: f64 };
+struct Pair { left: f64, right: f64 }
 
 def combine(value: Pair): f64 {
     return (value.left * 2.0) + value.right;

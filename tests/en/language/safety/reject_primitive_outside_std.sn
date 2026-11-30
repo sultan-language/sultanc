@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/language/safety/reject_primitive_outside_std.sn
+// The compiler's primitives (`بدائي_…`) are names of the standard library's
+// own modules: a program reaches what they do through std's functions, and
+// cannot name one. Taking a closure's environment address, which forgets the
+// closure's type and what its auto traits promise, is std's alone, and an
+// unsafe operation there.
+def work(): unit { }
+
+def main(): int {
+    let job: fn(): unit = work;
+    let address: u64 = بدائي_عنوان_دالة(job);
+    return 0;
+}

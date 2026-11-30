@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: generics
-type Maybe<T> = | None | Some of T;
-type Pair = { left: int, right: int };
+enum Maybe<T> { None, Some of T }
+struct Pair { left: int, right: int }
 
 def unwrap<T>(value: Maybe<T>, fallback: T): T {
     match value with

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-AUTO-RESERVED
+// نظير: tests/ar/language/traits/reject_trait_auto_reserved.sn
+// `auto trait` declares only core's `Send`, `Sync` and `Detached`, which the
+// compiler proves from a type's structure.
+auto trait Portable { }
+
+def main(): int { return 0; }

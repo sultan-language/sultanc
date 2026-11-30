@@ -4,19 +4,19 @@
 // definitions of their selected code; nothing here knows an instruction set.
 
 // A frame-address definition of a virtual register, in position order.
-عام نوع مصدر_عنوان_إطار_تصحيح =
+عام تعداد مصدر_عنوان_إطار_تصحيح {
     // The address of a frame stack slot (its offset from the stack pointer).
-    | خانة بنوع طبيعي
+    خانة بنوع طبيعي,
     // Another register plus a constant.
-    | إزاحة بنوع (طبيعي, طبيعي)
+    إزاحة بنوع (طبيعي, طبيعي),
     // A copy of another register.
-    | نسخة بنوع طبيعي
-;
+    نسخة بنوع طبيعي,
+}
 
-عام نوع تعريف_عنوان_إطار_تصحيح = {
+عام بنية تعريف_عنوان_إطار_تصحيح {
     السجل: طبيعي,
     المصدر: مصدر_عنوان_إطار_تصحيح
-};
+}
 
 // The frame-address table of a function (حقائق_قيم_دالة_آلة_تصحيح.
 // عناوين_الإطار): a register qualifies when all its definitions

@@ -1,0 +1,6 @@
+خطأ[SULTANC-DYN-NOT-IMPLEMENTED]: لا ينفذ ⁨`spot`⁩ السمة ⁨`Figure`⁩، فليس ⁨`&p`⁩ من النوع ⁨`&ديناميكي Figure`⁩
+  --> tests/en/diagnostics/e2e/dyn_not_implemented.sn:12:26..12:28
+    |
+ 12 |     let f: &dyn Figure = &p;
+    |                          ^^
+    |

@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `int` does not implement `شكل`, which `المساحة` requires of `Self`
+  --> tests/ar/diagnostics/e2e/bound_not_satisfied.sn:11:10..11:25
+    |
+ 11 |     أرجع شكل.المساحة(&ن);
+    |          ^^^^^^^^^^^^^^^
+    |

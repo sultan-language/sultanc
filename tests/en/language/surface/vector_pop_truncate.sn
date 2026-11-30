@@ -9,7 +9,7 @@
 // (text, nested vectors, closures, records) move or drop exactly once; a
 // vector a pop or truncate empties is reused; a vector behind a reference, in
 // a record field, inside a generic function and at compile time.
-type Item = { name: string, parts: vector int };
+struct Item { name: string, parts: vector int }
 
 def adder(k: int): fn(int): int { return fn(x: int): int -> x + k; }
 

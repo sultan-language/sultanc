@@ -1,0 +1,38 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/default_method_instances.sn
+// A default body is checked once, generic over `Self`, and instantiated for
+// each type a call needs it for: a struct and a built-in type here. Its calls
+// of the trait's other methods, `Weighted.weight(self)` and
+// `Self.weight(other)`, reach the impl of that type.
+trait Weighted {
+    def weight(self: &Self): int;
+    def double_weight(self: &Self): int {
+        return Weighted.weight(self) * 2;
+    }
+    def heavier(self: &Self, other: &Self): bool {
+        return Self.weight(self) > Self.weight(other);
+    }
+}
+
+struct Crate { kilos: int }
+
+impl Weighted for Crate {
+    def weight(self: &Self): int { return self.kilos; }
+}
+
+impl Weighted for int {
+    def weight(self: &int): int { return *self; }
+}
+
+def main(): int {
+    let a: Crate = { kilos: 7 };
+    let b: Crate = { kilos: 3 };
+    let n: int = 11;
+    // 14 + 6 + 22
+    let total: mutable int = Weighted.double_weight(&a) + Crate.double_weight(&b)
+        + Weighted.double_weight(&n);
+    if (!Weighted.heavier(&a, &b)) { total := 0; };
+    return total;
+}

@@ -14,13 +14,13 @@ import std.text.compare;
 import std.text.from_bytes;
 
 @@json
-type Shape = | Circle of int | Square | Rect of (int, int);
+enum Shape { Circle of int, Square, Rect of (int, int) }
 
 @@json
-type Address = { city: string, code: u32 };
+struct Address { city: string, code: u32 }
 
 @@json
-type User = {
+struct User {
     name: string,
     age: int,
     active: bool,
@@ -28,10 +28,10 @@ type User = {
     tags: vector string,
     phone: option string,
     shapes: vector Shape
-};
+}
 
 @@json
-type Measure = { value: f64 };
+struct Measure { value: f64 }
 
 def sample(): string {
     let tags: mutable vector string = [];
@@ -57,7 +57,7 @@ def check(): int {
     return 42;
 }
 
-def stop(message: string): void { let z: int = 0; let x: int = 1 / z; }
+def stop(message: string): unit { let z: int = 0; let x: int = 1 / z; }
 
 def decode(j: &string): int {
     match from_json__User(j) with

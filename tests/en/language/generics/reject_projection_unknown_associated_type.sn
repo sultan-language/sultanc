@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE
+// نظير: tests/ar/language/generics/reject_projection_unknown_associated_type.sn
+// `S.Element` names an associated type of a trait of S's bounds; Source
+// declares Item only.
+trait Source {
+    type Item;
+    def next(self: &Self): Self.Item;
+}
+
+def first<S: Source>(s: &S): S.Element {
+    return Source.next(s);
+}
+
+def main(): int { return 0; }

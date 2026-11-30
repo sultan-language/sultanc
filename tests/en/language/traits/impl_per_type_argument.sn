@@ -1,0 +1,29 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_per_type_argument.sn
+// Several impls of one trait for one type constructor coexist when their
+// types differ: `pair<int>` and `pair<string>` each have their own. A call
+// selects the impl whose type matches its receiver's; through the type,
+// `pair.code(&p)` names the trait's method, so the receiver selects too.
+trait Code {
+    def code(self: &Self): int;
+    def twice(self: &Self): int { return Self.code(self) * 2; }
+}
+
+struct pair<T> { first: T, second: T }
+
+impl Code for pair<int> {
+    def code(self: &Self): int { return self.first + self.second; }
+}
+
+impl Code for pair<string> {
+    def code(self: &Self): int { return 1; }
+}
+
+def main(): int {
+    let n: pair<int> = { first: 10, second: 5 };
+    let s: pair<string> = { first: "a", second: "b" };
+    // 15 + 1 + 2 + 30 - 6
+    return Code.code(&n) + pair.code(&s) + Code.twice(&s) + pair.twice(&n) - 6;
+}

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE
+// نظير: tests/ar/language/ownership/reject_generic_copy_without_bound.sn
+// A type parameter with a bound is checked where it is declared and is Copy
+// only through a bound: an element of `T: Clone` read out of a borrowed
+// vector moves out of the reference. `T: Copy`, or `clone(&items[0])`,
+// copies it.
+def first_item<T: Clone>(items: &vector T): T { return (*items)[0]; }
+
+def main(): int {
+    let numbers: vector int = [1];
+    return first_item(&numbers) - 1;
+}

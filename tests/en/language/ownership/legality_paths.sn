@@ -10,9 +10,9 @@
 // read, also afresh in each loop iteration; a loop body moves an owner and
 // gives it a new value before the next iteration; a closure owns the text it
 // captures, which is read only through the closure afterwards.
-type Kind = | small of int | named of string;
-type Wrap = | some of Kind | empty;
-type Person = { name: string, age: int };
+enum Kind { small of int, named of string }
+enum Wrap { some of Kind, empty }
+struct Person { name: string, age: int }
 
 def consume(text: string): int { return length(text) as int; }
 def keep(kind: Kind): int {

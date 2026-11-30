@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-TYPE-BOUND
+// نظير: tests/ar/diagnostics/e2e/impl_type_bound.sn
+// خرج-تشخيص-عربي: impl_type_bound.ar.stderr
+// خرج-تشخيص-إنجليزي: impl_type_bound.en.stderr
+trait Source {
+    def next(self: &Self): int;
+}
+trait Pipe {
+    type Out: Source;
+    def open(self: &Self): Self.Out;
+}
+struct plain { size: int }
+struct opener { base: int }
+impl Pipe for opener {
+    type Out = plain;
+    def open(self: &Self): plain {
+        let p: plain = { size: self.base };
+        return p;
+    }
+}
+def main(): int { return 0; }

@@ -31,6 +31,9 @@ def describe(template: string, args: vector fmt_arg): string {
         | خطأ_تنسيق.وسيط_غير_مستخدم(i) -> { return pair("unused", i); }
         | خطأ_تنسيق.نوع_غير_مناسب(i) -> { return pair("mismatch", i); }
         | خطأ_تنسيق.عدد_غير_صالح(i) -> { return pair("count", i); }
+        | خطأ_تنسيق.اسم_غير_معروف(p) -> { return pair("name", p); }
+        | خطأ_تنسيق.اسم_مكرر(i) -> { return pair("duplicate", i); }
+        | خطأ_تنسيق.موضعي_بعد_مسمى(i) -> { return pair("positional", i); }
         | خطأ_تنسيق.فشل_الكتابة(_) -> { return "write"; }
         | خطأ_تنسيق.فشل_مخصص -> { return "custom"; };
     };
@@ -70,9 +73,11 @@ def main(): int {
     failures := failures + expect("{:q}", [fmt_arg.int(1)], "type 2");
     failures := failures + expect("{:xx}", [fmt_arg.int(1)], "type 3");
     failures := failures + expect("{:p}", [fmt_arg.int(1)], "type 2");
-    failures := failures + expect("{name}", [], "named 1");
-    failures := failures + expect("{:width$}", [fmt_arg.int(1)], "named 2");
-    failures := failures + expect("{:.p$}", [fmt_arg.int(1)], "named 3");
+    failures := failures + expect("{name}", [], "name 1");
+    failures := failures + expect("{:width$}", [fmt_arg.int(1)], "name 2");
+    failures := failures + expect("{:.p$}", [fmt_arg.int(1)], "name 3");
+    failures := failures + expect("{x}", [fmt_arg.named("x", fmt_arg.int(1)), fmt_arg.named("x", fmt_arg.int(2))], "duplicate 1");
+    failures := failures + expect("{x}{}", [fmt_arg.named("x", fmt_arg.int(1)), fmt_arg.int(2)], "positional 1");
     failures := failures + expect("{:.}", [fmt_arg.int(1)], "spec 3");
     failures := failures + expect("{:.x}", [fmt_arg.int(1)], "spec 3");
     failures := failures + expect("{:70000}", [fmt_arg.int(1)], "spec 6");
@@ -94,7 +99,7 @@ def main(): int {
 
     // A custom formatter's error propagates, and what it wrote is dropped.
     let custom: fmt_arg = fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> fail_custom(f));
-    failures := failures + expect("[{}]", [custom], "custom");
+    failures := failures + expect("[{}]", [custom.clone()], "custom");
     let out: mutable formatter = new_formatter();
     let start: string = "abc";
     let w: result uint, fmt_error = write_str(&mutable out, &start);

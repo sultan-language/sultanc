@@ -26,10 +26,10 @@
 //     SEARCH_ALIAS). A symbol with only such references stays lazy when an
 //     archive offers it, and is an undefined weak symbol at the end of the
 //     link: zero in an ELF executable, its alias's definition in COFF.
-عام نوع مراجع_رمز_ربط = {
+عام بنية مراجع_رمز_ربط {
     مرجع_جالب: منطقي,
     مرجع_ضعيف: منطقي
-};
+}
 
 // One mutable owner for link-wide facts. Format providers may enrich their own
 // private state, but input/symbol/section identities, archive extraction,
@@ -39,15 +39,15 @@
 // PowerPC 64 ELFv2: a function whose st_other gives it a local entry point
 // past its global entry's r2 set-up (the section and offset of the global
 // entry, and the local entry's distance from it). A direct call enters there.
-عام نوع دخول_محلي_ربط = {
+عام بنية دخول_محلي_ربط {
     القسم: معرف_قسم_ربط,
     الإزاحة: طبيعي,
     الفرق: طبيعي
-};
+}
 
 // One symbol of an input object's ELF symbol table, kept for the output's
 // .symtab (elf/symbol_output.sn) after the object's bytes are released.
-عام نوع رمز_مدخل_محفوظ_ربط = {
+عام بنية رمز_مدخل_محفوظ_ربط {
     المدخل: طبيعي,
     فهرس_القسم: طبيعي,
     القيمة: طبيعي,
@@ -55,9 +55,9 @@
     المعلومات: طبيعي,
     الآخر: طبيعي,
     الاسم: متجه ط8
-};
+}
 
-عام نوع سياق_ربط = {
+عام بنية سياق_ربط {
     الخطة: خطة_ربط,
     الهدف: واصف_هدف,
     الرموز: جدول_رموز_ربط,
@@ -72,7 +72,7 @@
     // The link's layout scripts, read (elf/script_image.sn), when it has any.
     سكربت_التخطيط: اختياري سكربت_تخطيط,
     رموز_المدخلات: متجه رمز_مدخل_محفوظ_ربط
-};
+}
 
 عرف هاش_توقيع_كومدات_ربط(التوقيع: &متجه ط8): طبيعي {
     أرجع هاش_فنڤ1أ_طبيعي_للبايتات(التوقيع);
@@ -400,8 +400,8 @@
     | اختياري.لا_شيء -> { };
     ليكن المفتاح: متجه ط8 = انسخ_بايتات(التوقيع);
     طابق أدرج_في_الخريطة(&متغير (*السياق).مجموعات_كومدات, المفتاح, (المدخل.القيمة مثل طبيعي)) مع
-    | نتيجة.خطأ(_) -> {
-        أرجع نتيجة.خطأ(خطأ_حل_رموز_ربط.سعة_رموز_غير_قابلة_للتمثيل());
+    | نتيجة.فشل(_) -> {
+        أرجع نتيجة.فشل(خطأ_حل_رموز_ربط.سعة_رموز_غير_قابلة_للتمثيل());
     }
     | نتيجة.نجح(_) -> { أرجع نتيجة.نجح(صواب); };
 }

@@ -7,7 +7,7 @@
 // that do not overlap.
 def main(): int {
     let values: mutable vector int = [1, 2, 3, 4];
-    let left: mutable [] int = &mutable values[..1];
+    let left: mutable [] int = &mutable values[..=1];
     let right: mutable [] int = &mutable values[2..];
     left[0] := 0;
     right[0] := 0;

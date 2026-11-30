@@ -7,32 +7,37 @@
 // Module graph owns dense Module IDs and the exact semantics of each direct
 // import edge. Selective imports carry only the source names explicitly exposed
 // to the importing scope; Name consumes this fact without reconstructing syntax.
-عام نوع وحدة_دلالية = {
+@@اشتق(نسخ، استنساخ)
+عام بنية وحدة_دلالية {
     المعرف: معرف_وحدة,
     النطاق_الجذري: معرف_نطاق,
     معرف_المصدر: طبيعي
-};
+}
 
-عام نوع اسم_استيراد_انتقائي = {
+@@اشتق(استنساخ)
+عام بنية اسم_استيراد_انتقائي {
     الهوية: متجه ط8,
     النطاق: نطاق
-};
+}
 
-عام نوع مرادف_استيراد_وحدة = {
+@@اشتق(استنساخ)
+عام بنية مرادف_استيراد_وحدة {
     الهوية: متجه ط8,
     النطاق: نطاق
-};
+}
 
-عام نوع سياسة_استيراد_وحدة =
-    | كامل
-    | مسمى بنوع مرادف_استيراد_وحدة
-    | انتقائي بنوع متجه اسم_استيراد_انتقائي
-;
+@@اشتق(استنساخ)
+عام تعداد سياسة_استيراد_وحدة {
+    كامل,
+    مسمى بنوع مرادف_استيراد_وحدة,
+    انتقائي بنوع متجه اسم_استيراد_انتقائي,
+}
 
-عام نوع حافة_استيراد_وحدة = {
+@@اشتق(استنساخ)
+عام بنية حافة_استيراد_وحدة {
     الوحدة: معرف_وحدة,
     السياسة: سياسة_استيراد_وحدة
-};
+}
 
 // تعيد_التصدير: a module generated from a C import (compiler/jisr). C
 // imports share the declarations they have in common: one declares a type
@@ -41,16 +46,18 @@
 // are one. Such a module's public names include those of the C modules it
 // imports plainly, as if declared there (C's own view: a header includes
 // another), so an importer of only one of them still sees them.
-نوع وحدة_في_رسم = {
+@@اشتق(استنساخ)
+بنية وحدة_في_رسم {
     الدلالية: وحدة_دلالية,
     الاستيرادات: متجه حافة_استيراد_وحدة,
     تعيد_التصدير: منطقي
-};
+}
 
-عام نوع رسم_وحدات = {
+@@اشتق(استنساخ)
+عام بنية رسم_وحدات {
     معرف_الوحدة_التالي: طبيعي,
     الوحدات: متجه وحدة_في_رسم
-};
+}
 
 عام عرف رسم_وحدات_جديد(): رسم_وحدات {
     ليكن الوحدات: متجه وحدة_في_رسم = [];

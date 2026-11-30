@@ -110,6 +110,7 @@ or modules of other tests.
 | `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted; several are separated by spaces (`NAME=value OTHER=value`) |
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
+| `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example |
 | `// تفاضلي: نعم` | on a differential test, also compare standard error between native and interpreted runs |
 | `// نظير: tests/ar/…` | the Arabic or English counterpart of the test |
 | `// مرحلة0: نعم` | the C Stage0 must agree with the compiler under test |

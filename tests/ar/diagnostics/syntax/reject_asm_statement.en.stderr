@@ -1,0 +1,6 @@
+error[SULTANC-ASM-UNSUPPORTED]: `asm` is reserved and not part of SultanC: use `std.intrinsics`, or link a separately assembled object
+  --> tests/ar/diagnostics/syntax/reject_asm_statement.sn:8:29..8:34
+   |
+ 8 | عرف الرئيسية(): عدد { خطر { تجميع «nop»; }; أرجع 0; }
+   |                             ^^^^^
+   |

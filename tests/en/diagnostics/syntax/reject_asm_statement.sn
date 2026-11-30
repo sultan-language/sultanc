@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-UNSUPPORTED
+// نظير: tests/ar/diagnostics/syntax/reject_asm_statement.sn
+// خرج-تشخيص-عربي: reject_asm_statement.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_asm_statement.en.stderr
+// `asm` in a function body, even inside `unsafe`, is rejected by the parser
+// at its keyword (found by fuzzing when it still reached lowering).
+def main(): int { unsafe { asm "nop"; }; return 0; }

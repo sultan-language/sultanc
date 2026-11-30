@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNSIZED-VALUE
+// نظير: tests/ar/diagnostics/e2e/bound_unsized_value.sn
+// خرج-تشخيص-عربي: bound_unsized_value.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_unsized_value.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+def keep<T: ?Sized + Shape>(x: &T): int {
+    let held: T = *x;
+    return 0;
+}
+def main(): int { return 0; }

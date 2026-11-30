@@ -1,0 +1,11 @@
+error[SULTANC-IMPL-OVERLAP]: `نفذ حجم لكل زوج<عدد>` overlaps `نفذ<ق> حجم لكل زوج<ق>`
+  --> tests/ar/diagnostics/e2e/impl_overlap.sn:13:1..13:21
+    |
+ 13 | نفذ حجم لكل زوج<عدد> {
+    | ^^^^^^^^^^^^^^^^^^^^
+    |
+  ::: tests/ar/diagnostics/e2e/impl_overlap.sn:10:1..10:22
+    |
+ 10 | نفذ<ق> حجم لكل زوج<ق> {
+    | ^^^^^^^^^^^^^^^^^^^^^ previous declaration is here
+    |

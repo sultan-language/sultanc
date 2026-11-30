@@ -43,12 +43,12 @@
 //     the first .ARM.attributes and the section headers. e_flags are
 //     EABI5 with the float ABI .ARM.attributes names (Tag_ABI_VFP_args).
 
-عام نوع نتيجة_تحضير_سكربت_إلف =
-    | لا_سكربت
-    | جاهز
+عام تعداد نتيجة_تحضير_سكربت_إلف {
+    لا_سكربت,
+    جاهز,
     // The script file and the command the parser stopped at.
-    | خطأ بنوع (متجه ط8, متجه ط8)
-;
+    خطأ بنوع (متجه ط8, متجه ط8),
+}
 
 // Glob match with `*` and `?`, as LLD's StringMatcher for section patterns.
 عام عرف يطابق_نمط_تخطيط(الاسم: &متجه ط8, النمط: &متجه ط8): منطقي {
@@ -194,7 +194,7 @@
 // An output section being laid out. البنود_المرتبة: the input sections in
 // place order with their offsets; التعيينات: (index of the input before
 // which the assignment runs) for symbol values relative to `.`.
-نوع قسم_صورة_مخططة = {
+بنية قسم_صورة_مخططة {
     الاسم: متجه ط8,
     المدخلات: متجه معرف_قسم_ربط,
     المواضع: متجه طبيعي,
@@ -212,16 +212,16 @@
     إزاحة_الملف: طبيعي,
     // Index in the script's commands, or none for an orphan.
     الأمر: اختياري طبيعي
-};
+}
 
-نوع حالة_تخطيط_صورة = {
+بنية حالة_تخطيط_صورة {
     الموقع: طبيعي,
     مؤشرات_المناطق: متجه طبيعي,
     الأقسام: متجه قسم_صورة_مخططة,
     الرموز: الخريطة<متجه ط8, طبيعي>,
     فشل: منطقي,
     منطقة_فائضة: اختياري متجه ط8
-};
+}
 
 عرف هاش_اسم_صورة_مخططة(الاسم: &متجه ط8): طبيعي { أرجع هاش_فنڤ1أ_طبيعي_للبايتات(الاسم); }
 
@@ -428,13 +428,13 @@
 // allocated input section goes to; none for an orphan. Input sections
 // matched by one description keep input order, except
 // SORT_BY_INIT_PRIORITY.
-نوع إسناد_صورة_مخططة = {
+بنية إسناد_صورة_مخططة {
     // For each script command index: the input sections of each of its
     // descriptions in order, flattened with the item index they follow.
     المدخلات: متجه معرف_قسم_ربط,
     البنود: متجه طبيعي,
     الأوامر: متجه طبيعي
-};
+}
 
 عرف أولوية_منشئ_صورة_مخططة(الاسم: &متجه ط8): طبيعي {
     // `.init_array.N` → N; anything else after every numbered one.
@@ -881,7 +881,7 @@
 }
 
 // A program header to write.
-نوع رأس_برنامج_مخطط = {
+بنية رأس_برنامج_مخطط {
     النوع: طبيعي,
     الإزاحة: طبيعي,
     العنوان: طبيعي,
@@ -890,7 +890,7 @@
     حجم_الذاكرة: طبيعي,
     الأعلام: طبيعي,
     المحاذاة: طبيعي
-};
+}
 
 عرف أعلام_جزء_قسم_مخطط(الأعلام: طبيعي): طبيعي {
     // PF_R 4, PF_W 2, PF_X 1.

@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-UNSIZED-VALUE]: قد يكون ⁨`T`⁩ من النوع ⁨`ديناميكي Shape`⁩ ولا حجم له: استعمل ⁨`&T`⁩
+  --> tests/en/diagnostics/e2e/bound_unsized_value.sn:10:15..10:16
+    |
+ 10 |     let held: T = *x;
+    |               ^
+    |

@@ -2,7 +2,7 @@
 import std.thread.thread;
 import "trap_site.sn";
 
-def work(): void {
+def work(): unit {
     let ignored: int = element_at(7);
 }
 

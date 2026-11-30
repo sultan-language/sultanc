@@ -116,7 +116,9 @@ for the host. Other products are selected with `--emit`:
 compiler reports `SULTANC-LINK-OUTPUT-UNSUPPORTED` when they cannot.
 
 To link a C library, pass `-l name` for `libname` and `-L dir` to add a directory to the search before the
-standard locations.
+standard locations. Object files and archives named after the source (`sultanc main.sn block.o -o main`) are
+linked with the program, which is how a routine written in a separate assembly file reaches it
+([Intrinsics](intrinsics.md#machine-code-in-a-separate-assembly-file)).
 
 ## Optimization levels
 

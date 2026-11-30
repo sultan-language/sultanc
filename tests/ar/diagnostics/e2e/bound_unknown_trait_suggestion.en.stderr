@@ -1,0 +1,7 @@
+error[SULTANC-BOUND-UNKNOWN-TRAIT]: `شكل_هندس` is not a trait
+  --> tests/ar/diagnostics/e2e/bound_unknown_trait_suggestion.sn:9:16..9:24
+   |
+ 9 | عرف المجموع<ق: شكل_هندس>(س: &ق): عدد {
+   |                ^^^^^^^^
+   |
+  = help: a name with a similar spelling is visible here — The suggested replacement is `شكل_هندسي`.

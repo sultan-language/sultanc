@@ -4,10 +4,10 @@
 // نظير: tests/ar/language/safety/reborrow_read_before_write.sn
 // A reference read through a parameter is used up before the parameter's
 // storage is written; a shared-reference call does not end it.
-type table = {
+struct table {
     items: vector int,
     count: int
-};
+}
 
 def size(target: &table): int {
     return length((*target).items);

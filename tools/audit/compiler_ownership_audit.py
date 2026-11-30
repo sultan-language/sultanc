@@ -76,7 +76,7 @@ def code_only(source: str) -> str:
 def semantic_definitions(paths: list[Path], name: str) -> list[Path]:
     """Return one path entry per actual type/function definition of name."""
     pattern = re.compile(
-        rf"(?<!\w)(?:عام\s+)?(?:نوع|عرف)\s+{re.escape(name)}(?=\s*(?:=|\())"
+        rf"(?<!\w)(?:عام\s+)?(?:نوع|عرف|بنية|تعداد|مرادف)\s+{re.escape(name)}(?=\s*(?:=|\(|\{{|<))"
     )
     definitions: list[Path] = []
     for path in paths:
@@ -524,9 +524,9 @@ def main() -> int:
     machine_file = AST / "types.sn"
     if machine_file.is_file():
         machine = text(machine_file)
-        if "نوع نوع_آلة" not in machine:
+        if not re.search(r"(?:نوع|تعداد)\s+نوع_آلة(?!\w)", machine):
             problems.append("AST machine scalar type is missing its AST-owned نوع_آلة")
-        if re.search(r"آلة\s+(من\s+)?\([^\n]*\bرمز\b", machine):
+        if re.search(r"آلة\s+(من\s+|بنوع\s+)?\([^\n]*\bرمز\b", machine):
             problems.append("AST machine type stores lexical رمز instead of نوع_آلة")
 
     # Token display strings are qualification-only.

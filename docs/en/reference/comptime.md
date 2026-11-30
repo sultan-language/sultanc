@@ -32,7 +32,7 @@ Stage0-compatible.
 - `comptime E` and the braced expression form `comptime { e1; e2; }` (expressions only, the last
   one supplying the value) are evaluated through the dependency slice of the value. Calls to ordinary functions in
   the slice are executed by the interpreter.
-- A statement `comptime { statements }` is lowered as an independent void MSIR function, executed once and removed.
+- A statement `comptime { statements }` is lowered as an independent unit MSIR function, executed once and removed.
 - A value block assigns the result of statements to a place. It is written as a `let` initializer or after `:=`.
   The block's final expression, or a final call statement, is the value. The block and its value form an
   independent MSIR function returning the place's type, evaluated once, and the place receives the constant. Like
@@ -136,8 +136,8 @@ them into constants for the selected target before any evaluation or code genera
 ```sultan
 import std.meta.reflect;
 
-type Pair = { left: i32, right: i32 };
-type Shape = | Circle | Square | Triangle;
+struct Pair { left: i32, right: i32 }
+enum Shape { Circle, Square, Triangle }
 
 def main(): int {
     let p: Pair = { left: 1, right: 2 };

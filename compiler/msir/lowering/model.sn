@@ -15,108 +15,105 @@
 استورد compiler.frontend.memory.memory_model;
 
 // مفردات داخلية موحدة لمحرك خفض MSIR. لا يملك هذا الملف Diagnostics المقننة.
-عام نوع خطأ_خفض_مسير =
-    | نوع_غير_محلول بنوع نطاق
-    | ربط_اسم_مفقود بنوع نطاق
-    | نوع_تعبير_مفقود بنوع نطاق
-    | نوع_رمز_دلالي_مفقود بنوع معرف_رمز
-    | توقيع_دالة_دلالي_مفقود بنوع معرف_رمز
-    | نوع_رمز_دلالي_غير_متسق بنوع (معرف_رمز, معرف_نوع, معرف_نوع)
-    | هوية_منشئ_مفقودة بنوع نطاق
-    | دالة_خارجية_غير_مدعومة بنوع نطاق
+عام تعداد خطأ_خفض_مسير {
+    نوع_غير_محلول بنوع نطاق,
+    ربط_اسم_مفقود بنوع نطاق,
+    نوع_تعبير_مفقود بنوع نطاق,
+    نوع_رمز_دلالي_مفقود بنوع معرف_رمز,
+    توقيع_دالة_دلالي_مفقود بنوع معرف_رمز,
+    نوع_رمز_دلالي_غير_متسق بنوع (معرف_رمز, معرف_نوع, معرف_نوع),
+    هوية_منشئ_مفقودة بنوع نطاق,
+    دالة_خارجية_غير_مدعومة بنوع نطاق,
     // Two external declarations bind one linker symbol with different
     // parameter or result types (the symbol's name).
-    | رمز_خارجي_بتوقيعين بنوع (نطاق, متجه ط8)
+    رمز_خارجي_بتوقيعين بنوع (نطاق, متجه ط8),
     // A second panic handler, or one whose signature is not (نص): فراغ
     // (the handler's name span and its name).
-    | معالج_انهيار_غير_صالح بنوع (نطاق, متجه ط8)
+    معالج_انهيار_غير_صالح بنوع (نطاق, متجه ط8),
     // A global allocator entry point marked twice, a partial set, or a
     // signature not the interface's (the function's name span and its name).
-    | مخصص_عام_غير_صالح بنوع (نطاق, متجه ط8)
+    مخصص_عام_غير_صالح بنوع (نطاق, متجه ط8),
     // A `@@c_abi` function used as a function value, or an argument of
     // c_function_address that names no `@@c_abi` function (its span).
-    | استعمال_اتفاقية_سي_غير_صالح بنوع نطاق
-    | دالة_دلالية_مفقودة بنوع معرف_رمز
-    | سعة_خريطة_غير_قابلة_للتمثيل
-    | فهرس_مصدر_مكرر
-    | رمز_محلي_مفقود بنوع معرف_رمز
-    | محلي_مكرر بنوع معرف_رمز
-    | عدد_حجج_غير_مطابق بنوع نطاق
-    | نوع_حجة_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع)
-    | نوع_إرجاع_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع)
-    | مسار_بلا_إرجاع بنوع نطاق
+    استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
+    دالة_دلالية_مفقودة بنوع معرف_رمز,
+    سعة_خريطة_غير_قابلة_للتمثيل,
+    فهرس_مصدر_مكرر,
+    رمز_محلي_مفقود بنوع معرف_رمز,
+    محلي_مكرر بنوع معرف_رمز,
+    عدد_حجج_غير_مطابق بنوع نطاق,
+    نوع_حجة_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع),
+    نوع_إرجاع_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع),
+    مسار_بلا_إرجاع بنوع نطاق,
     // An arm of a match expression whose body can finish without giving the
     // match its value (the arm's body).
-    | ذراع_مطابقة_بلا_قيمة بنوع نطاق
+    ذراع_مطابقة_بلا_قيمة بنوع نطاق,
     // The same for a branch of an `if` used as a value.
-    | فرع_إذا_بلا_قيمة بنوع نطاق
-    | عبارة_غير_مدعومة بنوع نطاق
-    | تعبير_وقت_الترجمة_غير_ثابت بنوع نطاق
+    فرع_إذا_بلا_قيمة بنوع نطاق,
+    عبارة_غير_مدعومة بنوع نطاق,
+    تعبير_وقت_الترجمة_غير_ثابت بنوع نطاق,
     // A module-level value built by an enum constructor that is mutable, or
     // whose arguments are not constants a read can rebuild (the initializer).
-    | قيمة_عليا_منشئ_غير_ثابتة بنوع نطاق
+    قيمة_عليا_منشئ_غير_ثابتة بنوع نطاق,
     // A module-level value whose initializer names a module-level value not
     // lowered yet (declared later, or in another unit lowered later): it is
     // retried once the others are lowered (semantic_lowering.sn).
-    | قيمة_عليا_مؤجلة بنوع نطاق
+    قيمة_عليا_مؤجلة بنوع نطاق,
     // A module-level value whose initializer is not a compile-time constant,
     // or one that still waits for another after every retry (a cycle).
-    | قيمة_عليا_غير_ثابتة بنوع نطاق
-    // `asm` (تجميع), in a function or at module level: not compiled yet.
-    | تجميع_غير_مدعوم بنوع نطاق
+    قيمة_عليا_غير_ثابتة بنوع نطاق,
     // Constant evaluation of a module value or comptime expression hit an
     // operation that traps at run time (overflow, division by zero).
-    | تقييم_ثابت_بفخ بنوع نطاق
-    | تعبير_غير_مدعوم بنوع نطاق
-    | نوع_تعبير_غير_مدعوم بنوع (نطاق, معرف_نوع)
+    تقييم_ثابت_بفخ بنوع نطاق,
+    تعبير_غير_مدعوم بنوع نطاق,
+    نوع_تعبير_غير_مدعوم بنوع (نطاق, معرف_نوع),
     // A generic instance that needs the layout of an opaque type argument:
     // the call that started the instantiation, the use inside the generic
     // body, and the opaque Type.
-    | معتم_في_مثيل_عام بنوع (نطاق, نطاق, معرف_نوع)
-    // A binary operator its operand Type does not define, found in a generic
-    // instance: the operation inside the generic body, the operator, the
-    // operand Type, and the call that started the instantiation.
-    | عامل_غير_معرف_لنوع بنوع (نطاق, عامل_ثنائي, معرف_نوع, اختياري نطاق)
-    | بناء_مسير_مرفوض بنوع خطأ_بناء_مسير
-;
+    معتم_في_مثيل_عام بنوع (نطاق, نطاق, معرف_نوع),
+    بناء_مسير_مرفوض بنوع خطأ_بناء_مسير,
+}
 
-عام نوع نتيجة_خفض_مسير =
-    | ناجح بنوع (برنامج_مسير, بيانات_تصحيح_مسير, سجل_أصول_مصدر)
-    | مرفوض بنوع خطأ_خفض_مسير
-;
+عام تعداد نتيجة_خفض_مسير {
+    ناجح بنوع (برنامج_مسير, بيانات_تصحيح_مسير, سجل_أصول_مصدر),
+    مرفوض بنوع خطأ_خفض_مسير,
+}
 
-عام نوع قيمة_خفض_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية قيمة_خفض_مسير {
     المعرف: معرف_قيمة_مسير,
     النوع: معرف_نوع
-};
+}
 
-عام نوع مكان_خفض_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية مكان_خفض_مسير {
     المعرف: معرف_قيمة_مسير,
     النوع: معرف_نوع
-};
+}
 
-عام نوع نتيجة_خفض_مكان =
-    | مكان بنوع مكان_خفض_مسير
-    | مرفوض بنوع خطأ_خفض_مسير
-;
+عام تعداد نتيجة_خفض_مكان {
+    مكان بنوع مكان_خفض_مسير,
+    مرفوض بنوع خطأ_خفض_مسير,
+}
 
-عام نوع نتيجة_خفض_تعبير =
-    | قيمة بنوع قيمة_خفض_مسير
-    | بلا_قيمة
-    | مرفوض بنوع خطأ_خفض_مسير
-;
+عام تعداد نتيجة_خفض_تعبير {
+    قيمة بنوع قيمة_خفض_مسير,
+    بلا_قيمة,
+    مرفوض بنوع خطأ_خفض_مسير,
+}
 
-عام نوع نتيجة_حل_نوع_للخفض =
-    | موجود بنوع معرف_نوع
-    | مرفوض بنوع خطأ_خفض_مسير
-;
+عام تعداد نتيجة_حل_نوع_للخفض {
+    موجود بنوع معرف_نوع,
+    مرفوض بنوع خطأ_خفض_مسير,
+}
 
 // A source local in scope. Every local lives in its place (msir_model.sn,
 // مكان_محلي_مسير, which names the local's symbol): every read loads it and
 // every write stores it, so a local declared without a value holds none
 // until a store, and nothing here tracks whether it is initialized
 // (docs/en/internals/ownership-analysis.md, "Source locals").
-عام نوع ربط_محلي_خفض = {
+@@اشتق(نسخ، استنساخ)
+عام بنية ربط_محلي_خفض {
     الرمز: معرف_رمز,
     النوع: معرف_نوع,
     // The value a local is bound with (a parameter, a pattern binding, a
@@ -133,7 +130,7 @@
     // An owner local (drops.sn): المكان is its owner place, on which lowering
     // states its ownership operations (msir_model.sn, ملكية_مكان_مسير).
     مالك: منطقي
-};
+}
 
 // The function-wide drop frame (drops.sn). The entry block holds the storage
 // place of every owner and then enters الخانات, which holds the place of
@@ -143,23 +140,25 @@
 // of its position among the alternatives, from where the pattern's
 // alternatives join on (patterns.sn): the arm's entry destroys that
 // alternative's unbound parts (drops.sn, أسقط_أجزاء_غير_مربوطة_خفض).
-عام نوع بديل_مختار_خفض = {
+عام بنية بديل_مختار_خفض {
     النمط: معرف_نمط,
     القيمة: معرف_قيمة_مسير
-};
+}
 
-عام نوع إطار_إسقاط_خفض = {
+@@اشتق(نسخ، استنساخ)
+عام بنية إطار_إسقاط_خفض {
     التمهيد: معرف_كتلة_مسير,
     الخانات: معرف_كتلة_مسير,
     البداية: معرف_كتلة_مسير,
     الخروج: معرف_كتلة_مسير,
     معامل_الخروج: اختياري معرف_قيمة_مسير
-};
+}
 
 // Compact function-local specialized Symbol types for a concrete generic instance.
-عام نوع ربط_نوع_رمز_خفض = { الرمز: معرف_رمز, النوع: معرف_نوع };
+@@اشتق(نسخ، استنساخ)
+عام بنية ربط_نوع_رمز_خفض { الرمز: معرف_رمز, النوع: معرف_نوع }
 
-عام نوع حالة_خفض_دالة = {
+عام بنية حالة_خفض_دالة {
     الدالة: معرف_دالة_مسير,
     الكتلة: معرف_كتلة_مسير,
     نشطة: منطقي,
@@ -182,19 +181,20 @@
     // The function is lowered for the ownership legality analysis only
     // (سياق_دوال_خفض.للتحليل).
     للتحليل: منطقي
-};
+}
 
-عام نوع هدف_دالة_خفض =
-    | داخلية بنوع معرف_دالة_مسير
-    | خارجية بنوع معرف_دالة_خارجية_مسير
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد هدف_دالة_خفض {
+    داخلية بنوع معرف_دالة_مسير,
+    خارجية بنوع معرف_دالة_خارجية_مسير,
+}
 
 // Canonical concrete function-instance identity used by monomorphization and
 // MSIR function lookup. The complete substitution set is part of the key.
-عام نوع طلب_مثيل_دالة_خفض = {
+عام بنية طلب_مثيل_دالة_خفض {
     الرمز: معرف_رمز,
     استبدالات_النوع: متجه ربط_استبدال_نوع
-};
+}
 
 عرف ربطا_استبدال_مثيل_متساويان(أ: ربط_استبدال_نوع, ب: ربط_استبدال_نوع): منطقي {
     أرجع معرفا_رمز_متساويان(أ.المعامل, ب.المعامل)
@@ -295,13 +295,13 @@
     أرجع الناتج;
 }
 
-عام نوع ربط_دالة_خفض = {
+عام بنية ربط_دالة_خفض {
     الرمز: معرف_رمز,
     استبدالات_النوع: متجه ربط_استبدال_نوع,
     الهدف: هدف_دالة_خفض,
     المعاملات: متجه معرف_نوع,
     الناتج: اختياري معرف_نوع
-};
+}
 
 // A module-level value an enum constructor builds from constants
 // (`let c: Color = Color.Red();`, `let s: Shape = Shape.Circle(2);`). MSIR
@@ -311,18 +311,18 @@
 // the instructions of a constructor call, which every consumer (the native
 // and LLVM backends, wasm, the interpreter) already handles. النوع is the
 // value's MSIR representation Type and الترتيب the constructor's ordinal.
-عام نوع ثابت_موسوم_خفض = {
+عام بنية ثابت_موسوم_خفض {
     النوع: معرف_نوع,
     الترتيب: طبيعي,
     الحمولات: متجه حمولة_ثابت_موسوم_خفض
-};
+}
 
 // One payload: a scalar or text constant with its payload Type, or a
 // nested constructor value.
-عام نوع حمولة_ثابت_موسوم_خفض =
-    | ثابت بنوع (ثابت_مسير, معرف_نوع)
-    | موسوم بنوع صندوق ثابت_موسوم_خفض
-;
+عام تعداد حمولة_ثابت_موسوم_خفض {
+    ثابت بنوع (ثابت_مسير, معرف_نوع),
+    موسوم بنوع صندوق ثابت_موسوم_خفض,
+}
 
 عام عرف انسخ_ثابت_موسوم_خفض(الثابت: &ثابت_موسوم_خفض): ثابت_موسوم_خفض {
     ليكن الحمولات: متغير متجه حمولة_ثابت_موسوم_خفض = [];
@@ -345,11 +345,11 @@
     أرجع الناتج;
 }
 
-عام نوع هدف_قيمة_عليا_خفض =
-    | ثابت بنوع ثابت_مسير
-    | عام بنوع معرف_عام_مسير
-    | موسوم بنوع ثابت_موسوم_خفض
-;
+عام تعداد هدف_قيمة_عليا_خفض {
+    ثابت بنوع ثابت_مسير,
+    عام بنوع معرف_عام_مسير,
+    موسوم بنوع ثابت_موسوم_خفض,
+}
 
 عام عرف انسخ_هدف_قيمة_عليا_خفض(الهدف: &هدف_قيمة_عليا_خفض): هدف_قيمة_عليا_خفض {
     طابق *الهدف مع
@@ -363,14 +363,14 @@
     };
 }
 
-عام نوع ربط_قيمة_عليا_خفض = {
+عام بنية ربط_قيمة_عليا_خفض {
     الرمز: معرف_رمز,
     النوع: معرف_نوع,
     قابل_للكتابة: منطقي,
     الهدف: هدف_قيمة_عليا_خفض
-};
+}
 
-عام نوع سياق_دوال_خفض = {
+عام بنية سياق_دوال_خفض {
     الدوال: متجه ربط_دالة_خفض,
     فهرس_الدوال: الخريطة<طلب_مثيل_دالة_خفض, طبيعي>,
     القيم_العليا: متجه ربط_قيمة_عليا_خفض,
@@ -398,30 +398,32 @@
     // (semantic_lowering.sn, للتحليل): a conversion it cannot represent
     // keeps its operand, since nothing runs it.
     للتحليل: منطقي
-};
+}
 
-عام نوع دالة_تتبع_مستدع_خفض = {
+عام بنية دالة_تتبع_مستدع_خفض {
     الدالة: معرف_دالة_مسير,
     الغلاف: معرف_دالة_مسير
-};
+}
 
 // A call's place: its span's start, its 1-based line and column.
-عام نوع موقع_مستدع_خفض = {
+@@اشتق(نسخ، استنساخ)
+عام بنية موقع_مستدع_خفض {
     المصدر: ط32,
     البايت: ط32,
     السطر: طبيعي,
     العمود: طبيعي
-};
+}
 
-عام نوع ملف_موقع_خفض = {
+عام بنية ملف_موقع_خفض {
     المصدر: ط32,
     العام: معرف_عام_مسير
-};
+}
 
-عام نوع وصف_صحيح_خفض = {
+@@اشتق(نسخ، استنساخ)
+عام بنية وصف_صحيح_خفض {
     موقع: منطقي,
     البتات: طبيعي
-};
+}
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).

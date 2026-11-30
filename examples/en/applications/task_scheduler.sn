@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.text.compare;
 
-type Task = { label: string, due: int };
+struct Task { label: string, due: int }
 
 def main(): int {
     let tasks: vector Task = [

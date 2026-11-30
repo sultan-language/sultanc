@@ -42,7 +42,7 @@ def main(): int {
             position := position + 1;
         } else {
             let end: int = token_end(&source, position);
-            let token: &string = &source[position..end];
+            let token: &string = &source[position..=end];
             tokens := tokens + 1;
             if (token == "let") { keywords := keywords + 1; };
             if (token == "12") { numbers := numbers + 1; };

@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.text.compare;
 
-type Expense = { category: string, cents: int };
+struct Expense { category: string, cents: int }
 
 def main(): int {
     let expenses: vector Expense = [

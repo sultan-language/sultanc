@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-ARGUMENT-COUNT
+// نظير: tests/ar/language/traits/reject_trait_argument_count.sn
+// A trait reference gives at most one type argument per parameter of the trait.
+trait Plus<Rhs = Self> {
+    def plus(self: &Self, other: &Rhs): int;
+}
+
+struct vec2 { x: int, y: int }
+
+impl Plus<int, int> for vec2 {
+    def plus(self: &Self, other: &int): int { return self.x + *other; }
+}
+
+def main(): int { return 0; }

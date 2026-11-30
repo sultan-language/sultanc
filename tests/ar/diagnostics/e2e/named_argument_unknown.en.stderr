@@ -1,0 +1,6 @@
+error[SULTANC-CALL-UNKNOWN-ARGUMENT-NAME]: `مساحة_المستطيل` has no parameter `الارتفاغ`; did you mean `الارتفاع`?
+  --> tests/ar/diagnostics/e2e/named_argument_unknown.sn:8:28..8:36
+   |
+ 8 |     أرجع مساحة_المستطيل(2، الارتفاغ: 3);
+   |                            ^^^^^^^^
+   |

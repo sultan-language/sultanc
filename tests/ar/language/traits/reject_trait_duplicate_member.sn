@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-DUPLICATE-MEMBER
+// نظير: tests/en/language/traits/reject_trait_duplicate_member.sn
+// تصرح السمة بكل دالة مرة واحدة.
+سمة شكل {
+    عرف المساحة(هذا: &الذات): عدد;
+    عرف المساحة(هذا: &الذات): عدد;
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

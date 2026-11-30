@@ -17,7 +17,7 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.builtins_generated;
 
-عام نوع حالة_تنفيذ_مفسر = {
+عام بنية حالة_تنفيذ_مفسر {
     الهدف: واصف_هدف,
     المكدس: متجه إطار_تفسير_مسير,
     عمق_المكدس: طبيعي,
@@ -64,8 +64,12 @@
     عناوين_الأماكن: متجه مكان_تشغيل,
     // Handles of the libraries `run` loaded (-l), in command-line order
     // (load_libraries.sn): searched for an extern before the global scope.
-    مقابض_المكتبات: متجه ط64
-};
+    مقابض_المكتبات: متجه ط64,
+    // std.intrinsics' cycle counter: the interpreter has no hardware tick
+    // counter, so each read gives the count of reads so far (1, 2, ...),
+    // strictly increasing and the same on every run.
+    قراءات_عداد_الدورات: طبيعي
+}
 
 // The first address of a place read as an integer: nonzero, 16-byte aligned,
 // above every address std's allocator reserves on a 64-bit host.
@@ -95,10 +99,10 @@
 }
 
 // A library the bridge opened: its name as declared and the loader's handle.
-عام نوع مكتبة_مفتوحة_مفسر = {
+عام بنية مكتبة_مفتوحة_مفسر {
     الاسم: متجه ط8,
     المقبض: ط64
-};
+}
 
 // What the interpreter needs of a function on every call and every operand
 // read, derived once from the verified program: the slot count, the entry block, the
@@ -106,14 +110,14 @@
 // its Type through the registry (وصف_رقمي_لنوع_مفسر) instead of on every
 // read. صالح is false when the program lacks something a call needs; the
 // call then takes the checked path, which reports what is missing.
-عام نوع واصف_دالة_مفسر = {
+عام بنية واصف_دالة_مفسر {
     مهيأ: منطقي,
     صالح: منطقي,
     عدد_الخانات: طبيعي,
     المدخل: معرف_كتلة_مسير,
     المعاملات: متجه طبيعي,
     الأوصاف: متجه طبيعي
-};
+}
 
 // The numeric descriptor of a Type: width * 8 + signed * 4 + kind for a
 // number, kind 1 for an integer of 1 to 64 bits, 2 for a character, 3 for a
@@ -243,7 +247,7 @@
 // range, LLVM's jump-table density), otherwise the tags sorted for binary
 // search. Previously only switches dense from tag zero were indexed and every
 // other switch scanned its cases linearly.
-عام نوع فهرس_فرع_متعدد_مفسر = {
+عام بنية فهرس_فرع_متعدد_مفسر {
     مهيأ: منطقي,
     كثيف: منطقي,
     الأدنى: طبيعي,
@@ -252,7 +256,7 @@
     // Sparse: ascending tags and the case index of each.
     الوسوم_المرتبة: متجه طبيعي,
     مواضع_الوسوم: متجه طبيعي
-};
+}
 
 عرف فهرس_فرع_متعدد_مفسر_فارغ(): فهرس_فرع_متعدد_مفسر {
     ليكن الجدول: متجه اختياري طبيعي = [];
@@ -320,10 +324,10 @@
 }
 
 // The active-frame query returns the live stack position, not a copied frame.
-عام نوع نتيجة_فهرس_فرع_مفسر =
-    | افتراضي
-    | حالة بنوع طبيعي
-;
+عام تعداد نتيجة_فهرس_فرع_مفسر {
+    افتراضي,
+    حالة بنوع طبيعي,
+}
 
 // Dense switches select in O(1); sparse ones in O(log n) by binary search.
 عام عرف ابحث_فهرس_فرع_متعدد_مفسر(
@@ -372,10 +376,10 @@
     أرجع نتيجة_فهرس_فرع_مفسر.افتراضي();
 }
 
-عام نوع نتيجة_إطار_نشط =
-    | موجود بنوع طبيعي
-    | أخفق بنوع فشل_تفسير_مسير
-;
+عام تعداد نتيجة_إطار_نشط {
+    موجود بنوع طبيعي,
+    أخفق بنوع فشل_تفسير_مسير,
+}
 
 عام عرف حالة_تنفيذ_مفسر_جديدة(الهدف: واصف_هدف): حالة_تنفيذ_مفسر {
     ليكن المكدس: متجه إطار_تفسير_مسير = [];
@@ -410,7 +414,8 @@
         المكتبات_المفتوحة: المكتبات_المفتوحة,
         عناوين_الخارجيات: عناوين_الخارجيات,
         عناوين_الأماكن: [],
-        مقابض_المكتبات: []
+        مقابض_المكتبات: [],
+        قراءات_عداد_الدورات: 0
     };
     أرجع الحالة;
 }
@@ -723,10 +728,10 @@
     أرجع صواب;
 }
 
-عام نوع نتيجة_سحب_إطار =
-    | مسحوب بنوع (معرف_دالة_مسير, اختياري استمرار_إرجاع_مفسر)
-    | أخفق بنوع فشل_تفسير_مسير
-;
+عام تعداد نتيجة_سحب_إطار {
+    مسحوب بنوع (معرف_دالة_مسير, اختياري استمرار_إرجاع_مفسر),
+    أخفق بنوع فشل_تفسير_مسير,
+}
 
 // Pops the active frame. Its stack position keeps the frame's slot table
 // and local cells for the next activation there (ادخل_إطار_دالة_مفسر), so a

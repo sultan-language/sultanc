@@ -1,0 +1,42 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/bound_through_blanket_impl.sn
+// A blanket impl with a bound, `impl<T: Named> Show for T`, implements Show
+// for each type that implements Named, and proves `T: Show` for them. An
+// impl of Show for a type of this package that does not implement Named
+// does not overlap it: no other package can make that type implement Named.
+// A call selects the impl whose header matches and whose bounds hold.
+trait Named {
+    def code(self: &Self): int;
+}
+
+trait Show {
+    def show(self: &Self): int;
+}
+
+struct book { pages: int }
+struct plain { size: int }
+
+impl Named for book {
+    def code(self: &Self): int { return self.pages; }
+}
+
+impl<T: Named> Show for T {
+    def show(self: &Self): int { return Named.code(self) * 2; }
+}
+
+impl Show for plain {
+    def show(self: &Self): int { return self.size; }
+}
+
+def present<T: Show>(x: &T): int {
+    return Show.show(x);
+}
+
+def main(): int {
+    let b: book = { pages: 10 };
+    let p: plain = { size: 2 };
+    // 20 + 20 + 2
+    return present(&b) + Show.show(&b) + present(&p);
+}

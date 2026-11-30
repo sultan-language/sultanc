@@ -1,0 +1,34 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/lanes_arithmetic.sn
+// `simd<T, N>` (docs/en/reference/simd.md): N lanes of T filling 128 bits, Copy,
+// with the operators lane by lane. Integer lanes wrap (250 + 10 is 4 in a
+// u8 lane); float lanes follow IEEE 754. `splat` fills every lane, `lane`
+// reads one, `with_lane` replaces one and `sum` adds them.
+import std.simd;
+
+def scale(v: simd<f32, 4>, k: f32): simd<f32, 4> {
+    let factor: simd<f32, 4> = splat(k);
+    return v * factor;
+}
+
+def main(): int {
+    let a: simd<f32, 4> = splat(1.5);
+    let c: simd<f32, 4> = scale(a, 2.0) + a;
+    let total: mutable int = sum(c) as int;
+    let bytes: simd<u8, 16> = splat(250);
+    let ten: simd<u8, 16> = splat(10);
+    let wrapped: simd<u8, 16> = bytes + ten;
+    total := total + (lane(wrapped, 15) as int);
+    let w: simd<i32, 4> = splat(7);
+    let three: simd<i32, 4> = with_lane(w, 2, 3);
+    let neg: simd<i32, 4> = -three;
+    total := total + (sum(three) as int) + (lane(neg, 2) as int);
+    let bits: simd<u32, 4> = splat(12);
+    let low: simd<u32, 4> = splat(10);
+    total := total + (lane(bits & low, 0) as int) + (lane(bits >> low, 1) as int);
+    // 18 + 4 + 24 - 3 + 8 + 0
+    return total - 9;
+}

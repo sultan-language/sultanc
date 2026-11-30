@@ -9,16 +9,22 @@
 // is independent of its source, and records that own text still copy deeply.
 import std.text.compare;
 
-type Cell = { a: uint };
-type Mixed = { x: i32, y: f64, z: u8 };
-type Point = { x: i64, y: i64 };
-type Placed = { at: Point, weight: u16, tag: u8 };
-type Kind =
-    | small
-    | big of i64
-    | pair of (i32, i32)
-;
-type Named = { name: string, id: int };
+@@derive(Clone)
+struct Cell { a: uint }
+@@derive(Clone)
+struct Mixed { x: i32, y: f64, z: u8 }
+@@derive(Clone)
+struct Point { x: i64, y: i64 }
+@@derive(Clone)
+struct Placed { at: Point, weight: u16, tag: u8 }
+@@derive(Clone)
+enum Kind {
+    small,
+    big of i64,
+    pair of (i32, i32),
+}
+@@derive(Clone)
+struct Named { name: string, id: int }
 type Count = u16;
 
 def copy_cells(value: &vector Cell): vector Cell {

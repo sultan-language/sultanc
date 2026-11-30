@@ -68,7 +68,9 @@ class Token:
 
 def _load_registry() -> tuple[dict[str, str], list[str]]:
     keyword_re = re.compile(r'^SULTANC__KEYWORD__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$')
-    deprecated_re = re.compile(r'^SULTANC__KEYWORD_DEPRECATED__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$')
+    # A renamed spelling (SULTANC__KEYWORD_RENAMED__) is the old keyword in a
+    # source not yet migrated, so it lexes as that keyword here.
+    renamed_re = re.compile(r'^SULTANC__KEYWORD_(?:RENAMED|DEPRECATED)__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$')
     bool_re = re.compile(r'^SULTANC__BOOL_KEYWORD__\("([^"]+)",\s*"([^"]+)",\s*([01])\)$')
     op_re = re.compile(r'^SULTANC__OPERATOR__\(([A-Z0-9_]+),\s*"([^"]+)"\)$')
     keywords: dict[str, str] = {}
@@ -78,7 +80,7 @@ def _load_registry() -> tuple[dict[str, str], list[str]]:
         if m := keyword_re.fullmatch(line):
             keywords[identity(m.group(2))] = m.group(1)
             keywords[identity(m.group(3))] = m.group(1)
-        elif m := deprecated_re.fullmatch(line):
+        elif m := renamed_re.fullmatch(line):
             keywords[identity(m.group(2))] = m.group(1)
             keywords[identity(m.group(3))] = m.group(1)
         elif m := bool_re.fullmatch(line):

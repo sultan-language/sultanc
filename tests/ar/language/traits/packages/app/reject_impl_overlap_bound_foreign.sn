@@ -1,0 +1,23 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-OVERLAP
+// رسم-الحزم: ../graph.toml
+// نظير: tests/en/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn
+// خرج-تشخيص-عربي: reject_impl_overlap_bound_foreign.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_impl_overlap_bound_foreign.en.stderr
+// لا ينفذ `متجه عدد` اليوم `شكل` من geometry، لكن geometry أو المكتبة القياسية
+// قد تضيف ذلك التنفيذ، فلا يفصل القيد بين التنفيذين.
+استورد هندسة.shapes;
+
+سمة اعرض {
+    عرف اعرضه(هذا: &الذات): عدد;
+}
+
+نفذ<ق: شكل> اعرض لكل ق {
+    عرف اعرضه(هذا: &الذات): عدد { أرجع 1; }
+}
+
+نفذ اعرض لكل متجه عدد {
+    عرف اعرضه(هذا: &الذات): عدد { أرجع 2; }
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

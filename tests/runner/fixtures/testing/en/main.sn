@@ -10,17 +10,17 @@ import std.process.exit;
 import std.error.failure;
 
 @@test
-def doubles(): void {
+def doubles(): unit {
     assert(double(2) == 4);
 }
 
 @@test
-def assertion_fails(): void {
+def assertion_fails(): unit {
     assert(double(2) == 5);
 }
 
 @@test
-def panics(): void {
+def panics(): unit {
     panic("something went wrong");
 }
 
@@ -33,7 +33,7 @@ def returns_error(): result int, Error {
 }
 
 @@test
-def exits_seven(): void {
+def exits_seven(): unit {
     exit(7);
 }
 

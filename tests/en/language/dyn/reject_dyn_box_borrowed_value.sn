@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-IMPLEMENTED
+// نظير: tests/ar/language/dyn/reject_dyn_box_borrowed_value.sn
+// `box dyn Job` holds no borrow: it is `box dyn Job + Detached`
+// (docs/en/reference/traits.md, "Send, Sync and Detached"), so a boxed value
+// cannot carry a borrow past its source. `lens` holds a view of `values`.
+trait Job {
+    def run(self: &Self): int;
+}
+struct lens { part: [] int }
+impl Job for lens {
+    def run(self: &Self): int { return self.part[0]; }
+}
+
+def main(): int {
+    let values: vector int = [1, 2];
+    let l: lens = { part: values[0..1] };
+    let job: box dyn Job = box l;
+    return 0;
+}

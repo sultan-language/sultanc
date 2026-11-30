@@ -61,14 +61,15 @@
 // still verifies.
 
 // The functions a request's consumer keeps.
-عام نوع نطاق_تحسين_مسير =
+@@اشتق(نسخ، استنساخ)
+عام تعداد نطاق_تحسين_مسير {
     // `check`: compile-time evaluation is all that runs.
-    | وقت_الترجمة_فقط
+    وقت_الترجمة_فقط,
     // `run` and executables.
-    | ما_يبلغه_البدء
+    ما_يبلغه_البدء,
     // Objects, shared libraries, relocatable objects and target modules.
-    | كل_الدوال
-;
+    كل_الدوال,
+}
 
 // How much the pipeline does, one level per -O of the command line (the
 // same for the Native backend, LLVM, `run` and `check`; no -O is -O0):
@@ -83,12 +84,12 @@
 //   افتراضي  -O2  every pass above: what the compiler builds itself with.
 //   عال      -O3  as -O2, with more inlining rounds (عدد_جولات_تضمين_عال), so
 //                 deeper chains of small calls are inlined.
-عام نوع مستوى_تحسين_مسير =
-    | بلا
-    | منخفض
-    | افتراضي
-    | عال
-;
+عام تعداد مستوى_تحسين_مسير {
+    بلا,
+    منخفض,
+    افتراضي,
+    عال,
+}
 
 // The inlining rounds of each level (msir_inlining.sn): -O2 keeps the
 // pass's own count, -O3 doubles it, -O1 inlines nothing.

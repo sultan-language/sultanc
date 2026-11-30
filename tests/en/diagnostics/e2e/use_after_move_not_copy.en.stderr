@@ -1,0 +1,17 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `a`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/use_after_move_not_copy.sn:14:20..14:21
+    |
+ 14 |     return b.top - a.top;
+    |                    ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/use_after_move_not_copy.sn:12:5..12:40
+    |
+ 12 |     let a: place = { left: 1, top: 2 };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/use_after_move_not_copy.sn:13:20..13:21
+    |
+ 13 |     let b: place = a;
+    |                    ^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves

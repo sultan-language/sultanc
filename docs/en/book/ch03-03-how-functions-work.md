@@ -16,7 +16,7 @@ def main(): int {
     return 0;
 }
 
-def another_function(): void {
+def another_function(): unit {
     println("Hello from another function");
 }
 ```
@@ -28,7 +28,7 @@ Hello from another function
 
 `def` starts a function definition, followed by the name, the parameters in parentheses, a colon and
 the type of value the function gives back. `another_function` gives back nothing, which is written
-`void`. A `void` function needs no `return` at its end.
+`unit`. A `unit` function needs no `return` at its end.
 
 `main` calls `another_function` by writing its name and parentheses. Functions may be defined in any
 order in a file: `main` can call a function defined below it.
@@ -43,8 +43,8 @@ import std.io.println;
 import std.text.number;
 import std.text.transform;
 
-def print_measurement(value: int, unit: &string): void {
-    println(concat(&int_to_text(value), unit));
+def print_measurement(value: int, unit_value: &string): unit {
+    println(concat(&int_to_text(value), unit_value));
 }
 
 def main(): int {
@@ -188,7 +188,7 @@ A parameter is a variable like any other, and immutable unless its type says `mu
 import std.io.println;
 import std.text.number;
 
-def countdown(n: mutable int): void {
+def countdown(n: mutable int): unit {
     while (n > 0) {
         println(int_to_text(n));
         n := n - 1;
@@ -220,7 +220,7 @@ the variable through `*`:
 import std.io.println;
 import std.text.number;
 
-def add_bonus(score: &mutable int, bonus: int): void {
+def add_bonus(score: &mutable int, bonus: int): unit {
     *score := *score + bonus;
 }
 
@@ -296,12 +296,37 @@ def main(): int {
 Every recursive function needs a case that does not call itself, here `n <= 1`. Without it, the
 function would call itself until the program runs out of memory for calls.
 
+## Naming arguments and leaving them out
+
+A call may name an argument instead of placing it, `name: value`, and a parameter may declare a default,
+`= value`, which a call that leaves the parameter out takes:
+
+```sultan
+def area_of(width: int, height: int = 1, scale: int = 1): int {
+    return width * height * scale;
+}
+
+def main(): int {
+    let a: int = area_of(3);                    // 3 * 1 * 1
+    let b: int = area_of(3, scale: 2);          // 3 * 1 * 2
+    let c: int = area_of(width: 4, scale: 2);   // 4 * 1 * 2
+    return a + b + c;
+}
+```
+
+Named arguments follow the positional ones, in their parameters' order, and may leave out a parameter
+that has a default. A default is a constant: a literal, a named
+constant, a constructor of constants or `[]`. A parameter may also declare other spellings with `alias`
+(`width alias العرض: int`), so a call can name it in either language.
+[Functions and calls](../reference/functions-and-calls.md) gives the full rules.
+
 ## Summary
 
 - `def name(param: type, …): return_type { … }` defines a function; every type is written.
-- A function that gives back nothing returns `void`.
+- A function that gives back nothing returns `unit`.
 - `return` gives back a value and ends the function. Every path of a function that returns a value must
   reach one.
 - Parameters are immutable unless `mutable`; changing one does not change the caller's value.
 - `&mutable T` lets a function change its caller's variable, through `*`.
 - A tuple returns two or more values at once.
+- A call may name its arguments (`f(1, scale: 2)`) and leave out the parameters that have a default (`scale: int = 1`).

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-FORMAT-STRING
+// نظير: tests/ar/stdlib/fmt/reject_format_positional_after_named.sn
+// Reason: format.positional-after-named. Positional arguments come first,
+// then the named ones.
+import std.fmt.fmt;
+
+def main(): int {
+    match format("{x} {}", [fmt_arg.named("x", fmt_arg.int(1)), fmt_arg.int(2)]) with
+    | result.ok(_) -> { return 0; }
+    | result.err(_) -> { return 1; };
+}

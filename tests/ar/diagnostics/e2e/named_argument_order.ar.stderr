@@ -1,0 +1,6 @@
+خطأ[SULTANC-CALL-NAMED-ARGUMENT-ORDER]: تتبع الحجج المسماة ترتيب المعاملات: اكتب ⁨`أ`⁩ قبل ⁨`ب`⁩
+  --> tests/ar/diagnostics/e2e/named_argument_order.sn:8:27..8:28
+   |
+ 8 |     أرجع ضع_الأرقام(ب: 3، أ: 2);
+   |                           ^
+   |

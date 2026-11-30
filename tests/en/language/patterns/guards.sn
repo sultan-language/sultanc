@@ -12,8 +12,8 @@
 import std.os.allocation;
 import std.text.number;
 
-type Shape = | Circle of int | Square of int | Dot;
-type Named = | One of string | Two of (string, string) | Nothing;
+enum Shape { Circle of int, Square of int, Dot }
+enum Named { One of string, Two of (string, string), Nothing }
 
 def classify(value: int): int {
     match value with

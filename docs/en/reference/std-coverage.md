@@ -31,6 +31,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | `std.unicode.*` | categories, properties, case mapping, normalization, segmentation |
 | `std.collections.*` | maps, sets, B-trees, deque, heap, bit set, sorting, vector utilities |
 | `std.math.*` | integer and float math, wrapping arithmetic, trigonometry |
+| `std.intrinsics` | bit counts, byte swaps, rotations, spin hint, fences, cycle counter ([no inline assembly](intrinsics.md)) |
 | `std.random.prng`, `std.os.entropy` | a seeded generator and OS entropy |
 | `std.encoding.*`, `std.json`, `std.toml`, `std.csv`, `std.uri`, `std.mime`, `std.uuid`, `std.version` | data formats and identifiers |
 | `std.crypto.*`, `std.hash.*`, `std.checksum` | hashes, MACs, KDFs, AEADs, signatures, big numbers, non-cryptographic hashes, CRCs |
@@ -177,6 +178,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 |---|---|---|
 | Integer: checked and saturating ops, gcd, powers, bits | `std.math.integer` | present |
 | Wrapping, checked and saturating ops for every width | `std.math.wrapping` | present |
+| Leading and trailing zeros, one bits, byte swap and rotations for every width, as machine instructions | `std.intrinsics` | present |
 | Float bit patterns | `std.math.float` (`f64_to_bits`, `f64_from_bits`) | present |
 | Float: sqrt, exp, ln, pow, rounding, hyperbolic, inverse trigonometry | `std.math.float`. sqrt, abs, min, max, copysign and, where the target has them, floor, ceil, trunc, round_ties_even and mul_add are single instructions (compiler float primitives). | present |
 | Float: copysign, round_ties_even, mul_add | `std.math.float` (`copysign_f64`, `round_ties_even_f64`, `mul_add_f64`, and the `f32` forms) | present |
@@ -236,7 +238,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | Condition variables | `std.sync.condvar` (`condvar`: `wait`, `wait_timeout`, `wait_while`, `notify_one`, `notify_all`) | present |
 | One-time initialization | `std.sync.once` (`once`, `once_lock` with `get`, `get_or_init`, `set`) | present |
 | Channels | `std.sync.channel`: unbounded and bounded, `send`, `try_send`, `recv`, `try_recv`, `recv_timeout`, disconnection errors both ways; a bound of 0 holds one value (no rendezvous) | present |
-| Data-race freedom | the spawn capture check ([Type system](type-system.md#thread-capture-rules)): no raw pointer outside `unsafe`, no borrowed reference, no writable module variable in a closure sent to another thread | partial: captured closures and calls are not inspected |
+| Data-race freedom | the auto traits `Send`, `Sync` and `Detached` ([Traits](traits.md#send-sync-and-detached)): a sent closure captures only `Send` values and holds no borrow; writable module variables are reached only inside `unsafe` | complete |
 | Scoped threads, thread-locals, barriers | none | missing |
 
 ## error

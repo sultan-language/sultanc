@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// نظير: tests/ar/language/dyn/reject_dyn_upcast_not_supertrait.sn
+// An upcast goes to a supertrait only: `Other` is no supertrait of `Mid`,
+// though the value's type implements both.
+trait Base { def id(self: &Self): int; }
+trait Mid: Base { def mid(self: &Self): int; }
+trait Other { def other(self: &Self): int; }
+
+struct cell { v: int }
+
+impl Base for cell { def id(self: &Self): int { return 1; } }
+impl Mid for cell { def mid(self: &Self): int { return 2; } }
+impl Other for cell { def other(self: &Self): int { return 3; } }
+
+def main(): int {
+    let x: cell = { v: 1 };
+    let m: &dyn Mid = &x;
+    let o: &dyn Other = m;
+    return o.other();
+}

@@ -8,14 +8,14 @@
 // block vouches for the address. The reference reads and writes the
 // pointer's address and owns nothing. Safe references keep every check
 // (reject_borrow_through_pointer_cast.sn, reject_escape_beside_pointer.sn).
-نوع خلية = { القيمة: عدد, الوسم: نص };
+بنية خلية { القيمة: عدد, الوسم: نص }
 
 // Returns a reference made from a pointer to its own local: no escape error,
 // and the result dangles. It is the caller's responsibility never to read it.
 عرف معلق(): &عدد {
     ليكن المحلي: عدد = 5;
     ليكن م: *عدد = &المحلي;
-    غير_آمن { أرجع م مثل &عدد; }
+    خطر { أرجع م مثل &عدد; }
 }
 
 عرف اقرأ(ر: &عدد): عدد {
@@ -25,7 +25,7 @@
 عرف الرئيسية(): عدد {
     ليكن ق: متغير عدد = 1;
     ليكن م: *متغير عدد = &متغير ق;
-    غير_آمن {
+    خطر {
         // Written through the pointer-derived reference.
         ليكن ك: &متغير عدد = م مثل &متغير عدد;
         *ك := 7;
@@ -41,7 +41,7 @@
     // A record, through a pointer to it.
     ليكن خ: خلية = { القيمة: 40, الوسم: «ab» };
     ليكن مخ: *خلية = &خ;
-    غير_آمن {
+    خطر {
         ليكن رخ: &خلية = مخ مثل &خلية;
         إذا ((*رخ).القيمة != 40 || الطول((*رخ).الوسم) != 2) { أرجع 3; };
     };
@@ -49,7 +49,7 @@
     // A pointer copied first, and a pointer made from a safe reference.
     ليكن النسخة: *متغير عدد = م;
     ليكن من_مرجع: *عدد = (&ق) مثل *عدد;
-    غير_آمن {
+    خطر {
         إذا (اقرأ(النسخة مثل &عدد) != 3 || اقرأ(من_مرجع مثل &عدد) != 3) { أرجع 4; };
     };
 

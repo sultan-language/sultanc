@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: top_level_record_initializer.en.stderr
 // A top-level value has no record literal form: a diagnostic at the
 // literal with a help (it was an internal parser failure).
-type size = { width: int, label: string };
+struct size { width: int, label: string }
 let origin: size = { width: 3, label: "x" };
 def main(): i32 {
     return 0;

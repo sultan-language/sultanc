@@ -16,12 +16,12 @@
 // match arm, and a reference stored into a record member, a vector element
 // and appended to a vector that outlive the local. Each function reports its
 // first error.
-type Pair = { a: int, b: int };
-type Holder = { item: &int };
-type Choice =
-    | one of int
-    | other
-;
+struct Pair { a: int, b: int }
+struct Holder { item: &int }
+enum Choice {
+    one of int,
+    other,
+}
 
 def int_in_branch(flag: bool): int {
     let outer: int = 1;

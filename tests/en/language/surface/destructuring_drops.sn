@@ -15,14 +15,14 @@
 import std.os.allocation;
 import std.text.number;
 
-type Inner = { label: string, items: vector string };
-type Rec = { name: string, id: int, tags: vector string, inner: Inner, callback: fn(int): int };
-type Shape =
-    | Named of Rec
-    | Pair of (string, string)
-    | Empty
-;
-type Holder<T> = { item: T, extra: string };
+struct Inner { label: string, items: vector string }
+struct Rec { name: string, id: int, tags: vector string, inner: Inner, callback: fn(int): int }
+enum Shape {
+    Named of Rec,
+    Pair of (string, string),
+    Empty,
+}
+struct Holder<T> { item: T, extra: string }
 
 // Seven characters, owned (heap) text.
 def text(i: int): string { return int_to_text(1000000 + i); }

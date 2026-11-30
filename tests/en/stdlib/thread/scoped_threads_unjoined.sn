@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/thread/scoped_threads_unjoined.sn
+// `scope` joins, before it returns, every thread spawned through the scope
+// that the closure did not join: each thread below writes its slot through a
+// writable reference and nothing joins it, yet both values are there once
+// `scope` has returned. A handle the closure joins is not joined again.
+import std.thread.thread;
+
+def put(r: &mutable int, value: int): unit { *r := value; }
+
+def start(s: &mutable thread_scope, first: &mutable int, second: &mutable int): int {
+    let a: scoped_handle<unit> = s.spawn(fn(): unit -> put(first, 20));
+    let b: scoped_handle<unit> = s.spawn(fn(): unit -> put(second, 20));
+    let c: mutable scoped_handle<int> = s.spawn(fn(): int -> 2);
+    return c.join();
+}
+
+def main(): int {
+    let x: mutable int = 0;
+    let y: mutable int = 0;
+    let rx: &mutable int = &mutable x;
+    let ry: &mutable int = &mutable y;
+    let two: int = scope(fn(s: &mutable thread_scope): int -> start(s, rx, ry));
+    return x + y + two;
+}

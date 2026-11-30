@@ -5,29 +5,43 @@
 // ownership analysis on MSIR (compiler/msir/ssf); destruction is drop
 // elaboration's (compiler/msir/drop_elaboration.sn), and its execution the
 // runtime's.
-عام نوع صنف_ذاكرة =
-    | عادي
-    | مملوك
-    | مستعار
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد صنف_ذاكرة {
+    عادي,
+    مملوك,
+    مستعار,
+}
+
+// How a read of a value moves it (design: Copy and Clone): an owning value
+// moves; a value of a `Copy` type is copied; any other is move-only: moved
+// like an owning value, and destroyed with no code. Until the migration to
+// explicit `Copy` ends, a move-only value is still copied by a read, and the
+// copy is reported (frontend/types/implicit_copies.sn).
+عام تعداد صنف_نقل {
+    مملوك,
+    منسوخ,
+    نقل_فقط,
+}
 
 // One coherent analysis value keeps classification and release responsibility together.
-عام نوع حقائق_ذاكرة_نوع = {
+@@اشتق(نسخ، استنساخ)
+عام بنية حقائق_ذاكرة_نوع {
     الصنف: صنف_ذاكرة,
     يتطلب_تحريرا: منطقي,
     يحتوي_مملوكا: منطقي,
     يحتوي_مستعارا: منطقي,
     يحتوي_استعارة_حصرية: منطقي
-};
+}
 
 // Memory reports Type-contract failures structurally and never substitutes fake Type identities.
-عام نوع خطأ_ذاكرة_نوع =
-    | معرف_نوع_غير_صالح بنوع معرف_نوع
-    | دورة_ملكية_نوع بنوع معرف_نوع
-    | بنية_سجل_غير_متاحة بنوع معرف_نوع
-    | حقل_سجل_غير_متاح بنوع (معرف_نوع, طبيعي)
-    | بنية_نوع_موسوم_غير_متاحة بنوع معرف_نوع
-    | منشئ_نوع_غير_متاح بنوع (معرف_نوع, طبيعي)
-    | حمولة_منشئ_غير_متاحة بنوع (معرف_نوع, طبيعي, طبيعي)
-    | شكل_نوع_غير_متوقع بنوع معرف_نوع
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد خطأ_ذاكرة_نوع {
+    معرف_نوع_غير_صالح بنوع معرف_نوع,
+    دورة_ملكية_نوع بنوع معرف_نوع,
+    بنية_سجل_غير_متاحة بنوع معرف_نوع,
+    حقل_سجل_غير_متاح بنوع (معرف_نوع, طبيعي),
+    بنية_نوع_موسوم_غير_متاحة بنوع معرف_نوع,
+    منشئ_نوع_غير_متاح بنوع (معرف_نوع, طبيعي),
+    حمولة_منشئ_غير_متاحة بنوع (معرف_نوع, طبيعي, طبيعي),
+    شكل_نوع_غير_متوقع بنوع معرف_نوع,
+}

@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: functions
-type Ops = { first: fn(i32): i32, second: fn(i32): i32 };
+struct Ops { first: fn(i32): i32, second: fn(i32): i32 }
 
 def twice(value: i32): i32 { return value + value; }
 def plus_two(value: i32): i32 { return value + 2; }

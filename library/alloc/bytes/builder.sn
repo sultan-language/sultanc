@@ -1,9 +1,9 @@
 // Reusable byte builder. The backing vector length is storage capacity while
 // `العدد` is the logical byte length, allowing clear/reuse without reallocating.
-عام نوع باني_بايتات = {
+عام بنية باني_بايتات {
     المخزن: متجه ط8,
     العدد: طبيعي
-};
+}
 
 عرف سعة_نمو_باني_البايتات(الحالية: طبيعي, المطلوبة: طبيعي): طبيعي {
     ليكن السعة: متغير طبيعي = الحالية;

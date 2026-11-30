@@ -10,15 +10,15 @@
 // cell until the runner stores 3 and, if any slept (state 2), wakes them all.
 // A completed Once costs one acquire load. A panic in the closure ends the
 // process (panic=abort), so there is no "poisoned" state.
-استورد تزامن.ذري;
-استورد تزامن.مشترك;
+استورد مزامنة.ذري;
+استورد مزامنة.مشترك;
 استورد نظام_التشغيل.انتظار_العنوان;
 
-عام نوع مرة = {
+عام بنية مرة {
     الحالة: ذرة_ط32,
     // An owned, never-allocated marker: a Once moves, it is never copied.
     منع_النسخ: متجه ط8
-};
+}
 عام مرادف once = مرة;
 
 // A new, incomplete once.
@@ -67,11 +67,16 @@
 // value lives in a vector of at most one element: an element is a place, so
 // a reader borrows it in place; it is appended once, under the Once, and the
 // vector never grows again, so its address stays put.
-عام نوع خلية_مرة<ق> = {
+عام بنية خلية_مرة<ق> {
     المرة: مرة,
     القيمة: مشترك<متجه ق>
-};
+}
 عام مرادف once_lock = خلية_مرة;
+
+// The value is set once, by one thread, and read by every one after.
+خطر نفذ<ق: إرسال> إرسال لكل خلية_مرة<ق> { }
+خطر نفذ<ق: إرسال + تزامن> تزامن لكل خلية_مرة<ق> { }
+خطر نفذ<ق: مستقل> مستقل لكل خلية_مرة<ق> { }
 
 // A new, empty once cell.
 عام عرف أنشئ_خلية_مرة<ق>(): خلية_مرة<ق> {
@@ -89,7 +94,7 @@
 // before the completed state, which the caller's acquire load observed.
 عرف المخزنة_في_خلية_مرة<ق>(الخلية: &خلية_مرة<ق>): &ق {
     ليكن المؤشر: *متغير متجه ق = قيمة_خلية_مرة(الخلية);
-    غير_آمن { أرجع &(*المؤشر)[0]; }
+    خطر { أرجع &(*المؤشر)[0]; }
 }
 
 // The value, if a thread has set it.
@@ -102,7 +107,7 @@
 // Store a value made by الصانع (std-internal; runs inside the Once).
 عرف خزن_في_خلية_مرة<ق>(المؤشر: *متغير متجه ق, الصانع: دالة(): ق): فراغ {
     ليكن القيمة: ق = الصانع();
-    غير_آمن { ألحق(*المؤشر, القيمة); }
+    خطر { ألحق(*المؤشر, القيمة); }
 }
 
 // The value, made by الصانع the first time;
@@ -122,7 +127,7 @@
     ليكن المؤشر: *متغير متجه ق = قيمة_خلية_مرة(الخلية);
     ليكن الحالة: &ذرة_ط32 = &(*الخلية).المرة.الحالة;
     إذا (قارن_وبدّل_ط32(الحالة, 0 مثل ط32, 1 مثل ط32, ترتيب_ذاكرة.اكتساب()) != (0 مثل ط32)) { أرجع خطأ; };
-    غير_آمن { ألحق(*المؤشر, القيمة); }
+    خطر { ألحق(*المؤشر, القيمة); }
     إذا (بدّل_ط32(الحالة, 3 مثل ط32, ترتيب_ذاكرة.إطلاق()) == (2 مثل ط32)) {
         أيقظ_الكل_عند_العنوان(الحالة);
     };

@@ -1,0 +1,31 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// A default that owns memory is a fresh value at each call that takes it, and
+// the call's parameter releases it: 10^5 calls that take an empty vector and
+// a text by default, and grow the vector, leave the allocator's live bytes
+// where they were.
+// Counterpart: tests/ar/language/calls/default_owning_value_rss_flat.sn. It
+// has no pair directive: the interpreter does not use the std allocator whose
+// counters this reads.
+import std.os.allocation;
+
+def fill_default(items: vector int = [], label: string = "default text"): int {
+    let more: mutable vector int = items;
+    append(more, 1);
+    return (length(more) as int) + (length(label) as int);
+}
+
+def main(): int {
+    let warm_up: int = fill_default();
+    if (warm_up != 13) { return 1; };
+    let before: u64 = بايتات_حية_مخصص_النظام();
+    let i: mutable int = 0;
+    while (i < 100000) {
+        if (fill_default() != 13) { return 2; };
+        i := i + 1;
+    }
+    let after: u64 = بايتات_حية_مخصص_النظام();
+    if (after != before) { return 3; };
+    return 42;
+}

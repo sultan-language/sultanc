@@ -18,11 +18,16 @@ import std.text.number;
 
 // Records of exactly 1024 and 1025 bytes (u8 fields only: alignment 1, so no
 // padding), on either side of the policy's 1 KiB threshold.
-type b8 = { a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8 };
-type b64 = { a: b8, b: b8, c: b8, d: b8, e: b8, f: b8, g: b8, h: b8 };
-type b512 = { a: b64, b: b64, c: b64, d: b64, e: b64, f: b64, g: b64, h: b64 };
-type kib = { a: b512, b: b512 };
-type kib_plus = { a: kib, b: u8 };
+@@derive(Copy, Clone)
+struct b8 { a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8 }
+@@derive(Copy, Clone)
+struct b64 { a: b8, b: b8, c: b8, d: b8, e: b8, f: b8, g: b8, h: b8 }
+@@derive(Copy, Clone)
+struct b512 { a: b64, b: b64, c: b64, d: b64, e: b64, f: b64, g: b64, h: b64 }
+@@derive(Copy, Clone)
+struct kib { a: b512, b: b512 }
+@@derive(Copy, Clone)
+struct kib_plus { a: kib, b: u8 }
 
 def zero_kib(): kib {
     let x8: b8 = { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0, g: 0, h: 0 };

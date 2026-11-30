@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-NAMED-ARGUMENT-ORDER
+// نظير: tests/ar/language/calls/reject_named_argument_order.sn
+// Named arguments are written in their parameters' order, whatever their
+// values: `a` comes before `b`.
+def place_digits(a: int, b: int): int { return a * 10 + b; }
+
+def main(): int {
+    return place_digits(b: 3, a: 2);
+}

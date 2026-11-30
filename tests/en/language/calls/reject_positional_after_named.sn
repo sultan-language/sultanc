@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-POSITIONAL-AFTER-NAMED
+// نظير: tests/ar/language/calls/reject_positional_after_named.sn
+// Positional arguments come first: one cannot follow a named one.
+def area_of(width: int, height: int): int { return width * height; }
+
+def main(): int {
+    return area_of(width: 2, 3);
+}

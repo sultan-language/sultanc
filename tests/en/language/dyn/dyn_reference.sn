@@ -1,0 +1,39 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_reference.sn
+// A `&dyn Figure` refers to a value of any type that implements `Figure`,
+// and its calls go through the table of that type. One function measures a
+// tile and a wedge; `&t` becomes a `&dyn Figure` where an argument asks for
+// one, and a generic `T: ?Sized` takes the `dyn` value as its `T`.
+trait Figure {
+    def area(self: &Self): int;
+    def corners(self: &Self): int;
+}
+
+struct tile { side: int }
+struct wedge { base: int, height: int }
+
+impl Figure for tile {
+    def area(self: &Self): int { return self.side * self.side; }
+    def corners(self: &Self): int { return 4; }
+}
+
+impl Figure for wedge {
+    def area(self: &Self): int { return self.base * self.height / 2; }
+    def corners(self: &Self): int { return 3; }
+}
+
+def measure(f: &dyn Figure): int { return f.area() + Figure.corners(f); }
+
+def area_of<T: ?Sized + Figure>(x: &T): int { return x.area(); }
+
+def main(): int {
+    let q: tile = { side: 3 };
+    let t: wedge = { base: 4, height: 5 };
+    let a: &dyn Figure = &q;
+    let b: &dyn Figure = &t;
+    // (9 + 4) + (10 + 3) + 10 + 4 + 2
+    return measure(a) + measure(&t) + area_of(b) + q.corners() + 2;
+}

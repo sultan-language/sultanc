@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN
+// رسم-الحزم: ../graph.toml
+// نظير: tests/en/language/traits/packages/app/reject_impl_orphan.sn
+// سمة من geometry لنوع مضمن: وليس أي منهما من هذه الحزمة.
+استورد هندسة.shapes;
+
+نفذ شكل لكل متجه عدد {
+    عرف المساحة(هذا: &الذات): عدد { أرجع 0; }
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

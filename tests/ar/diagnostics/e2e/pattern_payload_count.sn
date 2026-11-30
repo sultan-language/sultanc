@@ -3,7 +3,7 @@
 // نظير: tests/en/diagnostics/e2e/pattern_payload_count.sn
 // خرج-تشخيص-عربي: pattern_payload_count.ar.stderr
 // خرج-تشخيص-إنجليزي: pattern_payload_count.en.stderr
-نوع ربما = | لا_شيء_هنا | قيمة بنوع ص32;
+تعداد ربما { لا_شيء_هنا, قيمة بنوع ص32 }
 عرف الرئيسية(): ص32 {
     ليكن م: ربما = ربما.قيمة(1);
     طابق م مع

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-INHERENT
+// نظير: tests/ar/diagnostics/e2e/impl_orphan_inherent_builtin.sn
+// خرج-تشخيص-عربي: impl_orphan_inherent_builtin.ar.stderr
+// خرج-تشخيص-إنجليزي: impl_orphan_inherent_builtin.en.stderr
+impl vector int {
+    def total(self: &Self): int { return 0; }
+}
+def main(): int { return 0; }

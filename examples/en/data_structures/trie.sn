@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type Node = { terminal: bool, first: int, second: int };
+struct Node { terminal: bool, first: int, second: int }
 
 def main(): int {
     let nodes: vector Node = [

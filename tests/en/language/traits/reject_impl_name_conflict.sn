@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-NAME-CONFLICT
+// نظير: tests/ar/language/traits/reject_impl_name_conflict.sn
+// An inherent method may not take the name of a field of its type.
+struct Circle { radius: int }
+
+impl Circle {
+    def radius(self: &Self): int { return self.radius; }
+}
+
+def main(): int { return 0; }

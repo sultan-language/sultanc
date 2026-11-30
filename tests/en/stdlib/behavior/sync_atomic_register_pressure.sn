@@ -13,7 +13,7 @@ import std.sync.arc;
 import std.sync.atomic;
 import std.thread.thread;
 
-type cells = { sum: atomic_u64, cas: atomic_u64, swaps: atomic_u64, mixed: atomic_u32 };
+struct cells { sum: atomic_u64, cas: atomic_u64, swaps: atomic_u64, mixed: atomic_u32 }
 
 def deepest(c: &cells, a: u64, b: u64, d: u64, e: u64, f: u64): u64 {
     let g: u64 = a + b;
@@ -48,7 +48,7 @@ def top(shared: &arc<cells>, round: u64): u64 {
     return a + b;
 }
 
-def work(shared: arc<cells>): void {
+def work(shared: arc<cells>): unit {
     let i: mutable u64 = 0;
     let checksum: mutable u64 = 0;
     while (i < (5000 as u64)) {
@@ -60,7 +60,7 @@ def work(shared: arc<cells>): void {
 
 def start(shared: &arc<cells>): option join_handle {
     let mine: arc<cells> = arc_clone(shared);
-    match spawn(fn(): void -> work(mine)) with
+    match spawn(fn(): unit -> work(mine)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

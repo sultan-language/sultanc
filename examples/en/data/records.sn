@@ -1,5 +1,5 @@
-type Point = { x: int, y: int };
-type Rectangle = { start: Point, end: Point };
+struct Point { x: int, y: int }
+struct Rectangle { start: Point, end: Point }
 
 def main(): int {
     let start: Point = { x: 10, y: 11 };

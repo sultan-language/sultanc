@@ -7,7 +7,7 @@
 // it is rejected, even when its text is `mutable`.
 def main(): int {
     let greeting: mutable string = "hello";
-    let head: &string = &greeting[0..1];
+    let head: &string = &greeting[0..=1];
     (*head)[0] := 72 as u8;
     return length(*head);
 }

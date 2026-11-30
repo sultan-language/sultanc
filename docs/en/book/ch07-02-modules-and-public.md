@@ -10,7 +10,7 @@ Here is a module, in the file `geometry.sn`:
 <sub>Filename: geometry.sn</sub>
 
 ```sultan file=geometry.sn
-public type Rectangle = { width: int, height: int };
+public struct Rectangle { width: int, height: int }
 
 public def area(r: &Rectangle): int {
     return r.width * r.height;

@@ -48,7 +48,7 @@ def now_ms(): int {
     | result.err(_) -> { return 0; };
 }
 
-def pause_ms(ms: int): void {
+def pause_ms(ms: int): unit {
     let ignored: result int, int = sleep_ns(ms * 1000000);
 }
 
@@ -127,7 +127,7 @@ def read_until(stream: &tcp_stream, into: &mutable vector u8, needle: &vector u8
     return true;
 }
 
-def close_stream(stream: tcp_stream): void {
+def close_stream(stream: tcp_stream): unit {
     let ignored: result int, int = tcp_stream_close(stream);
 }
 
@@ -226,7 +226,7 @@ def checks(): int {
     return 0;
 }
 
-def check_then_stop(outcome: arc<atomic_u32>): void {
+def check_then_stop(outcome: arc<atomic_u32>): unit {
     let code: int = checks();
     atomic_u32_store(arc_get(&outcome), code as u32, memory_ordering.seq_cst());
     request_http_shutdown();
@@ -235,7 +235,7 @@ def check_then_stop(outcome: arc<atomic_u32>): void {
 def main(): int {
     let outcome: arc<atomic_u32> = arc_new(atomic_u32_new(100 as u32));
     let for_client: arc<atomic_u32> = arc_clone(&outcome);
-    match spawn(fn(): void -> check_then_stop(for_client)) with
+    match spawn(fn(): unit -> check_then_stop(for_client)) with
     | result.err(_) -> { return 90; }
     | result.ok(_) -> { };
     let config: http_server_config = test_config();

@@ -1,4 +1,4 @@
-type Holder = | None | Text of string;
+enum Holder { None, Text of string }
 def main(): int {
     let text: string = "hello";
     let holder: Holder = Holder.Text(text);

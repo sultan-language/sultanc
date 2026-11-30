@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-NON-EXHAUSTIVE
+// نظير: tests/ar/diagnostics/semantic/non_exhaustive_i128_minimum.sn
+// خرج-تشخيص-عربي: non_exhaustive_i128_minimum.ar.stderr
+// خرج-تشخيص-إنجليزي: non_exhaustive_i128_minimum.en.stderr
+// The ranges start one above -2^127, the least i128: no arm covers it.
+def main(): i32 {
+    let level: i128 = 7;
+    match level with
+    | -170141183460469231731687303715884105727..0 -> { return 0; }
+    | 0.. -> { return 1; }
+}

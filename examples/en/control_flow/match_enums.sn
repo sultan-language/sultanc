@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-type Signal = | Red | Amber | Green;
+enum Signal { Red, Amber, Green }
 
 def main(): int {
     let current: Signal = Signal.Green();

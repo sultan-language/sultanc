@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// نظير: tests/ar/language/traits/reject_operator_not_implemented.sn
+// `a + b` on a type that is not built-in needs an impl of Add for it.
+struct point { x: int, y: int }
+
+def main(): int {
+    let a: point = { x: 1, y: 2 };
+    let b: point = { x: 3, y: 4 };
+    let c: point = a + b;
+    return 0;
+}

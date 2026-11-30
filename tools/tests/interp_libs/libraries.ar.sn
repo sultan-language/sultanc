@@ -6,7 +6,7 @@
 خارجي عرف interp_lib_through_first(س: ص32): ص32;
 
 عرف الرئيسية(): عدد {
-    غير_آمن {
+    خطر {
         إذا (interp_lib_add(1, 2) != 1003) { أرجع 1; };
         إذا (interp_lib_through_first(5) != 10) { أرجع 2; };
         ليكن الأولى: ص32 = interp_lib_which();

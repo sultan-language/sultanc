@@ -203,7 +203,7 @@ say so in their names.
 ## Slices of text
 
 A slice of text names part of a string without copying it. It is written with the borrow operator and a range
-of byte positions, both ends included: `&s[a..b]` is the bytes a through b of `s`. Its type is `&string`, the
+of byte positions: `&s[a..b]` is the bytes of `s` from a up to b, b excluded (`&s[a..=b]` includes b). Its type is `&string`, the
 same as `&s`, which borrows the whole text, so a slice goes wherever a `&string` goes:
 
 ```sultan
@@ -213,17 +213,17 @@ import std.text.number;
 def first_word(text: &string): &string {
     let end: mutable int = 0;
     while (end < length(*text) && (*text)[end] != 32) { end := end + 1; }
-    return &text[0..end - 1];
+    return &text[0..=end - 1];
 }
 
 def main(): int {
     let line: string = "hello world";
-    let word: &string = &line[6..10];
+    let word: &string = &line[6..=10];
     println(word);
     println(int_to_text(length(*word)));
     if (word == "world") { println("same text"); };
     println(first_word(&line));
-    println(&line[..4]);
+    println(&line[..=4]);
     println(&line[6..]);
     return 0;
 }

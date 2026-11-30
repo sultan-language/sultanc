@@ -28,7 +28,7 @@ def rounds(n: int): int {
     return total;
 }
 
-def work(): void {
+def work(): unit {
     let total: int = rounds(100000);
     // 3 + 2 + 0 per round; a wrong answer stops the program.
     if (total != 500000) { let z: int = 1 / (total - total); };

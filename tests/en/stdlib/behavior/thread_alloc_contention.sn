@@ -11,7 +11,7 @@ import std.thread.thread;
 import std.sync.arc;
 import std.sync.atomic;
 
-def churn(seed: u64, done: &arc<atomic_u64>): void {
+def churn(seed: u64, done: &arc<atomic_u64>): unit {
     let round: mutable uint = 0;
     while (round < 2000) {
         let items: mutable vector u64 = [];
@@ -30,7 +30,7 @@ def churn(seed: u64, done: &arc<atomic_u64>): void {
 
 def start(seed: u64, done: &arc<atomic_u64>): option join_handle {
     let mine: arc<atomic_u64> = arc_clone(done);
-    match spawn(fn(): void -> churn(seed, &mine)) with
+    match spawn(fn(): unit -> churn(seed, &mine)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

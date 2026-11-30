@@ -175,8 +175,8 @@ import std.io.println;
 def describe(n: int): string {
     match n with
     | 0 -> { return "zero"; }
-    | range 1..9 -> { return "one digit"; }
-    | range 10..99 -> { return "two digits"; }
+    | 1..=9 -> { return "one digit"; }
+    | 10..=99 -> { return "two digits"; }
     | _ -> { return "bigger, or negative"; };
 }
 
@@ -208,8 +208,8 @@ def answer(word: string): string {
 
 def kind(letter: char): string {
     match letter with
-    | range 'a'..'z' -> { return "small Latin letter"; }
-    | range '0'..'9' -> { return "digit"; }
+    | 'a'..='z' -> { return "small Latin letter"; }
+    | '0'..='9' -> { return "digit"; }
     | _ -> { return "something else"; };
 }
 

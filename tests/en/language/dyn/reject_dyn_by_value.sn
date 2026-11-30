@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-BY-VALUE
+// نظير: tests/ar/language/dyn/reject_dyn_by_value.sn
+// A `dyn` value has no size: a parameter takes it behind a reference or a
+// box, `&dyn Figure` or `box dyn Figure`.
+trait Figure {
+    def area(self: &Self): int;
+}
+
+def area_of(f: dyn Figure): int { return 0; }
+
+def main(): int { return 0; }

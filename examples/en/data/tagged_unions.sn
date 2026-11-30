@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-type Event = | Empty | Count of int;
+enum Event { Empty, Count of int }
 
 def main(): int {
     let event: Event = Event.Count(7);

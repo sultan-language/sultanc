@@ -13,9 +13,9 @@ import std.async.runtime;
 import std.sync.arc;
 import std.sync.atomic;
 
-type order = { next: atomic_u64, finished: vector atomic_u64 };
+struct order { next: atomic_u64, finished: vector atomic_u64 }
 
-def mark(shared: &arc<order>, slot: uint): void {
+def mark(shared: &arc<order>, slot: uint): unit {
     let o: &order = arc_get(shared);
     let place: u64 = atomic_u64_fetch_add(&(*o).next, 1 as u64, memory_ordering.seq_cst());
     atomic_u64_store(&(*o).finished[slot], place, memory_ordering.seq_cst());

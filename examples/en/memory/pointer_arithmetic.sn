@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-type Cell = { count: int };
+struct Cell { count: int }
 def read_cell(cell: &Cell): int { return (*cell).count; }
 
 def main(): int {

@@ -10,8 +10,9 @@ You have seen it on numbers, text, results and enums. This section collects what
 | Pattern | Matches |
 | --- | --- |
 | `5`, `'a'`, `"yes"` | that exact value |
-| `range 1..9`, `range 'a'..'z'` | any value from 1 to 9 (from `'a'` to `'z'`), both ends included |
-| `range 100..`, `range ..0` | any value from 100 up, any value up to 0 |
+| `1..=9`, `'a'..='z'` | any value from 1 through 9 (from `'a'` through `'z'`) |
+| `0..10` | any value from 0 up to 10, 10 excluded |
+| `100..`, `..0`, `..=0` | any value from 100 up; any value below 0; any value up to 0 |
 | `name` | anything, and names it for the branch |
 | `_` | anything, without naming it |
 | `A \| B` | anything one of the patterns `A`, `B` matches; both bind the same names |
@@ -36,7 +37,7 @@ import std.io.println;
 def describe(pair: (int, option int)): string {
     match pair with
     | (0, none) -> { return "zero and nothing"; }
-    | (_, some(range 1..9)) -> { return "a small number"; }
+    | (_, some(1..=9)) -> { return "a small number"; }
     | (_, some(_)) -> { return "another number"; }
     | (_, none) -> { return "nothing"; };
 }
@@ -64,7 +65,7 @@ the second one is first, so it wins. Put the specific patterns before the genera
 ## `some`, `none`, `ok` and `err`
 
 The cases of `option` and `result` are written without their type, in values and in patterns: `some(x)`, `none`,
-`ok(x)` and `err(e)` (in Arabic `موجود(س)`, `لا_شيء`, `نجح(س)` and `خطأ(خ)`). The type that is expected there (a
+`ok(x)` and `err(e)` (in Arabic `موجود(س)`, `لا_شيء`, `نجح(س)` and `فشل(خ)`). The type that is expected there (a
 parameter, a declared variable, a function's return type, the matched value) says which `option` or `result` it is.
 `none` needs no `()`; `none()` and the qualified forms (`option.some(x)`, `result.err(e)`) still work. Every other
 enum's cases keep their type: `Shape.Circle(r)`.
@@ -76,7 +77,7 @@ type (which value `none` lacks, which error `ok` could have been), so there they
 
 A declaration with one of these names shadows it in expressions: after `let none: int = 0;`, `none` is that local,
 and a function named `some` is called as written. In a pattern the bare forms are always the cases of `option` and
-`result`, never new names. In Arabic `خطأ` alone is the boolean false; `خطأ(e)` is the error case.
+`result`, never new names.
 
 ## Alternatives
 
@@ -87,7 +88,7 @@ another pattern:
 import std.io.println;
 import std.text.number;
 
-type Shape = | Circle of int | Square of int | Dot;
+enum Shape { Circle of int, Square of int, Dot }
 
 def size(shape: Shape): int {
     match shape with
@@ -175,7 +176,7 @@ is `SULTANC-PARSE-SYNTAX` at the `?`. Compute the value in a statement first, or
 import std.io.println;
 import std.text.number;
 
-type Shape = | Circle of int | Square of int;
+enum Shape { Circle of int, Square of int }
 
 def area(shape: Shape): int {
     match shape with
@@ -215,7 +216,7 @@ name spelled as the field: `{ width, height }` is `{ width: width, height: heigh
 import std.io.println;
 import std.text.number;
 
-type Size = { width: int, height: int, depth: int };
+struct Size { width: int, height: int, depth: int }
 
 def area(size: Size): int {
     match size with
@@ -324,7 +325,7 @@ def main(): int {
 A `match` must have a branch for every possible value. On an enum, that means every case:
 
 ```sultan fail
-type Light = | Red | Amber | Green;
+enum Light { Red, Amber, Green }
 
 def code(light: Light): int {
     match light with
@@ -374,7 +375,7 @@ import std.io.println;
 import std.text.number;
 import std.text.transform;
 
-type Shape = | Circle of int | Square of int;
+enum Shape { Circle of int, Square of int }
 
 def describe(shape: &Shape): string {
     match *shape with
@@ -410,7 +411,7 @@ that matches, and a branch is then `| pattern -> value`:
 import std.io.println;
 import std.text.number;
 
-type Light = | Red | Amber | Green;
+enum Light { Red, Amber, Green }
 
 def label(light: Light): string {
     return match light with

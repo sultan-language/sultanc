@@ -1,6 +1,6 @@
 // اختبار: قبول
 // خروج: 0
-type Payload = | Empty | Text of string;
+enum Payload { Empty, Text of string }
 
 def main(): int {
     let text: string = "payload moved exactly once";

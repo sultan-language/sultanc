@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-NAMED-ON-FUNCTION-VALUE
+// نظير: tests/ar/language/calls/reject_named_on_function_value.sn
+// Names and defaults belong to a declaration: a function value takes its
+// arguments by position.
+def double_it(value: int): int { return value * 2; }
+
+def main(): int {
+    let twice: fn(int): int = double_it;
+    return twice(value: 21);
+}

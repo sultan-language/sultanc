@@ -1,0 +1,31 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/reborrow_not_copy.sn
+// `&mutable T` is not Copy: passed as an argument or a receiver it is
+// reborrowed for the call, so the reference stays usable after the call.
+struct tally { count: int }
+
+impl tally {
+    def bump(self: &mutable Self, by: int): unit { (*self).count := (*self).count + by; }
+}
+
+def add_to(target: &mutable int, n: int): unit { *target := *target + n; }
+
+def bump_through(t: &mutable tally): unit {
+    t.bump(1);
+    t.bump(2);
+    tally.bump(t, 3);
+}
+
+def main(): int {
+    let total: mutable int = 0;
+    let r: &mutable int = &mutable total;
+    add_to(r, 10);
+    add_to(r, 20);
+    let t: mutable tally = { count: 0 };
+    bump_through(&mutable t);
+    bump_through(&mutable t);
+    // 30 + 12
+    return total + t.count;
+}

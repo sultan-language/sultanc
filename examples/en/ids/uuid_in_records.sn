@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.uuid.uuid;
 
-type Account = { id: uuid, name: string };
+struct Account { id: uuid, name: string }
 def main(): int {
     let account: Account = { id: nil_uuid(), name: "Example" };
     println(clone(&account.name));

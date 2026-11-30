@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE
+// نظير: tests/ar/language/traits/reject_impl_unknown_associated_type.sn
+// An impl of a trait defines only the associated types the trait declares.
+trait Container {
+    type Item;
+    def first(self: &Self): Self.Item;
+}
+
+struct bag { a: int }
+
+impl Container for bag {
+    type Item = int;
+    type Extra = bool;
+    def first(self: &Self): int { return self.a; }
+}
+
+def main(): int { return 0; }

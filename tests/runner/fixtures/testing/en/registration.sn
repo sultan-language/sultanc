@@ -5,7 +5,7 @@ import std.debug.assert;
 
 let registered: mutable int = 0;
 
-def count(handler: fn(): int): void {
+def count(handler: fn(): int): unit {
     unsafe { registered := registered + 1; }
 }
 
@@ -13,7 +13,7 @@ def count(handler: fn(): int): void {
 def handler(): int { return 7; }
 
 @@test
-def registration_ran(): void {
+def registration_ran(): unit {
     let seen: int;
     unsafe { seen := registered; }
     assert(seen == 1);

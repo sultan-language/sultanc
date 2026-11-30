@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-ANNOTATIONS-NEEDED
+// نظير: tests/ar/language/generics/reject_type_annotations_needed.sn
+// Neither the arguments nor the expected type give the bounded type
+// parameter T a type: write it, `make<square>()`.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def make<T: Shape>(): int {
+    return 0;
+}
+
+def main(): int {
+    return make();
+}

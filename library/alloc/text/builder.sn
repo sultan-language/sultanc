@@ -4,7 +4,7 @@
 
 // Text builder reuses the byte builder so repeated text concatenation does not
 // repeatedly materialize intermediate Text values.
-عام نوع باني_نص = { البايتات: باني_بايتات };
+عام بنية باني_نص { البايتات: باني_بايتات }
 
 عام عرف أنشئ_باني_نص_بسعة(السعة: طبيعي): باني_نص {
     ليكن البايتات: باني_بايتات = أنشئ_باني_بايتات_بسعة(السعة);

@@ -1,0 +1,18 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: int128_division_en.stderr
+// نظير: tests/ar/runtime/failure/int128_division_en.sn
+// A 128-bit division by zero stops the program through the panic path
+// (docs/en/reference/errors.md, "Runtime checks"): the frame "the program
+// stopped", then the kind and the place, exit status 1.
+def divide(total: i128, parts: i128): i128 {
+    return total / parts;
+}
+
+def main(): int {
+    return divide(170141183460469231731687303715884105727, 0) as int;
+}

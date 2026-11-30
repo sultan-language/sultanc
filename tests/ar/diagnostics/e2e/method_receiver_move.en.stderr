@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-RECEIVER-MOVE]: `استهلك` takes `self` by value and `م` is behind a reference
+  --> tests/ar/diagnostics/e2e/method_receiver_move.sn:11:10..11:11
+    |
+ 11 |     أرجع م.استهلك();
+    |          ^
+    |

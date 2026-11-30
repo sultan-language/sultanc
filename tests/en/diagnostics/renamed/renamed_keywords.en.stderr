@@ -1,0 +1,23 @@
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `void` was renamed; write `unit`
+  --> tests/en/diagnostics/renamed/renamed_keywords.sn:10:33..10:37
+    |
+ 10 | def reset(count: &mutable int): void {
+    |                                 ^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `void` was renamed; write `unit`
+  --> tests/en/diagnostics/renamed/renamed_keywords.sn:17:21..17:25
+    |
+ 17 |     let done: fn(): void = finish;
+    |                     ^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `void` was renamed; write `unit`
+  --> tests/en/diagnostics/renamed/renamed_keywords.sn:21:15..21:19
+    |
+ 21 | def finish(): void { return; }
+    |               ^^^^
+    |
+  = help: write the new spelling

@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-UNKNOWN
+// نظير: tests/ar/language/methods/reject_method_unknown.sn
+// The receiver's type has no method of that name: not one of its own, and not
+// one of a trait in scope that it implements.
+struct Circle { radius: int }
+
+impl Circle {
+    def area(self: &Self): int { return self.radius * self.radius; }
+}
+
+def main(): int {
+    let c: Circle = { radius: 1 };
+    return c.perimeter();
+}

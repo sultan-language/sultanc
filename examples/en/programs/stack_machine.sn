@@ -3,12 +3,12 @@
 import std.io.println;
 import std.text.number;
 
-type Instruction =
-    | Push of int
-    | Add
-    | Multiply
-    | Print
-;
+enum Instruction {
+    Push of int,
+    Add,
+    Multiply,
+    Print,
+}
 
 def run(program: &vector Instruction): int {
     let stack: mutable vector int = [];
@@ -34,7 +34,7 @@ def run(program: &vector Instruction): int {
     return stack[0];
 }
 
-def pop_last(stack: &mutable vector int): void {
+def pop_last(stack: &mutable vector int): unit {
     let kept: mutable vector int = [];
     let i: mutable uint = 0;
     while (i + 1 < (length(*stack) as uint)) {

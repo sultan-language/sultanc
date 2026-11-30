@@ -61,7 +61,7 @@
     ليكن الطول_: متغير حجم_إل_إل_في_إم = 0;
     ليكن البايتات: مؤشر_محرف_ثابت_إل_إل_في_إم = LLVMGetValueName2(القيمة, &متغير الطول_);
     ليكن ف: متغير طبيعي = 0;
-    غير_آمن {
+    خطر {
         طالما (ف < الطول_) {
             ألحق(الناتج, البايتات[ف]);
             ف := ف + 1;
@@ -129,16 +129,16 @@
 // LLVM module: the function it is in, the operation (an LLVM opcode or
 // intrinsic name) and its type. llvm_codegen.sn turns it into a failure with
 // the source function and location (freestanding_check.sn).
-عام نوع عملية_بلا_روتين_إل_إل_في_إم = {
+عام بنية عملية_بلا_روتين_إل_إل_في_إم {
     الدالة: مرجع_قيمة_إل_إل_في_إم,
     العملية: متجه ط8,
     النوع: متجه ط8
-};
+}
 
-عام نوع زوج_كلمات_إل_إل_في_إم = {
+عام بنية زوج_كلمات_إل_إل_في_إم {
     المنخفضة: مرجع_قيمة_إل_إل_في_إم,
     المرتفعة: مرجع_قيمة_إل_إل_في_إم
-};
+}
 
 // The full 64-bit product of two 32-bit words from four 16 x 16 -> 32-bit
 // products, which Thumb-1 MULS computes exactly.

@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `int` does not implement `Shape`, which `area` requires of `Self`
+  --> tests/en/diagnostics/e2e/bound_not_satisfied.sn:11:12..11:26
+    |
+ 11 |     return Shape.area(&n);
+    |            ^^^^^^^^^^^^^^
+    |

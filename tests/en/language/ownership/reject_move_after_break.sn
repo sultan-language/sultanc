@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/ownership/reject_move_after_break.sn
+// A break leaves the loop, so the code after the loop is on the path from a
+// move before the break: a struct that is not Copy, moved there, is used
+// after the move.
+struct point { x: int }
+
+def take(p: point): int { return p.x; }
+
+def main(): int {
+    let p: point = { x: 21 };
+    let r: mutable int = 0;
+    while (true) { r := take(p); break; }
+    return r + take(p);
+}

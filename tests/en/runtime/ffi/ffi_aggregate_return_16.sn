@@ -1,4 +1,4 @@
-type LDivResult = { quotient: int, remainder: int };
+struct LDivResult { quotient: int, remainder: int }
 extern def ldiv(numerator: int, denominator: int): LDivResult;
 
 def main(): int {

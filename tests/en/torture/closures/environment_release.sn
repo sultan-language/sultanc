@@ -7,8 +7,10 @@
 // closures in records, vectors and options, reassignment and clone all keep
 // exactly one reference per owner, and the last owner destroys the
 // environment together with the closures it captured.
-type Handler = { callback: fn(int): int, bias: int };
-type Choice = | Plain of int | Call of fn(int): int;
+@@derive(Copy, Clone)
+struct Handler { callback: fn(int): int, bias: int }
+@@derive(Copy, Clone)
+enum Choice { Plain of int, Call of fn(int): int }
 
 def adder(k: int): fn(int): int { return fn(x: int): int -> x + k; }
 def compose(f: fn(int): int, g: fn(int): int): fn(int): int { return fn(x: int): int -> f(g(x)); }

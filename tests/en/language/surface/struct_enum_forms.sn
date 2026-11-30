@@ -1,0 +1,41 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/surface/struct_enum_forms.sn
+// `struct` declares a record type and `enum` an enum type: braces, commas
+// between the fields and the constructors (`،` too), a trailing comma
+// allowed, no `=` and no `;`. Both take type parameters and `public`; `type`
+// declares an alias.
+struct Point { x: int, y: int }
+public struct Pair<T> {
+    first: T,
+    second: T,
+}
+enum Shape { Circle of int, Rectangle of (int, int), Empty }
+public enum Choice<T> {
+    One of T،
+    Two of (T، T),
+    Neither,
+}
+type Distance = int;
+
+def area(shape: Shape): Distance {
+    match shape with
+    | Shape.Circle(r) -> { return 3 * r * r; }
+    | Shape.Rectangle(w, h) -> { return w * h; }
+    | Shape.Empty -> { return 0; };
+}
+
+def total(choice: Choice<int>): int {
+    match choice with
+    | Choice.One(a) -> { return a; }
+    | Choice.Two(a, b) -> { return a + b; }
+    | Choice.Neither -> { return 0; };
+}
+
+def main(): int {
+    let p: Point = { x: 2, y: 3 };
+    let pair: Pair<int> = { first: 4, second: 5 };
+    let shapes: int = area(Shape.Circle(1)) + area(Shape.Rectangle(p.x, p.y)) + area(Shape.Empty());
+    return shapes + pair.first + pair.second + total(Choice.Two(7, 8)) + total(Choice.Neither()) + 9;
+}

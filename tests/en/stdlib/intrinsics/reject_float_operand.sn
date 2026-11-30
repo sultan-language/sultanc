@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-ARGUMENT-TYPE-MISMATCH
+// نظير: tests/ar/stdlib/intrinsics/reject_float_operand.sn
+// The bit operations take an integer of their own type: a float is the
+// caller's error, at the argument (no implicit conversion).
+import std.intrinsics.intrinsics;
+
+def main(): int {
+    let x: f64 = 1.5;
+    let n: u32 = count_ones_u64(x);
+    return n as int;
+}

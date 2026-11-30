@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
-type Inner = | Missing | Number of int;
-type Outer = | Empty | Wrapped of Inner;
+enum Inner { Missing, Number of int }
+enum Outer { Empty, Wrapped of Inner }
 
 def evaluate(value: Outer): int {
     match value with

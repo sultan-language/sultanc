@@ -1,4 +1,4 @@
-type Holder = { item: box int };
+struct Holder { item: box int }
 def main(): int {
     let value: box int = box 42;
     let holder: Holder = { item: value };

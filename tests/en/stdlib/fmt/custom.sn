@@ -8,7 +8,8 @@
 // pad, reads the placeholder's spec (width, precision, fill, align,
 // alternate, sign_plus, sign_aware_zero_pad), formats Debug and
 // pretty Debug ({:#?}, nested inside a list), and leaves the list's spec to
-// the next element. Closures capture plain values only (numbers, booleans,
+// the next element. An argument moves into a call, so one used twice is cloned. Closures
+// capture plain values only (numbers, booleans,
 // records of them), so a type that owns text is written by its own function
 // into a formatter and passed as text, moved out without a copy. A formatter
 // is reused across writes.
@@ -17,8 +18,8 @@ import std.text.compare;
 import std.text.number;
 import std.io.print;
 
-type Point = { x: int, y: int };
-type Named = { name: string, id: int };
+struct Point { x: int, y: int }
+struct Named { name: string, id: int }
 
 // Display "(x, y)"; Debug "Point { x: 1, y: 2 }"; pretty Debug on lines.
 def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
@@ -96,18 +97,18 @@ def main(): int {
     let q: Point = { x: 30, y: 4 };
     let pa: fmt_arg = fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_point(&p, f));
     let qa: fmt_arg = fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_point(&q, f));
-    failures := failures + check("p = {}", [pa], "p = (1, -2)");
-    failures := failures + check("{:?}", [pa], "Point { x: 1, y: -2 }");
-    failures := failures + check("{:#?}", [pa], "Point {\n    x: 1,\n    y: -2,\n}");
+    failures := failures + check("p = {}", [pa.clone()], "p = (1, -2)");
+    failures := failures + check("{:?}", [pa.clone()], "Point { x: 1, y: -2 }");
+    failures := failures + check("{:#?}", [pa.clone()], "Point {\n    x: 1,\n    y: -2,\n}");
     // Without pad, a custom formatter decides about width.
-    failures := failures + check("[{:>12}]", [pa], "[(1, -2)]");
+    failures := failures + check("[{:>12}]", [pa.clone()], "[(1, -2)]");
 
-    let points: vector fmt_arg = [pa, qa];
+    let points: vector fmt_arg = [pa.clone(), qa];
     failures := failures + check("{:?}", [fmt_arg.list(&points)], "[Point { x: 1, y: -2 }, Point { x: 30, y: 4 }]");
     failures := failures + check("{:#?}", [fmt_arg.list(&points)], "[\n    Point {\n        x: 1,\n        y: -2,\n    },\n    Point {\n        x: 30,\n        y: 4,\n    },\n]");
 
     // The list's spec reaches the element after a custom one.
-    let mixed_items: vector fmt_arg = [fmt_arg.int(1), pa, fmt_arg.int(2)];
+    let mixed_items: vector fmt_arg = [fmt_arg.int(1), pa.clone(), fmt_arg.int(2)];
     failures := failures + check("{:4?}", [fmt_arg.list(&mixed_items)], "[   1, Point { x: 1, y: -2 },    2]");
 
     // pad honours width, fill, alignment and precision.
@@ -128,10 +129,10 @@ def main(): int {
 
     // The spec a custom formatter sees.
     let spec: fmt_arg = fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_spec(f));
-    failures := failures + check("{}", [spec], "w=-1 p=-1 fill=32 align=none alt=false plus=false zero=false kind=display");
-    failures := failures + check("{:*>+#09.3?}", [spec], "w=9 p=3 fill=42 align=right alt=true plus=true zero=true kind=debug");
-    failures := failures + check("{:<5x}", [spec], "w=5 p=-1 fill=32 align=left alt=false plus=false zero=false kind=lower_hex");
-    failures := failures + check("{0:^1$.2$}", [spec, fmt_arg.uint(4), fmt_arg.uint(2)], "w=4 p=2 fill=32 align=center alt=false plus=false zero=false kind=display");
+    failures := failures + check("{}", [spec.clone()], "w=-1 p=-1 fill=32 align=none alt=false plus=false zero=false kind=display");
+    failures := failures + check("{:*>+#09.3?}", [spec.clone()], "w=9 p=3 fill=42 align=right alt=true plus=true zero=true kind=debug");
+    failures := failures + check("{:<5x}", [spec.clone()], "w=5 p=-1 fill=32 align=left alt=false plus=false zero=false kind=lower_hex");
+    failures := failures + check("{0:^1$.2$}", [spec.clone(), fmt_arg.uint(4), fmt_arg.uint(2)], "w=4 p=2 fill=32 align=center alt=false plus=false zero=false kind=display");
 
     failures := failures + check("<{}>", [fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_raw(f))], "<ب-x>");
 
@@ -139,7 +140,7 @@ def main(): int {
     let out: mutable formatter = formatter_with_capacity(64);
     let i: mutable int = 0;
     while (i < 3) {
-        match format_into(&mutable out, "{}:{};", [fmt_arg.int(i), pa]) with
+        match format_into(&mutable out, "{}:{};", [fmt_arg.int(i), pa.clone()]) with
         | result.ok(written) -> { if (written != 10) { failures := failures + 1; }; }
         | result.err(_) -> { failures := failures + 1; };
         i := i + 1;

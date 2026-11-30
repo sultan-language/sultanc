@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `point` does not implement `Shape`, which `total` requires of `T`
+  --> tests/en/diagnostics/e2e/bound_not_satisfied_parameter.sn:15:18..15:20
+    |
+ 15 |     return total(&p);
+    |                  ^^
+    |

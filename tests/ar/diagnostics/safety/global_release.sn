@@ -6,6 +6,6 @@
 
 عرف الرئيسية(): عدد {
     // A writable vector global is used inside an unsafe scope (static mut).
-    غير_آمن { حرر(الأعداد); };
+    خطر { حرر(الأعداد); };
     أرجع 0;
 }

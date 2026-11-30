@@ -60,10 +60,10 @@ x86_64. ويجب أن يحترم جدول الدوال الخارجية في ا�
 `compiler/backend/target/runtime_symbol_query_context.sn`)، لأن LLVM اعتمادية للمترجم لا للمكتبة القياسية. ولا
 تتطلب إضافة دالة خارجية إلى المكتبة القياسية تعديل المترجم أبدًا.
 
-### الاستدعاءات و`غير_آمن`
+### الاستدعاءات و`خطر`
 
-يجب أن يكون نداء النواة الخام (`بدائي_نداء_نواة_خام`) داخل `غير_آمن`. أما استدعاء دالة خارجية فلا يحتاج
-إلى `غير_آمن`، بقرار من مالك المشروع: فتصريح الدالة الخارجية توقيع محدد الأنواع، والمكتبة القياسية تُبقي ما كان من وسائطها ونتائجها
+يجب أن يكون نداء النواة الخام (`بدائي_نداء_نواة_خام`) داخل `خطر`. أما استدعاء دالة خارجية فلا يحتاج
+إلى `خطر`، بقرار من مالك المشروع: فتصريح الدالة الخارجية توقيع محدد الأنواع، والمكتبة القياسية تُبقي ما كان من وسائطها ونتائجها
 مؤشرات داخل أغلفة مقيَّدة.
 
 ## Linux وAndroid وFreeBSD: نداءات نواة خام بلا libc
@@ -193,7 +193,7 @@ x86_64. ويجب أن يحترم جدول الدوال الخارجية في ا�
 | `api-ms-win-core-synch-l1-2-0.dll` | `wait_address.sn`: `BOOL WaitOnAddress(volatile VOID *, PVOID, SIZE_T, DWORD)`، `VOID WakeByAddressSingle(PVOID)`، `VOID WakeByAddressAll(PVOID)` (Windows 8 فما بعد). هذه مجموعة واجهات التزامن التي تقوم عليها طبقة futex، ويستعملها `std.os.wait_address` وكل ما في `std.sync`. |
 | `shell32.dll` | `CommandLineToArgvW(LPCWSTR, int *)` توفّر التقسيم القياسي للوسائط في Windows، وتحرر المكتبة القياسية تخصيصها الوحيد بـ `LocalFree`. ويمكن الاستغناء عن هذا الاستيراد بتحليل `GetCommandLineW` بشيفرة السلطان. |
 | `bcryptprimitives.dll` | `BOOL ProcessPrng(PBYTE, SIZE_T)`، مولّد الأعداد العشوائية الآمن تشفيريًا (CSPRNG) في النظام |
-| `crypt32.dll` | `certificates.sn`: `CertOpenSystemStoreW(HCRYPTPROV_LEGACY, LPCWSTR)`، و`PCCERT_CONTEXT CertEnumCertificatesInStore(HCERTSTORE, PCCERT_CONTEXT)` و`CertCloseStore(HCERTSTORE, DWORD)`. تقرأ هذه مخزن الثقة ROOT الذي يستعمله التحقق في TLS. ويُصرَّح بـ `CERT_CONTEXT` سجلًّا، وتُقرأ بايتات DER الخاصة به عبر مؤشره داخل `غير_آمن`. |
+| `crypt32.dll` | `certificates.sn`: `CertOpenSystemStoreW(HCRYPTPROV_LEGACY, LPCWSTR)`، و`PCCERT_CONTEXT CertEnumCertificatesInStore(HCERTSTORE, PCCERT_CONTEXT)` و`CertCloseStore(HCERTSTORE, DWORD)`. تقرأ هذه مخزن الثقة ROOT الذي يستعمله التحقق في TLS. ويُصرَّح بـ `CERT_CONTEXT` سجلًّا، وتُقرأ بايتات DER الخاصة به عبر مؤشره داخل `خطر`. |
 
 ## WASI preview 1
 

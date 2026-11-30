@@ -14,9 +14,9 @@ import std.thread.thread;
 import std.sync.arc;
 import std.sync.atomic;
 
-type slots = { values: vector atomic_u64, ids: vector atomic_u64 };
+struct slots { values: vector atomic_u64, ids: vector atomic_u64 }
 
-def write_slot(shared: &arc<slots>, position: uint): void {
+def write_slot(shared: &arc<slots>, position: uint): unit {
     let value: u64 = ((position * position) + 1) as u64;
     let s: &slots = arc_get(shared);
     atomic_u64_store(&(*s).values[position], value, memory_ordering.seq_cst());
@@ -25,7 +25,7 @@ def write_slot(shared: &arc<slots>, position: uint): void {
 
 def start(shared: &arc<slots>, position: uint): option join_handle {
     let mine: arc<slots> = arc_clone(shared);
-    match spawn(fn(): void -> write_slot(&mine, position)) with
+    match spawn(fn(): unit -> write_slot(&mine, position)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-MISSING-TYPE
+// نظير: tests/ar/language/traits/reject_impl_missing_type.sn
+// An impl of a trait defines each associated type the trait declares.
+trait Container {
+    type Item;
+    def count(self: &Self): int;
+}
+
+struct bag { a: int }
+
+impl Container for bag {
+    def count(self: &Self): int { return 1; }
+}
+
+def main(): int { return 0; }

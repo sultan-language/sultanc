@@ -9,8 +9,8 @@
 // reference. An exclusive reference moves when it is passed on by value. A
 // later use of either is a use after move. Each function reports its first
 // error.
-type slot = { value: option string, count: int };
-type table = { items: vector int };
+struct slot { value: option string, count: int }
+struct table { items: vector int }
 
 def binding_ended_by_write(): int {
     let entry: mutable slot = { value: option.some("a"), count: 1 };

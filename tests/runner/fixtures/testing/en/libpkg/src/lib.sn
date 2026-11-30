@@ -5,6 +5,6 @@ import std.debug.assert;
 public def triple(x: int): int { return x * 3; }
 
 @@test
-def library_triples(): void {
+def library_triples(): unit {
     assert(triple(1) == 3);
 }

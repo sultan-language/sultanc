@@ -1,0 +1,48 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/where_clauses.sn
+// A `where` clause states the bounds after the signature, the same as inline
+// bounds; it may follow a method's result type and an impl's type. `where`
+// stays an ordinary name everywhere else.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+trait Named {
+    def code(self: &Self): int;
+}
+
+struct square { side: int }
+struct pair<T> { first: T, second: T }
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+impl Named for square {
+    def code(self: &Self): int { return 2; }
+}
+
+impl<T> Shape for pair<T> where T: Shape {
+    def area(self: &Self): int { return Shape.area(&self.first) + Shape.area(&self.second); }
+}
+
+def score<T>(x: &T): int where T: Shape + Named {
+    return Shape.area(x) * Named.code(x);
+}
+
+def sum_area<A, B>(a: &A, b: &B): int where A: Shape, B: Shape {
+    return Shape.area(a) + Shape.area(b);
+}
+
+def main(): int {
+    let where: int = 1;
+    let s: square = { side: 2 };
+    let a: square = { side: 2 };
+    let b: square = { side: 1 };
+    let u: square = { side: 1 };
+    let p: pair<square> = { first: a, second: b };
+    // 4 * 2 + (4 + 1) + (5 + 1) + 22 + where
+    return score(&s) + Shape.area(&p) + sum_area(&p, &u) + 22 + where;
+}

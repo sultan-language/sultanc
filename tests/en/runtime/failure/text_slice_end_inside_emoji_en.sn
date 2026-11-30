@@ -14,6 +14,6 @@
 def main(): int {
     let text: string = "😀x";
     let last: int = 1;
-    let part: &string = &text[0..last];
+    let part: &string = &text[0..=last];
     return length(*part);
 }

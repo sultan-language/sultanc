@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
-type Pair = { left: int, right: int };
-type Choice = | Empty | PairValue of Pair;
+struct Pair { left: int, right: int }
+enum Choice { Empty, PairValue of Pair }
 
 def main(): int {
     let pair: Pair = { left: 40, right: 2 };

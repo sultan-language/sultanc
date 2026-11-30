@@ -1,9 +1,12 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
 // نظير: tests/ar/diagnostics/e2e/plain_bound_owning_keys.sn
 // خرج-تشخيص-عربي: plain_bound_owning_keys.ar.stderr
 // خرج-تشخيص-إنجليزي: plain_bound_owning_keys.en.stderr
-// A generic function that copies its keys takes only plain keys: named at the call.
+// A generic function that copies its keys out of borrowed storage declares
+// `K: Copy`, and `string` is not `Copy`: the call is rejected at the argument.
+// Before the bound was declared, the inferred plain bound rejected it as
+// SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE.
 import std.collections.btree_map;
 import std.text.compare;
 

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-PATTERN
+// نظير: tests/ar/diagnostics/syntax/empty_range_pattern.sn
+// خرج-تشخيص-عربي: empty_range_pattern.ar.stderr
+// خرج-تشخيص-إنجليزي: empty_range_pattern.en.stderr
+// A half-open range pattern `a..b` stops before b: with b not above a it
+// holds no value, an error whose help names `a..=b`.
+def main(): int {
+    let n: int = 5;
+    match n with
+    | 5..5 -> { return 1; }
+    | _ -> { return 0; };
+}

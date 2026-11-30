@@ -5,7 +5,7 @@
 // A generic record instance whose field holds the opaque type argument by
 // value (a pointer field would be fine).
 type Db = opaque;
-type Box2<A> = { value: A };
+struct Box2<A> { value: A }
 def main(): int {
     let p: *Box2<Db> = 0 as *Box2<Db>;
     return 0;

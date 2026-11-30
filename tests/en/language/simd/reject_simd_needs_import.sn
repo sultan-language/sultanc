@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-SIMD-SHAPE
+// نظير: tests/ar/language/simd/reject_simd_needs_import.sn
+// Reason: simd.needs-import. The SIMD types and their operations are std.simd's.
+def lanes(v: simd<i32, 4>): int {
+    return 4;
+}
+
+def main(): int {
+    return 0;
+}

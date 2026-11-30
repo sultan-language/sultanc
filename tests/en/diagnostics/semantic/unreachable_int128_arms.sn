@@ -1,0 +1,28 @@
+// اختبار: قبول
+// تشخيص: SULTANC-PATTERN-UNREACHABLE
+// نظير: tests/ar/diagnostics/semantic/unreachable_int128_arms.sn
+// Arms the earlier arms of a 128-bit match cover never run, as at every
+// width: 2^128 - 1 inside an open range, the least i128 inside `..=-1`, and
+// a wildcard after ranges that cover every i128. Warnings, and the program
+// builds.
+def size_class(v: u128): i32 {
+    match v with
+    | 0..=18446744073709551615 -> { return 0; }
+    | 18446744073709551616.. -> { return 1; }
+    | 340282366920938463463374607431768211455 -> { return 2; }
+}
+def sign(v: i128): i32 {
+    match v with
+    | ..=-1 -> { return 1; }
+    | 0.. -> { return 2; }
+    | -170141183460469231731687303715884105728 -> { return 3; }
+}
+def halves(v: i128): i32 {
+    match v with
+    | ..0 -> { return 1; }
+    | 0..=170141183460469231731687303715884105727 -> { return 2; }
+    | _ -> { return 3; }
+}
+def main(): i32 {
+    return size_class(7) + sign(0) + halves(0) - 4;
+}

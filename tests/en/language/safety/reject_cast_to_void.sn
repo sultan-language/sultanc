@@ -3,11 +3,11 @@
 // تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
 // نظير: tests/ar/language/safety/reject_cast_to_void.sn
 // A raw pointer cast to *void needs unsafe.
-type First = { value: int };
-type Second = { other: int };
+struct First { value: int }
+struct Second { other: int }
 
 def main(): int {
     let p: *First = 0 as *First;
-    let v: *void = p as *void;
+    let v: *unit = p as *unit;
     return 0;
 }

@@ -12,6 +12,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = Path(__file__).resolve().parent / "registry/token_registry.def"
 
+# The declaration forms the generated sources are written in: `struct` /
+# `enum` (`بنية` / `تعداد`), not the former `type T = { ... };` and
+# `type T = | A | B;`.
+NEW_DECLARATION_FORMS = True
+
 
 @dataclass(frozen=True)
 class Token:
@@ -30,10 +35,16 @@ class Keyword:
 
 
 @dataclass(frozen=True)
-class DeprecatedKeyword:
+class RenamedKeyword:
     identity: str
     old: str
     new: str
+
+
+@dataclass(frozen=True)
+class ContextualReserved:
+    english: str
+    arabic: str
 
 
 @dataclass(frozen=True)
@@ -55,21 +66,48 @@ TOKEN_RE = re.compile(
 KEYWORD_RE = re.compile(
     r'^SULTANC__KEYWORD__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$'
 )
-DEPRECATED_RE = re.compile(
-    r'^SULTANC__KEYWORD_DEPRECATED__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$'
+RENAMED_RE = re.compile(
+    r'^SULTANC__KEYWORD_RENAMED__\(([A-Z0-9_]+),\s*"([^"]+)",\s*"([^"]+)"\)$'
 )
+CONTEXTUAL_RE = re.compile(r'^SULTANC__CONTEXTUAL_RESERVED__\("([^"]+)",\s*"([^"]+)"\)$')
 BOOL_RE = re.compile(
     r'^SULTANC__BOOL_KEYWORD__\("([^"]+)",\s*"([^"]+)",\s*([01])\)$'
 )
 OP_RE = re.compile(r'^SULTANC__OPERATOR__\(([A-Z0-9_]+),\s*"([^"]+)"\)$')
 
 
+def enum_declaration(name: str, constructors: list[str], public: bool = True) -> list[str]:
+    """An enum declaration in the generated sources' declaration form."""
+    head = ("عام " if public else "") + ("تعداد " if NEW_DECLARATION_FORMS else "نوع ")
+    if NEW_DECLARATION_FORMS:
+        return [f"{head}{name} {{", *[f"    {ctor}," for ctor in constructors], "}"]
+    return [f"{head}{name} =", *[f"    | {ctor}" for ctor in constructors], ";"]
+
+
+def struct_declaration(name: str, fields: list[str], public: bool = True) -> list[str]:
+    """A struct (record) declaration in the generated sources' declaration form."""
+    head = ("عام " if public else "") + ("بنية " if NEW_DECLARATION_FORMS else "نوع ")
+    body = [f"    {field}," for field in fields[:-1]] + [f"    {fields[-1]}"]
+    if NEW_DECLARATION_FORMS:
+        return [f"{head}{name} {{", *body, "}"]
+    return [f"{head}{name} = {{", *body, "};"]
+
+
 def parse_registry() -> tuple[
-    list[Token], list[Keyword], list[BoolKeyword], list[Operator], list[DeprecatedKeyword]
+    list[Token], list[Keyword], list[BoolKeyword], list[Operator], list[RenamedKeyword]
+]:
+    tokens, keywords, bools, operators, renamed, _ = parse_registry_full()
+    return tokens, keywords, bools, operators, renamed
+
+
+def parse_registry_full() -> tuple[
+    list[Token], list[Keyword], list[BoolKeyword], list[Operator], list[RenamedKeyword],
+    list[ContextualReserved]
 ]:
     tokens: list[Token] = []
     keywords: list[Keyword] = []
-    deprecated: list[DeprecatedKeyword] = []
+    deprecated: list[RenamedKeyword] = []
+    contextual: list[ContextualReserved] = []
     bools: list[BoolKeyword] = []
     operators: list[Operator] = []
     for raw in REGISTRY.read_text(encoding="utf-8").splitlines():
@@ -80,8 +118,10 @@ def parse_registry() -> tuple[
             tokens.append(Token(*match.groups()))
         elif match := KEYWORD_RE.fullmatch(line):
             keywords.append(Keyword(*match.groups()))
-        elif match := DEPRECATED_RE.fullmatch(line):
-            deprecated.append(DeprecatedKeyword(*match.groups()))
+        elif match := RENAMED_RE.fullmatch(line):
+            deprecated.append(RenamedKeyword(*match.groups()))
+        elif match := CONTEXTUAL_RE.fullmatch(line):
+            contextual.append(ContextualReserved(*match.groups()))
         elif match := BOOL_RE.fullmatch(line):
             english, arabic, value = match.groups()
             bools.append(BoolKeyword(english, arabic, int(value)))
@@ -99,24 +139,31 @@ def parse_registry() -> tuple[
     aliases = [item for keyword in keywords for item in (keyword.english, keyword.arabic)]
     aliases += [item for keyword in bools for item in (keyword.english, keyword.arabic)]
     aliases += [entry.old for entry in deprecated]
+    aliases += [item for entry in contextual for item in (entry.english, entry.arabic)]
     if len(aliases) != len(set(aliases)):
         raise SystemExit("duplicate keyword spelling in canonical registry")
     keyword_by_id = {keyword.identity: keyword for keyword in keywords}
     for entry in deprecated:
         keyword = keyword_by_id.get(entry.identity)
         if keyword is None:
-            raise SystemExit(f"deprecated spelling targets a token without keyword spellings: {entry.identity}")
+            raise SystemExit(f"renamed spelling targets a token without keyword spellings: {entry.identity}")
         if entry.new not in (keyword.english, keyword.arabic):
-            raise SystemExit(f"deprecated spelling {entry.old!r} must name its canonical spelling, not {entry.new!r}")
+            raise SystemExit(f"renamed spelling {entry.old!r} must name its canonical spelling, not {entry.new!r}")
     spellings = [operator.spelling for operator in operators]
     if len(spellings) != len(set(spellings)):
         raise SystemExit("duplicate operator spelling in canonical registry")
-    return tokens, keywords, bools, operators, deprecated
+    return tokens, keywords, bools, operators, deprecated, contextual
 
 
 def token_source(tokens: list[Token]) -> str:
-    constructors = "\n".join(f"    | {token.constructor}" for token in tokens)
-    return f'''// GENERATED by tools/generate/generate_token_surface.py from token_registry.def.\n// Do not edit token identities here; edit the canonical registry and regenerate.\n\nعام نوع رمز =\n{constructors}\n;\n'''
+    lines = [
+        "// GENERATED by tools/generate/generate_token_surface.py from token_registry.def.",
+        "// Do not edit token identities here; edit the canonical registry and regenerate.",
+        "",
+        *enum_declaration("رمز", [token.constructor for token in tokens]),
+        "",
+    ]
+    return "\n".join(lines)
 
 
 
@@ -237,14 +284,7 @@ def payload_registry_source(tokens: list[Token]) -> str:
         "",
         'استورد compiler.frontend.lexer.token;',
         "",
-        "عام نوع فئة_حمولة_رمز =",
-        "    | بلا",
-        "    | فهرس",
-        "    | عدد_صحيح",
-        "    | بايتات_نص",
-        "    | محرف",
-        "    | منطق",
-        ";",
+        *enum_declaration("فئة_حمولة_رمز", ["بلا", "فهرس", "عدد_صحيح", "بايتات_نص", "محرف", "منطق"]),
         "",
         "عام عرف فئة_حمولة_الرمز(القيمة: رمز): فئة_حمولة_رمز {",
         "    طابق القيمة مع",
@@ -260,7 +300,7 @@ def payload_registry_source(tokens: list[Token]) -> str:
 
 def keyword_registry_source(
     tokens: list[Token], keywords: list[Keyword], bools: list[BoolKeyword],
-    deprecated: list[DeprecatedKeyword]
+    deprecated: list[RenamedKeyword]
 ) -> str:
     by_id = {token.identity: token for token in tokens}
     # Keywords are grouped by their identity's first scalar and byte length
@@ -289,11 +329,7 @@ def keyword_registry_source(
         result = f"مطابقة_كلمة.محجوزة(رمز.{ctor}())"
         for spelling in (keyword.english, keyword.arabic):
             grouped.setdefault(identity_key(spelling), []).append((spelling, result))
-    # A deprecated spelling lexes as its token; the warning is a separate query.
-    for entry in deprecated:
-        ctor = by_id[entry.identity].constructor
-        result = f"مطابقة_كلمة.محجوزة(رمز.{ctor}())"
-        grouped.setdefault(identity_key(entry.old), []).append((entry.old, result))
+    # A renamed spelling is no keyword: renamed_registry.sn names it.
     for keyword in bools:
         value = "صواب" if keyword.value else "خطأ"
         result = f"مطابقة_كلمة.منطقية({value})"
@@ -358,49 +394,67 @@ def keyword_registry_source(
     return "\n".join(lines)
 
 
-def deprecated_registry_source(tokens: list[Token], deprecated: list[DeprecatedKeyword]) -> str:
+def renamed_registry_source(tokens: list[Token], renamed: list[RenamedKeyword]) -> str:
     by_id = {token.identity: token for token in tokens}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from generate_identifier_policy import parse_registry as parse_identifier_policy
+    policy = parse_identifier_policy()
+    ignored = {int(scalar, 16) for scalar in policy.ignored}
+    normalized = {int(source, 16): int(target, 16) for source, target in policy.normalized}
+
+    def width(spelling: str) -> int:
+        return sum(len(ch.encode("utf-8")) for ch in spelling if ord(ch) not in ignored)
+
+    def total(spelling: str) -> int:
+        return sum(normalized.get(ord(ch), ord(ch)) for ch in spelling if ord(ch) not in ignored)
+
     lines = [
         "// GENERATED by tools/generate/generate_token_surface.py from token_registry.def.",
-        "// Deprecated keyword spellings (SULTANC__KEYWORD_DEPRECATED__). The lexer already",
-        "// accepts each one as its token; this query names the spelling a token was",
-        "// written in when it is deprecated, for the one warning per use.",
+        "// Renamed keyword spellings (SULTANC__KEYWORD_RENAMED__). The old spelling is",
+        "// no keyword: an identifier spelled so is rejected where the keyword was",
+        "// written (SULTANC-SYNTAX-RENAMED-SPELLING, compiler/frontend/former_syntax.sn).",
         "",
         'استورد compiler.frontend.lexer.token;',
         'استورد compiler.frontend.identifier_identity;',
         "",
-        "عام نوع تهجئة_كلمة_مهجورة = {",
-        "    القديمة: نص,",
-        "    الجديدة: نص",
-        "};",
+        *struct_declaration("تهجئة_كلمة_سابقة", ["القديمة: نص", "الجديدة: نص", "الرمز: رمز"]),
         "",
-        "عام عرف تهجئة_مهجورة_لرمز(",
-        "    النوع: رمز,",
+        "// The renamed spelling the identifier slice spells, with the slice's",
+        "// identity descriptor already computed (the lexer computes it once).",
+        "عام عرف تهجئة_كلمة_سابقة_بوصف(",
+        "    النص: &نص,",
+        "    البداية: طبيعي,",
+        "    النهاية: طبيعي,",
+        "    الوصف: &وصف_هوية_معرف",
+        "): اختياري تهجئة_كلمة_سابقة {",
+        "    إذا (!(*الوصف).صالح || !(*الوصف).لها_محتوى) {",
+        "        أرجع اختياري.لا_شيء();",
+        "    };",
+    ]
+    for entry in renamed:
+        ctor = by_id[entry.identity].constructor
+        lines += [
+            f"    إذا ((*الوصف).الطول == {width(entry.old)} && (*الوصف).مجموع_المحارف == {total(entry.old)}",
+            f"        && تطابق_هوية_معرف_وشريحة(النص, البداية, النهاية, «{entry.old}»)) {{",
+            f"        ليكن التهجئة: تهجئة_كلمة_سابقة = {{ القديمة: «{entry.old}», الجديدة: «{entry.new}», الرمز: رمز.{ctor}() }};",
+            "        أرجع اختياري.موجود(التهجئة);",
+            "    };",
+        ]
+    lines += [
+        "    أرجع اختياري.لا_شيء();",
+        "}",
+        "",
+        "// The same for a slice of any text.",
+        "عام عرف تهجئة_كلمة_سابقة_في_شريحة(",
         "    النص: &نص,",
         "    البداية: طبيعي,",
         "    النهاية: طبيعي",
-        "): اختياري تهجئة_كلمة_مهجورة {",
+        "): اختياري تهجئة_كلمة_سابقة {",
+        "    ليكن الوصف: وصف_هوية_معرف = صف_هوية_معرف_في_شريحة(النص, البداية, النهاية);",
+        "    أرجع تهجئة_كلمة_سابقة_بوصف(النص, البداية, النهاية, &الوصف);",
+        "}",
+        "",
     ]
-    grouped: dict[str, list[DeprecatedKeyword]] = {}
-    for entry in deprecated:
-        grouped.setdefault(entry.identity, []).append(entry)
-    if not grouped:
-        lines += ["    أرجع اختياري.لا_شيء();", "}", ""]
-        return "\n".join(lines)
-    lines += ["    طابق النوع مع"]
-    for token in tokens:
-        if token.identity not in grouped:
-            continue
-        lines += [f"    | رمز.{token.constructor} -> {{"]
-        for entry in grouped[token.identity]:
-            lines += [
-                f"        إذا (تطابق_هوية_معرف_وشريحة(النص, البداية, النهاية, «{entry.old}»)) {{",
-                f"            ليكن التهجئة: تهجئة_كلمة_مهجورة = {{ القديمة: «{entry.old}», الجديدة: «{entry.new}» }};",
-                "            أرجع اختياري.موجود(التهجئة);",
-                "        };",
-            ]
-        lines += ["        أرجع اختياري.لا_شيء();", "    }"]
-    lines += ["    | _ -> {", "        أرجع اختياري.لا_شيء();", "    };", "}", ""]
     return "\n".join(lines)
 
 
@@ -438,10 +492,7 @@ def operator_source(tokens: list[Token], operators: list[Operator]) -> str:
         "",
         'استورد compiler.frontend.lexer.token;',
         "",
-        "عام نوع مطابقة_عامل =",
-        "    | ليس_عاملا",
-        "    | عامل بنوع (رمز, عدد)",
-        ";",
+        *enum_declaration("مطابقة_عامل", ["ليس_عاملا", "عامل بنوع (رمز, عدد)"]),
         "",
         "// The operator at الموضع: dispatched on its first byte, then the",
         "// longest spelling whose remaining bytes follow (maximal munch).",
@@ -481,14 +532,16 @@ def operator_source(tokens: list[Token], operators: list[Operator]) -> str:
 def outputs() -> dict[Path, str]:
     tokens, keywords, bools, operators, deprecated = parse_registry()
     return {
-        ROOT / "bootstrap/include/private/frontend/lexer/token_registry.def": REGISTRY.read_text(encoding="utf-8"),
+        # The C Stage0's copy, bootstrap/include/private/frontend/lexer/token_registry.def,
+        # is frozen with Stage0 (bootstrap/FROZEN): it keeps the vocabulary of the
+        # commit Stage0 compiles, so it is no output of this generator.
         ROOT / "compiler/frontend/lexer/token.sn": token_source(tokens),
         ROOT / "compiler/frontend/lexer/token_identity.sn": token_identity_source(tokens, keywords, operators),
         ROOT / "compiler/frontend/lexer/payload_registry.sn": payload_registry_source(tokens),
         ROOT / "compiler/frontend/lexer/keywords/keyword_registry.sn": keyword_registry_source(
             tokens, keywords, bools, deprecated
         ),
-        ROOT / "compiler/frontend/lexer/keywords/deprecated_registry.sn": deprecated_registry_source(
+        ROOT / "compiler/frontend/lexer/keywords/renamed_registry.sn": renamed_registry_source(
             tokens, deprecated
         ),
         ROOT / "compiler/frontend/lexer/token_registry.sn": semantic_registry_source(tokens),

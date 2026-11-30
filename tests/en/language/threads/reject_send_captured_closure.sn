@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-NOT-SEND
+// نظير: tests/ar/language/threads/reject_send_captured_closure.sn
+// A closure that captures another function value is checked through that
+// value's type (docs/en/reference/traits.md, "Send, Sync and Detached"):
+// `step` is a plain `fn(): unit`, so the closure is not `Send`. The old spawn
+// capture check took a captured closure as opaque.
+import std.thread.thread;
+
+def start(step: fn(): unit): unit {
+    match spawn(fn(): unit -> step()) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { };
+}
+
+def nothing(): unit { }
+
+def main(): i32 {
+    start(nothing);
+    return 0;
+}

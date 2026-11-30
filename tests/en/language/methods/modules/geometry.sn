@@ -1,0 +1,11 @@
+// A module of module_and_type_qualifiers.sn: a type with its own functions,
+// imported under an alias.
+public struct Circle { radius: int }
+
+impl Circle {
+    public def new(radius: int): Circle {
+        let c: Circle = { radius: radius };
+        return c;
+    }
+    public def diameter(self: &Self): int { return self.radius * 2; }
+}

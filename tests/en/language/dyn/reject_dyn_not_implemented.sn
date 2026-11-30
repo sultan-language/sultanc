@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-IMPLEMENTED
+// نظير: tests/ar/language/dyn/reject_dyn_not_implemented.sn
+// `&p` becomes a `&dyn Figure` only when the type of p implements `Figure`.
+trait Figure {
+    def area(self: &Self): int;
+}
+
+struct spot { x: int }
+
+def main(): int {
+    let p: spot = { x: 1 };
+    let f: &dyn Figure = &p;
+    return 0;
+}

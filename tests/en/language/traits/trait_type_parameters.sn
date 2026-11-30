@@ -1,0 +1,41 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/trait_type_parameters.sn
+// A trait's type parameter may have a default, which may name `Self`:
+// `impl Plus for vec2` is `impl Plus<vec2> for vec2`. The associated type
+// `Output` is what `plus` returns; a call's result is the impl's
+// `type Output`, and inside the impl `Self.Output` is that type. A default
+// body returns `Self.Output` too, at each instance the impl's.
+trait Plus<Rhs = Self> {
+    type Output;
+    def plus(self: &Self, other: &Rhs): Self.Output;
+    def again(self: &Self, other: &Rhs): Self.Output {
+        return Plus.plus(self, other);
+    }
+}
+
+struct vec2 { x: int, y: int }
+
+impl Plus for vec2 {
+    type Output = vec2;
+    def plus(self: &Self, other: &vec2): vec2 {
+        let r: vec2 = { x: self.x + other.x, y: self.y + other.y };
+        return r;
+    }
+}
+
+impl Plus for int {
+    type Output = int;
+    def plus(self: &Self, other: &int): Self.Output { return *self + *other; }
+}
+
+def main(): int {
+    let a: vec2 = { x: 10, y: 1 };
+    let b: vec2 = { x: 20, y: 2 };
+    let c: vec2 = Plus.again(&a, &b);
+    // (10 + 20) + (1 + 2) + 9
+    let n: int = Plus.plus(&c.x, &c.y);
+    let nine: int = 9;
+    return Plus.plus(&n, &nine);
+}

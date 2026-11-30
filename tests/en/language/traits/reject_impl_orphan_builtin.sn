@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-INHERENT
+// نظير: tests/ar/language/traits/reject_impl_orphan_builtin.sn
+// `impl TYPE` declares methods of a struct, an enum or an opaque type a module declares, not of `int`.
+impl int {
+    def twice(self: &Self): int { return *self * 2; }
+}
+
+def main(): int { return 0; }

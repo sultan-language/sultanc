@@ -87,7 +87,7 @@
             ف := ف + 1;
         }
     }
-    | نتيجة.خطأ(_) -> { };
+    | نتيجة.فشل(_) -> { };
     ألحق(الناتج, 0); ألحق(الناتج, 0);
     ليكن العنوان: ط64 = خصص_مصفرا_آلة(&(*ح).الذاكرة, &متغير (*ح).الكومة, الطول(الناتج) مثل ط64);
     إذا (العنوان == 0) { أرجع 0; };
@@ -273,12 +273,12 @@
 // entry. It refers to nothing of the MSIR it was translated from, so the
 // driver drops the MSIR and the facts before the program runs (a server run
 // under `sultanc run` then does not keep the compiler's memory resident).
-عام نوع تشغيل_آلة_محضر = {
+عام بنية تشغيل_آلة_محضر {
     البرنامج: برنامج_آلة,
     الحالة: حالة_آلة,
     دالة_الدخول: ط64,
     له_ناتج: منطقي
-};
+}
 
 // Translates the program for the machine interpreter; لا_شيء when it does
 // not run this program on this host (the driver runs the checked

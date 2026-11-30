@@ -7,8 +7,8 @@
 // or-patterns binding names inside payloads inside tuples, guards over
 // or-patterns, `as` around an or-pattern, record field punning with only some fields,
 // vector patterns with guards and a named rest.
-type Shape = | Circle of i64 | Square of i64 | Line of (i64, i64) | Dot;
-type Size = { width: i64, height: i64, depth: i64 };
+enum Shape { Circle of i64, Square of i64, Line of (i64, i64), Dot }
+struct Size { width: i64, height: i64, depth: i64 }
 
 def nested(p: (option Shape, i64)): i64 {
     match p with

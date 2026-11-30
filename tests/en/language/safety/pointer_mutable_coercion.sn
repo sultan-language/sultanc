@@ -7,8 +7,8 @@
 // argument, a typed let, a return and a record field. It is the same address;
 // only the permission to write through it is dropped.
 type Handle = opaque;
-type Record = { value: int };
-type View = { record: *Record };
+struct Record { value: int }
+struct View { record: *Record }
 
 def read(view: *Record): int {
     unsafe { return (*view).value; };

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/language/dyn/reject_dyn_sized_type_argument.sn
+// A type parameter is `Sized` unless it says `?Sized`, and a `dyn` type has
+// no size: `area_of` cannot take `dyn Figure` for its `T`.
+trait Figure {
+    def area(self: &Self): int;
+}
+
+def area_of<T: Figure>(x: &T): int { return x.area(); }
+
+def through(f: &dyn Figure): int { return area_of(f); }
+
+def main(): int { return 0; }

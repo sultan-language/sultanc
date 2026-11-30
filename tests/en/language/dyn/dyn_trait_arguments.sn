@@ -1,0 +1,52 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_trait_arguments.sn
+// A `dyn` type names a trait reference: `dyn Weigh<int>` gives the trait's
+// type argument, and `dyn Supply<Unit = int>` fixes its associated type, so
+// a call through the table returns an `int`. Each type has one table per
+// trait reference.
+trait Weigh<By> {
+    def weigh(self: &Self, by: &By): int;
+}
+
+trait Supply {
+    type Unit;
+    def draw(self: &Self): Self.Unit;
+}
+
+struct crate { mass: int }
+struct well { depth: int }
+
+impl Weigh<int> for crate {
+    def weigh(self: &Self, by: &int): int { return self.mass * *by; }
+}
+
+impl Weigh<bool> for crate {
+    def weigh(self: &Self, by: &bool): int {
+        if (*by) { return self.mass; };
+        return 0;
+    }
+}
+
+impl Supply for well {
+    type Unit = int;
+    def draw(self: &Self): int { return self.depth + 1; }
+}
+
+def scaled(w: &dyn Weigh<int>, k: int): int { return w.weigh(&k); }
+
+def drawn(s: &dyn Supply<Unit = int>): int {
+    let got: int = s.draw();
+    return got;
+}
+
+def main(): int {
+    let c: crate = { mass: 5 };
+    let w: well = { depth: 9 };
+    let flag: bool = true;
+    let by_flag: &dyn Weigh<bool> = &c;
+    // 5 * 4 + 5 + (9 + 1) + 7
+    return scaled(&c, 4) + by_flag.weigh(&flag) + drawn(&w) + 7;
+}

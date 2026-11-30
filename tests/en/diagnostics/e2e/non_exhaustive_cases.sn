@@ -4,8 +4,9 @@
 // خرج-تشخيص-عربي: non_exhaustive_cases.ar.stderr
 // خرج-تشخيص-إنجليزي: non_exhaustive_cases.en.stderr
 // A match that misses cases names up to three of them, then how many more.
-type Light =
-    | Red | Yellow | Green | Blue of int | Violet | White;
+enum Light {
+    Red, Yellow, Green, Blue of int, Violet, White,
+}
 
 def main(): int {
     let light: Light = Light.Red();

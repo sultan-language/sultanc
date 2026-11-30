@@ -1,0 +1,22 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/methods/box_receiver_trait.sn
+// A dot call tries each type on the way to the receiver before the one it
+// dereferences to (docs/en/reference/traits.md, "Dot calls"): `b.clone()` on
+// a `box tag` clones the box, whose Clone clones its contents through
+// `tag`'s Clone; `(*b).clone()` clones the contents alone.
+struct tag { n: int }
+
+impl Clone for tag {
+    def clone(self: &Self): tag { return { n: self.n + 1 }; }
+}
+
+def main(): int {
+    let b: box tag = box { n: 20 };
+    let c: box tag = b.clone();
+    let d: tag = (*b).clone();
+    // 21 + 21
+    return (*c).n + d.n;
+}

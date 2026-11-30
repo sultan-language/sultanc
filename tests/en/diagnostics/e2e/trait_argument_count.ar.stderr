@@ -1,0 +1,6 @@
+خطأ[SULTANC-TRAIT-ARGUMENT-COUNT]: تأخذ ⁨`Plus`⁩ معامل نوع واحدا على الأكثر؛ أُعطيت 2
+  --> tests/en/diagnostics/e2e/trait_argument_count.sn:10:6..10:10
+    |
+ 10 | impl Plus<int, int> for vec2 {
+    |      ^^^^
+    |

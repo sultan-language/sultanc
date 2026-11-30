@@ -1,6 +1,6 @@
 // اختبار: قبول
 // خروج: 0
-type Option = | None | Some of i32;
+enum Option { None, Some of i32 }
 
 def main(): i32 {
     let value: Option = Option.Some(40);

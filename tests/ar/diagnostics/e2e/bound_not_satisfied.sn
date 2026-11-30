@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/en/diagnostics/e2e/bound_not_satisfied.sn
+// خرج-تشخيص-عربي: bound_not_satisfied.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_not_satisfied.en.stderr
+سمة شكل {
+    عرف المساحة(هذا: &الذات): عدد;
+}
+عرف الرئيسية(): عدد {
+    ليكن ن: عدد = 5;
+    أرجع شكل.المساحة(&ن);
+}

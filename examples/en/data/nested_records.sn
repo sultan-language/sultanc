@@ -2,8 +2,8 @@
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
-type Box2D = { start: Point, end: Point };
+struct Point { x: int, y: int }
+struct Box2D { start: Point, end: Point }
 
 def main(): int {
     let start: Point = { x: 3, y: 2 };

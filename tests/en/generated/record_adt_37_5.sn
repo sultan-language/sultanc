@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 
-type Pair = { left: int, right: int };
-type Choice = | Empty | Some of Pair;
+struct Pair { left: int, right: int }
+enum Choice { Empty, Some of Pair }
 
 def make(): Choice {
     let pair: Pair = { left: 37, right: 5 };

@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/en/language/surface/enum_match.sn
-نوع Option = | None | Some بنوع ص32;
+تعداد Option { None, Some بنوع ص32 }
 
 عرف الرئيسية(): ص32 {
     ليكن value: Option = Option.Some(40);

@@ -7,7 +7,7 @@
 import std.process.child;
 import std.json.value;
 
-type signal = | quiet | loud of int;
+enum signal { quiet, loud of int }
 alias signal.calm = signal.quiet;
 alias signal.noisy = signal.loud;
 

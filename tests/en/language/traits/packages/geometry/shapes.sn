@@ -1,0 +1,11 @@
+// The package geometry: a dependency of the trait tests in ../app, which
+// declares two traits and a type of its own.
+public trait Shape {
+    def area(self: &Self): int;
+}
+
+public trait Measure<U> {
+    def measure(self: &Self, measure_by: &U): int;
+}
+
+public struct Circle { radius: int }

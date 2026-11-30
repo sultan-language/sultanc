@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/en/diagnostics/e2e/bound_missing.sn
+// خرج-تشخيص-عربي: bound_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_missing.en.stderr
+سمة شكل {
+    عرف المساحة(هذا: &الذات): عدد;
+}
+عرف المجموع<ق>(س: &ق): عدد {
+    أرجع شكل.المساحة(س);
+}
+عرف الرئيسية(): عدد { أرجع 0; }

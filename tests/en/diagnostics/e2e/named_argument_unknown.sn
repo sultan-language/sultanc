@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-UNKNOWN-ARGUMENT-NAME
+// نظير: tests/ar/diagnostics/e2e/named_argument_unknown.sn
+// خرج-تشخيص-عربي: named_argument_unknown.ar.stderr
+// خرج-تشخيص-إنجليزي: named_argument_unknown.en.stderr
+def area_of(width: int, height: int): int { return width * height; }
+def main(): int {
+    return area_of(2, hieght: 3);
+}

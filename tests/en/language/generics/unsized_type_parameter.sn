@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/unsized_type_parameter.sn
+// `T: ?Sized` removes the implicit `Sized` bound: such a T is used only
+// behind a reference (or a pointer or a box), which every type allows.
+// `Sized` itself may be written and changes nothing.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct square { side: int }
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+def area_of<T: ?Sized + Shape>(x: &T): int {
+    let r: &T = x;
+    return Shape.area(r);
+}
+
+def plain<T: Sized + Shape>(x: &T): int { return Shape.area(x); }
+
+def main(): int {
+    let s: square = { side: 4 };
+    let n: int = 10;
+    // 16 + 16 + 10
+    return area_of(&s) + plain(&s) + n;
+}

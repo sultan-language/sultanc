@@ -39,7 +39,8 @@ and English programs; only `?` and `,` have Arabic spellings too, `؟` and `،`.
 | `{ }` | `{ x: 1, y: 2 }` | a block; a record type or value | [3.5](ch03-05-control-flow.md), [5.1](ch05-01-defining-records.md) |
 | `( )` | `f(x)`, `(1, 2)` | a call; a tuple; grouping | [3.3](ch03-03-how-functions-work.md) |
 | `[ ]` | `[1, 2]`, `v[0]` | a vector; a position | [8.1](ch08-01-vectors.md) |
-| `..` | `v[1..3]`, `v[2..]`, `range 1..9` | from one position or value through another, both included | [8.1](ch08-01-vectors.md), [6.2](ch06-02-match.md) |
+| `..` | `v[1..3]`, `v[2..]`, `0..10` | from one position or value up to another, the end excluded | [8.1](ch08-01-vectors.md), [6.2](ch06-02-match.md) |
+| `..=` | `v[1..=3]`, `1..=9` | from one position or value through another, the end included | [8.1](ch08-01-vectors.md), [6.2](ch06-02-match.md) |
 | `.` | `p.x`, `std.io` | a field, also through a reference; a path | [5.1](ch05-01-defining-records.md), [5.3](ch05-03-functions-on-records.md), [7.3](ch07-03-import-forms.md) |
 | `,` `،` | `f(a, b)` | separates items; `،` (U+060C) is the same comma, and `sultanc fmt` writes `،` in Arabic sources | |
 | `\|` | `\| Red \| Green` | starts an enum case or a `match` branch; "or" in a pattern | [6.1](ch06-01-defining-an-enum.md) |

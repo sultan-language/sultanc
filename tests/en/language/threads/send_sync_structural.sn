@@ -1,0 +1,54 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/threads/send_sync_structural.sn
+// `Send`, `Sync` and `Detached` hold through a type's structure
+// (docs/en/reference/traits.md, "Send, Sync and Detached"): numbers, text
+// and aggregates of them hold all three; a shared reference or a view is
+// `Send` and `Sync` when what it points to is `Sync`, and never `Detached`;
+// a raw pointer is only `Detached`; a function type holds what it names; a
+// recursive type holds them when nothing in it breaks one. Each bound below
+// is proved when the program is compiled; the program only counts the calls.
+def sends<T: Send>(x: &T): int { return 1; }
+def syncs<T: Sync>(x: &T): int { return 1; }
+def detached<T: Detached>(x: &T): int { return 1; }
+def all_three<T: Send + Sync + Detached>(x: &T): int { return 3; }
+
+@@derive(Copy, Clone)
+struct point { x: int, y: int }
+enum figure { dot of point, segment of (point, point), empty }
+struct chain { value: int, next: option box chain }
+struct named_list { name: string, items: vector int }
+
+def answer(): int { return 2; }
+
+def main(): int {
+    let p: point = { x: 1, y: 2 };
+    let f: figure = figure.segment(p, p);
+    let tail: chain = { value: 2, next: option.none() };
+    let boxed_tail: box chain = box tail;
+    let head: chain = { value: 1, next: option.some(boxed_tail) };
+    let list: named_list = { name: "n", items: [1, 2] };
+    let pair: (int, string) = (1, "a");
+    let total: mutable int = all_three(&p) + all_three(&f) + all_three(&head);
+    total := total + all_three(&list) + all_three(&pair);
+    // A shared reference and a view: Send and Sync, not Detached.
+    let n: int = 5;
+    let r: &int = &n;
+    let view: [] int = list.items[0..2];
+    total := total + sends(&r) + syncs(&r) + sends(&view) + syncs(&view);
+    // A raw pointer: only Detached.
+    let raw: *int = &n;
+    total := total + detached(&raw);
+    // A function type holds the auto traits it names; a named function
+    // becomes one with all of them.
+    let job: fn(): int + Send + Sync + Detached = answer;
+    total := total + all_three(&job);
+    // A `box dyn` value holds no borrow.
+    let three: box int = box 3;
+    let boxed: option box int = option.some(three);
+    total := total + all_three(&boxed);
+    // 15 + 4 + 1 + 3 + 3 = 26, and the job's answer.
+    return total + job() + 14;
+}

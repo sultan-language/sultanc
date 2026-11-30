@@ -1,4 +1,4 @@
-type TripleBytes = { first: u8, second: u8, third: u8 };
+struct TripleBytes { first: u8, second: u8, third: u8 }
 
 def select_third(value: TripleBytes): u8 {
     return value.third;

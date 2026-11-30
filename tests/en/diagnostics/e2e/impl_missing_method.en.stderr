@@ -1,0 +1,6 @@
+error[SULTANC-IMPL-MISSING-METHOD]: `impl Shape for Circle` does not define `sides`
+  --> tests/en/diagnostics/e2e/impl_missing_method.sn:11:1..11:5
+    |
+ 11 | impl Shape for Circle {
+    | ^^^^
+    |

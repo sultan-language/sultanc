@@ -7,12 +7,12 @@
 // own place (inside another marked function, the location that function
 // received). الملف refers to the path text the compiler stores once per
 // file, so a موقع_مصدر is a plain value: copying it costs nothing.
-عام نوع موقع_مصدر = {
+عام بنية موقع_مصدر {
     الملف: &نص,
     // 1-based line and column (the column counts characters).
     السطر: طبيعي,
     العمود: طبيعي
-};
+}
 عام نوع source_location = موقع_مصدر;
 
 // `<file>:<line>:<column>`, as a diagnostic's `-->` line shows a place.

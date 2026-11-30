@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-MISSING-ARGUMENT
+// نظير: tests/ar/diagnostics/e2e/named_argument_missing.sn
+// خرج-تشخيص-عربي: named_argument_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: named_argument_missing.en.stderr
+def area_of(width alias العرض: int, height: int = 1): int { return width * height; }
+def main(): int {
+    return area_of(height: 3);
+}

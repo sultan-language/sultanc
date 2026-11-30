@@ -1,0 +1,24 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-ASSOCIATED-MISMATCH
+// نظير: tests/ar/language/generics/reject_bound_associated_mismatch.sn
+// `S: Source<Item = int>` requires the impl's `type Item` to be int.
+trait Source {
+    type Item;
+    def next(self: &Self): Self.Item;
+}
+
+struct words { count: int }
+
+impl Source for words {
+    type Item = string;
+    def next(self: &Self): string { return "word"; }
+}
+
+def twice<S>(s: &S): int where S: Source<Item = int> {
+    return Source.next(s) + Source.next(s);
+}
+
+def main(): int {
+    let w: words = { count: 1 };
+    return twice(&w);
+}

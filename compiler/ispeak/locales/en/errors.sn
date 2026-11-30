@@ -23,7 +23,7 @@
     | معرف_تشخيص.خلل_محلل_داخلي -> { أرجع «Internal compiler failure while parsing source code»; }
     | معرف_تشخيص.فاصلة_منقوطة_في_غير_موضعها -> { أرجع «semicolon is in the wrong place»; }
     | معرف_تشخيص.تهجئة_كلمة_محجوزة_غير_معروفة -> { أرجع «unknown keyword»; }
-    | معرف_تشخيص.تهجئة_مهجورة -> { أرجع «deprecated spelling of a keyword or name»; }
+    | معرف_تشخيص.تهجئة_سابقة -> { أرجع «renamed spelling of a keyword or name»; }
     | معرف_تشخيص.عبارة_بلا_عملية -> { أرجع «expected a function call or assignment»; }
     | معرف_تشخيص.نوع_ناتج_دالة_مفقود -> { أرجع «missing function return type»; }
     | معرف_تشخيص.خطأ_معجمي -> { أرجع «lexical error»; }
@@ -183,7 +183,7 @@
     | معرف_تشخيص.استخدام_قبل_التهيئة -> { أرجع «use before initialization»; }
     | معرف_تشخيص.استخدام_بعد_النقل -> { أرجع «use after move»; }
     | معرف_تشخيص.تعارض_ملكية_عند_الدمج -> { أرجع «ownership state of a local differs between paths that join»; }
-    | معرف_تشخيص.تجميع_غير_مدعوم -> { أرجع «assembly (`asm`) is not supported yet»; }
+    | معرف_تشخيص.تجميع_غير_مدعوم -> { أرجع «`asm` is reserved and not part of SultanC: use `std.intrinsics`, or link a separately assembled object»; }
     | معرف_تشخيص.بدائي_غير_مستدعى -> { أرجع «built-in function used as a value without being called»; }
     | معرف_تشخيص.مطابقة_تعبيرية_بلا_قيمة -> { أرجع «no arm of this match expression gives a value»; }
     | معرف_تشخيص.ذراع_مطابقة_بلا_قيمة -> { أرجع «this arm of a match expression can end without a value»; }
@@ -195,6 +195,74 @@
     | معرف_تشخيص.ربط_صف_بنوع_غير_مطابق -> { أرجع «the Type of this tuple `let` is not a tuple with one element for each name»; }
     | معرف_تشخيص.منشئ_تمهيدي_بلا_نوع -> { أرجع «the option or result type of this `none`, `ok` or `err` cannot be known here»; }
     | معرف_تشخيص.مقطع_نص_غير_صالح -> { أرجع «a slice of text is borrowed read-only: `&s[a..b]`»; }
+    | معرف_تشخيص.صيغة_تصريح_سابقة -> { أرجع «a record or an enum is declared with `struct` or `enum`»; }
+    | معرف_تشخيص.اسم_نوع_محجوز -> { أرجع «this type name is reserved for a core trait»; }
+    | معرف_تشخيص.سمة_ليست_نوعا -> { أرجع «a trait is not a type»; }
+    | معرف_تشخيص.عضو_سمة_مكرر -> { أرجع «a trait declares a method twice»; }
+    | معرف_تشخيص.مستقبل_سمة_غير_صالح -> { أرجع «the receiver `self` must be `Self`, `&Self` or `&mutable Self`»; }
+    | معرف_تشخيص.ليست_سمة -> { أرجع «the name after `impl` is not a trait»; }
+    | معرف_تشخيص.دالة_تنفيذ_مفقودة -> { أرجع «an impl does not define a method its trait requires»; }
+    | معرف_تشخيص.دالة_تنفيذ_مجهولة -> { أرجع «an impl defines a method its trait does not declare»; }
+    | معرف_تشخيص.توقيع_تنفيذ_غير_مطابق -> { أرجع «a method does not match its declaration in the trait»; }
+    | معرف_تشخيص.تعارض_اسم_تنفيذ -> { أرجع «the type already has a member of this name»; }
+    | معرف_تشخيص.علنية_دالة_سمة -> { أرجع «a trait method takes the trait's visibility: remove `public`»; }
+    | معرف_تشخيص.تنفيذ_مكرر -> { أرجع «the trait is already implemented for this type»; }
+    | معرف_تشخيص.تنفيذ_ذاتي_يتيم -> { أرجع «methods of this type can only be declared in its package»; }
+    | معرف_تشخيص.قيد_غير_محقق -> { أرجع «the type does not implement the trait a call requires»; }
+    | معرف_تشخيص.عدد_حجج_سمة -> { أرجع «a trait reference has too many or too few type arguments»; }
+    | معرف_تشخيص.ترتيب_افتراضي_سمة -> { أرجع «a type parameter with a default must follow those without»; }
+    | معرف_تشخيص.نوع_مرتبط_مجهول -> { أرجع «the trait declares no associated type of this name»; }
+    | معرف_تشخيص.نوع_تنفيذ_مفقود -> { أرجع «an impl does not define an associated type its trait declares»; }
+    | معرف_تشخيص.معامل_تنفيذ_غير_مستعمل -> { أرجع «an impl's type parameter appears in neither the trait nor the type»; }
+    | معرف_تشخيص.تنفيذان_متداخلان -> { أرجع «two impls of the trait apply to the same type»; }
+    | معرف_تشخيص.تنفيذ_يتيم -> { أرجع «an impl of a trait from another package needs a type of its own package»; }
+    | معرف_تشخيص.تنفيذ_يتيم_غير_مغطى -> { أرجع «a type parameter is uncovered before the first local type»; }
+    | معرف_تشخيص.حد_مفقود -> { أرجع «an operation on a type parameter needs a bound that provides it»; }
+    | معرف_تشخيص.مساواة_مرتبطة_غير_محققة -> { أرجع «an associated type is not the one a bound requires»; }
+    | معرف_تشخيص.تجاوز_عمق_القيود -> { أرجع «proving a bound did not finish within 64 steps»; }
+    | معرف_تشخيص.قيمة_بلا_حجم -> { أرجع «a type that may have no size is used by value»; }
+    | معرف_تشخيص.قيد_سمة_مجهولة -> { أرجع «a bound names no trait»; }
+    | معرف_تشخيص.أنواع_تحتاج_تصريحا -> { أرجع «a type cannot be inferred: write it»; }
+    | معرف_تشخيص.دورة_سمات_أم -> { أرجع «a trait requires itself through its supertraits»; }
+    | معرف_تشخيص.سمة_أم_غير_منفذة -> { أرجع «the type does not implement a supertrait of the trait»; }
+    | معرف_تشخيص.قيد_نوع_مرتبط_غير_محقق -> { أرجع «an associated type does not satisfy its trait's bound»; }
+    | معرف_تشخيص.عملية_بلا_قيد_مصرح -> { أرجع «an operation on a type parameter needs a bound that provides it»; }
+    | معرف_تشخيص.طريقة_مجهولة -> { أرجع «the type has no method of this name»; }
+    | معرف_تشخيص.طريقة_غامضة -> { أرجع «two traits give the type a method of this name»; }
+    | معرف_تشخيص.طريقة_غير_مستدعاة -> { أرجع «a method is named without being called»; }
+    | معرف_تشخيص.نقل_مستقبل_طريقة -> { أرجع «a method that takes its receiver by value is called through a reference»; }
+    | معرف_تشخيص.نسخ_حقل_غير_منسوخ -> { أرجع «a type cannot be `Copy`: one of its members is not `Copy`»; }
+    | معرف_تشخيص.نسخ_مع_تحرير -> { أرجع «a type that owns memory cannot be `Copy`»; }
+    | معرف_تشخيص.اشتقاق_مفقود -> { أرجع «a value is copied whose type does not implement `Copy`»; }
+    | معرف_تشخيص.اشتقاق_مجهول -> { أرجع «this trait cannot be derived»; }
+    | معرف_تشخيص.اشتقاق_عضو_غير_منفذ -> { أرجع «a member of the type does not implement the derived trait»; }
+    | معرف_تشخيص.اشتقاق_يتطلب -> { أرجع «a derived trait requires another trait the type does not implement»; }
+    | معرف_تشخيص.هدف_اشتقاق_غير_صالح -> { أرجع «`@@derive` applies to a struct or an enum»; }
+    | معرف_تشخيص.ديناميكي_غير_آمن -> { أرجع «the trait cannot be used as `dyn`»; }
+    | معرف_تشخيص.ديناميكي_مرتبط_غير_محدد -> { أرجع «a `dyn` type does not give an associated type of its trait»; }
+    | معرف_تشخيص.ديناميكي_بالقيمة -> { أرجع «a `dyn` type has no size»; }
+    | معرف_تشخيص.ديناميكي_غير_منفذ -> { أرجع «the value's type does not implement the trait of the `dyn` type»; }
+    | معرف_تشخيص.ديناميكي_طريقة_محددة_الحجم -> { أرجع «a method that requires `Self: Sized` is called on a `dyn` value»; }
+    | معرف_تشخيص.ديناميكي_سمة_غير_تلقائية -> { أرجع «a trait after `+` in a `dyn` type is not an auto trait»; }
+    | معرف_تشخيص.اسم_حجة_مجهول -> { أرجع «a named argument names no parameter of the function»; }
+    | معرف_تشخيص.حجة_مكررة -> { أرجع «a parameter is given twice»; }
+    | معرف_تشخيص.حجة_موضعية_بعد_مسماة -> { أرجع «a positional argument cannot follow a named one»; }
+    | معرف_تشخيص.حجة_مفقودة -> { أرجع «a parameter without a default is not given»; }
+    | معرف_تشخيص.افتراضي_غير_ثابت -> { أرجع «a parameter's default must be a constant»; }
+    | معرف_تشخيص.افتراضي_عام -> { أرجع «a parameter whose type depends on a type parameter cannot have a default»; }
+    | معرف_تشخيص.حجة_مسماة_لقيمة_دالة -> { أرجع «a function value takes its arguments by position»; }
+    | معرف_تشخيص.افتراضي_في_تنفيذ -> { أرجع «defaults are declared on the trait's method, not in the impl»; }
+    | معرف_تشخيص.تعارض_مرادف_معامل -> { أرجع «an alias is already a name of another parameter»; }
+    | معرف_تشخيص.حجة_مسماة_خارج_الترتيب -> { أرجع «a named argument is written out of parameter order»; }
+    | معرف_تشخيص.لكل_غير_قابل_للتكرار -> { أرجع «a value is iterated whose type implements neither `IntoIterator` nor `Iterator`»; }
+    | معرف_تشخيص.لكل_نص_مباشر -> { أرجع «text is iterated through `s.chars()` or `s.bytes()`»; }
+    | معرف_تشخيص.نمط_لكل_غير_صالح -> { أرجع «a `for` pattern is a name, `_` or a tuple of them»; }
+    | معرف_تشخيص.نمط_لكل_عبر_مرجع -> { أرجع «a tuple pattern takes apart items that are references»; }
+    | معرف_تشخيص.حدا_مدى_مختلفان -> { أرجع «the two ends of a range have different types»; }
+    | معرف_تشخيص.حرفي_عامل_ملتبس -> { أرجع «a literal operand could be of more than one type here»; }
+    | معرف_تشخيص.فهرسة_غير_قابلة_للكتابة -> { أرجع «an element `Index` gives is written without `IndexMutable`»; }
+    | معرف_تشخيص.ترتيب_جزئي_فقط -> { أرجع «a type that is only `PartialOrd` is used where `Ord` is required»; }
+    | معرف_تشخيص.شكل_حزمة_غير_مدعوم -> { أرجع «an unsupported SIMD type»; }
     | معرف_تشخيص.ربط_صف_قابل_للتغيير -> { أرجع «a name taken out of a tuple cannot be `mutable`»; }
     | معرف_تشخيص.مورد_محرر -> { أرجع «resource was already released»; }
     | معرف_تشخيص.تعارض_استعارة -> { أرجع «borrow conflict»; }
@@ -267,6 +335,14 @@
     | معرف_تشخيص.عدد_حجج_وقت_الترجمة_غير_مطابق -> { أرجع «a compile-time call passes the wrong number of compile-time arguments»; }
     | معرف_تشخيص.نداء_خارجي_تفسير_غير_مدعوم -> { أرجع «the interpreter cannot call this external function»; }
     | معرف_تشخيص.بدائي_آلة_تفسير_غير_مدعوم -> { أرجع «the interpreter does not support this machine-level operation»; }
+    | معرف_تشخيص.خيط_غير_مرسل -> { أرجع «a function value sent to another thread is not `Send`»; }
+    | معرف_تشخيص.خيط_غير_متزامن -> { أرجع «a value shared with another thread is not `Sync`»; }
+    | معرف_تشخيص.خيط_التقاط_استعارة -> { أرجع «a function value that must hold no borrow captures one»; }
+    | معرف_تشخيص.تنفيذ_سمة_تلقائية -> { أرجع «an auto trait is implemented without `unsafe impl`»; }
+    | معرف_تشخيص.تنفيذ_خطر_غير_مطابق -> { أرجع «`unsafe impl` does not match the trait's declaration»; }
+    | معرف_تشخيص.سمة_تلقائية_محجوزة -> { أرجع «`auto trait` is reserved to core»; }
+    | معرف_تشخيص.عالمي_متغير_خارج_الخطر -> { أرجع «a writable module variable is used outside `unsafe`»; }
+    | معرف_تشخيص.خيط_نطاق_هارب -> { أرجع «a scope's handle leaves the `scope` call»; }
 }
 
 // Immutable language resources: longer prose is stored once, outside match arms.

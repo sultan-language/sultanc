@@ -5,8 +5,8 @@
 // نظير: tests/en/language/comptime/reflection.sn
 استورد المكتبة.انعكاس.انعكاس_الأنواع;
 
-نوع Pair = { left: ص32, right: ص32 };
-نوع Shape = | Circle | Square | Triangle;
+بنية Pair { left: ص32, right: ص32 }
+تعداد Shape { Circle, Square, Triangle }
 
 عرف الرئيسية(): عدد {
     ليكن p: Pair = { left: 1, right: 2 };

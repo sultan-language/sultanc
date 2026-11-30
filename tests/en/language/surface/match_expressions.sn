@@ -9,8 +9,8 @@
 // condition and a closure body; nested; values of every kind, typed by their
 // context; braced arms with statements and a final value; arms that return,
 // leave or continue a loop; and the source's evaluation order around it.
-type Shape = | Circle of int | Square of int | Dot;
-type Point = { x: int, y: int };
+enum Shape { Circle of int, Square of int, Dot }
+struct Point { x: int, y: int }
 
 def area(shape: Shape): int {
     return match shape with

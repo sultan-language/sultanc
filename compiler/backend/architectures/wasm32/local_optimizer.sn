@@ -31,7 +31,8 @@
 
 // --------------------------------------------------------- decoded body --
 
-نوع تعليمة_محسن_ويب_أسمبلي = {
+@@اشتق(نسخ، استنساخ)
+بنية تعليمة_محسن_ويب_أسمبلي {
     // The opcode; 0xFC prefixed instructions as 0xFC00 + sub-opcode.
     الرمز: طبيعي,
     // The local of local.get/local.set/local.tee, else 0.
@@ -42,9 +43,9 @@
     // The decoded instruction whose place this one takes: where relocations
     // and origin ranges of that instruction now point.
     الموقع: طبيعي
-};
+}
 
-نوع جسم_مفكوك_ويب_أسمبلي = {
+بنية جسم_مفكوك_ويب_أسمبلي {
     // Byte offset of each decoded instruction, then the body's length.
     البدايات: متجه طبيعي,
     الرموز: متجه طبيعي,
@@ -56,7 +57,7 @@
     الأهداف: متجه طبيعي,
     // An i32/i64 constant with no relocation in its bytes.
     ثابت_حر: متجه منطقي
-};
+}
 
 عرف متجه_أصفار_محسن(العدد: طبيعي): متجه طبيعي {
     ليكن الناتج: متغير متجه طبيعي = [];
@@ -205,13 +206,13 @@
 // ------------------------------------------------------- control flow --
 
 // Basic blocks of a program (a list of instructions), with successors.
-نوع كتل_محسن_ويب_أسمبلي = {
+بنية كتل_محسن_ويب_أسمبلي {
     البدايات: متجه طبيعي,
     النهايات: متجه طبيعي,
     التوالي: متجه متجه طبيعي
-};
+}
 
-نوع إطار_تحكم_محسن = {
+بنية إطار_تحكم_محسن {
     // 0 the function, 1 block, 2 loop, 3 if.
     النوع: طبيعي,
     // loop: its header block.
@@ -220,7 +221,7 @@
     الشرط: اختياري طبيعي,
     // Blocks that jump to the end (block, if).
     القفزات: متجه طبيعي
-};
+}
 
 عرف كتلة_جديدة_محسن(الكتل: &متغير كتل_محسن_ويب_أسمبلي, البداية: طبيعي): طبيعي {
     ألحق((*الكتل).البدايات, البداية);
@@ -367,7 +368,7 @@
 // local is defined before its uses within each block that uses it (most of
 // the selector's locals are such temporaries), so it is never live at a
 // block boundary and the walks inside the blocks see all of its life.
-نوع حياة_محسن_ويب_أسمبلي = {
+بنية حياة_محسن_ويب_أسمبلي {
     // The locals that cross block boundaries, and each local's index among
     // them (عدد_المحليات when it does not cross).
     العابرة: متجه طبيعي,
@@ -376,7 +377,7 @@
     // Per block, over the crossing locals: live at its start and at its end.
     الدخول: متجه طبيعي,
     الخروج: متجه طبيعي
-};
+}
 
 عرف احسب_حياة_محسن(
     البرنامج: &متجه تعليمة_محسن_ويب_أسمبلي,
@@ -576,10 +577,10 @@
 
 // 2. Coalescing: the new local of each old one, and the types of the new
 // locals (parameters first, as before).
-نوع تلوين_محسن_ويب_أسمبلي = {
+بنية تلوين_محسن_ويب_أسمبلي {
     اللون: متجه طبيعي,
     الأنواع: متجه طبيعي
-};
+}
 
 عرف لون_المحليات_محسن(
     البرنامج: &متجه تعليمة_محسن_ويب_أسمبلي,

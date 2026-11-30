@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SYNTAX-RENAMED-SPELLING
+// نظير: tests/ar/diagnostics/renamed/renamed_keywords.sn
+// خرج-تشخيص-عربي: renamed_keywords.ar.stderr
+// خرج-تشخيص-إنجليزي: renamed_keywords.en.stderr
+// rename_tokens: keep-deprecated wave 9
+// `void` was renamed `unit`: the old spelling is no keyword, and each place
+// it is written as the type is an error with a fix to `unit`. A name that
+// merely contains it (`void_count`) is another identifier.
+def reset(count: &mutable int): void {
+    *count := 0;
+}
+
+def main(): int {
+    let void_count: mutable int = 3;
+    reset(&mutable void_count);
+    let done: fn(): void = finish;
+    return void_count;
+}
+
+def finish(): void { return; }

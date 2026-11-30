@@ -1,0 +1,76 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/default_arguments.sn
+// A parameter declares a default after its type, `= value`, and a call that
+// leaves the parameter out takes it: a trailing one, or one between two that
+// are named. A default is a constant, as a module constant is: a literal, a
+// negated number, a named constant, an enum case, `some` of a constant,
+// `none`, a record literal of constants, an empty vector literal. A text
+// literal given to a `&string` parameter is borrowed for the call, and a
+// default that owns memory is a fresh value at each call.
+let BONUS_LIMIT: int = 7;
+
+enum hue { red, green, blue }
+
+struct span_pair { low: int, high: int }
+
+def count_up(start: int = 3, bonus: int = -2, cap: int = BONUS_LIMIT): int {
+    return start + bonus + cap;
+}
+
+def hue_code(shade: hue = hue.green()): int {
+    match shade with
+    | hue.red -> { return 1; }
+    | hue.green -> { return 2; }
+    | hue.blue -> { return 3; };
+}
+
+def maybe_value(found: option int = none, fallback: option int = some(4)): int {
+    match found with
+    | option.some(v) -> { return v; }
+    | option.none -> { };
+    match fallback with
+    | option.some(w) -> { return w; }
+    | option.none -> { return 0; };
+}
+
+def pair_width(bounds: span_pair = { low: 1, high: 4 }): int {
+    return bounds.high - bounds.low;
+}
+
+def grown_length(items: vector int = []): int {
+    let more: mutable vector int = items;
+    append(more, 5);
+    return length(more) as int;
+}
+
+def label_size(label: &string = "abcd"): int {
+    return length(*label) as int;
+}
+
+def owned_size(text: string = "xy"): int {
+    return length(text) as int;
+}
+
+def flag_value(on: bool = true, scale: int = 2): int {
+    if (on) { return scale; };
+    return 0;
+}
+
+def main(): int {
+    let a: int = count_up();
+    let b: int = count_up(10, cap: 0);
+    let c: int = hue_code();
+    let d: int = hue_code(hue.blue());
+    let e: int = maybe_value();
+    let f: int = maybe_value(some(1));
+    let g: int = pair_width();
+    let h: int = grown_length() + grown_length();
+    let i: int = label_size();
+    let j: int = owned_size();
+    let k: int = flag_value(scale: 5);
+    let l: int = count_up(bonus: 0);
+    // 8 + 8 + 2 + 3 + 4 + 1 + 3 + 2 + 4 + 2 + 5 + 10 = 52
+    return a + b + c + d + e + f + g + h + i + j + k + l - 10;
+}

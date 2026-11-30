@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/intrinsics/spin_and_fences.sn
+// A wait loop with the spin hint and the acquire, release and sequential
+// fences between its steps: the hint and the fences change no result, in
+// native code (PAUSE or YIELD, MFENCE or DMB) and in the interpreters.
+import std.intrinsics.intrinsics;
+
+def main(): int {
+    let count: mutable int = 0;
+    let ready: mutable bool = false;
+    while (!ready) {
+        spin_hint();
+        fence_release();
+        count := count + 1;
+        fence_acquire();
+        if (count == 40) { ready := true; };
+    }
+    fence_sequential();
+    spin_hint();
+    return count + 2;
+}

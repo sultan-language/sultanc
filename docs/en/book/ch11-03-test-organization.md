@@ -24,7 +24,7 @@ def rate_percent(): int {
 }
 
 @@test
-def the_rate_is_fifteen_percent(): void {
+def the_rate_is_fifteen_percent(): unit {
     assert(rate_percent() == 15);
 }
 ```
@@ -50,12 +50,12 @@ import std.debug.assert;
 import shop.prices.tax;
 
 @@test
-def tax_is_added(): void {
+def tax_is_added(): unit {
     assert(with_tax(200) == 230);
 }
 
 @@test
-def zero_stays_zero(): void {
+def zero_stays_zero(): unit {
     assert(with_tax(0) == 0);
 }
 ```
@@ -105,7 +105,7 @@ second time.
 
 ## Summary
 
-- A test is a `@@test` function with no parameters returning `void`; `assert` checks inside it.
+- A test is a `@@test` function with no parameters returning `unit`; `assert` checks inside it.
 - `sultanc test file.sn` runs a file's tests; an ordinary build leaves them out.
 - A failure reports the assertion's line; any failure makes the status 1. Each test runs alone.
 - `--filter` runs some tests, `--list` lists them; `supax test` runs a package's tests.

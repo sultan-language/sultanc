@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type DivResult = { quotient: i32, remainder: i32 };
+struct DivResult { quotient: i32, remainder: i32 }
 
 extern def div(numer: i32, denom: i32): DivResult = «div»;
 

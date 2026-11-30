@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-THREAD-CAPTURE-REFERENCE
+// تشخيص: SULTANC-THREAD-BORROW-CAPTURE
 // نظير: tests/en/diagnostics/e2e/slice_thread_capture.sn
 // خرج-تشخيص-عربي: slice_thread_capture.ar.stderr
 // خرج-تشخيص-إنجليزي: slice_thread_capture.en.stderr
@@ -13,7 +13,7 @@
     ليكن الجزء: [] عدد = (*القيم)[1..];
     طابق أطلق(دالة(): فراغ -> احتفظ(الجزء[0])) مع
     | نتيجة.نجح(_) -> { }
-    | نتيجة.خطأ(_) -> { };
+    | نتيجة.فشل(_) -> { };
 }
 
 عرف الرئيسية(): ص32 {

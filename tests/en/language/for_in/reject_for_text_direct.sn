@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-FOR-TEXT-DIRECT
+// نظير: tests/ar/language/for_in/reject_for_text_direct.sn
+// Text is iterated through its characters or its bytes, written out:
+// `s.chars()` or `s.bytes()`.
+def main(): int {
+    let s: string = "abc";
+    for c in s { }
+    return 0;
+}

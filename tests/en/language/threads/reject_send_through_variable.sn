@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-NOT-SEND
+// نظير: tests/ar/language/threads/reject_send_through_variable.sn
+// A function value is `Send` only as a closure literal whose captures are,
+// or as a named function (docs/en/reference/traits.md, "Send, Sync and
+// Detached"). Through a variable it holds only what its type names: `job`
+// is a plain `fn(): unit`, which the old spawn capture check never looked at.
+import std.thread.thread;
+
+def work(): unit { }
+
+def main(): i32 {
+    let job: fn(): unit = fn(): unit -> work();
+    match spawn(job) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { };
+    return 0;
+}

@@ -128,12 +128,14 @@ not for operations that merely reach the operating system.
 |---|---|---|
 | Dereferencing or indexing a raw pointer (`*p`, `p[i]`) | yes | the pointer only claims the memory |
 | Converting a raw pointer to a reference (`p as &T`) | yes | creates a checked reference from an unchecked address |
-| Inline assembly (`asm`) | yes | arbitrary machine code |
 | Raw kernel call (`raw_kernel_call`) | yes | bypasses every typed OS interface: the kernel reads and writes through unchecked pointers, lengths and handles |
 | C call at an address (`raw_c_call`) | yes | trusts an address and a signature that nothing checks; only the interpreter's foreign-call bridge uses it ([Interpreter](interpreter.md)) |
 | Any use of a writable global whose type is not a scalar (a vector, text, a record) | yes | any function may change it while another holds a reference into it (an append can move its buffer), which SSF, tracking locals, cannot see. A writable scalar global (a counter, a flag, a machine word) is read and written by value and needs no unsafe scope |
 | std filesystem, networking, process, time and environment APIs | no | std's implementations uphold SultanC's guarantees and hold the unsafe scopes internally (`library/std/os/platform/**`) |
 | Extern (foreign) functions | no | declared platform boundaries, audited in [Platform Dependencies](../reference/platform-dependencies.md) |
+
+There is no inline assembly: `asm` is rejected by the parser in every context
+([Intrinsics](../reference/intrinsics.md)), and the intrinsics need no `unsafe`.
 
 Raw kernel calls and pointer operations are therefore `unsafe`, while std's filesystem and
 networking APIs are safe, and no ordinary module can make a raw kernel call. Inside std each

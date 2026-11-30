@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-REQUIRES
+// نظير: tests/en/diagnostics/e2e/derive_requires.sn
+// خرج-تشخيص-عربي: derive_requires.ar.stderr
+// خرج-تشخيص-إنجليزي: derive_requires.en.stderr
+// اشتقاق نسخ وحدها لنوع بلا استنساخ: الخطأ عند السمة في قائمة الاشتقاق.
+@@اشتق(نسخ)
+بنية مقبض_صغير { س: عدد }
+
+عرف الرئيسية(): عدد { أرجع 0; }

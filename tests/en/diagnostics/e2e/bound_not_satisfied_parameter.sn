@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/diagnostics/e2e/bound_not_satisfied_parameter.sn
+// خرج-تشخيص-عربي: bound_not_satisfied_parameter.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_not_satisfied_parameter.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+struct point { x: int }
+def total<T: Shape>(x: &T): int {
+    return Shape.area(x);
+}
+def main(): int {
+    let p: point = { x: 1 };
+    return total(&p);
+}

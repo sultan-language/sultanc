@@ -3,11 +3,11 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/en/language/comptime/mixed_parameter.sn
-عرف scale(وقت_الترجمة factor: عدد, x: عدد): عدد {
+عرف scale(ترجمة factor: عدد, x: عدد): عدد {
     أرجع x * factor;
 }
 
-عرف apply(وقت_الترجمة f: دالة(عدد): عدد, x: عدد): عدد {
+عرف apply(ترجمة f: دالة(عدد): عدد, x: عدد): عدد {
     أرجع f(x) + 1;
 }
 

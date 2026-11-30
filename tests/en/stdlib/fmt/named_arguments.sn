@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/stdlib/fmt/named_arguments.sn
+// A named argument, `fmt_arg.named("x", value)`, is written by `{x}`: with a
+// format type and spec like a positional one, any number of times, and in
+// any order. A named `uint` gives a width or a precision, `{:w$}`, `{:.p$}`.
+// Positional arguments come first, then the named ones; `{}` counts the
+// positional ones.
+import std.fmt.fmt;
+
+def main(): int {
+    let failures: mutable int = 0;
+    match format("{x} {y:x} {x}", [fmt_arg.named("x", fmt_arg.int(5)), fmt_arg.named("y", fmt_arg.int(255))]) with
+    | result.ok(text) -> { if (text != "5 ff 5") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    match format("[{:>w$}] [{v:.p$}]", [
+        fmt_arg.int(3),
+        fmt_arg.named("w", fmt_arg.uint(4)),
+        fmt_arg.named("p", fmt_arg.uint(1)),
+        fmt_arg.named("v", fmt_arg.f64(2.25))
+    ]) with
+    | result.ok(text) -> { if (text != "[   3] [2.2]") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    let word: string = "ab";
+    match format("{} {label:>4} {}", [fmt_arg.int(1), fmt_arg.int(2), fmt_arg.named("label", fmt_arg.text(&word))]) with
+    | result.ok(text) -> { if (text != "1   ab 2") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    return 42 - failures;
+}

@@ -14,10 +14,12 @@
 //
 // Pure SultanC within the C Stage0's language.
 
-عام نوع اتجاه_نص =
-    | محايد
-    | من_اليسار_إلى_اليمين
-    | من_اليمين_إلى_اليسار;
+@@اشتق(نسخ، استنساخ)
+عام تعداد اتجاه_نص {
+    محايد,
+    من_اليسار_إلى_اليمين,
+    من_اليمين_إلى_اليسار,
+}
 
 // The length in bytes of the UTF-8 sequence starting at byte الموضع: 1 for
 // a malformed or truncated sequence, which then reads as its first byte.

@@ -43,7 +43,9 @@ Value used after move. Find the move in the related spans.
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-SYNTAX-DEPRECATED-SPELLING` | This old spelling is still accepted for one release and will then be removed. Replace it with the new spelling the message names. |
+| `SULTANC-ASM-UNSUPPORTED` | SultanC has no inline assembly. `std.intrinsics` counts bits, swaps bytes, rotates, hints a spin, fences and reads the cycle counter; other machine code goes in a `.s` file whose object is linked in. |
+| `SULTANC-SYNTAX-RENAMED-SPELLING` | This spelling was renamed and is no longer accepted. Write the new spelling the message names; the fix writes it for you. |
+| `SULTANC-PARSE-FORMER-DECLARATION` | A record type is declared `struct Name { field: T, ... }` and an enum `enum Name { A of T, B, ... }`, with no `=` and no `;`. `type` declares an alias only (`type Name = T;`, `type Name = opaque;`). The fix rewrites the declaration. |
 
 ## Names
 
@@ -54,6 +56,7 @@ Value used after move. Find the move in the related spans.
 | `SULTANC-NAME-DUPLICATE-DECLARATION` | The same name is declared twice in one scope. Rename or remove one declaration. |
 | `SULTANC-NAME-PRIVATE` | This declaration is private here. Access it from an allowed scope. |
 | `SULTANC-NAME-UNKNOWN` | Name is not visible here. Check spelling, scope and imports. |
+| `SULTANC-NAME-RESERVED-TYPE-NAME` | The compiler owns the core trait names (Display, Debug, Eq, Ord, Add, Iterator, Copy, Clone, Send, Sync and others): no type, struct, enum or trait is declared with one. |
 | `SULTANC-NAME-UNRESOLVED` | The name could not be bound to a declaration. Check that it is declared and imported. |
 
 ## Imports
@@ -98,6 +101,7 @@ Value used after move. Find the move in the related spans.
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-TYPE-ADDRESS-OF-NON-LVALUE` | Taking an address requires addressable storage. |
+| `SULTANC-TYPE-ANNOTATIONS-NEEDED` | A call gives each bounded type parameter a type from its arguments or the expected type. When neither does, write it: f<int>(). |
 | `SULTANC-TYPE-DEREFERENCE-NON-POINTER` | Dereference requires a pointer or reference value. |
 | `SULTANC-TYPE-DUPLICATE-RECORD-FIELD` | A record initializer repeats a field. |
 | `SULTANC-TYPE-INFINITE-RECURSION` | Recursive type has no finite layout. Introduce pointer indirection. |
@@ -114,13 +118,79 @@ Value used after move. Find the move in the related spans.
 | `SULTANC-TYPE-UNKNOWN-RECORD-FIELD` | The record type has no field with this name. Check the field name. |
 | `SULTANC-TYPE-UNRESOLVED` | This type name does not refer to a known type. Check its spelling and imports. |
 
+## Traits and impls
+
+See [Traits and implementations](../reference/traits.md).
+
+| Identity | Explanation |
+| --- | --- |
+| `SULTANC-BOUND-ASSOCIATED-MISMATCH` | A bound such as I: Iterator<Item = int> fixes an associated type: the type given for I defines it as that type. |
+| `SULTANC-BOUND-MISSING` | A body calls a trait method for a type parameter through its bounds. Add the bound that provides it: def f<T: Shape>(x: &T). |
+| `SULTANC-BOUND-NOT-SATISFIED` | A trait's method is called for a type that implements the trait. Add the impl or call another function. |
+| `SULTANC-BOUND-OVERFLOW` | Proving the bound went through 64 impls without ending, as when an impl requires the bound of a larger type. Simplify the bounds of the impls. |
+| `SULTANC-BOUND-UNDECLARED-OPERATION` | No longer reported: an operator on a type parameter without the bound that provides it is SULTANC-BOUND-MISSING. |
+| `SULTANC-BOUND-UNKNOWN-TRAIT` | A bound names a trait: T: Shape. Check the name's spelling and that the trait is declared or imported. |
+| `SULTANC-BOUND-UNSIZED-VALUE` | A type parameter written ?Sized may stand for a type with no size, so its values are used only behind a reference or a box: &T, box T. |
+| `SULTANC-COPY-FIELD-NOT-COPY` | A read copies a Copy value, so every field and payload of a Copy type is Copy. Derive or implement Copy for the member's type, or leave Copy out. |
+| `SULTANC-COPY-WITH-DROP` | A copy of a value that owns memory would share that memory. Implement Clone instead and call clone(&x) for an independent value. |
+| `SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED` | A derived impl reads each member through the trait, so every field and payload implements it. Derive or implement it for the member's type. |
+| `SULTANC-DERIVE-MISSING` | A read copies only a Copy type and moves any other; == of an enum needs Eq and a clone needs Clone. Derive Copy and Clone where copies are meant, Eq where enums are compared, or borrow. |
+| `SULTANC-DERIVE-REQUIRES` | A derived trait may need another: Copy needs Clone. List both, @@derive(Copy, Clone), or implement the other one. |
+| `SULTANC-DERIVE-TARGET` | @@derive generates impls from a declaration's fields or constructors, which only a struct or an enum has. |
+| `SULTANC-DERIVE-UNKNOWN` | @@derive implements a trait from a type's members. It derives Eq, PartialEq, Ord, PartialOrd, Copy, Clone and Debug. |
+| `SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED` | A dyn type fixes every associated type of its trait and of its supertraits: dyn Source<Item = int>. |
+| `SULTANC-DYN-BY-VALUE` | A dyn value has no size known when the program is compiled. Hold it behind a reference or a box: &dyn Shape, box dyn Shape. |
+| `SULTANC-DYN-NOT-AUTO-TRAIT` | After its trait a dyn type names only auto traits, which a type holds through its structure: dyn Job + Send. |
+| `SULTANC-DYN-NOT-IMPLEMENTED` | &x becomes a &dyn Shape only when the type of x implements Shape, with the associated types the dyn type gives. Add the impl. |
+| `SULTANC-DYN-NOT-OBJECT-SAFE` | A dyn type calls methods through a table: each takes &self or &mutable self, names Self nowhere else and has no type parameters. Mark any other one where Self: Sized. |
+| `SULTANC-DYN-SIZED-METHOD` | A method marked where Self: Sized is not in the table of a dyn type. Call it on a value of a type with a size. |
+| `SULTANC-IMPL-AUTO-TRAIT` | Send, Sync and Detached hold through a type's members. Where they do not, unsafe impl adds one: its author vouches for what the type's raw pointers reach. |
+| `SULTANC-IMPL-DUPLICATE` | A type implements a trait once, so each call of the trait's methods selects one function. |
+| `SULTANC-IMPL-MISSING-METHOD` | An impl of a trait defines every method the trait gives no default body. |
+| `SULTANC-IMPL-MISSING-TYPE` | An impl of a trait defines each associated type the trait declares, once: type Output = vec2;. |
+| `SULTANC-IMPL-NAME-CONFLICT` | A type's fields, constructors and methods have distinct names. Rename the method. |
+| `SULTANC-IMPL-ORPHAN` | An impl of a trait another package declares names a type this package declares. Wrap the other package's type in a struct of this package. |
+| `SULTANC-IMPL-ORPHAN-INHERENT` | impl TYPE declares methods of a type in the package that declares the type; a built-in type's are the standard library's. Wrap the type in a struct of this package. |
+| `SULTANC-IMPL-ORPHAN-UNCOVERED` | In an impl of another package's trait, a type parameter before the first local type may appear only inside another type, as in vector T, not alone or behind &. |
+| `SULTANC-IMPL-OVERLAP` | Two impls of one trait may not apply to the same type, or a call would have two functions to choose from. Make their types differ or remove one. |
+| `SULTANC-IMPL-SIGNATURE-MISMATCH` | A method of an impl has the parameters and result its trait declares, with Self as the impl's type. |
+| `SULTANC-IMPL-SUPERTRAIT-MISSING` | trait Ord: Eq means that an impl of Ord for a type needs an impl of Eq for the same type. Add the impl of the supertrait. |
+| `SULTANC-IMPL-TYPE-BOUND` | A trait's associated type may carry bounds (type IntoIter: Iterator). Each impl's definition of it implements those traits. |
+| `SULTANC-IMPL-UNKNOWN-METHOD` | An impl of a trait defines only the trait's methods. Put other methods in an impl of the type itself. |
+| `SULTANC-IMPL-UNSAFE-MISMATCH` | An unsafe trait states a promise the compiler cannot check, and each of its impls is written unsafe impl. An impl of any other trait is written without unsafe. |
+| `SULTANC-IMPL-UNUSED-PARAMETER` | Each type parameter of an impl appears in the trait's arguments or the type, so every use of the impl gives it a type. Use it there or remove it. |
+| `SULTANC-IMPL-VISIBILITY` | A trait's methods and the methods of its impls are visible where the trait is. Remove public. |
+| `SULTANC-METHOD-AMBIGUOUS` | Two traits in scope that the type implements give it a method of this name. Name the trait in the call: Shape.name(&c). |
+| `SULTANC-METHOD-NOT-CALLED` | A method is not a value of x. Call it, x.area(), or name the function through its trait or type: Shape.area. |
+| `SULTANC-METHOD-RECEIVER-MOVE` | A method with the receiver self: Self takes the value, which cannot be moved out of a reference. Call it on a value, or clone it first. |
+| `SULTANC-METHOD-UNKNOWN` | x.f() calls a field of x that holds a function, a method of the type of x, or a method of a trait in scope that the type implements. Check the name, or import the trait. |
+| `SULTANC-NAME-NOT-A-TRAIT` | In impl TRAIT for TYPE the first name is a trait. Write impl TYPE for the type's own methods. |
+| `SULTANC-TRAIT-ARGUMENT-COUNT` | A trait reference gives at most one type argument per parameter of the trait, and one for each parameter without a default; the defaults fill in the rest. |
+| `SULTANC-TRAIT-AUTO-RESERVED` | Only core declares auto traits: Send, Sync and Detached, which the compiler proves from a type's structure. Declare an ordinary trait instead. |
+| `SULTANC-TRAIT-DEFAULT-ORDER` | A trait's type parameters without a default come first, so a reference that leaves its last arguments out takes their defaults: trait Plus<Rhs = Self>. |
+| `SULTANC-TRAIT-DUPLICATE-MEMBER` | Each method name is declared once in a trait. Remove or rename the second declaration. |
+| `SULTANC-TRAIT-INVALID-RECEIVER` | A method's receiver self is its first parameter, of type Self, &Self or &mutable Self. |
+| `SULTANC-TRAIT-NOT-A-TYPE` | A trait names methods a type implements; it has no values. Write the type that implements it. |
+| `SULTANC-TRAIT-SUPERTRAIT-CYCLE` | The supertraits of a trait may not lead back to it: with trait A: B and trait B: A no impl of either can come first. |
+| `SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE` | Self.X names an associated type its trait declares (type X;). An impl of the trait defines those only, and an impl of a type itself defines none. |
+
 ## Calls
 
 | Identity | Explanation |
 | --- | --- |
+| `SULTANC-CALL-ALIAS-CONFLICT` | A parameter's names and aliases name it in a call; two parameters cannot share one. Rename the alias. |
 | `SULTANC-CALL-ARGUMENT-COUNT-MISMATCH` | The call passes a different number of arguments than the function declares. |
 | `SULTANC-CALL-ARGUMENT-TYPE-MISMATCH` | An argument has a different type than its parameter. Convert it or pass a value of the right type. |
+| `SULTANC-CALL-DEFAULT-GENERIC` | A default has one type at every call. Give the parameter a concrete type or drop the default. |
+| `SULTANC-CALL-DEFAULT-IN-IMPL` | An impl's method takes the trait method's names and defaults: declare the default on the trait. |
+| `SULTANC-CALL-DEFAULT-NOT-CONSTANT` | A default is a literal, a negated number, a named constant, a constructor of constants, the null pointer or []. |
+| `SULTANC-CALL-DUPLICATE-ARGUMENT` | Each parameter takes one argument: by position or by name, not both, and no name twice. |
+| `SULTANC-CALL-MISSING-ARGUMENT` | A parameter without a default takes an argument at every call, by position or by name. |
+| `SULTANC-CALL-NAMED-ARGUMENT-ORDER` | Arguments are evaluated as written: positional ones first, then named ones in their parameters' order, leaving out any with a default: f(a: 1, c: 3), not f(c: 3, a: 1). |
+| `SULTANC-CALL-NAMED-ON-FUNCTION-VALUE` | Names and defaults belong to a declaration. Call the function by its name, or pass every argument by position. |
 | `SULTANC-CALL-NOT-CALLABLE` | Only functions can be called. This expression is not a function. |
+| `SULTANC-CALL-POSITIONAL-AFTER-NAMED` | Positional arguments come first, in parameter order; named ones follow, in their parameters' order: f(1, b: 2), not f(a: 1, 2). |
+| `SULTANC-CALL-UNKNOWN-ARGUMENT-NAME` | A named argument is a parameter's name or alias, a colon and the value: connect(&h, port: 8080). Check the spelling against the declaration. |
 
 ## Patterns
 
@@ -136,7 +206,7 @@ Value used after move. Find the move in the related spans.
 | `SULTANC-TYPE-LET-TUPLE-SHAPE` | A tuple `let` writes the Type of what it takes apart: a tuple with one element for each name or `_`, and a tuple for each nested pattern: `let (a, (b, _)): (int, (string, bool)) = e;`. |
 | `SULTANC-MUTABILITY-LET-TUPLE-MUTABLE` | In a tuple `let` only a writable view `mutable [] T` is written `mutable`. To change a value taken out, copy it into its own `let name: mutable T = name;`. |
 | `SULTANC-TYPE-PRELUDE-CONSTRUCTOR-UNTYPED` | `none`, `ok(x)` and `err(e)` take their option or result type from where they stand: a declared type, a parameter, a returned value. Here nothing gives one; name the value first: `let found: option int = none;`. |
-| `SULTANC-TYPE-TEXT-SLICE` | A slice of text is a `&string` that views bytes a through b of a text, both included, with no copy: `&s[a..b]`, `&s[a..]`, `&s[..b]` or `&s[..]`. It is read-only: writing into it could cut a character in two, so `&mutable s[a..b]` is not allowed. Without `&`, `s[a..b]` of text is not a value. |
+| `SULTANC-TYPE-TEXT-SLICE` | A slice of text is a `&string` that views the bytes of a text from a up to b, b excluded, with no copy: `&s[a..b]`, `&s[a..=b]` (b included), `&s[a..]`, `&s[..b]` or `&s[..]`. It is read-only: writing into it could cut a character in two, so `&mutable s[a..b]` is not allowed. Without `&`, `s[a..b]` of text is not a value. |
 
 ## Control flow
 
@@ -186,15 +256,29 @@ Value used after move. Find the move in the related spans.
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-SAFETY-INDEX-OUT-OF-BOUNDS` | The index is outside the bounds of the collection. Check the index against the length. |
+| `SULTANC-SAFETY-MUTABLE-GLOBAL` | Any thread may reach a writable module variable through any call. Access it inside unsafe, saying why it is single-threaded, or make it an atomic. |
 | `SULTANC-SAFETY-UNSAFE-OPERATION` | This operation is only allowed inside an explicit unsafe scope. |
 
 ## Threads
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED` | Every thread shares a writable module variable without atomicity. Use an atomic, a Mutex or an Arc instead. |
-| `SULTANC-THREAD-CAPTURE-RAW-POINTER` | Nothing synchronizes what a raw pointer points to. Share the value through an Arc with a Mutex or an atomic, or spawn inside unsafe. |
-| `SULTANC-THREAD-CAPTURE-REFERENCE` | The thread may outlive the borrowed storage. Move an owned value into the closure, or share it through an Arc. |
+| `SULTANC-THREAD-BORROW-CAPTURE` | A thread may outlive the frame that spawned it, so its closure must be Detached: it captures no reference or view. Move owned values in, or share an Arc. |
+| `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED` | No longer reported: a writable module variable used outside unsafe is SULTANC-SAFETY-MUTABLE-GLOBAL. |
+| `SULTANC-THREAD-CAPTURE-RAW-POINTER` | No longer reported: a spawned closure that captures a raw pointer is SULTANC-THREAD-NOT-SEND. |
+| `SULTANC-THREAD-CAPTURE-REFERENCE` | No longer reported: a spawned closure that captures a borrow is SULTANC-THREAD-BORROW-CAPTURE. |
+| `SULTANC-THREAD-NOT-SEND` | A value moved to another thread must be Send, and a closure is when all it captures is. A raw pointer is not: wrap it in a type with unsafe impl Send. |
+| `SULTANC-THREAD-NOT-SYNC` | A shared reference used from several threads needs a Sync referent. A type with raw pointers is not Sync unless its author writes unsafe impl Sync. |
+| `SULTANC-THREAD-SCOPE-ESCAPE` | A thread_scope and its scoped_handle values live only inside the scope call, which joins every thread spawned in it before it returns. |
+| `SULTANC-FOR-NOT-ITERABLE` | for x in e iterates e through IntoIterator, and an iterator iterates itself. Implement one of them for the type, or iterate a vector or a range. |
+| `SULTANC-FOR-TEXT-DIRECT` | Text holds bytes and characters, so a loop names which it takes: for b in s.bytes() { ... } or for c in s.chars() { ... }. |
+| `SULTANC-PARSE-FOR-PATTERN` | A for pattern binds each item: a name, _ or a tuple of them. Test the item in the body with a match. |
+| `SULTANC-FOR-PATTERN-THROUGH-REFERENCE` | A tuple pattern takes apart a tuple, not a reference to one. Bind the item to a name and read its fields through it. |
+| `SULTANC-TYPE-RANGE-BOUNDS` | Both ends of a range have one type. Convert one of them with as. |
+| `SULTANC-TYPE-OPERATOR-AMBIGUOUS-LITERAL` | Impls of the operator's trait take more than one number type here. Give the literal its type: 2.0 as f64. |
+| `SULTANC-TYPE-INDEX-NOT-WRITABLE` | v[k] := x and &mutable v[k] write through IndexMutable. Implement it for the type, or only read the element. |
+| `SULTANC-TYPE-ORDER-PARTIAL` | A PartialOrd type may hold unordered values, as a float NaN is. Ord needs a total order: compare with partial_cmp, or order by an integer key. |
+| `SULTANC-TYPE-SIMD-SHAPE` | A SIMD type `simd<T, N>` names N lanes of a number type T that fill 128 bits (`simd<f32, 4>`, `simd<u8, 16>`, `simd<f64, 2>`), and needs std.simd imported, where its operations are. |
 
 ## Compile-time evaluation
 
@@ -245,7 +329,7 @@ Value used after move. Find the move in the related spans.
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-GLOBAL-ALLOCATOR-INVALID` | Mark all three or none: `@@global_alloc` (size: W): W, `@@global_realloc` (address: W, size: W): W, `@@global_dealloc` (address: W): void, W the pointer-width unsigned integer. |
+| `SULTANC-GLOBAL-ALLOCATOR-INVALID` | Mark all three or none: `@@global_alloc` (size: W): W, `@@global_realloc` (address: W, size: W): W, `@@global_dealloc` (address: W): unit, W the pointer-width unsigned integer. |
 
 ## C imports
 
@@ -341,7 +425,6 @@ Value used after move. Find the move in the related spans.
 | `SULTANC-BACKEND-RANGE-EXCEEDED` | A jump, offset or constant is too far or too large for the machine instruction. Split large functions. |
 | `SULTANC-BACKEND-UNAVAILABLE` | Selected backend cannot emit this target. Check LLVM target support or use a supported backend. |
 | `SULTANC-BACKEND-UNSUPPORTED-CONSTRUCT` | This backend cannot compile this construct yet. Try the other backend or rewrite the code. |
-| `SULTANC-ASM-UNSUPPORTED` | SultanC does not compile asm yet, at module level or in functions. Write the code in C and import the file, or write it in SultanC. |
 
 ## Object files
 

@@ -1,0 +1,6 @@
+error[SULTANC-IMPL-TYPE-BOUND]: `type Out = …` does not implement `Source`
+  --> tests/en/diagnostics/e2e/impl_type_bound.sn:16:10..16:13
+    |
+ 16 |     type Out = plain;
+    |          ^^^
+    |

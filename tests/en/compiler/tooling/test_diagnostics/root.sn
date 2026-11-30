@@ -1,16 +1,16 @@
 import std.error.failure;
 
 @@test
-def takes(x: int): void { }
+def takes(x: int): unit { }
 
 @@test
 def returns_text(): string { return "x"; }
 
 @@test
-type point = { x: int };
+struct point { x: int }
 
 @@test
-def fine(): void { }
+def fine(): unit { }
 
 @@test
 def fine_result(): result int, Error { return result.ok(0); }

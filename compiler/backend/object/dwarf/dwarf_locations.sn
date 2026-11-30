@@ -12,24 +12,24 @@
 // Variable identity and machine storage are separate. This serializer consumes
 // already-materialized PC ranges from compiler/backend/codegen/debug and never rescans
 // provenance, allocator assignments, or spill state.
-عام نوع ناتج_مواقع_دوارف = {
+عام بنية ناتج_مواقع_دوارف {
     المتغيرات: متجه اختياري طبيعي
-};
+}
 
 // Only stable references are grouped by variable. Absolute ranges and DWARF
 // location expressions are materialized at emission, not retained alongside
 // the complete machine-debug ranges for all variables.
-نوع مرجع_مدى_موقع_دوارف = {
+بنية مرجع_مدى_موقع_دوارف {
     دالة_الآلة: طبيعي,
     موضع_الدالة: طبيعي,
     المدى: طبيعي
-};
+}
 
-نوع مدى_موقع_مطلق_دوارف = {
+بنية مدى_موقع_مطلق_دوارف {
     البداية: طبيعي,
     النهاية: طبيعي,
     الموقع: موقع_قيمة_دوارف
-};
+}
 
 عرف اجمع_مواقع_دوارف(
     المواضع: &متجه موضع_دالة_دوارف,

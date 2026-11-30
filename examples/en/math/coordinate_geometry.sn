@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 def area(w: int, h: int): int { return w * h; }
 
 def main(): int {

@@ -1,0 +1,17 @@
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`a`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/en/diagnostics/e2e/use_after_move_not_copy.sn:14:20..14:21
+    |
+ 14 |     return b.top - a.top;
+    |                    ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/use_after_move_not_copy.sn:12:5..12:40
+    |
+ 12 |     let a: place = { left: 1, top: 2 };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/use_after_move_not_copy.sn:13:20..13:21
+    |
+ 13 |     let b: place = a;
+    |                    ^ نقلت القيمة هنا
+    |
+  = مساعدة: النوع ليس من ⁨`نسخ`⁩: اشتق له ⁨`نسخ`⁩ و⁨`استنساخ`⁩ لتنسخ القراءة القيمة، أو استنسخ القيمة قبل أن تُنقل

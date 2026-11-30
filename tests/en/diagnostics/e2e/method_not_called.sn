@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-NOT-CALLED
+// نظير: tests/ar/diagnostics/e2e/method_not_called.sn
+// خرج-تشخيص-عربي: method_not_called.ar.stderr
+// خرج-تشخيص-إنجليزي: method_not_called.en.stderr
+trait Shape { def area(self: &Self): int; }
+struct Circle { radius: int }
+impl Shape for Circle { def area(self: &Self): int { return self.radius; } }
+def main(): int {
+    let c: Circle = { radius: 1 };
+    let n: int = c.area;
+    return n;
+}

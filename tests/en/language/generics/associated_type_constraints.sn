@@ -1,0 +1,74 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/associated_type_constraints.sn
+// `S.Item` on a bounded type parameter names its associated type: opaque in
+// the body, the impl's definition at each call. `S: Source<Item = int>`
+// fixes it to int in the body. An impl of a generic type defines its
+// associated type through its parameter's (`type Item = I.Item`), and an
+// associated type of a trait may carry bounds its uses rely on.
+trait Source {
+    type Item;
+    def next(self: &Self): Self.Item;
+}
+
+trait Pipe {
+    type Out: Source<Item = int>;
+    def open(self: &Self): Self.Out;
+}
+
+struct counter { start: int }
+struct flag { on: bool }
+struct skip<I> { inner: I }
+struct opener { base: int }
+
+impl Source for counter {
+    type Item = int;
+    def next(self: &Self): int { return self.start + 1; }
+}
+
+impl Source for flag {
+    type Item = bool;
+    def next(self: &Self): bool { return self.on; }
+}
+
+impl<I: Source> Source for skip<I> {
+    type Item = I.Item;
+    def next(self: &Self): I.Item { return Source.next(&self.inner); }
+}
+
+impl Pipe for opener {
+    type Out = counter;
+    def open(self: &Self): counter {
+        let c: counter = { start: self.base };
+        return c;
+    }
+}
+
+def first<S: Source>(s: &S): S.Item {
+    let item: S.Item = Source.next(s);
+    return item;
+}
+
+def twice<S>(s: &S): int where S: Source<Item = int> {
+    return Source.next(s) + Source.next(s);
+}
+
+def through<P: Pipe>(p: &P): int {
+    let out: P.Out = Pipe.open(p);
+    return Source.next(&out);
+}
+
+def main(): int {
+    let c: counter = { start: 4 };
+    let f: flag = { on: true };
+    let d: counter = { start: 4 };
+    let k: skip<counter> = { inner: d };
+    let o: opener = { base: 9 };
+    let n: int = first(&c);
+    let on: bool = first(&f);
+    let total: mutable int = n + twice(&k) + through(&o);
+    if (on) { total := total + 17; };
+    // 5 + 10 + 10 + 17
+    return total;
+}

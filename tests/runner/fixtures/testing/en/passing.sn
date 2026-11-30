@@ -4,11 +4,11 @@ import "helpers.sn";
 import std.debug.assert;
 
 @@test
-def adds(): void {
+def adds(): unit {
     assert(double(3) + 1 == 7);
 }
 
 @@اختبار
-def marked_in_arabic(): void {
+def marked_in_arabic(): unit {
     assert(double(0) == 0);
 }

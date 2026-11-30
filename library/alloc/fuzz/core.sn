@@ -3,9 +3,9 @@
 // Deterministic fuzz-data provider. Coverage instrumentation and corpus
 // scheduling belong to compiler/tooling; this module only maps an input byte
 // sequence into reproducible typed choices for fuzz targets.
-عام نوع مدخل_فز = {
+عام بنية مدخل_فز {
     المؤشر: مؤشر_بايتات
-};
+}
 
 عام عرف أنشئ_مدخل_فز(البايتات: &متجه ط8): مدخل_فز {
     ليكن المؤشر: مؤشر_بايتات = أنشئ_مؤشر_بايتات(البايتات);

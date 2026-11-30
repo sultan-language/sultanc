@@ -41,7 +41,7 @@ defines no `SULTANC-` code, diagnostic record, severity or message registry. The
 
 ## Results and options
 
-`result T, E` holds `result.ok(value)` (`نتيجة.نجح`) or `result.err(error)` (`نتيجة.خطأ`), and `option T` holds
+`result T, E` holds `result.ok(value)` (`نتيجة.نجح`) or `result.err(error)` (`نتيجة.فشل`), and `option T` holds
 `option.some(value)` (`اختياري.موجود`) or `option.none` (`اختياري.لا_شيء`). `match` takes either apart, and `؟`
 passes the error or the absence up.
 
@@ -482,7 +482,7 @@ index 5 out of range for length 3 at src/main.sn:4:12
 The other kinds read `integer overflow at …` (`تجاوز العدد الصحيح حدود نوعه عند …`), `division by zero at …`
 (`قسمة على صفر عند …`) and `shift by 64 out of range for a 64-bit integer at …` (`إزاحة بمقدار 64 خارج المدى لعدد
 صحيح من 64 بت عند …`). A slice `v[a..b]` outside its vector reads `slice start 6 out of range for length 5 at …`
-(`بداية الشريحة 6 خارج المدى للطول 5 عند …`), `slice end 5 out of range for length 5 at …` (`نهاية الشريحة 5 خارج
+(`بداية الشريحة 6 خارج المدى للطول 5 عند …`), `slice end 6 out of range for length 5 at …` (`نهاية الشريحة 6 خارج
 المدى للطول 5 عند …`) or `slice from 3 to 1 ends before it starts at …` (`الشريحة من 3 إلى 1 تنتهي قبل أن تبدأ عند
 …`), with the identities `بداية_شريحة_خارج_المدى`, `نهاية_شريحة_خارج_المدى` and `شريحة_معكوسة` (kinds 5, 6 and 7). A
 split index of `split_mutable` past the length reads `split at 4 out of range for length 3 at …` (`القسمة عند 4 خارج
@@ -505,10 +505,10 @@ source wrote (`a + b`, `-x`, `v[i]`); an operation the compiler made reports its
 
 These checks report:
 
-- add, subtract and multiply of every integer type up to 64 bits, signed and unsigned, including `-x` and a `uint`
-  that would go below zero (add and subtract compute the wrapping result and test it; a multiply of 32 bits or fewer
-  is computed in 64 bits, and one of 64 bits tests whether both operands fit in 32 bits before it divides the product
-  back on the cold path);
+- add, subtract and multiply of every integer type, 128 bits included, signed and unsigned, including `-x` and a
+  `uint` that would go below zero (add and subtract compute the wrapping result and test it; a multiply of 32 bits or
+  fewer is computed in 64 bits, and one of 64 or 128 bits tests whether both operands fit in 32 bits before it
+  divides the product back on the cold path);
 - division and remainder by zero, and the least signed value divided by -1 (an integer overflow);
 - a shift (`<<`, `>>`) by the width of its type or more, with the amount and the width; the amount is compared as
   unsigned, so a negative amount is past the width too. A left shift by less that shifts out a significant bit (for a
@@ -607,7 +607,7 @@ def main(): result int, Error {
 }
 ```
 
-On `نتيجة.نجح(n)` the program exits with status `n`. On `نتيجة.خطأ(f)` it prints the frame "the program ended with an
+On `نتيجة.نجح(n)` the program exits with status `n`. On `نتيجة.فشل(f)` it prints the frame "the program ended with an
 error" and `صف_فشل(&f)`, then exits with status 1. With `SULTANC_LANG=en` the output of the program above is:
 
 ```text

@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-ADDRESS-OF-NON-LVALUE
+// نظير: tests/ar/language/methods/reject_method_temporary_reference_escape.sn
+// A temporary receiver is borrowed for `&Self` only when the call's result
+// holds no reference: `make().inner_ref()` returns a reference into the
+// temporary, which would outlive it.
+struct Wrapper { inner: int }
+
+impl Wrapper {
+    def inner_ref(self: &Self): &int { return &self.inner; }
+}
+
+def make(): Wrapper {
+    let w: Wrapper = { inner: 1 };
+    return w;
+}
+
+def main(): int {
+    let r: &int = make().inner_ref();
+    return *r;
+}

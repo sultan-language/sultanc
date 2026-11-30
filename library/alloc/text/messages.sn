@@ -20,14 +20,15 @@
 استورد حروف.أسكي;
 
 // CLDR plural categories.
-عام نوع صنف_جمع =
-    | صفر
-    | واحد
-    | اثنان
-    | قليل
-    | كثير
-    | آخر
-;
+@@اشتق(نسخ, استنساخ)
+عام تعداد صنف_جمع {
+    صفر,
+    واحد,
+    اثنان,
+    قليل,
+    كثير,
+    آخر,
+}
 عام مرادف plural_category = صنف_جمع;
 عام مرادف plural_category.zero = صنف_جمع.صفر;
 عام مرادف plural_category.one = صنف_جمع.واحد;
@@ -96,22 +97,22 @@
 
 // One message in one language: a template per plural category (index
 // رقم_صنف_جمع; a message without plurals has only «other»).
-عام نوع ترجمة_رسالة = {
+عام بنية ترجمة_رسالة {
     المعرف: نص,
     الوسم: نص,
     الصيغ: متجه اختياري نص
-};
+}
 
-عام نوع فهرس_رسائل = {
+عام بنية فهرس_رسائل {
     الترجمات: متجه ترجمة_رسالة,
     // The language every message should have, used when none of the
     // reader's languages has it.
     الافتراضية: نص
-};
+}
 عام مرادف message_catalog = فهرس_رسائل;
 
 // A named argument of a message.
-عام نوع وسيطة_رسالة = { الاسم: نص, القيمة: نص };
+عام بنية وسيطة_رسالة { الاسم: نص, القيمة: نص }
 عام مرادف message_argument = وسيطة_رسالة;
 
 عام عرف وسيطة(الاسم: نص, القيمة: نص): وسيطة_رسالة {

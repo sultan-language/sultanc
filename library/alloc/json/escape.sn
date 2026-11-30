@@ -18,10 +18,11 @@
 // escapes and writes U+FFFD for each byte that does not start a valid UTF-8
 // sequence, so its output is always valid JSON. Document serialization
 // instead rejects invalid UTF-8 and uses JSON's short \b and \f escapes.
-عام نوع نمط_هروب_سلسلة_جسون =
-    | مستند
-    | تشخيص
-;
+@@اشتق(نسخ, استنساخ)
+عام تعداد نمط_هروب_سلسلة_جسون {
+    مستند,
+    تشخيص,
+}
 
 عام عرف ألحق_سلسلة_جسون_بنمط(
     الناتج: &متغير متجه ط8, النص: &نص, النمط: نمط_هروب_سلسلة_جسون

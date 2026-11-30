@@ -7,7 +7,7 @@
 // call result, is stored in a slot the block owns and the call borrows the
 // slot. It is accepted when the call's result cannot hold a reference, so the
 // borrow cannot leave the block.
-type Pair = { a: int, b: int };
+struct Pair { a: int, b: int }
 
 def text_length(t: &string): int { return length(*t) as int; }
 def total(v: &vector int): int {

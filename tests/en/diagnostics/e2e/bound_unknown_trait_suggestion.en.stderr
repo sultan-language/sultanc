@@ -1,0 +1,7 @@
+error[SULTANC-BOUND-UNKNOWN-TRAIT]: `Shapes` is not a trait
+  --> tests/en/diagnostics/e2e/bound_unknown_trait_suggestion.sn:9:14..9:20
+   |
+ 9 | def total<T: Shapes>(x: &T): int {
+   |              ^^^^^^
+   |
+  = help: a name with a similar spelling is visible here — The suggested replacement is `Shape`.

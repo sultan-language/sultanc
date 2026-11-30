@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-UNSIZED-VALUE]: قد يكون ⁨`ق`⁩ من النوع ⁨`ديناميكي شكل`⁩ ولا حجم له: استعمل ⁨`&ق`⁩
+  --> tests/ar/diagnostics/e2e/bound_unsized_value.sn:10:19..10:20
+    |
+ 10 |     ليكن المحفوظ: ق = *س;
+    |                   ^
+    |

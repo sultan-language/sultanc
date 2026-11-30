@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/ar/language/generics/reject_bound_missing_operator.sn
+// A type parameter with a bound is checked at definition: `<` on it needs a
+// bound that provides it (`T: Ord`), which `Shape` does not.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def smaller<T: Shape>(a: T, b: T): bool {
+    return a < b;
+}
+
+def main(): int { return 0; }

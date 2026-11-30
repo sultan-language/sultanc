@@ -5,7 +5,7 @@
 // A type named opaque is visible, so `type Handle = opaque;` (which used to
 // alias it) is an invalid definition instead of silently declaring a new
 // opaque type.
-type opaque = { x: int };
+struct opaque { x: int }
 type Handle = opaque;
 
 def main(): int { return 0; }

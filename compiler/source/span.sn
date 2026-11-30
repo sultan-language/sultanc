@@ -6,16 +6,18 @@
 // offset lies inside one source text, and both bounds are checked where the
 // value is made (أضف_مصدر_إلى_خريطة and مصدر_جديد, ط32_متحقق), so every
 // position fits; a span is 16 bytes instead of 32.
-عام نوع موضع = {
+@@اشتق(نسخ، استنساخ)
+عام بنية موضع {
     المصدر: ط32,
     البايت: ط32
-};
+}
 
 // Half-open byte span in one source file.
-عام نوع نطاق = {
+@@اشتق(نسخ، استنساخ)
+عام بنية نطاق {
     البداية: موضع,
     النهاية: موضع
-};
+}
 
 عام عرف نطاق_بين(البداية: موضع, النهاية: موضع): نطاق {
     ليكن الناتج: نطاق = {

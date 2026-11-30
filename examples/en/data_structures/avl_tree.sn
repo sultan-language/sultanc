@@ -3,7 +3,8 @@
 import std.io.println;
 import std.text.number;
 
-type Node = { value: int, left: int, right: int, height: int };
+@@derive(Copy, Clone)
+struct Node { value: int, left: int, right: int, height: int }
 
 def main(): int {
     let nodes: vector Node = [

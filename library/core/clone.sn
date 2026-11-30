@@ -1,0 +1,76 @@
+// The trait of an independent copy of a value (docs/en/reference/traits.md,
+// "Copy and Clone"). The compiler knows it by this module's key and its
+// name (compiler/frontend/types/language_traits.sn), and every module names
+// it without an import, in a bound, an impl's header and a dot call. Its
+// method `استنسخ` is `clone` in English: the compiler gives the trait both
+// spellings of it.
+//
+// The compiler implements it itself for the integer and float types, bool,
+// char, unit, raw pointers, shared references and read-only views, function
+// values, text, and for vectors, boxes, tuples, options and results whose
+// members are `Clone`: their clone is the type's clone glue, member by
+// member, except that a value inside a vector, a box, an option, a result
+// or a tuple of two to four whose type is a struct or an enum is cloned by
+// that type's own Clone (the functions at the end of this module). A struct or an enum implements it with `@@derive(Clone)`, member by
+// member, or with an impl of its own. `clone(&x)` calls it.
+عام سمة استنساخ {
+    عرف استنسخ(هذا: &الذات): الذات;
+}
+عام مرادف Clone = استنساخ;
+
+// ---- The compiler's Clone of a container of values with their own clone ----
+// A vector, an option, a result, a box or a tuple clones each value it holds
+// through that value's Clone (compiler/frontend/types/trait_solver.sn,
+// استنساخ_حاوية): an element whose type implements Clone (derived or
+// written) is cloned by its impl, not copied member by member.
+
+عرف استنسخ_متجها__<ق: استنساخ>(القيم: &متجه ق): متجه ق {
+    ليكن الناتج: متغير متجه ق = [];
+    احجز_سعة(الناتج, الطول(*القيم) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيم) مثل طبيعي)) {
+        ألحق(الناتج, استنساخ.استنسخ(&(*القيم)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عرف استنسخ_اختياريا__<ق: استنساخ>(القيمة: &اختياري ق): اختياري ق {
+    طابق *القيمة مع
+    | اختياري.موجود(الداخل) -> { أرجع اختياري.موجود(استنساخ.استنسخ(&الداخل)); }
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
+}
+
+عرف استنسخ_نتيجة__<ق: استنساخ, خ: استنساخ>(القيمة: &نتيجة ق, خ): نتيجة ق, خ {
+    طابق *القيمة مع
+    | نتيجة.نجح(الداخل) -> { أرجع نتيجة.نجح(استنساخ.استنسخ(&الداخل)); }
+    | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(استنساخ.استنسخ(&الخطأ)); };
+}
+
+عرف استنسخ_صندوقا__<ق: استنساخ>(القيمة: &صندوق ق): صندوق ق {
+    ليكن الداخل: ق = استنساخ.استنسخ(&(*(*القيمة)));
+    ليكن الناتج: صندوق ق = صندوق الداخل;
+    أرجع الناتج;
+}
+
+عرف استنسخ_زوجا__<أ: استنساخ, ب: استنساخ>(القيمة: &(أ, ب)): (أ, ب) {
+    طابق *القيمة مع
+    | (الأول, الثاني) -> { أرجع (استنساخ.استنسخ(&الأول), استنساخ.استنسخ(&الثاني)); };
+}
+
+عرف استنسخ_ثلاثيا__<أ: استنساخ, ب: استنساخ, ج: استنساخ>(القيمة: &(أ, ب, ج)): (أ, ب, ج) {
+    طابق *القيمة مع
+    | (الأول, الثاني, الثالث) -> {
+        أرجع (استنساخ.استنسخ(&الأول), استنساخ.استنسخ(&الثاني), استنساخ.استنسخ(&الثالث));
+    };
+}
+
+عرف استنسخ_رباعيا__<أ: استنساخ, ب: استنساخ, ج: استنساخ, د: استنساخ>(القيمة: &(أ, ب, ج, د)): (أ, ب, ج, د) {
+    طابق *القيمة مع
+    | (الأول, الثاني, الثالث, الرابع) -> {
+        أرجع (
+            استنساخ.استنسخ(&الأول), استنساخ.استنسخ(&الثاني), استنساخ.استنسخ(&الثالث),
+            استنساخ.استنسخ(&الرابع)
+        );
+    };
+}

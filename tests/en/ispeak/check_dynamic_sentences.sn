@@ -78,7 +78,7 @@ def main(): int {
 
     let comptime_key: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.تشخيص(معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت());
     if (!check(لغة_تشخيص.الإنجليزية(), comptime_key, specific_context(option.none(), option.none(), option.none(), option.some(قيمة_حجة_رسالة.نصية(انسخ_نص(&reason))), option.none(), option.none(), option.none()), "comptime expression must be a pure compile-time constant — The compile-time evaluation failure was described as follows: `side effects`.")) { return 7; };
-    if (!check(لغة_تشخيص.العربية(), comptime_key, specific_context(option.none(), option.none(), option.none(), option.some(قيمة_حجة_رسالة.نصية(انسخ_نص(&reason))), option.none(), option.none(), option.none()), "تعبير وقت_الترجمة يجب أن يكون ثابتا نقيا وقت الترجمة — ورد سبب فشل التقييم وقت الترجمة على النحو الآتي: `side effects`.")) { return 8; };
+    if (!check(لغة_تشخيص.العربية(), comptime_key, specific_context(option.none(), option.none(), option.none(), option.some(قيمة_حجة_رسالة.نصية(انسخ_نص(&reason))), option.none(), option.none(), option.none()), "تعبير ترجمة يجب أن يكون ثابتا نقيا وقت الترجمة — ورد سبب فشل التقييم وقت الترجمة على النحو الآتي: `side effects`.")) { return 8; };
 
     let target_key: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.تشخيص(معرف_تشخيص.هدف_مترجم_غير_معروف());
     if (!check(لغة_تشخيص.الإنجليزية(), target_key, specific_context(option.none(), option.none(), option.none(), option.none(), option.some(قيمة_حجة_رسالة.نصية(انسخ_نص(&target))), option.none(), option.none()), "unknown target — The unrecognized compilation target is `unknown-os`.")) { return 9; };

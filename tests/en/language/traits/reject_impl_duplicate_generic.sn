@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-DUPLICATE
+// نظير: tests/ar/language/traits/reject_impl_duplicate_generic.sn
+// Two impls whose headers differ only in the names of their type parameters are one impl written twice.
+trait Size {
+    def size(self: &Self): int;
+}
+
+struct pair<T> { first: T, second: T }
+
+impl<T> Size for pair<T> {
+    def size(self: &Self): int { return 2; }
+}
+
+impl<U> Size for pair<U> {
+    def size(self: &Self): int { return 3; }
+}
+
+def main(): int { return 0; }

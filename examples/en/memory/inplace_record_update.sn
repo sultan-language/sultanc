@@ -3,9 +3,9 @@
 import std.io.println;
 import std.text.number;
 
-type Account = { balance: int };
+struct Account { balance: int }
 
-def deposit(a: &mutable Account, delta: int): void {
+def deposit(a: &mutable Account, delta: int): unit {
     (*a).balance := (*a).balance + delta;
 }
 

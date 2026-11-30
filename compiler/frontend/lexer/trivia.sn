@@ -6,18 +6,20 @@
 // tabs and line breaks are not trivia here: every byte between two tokens
 // that is not a recorded item is whitespace, and its line breaks are its LF
 // bytes, as the scan cursor counts them.
-عام نوع صنف_تافهة =
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد صنف_تافهة {
     // A `//` comment, from the slashes to the end of its line (the line
     // break is not part of it).
-    | تعليق_سطر
+    تعليق_سطر,
     // An implicit direction mark between tokens: LRM U+200E, RLM U+200F or
     // ALM U+061C.
-    | علامة_اتجاه
+    علامة_اتجاه,
     // The byte-order mark U+FEFF.
-    | علامة_ترتيب_بايت
-;
+    علامة_ترتيب_بايت,
+}
 
-عام نوع تافهة_مصدر = {
+@@اشتق(نسخ، استنساخ)
+عام بنية تافهة_مصدر {
     الصنف: صنف_تافهة,
     النطاق: نطاق
-};
+}

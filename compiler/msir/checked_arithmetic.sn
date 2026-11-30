@@ -44,7 +44,7 @@
 // 0, as its first argument. Every edge involved carries no block arguments.
 
 // One fused check.
-عام نوع حساب_بمخرج_تجاوز_مسير = {
+عام بنية حساب_بمخرج_تجاوز_مسير {
     // Block positions: the block whose terminator is the test (K), the
     // continuation whose first instruction is the checked operation (C), and
     // the block reporting the overflow.
@@ -64,9 +64,9 @@
     // The signedness the test shows (add and subtract only, إشارة_معروفة).
     موقع: منطقي,
     إشارة_معروفة: منطقي
-};
+}
 
-عام نوع حسابات_بمخرج_تجاوز_مسير = {
+عام بنية حسابات_بمخرج_تجاوز_مسير {
     الحسابات: متجه حساب_بمخرج_تجاوز_مسير,
     // By block position: the index + 1 of the check whose test block it is
     // (K), and of the check whose continuation it is (C); 0 for none.
@@ -76,14 +76,14 @@
     // in the check's region. A consumer that fuses the check does not
     // compute it.
     قيم_الاختبار: متجه منطقي
-};
+}
 
 // The defining instruction of each value: its block + 1 (0: none, a
 // parameter) and its index.
-نوع تعريفات_مخرج = {
+بنية تعريفات_مخرج {
     الكتلة: متجه طبيعي,
     التعليمة: متجه طبيعي
-};
+}
 
 عرف تعريفات_دالة_مخرج(الدالة: &دالة_مسير): تعريفات_مخرج {
     ليكن العدد: طبيعي = الطول((*الدالة).القيم) مثل طبيعي;

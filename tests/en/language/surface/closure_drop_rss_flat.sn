@@ -11,7 +11,7 @@
 import std.os.allocation;
 import std.text.number;
 
-type Named = { name: string, id: int };
+struct Named { name: string, id: int }
 
 def size_of(s: string): int { return length(s) as int; }
 

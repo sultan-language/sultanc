@@ -3,7 +3,8 @@
 import std.io.println;
 import std.text.number;
 
-type Edge = { a: int, b: int, w: int };
+@@derive(Copy, Clone)
+struct Edge { a: int, b: int, w: int }
 
 def main(): int {
     let edges: vector Edge = [{ a: 0, b: 1, w: 1 }, { a: 1, b: 2, w: 2 }, { a: 0, b: 2, w: 5 }];

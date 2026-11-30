@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-AMBIGUOUS]: `name` is a method of both `Shape` and `Named` for `Circle`: write `Shape.name(&c)` or `Named.name(&c)`
+  --> tests/en/diagnostics/e2e/method_ambiguous.sn:13:14..13:18
+    |
+ 13 |     return c.name();
+    |              ^^^^
+    |

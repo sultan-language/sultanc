@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-NOT-CALLED]: `المساحة` is a method: call it, `د.المساحة()`, or name it, `شكل.المساحة`
+  --> tests/ar/diagnostics/e2e/method_not_called.sn:11:21..11:28
+    |
+ 11 |     ليكن ن: عدد = د.المساحة;
+    |                     ^^^^^^^
+    |

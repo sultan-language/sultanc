@@ -1,0 +1,47 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/sized_marker_trait.sn
+// `Sized` is core's marker trait (library/core/marker.sn), which a bound
+// names without an import: `T: Sized` states the bound every type parameter
+// has, `T: ?Sized` removes it. In a trait `Self` has it only where the trait
+// or a method states it: a default body that takes `self: Self` by value says
+// `where Self: Sized`, and a trait whose supertraits include `Sized` gives it
+// to every method.
+trait Score {
+    def points(self: &Self): int;
+    def doubled(self: Self): int where Self: Sized {
+        let kept: Self = self;
+        return Score.points(&kept) * 2;
+    }
+}
+
+trait Owned: Sized {
+    def size(self: &Self): int;
+    def again(self: Self): int { return Owned.size(&self) + 1; }
+}
+
+struct card { value: int }
+
+impl Score for card {
+    def points(self: &Self): int { return self.value; }
+}
+
+impl Owned for card {
+    def size(self: &Self): int { return self.value; }
+}
+
+def through<T: ?Sized + Score>(x: &T): int { return Score.points(x); }
+
+def stated<T: Sized + Score>(x: T): int { return Score.points(&x); }
+
+def where_sized<T>(x: &T): int where T: Sized + Owned { return Owned.size(x); }
+
+def main(): int {
+    let a: card = { value: 5 };
+    let b: card = { value: 6 };
+    let c: card = { value: 7 };
+    let d: card = { value: 3 };
+    // 5 + 12 + 7 + 3 + 4 + 11
+    return through(&a) + Score.doubled(b) + stated(c) + where_sized(&d) + Owned.again(d) + 11;
+}

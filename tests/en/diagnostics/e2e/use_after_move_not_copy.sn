@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/e2e/use_after_move_not_copy.sn
+// خرج-تشخيص-عربي: use_after_move_not_copy.ar.stderr
+// خرج-تشخيص-إنجليزي: use_after_move_not_copy.en.stderr
+// A struct that is not Copy is moved by a read: its use after the move is the
+// error, at the use, with the move as a related span and a help that names
+// the derive that would make the read a copy.
+struct place { left: int, top: int }
+
+def main(): int {
+    let a: place = { left: 1, top: 2 };
+    let b: place = a;
+    return b.top - a.top;
+}

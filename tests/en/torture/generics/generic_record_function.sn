@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: generics
-type Holder<T> = { value: T };
+struct Holder<T> { value: T }
 
 def identity<T>(value: T): T { return value; }
 def unwrap<T>(holder: Holder<T>): T { return holder.value; }

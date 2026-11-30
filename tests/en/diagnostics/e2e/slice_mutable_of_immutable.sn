@@ -8,5 +8,5 @@
 def first_zero(s: mutable [] int): int { s[0] := 0; return 0; }
 def main(): int {
     let values: vector int = [1, 2, 3];
-    return first_zero(&mutable values[0..1]);
+    return first_zero(&mutable values[0..=1]);
 }

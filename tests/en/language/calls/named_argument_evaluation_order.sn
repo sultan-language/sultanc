@@ -1,0 +1,35 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/named_argument_evaluation_order.sn
+// Arguments are evaluated left to right as written, and defaults have no
+// effects: the notes the arguments write come in the order the call writes
+// them. Named arguments are written in their parameters' order, and may leave
+// out one with a default.
+def note_value(log: &mutable vector int, value: int): int {
+    append(*log, value);
+    return value;
+}
+
+def place3(a: int, b: int = 0, c: int = 0): int {
+    return a * 100 + b * 10 + c;
+}
+
+def main(): int {
+    let log: mutable vector int = [];
+    let first: int = place3(note_value(&mutable log, 1), b: note_value(&mutable log, 2), c: note_value(&mutable log, 3));
+    let x: int = 7;
+    let second: int = place3(note_value(&mutable log, 4), b: 1, c: x);
+    let third: int = place3(a: note_value(&mutable log, 5), c: 6);
+    let digits: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < (length(log) as int)) {
+        digits := digits * 10 + log[i];
+        i := i + 1;
+    }
+    if (first != 123) { return 1; };
+    if (second != 417) { return 2; };
+    if (third != 506) { return 3; };
+    if (digits != 12345) { return 4; };
+    return 42;
+}

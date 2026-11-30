@@ -11,7 +11,7 @@
 import std.sync.channel;
 import std.thread.thread;
 
-def produce(tx: &sender<i64>, producer: i64): void {
+def produce(tx: &sender<i64>, producer: i64): unit {
     let i: mutable i64 = 0;
     while (i < 2500) {
         match send(tx, producer * 10000 + i) with
@@ -23,7 +23,7 @@ def produce(tx: &sender<i64>, producer: i64): void {
 
 def start(tx: &sender<i64>, producer: i64): option join_handle {
     let mine: sender<i64> = sender_clone(tx);
-    match spawn(fn(): void -> produce(&mine, producer)) with
+    match spawn(fn(): unit -> produce(&mine, producer)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

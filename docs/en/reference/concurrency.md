@@ -4,7 +4,7 @@
 
 SultanC provides OS threads, atomics, shared ownership, locks and channels in `std.thread`,
 `std.sync` and `std.os`, over a thin OS layer (thread start and an address-based wait and wake).
-The design follows SultanC's ownership system, which has no traits and runs no user destructors.
+The design follows SultanC's ownership system and its auto traits (`Send`, `Sync`, `Detached`), and runs no user destructors.
 This page describes each primitive, the OS layer
 underneath, the compile-time check on what a thread may capture, and the current limits. It is
 written for programmers who share data between threads and for those who work on `std.sync`.
@@ -35,13 +35,13 @@ import std.sync.mutex;
 import std.thread.thread;
 import std.fmt.fmt;
 
-def bump(v: &mutable i64): void { *v := *v + 1; }
+def bump(v: &mutable i64): unit { *v := *v + 1; }
 def read(v: &mutable i64): i64 { return *v; }
 
-def add_thousand(m: &arc<mutex<i64>>): void {
+def add_thousand(m: &arc<mutex<i64>>): unit {
     let i: mutable i64 = 0;
     while (i < 1000) {
-        with_lock(arc_get(m), fn(v: &mutable i64): void -> bump(v));
+        with_lock(arc_get(m), fn(v: &mutable i64): unit -> bump(v));
         i := i + 1;
     }
 }
@@ -52,7 +52,7 @@ def main(): i32 {
     let t: mutable i32 = 0;
     while (t < 4) {
         let mine: arc<mutex<i64>> = arc_clone(&counter);
-        match spawn(fn(): void -> add_thousand(&mine)) with
+        match spawn(fn(): unit -> add_thousand(&mine)) with
         | result.ok(h) -> { append(handles, h); }
         | result.err(_) -> { return 1; };
         t := t + 1;
@@ -118,7 +118,10 @@ every ordering as `seq_cst`, which is always sound.
 | `current_id`, `join_handle_id` | `معرف_الخيط_الحالي`, `معرف_المقبض` | the OS thread id |
 | `available_parallelism` | `عدد_المعالجات_المتاحة` | the number of processors the program may use |
 
-`spawn` returns a `result` whose error is the platform's failure to start a thread.
+`spawn` returns a `result` whose error is the platform's failure to start a thread. Its closure is
+`fn(): unit + Send + Detached` (`دالة(): فراغ + إرسال + مستقل`), and `spawn_value<T: Send + Detached>`'s
+`fn(): T + Send + Detached`: what it captures may move to another thread and holds no borrow
+([Data-race freedom](#data-race-freedom-send-sync-and-detached)).
 
 ### Platform support
 
@@ -305,23 +308,90 @@ spawned closure moves the end it captures.
 
 A bound of 0 holds one value: a rendezvous channel, where a send waits for a receive, is not implemented.
 
-## Data-race freedom: the spawn capture check
+## Data-race freedom: Send, Sync and Detached
 
-A closure handed to another thread may capture only what may cross threads and outlive the
-spawning scope. The compiler rejects a closure that captures:
+Three auto traits of core say what a value may do across threads ([Traits](traits.md#send-sync-and-detached)):
+`Send` (`إرسال`), a value may move to another thread; `Sync` (`تزامن`), it may be read through shared
+references from several threads at once; `Detached` (`مستقل`), it holds no borrow. A type holds each
+through its structure: numbers and text hold all three, a raw pointer only `Detached`, `&T` and `[] T`
+are `Send` and `Sync` when `T` is `Sync`, aggregates when every member is, and a function type holds
+what it names (`fn(): unit + Send`). A spawned closure is `Send` and `Detached`, so it captures no raw
+pointer (`SULTANC-THREAD-NOT-SEND`), no shared reference to a type that is not `Sync`
+(`SULTANC-THREAD-NOT-SYNC`) and no reference or view (`SULTANC-THREAD-BORROW-CAPTURE`). A closure
+literal converts where `+ Send` is expected when every value it captures holds the trait, a named
+function always; any other function value holds only what its type names, so a closure passed through
+a variable is checked through its type, and so is a closure it captures.
 
-- a raw pointer, unless the spawn sits inside `unsafe`;
-- a borrowed reference or slice;
-- a writable module variable that its body uses outside an unsafe block.
+A type that holds a raw pointer is neither `Send` nor `Sync` until its author vouches for it:
 
-Each case has its own diagnostic, in Arabic and English: `SULTANC-THREAD-CAPTURE-RAW-POINTER`,
-`SULTANC-THREAD-CAPTURE-REFERENCE` and `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED`. The calls that
-send a closure are derived from the closure-address intrinsics, not listed by name. The rules, the
-derivation and their limits are in [Type system](type-system.md#thread-capture-rules).
+```sultan
+struct raw_buffer { data: *mutable u8, size: uint }
+unsafe impl Send for raw_buffer { }
+```
+
+std does so for `arc<T>` (`Send` and `Sync` when `T: Send + Sync`), `mutex<T>`, `rwlock<T>`,
+`once_lock<T>` and the channel ends. The `unsafe` exception at a spawn of the old spawn capture check is
+replaced by such an impl, which states the promise once, where the type is declared. The closure-address
+intrinsics (`بدائي_عنوان_دالة`, `بدائي_مدخل_سي_لدالة`, `بدائي_دالة_من_عنوان`), through which std hands a
+closure to the OS, forget its type and are unsafe operations: std's thread code calls them inside `unsafe`
+and states `Send` and `Detached` in its public signatures. A boxed `dyn` value is `Detached`, and
+`box dyn Job + Send` is `Send`.
+
+Everything the old check rejected is still rejected, and its gaps are closed. The old check is removed:
+a writable module variable used in a spawned closure's body is rejected as any other use of one
+(`SULTANC-SAFETY-MUTABLE-GLOBAL`, below).
+
+### Writable module variables
+
+Any thread may reach a writable module variable (`let x: mutable T` at module level) through any call.
+A read or write of one outside `unsafe` (`خطر`) is reported where it is written, also when a spawned
+closure reaches it through a call, as the error `SULTANC-SAFETY-MUTABLE-GLOBAL`. Its machine-applicable
+fix wraps the statement in `unsafe { ... }`. A read in a `let` initializer is moved into a block:
+`let x: mutable T = 0; unsafe { x := global; }`. The check covers every package, the standard library
+and the compiler included.
 
 The thread intrinsics themselves stay behind `unsafe`: `بدائي_استنسخ_خيط_نواة` runs code on a
 caller-supplied stack and `بدائي_دالة_من_عنوان` rebuilds a closure from an address. Leaking a box
 (`بدائي_سرب_قيمة`) is also an unsafe intrinsic.
+
+## Scoped threads
+
+```sultan
+import std.thread.thread;
+
+def sum(v: [] int): int { ... }
+
+def halves(s: &mutable thread_scope, low: [] int, high: [] int): int {
+    let a: mutable scoped_handle<int> = s.spawn(fn(): int -> sum(low));
+    let b: mutable scoped_handle<int> = s.spawn(fn(): int -> sum(high));
+    return a.join() + b.join();
+}
+
+def main(): int {
+    let data: vector int = [1, 2, 3, 4, 5, 6];
+    let low: [] int = data[0..3];
+    let high: [] int = data[3..6];
+    return scope(fn(s: &mutable thread_scope): int -> halves(s, low, high));
+}
+```
+
+| English | Arabic | Meaning |
+|---|---|---|
+| `scope(f)` | `بنطاق_خيوط(د)` | runs f on the calling thread with a scope handle, then joins every thread spawned through it that f did not join, and answers f's result |
+| `thread_scope` | `نطاق_خيوط` | the scope handle f receives as `&mutable thread_scope` |
+| `s.spawn(f)` | `ن.أطلق(د)` | starts f, a `fn(): T + Send`, on a thread of the scope |
+| `scoped_handle<T>` | `مقبض_محدود<ق>` | the handle `spawn` answers; `h.join()` (`م.انضم()`) waits for the thread and answers its result |
+
+A thread spawned through a scope may borrow what lives outside the `scope` call: its closure is `Send`
+and need not be `Detached`. The ownership analysis holds every borrow such a closure captures until the
+end of the function that spawns it, joined or not, as a use of its own: an exclusive borrow is exclusive
+to that thread, so two scoped threads cannot write through one reference and nothing writes what a
+scoped thread may still read (`SULTANC-BORROW-CONFLICT`). The threads end before `scope` returns, so
+neither the scope handle nor a scoped handle may be its result (`SULTANC-THREAD-SCOPE-ESCAPE`). A
+spawned closure that captures a value that is not `Send` is `SULTANC-THREAD-NOT-SEND`. On a target
+without threads (WASI, the interpreter) `spawn` runs its closure at once, with the same result.
+`std.thread.thread` marks its spawn `@@scoped_spawn`, which tells the ownership analysis to hold the
+borrows its closure parameters capture.
 
 ## Process-wide state
 
@@ -453,17 +523,13 @@ The tests are in `tests/{ar,en}/stdlib/behavior/`:
 | `wait_address_single` | wait and wake on one thread |
 | `thread_spawn_join`, `thread_join_value`, `thread_current`, `thread_nested`, `thread_many_short`, `thread_slots` | the thread API |
 
-The reject tests are `tests/*/diagnostics/safety/thread_capture_{raw_pointer,reference,global}.sn`,
-and the accept test is `tests/*/compiler/semantic/thread_capture_allowed.sn`.
+The reject tests are `tests/*/diagnostics/safety/thread_capture_{raw_pointer,reference,global}.sn` and
+`tests/*/language/threads/reject_*.sn`, the accept tests `tests/*/compiler/semantic/thread_capture_allowed.sn`
+and `tests/*/language/threads/*.sn`.
 
 ## Limitations
 
-- The spawn capture check does not see through a closure passed in a variable, a captured
-  closure, or a call that touches a writable module variable. Tracking them would need
-  thread-safety facts carried on closure types.
-- Scoped threads (threads that may borrow from the spawning scope) need region and lifetime
-  support that the ownership checker does not express cheaply. Thread-locals, barriers and wait
-  groups do not exist.
+- Thread-locals, barriers and wait groups do not exist.
 - Atomics ignore weaker orderings and always use `seq_cst`.
 - The rwlock has no writer preference.
 - Channels notice an implicitly dropped end by polling, within 32 ms.
@@ -482,3 +548,4 @@ and the accept test is `tests/*/compiler/semantic/thread_capture_allowed.sn`.
 - [Ownership](ownership.md): moves, borrows and why closures own what they capture.
 - [Standard library coverage](std-coverage.md): what `std.sync` and `std.thread` cover and what they lack.
 - [Platform dependencies](platform-dependencies.md): the system calls under the wait/wake and thread layers.
+- [Intrinsics](intrinsics.md): the spin hint for wait loops, fences of a fixed ordering and the cycle counter.

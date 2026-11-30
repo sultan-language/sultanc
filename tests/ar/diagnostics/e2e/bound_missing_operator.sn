@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/en/diagnostics/e2e/bound_missing_operator.sn
+// خرج-تشخيص-عربي: bound_missing_operator.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_missing_operator.en.stderr
+سمة شكل {
+    عرف المساحة(هذا: &الذات): عدد;
+}
+عرف الأصغر_من<ق: شكل>(أ: ق, ب: ق): منطقي {
+    أرجع أ < ب;
+}
+عرف الرئيسية(): عدد { أرجع 0; }

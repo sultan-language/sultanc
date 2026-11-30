@@ -14,7 +14,12 @@
 // `Circle(`), its name in a pattern position, with its payload count; then
 // (C12) the fields after `name.` whatever follows the cursor on its line
 // (`;`, ` ;`, `);`, `with`, nothing), the fields whose Type fits what the
-// place expects (a `return`, a `let` with a Type, a call argument) first.
+// place expects (a `return`, a `let` with a Type, a call argument) first;
+// then (C13) the methods after the fields: the type's own, then those of the
+// traits in scope it implements, each inserting its call; then (C14) a call
+// argument's callee parameters from its place on, by each spelling, each
+// inserting a named argument; then (C15) the methods of a `dyn` value, its
+// trait's and its supertraits', through `&dyn` and `box dyn`.
 // Each source is patched (رقع_مصدر_للإكمال), the patched text is analysed as
 // the file, and the candidates are read from the analysis or the environment.
 import compiler.driver.source_inputs;
@@ -104,16 +109,16 @@ def distance_of(found: &نتيجة_إكمال_أدوات, name: string): uint {
     return (*found).المرشحات[at].البعد;
 }
 
-def append_text(bytes: &mutable vector u8, text: &string): void {
+def append_text(bytes: &mutable vector u8, text: &string): unit {
     let i: mutable uint = 0;
     while (i < (length(*text) as uint)) { append(*bytes, (*text)[i]); i := i + 1; }
 }
 
 // The program of C1 to C9, with `line` as main's unfinished last statement.
 def program(line: string): string {
-    let prelude: string = «type Inner = { depth: int, label: string };
-type Outer = { inner: Inner, count: int };
-type Color = | Red | Green;
+    let prelude: string = «struct Inner { depth: int, label: string }
+struct Outer { inner: Inner, count: int }
+enum Color { Red, Green }
 def make(): Outer {
     let i: Inner = { depth: 1, label: "a" };
     return { inner: i, count: 2 };
@@ -160,7 +165,7 @@ def two(found: &نتيجة_إكمال_أدوات, first: string, second: string)
 // unfinished statement `line`.
 def member_program(field: &string, returns: &string, line: &string): string {
     let bytes: mutable vector u8 = [];
-    append_text(&mutable bytes, &"type Name = { ahmad: ");
+    append_text(&mutable bytes, &"struct Name { ahmad: ");
     append_text(&mutable bytes, field);
     append_text(&mutable bytes, &", Ali: ");
     append_text(&mutable bytes, field);
@@ -201,7 +206,7 @@ def main(): int {
     | result.err(_) -> { return 1; }
     | result.ok(dir) -> {
         // T1: a record value, the line unfinished.
-        let t1: string = «type Point = { x: int, y: int };
+        let t1: string = «struct Point { x: int, y: int }
 def main(): int {
     let p: Point = { x: 1, y: 2 };
     return p.
@@ -217,7 +222,7 @@ def main(): int {
             if (position_of(&found, "x") != 0 || position_of(&found, "y") != 1) { return 6; };
         };
         // T2: the same in an Arabic source.
-        let t2: string = «نوع نقطة = { س: عدد, ص: عدد };
+        let t2: string = «بنية نقطة { س: عدد, ص: عدد }
 عرف الرئيسية(): عدد {
     ليكن ن: نقطة = { س: 1, ص: 2 };
     أرجع ن.
@@ -298,7 +303,7 @@ def main(): int {
             if (position_of(&found, "a") < 1000000) { return 23; };
         };
         // T5: the constructors of an enum.
-        let t5: string = «type Color = | Red | Green;
+        let t5: string = «enum Color { Red, Green }
 def main(): int { let c: Color = Color.»;
         let p5: رقعة_إكمال = رقع_مصدر_للإكمال(&t5, length(t5) as uint);
         match complete(&dir, "t5.sn", &p5) with
@@ -360,7 +365,7 @@ def main(): int { let c: Color = Color.»;
             if (found.السياق != سياق_إكمال.عضو_نوع()) { return 63; };
             if (!two(&found, "some", "none")) { return 64; };
         };
-        let c5_ar: string = «نوع نقطة = { س: عدد, ص: عدد };
+        let c5_ar: string = «بنية نقطة { س: عدد, ص: عدد }
 عرف الرئيسية(): عدد {
     ليكن ق: اختياري عدد = اختياري.
 }
@@ -464,7 +469,7 @@ def main(): int { let c: Color = Color.»;
             if (found.السياق != سياق_إكمال.عضو_نوع() || !two(&found, "Red", "Green")) { return 97; };
             if (!inserts(&found, "Red", 0, "Red()", false) || !inserts(&found, "Green", 0, "Green()", false)) { return 98; };
         };
-        let c10b: string = «type Shape = | Circle of int | Empty;
+        let c10b: string = «enum Shape { Circle of int, Empty }
 def main(): int { let s: Shape = Shape.»;
         let q10b: رقعة_إكمال = رقع_مصدر_للإكمال(&c10b, length(c10b) as uint);
         match complete(&dir, "c10b.sn", &q10b) with
@@ -525,13 +530,80 @@ def main(): int { let s: Shape = Shape.»;
         if (!member_row(&dir, "c12m.sn", "string", "string", "return name.;", "return name.", true, true)) { return 123; };
         if (!member_row(&dir, "c12n.sn", "string", "string", "return name.ahmad ;", "name.ahmad", true, true)) { return 124; };
         // The fields whose Type fits come first.
-        let c12o: string = "type Mixed = { count: int, title: string };\ndef label(m: Mixed): string {\n    return m.;\n}\n";
+        let c12o: string = "struct Mixed { count: int, title: string }\ndef label(m: Mixed): string {\n    return m.;\n}\n";
         let q12o: رقعة_إكمال = رقع_مصدر_للإكمال(&c12o, cursor_after(&c12o, "return m."));
         match complete(&dir, "c12o.sn", &q12o) with
         | اختياري.لا_شيء -> { return 125; }
         | اختياري.موجود(found) -> {
             if (!two(&found, "title", "count")) { return 126; };
             if (!found.المرشحات[0].يلائم_المتوقع || found.المرشحات[1].يلائم_المتوقع) { return 127; };
+        };
+        // C13: after `c.` the fields, then the type's own methods, then the
+        // methods of the traits in scope that the type implements; a method
+        // inserts its call (`area()`, or `grow(` when it takes arguments).
+        let c13: string = «trait Shape { def area(self: &Self): int; }
+struct Circle { radius: int }
+impl Circle {
+    def grow(self: &mutable Self, by: int): unit { self.radius := self.radius + by; }
+}
+impl Shape for Circle { def area(self: &Self): int { return self.radius; } }
+def main(): int {
+    let c: Circle = { radius: 1 };
+    return c.
+}
+»;
+        let q13: رقعة_إكمال = رقع_مصدر_للإكمال(&c13, cursor_after(&c13, "return c."));
+        match complete(&dir, "c13.sn", &q13) with
+        | اختياري.لا_شيء -> { return 128; }
+        | اختياري.موجود(found) -> {
+            if (found.السياق != سياق_إكمال.عضو_قيمة() || (length(found.المرشحات) as uint) != 3) { return 129; };
+            if (position_of(&found, "radius") != 0 || position_of(&found, "grow") != 1 || position_of(&found, "area") != 2) { return 130; };
+            if (!نصان_متساويان(&found.المرشحات[1].نص_الإدراج, &"grow(")) { return 131; };
+            if (!نصان_متساويان(&found.المرشحات[2].نص_الإدراج, &"area()")) { return 132; };
+        };
+        // C14: a call argument offers the callee's parameters from its place
+        // on, by each of their spellings, each inserting a named argument
+        // (`height: `); the parameter the first argument fills is not offered.
+        let c14: string = «def area_of(width alias العرض: int, height alias الارتفاع: int = 1): int { return width * height; }
+def main(): int {
+    return area_of(2,
+}
+»;
+        let q14: رقعة_إكمال = رقع_مصدر_للإكمال(&c14, cursor_after(&c14, "area_of(2,"));
+        match complete(&dir, "c14.sn", &q14) with
+        | اختياري.لا_شيء -> { return 133; }
+        | اختياري.موجود(found) -> {
+            let at: uint = position_of(&found, "height");
+            if (at >= 1000000 || !نصان_متساويان(&found.المرشحات[at].نص_الإدراج, &"height: ")) { return 134; };
+            if (position_of(&found, "الارتفاع") >= 1000000) { return 135; };
+            if (position_of(&found, "width") < 1000000 || position_of(&found, "العرض") < 1000000) { return 136; };
+        };
+        // C15: after `s.` of a `&dyn Shape` (and `b.` of a `box dyn Shape`)
+        // the methods of its dynamic interface, a supertrait's included.
+        let c15: string = «trait Named { def name(self: &Self): int; }
+trait Shape: Named { def area(self: &Self): int; }
+def total(s: &dyn Shape, b: box dyn Shape): int {
+    return s.
+}
+»;
+        let q15: رقعة_إكمال = رقع_مصدر_للإكمال(&c15, cursor_after(&c15, "return s."));
+        match complete(&dir, "c15.sn", &q15) with
+        | اختياري.لا_شيء -> { return 137; }
+        | اختياري.موجود(found) -> {
+            if (position_of(&found, "area") >= 1000000 || position_of(&found, "name") >= 1000000) { return 138; };
+            if (!نصان_متساويان(&found.المرشحات[position_of(&found, "area")].نص_الإدراج, &"area()")) { return 139; };
+        };
+        let c15b: string = «trait Named { def name(self: &Self): int; }
+trait Shape: Named { def area(self: &Self): int; }
+def total(b: box dyn Shape): int {
+    return b.
+}
+»;
+        let q15b: رقعة_إكمال = رقع_مصدر_للإكمال(&c15b, cursor_after(&c15b, "return b."));
+        match complete(&dir, "c15b.sn", &q15b) with
+        | اختياري.لا_شيء -> { return 140; }
+        | اختياري.موجود(found) -> {
+            if (position_of(&found, "area") >= 1000000 || position_of(&found, "name") >= 1000000) { return 141; };
         };
     };
     return 42;

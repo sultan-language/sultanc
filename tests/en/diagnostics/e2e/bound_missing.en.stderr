@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-MISSING]: `area` is not available for `T`: add the bound `T: Shape`
+  --> tests/en/diagnostics/e2e/bound_missing.sn:10:12..10:25
+    |
+ 10 |     return Shape.area(x);
+    |            ^^^^^^^^^^^^^
+    |

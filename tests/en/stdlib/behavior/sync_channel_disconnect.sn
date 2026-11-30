@@ -13,12 +13,12 @@ import std.sync.channel;
 import std.thread.thread;
 import std.time.duration;
 
-def send_one_then_finish(tx: &sender<i64>): void {
+def send_one_then_finish(tx: &sender<i64>): unit {
     match send(tx, 99 as i64) with | result.ok(_) -> { } | result.err(_) -> { };
 }
 
 def start(tx: sender<i64>): option join_handle {
-    match spawn(fn(): void -> send_one_then_finish(&tx)) with
+    match spawn(fn(): unit -> send_one_then_finish(&tx)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

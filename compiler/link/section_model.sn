@@ -4,9 +4,10 @@
 
 // 32-bit: a position in the link plan, made only by معرف_قسم_ربط_من, which
 // checks it (ط32_متحقق, compiler/source/span.sn).
-عام نوع معرف_قسم_ربط = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_قسم_ربط {
     القيمة: ط32
-};
+}
 
 عام عرف معرف_قسم_ربط_من(القيمة: طبيعي): معرف_قسم_ربط {
     ليكن المعرف: معرف_قسم_ربط = { القيمة: ط32_متحقق(القيمة) };
@@ -15,34 +16,36 @@
 
 // Canonical linker sections keep graph identity plus the original format-section
 // identity and bytes. Format providers still own native flags and serialization.
-عام نوع صنف_قسم_ربط =
-    | شفرة
-    | بيانات_للقراءة
-    | بيانات_قابلة_للكتابة
-    | بيانات_صفرية
-    | تصحيح
-    | بيانات_تعريفية
-    | خاص_بالصيغة
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد صنف_قسم_ربط {
+    شفرة,
+    بيانات_للقراءة,
+    بيانات_قابلة_للكتابة,
+    بيانات_صفرية,
+    تصحيح,
+    بيانات_تعريفية,
+    خاص_بالصيغة,
+}
 
-عام نوع هوية_اسم_قسم_ربط = {
+عام بنية هوية_اسم_قسم_ربط {
     اسم_القسم: متجه ط8,
     اسم_الحاوية: اختياري متجه ط8
-};
+}
 
 // Preserve exact producer-format section facts required by the selected linker
 // provider. Generic link algorithms must not infer executable permissions,
 // allocation, or zero-fill semantics from section names.
-عام نوع حقائق_صيغة_قسم_ربط =
-    | غير_محددة
-    | إلف بنوع (طبيعي, طبيعي)
-    | ماتشو بنوع طبيعي
-    | كوف بنوع طبيعي
-    | ويب_أسمبلي بنوع طبيعي
-    | سبير_في
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد حقائق_صيغة_قسم_ربط {
+    غير_محددة,
+    إلف بنوع (طبيعي, طبيعي),
+    ماتشو بنوع طبيعي,
+    كوف بنوع طبيعي,
+    ويب_أسمبلي بنوع طبيعي,
+    سبير_في,
+}
 
-عام نوع قسم_ربط = {
+عام بنية قسم_ربط {
     المعرف: معرف_قسم_ربط,
     المدخل: معرف_مدخل_ربط,
     فهرس_قسم_الصيغة: طبيعي,
@@ -53,7 +56,7 @@
     الحجم: طبيعي,
     المحتوى: اختياري متجه ط8,
     حي: منطقي
-};
+}
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).

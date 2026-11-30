@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-AMBIGUOUS]: `الاسم` is a method of both `شكل` and `مسمى` for `دائرة`: write `شكل.الاسم(&د)` or `مسمى.الاسم(&د)`
+  --> tests/ar/diagnostics/e2e/method_ambiguous.sn:13:12..13:17
+    |
+ 13 |     أرجع د.الاسم();
+    |            ^^^^^
+    |

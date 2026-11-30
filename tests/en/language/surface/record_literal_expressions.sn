@@ -6,7 +6,7 @@
 // A record literal is an expression: an argument, a returned value, a value
 // assigned with `:=`. Its context gives its Type; its field values move in,
 // as in `let r: T = {..};`.
-type Point = { x: int, y: int, name: string };
+struct Point { x: int, y: int, name: string }
 
 def total(p: Point): int { return p.x + p.y + (length(p.name) as int); }
 

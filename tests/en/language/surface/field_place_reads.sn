@@ -7,8 +7,8 @@
 // global vector, a dereference, a vector element) loads that field alone, through
 // nested projections; the values read are the same as before, after
 // writes, and when a field read moves the owner.
-type Point = { x: int, y: int };
-type Shape = { name: string, corner: Point, points: vector Point, tags: vector string };
+struct Point { x: int, y: int }
+struct Shape { name: string, corner: Point, points: vector Point, tags: vector string }
 
 let origin: mutable vector int = [3, 4];
 
