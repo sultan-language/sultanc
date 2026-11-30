@@ -1,0 +1,16 @@
+// Named and default arguments: arguments may be named, in parameter order,
+// and a parameter with a default may be left out.
+import std.io.println;
+import std.text.number;
+
+def price(base: int, tax: int = 15, discount: int = 0): int {
+    return base + base * tax / 100 - discount;
+}
+
+def main(): int {
+    println(int_to_text(price(100)));
+    println(int_to_text(price(100, tax: 5)));
+    println(int_to_text(price(100, discount: 20)));
+    println(int_to_text(price(base: 200, tax: 0, discount: 10)));
+    return 0;
+}

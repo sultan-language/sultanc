@@ -1,0 +1,28 @@
+// Bounds and `where`: `largest` needs `Ord` to compare and `Copy` to return
+// a value; `describe_max` states its bounds in a `where` clause.
+import std.io.println;
+import std.text.number;
+
+def largest<T: Ord + Copy>(a: T, b: T): T {
+    if (a > b) { return a; };
+    return b;
+}
+
+trait Label {
+    def label(self: &Self): string;
+}
+
+impl Label for int {
+    def label(self: &int): string { return int_to_text(*self); }
+}
+
+def describe_max<T>(a: T, b: T): string where T: Ord + Copy + Label {
+    let m: T = largest(a, b);
+    return m.label();
+}
+
+def main(): int {
+    println(int_to_text(largest(3, 9)));
+    println(describe_max(12, 7));
+    return 0;
+}

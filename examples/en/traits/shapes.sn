@@ -1,0 +1,32 @@
+// Traits: a `Shape` trait with `area`, implemented for two structs, and a
+// generic function that works on any type that implements it.
+import std.io.println;
+import std.text.number;
+
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct rectangle { width: int, height: int }
+struct square { side: int }
+
+impl Shape for rectangle {
+    def area(self: &Self): int { return self.width * self.height; }
+}
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+def print_area<T: Shape>(name: string, shape: &T): unit {
+    println(name);
+    println(int_to_text(shape.area()));
+}
+
+def main(): int {
+    let r: rectangle = { width: 3, height: 4 };
+    let s: square = { side: 5 };
+    print_area("rectangle", &r);
+    print_area("square", &s);
+    return 0;
+}

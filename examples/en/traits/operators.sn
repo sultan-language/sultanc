@@ -1,0 +1,30 @@
+// Operator traits: `+` and `-` (unary) on a user type through `Add` and
+// `Neg`, and `==` through a derived `PartialEq`.
+import std.io.println;
+import std.text.number;
+import std.ops.arithmetic;
+
+@@derive(Copy, Clone, PartialEq)
+struct vec2 { x: int, y: int }
+
+impl Add for vec2 {
+    type Output = vec2;
+    def add(self: &Self, other: &vec2): vec2 { return { x: self.x + other.x, y: self.y + other.y }; }
+}
+
+impl Neg for vec2 {
+    type Output = vec2;
+    def neg(self: &Self): vec2 { return { x: -self.x, y: -self.y }; }
+}
+
+def main(): int {
+    let a: vec2 = { x: 1, y: 2 };
+    let b: vec2 = { x: 10, y: 20 };
+    let c: vec2 = a + b;
+    let d: vec2 = -c;
+    println(int_to_text(c.x));
+    println(int_to_text(d.y));
+    let same: vec2 = { x: 11, y: 22 };
+    if (c == same) { println("c equals (11, 22)"); };
+    return 0;
+}
