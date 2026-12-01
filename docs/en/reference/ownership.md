@@ -281,8 +281,11 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    place for each owner local in declaration order, and states each owner's ownership on that place in initial
    MSIR: its initialization on declaration, parameter binding or match-arm binding, its give-up on a recorded move,
    an explicit release or a closure capture, and a destruction obligation where it leaves scope. Every `return`,
-   explicit or by falling off the end, routes through one shared exit block that holds an obligation for every
-   owner in reverse declaration order, before the real return. A loop `break` or `continue` likewise states the
+   explicit or by falling off the end, routes through the function's drop chain: one block per owner, holding
+   its obligation and continuing to the owner declared before it in scope, then to the exit block and the real
+   return. A return enters the chain at the innermost owner in scope, so owners are destroyed in reverse
+   declaration order, and returns share the chain: a function's size grows with its returns plus its owners,
+   not with their product. A loop `break` or `continue` likewise states the
    obligations of the locals going out of scope before branching.
    **Drop elaboration** (`drop_elaboration.sn`) then resolves the obligations of verified initial MSIR from an
    initialization dataflow over the control-flow graph: an owner that holds its value on every path reaching an

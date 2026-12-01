@@ -24,8 +24,8 @@ fixpoint is checked when a commit lands, and the wide matrix runs once a day.
 The frozen C Stage0 runs in none of these: the release check
 (.github/workflows/chain.yml, monthly and before a release) runs it.
 
-Tests run apart from the builds, the way the Rust project's CI splits its
-test runs: each job that builds a compiler uploads it, and its tests job runs
+Tests run apart from the builds, split by test area: each job that builds a
+compiler uploads it, and its tests job runs
 the suite on it in PARTS parallel jobs per host (tools/tests/ci_run.sh,
 SULTANC_TEST_PART; docs/en/contributing/tests.md, "Parts"). Tests run on the
 hosts with a Native backend: a build or seed job's compiler on the other hosts

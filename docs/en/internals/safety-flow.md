@@ -89,7 +89,7 @@ lowering states about each owner ([Ownership Analysis](ownership-analysis.md)).
    by drop elaboration, from the uses of each load of the owner's place.
 2. Every function has a drop frame (`compiler/msir/lowering/drops.sn`): each owner has a place in
    the function's entry block, and lowering states its initialization, every move or release, and
-   a destruction obligation at every scope exit (returns through one exit block, `break`,
+   a destruction obligation at every scope exit (returns through the drop chain to one exit block, `break`,
    `continue`, block ends) in reverse declaration order. Temporary match scrutinees and arm-local
    values are owners too.
 3. Drop elaboration (`compiler/msir/drop_elaboration.sn`) runs on verified initial MSIR. An

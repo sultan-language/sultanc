@@ -51,6 +51,7 @@ Environment variables:
 | `SULTANC_TEST_TIMEOUT` | time limit of each command the runner starts, in seconds (default 300; 0: none). A command past it is killed, its check fails, and `TIMEOUT` with its name is printed at once; the convergence self-builds get six times the limit. Windows waits without a limit |
 | `SULTANC_CACHE` | the compilation cache of the runner's builds ([The compilation cache](../internals/compile-cache.md)); `off` runs every build uncached. The fixpoint, the RSS measurements and the determinism check pass `--no-cache` themselves |
 | `SULTANC_TEST_JOBS` | workers for the discovered tests (default: the available processors) |
+| `SULTANC_TEST_PART` | `1`, `2` or `3`: run one part of the suite ([Parts](#parts)); unset or empty runs all of it. Another value is an error |
 | `SULTANC_TEST_STAGE2_BACKEND` | the backend that generated the compiler under test (`native` or `llvm`); the fixpoint check builds S3 with it (always at `-O2`, as every build of the compiler) |
 | `SULTANC_C_SYSROOT` | C headers for the targets the runner builds C-importing tests for; on a Windows host without it those builds (Linux and macOS targets) are skipped, as Windows has no headers of those targets |
 
@@ -202,6 +203,24 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 - ELF and Mach-O structural checks, relocations, determinism and Darwin code-signature verification;
 - network and TLS qualification programs, and a live HTTP/2 check;
 - resident-set-size regression checks and optional self-host convergence.
+
+## Parts
+
+The suite has three parts, split by test area: the folder after `tests/en/` or `tests/ar/`, so a test and
+its twin are always in the same part. CI runs them as three parallel jobs on one compiler: the job that
+builds a compiler uploads it, and `build-tests`,
+`seed-tests` or `llvm-tests` run one part each per host, in every tier, so a pull request runs the whole
+suite.
+
+| Part | Runs |
+|---|---|
+| 1 | the language: `language`, `codegen`, `msir`, `frontend`, `format`, `generated`, `abi` |
+| 2 | the compiler and the library: `diagnostics`, `compiler`, `stdlib`, `debugger`, and the iSpeak suite |
+| 3 | programs that run: `runtime`, `torture`, `stress`, `programs`, `target`, `object`, any other area, and the runner's own suites (pair targets, structure, library layers, CLI, packages, `sultanc test`, robustness, objects, system) |
+
+`SULTANC_TEST_PART=2 bash tools/tests/ci_run.sh` runs part 2 locally; without the variable everything
+runs. The part is in `build/tests-result.json` (`part`). A new area goes to part 3 until it is listed in
+`جزء_المسار` (`tests/runner/discovery.sn`).
 
 ## Timings
 

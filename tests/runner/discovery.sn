@@ -285,7 +285,38 @@
     };
 }
 
-عام عرف اكتشف_الاختبارات(): نتيجة متجه وصف_اختبار, نص {
+// The part of a discovered test (جزء_التشغيل), from its area: the directory
+// after tests/en/ or tests/ar/, so a test and its twin are in one part.
+//   1  the language: language, codegen, msir, frontend, format, generated, abi
+//   2  the compiler and the library: diagnostics, compiler, stdlib, debugger
+//      (and iSpeak, tools/tests/ispeak_test.sh)
+//   3  programs that run: runtime, torture, stress, programs, target, object,
+//      any other area, and the runner's own suites (main.sn)
+عام عرف جزء_المسار(المسار: &نص): طبيعي {
+    ليكن الأول: متجه نص = [«language», «codegen», «msir», «frontend», «format», «generated», «abi»];
+    ليكن الثاني: متجه نص = [«diagnostics», «compiler», «stdlib», «debugger»];
+    ليكن اللغتان: متجه نص = [«tests/en/», «tests/ar/»];
+    ليكن ل: متغير طبيعي = 0;
+    طالما (ل < 2) {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(الأول) مثل طبيعي)) {
+            ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(&الأول[ف]), «/»]);
+            إذا (يبدأ_بـ(المسار, &البادئة)) { أرجع 1; };
+            ف := ف + 1;
+        }
+        ف := 0;
+        طالما (ف < (الطول(الثاني) مثل طبيعي)) {
+            ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(&الثاني[ف]), «/»]);
+            إذا (يبدأ_بـ(المسار, &البادئة)) { أرجع 2; };
+            ف := ف + 1;
+        }
+        ل := ل + 1;
+    }
+    أرجع 3;
+}
+
+// The tests of one part (جزء_المسار), or every test for part 0.
+عام عرف اكتشف_الاختبارات(الجزء: طبيعي): نتيجة متجه وصف_اختبار, نص {
     ليكن الملفات: متغير متجه نص = [];
     ليكن عربي: نص = «tests/ar»;
     ليكن انجليزي: نص = «tests/en»;
@@ -299,6 +330,7 @@
     ليكن الاختبارات: متغير متجه وصف_اختبار = [];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(الملفات) مثل طبيعي)) {
+        إذا (الجزء != 0 && جزء_المسار(&الملفات[ف]) != الجزء) { ف := ف + 1; استمر; };
         طابق اقرأ_الملف(&الملفات[ف]) مع
         | نتيجة.فشل(_) -> { أرجع نتيجة.فشل(«تعذر قراءة ملف اختبار»); }
         | نتيجة.نجح(المصدر) -> {

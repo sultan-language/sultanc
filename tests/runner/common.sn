@@ -75,6 +75,22 @@
     أرجع 300;
 }
 
+// The part of the suite this run covers: SULTANC_TEST_PART, 1, 2 or 3, or
+// 0 (unset or empty) for all of it. CI runs the three parts as parallel jobs
+// on one compiler; which tests each part holds is جزء_المسار (discovery.sn)
+// and main.sn (docs/en/contributing/tests.md, "Parts"). Any other value is
+// an error, so a typo never runs an empty part.
+عام عرف جزء_التشغيل(): نتيجة طبيعي, نص {
+    ليكن اسم: نص = «SULTANC_TEST_PART»;
+    ليكن فارغ: نص = «»;
+    ليكن النص: نص = قيمة_متغير_بيئة_أو(&اسم, &فارغ);
+    إذا ((الطول(النص) مثل طبيعي) == 0) { أرجع نتيجة.نجح(0); };
+    طابق حلل_طبيعي(&النص) مع
+    | نتيجة.نجح(ن) -> { إذا (ن >= 1 && ن <= 3) { أرجع نتيجة.نجح(ن); }; }
+    | نتيجة.فشل(_) -> { };
+    أرجع نتيجة.فشل(«sultanc test runner: SULTANC_TEST_PART must be 1, 2 or 3, or empty for every part»);
+}
+
 // The limit of one test's commands: its own `// مهلة: N` when that is
 // longer than the default, else the default (0, no limit, stays 0). A test
 // that is slow by design (one that runs the compiler's analysis many times

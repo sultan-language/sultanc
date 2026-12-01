@@ -181,14 +181,16 @@ operation (`compiler/msir/msir_model.sn`, `ملكية_مكان_مسير`):
     itself: a closure capture, a match arm that moves parts of the scrutinee out, and
     `return local.field`.
   - `إسقاط` (`owner.drop`): a potential destruction obligation. Lowering states one at every scope
-    exit (block end, `break`, `continue`), before every assignment (for the old value), and in the
-    function's exit block for every owner.
+    exit (block end, `break`, `continue`), before every assignment (for the old value), in each block of the
+    function's drop chain for its owner (the blocks a return goes through, sharing one per owner), and in
+    the function's exit block for every owner. A merge into the chain or the exit, from which only
+    obligations and the return follow, is not a merge conflict: no use reads its state.
 - **Reads and writes** of storage are the existing loads and stores. **Copies** that keep the
   source owner are explicit: the copy primitive, rewritten into clone glue, and the retain of a
   counted value (a function value or an aggregate of plain members and function values).
 - **References** are the existing place-to-reference operation; **field and index projections**
   are the existing field and index places. **Arguments, returns and captures** are calls, the
-  return terminator (through the exit block, which holds the obligations) and closure
+  return terminator (through the drop chain and the exit block, which hold the obligations) and closure
   constructions.
 - **Values without an owner place** (a temporary no local owns, the old value of an assigned
   field, a discarded call result) are destroyed unconditionally where lowering knows their last

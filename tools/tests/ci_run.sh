@@ -12,6 +12,10 @@
 #   skipped       tests not executed at all (wrong target, opt-in tests)
 #   executed = passed + failed + compile_only
 #   seconds       wall time of each stage: runner_build, runner, ispeak
+#   part          SULTANC_TEST_PART: 1, 2 or 3, the part of the suite this run
+#                 covers ("" for all of it); iSpeak is in part 2. CI runs the
+#                 three parts as parallel jobs on one compiler
+#                 (docs/en/contributing/tests.md, "Parts").
 # The runner's timings (build/tests-sultanc/timings.tsv: every test, suite
 # and phase, slowest first) are kept as $OUT/timings.tsv, and the slowest
 # are added to the job summary ($GITHUB_STEP_SUMMARY) when CI sets it.
@@ -80,6 +84,12 @@ if [ -z "${TARGET:-}" ]; then
 fi
 export TARGET
 
+PART=${SULTANC_TEST_PART:-}
+case "$PART" in
+  ''|1|2|3) export SULTANC_TEST_PART="$PART" ;;
+  *) echo "ci_run.sh: SULTANC_TEST_PART must be 1, 2 or 3, or empty for every part" >&2; exit 2 ;;
+esac
+
 OUT=build/tests-ci
 RESULT=build/tests-result.json
 mkdir -p "$OUT"
@@ -142,36 +152,40 @@ ispeak_rc=-1
 i_total=0; i_pass=0; i_fail=0; i_skip=0; i_compile=0; i_error=0
 summary="build/ispeak-tests-$TARGET/summary.txt"
 rm -f "$summary"
-stage_start=$SECONDS
-SC="$SC" TARGET="$TARGET" bash tools/tests/ispeak_test.sh > "$OUT/ispeak.log" 2>&1
-ispeak_rc=$?
-t_ispeak=$((SECONDS - stage_start))
-if [ ! -s "$summary" ]; then
-  error "ispeak: summary $summary was not produced (exit $ispeak_rc)"
-  i_error=1
-elif ! head -1 "$summary" | grep -Eq '^TEST +KIND +CHECK +NAT_BLD +NAT_RUN +LLVM_BLD +LLVM_RUN *$'; then
-  error "ispeak: $summary has no header row"
-  i_error=1
+if [ -n "$PART" ] && [ "$PART" != 2 ]; then
+  : # iSpeak runs in part 2
 else
-  rows=$(tail -n +2 "$summary")
-  i_total=$(printf '%s\n' "$rows" | grep -c .)
-  bad_rows=$(printf '%s\n' "$rows" | grep . | grep -Evc '^[^ ]+ +(run|reject) +[^ ]+ +[^ ]+ +[^ ]+ +[^ ]+ +[^ ]+ *$')
-  if [ "$i_total" -eq 0 ]; then
-    error "ispeak: $summary lists no tests"
+  stage_start=$SECONDS
+  SC="$SC" TARGET="$TARGET" bash tools/tests/ispeak_test.sh > "$OUT/ispeak.log" 2>&1
+  ispeak_rc=$?
+  t_ispeak=$((SECONDS - stage_start))
+  if [ ! -s "$summary" ]; then
+    error "ispeak: summary $summary was not produced (exit $ispeak_rc)"
     i_error=1
-  elif [ "$bad_rows" -ne 0 ]; then
-    error "ispeak: $summary has $bad_rows malformed rows"
+  elif ! head -1 "$summary" | grep -Eq '^TEST +KIND +CHECK +NAT_BLD +NAT_RUN +LLVM_BLD +LLVM_RUN *$'; then
+    error "ispeak: $summary has no header row"
     i_error=1
-    i_total=0
   else
-    i_fail=$(printf '%s\n' "$rows" | grep -Ec 'FAIL|rc=')
-    i_skip=$(printf '%s\n' "$rows" | grep -Ec '^[^ ]+ +run +skip +skip +skip +skip +skip *$')
-    i_compile=$(printf '%s\n' "$rows" | grep -Ev 'FAIL|rc=' |
-      grep -Ec '^[^ ]+ +run +PASS +PASS +- +[^ ]+ +[^ ]+ *$')
-    i_pass=$((i_total - i_fail - i_skip - i_compile))
-    if [ "$ispeak_rc" -ne 0 ] && [ "$i_fail" -eq 0 ]; then
-      error "ispeak: ispeak_test.sh exited with $ispeak_rc but reported no failures"
+    rows=$(tail -n +2 "$summary")
+    i_total=$(printf '%s\n' "$rows" | grep -c .)
+    bad_rows=$(printf '%s\n' "$rows" | grep . | grep -Evc '^[^ ]+ +(run|reject) +[^ ]+ +[^ ]+ +[^ ]+ +[^ ]+ +[^ ]+ *$')
+    if [ "$i_total" -eq 0 ]; then
+      error "ispeak: $summary lists no tests"
       i_error=1
+    elif [ "$bad_rows" -ne 0 ]; then
+      error "ispeak: $summary has $bad_rows malformed rows"
+      i_error=1
+      i_total=0
+    else
+      i_fail=$(printf '%s\n' "$rows" | grep -Ec 'FAIL|rc=')
+      i_skip=$(printf '%s\n' "$rows" | grep -Ec '^[^ ]+ +run +skip +skip +skip +skip +skip *$')
+      i_compile=$(printf '%s\n' "$rows" | grep -Ev 'FAIL|rc=' |
+        grep -Ec '^[^ ]+ +run +PASS +PASS +- +[^ ]+ +[^ ]+ *$')
+      i_pass=$((i_total - i_fail - i_skip - i_compile))
+      if [ "$ispeak_rc" -ne 0 ] && [ "$i_fail" -eq 0 ]; then
+        error "ispeak: ispeak_test.sh exited with $ispeak_rc but reported no failures"
+        i_error=1
+      fi
     fi
   fi
 fi
@@ -193,7 +207,7 @@ done
 cat > "$RESULT" <<EOF
 {"executed": $executed, "passed": $passed, "failed": $failed,
  "skipped": $skipped, "compile_only": $compile_only,
- "target": $(json_string "$TARGET"), "errors": [$errors_json],
+ "target": $(json_string "$TARGET"), "part": $(json_string "$PART"), "errors": [$errors_json],
  "seconds": {"runner_build": $t_runner_build, "runner": $t_runner, "ispeak": $t_ispeak},
  "suites": {"runner": {"built": $runner_built, "exit": $runner_rc, "executed": $r_exec, "passed": $r_pass, "failed": $r_fail, "skipped": $r_skip, "compile_only": $r_compile},
             "ispeak": {"exit": $ispeak_rc, "executed": $i_exec, "passed": $i_pass, "failed": $i_fail, "skipped": $i_skip, "compile_only": $i_compile}}}
@@ -204,7 +218,7 @@ cat "$RESULT"
 # (docs/en/contributing/tests.md, "Timings").
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
-    echo "#### Test time ($TARGET)"
+    echo "#### Test time ($TARGET${PART:+, part $PART})"
     echo
     echo "runner build ${t_runner_build}s, runner ${t_runner}s, iSpeak ${t_ispeak}s"
     if [ -f "$OUT/timings.tsv" ]; then

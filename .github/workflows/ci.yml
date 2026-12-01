@@ -47,9 +47,9 @@
 #   *-tests      the test suite, apart from the build that made the compiler
 #                (build-tests, seed-tests, llvm-tests): that job uploads its
 #                compiler and three parallel jobs per host each run one part
-#                (SULTANC_TEST_PART 1, 2, 3; split by test area, the way the
-#                Rust project splits its test runs; docs/en/contributing/tests.md,
-#                "Parts"); in every tier, so a pull request runs the whole suite
+#                (SULTANC_TEST_PART 1, 2, 3; split by test area;
+#                docs/en/contributing/tests.md, "Parts"); in every tier, so a
+#                pull request runs the whole suite
 #   summary      the plan, one table of every host and route, and the gate:
 #                every planned job must succeed and every job left out of the
 #                plan must be skipped, so skipped, failed and passed stay
