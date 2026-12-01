@@ -24,6 +24,13 @@ fixpoint is checked when a commit lands, and the wide matrix runs once a day.
 The frozen C Stage0 runs in none of these: the release check
 (.github/workflows/chain.yml, monthly and before a release) runs it.
 
+Tests run apart from the builds, the way the Rust project's CI splits its
+test runs: each job that builds a compiler uploads it, and its tests job runs
+the suite on it in PARTS parallel jobs per host (tools/tests/ci_run.sh,
+SULTANC_TEST_PART; docs/en/contributing/tests.md, "Parts"). Tests run on the
+hosts with a Native backend: a build or seed job's compiler on the other hosts
+is Stage1, which only builds.
+
 Every host is defined once (HOSTS); a tier only selects from them, so a tier
 never changes what a selected job does. The jobs are the same steps, the same
 scripts (linux.sh, macos.sh, windows.ps1) and the same build commands in
@@ -40,8 +47,9 @@ Environment:
 
 Outputs (strings; matrices are JSON {"include": [...]}):
   tier, docs, build, build_matrix, seed, seed_matrix, seed_update, llvm,
-  llvm_matrix, cross, cross_run_matrix, expected (JSON list of the jobs that
-  must succeed)
+  llvm_matrix, cross, cross_run_matrix, build_tests, build_tests_matrix,
+  seed_tests, seed_tests_matrix, llvm_tests, llvm_tests_matrix, expected
+  (JSON list of the jobs that must succeed)
 
 The cross-target compilers are built by the LLVM job of linux-x86_64
 (matrix field cross_build) and run by cross-run.
@@ -95,6 +103,9 @@ PR_BUILD = ["linux-x86_64"]
 MAIN_SEED = ["linux-x86_64"]
 FULL_LLVM = ["linux-x86_64", "macos-arm64"]
 
+# The parts of the test suite, run as parallel jobs on one compiler.
+PARTS = [1, 2, 3]
+
 
 def write(path_variable, text):
     path = os.environ.get(path_variable)
@@ -115,6 +126,15 @@ def matrix(names, **extra):
                 entry[key] = value(name) if callable(value) else value
             include.append(entry)
     return {"include": include}
+
+
+def tests_matrix(built, native_only=True):
+    """The test parts of the hosts of a build matrix: the Native hosts (the
+    others' compiler from a build or seed job is Stage1, which only builds),
+    or every host of an LLVM matrix."""
+    return {"include": [{**entry, "part": part}
+                        for entry in built["include"] if entry["native"] or not native_only
+                        for part in PARTS]}
 
 
 def read_changed():
@@ -181,6 +201,12 @@ def main():
     llvm = matrix(llvm_hosts, mode=llvm_mode, cross_build=lambda h: cross and h == "linux-x86_64")
     cross_run = matrix([h for h in HOSTS if HOSTS[h].get("cross")] if cross else [])
 
+    tests = {
+        "build": tests_matrix(build),
+        "seed": tests_matrix(seed),
+        "llvm": tests_matrix(llvm, native_only=False),
+    }
+
     expected = ["plan", "lint"]
     if run_docs:
         expected.append("docs")
@@ -194,6 +220,9 @@ def main():
         expected += ["llvm-sdk", "llvm"]
     if cross:
         expected.append("cross-run")
+    for route, m in tests.items():
+        if m["include"]:
+            expected.append(f"{route}-tests")
 
     outputs = {
         "tier": tier,
@@ -209,6 +238,9 @@ def main():
         "cross_run_matrix": json.dumps(cross_run),
         "expected": json.dumps(expected),
     }
+    for route, m in tests.items():
+        outputs[f"{route}_tests"] = json.dumps(bool(m["include"]))
+        outputs[f"{route}_tests_matrix"] = json.dumps(m)
     write("GITHUB_OUTPUT", "".join(f"{k}={v}\n" for k, v in outputs.items()))
 
     def hosts(m, native_note):
@@ -227,6 +259,9 @@ def main():
         f"- seed update: {'run' if seed_update else 'not run'}",
         f"- LLVM ({llvm_mode}): {hosts(llvm, '')}",
         f"- cross-target compilers: {hosts(cross_run, 'runs there')}",
+        f"- tests, {len(PARTS)} parallel parts per compiler: "
+        + ("; ".join(f"{route} on {', '.join(e['host'] for e in m['include'] if e['part'] == PARTS[0])}"
+                     for route, m in tests.items() if m["include"]) or "not run"),
     ]
     if touched:
         lines.append(f"- components changed: {', '.join(touched)}")

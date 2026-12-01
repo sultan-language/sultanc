@@ -44,6 +44,12 @@
 #                builds the cross-target compilers
 #   cross-run    the cross-built compilers run on the hosts without a Native
 #                backend (version, check, run)
+#   *-tests      the test suite, apart from the build that made the compiler
+#                (build-tests, seed-tests, llvm-tests): that job uploads its
+#                compiler and three parallel jobs per host each run one part
+#                (SULTANC_TEST_PART 1, 2, 3; split by test area, the way the
+#                Rust project splits its test runs; docs/en/contributing/tests.md,
+#                "Parts"); in every tier, so a pull request runs the whole suite
 #   summary      the plan, one table of every host and route, and the gate:
 #                every planned job must succeed and every job left out of the
 #                plan must be skipped, so skipped, failed and passed stay
@@ -127,6 +133,12 @@ jobs:
       llvm_matrix: ${{ steps.plan.outputs.llvm_matrix }}
       cross: ${{ steps.plan.outputs.cross }}
       cross_run_matrix: ${{ steps.plan.outputs.cross_run_matrix }}
+      build_tests: ${{ steps.plan.outputs.build_tests }}
+      build_tests_matrix: ${{ steps.plan.outputs.build_tests_matrix }}
+      seed_tests: ${{ steps.plan.outputs.seed_tests }}
+      seed_tests_matrix: ${{ steps.plan.outputs.seed_tests_matrix }}
+      llvm_tests: ${{ steps.plan.outputs.llvm_tests }}
+      llvm_tests_matrix: ${{ steps.plan.outputs.llvm_tests_matrix }}
       expected: ${{ steps.plan.outputs.expected }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -249,31 +261,15 @@ jobs:
         timeout-minutes: 100
         shell: pwsh
         run: ./.github/ci/windows.ps1 seed
-      - name: Tests
+      - name: Upload compiler
+        # For the test parts (build-tests).
         if: matrix.native
-        # About 2,400 tests, 1,100 of them built and run.
-        timeout-minutes: 120
-        run: sh .github/ci/${{ matrix.script }}.sh test
-      - name: Upload test results
-        if: always() && matrix.native
-        # Evidence only: a problem uploading it never fails the job.
-        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: tests-build-${{ matrix.host }}
-          path: |
-            build/tests-result.json
-            build/tests-junit.xml
-            build/tests-ci/*.log
-            build/tests-ci/timings.tsv
-            build/ispeak-tests-*/summary.txt
-            build/ispeak-tests-*/*.log
-            build/ispeak-tests-*/*.diff
-            build/ispeak-tests-*/*.stderr
-            build/tests-sultanc/*.out
-            build/tests-sultanc/*.err
-          retention-days: 14
-          if-no-files-found: ignore
+          name: sultanc-build-${{ matrix.host }}
+          path: build/sultanc
+          retention-days: 7
+          if-no-files-found: error
 
   seed:
     name: Seed / ${{ matrix.host }}
@@ -301,14 +297,10 @@ jobs:
         timeout-minutes: 120
         shell: pwsh
         run: ./.github/ci/windows.ps1 seed
-      - name: Tests
-        if: matrix.native
-        # The opt-in suites (extended: nightly, qualification) rebuild the
-        # compiler for self-host convergence and three times for RSS.
-        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
-        run: sh .github/ci/${{ matrix.script }}.sh test
       - name: Keep the compiler for pull requests
-        # The previous compiler of the pull requests based on this commit.
+        # The previous compiler of the pull requests based on this commit:
+        # checked by S2 == S3 and the seed check; it only builds their
+        # compiler, which their own tests then check (seed-tests runs apart).
         if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
         run: |
           mkdir -p ci-previous
@@ -320,33 +312,14 @@ jobs:
           path: ci-previous/sultanc
           key: sultanc-${{ matrix.host }}-${{ inputs.ref || github.sha }}
       - name: Upload compiler
+        # For the test parts (seed-tests).
         if: matrix.native
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sultanc-seed-${{ matrix.host }}
           path: build/sultanc
           retention-days: 7
-          if-no-files-found: warn
-      - name: Upload test results
-        if: always() && matrix.native
-        # Evidence only: a problem uploading it never fails the job.
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: tests-seed-${{ matrix.host }}
-          path: |
-            build/tests-result.json
-            build/tests-junit.xml
-            build/tests-ci/*.log
-            build/tests-ci/timings.tsv
-            build/ispeak-tests-*/summary.txt
-            build/ispeak-tests-*/*.log
-            build/ispeak-tests-*/*.diff
-            build/ispeak-tests-*/*.stderr
-            build/tests-sultanc/*.out
-            build/tests-sultanc/*.err
-          retention-days: 14
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   seed-update:
     name: Seed update / linux-x86_64
@@ -422,9 +395,14 @@ jobs:
         if: matrix.mode == 'verify'
         timeout-minutes: 200
         run: sh .github/ci/${{ matrix.script }}.sh llvm-verify
-      - name: Tests
-        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
-        run: sh .github/ci/${{ matrix.script }}.sh test
+      - name: Upload compiler
+        # For the test parts (llvm-tests).
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sultanc-llvm-${{ matrix.host }}
+          path: build/sultanc
+          retention-days: 7
+          if-no-files-found: error
       - name: Cross-target compilers
         if: matrix.cross_build
         timeout-minutes: 120
@@ -437,21 +415,140 @@ jobs:
           path: build/cross
           retention-days: 7
           if-no-files-found: error
-      - name: Upload compiler
-        if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+
+  build-tests:
+    name: Build tests ${{ matrix.part }}/3 / ${{ matrix.host }}
+    needs: [plan, build]
+    if: needs.plan.outputs.build_tests == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.build_tests_matrix) }}
+    env:
+      SULTANC_TEST_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          name: sultanc-llvm-${{ matrix.host }}
-          path: build/sultanc
-          retention-days: 7
-          if-no-files-found: warn
+          ref: ${{ inputs.ref }}
+      - name: The build job's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-build-${{ matrix.host }}
+          path: build
+      - name: Tests, part ${{ matrix.part }}
+        # An artifact keeps no file modes.
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/${{ matrix.script }}.sh test
       - name: Upload test results
         if: always()
         # Evidence only: a problem uploading it never fails the job.
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: tests-llvm-${{ matrix.host }}
+          name: tests-build-${{ matrix.host }}-${{ matrix.part }}
+          path: |
+            build/tests-result.json
+            build/tests-junit.xml
+            build/tests-ci/*.log
+            build/tests-ci/timings.tsv
+            build/ispeak-tests-*/summary.txt
+            build/ispeak-tests-*/*.log
+            build/ispeak-tests-*/*.diff
+            build/ispeak-tests-*/*.stderr
+            build/tests-sultanc/*.out
+            build/tests-sultanc/*.err
+          retention-days: 14
+          if-no-files-found: ignore
+
+  seed-tests:
+    name: Seed tests ${{ matrix.part }}/3 / ${{ matrix.host }}
+    needs: [plan, seed]
+    if: needs.plan.outputs.seed_tests == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.seed_tests_matrix) }}
+    env:
+      SULTANC_TEST_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: The seed job's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-seed-${{ matrix.host }}
+          path: build
+      - name: Tests, part ${{ matrix.part }}
+        # An artifact keeps no file modes.
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/${{ matrix.script }}.sh test
+      - name: Upload test results
+        if: always()
+        # Evidence only: a problem uploading it never fails the job.
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tests-seed-${{ matrix.host }}-${{ matrix.part }}
+          path: |
+            build/tests-result.json
+            build/tests-junit.xml
+            build/tests-ci/*.log
+            build/tests-ci/timings.tsv
+            build/ispeak-tests-*/summary.txt
+            build/ispeak-tests-*/*.log
+            build/ispeak-tests-*/*.diff
+            build/ispeak-tests-*/*.stderr
+            build/tests-sultanc/*.out
+            build/tests-sultanc/*.err
+          retention-days: 14
+          if-no-files-found: ignore
+
+  llvm-tests:
+    name: LLVM tests ${{ matrix.part }}/3 / ${{ matrix.host }}
+    needs: [plan, llvm]
+    if: needs.plan.outputs.llvm_tests == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.llvm_tests_matrix) }}
+    env:
+      SULTANC_TEST_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: The llvm job's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-llvm-${{ matrix.host }}
+          path: build
+      - name: Tests, part ${{ matrix.part }}
+        # An artifact keeps no file modes.
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/${{ matrix.script }}.sh test
+      - name: Upload test results
+        if: always()
+        # Evidence only: a problem uploading it never fails the job.
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tests-llvm-${{ matrix.host }}-${{ matrix.part }}
           path: |
             build/tests-result.json
             build/tests-junit.xml
@@ -496,7 +593,7 @@ jobs:
   summary:
     name: Summary
     if: always()
-    needs: [plan, lint, docs, build, seed, seed-update, llvm-sdk, llvm, cross-run]
+    needs: [plan, lint, docs, build, build-tests, seed, seed-tests, seed-update, llvm-sdk, llvm, llvm-tests, cross-run]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
