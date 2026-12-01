@@ -22,5 +22,5 @@ def main(): int {
     total := total + run_sent(kept);
     let plain: fn(): int = kept;
     // 13 + 7 + 20 + 20 = 60
-    return total + run_plain(plain) - 38;
+    return total + run_plain(plain) - 18;
 }

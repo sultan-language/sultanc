@@ -441,7 +441,10 @@
         «library/std/async/runtime.sn», «library/std/env/environment.sn», «library/std/env/executable.sn»,
         «library/std/env/variables.sn», «library/std/fs/canonical.sn», «library/std/fs/path.sn»,
         «library/std/fs/temporary.sn», «library/std/http/server.sn», «library/std/memory/system.sn»,
-        «library/std/net/tcp.sn», «library/std/process/child.sn»
+        «library/std/net/tcp.sn», «library/std/process/child.sn»,
+        // The cycle counter exists on x86-64 and AArch64 only: a choice by
+        // architecture, not by operating system.
+        «library/std/intrinsics/intrinsics.sn»
     ];
     أرجع القائمة;
 }

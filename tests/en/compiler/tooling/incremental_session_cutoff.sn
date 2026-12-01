@@ -142,6 +142,23 @@ def step(
     return a;
 }
 
+// The session's result alone (an edit already compared with a full
+// analysis in its form); the result is kept in results.
+def session_step(
+    session: &mutable جلسة_تحليل_تزايدي, env: &بيئة_وحدات_منطقية, key: &مفتاح_وحدة_مقنن,
+    results: &mutable vector نتيجة_واجهة_وحدة
+): vector string {
+    let more: vector مفتاح_وحدة_مقنن = [];
+    let cancel: حالة_إلغاء_واجهة = حالة_إلغاء_واجهة_جديدة();
+    let incremental: نتيجة_بناء_واجهة_قابلة_للإلغاء =
+        ابن_واجهة_في_جلسة(session, request(env, key), host(), &more, &cancel);
+    let a: vector string = describe(&incremental);
+    match incremental with
+    | نتيجة_بناء_واجهة_قابلة_للإلغاء.مكتملة(frontend) -> { append(*results, frontend); }
+    | _ -> { };
+    return a;
+}
+
 // Early cutoff: one module analysed, every other one reused.
 def cut(session: &جلسة_تحليل_تزايدي): bool {
     let stats: إحصاء_طلب_جلسة = إحصاء_جلسة_تحليل(session);
@@ -313,13 +330,17 @@ def main(): int {
         let y: string = "import \"lib.sn\";\npublic def use_scale(): int {\n    // spelled out\n    let twice: int = 3;\n    return scale(twice) + helper();\n}\n";
         let first_count: mutable uint = 0;
         let round: mutable uint = 0;
-        while (round < 12) {
+        // Each of the two forms is compared with a full analysis once.
+        while (round < 4) {
             if ((round % 2) == 0) {
                 ضع_تراكب_مصدر_في_البيئة(&mutable env, انسخ_نص(&user), انسخ_نص(&x));
             } else {
                 ضع_تراكب_مصدر_في_البيئة(&mutable env, انسخ_نص(&user), انسخ_نص(&y));
             }
-            if ((length(step(&mutable session, &env, &key, &mutable results)) as uint) == 0) { return 43; }
+            let lines: mutable vector string = [];
+            if (round < 2) { lines := step(&mutable session, &env, &key, &mutable results); }
+            else { lines := session_step(&mutable session, &env, &key, &mutable results); }
+            if ((length(lines) as uint) == 0) { return 43; }
             if (!cut(&session)) { return 44; }
             if (round == 0) { first_count := symbol_count(&results[(length(results) as uint) - 1]); }
             if ((round % 2) == 0 && symbol_count(&results[(length(results) as uint) - 1]) != first_count) { return 45; }

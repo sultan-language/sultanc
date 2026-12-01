@@ -19,7 +19,7 @@ def rem_i(a: i128, b: i128): i128 { return a % b; }
 def neg_i(a: i128): i128 { return -a; }
 def not_i(a: i128): i128 { return ~a; }
 def shl_i(a: i128, n: i128): i128 { return a << n; }
-def shr_i(a: i128, n: i128): i128 { return a >> n; }
+def shr_i(a: i128, n: i128): i128 { return a >>> n; }
 def less_i(a: i128, b: i128): bool { return a < b; }
 def add_u(a: u128, b: u128): u128 { return a + b; }
 def sub_u(a: u128, b: u128): u128 { return a - b; }
@@ -144,7 +144,7 @@ def main(): int {
     let values: vector i128 = [(-170141183460469231731687303715884105727 - 1), (-1), 0, 1, 170141183460469231731687303715884105727];
     let at: mutable i128 = 0;
     let total: mutable i128 = 0;
-    while (at < 5) { total := total + (values[at] >> 64); at := at + 1; }
+    while (at < 5) { total := total + (values[at] >>> 64); at := at + 1; }
     if (total != (-2)) { return 85; };
     if (classify((-170141183460469231731687303715884105727 - 1)) != 1 || classify(0) != 2 || classify(1180591620717411303424) != 3 || classify(170141183460469231731687303715884105727) != 4) { return 86; };
     if (classify(12) != 2 || classify((-18446744073709551616)) != 1 || classify(18446744073709551615) != 5) { return 87; };

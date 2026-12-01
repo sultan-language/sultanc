@@ -16,6 +16,9 @@
 استورد compiler.frontend.types.contextual_names_generated;
 استورد compiler.frontend.types.tooling_queries;
 استورد compiler.frontend.types.traits;
+استورد compiler.frontend.types.trait_table;
+استورد compiler.frontend.types.trait_solver;
+استورد compiler.frontend.types.auto_traits;
 استورد compiler.frontend.types.dynamic_dispatch;
 استورد compiler.frontend.types.named_arguments;
 استورد compiler.frontend.names.impl_table;
@@ -1595,7 +1598,17 @@
         ليكن ينفذ: متغير منطقي = خطأ;
         إذا (معروفة) {
             طابق اختر_تنفيذ_سمة(الأنواع, رمز_السمة, النوع, &الحجج) مع
-            | اختياري.موجود(_) -> { ينفذ := صواب; }
+            | اختياري.موجود(المختار) -> {
+                // A header matches any type a blanket impl's parameter can
+                // stand for (`impl<I: Iterator> IntoIterator for I`): its
+                // methods are offered on a named type only when its bounds
+                // on that parameter hold.
+                طابق الرأس مع
+                | اختياري.موجود(_) -> {
+                    ينفذ := قيود_ذات_تنفيذ_تتحقق_للإكمال(الأنواع, المختار.الموضع, النوع);
+                }
+                | اختياري.لا_شيء -> { ينفذ := صواب; };
+            }
             | اختياري.لا_شيء -> { };
         };
         إذا (ينفذ) {
@@ -1619,6 +1632,60 @@
         };
         س := س + 1;
     }
+}
+
+// Whether the bounds of the impl at الموضع on its own self type hold for the
+// named type النوع: each needs an impl of its trait whose header النوع
+// matches, or the compiler's impl of it for a built-in type. A bound on an
+// auto trait, or on another type, is taken to hold (completion does not
+// solve obligations).
+عرف قيود_ذات_تنفيذ_تتحقق_للإكمال(
+    الأنواع: &سجل_أنواع,
+    الموضع: طبيعي,
+    النوع: معرف_نوع
+): منطقي {
+    ليكن التنفيذ: &تنفيذ_سمة_مسجل = &(*الأنواع).تنفيذات_السمات[الموضع];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*التنفيذ).القيود) مثل طبيعي)) {
+        ليكن القيد: &قيد_سمة_مسجل = &(*التنفيذ).القيود[ف];
+        إذا (معرفا_نوع_متساويان((*القيد).الموضوع, (*التنفيذ).نوع_الذات)
+            && !هل_سمة_تلقائية_مسجلة(الأنواع, (*القيد).السمة)
+            && !سمة_منفذة_لنوع_للإكمال(الأنواع, (*القيد).السمة, النوع)) {
+            أرجع خطأ;
+        };
+        ف := ف + 1;
+    }
+    أرجع صواب;
+}
+
+// Whether an impl of السمة that is not itself a blanket impl has a header
+// النوع matches, or the compiler implements السمة for النوع's built-in kind.
+عرف سمة_منفذة_لنوع_للإكمال(الأنواع: &سجل_أنواع, السمة: معرف_رمز, النوع: معرف_نوع): منطقي {
+    ليكن المختار: معرف_نوع = نوع_اختيار_تنفيذ(الأنواع, النوع);
+    طابق صنف_مدمج_لنوع(الأنواع, المختار) مع
+    | اختياري.موجود(الصنف) -> {
+        طابق مدمج_سمة_عند(الأنواع, السمة, الصنف) مع
+        | اختياري.موجود(_) -> { أرجع صواب; }
+        | اختياري.لا_شيء -> { };
+    }
+    | اختياري.لا_شيء -> { };
+    ليكن بلا_حجج: متجه اختياري معرف_نوع = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*الأنواع).تنفيذات_السمات) مثل طبيعي)) {
+        ليكن التنفيذ: &تنفيذ_سمة_مسجل = &(*الأنواع).تنفيذات_السمات[ف];
+        إذا (معرفا_رمز_متساويان((*التنفيذ).السمة, السمة)) {
+            ليكن شامل: متغير منطقي = خطأ;
+            طابق رمز_معامل_نوع_عند(الأنواع, (*التنفيذ).نوع_الذات) مع
+            | اختياري.موجود(_) -> { شامل := صواب; }
+            | اختياري.لا_شيء -> { };
+            ليكن الربط: متغير متجه ربط_استبدال_نوع = [];
+            إذا (!شامل && ترويسة_تطابق_استعمالا(الأنواع, التنفيذ, المختار, &بلا_حجج, &متغير الربط)) {
+                أرجع صواب;
+            };
+        };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
 }
 
 // What a constructor candidate inserts: a call in a value position (`Red()`

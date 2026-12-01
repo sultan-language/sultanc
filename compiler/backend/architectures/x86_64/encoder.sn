@@ -3176,8 +3176,9 @@
 // allocator does not assign it and a spilled operand is reloaded into RAX,
 // RCX, RDX or R10), the sequence runs there with reserved work registers as
 // its other scratch, and the destination is written last, so any operand may
-// share the destination's register. Registers hold an integer zero-extended
-// from its width, so a 64-bit sequence on the value gives the narrow result.
+// share the destination's register. A narrow signed value is held
+// sign-extended, so the copy is zero-extended from the width: a 64-bit
+// sequence on it then gives the narrow result.
 
 // REX.W 0F op /r: the register field is الحقل, the r/m one القاعدة.
 عرف ألحق_سجلين_مزدوج_إكس(البايتات: &متغير متجه ط8, الرمز: طبيعي, الحقل: معرف_سجل_فعلي, القاعدة: معرف_سجل_فعلي): فراغ {
@@ -3223,7 +3224,7 @@
     طابق اختر_سجل_عمل_إكس(الهدف, اختياري.موجود(ر11), اختياري.موجود(عمل1), اختياري.موجود(ركس)) مع
     | اختياري.لا_شيء -> { أرجع نتيجة_دفعة_ترميز_إكس.خطأ(خطأ_ترميز_إكس_ستة_وثمانون_أربعة_وستون.سجلات_عمل_غير_كافية()); }
     | اختياري.موجود(س) -> { عمل2 := س; };
-    طابق ألحق_نقل_سجل_إكس(البايتات, ر11, القيمة) مع | نتيجة_دفعة_ترميز_إكس.خطأ(خ) -> { أرجع نتيجة_دفعة_ترميز_إكس.خطأ(خ); } | نتيجة_دفعة_ترميز_إكس.نجحت -> { };
+    طابق ألحق_توسيع_خام_إلى64_إكس(البايتات, ر11, القيمة, البتات, خطأ) مع | نتيجة_دفعة_ترميز_إكس.خطأ(خ) -> { أرجع نتيجة_دفعة_ترميز_إكس.خطأ(خ); } | نتيجة_دفعة_ترميز_إكس.نجحت -> { };
     طابق العملية مع
     | عملية_بتية_بدائية.أصفار_بادئة -> {
         // mov w1, -1; bsr r11, r11; cmovz r11, w1; neg r11; add r11, N - 1:

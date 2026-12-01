@@ -416,6 +416,44 @@
     أرجع ينتهي_بـ(النص, الأول) || ينتهي_بـ(النص, الثاني);
 }
 
+// The text of a source as its file holds it: what comes before the first
+// expansion appended to it. Every expansion begins with its own header line,
+// "// SultanC … (frontend/…)" (frontend/annotations, frontend/desugar); a
+// comment of the file that only starts with "// SultanC " is not one. A file
+// that writes such a header itself has a different hash on disk, so it is
+// not stored.
+عرف نص_قبل_التوسيعات(المحتوى: &نص): نص {
+    ليكن العلامة: متجه ط8 = بايتات_من_نص("\n// SultanC ");
+    ليكن المصدر_: متجه ط8 = بايتات_من_نص(" (frontend/");
+    ليكن العدد: طبيعي = الطول(*المحتوى) مثل طبيعي;
+    ليكن الطول_ع: طبيعي = الطول(العلامة) مثل طبيعي;
+    ليكن الطول_م: طبيعي = الطول(المصدر_) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف + الطول_ع <= العدد) {
+        ليكن ك: متغير طبيعي = 0;
+        طالما (ك < الطول_ع && (*المحتوى)[ف + ك] == العلامة[ك]) { ك := ك + 1; }
+        إذا (ك == الطول_ع) {
+            // The header's line must name the expansion's source file.
+            ليكن ر: متغير طبيعي = ف + الطول_ع;
+            ليكن رأس: متغير منطقي = خطأ;
+            طالما (ر + الطول_م <= العدد && (*المحتوى)[ر] != 0x0A && !رأس) {
+                ليكن ه: متغير طبيعي = 0;
+                طالما (ه < الطول_م && (*المحتوى)[ر + ه] == المصدر_[ه]) { ه := ه + 1; }
+                إذا (ه == الطول_م) { رأس := صواب; };
+                ر := ر + 1;
+            }
+            إذا (رأس) {
+                ليكن البادئة: متغير متجه ط8 = [];
+                ليكن م: متغير طبيعي = 0;
+                طالما (م < ف) { ألحق(البادئة, (*المحتوى)[م]); م := م + 1; }
+                أرجع البادئة مثل نص;
+            };
+        };
+        ف := ف + 1;
+    }
+    أرجع انسخ_نص(المحتوى);
+}
+
 // The compiler driver hands the Frontend's source map here: every module
 // source the compilation read, exactly as it read it.
 عام عرف سجل_مصادر_الواجهة_للخزن(الخريطة: &خريطة_مصادر): فراغ {
@@ -435,8 +473,12 @@
         إذا (يحتوي_نصا(&(*المصدر).المحتوى, &تضمين_عربي) || يحتوي_نصا(&(*المصدر).المحتوى, &تضمين_إنجليزي)) {
             لا_يخزن := صواب;
         };
+        // An expansion (@@derive, @@json, decorators, `?`, the entry) appends
+        // its code to the module's text; the file is the text before it, and
+        // the expansion follows from the file and the compiler.
+        ليكن المكتوب: نص = نص_قبل_التوسيعات(&(*المصدر).المحتوى);
         ليكن المستعمل: مصدر_مستعمل = {
-            الاسم: انسخ_نص(&(*المصدر).الاسم), البصمة: بصمة_نص_محتوى(&(*المصدر).المحتوى)
+            الاسم: انسخ_نص(&(*المصدر).الاسم), البصمة: بصمة_نص_محتوى(&المكتوب)
         };
         ألحق(المسجلة, المستعمل);
         ف := ف + 1;
