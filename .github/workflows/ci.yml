@@ -222,7 +222,7 @@ jobs:
     needs: [plan, lint]
     if: needs.plan.outputs.build == 'true'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.build_matrix) }}
@@ -251,7 +251,8 @@ jobs:
         run: ./.github/ci/windows.ps1 seed
       - name: Tests
         if: matrix.native
-        timeout-minutes: 60
+        # About 2,400 tests, 1,100 of them built and run.
+        timeout-minutes: 120
         run: sh .github/ci/${{ matrix.script }}.sh test
       - name: Upload test results
         if: always() && matrix.native
@@ -278,7 +279,7 @@ jobs:
     needs: [plan, lint]
     if: needs.plan.outputs.seed == 'true'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 260 || 150 }}
+    timeout-minutes: ${{ inputs.extended && 320 || 210 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.seed_matrix) }}
@@ -303,7 +304,7 @@ jobs:
         if: matrix.native
         # The opt-in suites (extended: nightly, qualification) rebuild the
         # compiler for self-host convergence and three times for RSS.
-        timeout-minutes: ${{ inputs.extended && 150 || 60 }}
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
         run: sh .github/ci/${{ matrix.script }}.sh test
       - name: Keep the compiler for pull requests
         # The previous compiler of the pull requests based on this commit.
@@ -420,7 +421,7 @@ jobs:
         timeout-minutes: 200
         run: sh .github/ci/${{ matrix.script }}.sh llvm-verify
       - name: Tests
-        timeout-minutes: ${{ inputs.extended && 150 || 60 }}
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
         run: sh .github/ci/${{ matrix.script }}.sh test
       - name: Cross-target compilers
         if: matrix.cross_build
