@@ -263,14 +263,13 @@
     | اختياري.لا_شيء -> { أرجع نوع_عنصر_شريحة_دلالي(سجل_الأنواع, المعرف); };
 }
 
-// Whether المعرف is `&string`, a shared reference to text. Its value is a
-// text header (data, length, capacity) with the layout of every sequence,
-// not the address of one: a borrow of a whole text (`&s`) and a borrow of
-// part of it (`&s[a..b]`) are the same kind of value, read-only, owning
-// nothing. Native code and LLVM hold it by the address of its storage, as
-// every aggregate, so `&s` is the address of s's own header and `*r` the
-// storage of r's header (docs/en/reference/type-system.md, "Text slices").
-// `&mutable string` stays the address of the text.
+// Whether المعرف is `&str`, a borrowed view of text. Its value is a text
+// header (data, length, capacity) with the layout of every sequence, not the
+// address of one: a borrow of a whole text coerced to it (`&s` where a `&str`
+// is expected) and a slice of part of one (`&s[a..b]`) are the same kind of
+// value, read-only, owning nothing. Native code and LLVM hold it by the
+// address of its storage, as every aggregate (docs/en/reference/type-system.md,
+// "Text"). `&string` is the address of a text, as any other reference.
 عام عرف هل_مرجع_نص_مشترك_دلالي(
     سجل_الأنواع: &سجل_أنواع,
     المعرف: معرف_نوع
@@ -282,9 +281,27 @@
         | اختياري.لا_شيء -> { أرجع خطأ; }
         | اختياري.موجود(الأساس) -> {
             طابق (*سجل_الأنواع).الأنواع[الأساس.القيمة] مع
-            | نوع_مقنن.بدائي(البدائي) -> { أرجع البدائي == نوع_بدائي_مقنن.نص(); }
+            | نوع_مقنن.بدائي(البدائي) -> { أرجع البدائي == نوع_بدائي_مقنن.نصي(); }
             | _ -> { أرجع خطأ; };
         };
+    };
+}
+
+// The place a reference to الداخل reads: الداخل itself, except that `str`
+// exists only behind `&`: `*v` of a `&str` is the text its header views, a
+// read-only `string` place (docs/en/reference/type-system.md, "Text").
+عام عرف مكان_خلف_مرجع_دلالي(سجل_الأنواع: &سجل_أنواع, الداخل: معرف_نوع): معرف_نوع {
+    طابق معرف_نوع_أساس_عند(سجل_الأنواع, الداخل) مع
+    | اختياري.لا_شيء -> { أرجع الداخل; }
+    | اختياري.موجود(الأساس) -> {
+        طابق (*سجل_الأنواع).الأنواع[الأساس.القيمة] مع
+        | نوع_مقنن.بدائي(البدائي) -> {
+            إذا (البدائي == نوع_بدائي_مقنن.نصي()) {
+                أرجع معرف_نوع_من(رقم_نوع_بدائي(نوع_بدائي_مقنن.نص()));
+            };
+            أرجع الداخل;
+        }
+        | _ -> { أرجع الداخل; };
     };
 }
 

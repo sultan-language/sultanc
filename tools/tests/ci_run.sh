@@ -11,6 +11,10 @@
 #                 is not the host; they are neither passed nor failed
 #   skipped       tests not executed at all (wrong target, opt-in tests)
 #   executed = passed + failed + compile_only
+#   seconds       wall time of each stage: runner_build, runner, ispeak
+# The runner's timings (build/tests-sultanc/timings.tsv: every test, suite
+# and phase, slowest first) are kept as $OUT/timings.tsv, and the slowest
+# are added to the job summary ($GITHUB_STEP_SUMMARY) when CI sets it.
 # A suite that does not build, exits non-zero, or leaves a missing or
 # malformed summary counts as one more executed, failed test and is named in
 # "errors" (a malformed summary contributes no other counts).
@@ -94,10 +98,17 @@ runner_rc=-1
 r_total=0; r_pass=0; r_fail=0; r_skip=0; r_compile=0; r_error=0
 # The runner is a tool, not under test: built optimized (without -O the
 # compiler optimizes nothing).
+t_runner_build=0; t_runner=0; t_ispeak=0
+stage_start=$SECONDS
 if "$SC" -O2 tests/runner/main.sn -o "$OUT/runner$exe_suffix" > "$OUT/runner-build.log" 2>&1; then
   runner_built=1
+  t_runner_build=$((SECONDS - stage_start))
+  stage_start=$SECONDS
+  rm -f build/tests-sultanc/timings.tsv
   SULTANC_BIN="$SC" "$OUT/runner$exe_suffix" > "$OUT/runner.log" 2>&1
   runner_rc=$?
+  t_runner=$((SECONDS - stage_start))
+  if [ -f build/tests-sultanc/timings.tsv ]; then cp build/tests-sultanc/timings.tsv "$OUT/timings.tsv"; fi
   line=$(grep 'الكلي=' "$OUT/runner.log" | tail -1)
   num() { printf '%s\n' "$line" | sed -n "s/.*$1=\([0-9][0-9]*\).*/\1/p"; }
   t=$(num 'الكلي'); p=$(num 'ناجح'); f=$(num 'فاشل'); s=$(num 'متجاوز'); c=$(num 'تجميع-فقط')
@@ -131,8 +142,10 @@ ispeak_rc=-1
 i_total=0; i_pass=0; i_fail=0; i_skip=0; i_compile=0; i_error=0
 summary="build/ispeak-tests-$TARGET/summary.txt"
 rm -f "$summary"
+stage_start=$SECONDS
 SC="$SC" TARGET="$TARGET" bash tools/tests/ispeak_test.sh > "$OUT/ispeak.log" 2>&1
 ispeak_rc=$?
+t_ispeak=$((SECONDS - stage_start))
 if [ ! -s "$summary" ]; then
   error "ispeak: summary $summary was not produced (exit $ispeak_rc)"
   i_error=1
@@ -181,8 +194,26 @@ cat > "$RESULT" <<EOF
 {"executed": $executed, "passed": $passed, "failed": $failed,
  "skipped": $skipped, "compile_only": $compile_only,
  "target": $(json_string "$TARGET"), "errors": [$errors_json],
+ "seconds": {"runner_build": $t_runner_build, "runner": $t_runner, "ispeak": $t_ispeak},
  "suites": {"runner": {"built": $runner_built, "exit": $runner_rc, "executed": $r_exec, "passed": $r_pass, "failed": $r_fail, "skipped": $r_skip, "compile_only": $r_compile},
             "ispeak": {"exit": $ispeak_rc, "executed": $i_exec, "passed": $i_pass, "failed": $i_fail, "skipped": $i_skip, "compile_only": $i_compile}}}
 EOF
 cat "$RESULT"
+
+# Where the time went, for choosing what a fast tier runs
+# (docs/en/contributing/tests.md, "Timings").
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  {
+    echo "#### Test time ($TARGET)"
+    echo
+    echo "runner build ${t_runner_build}s, runner ${t_runner}s, iSpeak ${t_ispeak}s"
+    if [ -f "$OUT/timings.tsv" ]; then
+      echo
+      echo "| ms | kind | name |"
+      echo "| ---: | --- | --- |"
+      awk -F'\t' 'NR > 1 && ($2 == "suite" || $2 == "phase") { print "| " $1 " | " $2 " | " $3 " |" }' "$OUT/timings.tsv"
+      awk -F'\t' 'NR > 1 && $2 ~ /^test/ && n < 25 { print "| " $1 " | " $2 " | `" $3 "` |"; n++ }' "$OUT/timings.tsv"
+    fi
+  } >> "$GITHUB_STEP_SUMMARY"
+fi
 [ "$failed" -eq 0 ]

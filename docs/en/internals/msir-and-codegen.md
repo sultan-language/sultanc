@@ -231,7 +231,7 @@ source, integer operands and a slice result of the source's element type, or a t
 result: a slice of text `&s[a..b]` is the same operation on the text's header, and a `&string` is a text
 header value with the sequence layout, held by the address of its storage like every aggregate, so `&s`
 (`مكان_إلى_مرجع`) and `*w` (`مرجع_إلى_مكان`) stay register moves on the native backends and address
-passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices)). The checked interpreter
+passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices-and-str)). The checked interpreter
 holds the view as a view of the source's buffer (`مقطع_مخزن_تشغيل`: the buffer, the start and the
 length), so reads and writes through it reach the source's own elements as on the other consumers;
 the borrow rules keep the source unchanged while a read-only view lives. A subslice owns nothing, so drop elaboration never destroys one. A guard is lowered in

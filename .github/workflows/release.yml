@@ -22,7 +22,8 @@
 #                                         compiler builds the sources once more
 #           then Supax and sultanc-analyzer at their pinned commits with that
 #           compiler, by their own build commands; the archive
-#           sultanc-VERSION-TARGET.tar.gz (.zip for Windows) and its .sha256,
+#           sultanc-VERSION-TARGET.tar.gz (.zip for Windows), its .sha256 and
+#           .requires (what it needs from the system),
 #           unpacked again and run (ci/release.py smoke); uploaded as an artifact
 # publish   in the environment `release` (the owner approves the run there):
 #           SHA256SUMS.txt, a build-provenance attestation of every archive, and
@@ -338,6 +339,7 @@ jobs:
           path: |
             build/release/dist/*.${{ matrix.archive }}
             build/release/dist/*.sha256
+            build/release/dist/*.requires
           retention-days: 14
           if-no-files-found: error
 
@@ -408,5 +410,5 @@ jobs:
           [ "$PRERELEASE" != true ] || pre=--prerelease
           # shellcheck disable=SC2086 # pre is one flag or none
           url=$(gh release create "$TAG" --draft --verify-tag $pre --repo "$REPO" --title "SultanC $VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes dist/*.tar.gz dist/*.zip dist/*.sha256 dist/SHA256SUMS.txt)
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes dist/*.tar.gz dist/*.zip dist/*.sha256 dist/*.requires dist/SHA256SUMS.txt)
           echo "Draft release of $TAG: $url (check it, then Publish)" >> "$GITHUB_STEP_SUMMARY"

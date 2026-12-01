@@ -11,7 +11,7 @@ def consume(text: string): int {
 
 def main(): int {
     let greeting: string = "hello";
-    let middle: &string = &greeting[1..=3];
+    let middle: &str = &greeting[1..=3];
     let moved: int = consume(greeting);
     return moved + length(*middle);
 }

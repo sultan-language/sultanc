@@ -3,20 +3,29 @@
 استورد نظام_التشغيل.أخطاء;
 استورد نظام_التشغيل.البرنامج;
 
-// The path of the running executable. On macOS dyld may give the path the
-// process was started with, so it is canonicalized there; elsewhere the system
-// already reports the resolved path. When a program is interpreted
+// The path of the running executable, with every symbolic link resolved, so
+// a program reached through a link finds what lies beside its own file (an
+// install that links <prefix>/bin/sultanc into another folder). Linux and
+// Android report the resolved path already (/proc/self/exe); on macOS dyld
+// may give the path the process was started with, and FreeBSD and Windows
+// the path it was loaded through, so the path is canonicalized there
+// (std.fs.canonical: realpath, GetFinalPathNameByHandleW), and kept as the
+// system reported it when that fails. When a program is interpreted
 // (`sultanc run`), the running executable is the interpreter: a program
 // that starts a copy of itself runs this path with `interpret`, its source
 // (its first argument) and `--` before its own arguments.
 
-إذا (الهدف.المنصة == «macos») {
+إذا (الهدف.المنصة == «macos» || الهدف.المنصة == «freebsd» || الهدف.المنصة == «windows») {
     استورد ملفات.مسار_قانوني;
 
     عام عرف مسار_البرنامج_الحالي(): نتيجة نص, فئة_خطأ_نظام {
         طابق مسار_البرنامج_الحالي_نظام() مع
         | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(فئة_خطأ_حد_نظام(الخطأ)); }
-        | نتيجة.نجح(المسار) -> { أرجع مسار_قانوني(&المسار); };
+        | نتيجة.نجح(المسار) -> {
+            طابق مسار_قانوني(&المسار) مع
+            | نتيجة.نجح(المحلول) -> { أرجع نتيجة.نجح(المحلول); }
+            | نتيجة.فشل(_) -> { أرجع نتيجة.نجح(المسار); };
+        };
     }
 } وإلا {
     عام عرف مسار_البرنامج_الحالي(): نتيجة نص, فئة_خطأ_نظام {

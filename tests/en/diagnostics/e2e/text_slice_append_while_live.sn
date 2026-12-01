@@ -14,7 +14,7 @@ def append_bang(text: &mutable string): unit {
 
 def main(): int {
     let greeting: mutable string = "hello";
-    let head: &string = &greeting[0..=1];
+    let head: &str = &greeting[0..=1];
     append_bang(&mutable greeting);
     return length(*head);
 }

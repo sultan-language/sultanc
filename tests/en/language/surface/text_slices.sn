@@ -15,12 +15,12 @@ import std.io.print;
 import std.text.search;
 import std.text.from_bytes;
 
-def count_bytes(text: &string): int {
+def count_bytes(text: &str): int {
     return length(*text);
 }
 
 // The first word of a text: a slice of the text it is given.
-def first_word(text: &string): &string {
+def first_word(text: &str): &str {
     let end: mutable int = 0;
     while (end < length(*text) && (*text)[end] != 32) { end := end + 1; }
     return &text[0..=end - 1];
@@ -28,49 +28,49 @@ def first_word(text: &string): &string {
 
 def main(): int {
     let s: string = "hello world";
-    let w: &string = &s[6..=10];
+    let w: &str = &s[6..=10];
     if (*w != "world") { return 1; };
     if (w != "world") { return 2; };
     if (length(*w) != 5) { return 3; };
     // A borrow of all of a text and a slice of all of it are the same value.
-    let all: &string = &s;
-    let whole: &string = &s[..];
+    let all: &str = &s;
+    let whole: &str = &s[..];
     if (*all != *whole || length(*whole) != 11 || all != whole) { return 4; };
-    let head: &string = &s[..=4];
-    let tail: &string = &s[6..];
+    let head: &str = &s[..=4];
+    let tail: &str = &s[6..];
     if (*head != "hello" || *tail != "world") { return 5; };
     // Empty slices: `&s[a..a - 1]`, a start at the length, an end of -1.
-    let empty: &string = &s[3..=2];
-    let none_left: &string = &s[11..];
-    let none_right: &string = &s[..=-1];
+    let empty: &str = &s[3..=2];
+    let none_left: &str = &s[11..];
+    let none_right: &str = &s[..=-1];
     if (length(*empty) != 0 || length(*none_left) != 0 || length(*none_right) != 0 || *empty != "") { return 6; };
     // Comparison with a string and with other slices, byte by byte.
     let world: string = "world";
     if (*w != world || w != tail || world != *tail) { return 7; };
     if (w == head) { return 8; };
     // A slice of a slice, through the reference or written out.
-    let orl: &string = &w[1..=3];
-    let orl_again: &string = &(*w)[1..=3];
+    let orl: &str = &w[1..=3];
+    let orl_again: &str = &(*w)[1..=3];
     if (*orl != "orl" || orl != orl_again) { return 9; };
     // Slices passed to and returned from functions.
     if (count_bytes(w) != 5 || count_bytes(&s[0..=0]) != 1) { return 10; };
-    let word: &string = first_word(&s);
+    let word: &str = first_word(&s);
     if (word != "hello") { return 11; };
     // Arabic: two bytes a letter.
     let arabic: string = "مرحبا بالعالم";
-    let greeting: &string = &arabic[0..=9];
+    let greeting: &str = &arabic[0..=9];
     if (greeting != "مرحبا" || length(*greeting) != 10) { return 12; };
-    let ra: &string = &arabic[2..=3];
+    let ra: &str = &arabic[2..=3];
     if (ra != "ر") { return 13; };
-    let rest: &string = &arabic[11..];
+    let rest: &str = &arabic[11..];
     if (rest != "بالعالم" || first_word(&arabic) != greeting) { return 14; };
     // Emoji: four bytes.
     let faces: string = "😀😃x";
-    let second: &string = &faces[4..=7];
+    let second: &str = &faces[4..=7];
     if (second != "😃" || length(*second) != 4) { return 15; };
-    let last: &string = &faces[8..];
+    let last: &str = &faces[8..];
     if (last != "x") { return 16; };
-    let first_face: &string = &faces[..=3];
+    let first_face: &str = &faces[..=3];
     if (first_face != "😀") { return 17; };
     // A match on a slice.
     let kind: int = match *w with | "hello" -> 1 | "world" -> 2 | _ -> 3;

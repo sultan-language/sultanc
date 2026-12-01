@@ -111,6 +111,7 @@ or modules of other tests.
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
 | `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example |
+| `// مهلة: N` | the test's own limit in seconds for its program's run and its interpretations, when longer than `SULTANC_TEST_TIMEOUT` (300 by default): for a test slow by design, such as one that runs the compiler's analysis many times in the interpreter |
 | `// تفاضلي: نعم` | on a differential test, also compare standard error between native and interpreted runs |
 | `// نظير: tests/ar/…` | the Arabic or English counterpart of the test |
 | `// مرحلة0: نعم` | the C Stage0 must agree with the compiler under test |
@@ -201,6 +202,18 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 - ELF and Mach-O structural checks, relocations, determinism and Darwin code-signature verification;
 - network and TLS qualification programs, and a live HTTP/2 check;
 - resident-set-size regression checks and optional self-host convergence.
+
+## Timings
+
+The runner measures the wall time of every discovered test, of each of its own suites and of its two
+phases (the tests run among the workers, then those that share system resources, one at a time). It writes
+them to `build/tests-sultanc/timings.tsv`, slowest first, one `ms<TAB>kind<TAB>name` a line, where kind is
+`test-parallel`, `test-serial`, `suite` or `phase`, and prints the 20 slowest tests and every suite and phase
+as `TIME` lines before its summary. `tools/tests/ci_run.sh` adds the wall time of its stages (`seconds` in
+`build/tests-result.json`: the runner's build, the runner, the iSpeak suite), keeps the file as
+`build/tests-ci/timings.tsv` (uploaded with the test logs) and puts the stages, suites, phases and the 25
+slowest tests in the CI job summary. A test run in parallel overlaps others, so its time is its own, not
+the time it adds to the run; the serial ones add theirs.
 
 ## Optional expensive checks
 

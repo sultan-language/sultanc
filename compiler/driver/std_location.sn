@@ -1,16 +1,24 @@
-// Where the standard library is:
+// Where the standard library is, as the compiler finds its own (the program's
+// location, not the folder it is run in):
 //
 //   1. $SULTANC_STD, the library directory (the one holding std/). Set, it
 //      is the answer even when it is wrong, so its error names it.
-//   2. ./library, the checkout the compiler is run from: the stage builds and
-//      the self-host check run there and keep their exact paths.
-//   3. Next to the running compiler: <bin>/library, <bin>/../library (a
-//      build/sultanc in a checkout) and <bin>/../lib/sultanc/library (an
-//      install prefix: <prefix>/bin/sultanc).
+//   2. Next to the running compiler, its path with every link resolved
+//      (std.env.executable): <bin>/library, <bin>/../library (a build/sultanc
+//      in a checkout) and <bin>/../lib/sultanc/library (an install prefix:
+//      <prefix>/bin/sultanc, also reached through a link such as Homebrew's
+//      /opt/homebrew/bin/sultanc). When that is ./library itself (build/sultanc
+//      run in its checkout), the answer is spelled `library`, so the stage
+//      builds and the self-host check keep their exact paths.
+//   3. ./library, for a compiler with no library beside it (a copied binary,
+//      the WebAssembly seed, which has no executable path): the checkout it is
+//      run from.
+//
+// A project's own library/ folder is therefore never taken for std by an
+// installed compiler.
 //
 // The marker is the layout itself: a candidate counts only if it holds a
-// std/ folder, so a project's own library/ directory without one is passed
-// over. No file describes std. The compiler knows it (the table below):
+// std/ folder. No file describes std. The compiler knows it (the table below):
 // canonical name std, Arabic spelling المكتبة, sources in <library>/std, root
 // file std/std.sn; beside it the libraries beneath std, <library>/alloc
 // (التخصيص, root file alloc.sn) and <library>/core (الأساس, core.sn), each a
@@ -22,6 +30,7 @@
 استورد المكتبة.بيئة.البرنامج_الحالي;
 استورد المكتبة.ملفات.مسار;
 استورد المكتبة.ملفات.مجلد;
+استورد المكتبة.ملفات.مسار_قانوني;
 استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.driver.package_graph;
 
@@ -49,6 +58,38 @@
     | _ -> { أرجع خطأ; };
 }
 
+// Whether two existing directories are one (their canonical paths agree).
+عرف دليلان_واحد(أ: &نص, ب: &نص): منطقي {
+    طابق مسار_قانوني(أ) مع
+    | نتيجة.نجح(قانوني_أ) -> {
+        طابق مسار_قانوني(ب) مع
+        | نتيجة.نجح(قانوني_ب) -> { أرجع قانوني_أ == قانوني_ب; }
+        | نتيجة.فشل(_) -> { أرجع خطأ; };
+    }
+    | نتيجة.فشل(_) -> { أرجع خطأ; };
+}
+
+// The library directory beside the running compiler, when one holds std/.
+عرف دليل_المكتبة_بجوار_البرنامج(): اختياري نص {
+    طابق مسار_البرنامج_الحالي() مع
+    | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); }
+    | نتيجة.نجح(البرنامج) -> {
+        طابق أب_المسار(&البرنامج) مع
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+        | اختياري.موجود(دليل_البرنامج) -> {
+            ليكن المرشحات: متجه نص = [«library», «../library», «../lib/sultanc/library»];
+            ليكن ف: متغير طبيعي = 0;
+            طالما (ف < (الطول(المرشحات) مثل طبيعي)) {
+                ليكن المضموم: نص = صل_المسار(&دليل_البرنامج, &المرشحات[ف]);
+                ليكن الدليل: نص = نظف_المسار(&المضموم);
+                إذا (فيه_مجلد_المكتبة(&الدليل)) { أرجع اختياري.موجود(الدليل); };
+                ف := ف + 1;
+            }
+            أرجع اختياري.لا_شيء();
+        };
+    };
+}
+
 // The library directory (the one holding std/).
 عام عرف حدد_دليل_المكتبة_القياسية(): نص {
     ليكن اسم_المتغير: نص = «SULTANC_STD»;
@@ -59,24 +100,13 @@
     | _ -> { };
 
     ليكن المحلي: نص = «library»;
-    إذا (فيه_مجلد_المكتبة(&المحلي)) { أرجع المحلي; };
-
-    طابق مسار_البرنامج_الحالي() مع
-    | نتيجة.فشل(_) -> { }
-    | نتيجة.نجح(البرنامج) -> {
-        طابق أب_المسار(&البرنامج) مع
-        | اختياري.لا_شيء -> { }
-        | اختياري.موجود(دليل_البرنامج) -> {
-            ليكن المرشحات: متجه نص = [«library», «../library», «../lib/sultanc/library»];
-            ليكن ف: متغير طبيعي = 0;
-            طالما (ف < (الطول(المرشحات) مثل طبيعي)) {
-                ليكن المضموم: نص = صل_المسار(&دليل_البرنامج, &المرشحات[ف]);
-                ليكن الدليل: نص = نظف_المسار(&المضموم);
-                إذا (فيه_مجلد_المكتبة(&الدليل)) { أرجع الدليل; };
-                ف := ف + 1;
-            }
-        };
-    };
+    ليكن محلي_فيه_مكتبة: منطقي = فيه_مجلد_المكتبة(&المحلي);
+    طابق دليل_المكتبة_بجوار_البرنامج() مع
+    | اختياري.موجود(الدليل) -> {
+        إذا (محلي_فيه_مكتبة && دليلان_واحد(&الدليل, &المحلي)) { أرجع المحلي; };
+        أرجع الدليل;
+    }
+    | اختياري.لا_شيء -> { };
     أرجع المحلي;
 }
 

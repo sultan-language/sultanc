@@ -80,7 +80,7 @@ The rule has these parts:
   does, and is read-only. `&mutable v[a..b]`, and `&mutable v` where a `mutable [] T` is expected, is a writable
   view that borrows v as `&mutable v` does: while it is live, v is not read, written or viewed another way, and no
   view outlives v.
-- **Slices of text** ([Type system](type-system.md#text-slices)). `&s[a..b]` is a `&string` that borrows the place s
+- **Slices of text** ([Type system](type-system.md#text-slices-and-str)). `&s[a..b]` is a `&str` that borrows the place s
   as `&s` does: while it is live, s is not moved, assigned or changed (`SULTANC-BORROW-CONFLICT`), and it does not
   outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`), so a slice of a local text is not returned while a slice of a text
   the function was given is. A slice of text is always read-only. It owns nothing: `copy_text(w)` or `clone(w)` makes

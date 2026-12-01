@@ -59,7 +59,7 @@ def check(): int {
 
 def stop(message: string): unit { let z: int = 0; let x: int = 1 / z; }
 
-def decode(j: &string): int {
+def decode(j: &str): int {
     match from_json__User(j) with
     | result.ok(u) -> {
         if (u.age != 31 || !texts_equal(&u.address.city, &"Riyadh") || (length(u.shapes) as int) != 3) { stop("roundtrip"); };

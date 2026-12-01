@@ -32,6 +32,8 @@ SULTANC__TYPE_MACHINE__(F32, F32, F32, Float, 32, 1, 1, "ع32", "f32")
 SULTANC__TYPE_MACHINE__(F64, F64, F64, Float, 64, 1, 1, "ع64", "f64")
 SULTANC__TYPE_MACHINE__(I128, I128, I128, Signed_Integer, 128, 1, 1, "ص128", "i128")
 SULTANC__TYPE_MACHINE__(U128, U128, U128, Unsigned_Integer, 128, 1, 0, "ط128", "u128")
+/* Appended: positions of the earlier rows are kept. */
+SULTANC__TYPE_BUILTIN__(STR, STR, Str, String, 0, 0, 0, "نصي", "str")
 /* Contextual/container Type names.
  *
  * These are ordinary IDENTIFIER tokens lexically. Type/Name ownership decides their

@@ -39,7 +39,7 @@
 
 // Text length and indexing here are UTF-8 bytes, not Unicode scalar indexes.
 // Copy them once at the text/IO boundary, without transcoding or validation.
-عرف بايتات_تيار_من_نص(المحتوى: &نص): متجه ط8 {
+عرف بايتات_تيار_من_نص(المحتوى: &نصي): متجه ط8 {
     ليكن الناتج: متغير متجه ط8 = [];
     ليكن العدد: طبيعي = الطول(*المحتوى) مثل طبيعي;
     ليكن الموضع: متغير طبيعي = 0;
@@ -53,12 +53,12 @@
 // The text is borrowed: a `string`
 // argument is borrowed for the call, as if written `&text`
 // (docs/en/reference/ownership.md, "Implicit dereference and borrow").
-عام عرف اطبع(النص: &نص): نتيجة عدد, عدد {
+عام عرف اطبع(النص: &نصي): نتيجة عدد, عدد {
     ليكن البايتات: متجه ط8 = بايتات_تيار_من_نص(النص);
     أرجع اكتب_بايتات_خرج(&البايتات);
 }
 
-عام عرف اطبع_خطأ(النص: &نص): نتيجة عدد, عدد {
+عام عرف اطبع_خطأ(النص: &نصي): نتيجة عدد, عدد {
     ليكن البايتات: متجه ط8 = بايتات_تيار_من_نص(النص);
     أرجع اكتب_بايتات_خطأ(&البايتات);
 }

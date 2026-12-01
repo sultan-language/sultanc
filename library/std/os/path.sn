@@ -11,7 +11,7 @@
 
 // A text-based path is a restricted subset of Unix byte paths. It is not a
 // substitute for the byte-based constructor (which can carry non-UTF-8 names).
-عام عرف مسار_نظام_بلا_صفر_مدمج(المسار: &نص): منطقي {
+عام عرف مسار_نظام_بلا_صفر_مدمج(المسار: &نصي): منطقي {
     ليكن العدد: طبيعي = الطول(*المسار) مثل طبيعي;
     ليكن الفهرس: متغير طبيعي = 0;
     طالما (الفهرس < العدد) {
@@ -46,7 +46,7 @@
 // converter. Conversion failures are never replaced by lossy code points.
 // A resulting vector includes one UTF-16 NUL terminator for Win32 W APIs.
 عام عرف وحدات_مسار_ويندوز_صفرية(
-    المسار: &نص
+    المسار: &نصي
 ): نتيجة متجه ط16, خطأ_مسار_نظام {
     إذا (!مسار_نظام_بلا_صفر_مدمج(المسار)) {
         أرجع نتيجة.فشل(خطأ_مسار_نظام.صفر_مدمج());
@@ -69,7 +69,7 @@
 
 // A text path supplies UTF-8 bytes on Unix; byte-only filesystem names can
 // use the native Linux provider directly without converting through text.
-عام عرف بايتات_مسار_نص_نظام(المسار: &نص): متجه ط8 {
+عام عرف بايتات_مسار_نص_نظام(المسار: &نصي): متجه ط8 {
     ليكن الناتج: متغير متجه ط8 = [];
     ليكن الموضع: متغير طبيعي = 0;
     طالما (الموضع < (الطول(*المسار) مثل طبيعي)) {

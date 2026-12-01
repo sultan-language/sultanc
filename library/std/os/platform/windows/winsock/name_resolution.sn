@@ -43,7 +43,7 @@
 // host name, and an empty service denotes no requested service. Unicode host names
 // are handed to the Windows resolver, never passed as Unix locale bytes.
 عام عرف حل_اسم_مضيف_وينسوك(
-    الجلسة: &جلسة_وينسوك, المضيف: &نص, الخدمة: &نص
+    الجلسة: &جلسة_وينسوك, المضيف: &نصي, الخدمة: &نصي
 ): نتيجة متجه عنوان_محلول_وينسوك, خطأ_حل_عنوان_وينسوك {
     إذا (!(*الجلسة).نشطة) {
         أرجع نتيجة.فشل(خطأ_حل_عنوان_وينسوك.جلسة_غير_نشطة());

@@ -12,8 +12,11 @@ import std.collections.map;
 import std.text.compare;
 import std.text.from_bytes;
 
-def length_hash(value: &string): uint { return length(*value) as uint; }
-def same_text(left: &string, right: &string): bool { return texts_equal(left, right); }
+def length_hash(value: &str): uint { return length(*value) as uint; }
+def same_text(left: &str, right: &str): bool { return texts_equal(left, right); }
+
+// A key's copy: the map's keys are `string`, so the function takes `&string`.
+def copy_key(key: &string): string { return copy_text(key); }
 
 def main(): int {
     let counts: mutable btree_map<string, int> = new_btree_map(compare_texts_lexicographically);
@@ -27,7 +30,7 @@ def main(): int {
     match map_insert(&mutable words, "gamma", 3) with
     | result.ok(_) -> { }
     | result.err(_) -> { return 3; };
-    let word_keys: vector string = map_keys_cloned_with(&words, copy_text);
+    let word_keys: vector string = map_keys_cloned_with(&words, copy_key);
     if ((length(word_keys) as uint) != 1) { return 4; };
     let gamma: string = "gamma";
     if (!texts_equal(&word_keys[0], &gamma)) { return 5; };

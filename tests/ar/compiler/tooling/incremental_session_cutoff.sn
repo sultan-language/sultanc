@@ -1,5 +1,6 @@
 // اختبار: تشغيل
 // خروج: 42
+// مهلة: 900
 // نظير: tests/en/compiler/tooling/incremental_session_cutoff.sn
 // القطع المبكر في جلسة تحليل تزايدي. تُعدَّل مساحة العمل (root.sn يستورد
 // lib.sn وuser.sn، وuser.sn يستورد lib.sn) بنصوص محرر غير محفوظة، وبعد كل

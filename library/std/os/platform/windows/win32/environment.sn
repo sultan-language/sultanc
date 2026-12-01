@@ -24,7 +24,7 @@
 // Query the required capacity including the NUL, and retry if another
 // thread enlarged the value between the two native calls.
 عام عرف اقرأ_متغير_بيئة_ويندوز(
-    الاسم: &نص
+    الاسم: &نصي
 ): نتيجة نص, خطأ_بيئة_ويندوز {
     إذا (!اسم_متغير_بيئة_نظام_صالح(الاسم)) {
         أرجع نتيجة.فشل(خطأ_بيئة_ويندوز.اسم_غير_صالح());
@@ -93,7 +93,7 @@
 }
 
 عام عرف ضع_متغير_بيئة_ويندوز(
-    الاسم: &نص, القيمة: &نص
+    الاسم: &نصي, القيمة: &نصي
 ): نتيجة عدد, خطأ_بيئة_ويندوز {
     إذا (!اسم_متغير_بيئة_نظام_صالح(الاسم)
         || !قيمة_متغير_بيئة_نظام_صالحة(القيمة)) {
@@ -191,7 +191,7 @@
 // Passing NULL to SetEnvironmentVariableW deletes a variable; passing an
 // empty UTF-16 string instead leaves a present, empty variable.
 عام عرف احذف_متغير_بيئة_ويندوز(
-    الاسم: &نص
+    الاسم: &نصي
 ): نتيجة عدد, خطأ_بيئة_ويندوز {
     إذا (!اسم_متغير_بيئة_نظام_صالح(الاسم)) {
         أرجع نتيجة.فشل(خطأ_بيئة_ويندوز.اسم_غير_صالح());
@@ -210,7 +210,7 @@
 // The working directory is process-wide and may be changed by any thread.
 // Paths are converted to the W API's UTF-16 ABI, not the process code page.
 عام عرف غيّر_دليل_عمل_ويندوز(
-    المسار: &نص
+    المسار: &نصي
 ): نتيجة عدد, خطأ_بيئة_ويندوز {
     إذا (الطول(*المسار) == 0) {
         أرجع نتيجة.فشل(خطأ_بيئة_ويندوز.اسم_غير_صالح());

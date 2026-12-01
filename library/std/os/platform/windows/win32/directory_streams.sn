@@ -86,7 +86,7 @@
 // The pattern is a Windows search pattern (e.g. C:\\folder\\*), not a
 // raw directory path. FindClose owns its distinct search HANDLE lifetime.
 عام عرف ابدأ_بحث_دليل_ويندوز(
-    النمط: &نص
+    النمط: &نصي
 ): نتيجة بداية_بحث_دليل_ويندوز, خطأ_بحث_ويندوز {
     طابق وحدات_مسار_ويندوز_صفرية(النمط) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(خطأ_بحث_ويندوز.مسار(الخطأ)); }
@@ -145,7 +145,7 @@
 // then means no matching entries, not that the directory itself is absent.
 // An empty directory has no search HANDLE to close.
 عام عرف افتح_دليلا_ويندوز(
-    المسار: &نص
+    المسار: &نصي
 ): نتيجة اختياري بداية_بحث_دليل_ويندوز, خطأ_بحث_ويندوز {
     إذا (الطول(*المسار) == 0) {
         أرجع نتيجة.فشل(خطأ_بحث_ويندوز.ليس_دليلا());
@@ -206,14 +206,14 @@
 // This operation owns the complete native directory-search lifetime. Entries
 // are copied out of WIN32_FIND_DATAW before the next FindNextFileW call; no
 // borrowed native pointers escape, including on a failed enumeration.
-عرف اسم_مدخل_دليل_ويندوز_خاص(الاسم: &نص): منطقي {
+عرف اسم_مدخل_دليل_ويندوز_خاص(الاسم: &نصي): منطقي {
     ليكن الحالي: نص = «.»;
     ليكن الأب: نص = «..»;
     أرجع نصان_متساويان(الاسم, &الحالي) || نصان_متساويان(الاسم, &الأب);
 }
 
 عام عرف اقرأ_مداخل_دليل_ويندوز(
-    المسار: &نص
+    المسار: &نصي
 ): نتيجة متجه مدخل_دليل_ويندوز, خطأ_بحث_ويندوز {
     ليكن المداخل: متغير متجه مدخل_دليل_ويندوز = [];
     طابق افتح_دليلا_ويندوز(المسار) مع

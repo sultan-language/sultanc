@@ -125,7 +125,7 @@
 عام عرف نص_شرح_هدف_اشتقاق_غير_صالح(): نص { أرجع «@@derive generates impls from a declaration's fields or constructors, which only a struct or an enum has.»; }
 عام عرف نص_شرح_ديناميكي_غير_آمن(): نص { أرجع «A dyn type calls methods through a table: each takes &self or &mutable self, names Self nowhere else and has no type parameters. Mark any other one where Self: Sized.»; }
 عام عرف نص_شرح_ديناميكي_مرتبط_غير_محدد(): نص { أرجع «A dyn type fixes every associated type of its trait and of its supertraits: dyn Source<Item = int>.»; }
-عام عرف نص_شرح_ديناميكي_بالقيمة(): نص { أرجع «A dyn value has no size known when the program is compiled. Hold it behind a reference or a box: &dyn Shape, box dyn Shape.»; }
+عام عرف نص_شرح_ديناميكي_بالقيمة(): نص { أرجع «A dyn value or a str has no size known when the program is compiled. Hold it behind a reference or a box: &dyn Shape, box dyn Shape, &str.»; }
 عام عرف نص_شرح_ديناميكي_غير_منفذ(): نص { أرجع «&x becomes a &dyn Shape only when the type of x implements Shape, with the associated types the dyn type gives. Add the impl.»; }
 عام عرف نص_شرح_ديناميكي_طريقة_محددة_الحجم(): نص { أرجع «A method marked where Self: Sized is not in the table of a dyn type. Call it on a value of a type with a size.»; }
 عام عرف نص_شرح_ديناميكي_سمة_غير_تلقائية(): نص { أرجع «After its trait a dyn type names only auto traits, which a type holds through its structure: dyn Job + Send.»; }

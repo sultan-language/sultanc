@@ -40,6 +40,43 @@ LICENSE  README.md  INSTALL.txt
 ([README](../../../README.md#التثبيت)). ويتحقق `gh attestation verify ARCHIVE --repo sultan-language/sultanc` من أن
 التكامل المستمر بناه من الالتزام الموسوم.
 
+### أسماء تعتمد عليها نصوص التثبيت
+
+تبني نصوص التثبيت وبيانات الحزم رابط التنزيل
+`https://github.com/sultan-language/sultanc/releases/latest/download/sultanc-VERSION-TARGET.tar.gz` (و`.zip` على
+Windows) من النظام والمعمارية، فتبقى هذه ثابتة، وتغيير أحدها يحتاج التغيير نفسه فيها:
+
+- أسماء `TARGET` الخمسة في الجدول أعلاه: `x86_64-linux` و`aarch64-linux-gnu` و`arm64-darwin` و`x86_64-darwin`
+  و`x86_64-windows-msvc`؛
+- ملفا `.sha256` و`.requires` بجوار كل أرشيف؛
+- المجلد الأعلى `sultanc-VERSION-TARGET/`.
+
+ولا يشير `/releases/latest` أبدًا إلى مسودة ولا إلى إصدار تجريبي، فلا يصل وسم `-rc.` إلى النصوص.
+
+### ما يحتاجه الأرشيف
+
+يقرؤه `release.py package` من برامج الأرشيف نفسها، ويكتبه في `INSTALL.txt` («Requires») وفي `ARCHIVE.requires`
+بجوار الأرشيف (`sultanc-VERSION-TARGET.tar.gz.requires`)، سطرًا `key=value` لكل حاجة، ليتحقق منه النص قبل التنزيل:
+
+| المفتاح | الأرشيف | المعنى |
+| --- | --- | --- |
+| `glibc` | Linux | أحدث إصدار رموز `GLIBC_` يحتاجه برنامج أو مكتبة فيه: أقدم glibc يعمل عليه |
+| `glibcxx` | Linux مع libLLVM | أحدث إصدار `GLIBCXX_` تحتاجه libLLVM المرفقة من libstdc++ |
+| `macos` | macOS | أحدث `minos` في ملفات Mach-O فيه: أقدم macOS يعمل عليه |
+| `msvc-runtime` | Windows | دائمًا `none`: تفشل خطوة الحزم إن استورد برنامج أو DLL بيئة تشغيل MSVC للغة C |
+
+لا يربط سلطان بيئة تشغيل C على Windows، و`LLVM-C.dll` المرفقة مبنية ببيئة التشغيل الساكنة
+(`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`، أي `/MT`)، فلا يحتاج الأرشيف Visual C++ Redistributable: برامجه لا
+تستورد إلا ملفات DLL الخاصة بـWindows و`LLVM-C.dll` بجوارها.
+
+### إيجاد المكتبة القياسية بعد التثبيت
+
+يجد المترجم `library/` بجوار ملفه هو، بعد حل كل الوصلات: `<bin>/library` أو `<bin>/../library` أو
+`<bin>/../lib/sultanc/library` ([سطر الأوامر](../reference/command-line.md)). فالبرنامج المبلوغ عبر وصلة
+(`/opt/homebrew/bin/sultanc` في Homebrew ← `../Cellar/sultanc/VERSION/bin/sultanc`) يجد مكتبة الأرشيف الذي جاء منه،
+ولا يُحسب مجلد `library/` الخاص بمشروع ما مكتبةً قياسية. ويجد سوباكس وsultanc-analyzer المترجم والمكتبة بالطريقة
+نفسها (`std.env.executable`).
+
 ## الأرقام
 
 رقم واحد يغطي سلسلة الأدوات: `sultanc` وسوباكس وsultanc-analyzer في الإصدار لها الرقم نفسه. ويُكتب رقم المترجم

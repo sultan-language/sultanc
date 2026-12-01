@@ -117,7 +117,7 @@
 // modify it. Security attributes and environment are inherited from the
 // current process, but file HANDLE inheritance is explicitly disabled.
 عام عرف شغل_عملية_ويندوز(
-    البرنامج: &نص, الوسائط: &متجه نص
+    البرنامج: &نصي, الوسائط: &متجه نص
 ): نتيجة عملية_ويندوز, خطأ_عملية_ويندوز {
     إذا (الطول(*البرنامج) == 0 || !مسار_نظام_بلا_صفر_مدمج(البرنامج)) {
         أرجع نتيجة.فشل(خطأ_عملية_ويندوز.وسيط_غير_صالح());
@@ -141,7 +141,7 @@
         طالما (الموضع < (الطول(*الوسائط) مثل طبيعي)) {
             // Borrowed in place: copying the element out is a partial move
             // of the argument vector (the C Stage0 rejects it).
-            ليكن النص: &نص = &(*الوسائط)[الموضع];
+            ليكن النص: &نصي = &(*الوسائط)[الموضع];
             إذا (!مسار_نظام_بلا_صفر_مدمج(النص)) {
                 أرجع نتيجة.فشل(خطأ_عملية_ويندوز.وسيط_غير_صالح());
             };

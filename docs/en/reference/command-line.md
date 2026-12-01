@@ -57,11 +57,16 @@ LLVM; [Bootstrap](../internals/bootstrap.md) says how.
 The compiler takes the first of these that holds a `Supax.toml` naming the package `std`:
 
 1. `$SULTANC_STD`, the library directory itself (when set, it is used even if it is wrong, so the error names it);
-2. `library/` in the current directory (the repository root);
-3. next to the compiler: `<bin>/library`, `<bin>/../library` (as `build/sultanc` in a checkout) and
-   `<bin>/../lib/sultanc/library` (an install prefix, `<prefix>/bin/sultanc`).
+2. next to the compiler's own file, with every link resolved (an install that links `bin/sultanc` into another
+   folder, such as Homebrew's): `<bin>/library`, `<bin>/../library` (as `build/sultanc` in a checkout) and
+   `<bin>/../lib/sultanc/library` (an install prefix, `<prefix>/bin/sultanc`);
+3. `library/` in the current directory, for a compiler with none beside it (a copied binary, the WebAssembly
+   seed): the checkout it is run from.
 
-A project's own `library/` directory is not mistaken for std. A source file may be named by a relative path
+An installed compiler therefore never takes a project's own `library/` directory for std. When the library
+beside `build/sultanc` is the current directory's `library/` (a checkout), the compiler spells it `library`,
+so builds there keep their exact paths; `./build.sh --with=COMPILER` names the checkout's library in
+`SULTANC_STD` when COMPILER has its own beside it. A source file may be named by a relative path
 (`..` included) or an absolute one; relative sources under the working directory are rooted there, others at
 their common directory. On Windows, `\` and `/` both separate path components and drive letters are roots.
 

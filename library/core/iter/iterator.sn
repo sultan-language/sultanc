@@ -744,7 +744,7 @@
 }
 
 // A copy of a text (its bytes into a new one).
-عرف انسخ_نص_مكرر__(النص: &نص): نص { أرجع استنسخ(النص); }
+عرف انسخ_نص_مكرر__(النص: &نصي): نص { أرجع استنسخ(النص); }
 
 // ---- What `for … in` is written as (frontend/desugar/for_in.sn) ----
 
@@ -782,7 +782,7 @@
 // `s.chars()`: the character that starts at byte *الموضع of a text, which
 // holds UTF-8; *الموضع moves past it. A byte that starts no character (a
 // text the program built from bytes it did not check) is U+FFFD.
-عرف حرف_تال__(النص: &نص, الموضع: &متغير طبيعي): حرف {
+عرف حرف_تال__(النص: &نصي, الموضع: &متغير طبيعي): حرف {
     ليكن العدد: طبيعي = الطول(*النص) مثل طبيعي;
     ليكن البداية: طبيعي = *الموضع;
     ليكن الأول: ط32 = (*النص)[البداية] مثل ط32;

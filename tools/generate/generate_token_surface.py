@@ -76,11 +76,23 @@ BOOL_RE = re.compile(
 OP_RE = re.compile(r'^SULTANC__OPERATOR__\(([A-Z0-9_]+),\s*"([^"]+)"\)$')
 
 
+# The traits each generated enum derives: a read copies only a Copy type, so
+# the generated enums state theirs (docs/en/reference/traits.md).
+ENUM_DERIVES = {
+    "رمز": "نسخ، استنساخ، تساوي",
+    "فئة_حمولة_رمز": "تساوي",
+    "صنف_اسم_نوع_سياقي": "نسخ، استنساخ",
+    "نوع_بدائي_مقنن": "تساوي، نسخ، استنساخ",
+    "صنف_نوع_بدائي": "تساوي",
+}
+
+
 def enum_declaration(name: str, constructors: list[str], public: bool = True) -> list[str]:
     """An enum declaration in the generated sources' declaration form."""
     head = ("عام " if public else "") + ("تعداد " if NEW_DECLARATION_FORMS else "نوع ")
     if NEW_DECLARATION_FORMS:
-        return [f"{head}{name} {{", *[f"    {ctor}," for ctor in constructors], "}"]
+        derive = [f"@@اشتق({ENUM_DERIVES[name]})"] if name in ENUM_DERIVES else []
+        return [*derive, f"{head}{name} {{", *[f"    {ctor}," for ctor in constructors], "}"]
     return [f"{head}{name} =", *[f"    | {ctor}" for ctor in constructors], ";"]
 
 

@@ -18,7 +18,11 @@
                      --supax PATH --analyzer PATH --out DIR [--llvm]
       Lays out sultanc-V-T/ (bin/, library/, LICENSE, README.md,
       INSTALL.txt), packs it as DIR/sultanc-V-T.tar.gz (.zip for Windows)
-      and writes DIR/<archive>.sha256. With --llvm the compiler links libLLVM:
+      and writes DIR/<archive>.sha256 and DIR/<archive>.requires (what the
+      archive needs from the system, read from its binaries: the newest glibc
+      symbol version on Linux, the newest minos on macOS; on Windows the
+      package fails if a program or DLL imports the MSVC C runtime, which a
+      machine without the Visual C++ Redistributable lacks). With --llvm the compiler links libLLVM:
       the library is shipped with it (lib/ on Linux and macOS, bin/ on
       Windows) and the compiler's run path is set to find it there.
       Output: archive.
@@ -29,7 +33,8 @@
       run of a program, supax --version (B), and the server's answer to an
       LSP initialize request (sultanc-analyzer, version B).
   release.py sums DIR --version V --targets T,T,...
-      Every archive of V for those targets is in DIR and matches its .sha256;
+      Every archive of V for those targets is in DIR, matches its .sha256 and
+      has its .requires;
       writes DIR/SHA256SUMS.txt.
 
 Run from the repository root. Outputs go to $GITHUB_OUTPUT (else stdout).
@@ -253,9 +258,150 @@ def ship_llvm(root, directory, windows):
     return f"lib/{name}"
 
 
-def install_text(version, target, commit, archive, llvm):
-    """INSTALL.txt: what the archive holds and how to install it, for its
-    platform, in English and Arabic."""
+# --- what an archive needs from the system ------------------------------------------
+
+# The MSVC C runtime's DLLs: a program importing one fails to start on a
+# machine without the Visual C++ Redistributable (or the Universal CRT).
+MSVC_RUNTIME = re.compile(r"^(vcruntime|msvcp|msvcr|concrt|vccorlib|ucrtbase|api-ms-win-crt-)", re.IGNORECASE)
+
+
+def files_under(directory):
+    for base, _, names in os.walk(directory):
+        for name in sorted(names):
+            yield os.path.join(base, name)
+
+
+def version_text(version):
+    return ".".join(str(part) for part in version)
+
+
+def elf_needs(paths):
+    """The newest GLIBC_ and GLIBCXX_ symbol versions the ELF files name: the
+    version needs of their dynamic sections (their names are in .dynstr)."""
+    newest = {}
+    for path in paths:
+        with open(path, "rb") as f:
+            data = f.read()
+        if data[:4] != b"\x7fELF":
+            continue
+        for match in re.finditer(rb"(?<=\x00)(GLIBC|GLIBCXX)_(\d+(?:\.\d+)+)(?=\x00)", data):
+            name = match.group(1).decode()
+            version = tuple(int(part) for part in match.group(2).split(b"."))
+            newest[name] = max(newest.get(name, (0,)), version)
+    return {name.lower(): version_text(version) for name, version in sorted(newest.items())}
+
+
+def macho_minos(paths):
+    """The newest minimum macOS version of the 64-bit Mach-O files: their
+    LC_BUILD_VERSION minos, or LC_VERSION_MIN_MACOSX."""
+    newest = None
+    for path in paths:
+        with open(path, "rb") as f:
+            data = f.read()
+        if data[:4] != b"\xcf\xfa\xed\xfe":
+            continue
+        ncmds = int.from_bytes(data[16:20], "little")
+        offset = 32
+        for _ in range(ncmds):
+            cmd = int.from_bytes(data[offset:offset + 4], "little")
+            size = int.from_bytes(data[offset + 4:offset + 8], "little")
+            encoded = None
+            if cmd == 0x32:  # LC_BUILD_VERSION: platform, minos
+                encoded = int.from_bytes(data[offset + 12:offset + 16], "little")
+            elif cmd == 0x24:  # LC_VERSION_MIN_MACOSX: version
+                encoded = int.from_bytes(data[offset + 8:offset + 12], "little")
+            if encoded is not None:
+                version = (encoded >> 16, (encoded >> 8) & 0xFF, encoded & 0xFF)
+                newest = max(newest or version, version)
+            if size == 0:
+                break
+            offset += size
+    if newest is None:
+        return {}
+    major, minor, patch = newest
+    return {"macos": f"{major}.{minor}" + (f".{patch}" if patch else "")}
+
+
+def pe_imports(path):
+    """The DLLs a PE file imports, through its import and delay-import
+    directories."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:2] != b"MZ":
+        return []
+    pe = int.from_bytes(data[0x3C:0x40], "little")
+    if data[pe:pe + 4] != b"PE\x00\x00":
+        return []
+    coff = pe + 4
+    sections = int.from_bytes(data[coff + 2:coff + 4], "little")
+    optional_size = int.from_bytes(data[coff + 16:coff + 18], "little")
+    optional = coff + 20
+    directories = optional + (112 if int.from_bytes(data[optional:optional + 2], "little") == 0x20B else 96)
+    table = optional + optional_size
+    spans = []
+    for i in range(sections):
+        entry = table + 40 * i
+        virtual_size = int.from_bytes(data[entry + 8:entry + 12], "little")
+        address = int.from_bytes(data[entry + 12:entry + 16], "little")
+        raw_size = int.from_bytes(data[entry + 16:entry + 20], "little")
+        raw = int.from_bytes(data[entry + 20:entry + 24], "little")
+        spans.append((address, max(virtual_size, raw_size), raw))
+
+    def at(rva):
+        for address, size, raw in spans:
+            if address <= rva < address + size:
+                return raw + rva - address
+        return None
+
+    def name_at(rva):
+        start = at(rva)
+        if start is None:
+            return None
+        end = data.index(b"\x00", start)
+        return data[start:end].decode("ascii", "replace")
+
+    names = []
+    for index, entry_size, name_field in ((1, 20, 12), (13, 32, 4)):
+        rva = int.from_bytes(data[directories + 8 * index:directories + 8 * index + 4], "little")
+        start = at(rva) if rva else None
+        while start is not None and any(data[start:start + entry_size]):
+            name = name_at(int.from_bytes(data[start + name_field:start + name_field + 4], "little"))
+            if name:
+                names.append(name)
+            start += entry_size
+    return names
+
+
+def requirements(directory, windows):
+    """What the unpacked archive needs from the system, as key=value lines."""
+    paths = list(files_under(directory))
+    if windows:
+        runtime = sorted({dll for path in paths for dll in pe_imports(path) if MSVC_RUNTIME.match(dll)})
+        if runtime:
+            raise Failure("the Windows archive imports the MSVC C runtime ("
+                          + ", ".join(runtime) + "), which a machine without the Visual C++ "
+                          "Redistributable lacks: link it statically (/MT)")
+        return {"msvc-runtime": "none"}
+    return {**elf_needs(paths), **macho_minos(paths)}
+
+
+def requirements_text(needs):
+    """The archive's needs, as INSTALL.txt states them."""
+    lines = []
+    if "glibc" in needs:
+        lines.append(f"Linux with glibc {needs['glibc']} or newer")
+    if "glibcxx" in needs:
+        lines.append(f"libstdc++ with GLIBCXX {needs['glibcxx']} or newer")
+    if "macos" in needs:
+        lines.append(f"macOS {needs['macos']} or newer")
+    if needs.get("msvc-runtime") == "none":
+        lines.append("no Visual C++ Redistributable (the programs link no MSVC C runtime)")
+    return lines
+
+
+def install_text(version, target, commit, archive, llvm, needs):
+    """INSTALL.txt: what the archive holds, what it needs from the system and
+    how to install it, for its platform, in English and Arabic."""
     windows = "windows" in target
     exe = ".exe" if windows else ""
     rows = [
@@ -280,10 +426,13 @@ def install_text(version, target, commit, archive, llvm):
         check = f"     {tool} -c SHA256SUMS.txt --ignore-missing\n"
         path = (f'     export PATH="$HOME/sultanc-{version}-{target}/bin:$PATH"\n'
                 "     (in ~/.profile or ~/.zshrc, so that new terminals have it)\n")
+    needed = requirements_text(needs)
+    requires = ("Requires\n" + "".join(f"  {line}\n" for line in needed) + "\n") if needed else ""
     return (
         f"SultanC {version} ({target})\n"
         f"commit {commit}\n\n"
         f"{contents}\n"
+        f"{requires}"
         "Install\n"
         "  1. Check the archive against SHA256SUMS.txt from the same release:\n"
         f"{check}"
@@ -374,14 +523,20 @@ def cmd_package(args):
     for path in ("LICENSE", "README.md"):
         install(os.path.join(root, path), os.path.join(directory, path), 0o644)
     archive_name = name + (".zip" if windows else ".tar.gz")
+    needs = requirements(directory, windows)
     with open(os.path.join(directory, "INSTALL.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(install_text(args.version, args.target, args.commit, archive_name, shipped))
+        f.write(install_text(args.version, args.target, args.commit, archive_name, shipped, needs))
     mtime = int(os.environ.get("SOURCE_DATE_EPOCH") or 0) or int(time.time())
     archive = os.path.join(args.out, archive_name)
     pack(directory, archive, windows, mtime)
     shutil.rmtree(directory)
     with open(archive + ".sha256", "w", encoding="utf-8", newline="\n") as f:
         f.write(f"{sha256(archive)}  {archive_name}\n")
+    # Beside the archive, for the install scripts to check before they
+    # download it (docs/en/contributing/releases.md, "What an archive needs").
+    with open(archive + ".requires", "w", encoding="utf-8", newline="\n") as f:
+        f.writelines(f"{key}={value}\n" for key, value in needs.items())
+    summary(f"- `{archive_name}` needs: " + (", ".join(requirements_text(needs)) or "nothing listed"))
     summary(f"- `{archive_name}`: {os.path.getsize(archive) // 1024} KiB, sha256 `{sha256(archive)}`")
     output(archive=archive.replace(os.sep, "/"))
 
@@ -536,6 +691,8 @@ def cmd_sums(args):
             raise Failure(f"no {name}.sha256 in {args.dir}")
         if recorded != [digest, name]:
             raise Failure(f"{name}.sha256 says {recorded}, the file's SHA-256 is {digest}")
+        if not os.path.isfile(path + ".requires"):
+            raise Failure(f"no {name}.requires in {args.dir}")
         lines.append(f"{digest}  {name}\n")
     if not lines:
         raise Failure("no targets")

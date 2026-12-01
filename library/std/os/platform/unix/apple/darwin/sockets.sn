@@ -245,7 +245,7 @@
 // POSIX getaddrinfo reports EAI_* status directly, not errno (except EAI_SYSTEM).
 // Return the std.net.dns compact owned IP encoding [family, len, 0, 0, IP...].
 عام عرف حل_اسم_مضيف_داروين(
-    المضيف: &نص, العائلة: عدد
+    المضيف: &نصي, العائلة: عدد
 ): نتيجة متجه ط8, خطأ_مقبس_داروين {
     إذا ((العائلة != 4 && العائلة != 6) || الطول(*المضيف) == 0) {
         أرجع نتيجة.فشل(خطأ_مقبس_داروين.نطاق_غير_صالح());

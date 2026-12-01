@@ -180,19 +180,35 @@ temporary's lifetime to the block. The same holds for a call result passed direc
 literal or call result later (`s := [...]`) keeps no owner for it, so the buffer leaks instead of letting the view
 outlive it.
 
-### Text slices
+### Text slices and `str`
 
-A slice of text is a `&string`, the read-only borrowed text type, written with the borrow operator: `&s[a..b]`
-views the bytes of the text s from a up to b, b excluded, with no copy (`&s[a..=b]` includes b); `&s[a..]` runs
-to the last byte, `&s[..b]` starts at the first, `&s[..]` is all of s, and `&s[a..a]` is empty. No new word or type is involved: `&s` is
-still the borrow of all of s, and both are `&string`.
+Text comes in two forms, as an owned value and as a borrowed view:
+
+| Type | What it is | Its value |
+|---|---|---|
+| `string` / `نص` | an owned text: its own bytes, which it may grow, freed when it is dropped | data, length, capacity |
+| `&string` / `&نص` | a borrow of a whole `string` | the address of the `string` |
+| `&str` / `&نصي` | a borrowed view of text: all of a text or part of one | data, length, capacity (= length) |
+
+`str` / `نصي` is text only behind `&`: it has no size of its own (it is not `Sized`), so a `str` held by value
+(`let t: str`, a `str` parameter or field) is `SULTANC-DYN-BY-VALUE`, and a type parameter takes it only when it is
+written `?Sized`. A slice of text is a `&str`, written with the borrow operator: `&s[a..b]` views the bytes of the
+text s from a up to b, b excluded, with no copy (`&s[a..=b]` includes b); `&s[a..]` runs to the last byte,
+`&s[..b]` starts at the first, `&s[..]` is all of s, and `&s[a..a]` is empty.
+
+A `&string` (or `&mutable string`) is accepted where a `&str` is expected: the text's own header is the view, with
+no copy (a coercion, as a vector is viewed as a slice). A text argument or `&"literal"` for a `&str` parameter is
+borrowed for the call. std's functions that read text take `&str`, so they take a slice or a borrow of a whole
+text alike; a function that keeps or returns a borrowed text takes and returns `&str`.
 
 ```sultan
+def word_count(text: &str): int { return length(*text); }
+
 def main(): int {
     let s: string = "hello world";
-    let w: &string = &s[6..=10];   // "world", no copy
-    let all: &string = &s;
-    if (w == "world" && length(*all) == 11) { return 0; };
+    let w: &str = &s[6..=10];      // "world", no copy
+    let all: &string = &s;         // the address of s
+    if (w == "world" && word_count(all) == 11) { return 0; };
     return 1;
 }
 ```
@@ -207,34 +223,38 @@ def main(): int {
 - **Read-only.** Writing into a slice could cut a character in two, so a slice of text is never writable:
   `&mutable s[a..b]` is `SULTANC-TYPE-TEXT-SLICE`, and so is `s[a..b]` of text without `&`, which is not a value of
   its own.
-- **Through references.** The base may be reached through references: `&w[1..3]` with `w: &string` (or
-  `&mutable string`) reads `&(*w)[1..3]`, a slice of a slice; the frontend writes the dereferences out
+- **Through references.** The base may be reached through references: `&w[1..3]` with `w: &str`, `&string` or
+  `&mutable string` reads `&(*w)[1..3]`, a slice of a slice; the frontend writes the dereferences out
   (`compiler/frontend/desugar/implicit_places.sn`).
 - **Borrowing.** A slice borrows the place it views as `&s` does
   ([Ownership](ownership.md#the-ownership-rule)): while it is live, s is not moved, assigned or changed
   (`SULTANC-BORROW-CONFLICT`), and it does not outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`). A slice of a text a
-  function was given (through a `&string` parameter) may be returned. A spawned thread does not capture one
+  function was given (through a `&str` parameter) may be returned. A spawned thread does not capture one
   (`SULTANC-THREAD-BORROW-CAPTURE`).
-- **Reading it.** Everything that reads a `&string` reads a slice: `length(*w)` (its bytes), `(*w)[i]`, `==` and `!=`
-  against text, literals and other `&string` (a `&string` operand is read through its references, `w == "let"`
-  compares `*w`; see [Comparison operators](#comparison-operators)), a `match *w with` on text literal patterns,
-  printing (`println(w)`), formatting and std's read-only text functions, which take `&string`. `copy_text(w)`
-  (`انسخ_نص`, `std.text.from_bytes`) or `clone(w)` makes an owned `string` of it.
+- **Reading it.** `*w` of a `&str` is the text it views, a read-only `string` place: `length(*w)` (its bytes),
+  `(*w)[i]`, `==` and `!=` against text, literals and other borrowed texts (an operand is read through its
+  references, `w == "let"` compares `*w`; see [Comparison operators](#comparison-operators)), a `match *w with` on
+  text literal patterns, printing (`println(w)`) and formatting. `copy_text(w)` (`انسخ_نص`, `std.text.from_bytes`) or
+  `clone(w)` makes an owned `string` of it.
+- **Traits.** `str` implements `Display` and `Debug` as `string` does, and the impls for `&T` take `T: ?Sized`, so
+  `&str` and `&&str` format as text. A `&string` becomes a `&dyn Display` as any reference does: the `dyn` value's
+  data is the address of the `string`; a `&str` does not (`str` is not `Sized`), as `&&str` does.
 
-**Representation.** A `&string` is a text header value, data, length and capacity, with the layout of every
-sequence (`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
-`compiler/backend/layout/layout_resolution.sn`), not the address of one. A borrow of all of a text and a slice of
-part of it are therefore the same kind of value. `&s` is s's own header and `*w` is the storage of w's header: the
-native backends and LLVM hold every aggregate by the address of its storage, so the MSIR of `&s` (`مكان_إلى_مرجع`)
-and of `*w` (`مرجع_إلى_مكان`) is unchanged, and the header is copied where a value is stored, passed, returned or
-put in an aggregate. `&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&string` result (capacity
-= length), built in a frame slot as a vector slice is (`compiler/msir/lowering/places.sn`,
-`أصدر_مقطعا_مفحوصا_للخفض`). Debug information describes a `&string` as it describes text. The checked interpreter
-keeps a `&string` as a reference to a place; a slice is a read-only place whose value is the view
-(`جذر_مكان_تشغيل.مقطع`, `compiler/interpreter/values/runtime_values.sn`). `&mutable string` stays the address of
-the text. A `&string` is not a C type: a C function takes the bytes as `*u8`.
-`tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`,
-`tests/{ar,en}/runtime/failure/text_slice_*.sn` and `tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
+**Representation.** A `&str` is a text header value, data, length and capacity, with the layout of every sequence
+(`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
+`compiler/backend/layout/layout_resolution.sn`), not the address of one. `&string` is the address of a `string`, as
+every other reference. A `&string` used as a `&str` borrows the `string`'s place as a view (`مرجع_إلى_مكان`, then
+`مكان_إلى_مرجع` with the `&str` type; `compiler/msir/lowering/expressions.sn`), and `*w` of a `&str` is the storage of
+w's header, a `string` place (`مكان_خلف_مرجع_دلالي`). The native backends and LLVM hold every aggregate by the address
+of its storage, and the header is copied where a value is stored, passed, returned or put in an aggregate.
+`&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&str` result (capacity = length), built in a
+frame slot as a vector slice is (`compiler/msir/lowering/places.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
+describes a `&str` as it describes text. The checked interpreter keeps a borrowed text as a reference to a place; a
+slice is a read-only place whose value is the view (`جذر_مكان_تشغيل.مقطع`,
+`compiler/interpreter/values/runtime_values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
+`tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
+`tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
+`tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
 
 ### Vector literal expressions
 
@@ -346,7 +366,7 @@ The compiler sources do not use match expressions: the C Stage0 seed does not pa
 without payloads (by constructor). Text compares by content, byte by byte, as std's `texts_equal`
 (`نصان_متساويان`) does, so `name == "Sultan"` is true for a `string` holding those bytes. An operand of type
 `&string` (or a reference to one) is read through its references, so a slice compares with text, a literal or
-another slice directly: `w == "let"` is `*w == "let"` ([Text slices](#text-slices)). Neither operand is moved:
+another slice directly: `w == "let"` is `*w == "let"` ([Text slices](#text-slices-and-str)). Neither operand is moved:
 a text local stays usable after the comparison, and a call result compared directly is destroyed at the end of its
 block. `<`, `<=`, `>` and `>=` are defined for integers, floats and characters. Ordering text needs
 `compare_texts_lexicographically`.

@@ -8,7 +8,7 @@
 // received). الملف refers to the path text the compiler stores once per
 // file, so a موقع_مصدر is a plain value: copying it costs nothing.
 عام بنية موقع_مصدر {
-    الملف: &نص,
+    الملف: &نصي,
     // 1-based line and column (the column counts characters).
     السطر: طبيعي,
     العمود: طبيعي

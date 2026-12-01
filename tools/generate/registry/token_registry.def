@@ -115,6 +115,8 @@ SULTANC__TOKEN__(LIT_BOOL, "حرفي_منطقي", Keyword, Active, Boolean)
 SULTANC__TOKEN__(EOF, "نهاية_الملف", Eof, Active, None)
 /* Propagation `EXPR؟` (docs/en/reference/errors.md): the last postfix of a statement right-hand side. */
 SULTANC__TOKEN__(QUESTION_OPERATOR, "استفهام", Operator, Active, None)
+/* Borrowed text `str` / `نصي` (docs/en/reference/type-system.md, "Text"). */
+SULTANC__TOKEN__(STR, "نصي", Keyword, Active, None)
 
 /* Canonical bilingual keyword spellings: exactly one English and one Arabic spelling. */
 SULTANC__KEYWORD__(COMPTIME, "comptime", "ترجمة")
@@ -136,6 +138,7 @@ SULTANC__KEYWORD__(IF, "if", "إذا")
 SULTANC__KEYWORD__(ANY, "any", "أي")
 SULTANC__KEYWORD__(BOOL, "bool", "منطقي")
 SULTANC__KEYWORD__(STRING, "string", "نص")
+SULTANC__KEYWORD__(STR, "str", "نصي")
 SULTANC__KEYWORD__(CHAR, "char", "حرف")
 SULTANC__KEYWORD__(INT, "int", "عدد")
 SULTANC__KEYWORD__(UINT, "uint", "طبيعي")

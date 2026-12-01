@@ -265,6 +265,7 @@ jobs:
             build/tests-result.json
             build/tests-junit.xml
             build/tests-ci/*.log
+            build/tests-ci/timings.tsv
             build/ispeak-tests-*/summary.txt
             build/ispeak-tests-*/*.log
             build/ispeak-tests-*/*.diff
@@ -337,6 +338,7 @@ jobs:
             build/tests-result.json
             build/tests-junit.xml
             build/tests-ci/*.log
+            build/tests-ci/timings.tsv
             build/ispeak-tests-*/summary.txt
             build/ispeak-tests-*/*.log
             build/ispeak-tests-*/*.diff
@@ -454,6 +456,7 @@ jobs:
             build/tests-result.json
             build/tests-junit.xml
             build/tests-ci/*.log
+            build/tests-ci/timings.tsv
             build/ispeak-tests-*/summary.txt
             build/ispeak-tests-*/*.log
             build/ispeak-tests-*/*.diff

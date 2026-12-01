@@ -490,7 +490,7 @@ split index of `split_mutable` past the length reads `split at 4 out of range fo
 (kinds 5, 6 and 7), and then that each written bound falls on a character's boundary: a start a, or b + 1 past an end
 b, that is not the text's length and whose byte continues a UTF-8 character reads `byte offset 1 is inside a
 character at …` (`إزاحة البايت 1 داخل حرف عند …`, `إزاحة_داخل_حرف`, kind 9), with that offset
-([Type system](type-system.md#text-slices)). The words are iSpeak's runtime-failure identities (`compiler/runtime/failure_identity.sn`,
+([Type system](type-system.md#text-slices-and-str)). The words are iSpeak's runtime-failure identities (`compiler/runtime/failure_identity.sn`,
 `تجاوز_عدد_صحيح`, `فهرس_خارج_المدى`, `قسمة_على_صفر`, `إزاحة_خارج_المدى`), which the compiler writes into
 `std.process.failure_text` (`نص_فحص_تشغيل`) with the frames below; `{0}`, `{1}` and `{2}` in them stand for the
 index, the length and the place (for a shift, its amount, the width and the place).

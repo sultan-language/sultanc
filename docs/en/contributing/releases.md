@@ -35,6 +35,46 @@ To install one: check it against `SHA256SUMS.txt`, unpack it and add its `bin/` 
 ([README](../README.md#install)). `gh attestation verify ARCHIVE --repo sultan-language/sultanc` checks
 that CI built it from the tagged commit.
 
+### Names the install scripts rely on
+
+The install scripts and package manifests build the download link
+`https://github.com/sultan-language/sultanc/releases/latest/download/sultanc-VERSION-TARGET.tar.gz` (`.zip` on
+Windows) from the system and architecture, so these stay fixed, and changing one needs the same change in
+them:
+
+- the five `TARGET` names of the table above: `x86_64-linux`, `aarch64-linux-gnu`, `arm64-darwin`,
+  `x86_64-darwin`, `x86_64-windows-msvc`;
+- the `.sha256` and `.requires` beside each archive;
+- the top directory `sultanc-VERSION-TARGET/`.
+
+`/releases/latest` never names a draft or a pre-release, so a `-rc.` tag does not reach the scripts.
+
+### What an archive needs
+
+`release.py package` reads it from the archive's own binaries and writes it to `INSTALL.txt` ("Requires")
+and to `ARCHIVE.requires` beside the archive (`sultanc-VERSION-TARGET.tar.gz.requires`), one `key=value` a
+line, for a script to check before it downloads:
+
+| Key | Archive | Meaning |
+| --- | --- | --- |
+| `glibc` | Linux | the newest `GLIBC_` symbol version a program or library in it needs: the oldest glibc it runs on |
+| `glibcxx` | Linux with libLLVM | the newest `GLIBCXX_` version the shipped libLLVM needs from libstdc++ |
+| `macos` | macOS | the newest `minos` of its Mach-O files: the oldest macOS it runs on |
+| `msvc-runtime` | Windows | always `none`: the package step fails if a program or DLL imports the MSVC C runtime |
+
+SultanC links no C runtime of its own on Windows, and the shipped `LLVM-C.dll` is built with the static
+runtime (`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`, `/MT`), so the archive needs no Visual C++
+Redistributable: its programs import only Windows' own DLLs and `LLVM-C.dll` beside them.
+
+### Finding the standard library after an install
+
+The compiler finds `library/` beside its own file, with every link resolved: `<bin>/library`,
+`<bin>/../library` or `<bin>/../lib/sultanc/library` ([Command line](../reference/command-line.md)). A
+program reached through a link (Homebrew's `/opt/homebrew/bin/sultanc` →
+`../Cellar/sultanc/VERSION/bin/sultanc`) therefore finds the library of the archive it came from, and a
+project's own `library/` folder is never taken for std. Supax and sultanc-analyzer find the compiler and std
+the same way (`std.env.executable`).
+
 ## Versions
 
 One number covers the toolchain: `sultanc`, Supax and sultanc-analyzer of a release all have it. The

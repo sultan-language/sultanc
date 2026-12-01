@@ -240,7 +240,7 @@
     | معرف_تشخيص.هدف_اشتقاق_غير_صالح -> { أرجع «`@@derive` applies to a struct or an enum»; }
     | معرف_تشخيص.ديناميكي_غير_آمن -> { أرجع «the trait cannot be used as `dyn`»; }
     | معرف_تشخيص.ديناميكي_مرتبط_غير_محدد -> { أرجع «a `dyn` type does not give an associated type of its trait»; }
-    | معرف_تشخيص.ديناميكي_بالقيمة -> { أرجع «a `dyn` type has no size»; }
+    | معرف_تشخيص.ديناميكي_بالقيمة -> { أرجع «a `dyn` type or `str` has no size»; }
     | معرف_تشخيص.ديناميكي_غير_منفذ -> { أرجع «the value's type does not implement the trait of the `dyn` type»; }
     | معرف_تشخيص.ديناميكي_طريقة_محددة_الحجم -> { أرجع «a method that requires `Self: Sized` is called on a `dyn` value»; }
     | معرف_تشخيص.ديناميكي_سمة_غير_تلقائية -> { أرجع «a trait after `+` in a `dyn` type is not an auto trait»; }

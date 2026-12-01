@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-BY-VALUE
+// نظير: tests/ar/language/surface/reject_str_by_value.sn
+// `str` has no size: text is borrowed as `&str`, or owned as `string`
+// (docs/en/reference/type-system.md, "Text slices and `str`").
+def count(text: str): int { return 0; }
+
+def main(): int { return 0; }

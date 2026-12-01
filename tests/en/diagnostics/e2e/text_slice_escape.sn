@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: text_slice_escape.en.stderr
 // A slice of a local text cannot leave the function: the text ends with it.
 // A slice of a text the function was given can (tests/*/language/surface/text_slices.sn).
-def first_two(): &string {
+def first_two(): &str {
     let greeting: string = "hello";
     return &greeting[0..=1];
 }
