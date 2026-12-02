@@ -478,6 +478,37 @@ MOVK writes a zero halfword. Every sequence that branches over a materialization
 instead of assuming four words. The object check `تحقق_أنماط_التحسين` looks for the single
 MOVZ, MOVN and ORR and for the absence of a MOVK of 0.
 
+### AArch64 stack offsets, copies and saves
+
+The ARM64 encoder forms an offset from a register (above all from SP) as LLVM
+(`emitFrameOffset`, `rewriteAArch64FrameIndex`) and GCC (`aarch64_add_offset_1`,
+`aarch64_legitimize_address_displacement`) do, within the A64 encodings (`ألحق_جمع_إزاحة_ذراع`,
+`ألحق_ذاكرة_بإزاحة_ذراع`, `arm64/encoder.sn`):
+
+- an address below 16 MiB is `add xd, sp, #hi, lsl #12` then `add xd, xd, #lo` (one instruction
+  when either part is 0); ADD (immediate) reads register 31 as SP;
+- a load or store keeps the low 12 bits in its own scaled immediate: a slot past the immediate
+  costs `add x17, sp, #hi, lsl #12` and `ldr xt, [x17, #lo]`; an unaligned offset below 256 is
+  LDUR/STUR; anything larger is MOVZ/MOVK into a scratch register and the register-offset form
+  `ldr xt, [sp, x17]` (an address, the extended-register ADD `add xd, sp, xm, uxtx`), both of which
+  read register 31 as SP;
+- SP itself moves by `sub/add sp, sp, #hi, lsl #12` and `#lo`; each step keeps SP 16-byte aligned,
+  and the pages of a large allocation are still probed (`ألحق_طرح_مكدس_بمسبار_ذراع`);
+- a copy of an aggregate moves 32 bytes per `ldp/stp q16, q17` and 16 per `ldp/stp d16, d17` or
+  `ldr/str q16`, then 8, 4, 2 and 1 bytes through X15. V16..V31 are caller-saved temporaries that
+  carry no argument or result in AAPCS64 and Apple's arm64 ABI, and no value of this encoder lives in
+  a vector register between instructions (x86-64 copies through XMM0/XMM1 the same way). When only
+  one side of a copy lies past the immediates, its address is formed once in X17;
+- the callee-saved registers are saved and restored in STP/LDP pairs, from X17 when the save area
+  lies past the pairs' 504-byte reach. Windows keeps one STR/LDR per register at `[sp, #n]`, the form
+  its unwind codes describe one by one (`object/coff`, which also reads `sub/add sp, sp, #n, lsl #12`
+  as an allocation of n * 4096 bytes).
+
+X15, X16 and X17 are the encoder's scratch registers; X18 is never written (Apple reserves it). The
+object check `تحقق_أنماط_إطار_ذراع` (`tests/runner/suites/objects.sn`) looks in the arm64-darwin
+objects of `tests/{en,ar}/codegen/arm64/large_frame_copies.sn` for `add xd, sp, #hi, lsl #12`, the
+Q and D pairs and `stp x19, x20`, and for the absence of two consecutive `add #4095`.
+
 ### Register allocation and vector length reads
 
 When no register is free, the linear-scan allocator (`compiler/backend/codegen/register_allocator.sn`,
