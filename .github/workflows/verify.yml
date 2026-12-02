@@ -1,0 +1,162 @@
+# Verify: every build route on every host and the self-host fixpoints, apart
+# from every other workflow, once a day on the head of main (and by hand). It
+# builds and compares; it runs no test suite and qualifies nothing (ci.yml and
+# nightly.yml run the tests). Pushes to main and pull requests build the
+# compiler once (ci.yml); this is where the builds prove themselves:
+#
+#   seed         the seed route with only a C compiler, on all six hosts:
+#                Native hosts (linux-x86_64, macos-arm64) Stage1 -> S2 -> S3,
+#                S2 == S3; the others Stage1 from the seed (Windows with MSVC,
+#                clang-cl and MinGW); and the committed seed equals what the
+#                sources rebuild (seed-check)
+#   seed-update  the seed rebuilt into a scratch directory, then a clean
+#                bootstrap from it (the committed seed is never changed)
+#   llvm         Native hosts: the LLVM-enabled S2 == S3, the LLVM fixpoint and
+#                cross-backend equality (./build.sh verify --enable-llvm);
+#                linux-x86_64 also builds the compilers of the hosts without a
+#                Native backend (linux.sh cross)
+#   cross-run    each of those compilers runs on its host (version, check, run)
+#
+# Its token can only read.
+name: SultanC Verify
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sultanc-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: Seed / ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux}
+          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux}
+          - {host: macos-arm64, runner: macos-15, script: macos}
+          - {host: macos-x86_64, runner: macos-15-intel, script: macos}
+          - {host: windows-x86_64, runner: windows-2025, script: windows}
+          - {host: windows-arm64, runner: windows-11-arm, script: windows}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Seed bootstrap, S2 == S3
+        if: matrix.script != 'windows'
+        timeout-minutes: 100
+        run: sh .github/ci/${{ matrix.script }}.sh seed-build
+      - name: Seed is reproducible
+        if: matrix.script != 'windows'
+        timeout-minutes: 40
+        run: sh .github/ci/${{ matrix.script }}.sh seed-check
+      - name: Stage1 from the seed (MSVC, clang-cl, MinGW)
+        if: matrix.script == 'windows'
+        timeout-minutes: 120
+        shell: pwsh
+        run: ./.github/ci/windows.ps1 seed
+
+  seed-update:
+    name: Seed update / linux-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Update the seed, then bootstrap from it
+        timeout-minutes: 80
+        run: sh .github/ci/linux.sh seed-update
+
+  llvm-sdk:
+    name: LLVM SDK / ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux}
+          - {host: macos-arm64, runner: macos-15, script: macos}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: LLVM SDK cache
+        id: cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          lookup-only: true
+      - name: Build the LLVM SDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 110
+        run: sh .github/ci/${{ matrix.script }}.sh llvm-sdk
+
+  llvm:
+    name: LLVM / ${{ matrix.host }}
+    needs: llvm-sdk
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux, cross: true}
+          - {host: macos-arm64, runner: macos-15, script: macos, cross: false}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: LLVM SDK
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: LLVM fixpoint and cross-backend
+        timeout-minutes: 200
+        run: sh .github/ci/${{ matrix.script }}.sh llvm-verify
+      - name: Cross-target compilers
+        if: matrix.cross
+        timeout-minutes: 120
+        run: sh .github/ci/linux.sh cross
+      - name: Upload cross-target compilers
+        if: matrix.cross
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sultanc-cross
+          path: build/cross
+          retention-days: 3
+          if-no-files-found: error
+
+  cross-run:
+    name: Cross run / ${{ matrix.host }}
+    needs: llvm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux}
+          - {host: macos-x86_64, runner: macos-15-intel, script: macos}
+          - {host: windows-x86_64, runner: windows-2025, script: windows}
+          - {host: windows-arm64, runner: windows-11-arm, script: windows}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-cross
+          path: build/cross
+      - name: The compiler built for this host runs
+        if: matrix.script != 'windows'
+        timeout-minutes: 20
+        run: sh .github/ci/${{ matrix.script }}.sh cross-run
+      - name: The compiler built for this host runs
+        if: matrix.script == 'windows'
+        timeout-minutes: 20
+        shell: pwsh
+        run: ./.github/ci/windows.ps1 cross-run

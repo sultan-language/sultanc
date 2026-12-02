@@ -100,11 +100,84 @@ COMPONENTS = [
 ]
 
 PR_BUILD = ["linux-x86_64"]
+# A push to main (integration): the seed route on Linux (S2 == S3, the seed
+# check) and the whole test suite, once, after the merge.
 MAIN_SEED = ["linux-x86_64"]
 FULL_LLVM = ["linux-x86_64", "macos-arm64"]
 
 # The parts of the test suite, run as parallel jobs on one compiler.
 PARTS = [1, 2, 3]
+
+# --- Pull-request test selection --------------------------------------------
+# A pull request runs only the parts of the suite its changes reach. A part is
+# a fixed set of test areas (tests/runner/discovery.sn, جزء_المسار; the
+# Arabic and English twins of a test are always in one part):
+#   1  language, codegen, msir, frontend, format, generated, abi
+#   2  diagnostics, compiler, stdlib, debugger, and the iSpeak suite
+#   3  runtime, torture, stress, programs, target, object, every other area,
+#      and the runner's own suites
+# Each rule maps a path to parts; "ispeak" also runs the iSpeak suite in part 2
+# (otherwise a pull request skips it there). The rules are conservative: a
+# changed file no rule names, an unknown or truncated change list, or a change
+# to shared infrastructure (FULL) runs the whole suite. The full suite always
+# runs on main after the merge and in every qualification run.
+FULL = "full"
+TEST_AREA_PARTS = {
+    1: ["language", "codegen", "msir", "frontend", "format", "generated", "abi"],
+    2: ["diagnostics", "compiler", "stdlib", "debugger", "ispeak"],
+    3: ["runtime", "torture", "stress", "programs", "target", "object"],
+}
+TEST_RULES = [
+    # Shared infrastructure: everything depends on it.
+    (re.compile(r"^(tests/runner|tools/tests|tools/build|bootstrap-wasm|bootstrap)/|^build\.sh$"
+                r"|^compiler/main\.sn$|^compiler/(msir|interpreter|semantic|types|ownership)/"
+                r"|^library/core/|^\.github/"), FULL),
+    (re.compile(r"^compiler/frontend/"), [1, 2]),
+    (re.compile(r"^compiler/(diagnostics|ispeak)/"), [2, "ispeak"]),
+    (re.compile(r"^compiler/backend/(architectures|codegen)/"), [1, 3]),
+    (re.compile(r"^compiler/backend/(object|provider)/|^compiler/link/"), [3]),
+    (re.compile(r"^compiler/driver/"), [2, 3]),
+    (re.compile(r"^compiler/(tooling|lsp|format)/"), [2]),
+    (re.compile(r"^library/std/os/"), [2, 3]),
+    (re.compile(r"^library/"), [2]),
+    (re.compile(r"^examples/"), [3]),
+]
+
+
+def test_selection(changed):
+    """The parts a pull request's changes reach and whether it runs the
+    iSpeak suite: (parts, ispeak, reason). Unknown changes run everything."""
+    if changed is None:
+        return list(PARTS), True, "change list unknown: the whole suite"
+    parts, ispeak = set(), False
+    for path in changed:
+        if DOCS.search(path):
+            continue
+        selected = None
+        m = re.match(r"^tests/(en|ar)/([^/]+)/", path)
+        if m:
+            area = m.group(2)
+            selected = [part for part, areas in TEST_AREA_PARTS.items() if area in areas] or [3]
+            if area in ("ispeak", "diagnostics"):
+                selected.append("ispeak")
+        else:
+            for pattern, rule in TEST_RULES:
+                if pattern.search(path):
+                    selected = rule
+                    break
+        if selected is None or selected == FULL:
+            why = "shared infrastructure" if selected == FULL else "no rule names it"
+            return list(PARTS), True, f"`{path}`: {why}: the whole suite"
+        for item in selected:
+            if item == "ispeak":
+                ispeak = True
+            else:
+                parts.add(item)
+    if ispeak:
+        parts.add(2)
+    if not parts:
+        return list(PARTS), True, "no code change selected a part: the whole suite"
+    return sorted(parts), ispeak, "selected by the changed paths"
 
 
 def write(path_variable, text):
@@ -206,6 +279,19 @@ def main():
         "seed": tests_matrix(seed),
         "llvm": tests_matrix(llvm, native_only=False),
     }
+    # A pull request runs only the parts its changes reach (TEST_RULES); the
+    # other tiers run the whole suite with iSpeak. ispeak: "skip" or "".
+    selection_note = "the whole suite"
+    if tier == "pr":
+        parts, run_ispeak, selection_note = test_selection(changed)
+        for route in tests:
+            tests[route]["include"] = [dict(e, ispeak="" if run_ispeak else "skip")
+                                       for e in tests[route]["include"] if e["part"] in parts]
+        selection_note = (f"parts {', '.join(map(str, parts))}"
+                          f"{'' if run_ispeak else ' (iSpeak skipped)'}: {selection_note}")
+    else:
+        for route in tests:
+            tests[route]["include"] = [dict(e, ispeak="") for e in tests[route]["include"]]
 
     expected = ["plan", "lint"]
     if run_docs:
@@ -248,8 +334,16 @@ def main():
             return "not run"
         return ", ".join(e["host"] + ("" if e["native"] else f" ({native_note})") for e in m["include"])
 
+    labels = {
+        "pr": "PR check: selected tests, not the full suite; not a qualification",
+        "main": "Integration: the full Linux test suite, S2 == S3 and the seed check; not a qualification",
+        "full": "Qualification run: every host, backend and test",
+        "docs": "Documentation check only",
+    }
     lines = [
         f"## CI plan: {tier}",
+        "",
+        f"**{labels.get(tier, tier)}**",
         "",
         f"- trigger: `{event or 'local'}`" + (f", scope `{scope}`" if scope else ""),
         f"- changed files: {'unknown' if changed is None else len(changed)}",
@@ -259,7 +353,8 @@ def main():
         f"- seed update: {'run' if seed_update else 'not run'}",
         f"- LLVM ({llvm_mode}): {hosts(llvm, '')}",
         f"- cross-target compilers: {hosts(cross_run, 'runs there')}",
-        f"- tests, {len(PARTS)} parallel parts per compiler: "
+        f"- test selection: {selection_note}",
+        f"- tests, parallel parts per compiler: "
         + ("; ".join(f"{route} on {', '.join(e['host'] for e in m['include'] if e['part'] == PARTS[0])}"
                      for route, m in tests.items() if m["include"]) or "not run"),
     ]
@@ -269,8 +364,8 @@ def main():
         lines.append(f"- note: {note}")
     if tier != "full":
         lines.append("- the full matrix runs nightly, on manual dispatch with scope `full`, "
-                     "and when a commit is qualified for beta (promote.yml); the C Stage0 chain "
-                     "runs monthly and before a release (chain.yml)")
+                     "and when a commit is qualified for beta (promote.yml); every build route "
+                     "on every host is rebuilt once a day (verify.yml)")
     write("GITHUB_STEP_SUMMARY", "\n".join(lines) + "\n")
     return 0
 

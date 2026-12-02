@@ -16,6 +16,9 @@
 #                 covers ("" for all of it); iSpeak is in part 2. CI runs the
 #                 three parts as parallel jobs on one compiler
 #                 (docs/en/contributing/tests.md, "Parts").
+# SULTANC_TEST_ISPEAK=skip leaves the iSpeak suite out of part 2 (or of a run
+# of every part): a pull request whose changes reach no iSpeak area
+# (.github/ci/plan.py); unset or empty runs it as usual.
 # The runner's timings (build/tests-sultanc/timings.tsv: every test, suite
 # and phase, slowest first) are kept as $OUT/timings.tsv, and the slowest
 # are added to the job summary ($GITHUB_STEP_SUMMARY) when CI sets it.
@@ -152,8 +155,15 @@ ispeak_rc=-1
 i_total=0; i_pass=0; i_fail=0; i_skip=0; i_compile=0; i_error=0
 summary="build/ispeak-tests-$TARGET/summary.txt"
 rm -f "$summary"
+ISPEAK=${SULTANC_TEST_ISPEAK:-}
+case "$ISPEAK" in
+  ''|skip) ;;
+  *) echo "ci_run.sh: SULTANC_TEST_ISPEAK must be skip or empty" >&2; exit 2 ;;
+esac
 if [ -n "$PART" ] && [ "$PART" != 2 ]; then
   : # iSpeak runs in part 2
+elif [ "$ISPEAK" = skip ]; then
+  echo "ci_run.sh: iSpeak skipped (SULTANC_TEST_ISPEAK=skip)"
 else
   stage_start=$SECONDS
   SC="$SC" TARGET="$TARGET" bash tools/tests/ispeak_test.sh > "$OUT/ispeak.log" 2>&1

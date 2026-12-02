@@ -4,21 +4,27 @@
 #
 # Each build of the compiler is one compile of compiler/main.sn by the
 # previous compiler (N-1): the cached compiler of the base commit, or Stage1
-# from the committed seed on a cold runner. The self-host fixpoint is checked
-# when a commit lands on main, the wide matrix runs nightly, and the frozen C
-# Stage0 runs only in the release check (chain.yml).
+# from the committed seed on a cold runner. A pull request gets fast,
+# selected checks; the full Linux suite, the self-host fixpoint and the seed
+# check run once, after the merge to main; the wide matrix runs nightly and
+# qualifies a commit for beta; verify.yml rebuilds every route on every host
+# daily; the bootstrap chain (chain.yml) runs only by hand.
 #
 #   trigger                         tier     runs
-#   pull request into main          pr       Build / linux-x86_64: one build
-#                                            from the previous compiler, the
-#                                            test suite; plus the hosts of the
-#                                            components it changes (plan.py,
-#                                            COMPONENTS)
-#   push to main                    main     Seed / linux-x86_64: seed ->
-#                                            Stage1 -> S2 -> S3, S2 == S3, the
-#                                            seed reproduced, the test suite;
-#                                            caches the compiler for pull
-#                                            requests based on the commit
+#   pull request into main          pr       PR check. Build / linux-x86_64:
+#                                            one build from the previous
+#                                            compiler, a smoke run, and only
+#                                            the test parts its changes reach
+#                                            (plan.py, TEST_RULES; the whole
+#                                            suite when unsure); plus the hosts
+#                                            of the components it changes
+#                                            (plan.py, COMPONENTS)
+#   push to main                    main     Integration. Seed / linux-x86_64:
+#                                            seed -> Stage1 -> S2 -> S3,
+#                                            S2 == S3, the seed reproduced,
+#                                            the whole test suite; caches the
+#                                            compiler for pull requests based
+#                                            on the commit
 #   documentation-only change       docs     docs check only (no compiler build)
 #   manual dispatch                 scope    full (default) or main
 #   workflow_call                   scope    nightly.yml, promote.yml, beta.yml
@@ -199,7 +205,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
       - name: shellcheck
-        run: shellcheck -x .github/ci/linux.sh .github/ci/macos.sh .github/ci/common.sh .github/ci/no_release.sh .github/ci/evidence.sh build.sh bootstrap/chain.sh
+        run: shellcheck -x .github/ci/linux.sh .github/ci/macos.sh .github/ci/common.sh .github/ci/no_release.sh .github/ci/evidence.sh .github/ci/wasm_chain.sh build.sh bootstrap/chain.sh
       - name: Python helpers
         run: python3 -m py_compile .github/ci/report.py .github/ci/summary.py .github/ci/plan.py .github/ci/docs_check.py .github/ci/release.py
       - name: SDK cache path matches llvm.lock
@@ -261,6 +267,16 @@ jobs:
         timeout-minutes: 100
         shell: pwsh
         run: ./.github/ci/windows.ps1 seed
+      - name: Smoke
+        # The built compiler checks, interprets and builds a program before any
+        # test job starts.
+        if: matrix.native
+        run: |
+          build/sultanc version
+          build/sultanc check examples/en/basics/hello.sn
+          build/sultanc run examples/en/basics/hello.sn
+          build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
+          build/ci-smoke-hello
       - name: Upload compiler
         # For the test parts (build-tests).
         if: matrix.native
@@ -427,6 +443,8 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.build_tests_matrix) }}
     env:
       SULTANC_TEST_PART: ${{ matrix.part }}
+      # skip: a pull request whose changes reach no iSpeak area (plan.py).
+      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -474,6 +492,8 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.seed_tests_matrix) }}
     env:
       SULTANC_TEST_PART: ${{ matrix.part }}
+      # skip: a pull request whose changes reach no iSpeak area (plan.py).
+      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -521,6 +541,8 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.llvm_tests_matrix) }}
     env:
       SULTANC_TEST_PART: ${{ matrix.part }}
+      # skip: a pull request whose changes reach no iSpeak area (plan.py).
+      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
