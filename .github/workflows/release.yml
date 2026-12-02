@@ -27,13 +27,12 @@
 #           then Supax and sultanc-analyzer at their pinned commits with that
 #           compiler on that host, by their own build commands; the archive
 #           sultanc-VERSION-TARGET.tar.gz (.zip for Windows), its .sha256 and
-#           .requires (what it needs from the system),
-#           unpacked again and run (ci/release.py smoke); uploaded as an artifact
+#           .requires (what it needs from the system); uploaded as an artifact
 # install-check  per system, on a fresh runner: the build job's exact archive,
-#           checked against its .sha256, unpacked into the home directory as
-#           an install does and run from a new shell (sultanc version, check,
-#           run, a native build, supax, sultanc-analyzer), then release.py
-#           smoke; nothing comes from /releases/latest
+#           checked against its .sha256, then release.py smoke (unpacked into
+#           a new directory, run with no SultanC or LLVM variables: sultanc
+#           version, check, run and a native build, supax, the language
+#           server's initialize); nothing comes from /releases/latest
 # publish   in the environment `release` (the owner approves the run there):
 #           SHA256SUMS.txt, a build-provenance attestation of every archive, and
 #           a draft release for the tag (a pre-release for -rc. tags) whose notes
@@ -357,18 +356,6 @@ jobs:
           "$PY" .github/ci/release.py package --version "$VERSION" --target "$TARGET" --commit "$SHA" \
             --compiler "build/sultanc$EXE" --supax "build/release/src/supax/build/bin/supax$EXE" \
             --analyzer build/sultanc-analyzer --out build/release/dist $LLVM
-      - name: The archive runs on its own
-        shell: bash
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-          BASE: ${{ needs.guard.outputs.base }}
-          TARGET: ${{ matrix.target }}
-          ARCHIVE: ${{ matrix.archive }}
-          LLVM: ${{ matrix.llvm && '--llvm' || '' }}
-        run: |
-          # shellcheck disable=SC2086 # LLVM is one flag or none
-          "$PY" .github/ci/release.py smoke "build/release/dist/sultanc-$VERSION-$TARGET.$ARCHIVE" \
-            --stamp "$SULTANC_RELEASE_VERSION" --base "$BASE" $LLVM
       - name: Upload the archive
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -382,10 +369,11 @@ jobs:
 
   install-check:
     # The exact archives of this release (the build job's artifacts, which the
-    # draft will hold), on fresh runners that never built anything: unpacked
-    # into the home directory as an install does, then run from a new shell
-    # whose PATH has only the system and the archive's bin/. Nothing comes
-    # from /releases/latest, so a release is checked before it exists.
+    # draft will hold), on fresh runners that never built anything: checked
+    # against their .sha256, then release.py smoke unpacks each into a new
+    # directory and runs it with no SultanC or LLVM variables, from another
+    # directory. Nothing comes from /releases/latest, so a release is checked
+    # before it exists. The one check of each archive.
     name: Install check / ${{ matrix.target }}
     needs: [guard, build]
     runs-on: ${{ matrix.runner }}
@@ -422,49 +410,10 @@ jobs:
           got=$(python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$file" 2>/dev/null \
             || python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$file")
           [ "$got" = "$want" ] || { echo "::error::$file: SHA-256 $got, .sha256 says $want"; exit 1; }
-      - name: Installed and run (Linux, macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          dest="$HOME/.sultanc-install-check"
-          rm -rf "$dest"; mkdir -p "$dest"
-          tar -xzf "dist/$NAME.tar.gz" -C "$dest"
-          bin="$dest/$NAME/bin"
-          work=$(mktemp -d)
-          cp examples/en/basics/hello.sn "$work/"
-          cd "$work"
-          env -i HOME="$HOME" PATH="$bin:/usr/bin:/bin" sh -c '
-            set -e
-            sultanc --version
-            sultanc check hello.sn
-            sultanc run hello.sn
-            sultanc hello.sn -o hello && ./hello
-            supax --version
-            command -v sultanc-analyzer'
-      - name: Installed and run (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $dest = Join-Path $env:USERPROFILE '.sultanc-install-check'
-          if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
-          Expand-Archive "dist/$env:NAME.zip" -DestinationPath $dest
-          $bin = Join-Path $dest "$env:NAME\bin"
-          $work = Join-Path $env:RUNNER_TEMP 'install-check'
-          New-Item -ItemType Directory -Force $work | Out-Null
-          Copy-Item examples/en/basics/hello.sn $work
-          Set-Location $work
-          $env:Path = "$bin;$env:SystemRoot\System32;$env:SystemRoot"
-          Get-ChildItem Env: | Where-Object { $_.Name -like 'SULTANC*' } | ForEach-Object { Remove-Item "Env:$($_.Name)" }
-          sultanc --version; if ($LASTEXITCODE) { exit 1 }
-          sultanc check hello.sn; if ($LASTEXITCODE) { exit 1 }
-          sultanc run hello.sn; if ($LASTEXITCODE) { exit 1 }
-          sultanc hello.sn -o hello.exe; if ($LASTEXITCODE) { exit 1 }
-          ./hello.exe; if ($LASTEXITCODE) { exit 1 }
-          supax --version; if ($LASTEXITCODE) { exit 1 }
-          if (-not (Get-Command sultanc-analyzer -ErrorAction SilentlyContinue)) { exit 1 }
-      - name: The release smoke on a fresh runner
-        # release.py smoke: the stamped version and backends, check and run,
-        # supax --version and the language server's answer to initialize.
+      - name: The archive, installed and run
+        # release.py smoke: the stamped version and backends, check, run and a
+        # native build of a program, supax --version, and the language
+        # server's answer to initialize.
         shell: bash
         env:
           BASE: ${{ needs.guard.outputs.base }}

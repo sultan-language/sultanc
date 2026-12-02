@@ -36,7 +36,7 @@
 #           once, in its own job; then cached).
 set -eu
 
-job=${1:?usage: macos.sh build|seed-build|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm}
+job=${1:?usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm}
 # shellcheck source=.github/ci/common.sh
 . "$(dirname "$0")/common.sh"
 cd "$ci_root"
@@ -181,6 +181,54 @@ seed_build() {
     fi
 }
 
+# One build of the compiler from the seed (full tier): Stage1, then S2 by
+# Stage1, with no second compile; the fixpoint job checks it apart. On a host
+# without a Native backend, Stage1 only.
+seed_compiler() {
+    if [ "$native" = yes ]; then
+        ./build.sh --bootstrap=wasm
+        build/sultanc version
+    else
+        ./build.sh bootstrap
+        build/bootstrap/sultanc-stage1 version
+    fi
+}
+
+# The self-host fixpoint of a compiler built earlier (the full tier's compiler
+# job), with no rebuild of it: S2 ($SULTANC_FIXPOINT_COMPILER) builds S3, and
+# S3 must equal S2 byte for byte. An LLVM-enabled S2 also gives the LLVM
+# fixpoint (S3 builds llvm-a with LLVM, llvm-a builds llvm-b, a == b) and the
+# cross-backend equality (llvm-a builds the native compiler, equal to S3), as
+# ./build.sh verify --enable-llvm does.
+fixpoint() {
+    s2=${SULTANC_FIXPOINT_COMPILER:?SULTANC_FIXPOINT_COMPILER: the compiler under test}
+    out=build/ci-fixpoint
+    rm -rf "$out"
+    mkdir -p "$out"
+    cp "$s2" "$out/sultanc-s2"
+    chmod +x "$out/sultanc-s2"
+    llvm=
+    if "$out/sultanc-s2" version | grep -qi llvm; then
+        llvm=--enable-llvm
+        llvm_env
+    fi
+    # shellcheck disable=SC2086 # llvm is one flag or none
+    ./build.sh $llvm --with="$out/sultanc-s2" --rebuild
+    cp build/sultanc "$out/sultanc-s3"
+    cmp "$out/sultanc-s2" "$out/sultanc-s3" || { echo "fixpoint failed: S2 and S3 differ" >&2; exit 1; }
+    echo "fixpoint: S2 == S3"
+    [ -n "$llvm" ] || return 0
+    ./build.sh --enable-llvm --backend=llvm --with="$out/sultanc-s3" --rebuild
+    cp build/sultanc "$out/sultanc-llvm-a"
+    ./build.sh --enable-llvm --backend=llvm --with="$out/sultanc-llvm-a" --rebuild
+    cp build/sultanc "$out/sultanc-llvm-b"
+    cmp "$out/sultanc-llvm-a" "$out/sultanc-llvm-b" || { echo "LLVM fixpoint failed: llvm-a and llvm-b differ" >&2; exit 1; }
+    echo "LLVM fixpoint: llvm-a == llvm-b"
+    ./build.sh --enable-llvm --with="$out/sultanc-llvm-a" --rebuild
+    cmp build/sultanc "$out/sultanc-s3" || { echo "cross-backend failed: the native compiler built by llvm-a differs from S3" >&2; exit 1; }
+    echo "cross-backend: the native compiler built by llvm-a == S3"
+}
+
 seed_check() {
     ./build.sh seed-check
 }
@@ -208,13 +256,13 @@ cross_run() {
     "$sc" run examples/en/basics/hello.sn
 }
 
-# The release check (bootstrap/chain.sh): the frozen C Stage0 builds the
-# pinned commit's compiler, the chain climbs to the current sources, and the
-# result must equal the seed route's compiler. On a host without a Native
-# backend its LLVM-enabled compiler is the one the tests run.
-# On a Native host the build driver runs it (./build.sh chain); on a host
-# without one only Stage1 from the seed exists before the chain, and the
-# driver cannot be built with it, so the POSIX script runs it.
+# The frozen C Stage0 chain (bootstrap/chain.sh), kept for a run by hand: no
+# workflow runs it (the bootstrap audit is the wasm chain, wasm_chain.sh). The
+# frozen C Stage0 builds the pinned commit's compiler, the chain climbs to the
+# current sources, and the result must equal the seed route's compiler. On a
+# Native host the build driver runs it (./build.sh chain); on a host without
+# one only Stage1 from the seed exists before the chain, and the driver
+# cannot be built with it, so the POSIX script runs it.
 chain() {
     llvm_env
     if [ "$native" = yes ]; then
@@ -256,6 +304,8 @@ run_tests() {
 case "$job" in
 build) ci_step "Compiler from the previous compiler" build_compiler ;;
 seed-build) ci_step "Seed bootstrap, S2 == S3" seed_build ;;
+seed-compiler) ci_step "Compiler from the seed" seed_compiler ;;
+fixpoint) ci_step "Fixpoint" fixpoint ;;
 seed-check) ci_step "Seed reproducible" seed_check ;;
 llvm-sdk) ci_step "LLVM $version SDK" llvm_sdk ;;
 llvm-build) ci_step "LLVM-enabled compiler" llvm_build ;;
@@ -275,7 +325,7 @@ llvm)
     ci_step "Tests" run_tests
     ;;
 *)
-    echo "usage: macos.sh build|seed-build|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm" >&2
+    echo "usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm" >&2
     exit 2
     ;;
 esac

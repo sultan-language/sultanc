@@ -52,6 +52,7 @@ Environment variables:
 | `SULTANC_CACHE` | the compilation cache of the runner's builds ([The compilation cache](../internals/compile-cache.md)); `off` runs every build uncached. The fixpoint, the RSS measurements and the determinism check pass `--no-cache` themselves |
 | `SULTANC_TEST_JOBS` | workers for the discovered tests (default: the available processors) |
 | `SULTANC_TEST_PART` | `1`, `2` or `3`: run one part of the suite ([Parts](#parts)); unset or empty runs all of it. Another value is an error |
+| `SULTANC_TEST_ISPEAK` | `skip` leaves the iSpeak suite out (`tools/tests/ci_run.sh`; a pull request whose changes reach no iSpeak area); unset or empty runs it. Another value is an error |
 | `SULTANC_TEST_STAGE2_BACKEND` | the backend that generated the compiler under test (`native` or `llvm`); the fixpoint check builds S3 with it (always at `-O2`, as every build of the compiler) |
 | `SULTANC_C_SYSROOT` | C headers for the targets the runner builds C-importing tests for; on a Windows host without it those builds (Linux and macOS targets) are skipped, as Windows has no headers of those targets |
 
@@ -209,8 +210,12 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 The suite has three parts, split by test area: the folder after `tests/en/` or `tests/ar/`, so a test and
 its twin are always in the same part. CI runs them as three parallel jobs on one compiler: the job that
 builds a compiler uploads it, and `build-tests`,
-`seed-tests` or `llvm-tests` run one part each per host, in every tier, so a pull request runs the whole
-suite.
+`seed-tests` or `llvm-tests` run one part each per host. A pull request and a push to `main` run only the
+parts their changes reach (`.github/ci/plan.py`, `TEST_RULES`: for example `library/` reaches part 2, `compiler/frontend/` parts 1
+and 2, a test file its own area's part), and the iSpeak suite only when a change reaches it; an unknown change
+list, a path no rule names, or shared infrastructure (the runner, the build driver, `bootstrap-wasm/`, MSIR,
+the interpreter, `library/core/`) runs the whole suite; a change of CI definitions (`.github/`) or
+documentation alone runs no part. Every full-tier run (nightly, promotion) runs the whole suite.
 
 | Part | Runs |
 |---|---|

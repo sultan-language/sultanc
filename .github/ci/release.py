@@ -29,9 +29,10 @@
   release.py smoke ARCHIVE --stamp S --base B [--llvm]
       Unpacks ARCHIVE into a fresh directory and runs what it holds with no
       SultanC or LLVM variables set and from another directory: sultanc
-      --version (the stamped version S and the backends), sultanc check and
-      run of a program, supax --version (B), and the server's answer to an
-      LSP initialize request (sultanc-analyzer, version B).
+      --version (the stamped version S and the backends), sultanc check, run
+      and a native build of a program (then that program), supax --version
+      (B), and the server's answer to an LSP initialize request
+      (sultanc-analyzer, version B).
   release.py sums DIR --version V --targets T,T,...
       Every archive of V for those targets is in DIR, matches its .sha256 and
       has its .requires;
@@ -662,6 +663,9 @@ def cmd_smoke(args):
     shutil.copyfile(os.path.join("examples", "en", "basics", "hello.sn"), os.path.join(elsewhere, "hello.sn"))
     check_run([binary, "check", "hello.sn"], elsewhere, env)
     check_run([binary, "run", "hello.sn"], elsewhere, env)
+    program = os.path.join(elsewhere, "hello" + exe)
+    check_run([binary, "hello.sn", "-o", program], elsewhere, env)
+    check_run([program], elsewhere, env)
     supax = check_run([os.path.join(tree, "bin", "supax" + exe), "--version"], elsewhere, env, [args.base])
     info = lsp_initialize(os.path.join(tree, "bin", "sultanc-analyzer" + exe), elsewhere, env)
     print(f"sultanc-analyzer serverInfo: {info}")

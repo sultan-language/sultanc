@@ -197,7 +197,7 @@ Native backends for x86_64 and arm64; every other target goes through LLVM. See 
 
 ## Status
 
-Self-hosting on `x86_64-linux` and `arm64-darwin`, verified by a byte-identical self-host fixpoint from the WebAssembly seed, and by the frozen C Stage0's chain building the same compiler. CI builds on Linux, macOS and Windows (x64 and arm64).
+Self-hosting on `x86_64-linux` and `arm64-darwin`, verified daily by a byte-identical self-host fixpoint from the WebAssembly seed. CI builds on Linux, macOS and Windows (x64 and arm64).
 
 ## License
 

@@ -15,10 +15,11 @@ full tier, which runs nightly and qualifies a commit.
            (TEST_RULES; the whole suite when unsure), on linux-x86_64 plus
            the hosts of the components the pull request changes
            (COMPONENTS); no second compile, no fixpoint
-  main     integration, push to main (a merge): one build from the
-           previous compiler and the whole test suite with iSpeak; no
-           fixpoint, no seed check; the compiler is cached for the next push
-           and the pull requests based on this commit
+  main     push to main: planned as a pull request (one build, a smoke
+           run, the test parts its changes reach, the hosts of the components
+           it changes); the compiler is cached for the next push and the pull
+           requests based on this commit. The whole suite runs in the full
+           tier (nightly, promotion)
   full     nightly, qualification (promote.yml, beta.yml), manual dispatch
            with scope=full: the seed route on every host (Stage1 on the
            hosts without a Native backend), the seed update, the LLVM
@@ -50,13 +51,16 @@ Environment:
   GITHUB_STEP_SUMMARY  where the plan is described (else stdout)
 
 Outputs (strings; matrices are JSON {"include": [...]}):
-  tier, docs, build, build_matrix, seed, seed_matrix, seed_update, llvm,
-  llvm_matrix, cross, cross_run_matrix, build_tests, build_tests_matrix,
-  seed_tests, seed_tests_matrix, llvm_tests, llvm_tests_matrix, expected
-  (JSON list of the jobs that must succeed)
+  tier, docs, build, build_matrix, seed, seed_matrix, llvm, llvm_matrix,
+  fixpoint, fixpoint_matrix, cross, cross_run_matrix, build_tests,
+  build_tests_matrix, seed_tests, seed_tests_matrix, llvm_tests,
+  llvm_tests_matrix, expected (JSON list of the jobs that must succeed)
 
-The cross-target compilers are built by the LLVM job of linux-x86_64
-(matrix field cross_build) and run by cross-run.
+The full tier builds each tested compiler once, then runs in parallel: its
+test parts, its fixpoint (the fixpoint job: S2 builds S3, S3 == S2, and on
+linux-x86_64 the LLVM fixpoint, the cross-backend equality and the seed
+check) and, from linux-x86_64's compiler, the cross-target compilers (the
+cross job), which cross-run runs on their hosts.
 
 Standard library only.
 """
@@ -104,17 +108,21 @@ COMPONENTS = [
 ]
 
 PR_BUILD = ["linux-x86_64"]
-# A push to main (integration): one build from the previous compiler and the
-# whole test suite, once, after the merge. The fixpoint and the seed check
-# run in verify.yml and the full tier.
+# A push to main: as a pull request (development is pushed to main directly).
+# The whole suite, the fixpoint and the seed check run in the full tier.
 MAIN_BUILD = ["linux-x86_64"]
-FULL_LLVM = ["linux-x86_64", "macos-arm64"]
+# The full tier's LLVM-enabled compiler, built once from the seed: its test
+# parts run there (the checks that need LLVM included), its fixpoint covers
+# the LLVM fixpoint and the cross-backend equality, and it builds the
+# cross-target compilers. One host is enough for each of these.
+FULL_LLVM = ["linux-x86_64"]
 
 # The parts of the test suite, run as parallel jobs on one compiler.
 PARTS = [1, 2, 3]
 
 # --- Pull-request test selection --------------------------------------------
-# A pull request runs only the parts of the suite its changes reach. A part is
+# A pull request, and a push to main, runs only the parts of the suite its
+# changes reach. A part is
 # a fixed set of test areas (tests/runner/discovery.sn, جزء_المسار; the
 # Arabic and English twins of a test are always in one part):
 #   1  language, codegen, msir, frontend, format, generated, abi
@@ -124,8 +132,9 @@ PARTS = [1, 2, 3]
 # Each rule maps a path to parts; "ispeak" also runs the iSpeak suite in part 2
 # (otherwise a pull request skips it there). The rules are conservative: a
 # changed file no rule names, an unknown or truncated change list, or a change
-# to shared infrastructure (FULL) runs the whole suite. The full suite always
-# runs on main after the merge and in every qualification run.
+# to shared infrastructure (FULL) runs the whole suite; a change of CI
+# definitions or documentation alone runs no part (the build and its smoke run
+# only). The whole suite runs in every full-tier run (nightly, promotion).
 FULL = "full"
 TEST_AREA_PARTS = {
     1: ["language", "codegen", "msir", "frontend", "format", "generated", "abi"],
@@ -134,9 +143,14 @@ TEST_AREA_PARTS = {
 }
 TEST_RULES = [
     # Shared infrastructure: everything depends on it.
+    # CI definitions (workflows, plan, release and CI scripts) change no
+    # compiler behaviour: the build and smoke run of the change check them;
+    # the tests run in the next full run.
+    (re.compile(r"^\.github/"), []),
+    # Shared infrastructure: everything depends on it.
     (re.compile(r"^(tests/runner|tools/tests|tools/build|bootstrap-wasm|bootstrap)/|^build\.sh$"
                 r"|^compiler/main\.sn$|^compiler/(msir|interpreter|semantic|types|ownership)/"
-                r"|^library/core/|^\.github/"), FULL),
+                r"|^library/core/"), FULL),
     (re.compile(r"^compiler/frontend/"), [1, 2]),
     (re.compile(r"^compiler/(diagnostics|ispeak)/"), [2, "ispeak"]),
     (re.compile(r"^compiler/backend/(architectures|codegen)/"), [1, 3]),
@@ -181,7 +195,7 @@ def test_selection(changed):
     if ispeak:
         parts.add(2)
     if not parts:
-        return list(PARTS), True, "no code change selected a part: the whole suite"
+        return [], False, "only CI definitions or documentation changed: no test part (the build and smoke run only)"
     return sorted(parts), ispeak, "selected by the changed paths"
 
 
@@ -252,19 +266,21 @@ def main():
 
     build_hosts, seed_hosts, llvm_hosts = set(), set(), set()
     llvm_mode = "build"
-    seed_update = False
     cross = False
     touched = []
     if tier == "full":
-        seed_hosts = set(HOSTS)
+        # One compiler per tested host, built once from the seed: the
+        # LLVM-enabled one on linux-x86_64 (llvm job), the Native one on
+        # macos-arm64 (seed job); Stage1 on the hosts without a Native backend.
+        seed_hosts = set(HOSTS) - set(FULL_LLVM)
         llvm_hosts = set(FULL_LLVM)
-        llvm_mode = "verify"
-        seed_update = True
+        llvm_mode = "seed"
         cross = True
-    elif tier == "main":
-        build_hosts = set(MAIN_BUILD)
-    elif tier == "pr":
-        build_hosts = set(PR_BUILD)
+    elif tier in ("main", "pr"):
+        # A push to main is planned as a pull request is (development is
+        # pushed to main directly): one build on linux-x86_64, the hosts of
+        # the components it changes, and the test parts its changes reach.
+        build_hosts = set(PR_BUILD if tier == "pr" else MAIN_BUILD)
         for label, pattern, adds in COMPONENTS:
             if changed is None or any(pattern.search(f) for f in changed):
                 touched.append(label)
@@ -276,8 +292,17 @@ def main():
     seed = matrix(seed_hosts)
     # The LLVM-enabled compiler of linux-x86_64 also builds the cross-target
     # compilers (linux.sh cross), which cross-run runs on their hosts.
-    llvm = matrix(llvm_hosts, mode=llvm_mode, cross_build=lambda h: cross and h == "linux-x86_64")
+    llvm = matrix(llvm_hosts, mode=llvm_mode)
     cross_run = matrix([h for h in HOSTS if HOSTS[h].get("cross")] if cross else [])
+    # The fixpoint of each compiler the full tier tests, from that compiler's
+    # artifact (no rebuild of it).
+    fixpoint = {"include": []}
+    if tier == "full":
+        fixpoint = {"include": (
+            [dict(e, artifact=f"sultanc-llvm-{e['host']}", llvm=True, seed_check=True)
+             for e in llvm["include"]]
+            + [dict(e, artifact=f"sultanc-seed-{e['host']}", llvm=False, seed_check=False)
+               for e in seed["include"] if e["native"]])}
 
     tests = {
         "build": tests_matrix(build),
@@ -287,13 +312,14 @@ def main():
     # A pull request runs only the parts its changes reach (TEST_RULES); the
     # other tiers run the whole suite with iSpeak. ispeak: "skip" or "".
     selection_note = "the whole suite"
-    if tier == "pr":
+    if tier in ("main", "pr"):
         parts, run_ispeak, selection_note = test_selection(changed)
         for route in tests:
             tests[route]["include"] = [dict(e, ispeak="" if run_ispeak else "skip")
                                        for e in tests[route]["include"] if e["part"] in parts]
-        selection_note = (f"parts {', '.join(map(str, parts))}"
-                          f"{'' if run_ispeak else ' (iSpeak skipped)'}: {selection_note}")
+        if parts:
+            selection_note = (f"parts {', '.join(map(str, parts))}"
+                              f"{'' if run_ispeak else ' (iSpeak skipped)'}: {selection_note}")
     else:
         for route in tests:
             tests[route]["include"] = [dict(e, ispeak="") for e in tests[route]["include"]]
@@ -305,12 +331,12 @@ def main():
         expected.append("build")
     if seed["include"]:
         expected.append("seed")
-    if seed_update:
-        expected.append("seed-update")
+    if fixpoint["include"]:
+        expected.append("fixpoint")
     if llvm["include"]:
         expected += ["llvm-sdk", "llvm"]
     if cross:
-        expected.append("cross-run")
+        expected += ["cross", "cross-run"]
     for route, m in tests.items():
         if m["include"]:
             expected.append(f"{route}-tests")
@@ -322,7 +348,8 @@ def main():
         "build_matrix": json.dumps(build),
         "seed": json.dumps(bool(seed["include"])),
         "seed_matrix": json.dumps(seed),
-        "seed_update": json.dumps(seed_update),
+        "fixpoint": json.dumps(bool(fixpoint["include"])),
+        "fixpoint_matrix": json.dumps(fixpoint),
         "llvm": json.dumps(bool(llvm["include"])),
         "llvm_matrix": json.dumps(llvm),
         "cross": json.dumps(cross),
@@ -341,7 +368,7 @@ def main():
 
     labels = {
         "pr": "PR check: selected tests, not the full suite; not a qualification",
-        "main": "Integration: one build and the full Linux test suite; not a qualification",
+        "main": "Main check: selected tests, not the full suite; not a qualification",
         "full": "Qualification run: every host, backend and test",
         "docs": "Documentation check only",
     }
@@ -354,9 +381,9 @@ def main():
         f"- changed files: {'unknown' if changed is None else len(changed)}",
         f"- docs check: {'run' if run_docs else 'not run'}",
         f"- build from the previous compiler: {hosts(build, 'Stage1 only')}",
-        f"- seed route, S2 == S3, seed check: {hosts(seed, 'Stage1 only')}",
-        f"- seed update: {'run' if seed_update else 'not run'}",
-        f"- LLVM ({llvm_mode}): {hosts(llvm, '')}",
+        f"- compiler from the seed: {hosts(seed, 'Stage1 only')}",
+        f"- LLVM-enabled compiler ({llvm_mode}): {hosts(llvm, '')}",
+        f"- fixpoint (S2 == S3; LLVM fixpoint, cross-backend and seed check with LLVM): {hosts(fixpoint, '')}",
         f"- cross-target compilers: {hosts(cross_run, 'runs there')}",
         f"- test selection: {selection_note}",
         f"- tests, parallel parts per compiler: "

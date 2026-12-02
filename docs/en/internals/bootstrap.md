@@ -335,7 +335,7 @@ Preview 1 cannot set the executable bit, so the driver runs `chmod 0755` on its 
 |---|---|---|
 | Linux x86_64 | yes | S2 from the seed; `verify` and the seed check run here |
 | macOS arm64 | yes | S2 from the seed; `verify` and the seed check run here |
-| Linux aarch64, macOS x86_64, Windows x64 and arm64 | yes (Windows: MSVC, clang-cl, MinGW) | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`, nightly), or the LLVM-enabled compiler of the frozen C Stage0's chain (release check) |
+| Linux aarch64, macOS x86_64, Windows x64 and arm64 | yes (Windows: MSVC, clang-cl, MinGW) | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`; the release archives of these hosts are built this way) |
 | Linux i686, s390x, riscv64 and others; FreeBSD, NetBSD, OpenBSD, illumos | yes | as the row above: cross-built, or an LLVM-enabled compiler with `--backend=llvm --with=PATH` |
 
 On hosts without a Native backend the seed check rebuilds the seed with Stage1. Stage1 on any host can
@@ -349,10 +349,13 @@ The CI tiers, in short:
 
 | Tier | Trigger | Bootstrap work |
 |---|---|---|
-| pr | pull request | one build from the previous compiler (the base commit's cached compiler, else Stage1 from the seed), then the tests |
-| main | push to `main` | Stage1 → S2 → S3, S2 == S3, the seed check, the tests; S2 is cached for pull requests |
-| full | nightly, qualification | the seed route on all six hosts, the seed update, the LLVM fixpoint and cross-backend equality, the compilers cross-built for the hosts without a Native backend, run there |
-| release | monthly, `v*` tags, by hand (`chain.yml`) | the frozen C Stage0 chain on all six hosts, equal to the seed route's compiler; the tests with the chain's compiler where no seed-route compiler exists |
+| pr | pull request (**PR check**) | one build from the previous compiler (the base commit's cached compiler, else Stage1 from the seed), a smoke run (check, run and build a program), and only the test parts its changes reach (`.github/ci/plan.py`, `TEST_RULES`): the whole suite when a change is unknown or touches shared infrastructure; plus the hosts of the components it changes. Not the full suite, not a qualification |
+| main | push to `main` (**main check**) | as a pull request: one build, a smoke run and only the test parts its changes reach (none for a change of CI definitions or documentation alone); the compiler is cached for the next push and the pull requests. Not a qualification |
+| full | nightly, qualification | each tested compiler built once from the seed (linux-x86_64 LLVM-enabled, macos-arm64 Native), then in parallel: its whole test suite in three parts, its fixpoint from that same compiler (S2 builds S3, S3 == S2; on linux-x86_64 also the LLVM fixpoint, the cross-backend equality and the seed check) and the cross-target compilers, run on their hosts; Stage1 on the hosts without a Native backend |
+| verify | by hand (`verify.yml`) | only the self-host fixpoint, on the two Native hosts (`./build.sh verify`): no tests, no qualification |
+| release | `X.Y.Z` tags (`release.yml`) | Native hosts: one build from the seed's Stage1; the other hosts: Native-only compilers cross-built on linux-x86_64 by an LLVM-enabled compiler from the seed, each building Supax and sultanc-analyzer on its host; then every archive installed and run on a fresh runner of its system (`install-check`) before the draft |
+
+The bootstrap chain (`chain.yml`) runs only by hand and no workflow depends on it. It no longer runs the frozen C Stage0: `.github/ci/wasm_chain.sh` starts from the seed of the commit `bootstrap-wasm/CHAIN` pins (the language wave), builds each later seed bump's compiler with the one before, builds the current sources with the last of them and again with the result, and requires that compiler to equal byte for byte the one today's seed builds.
 
 ## Qualification of the seed toolchain
 

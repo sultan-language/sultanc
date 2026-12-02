@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | لينكس على x86_64 | seed الـ WebAssembly | ‏Git ومترجم C |
 | ماك على Apple silicon (‏M1 وما بعده) | seed الـ WebAssembly | ‏Git ومترجم C |
-| ويندوز، ولينكس على ARM، وماك على Intel، و FreeBSD وغيرها | سلسلة Stage0 المكتوب بلغة C مع LLVM | ‏Git (بالتاريخ الكامل) ومترجم C و LLVM من 19 إلى 23 |
+| ويندوز، ولينكس على ARM، وماك على Intel | أرشيف إصدار، أو مترجم مبني بالترجمة المتقاطعة على لينكس x86_64 أو Apple silicon | ‏LLVM من 19 إلى 23 على الجهاز الذي يبنيه |
 
 والفرق بينهما هو الـ backend: الجزء من المترجم الذي ينتج شيفرة الآلة. فللسلطان backend خاص به اسمه Native، يعمل على لينكس
 x86_64 وماك Apple silicon. وعلى كل نظام آخر ينتج المترجم الشيفرة عبر LLVM، فيجب تثبيت LLVM قبل البناء.
@@ -78,28 +78,20 @@ $ ./build.sh
 
 لا backend أصليًا لهذه الأنظمة. ويظل `./build.sh` (أو `build-bootstrap`، الذي لا يحتاج إلا مترجم C، وعلى ويندوز أيضًا)
 ينتهي بـ `build/sultanc`، لكنه هناك مترجم الـ seed: يعمل على نظامك ولا يولّد الشيفرة إلا لـ x86_64-linux وarm64-darwin
-وwasm32-wasi، ويقول البناء ذلك في سطر واحد. أما مترجم لهذه الأنظمة نفسها فيولّده LLVM. ويبنيه Stage0 المجمَّد المكتوب بلغة C في المستودع: يترجم مترجم
-التزام مثبَّت، ويبني هذا المترجمَ الحالي. ثبّت Git ومترجم C و LLVM من 19 إلى 23، واستنسخ التاريخ كله، ثم شغّل السلسلة:
+وwasm32-wasi، ويقول البناء ذلك في سطر واحد.
+
+أما مترجم هذه الأنظمة نفسها فيُبنى على لينكس x86_64 أو Apple silicon: يبنيه بالترجمة المتقاطعة مترجمٌ بخلفية LLVM من
+البذرة. وهكذا تُصنع أرشيفات الإصدار للينكس على ARM وماك على Intel وويندوز، فأبسط طريق تثبيت إصدار
+(`curl -fsSL https://sultanc.dev/install.sh | sh`). ولتبنيه بنفسك، على لينكس x86_64 أو Apple silicon مع LLVM من 19 إلى 23:
 
 ```console
-$ git clone https://github.com/sultan-language/sultanc.git
-$ cd sultanc
-$ sh bootstrap/chain.sh
-$ cp build/chain/sultanc-a build/sultanc
+$ ./build.sh --enable-llvm
+$ ./build.sh --target=x86_64-windows-msvc --backend=llvm --with=build/sultanc
 ```
 
-وتجد السلسلة LLVM عبر `llvm-config`. وإن كان في مكان آخر، فسمِّه هكذا:
-`LLVM_CONFIG=/path/to/llvm-config sh bootstrap/chain.sh`.
-
-وفي ويندوز، شغّل `bootstrap/chain.ps1` من PowerShell المطورين في Visual Studio، مع `LLVM_SDK` يسمي بناءً لـ LLVM فيه
-`include\` و`lib\LLVM-C.lib` و`bin\LLVM-C.dll`. ولا يحوي LLVM الذي يثبّته المثبِّت الرسمي كل المعماريات ولا مكتبة
-LLVM-C، فيجب بناء LLVM من مصدره مرة واحدة: وتفعل ذلك مهمة `llvm-sdk` في `.github/ci/windows.ps1`. والمترجم هو
-`build\chain\sultanc-a.exe`؛ وأبقِ `LLVM-C.dll` بجواره.
-
-وبديلًا عن ذلك، على لينكس x86_64 أو Apple silicon، يبني `./build.sh --enable-llvm` ثم
-`./build.sh --target=x86_64-windows-msvc --backend=llvm --with=build/sultanc` مترجمًا لنظام آخر (هنا ويندوز، في
-`build/cross/`). وهو لا يحوي إلا الـ backend الأصلي، فيفحص البرامج ويشغّلها هناك، لكنه لا يولّد الشيفرة إلا للأهداف
-الأصلية.
+ويضع الأمر الثاني مترجم النظام الآخر (هنا ويندوز) في `build/cross/`؛ والأهداف هي `aarch64-linux-gnu` و`x86_64-darwin`
+و`x86_64-windows-msvc`. وهو لا يحوي إلا الـ backend الأصلي، ويبني به البرامج لنظامه. انسخه مع مجلد `library/` من
+المستودع إلى ذلك النظام.
 
 ## النتيجة
 
