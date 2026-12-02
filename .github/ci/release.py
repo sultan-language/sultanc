@@ -2,10 +2,10 @@
 """The steps of a release (.github/workflows/release.yml; docs/en/contributing/releases.md).
 
   release.py version TAG
-      The tag is vX.Y.Z or vX.Y.Z-rc.N, and X.Y.Z is the version of both
-      Supax.toml (the package sultanc) and compiler/Supax.toml. Outputs:
-      version (the tag without its v), base (X.Y.Z), prerelease (true for an
-      -rc. tag).
+      The tag is X.Y.Z or X.Y.Z-rc.N (no v, as Rust's), and X.Y.Z is the
+      version of both Supax.toml (the package sultanc) and
+      compiler/Supax.toml. Outputs: version (the tag), base (X.Y.Z),
+      prerelease (true for an -rc. tag).
   release.py components FILE
       The tools .github/ci/components.toml pins: a github.com repository and a
       full commit SHA each, never the placeholder. Outputs: supax_repo,
@@ -58,7 +58,7 @@ import time
 import zipfile
 
 PLACEHOLDER = "0" * 40
-TAG = re.compile(r"^v(\d+\.\d+\.\d+)(-rc\.\d+)?$")
+TAG = re.compile(r"^(\d+\.\d+\.\d+)(-rc\.\d+)?$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 REPO = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 COMPONENTS = (("supax", "supax"), ("sultanc-analyzer", "analyzer"))
@@ -112,7 +112,7 @@ def package_version(path):
 def cmd_version(args):
     match = TAG.match(args.tag)
     if not match:
-        raise Failure(f"tag {args.tag!r} is not a release tag: vX.Y.Z or vX.Y.Z-rc.N")
+        raise Failure(f"tag {args.tag!r} is not a release tag: X.Y.Z or X.Y.Z-rc.N (no v)")
     base = match.group(1)
     for path in ("Supax.toml", "compiler/Supax.toml"):
         version = package_version(path)
@@ -120,7 +120,7 @@ def cmd_version(args):
             raise Failure(f"{path} says version {version!r}, the tag {args.tag} needs {base!r}: "
                           f"set version = \"{base}\" in Supax.toml and compiler/Supax.toml")
     prerelease = match.group(2) is not None
-    output(version=args.tag[1:], base=base, prerelease=json.dumps(prerelease))
+    output(version=args.tag, base=base, prerelease=json.dumps(prerelease))
 
 
 # --- components ---------------------------------------------------------------------
@@ -157,7 +157,7 @@ def cmd_components(args):
 
 
 def cmd_notes(args):
-    match = TAG.match("v" + args.version)
+    match = TAG.match(args.version)
     if not match:
         raise Failure(f"{args.version!r} is not a release version")
     text = (
