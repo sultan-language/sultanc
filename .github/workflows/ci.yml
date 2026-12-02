@@ -5,10 +5,10 @@
 # Each build of the compiler is one compile of compiler/main.sn by the
 # previous compiler (N-1): the cached compiler of the base commit, or Stage1
 # from the committed seed on a cold runner. A pull request gets fast,
-# selected checks; the full Linux suite, the self-host fixpoint and the seed
-# check run once, after the merge to main; the wide matrix runs nightly and
-# qualifies a commit for beta; verify.yml rebuilds every route on every host
-# daily; the bootstrap chain (chain.yml) runs only by hand.
+# selected checks; the full Linux suite runs once, after the merge to main;
+# the self-host fixpoint, the seed check and every build route on every host
+# run daily in verify.yml; the wide matrix runs nightly and qualifies a commit
+# for beta; the bootstrap chain (chain.yml) runs only by hand.
 #
 #   trigger                         tier     runs
 #   pull request into main          pr       PR check. Build / linux-x86_64:
@@ -19,12 +19,12 @@
 #                                            suite when unsure); plus the hosts
 #                                            of the components it changes
 #                                            (plan.py, COMPONENTS)
-#   push to main                    main     Integration. Seed / linux-x86_64:
-#                                            seed -> Stage1 -> S2 -> S3,
-#                                            S2 == S3, the seed reproduced,
-#                                            the whole test suite; caches the
-#                                            compiler for pull requests based
-#                                            on the commit
+#   push to main                    main     Integration. Build / linux-x86_64:
+#                                            one build from the previous
+#                                            compiler, a smoke run, the whole
+#                                            test suite; caches the compiler
+#                                            for the next push and the pull
+#                                            requests based on the commit
 #   documentation-only change       docs     docs check only (no compiler build)
 #   manual dispatch                 scope    full (default) or main
 #   workflow_call                   scope    nightly.yml, promote.yml, beta.yml
@@ -246,7 +246,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.build_matrix) }}
     env:
       # The previous compiler: the one the push of the base commit cached
-      # (seed job); without it build.sh starts from the seed.
+      # (this job); without it build.sh starts from the seed.
       SULTANC_PREVIOUS: ci-previous/sultanc
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -277,6 +277,19 @@ jobs:
           build/sultanc run examples/en/basics/hello.sn
           build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
           build/ci-smoke-hello
+      - name: Keep the compiler for the next build
+        # The previous compiler of the next push to main and of the pull
+        # requests based on this commit; their own tests check what it builds.
+        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
+        run: |
+          mkdir -p ci-previous
+          cp build/sultanc ci-previous/sultanc
+      - name: Cache the compiler
+        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ci-previous/sultanc
+          key: sultanc-${{ matrix.host }}-${{ inputs.ref || github.sha }}
       - name: Upload compiler
         # For the test parts (build-tests).
         if: matrix.native

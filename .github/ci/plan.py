@@ -3,26 +3,30 @@
 
 The tiers (.github/workflows/ci.yml).
 The compiler is built the way mature toolchains build theirs: each build is
-one compile of the sources by the previous compiler (N-1), the self-host
-fixpoint is checked when a commit lands, and the wide matrix runs once a day.
+one compile of the sources by the previous compiler (N-1). Pull requests and
+pushes to main build once; the self-host fixpoint, the seed check and every
+build route on every host run apart, once a day (verify.yml), and in the
+full tier, which runs nightly and qualifies a commit.
 
   docs     only documentation changed: the docs check, no compiler build
-  pr       pull request into main: one build of the compiler with the
-           previous compiler (the cached compiler of the base commit, else
-           Stage1 from the seed) and the test suite, on linux-x86_64 plus
+  pr       PR check: one build of the compiler with the previous compiler
+           (the cached compiler of the base commit, else Stage1 from the
+           seed), a smoke run, and only the test parts the changes reach
+           (TEST_RULES; the whole suite when unsure), on linux-x86_64 plus
            the hosts of the components the pull request changes
            (COMPONENTS); no second compile, no fixpoint
-  main     push to main (a merge): from the seed, S2 == S3 (two compiles),
-           the seed reproduced by the sources, the test suite; the compiler
-           is cached for the pull requests based on this commit
+  main     integration, push to main (a merge): one build from the
+           previous compiler and the whole test suite with iSpeak; no
+           fixpoint, no seed check; the compiler is cached for the next push
+           and the pull requests based on this commit
   full     nightly, qualification (promote.yml, beta.yml), manual dispatch
            with scope=full: the seed route on every host (Stage1 on the
            hosts without a Native backend), the seed update, the LLVM
            fixpoint and cross-backend equality, the cross-target compilers
            and their runs on the hosts without a Native backend
 
-The frozen C Stage0 runs in none of these: the release check
-(.github/workflows/chain.yml, monthly and before a release) runs it.
+No tier runs a bootstrap chain: the wasm chain (.github/workflows/chain.yml,
+.github/ci/wasm_chain.sh) runs only by hand, and the frozen C Stage0 not at all.
 
 Tests run apart from the builds, split by test area: each job that builds a
 compiler uploads it, and its tests job runs
@@ -100,9 +104,10 @@ COMPONENTS = [
 ]
 
 PR_BUILD = ["linux-x86_64"]
-# A push to main (integration): the seed route on Linux (S2 == S3, the seed
-# check) and the whole test suite, once, after the merge.
-MAIN_SEED = ["linux-x86_64"]
+# A push to main (integration): one build from the previous compiler and the
+# whole test suite, once, after the merge. The fixpoint and the seed check
+# run in verify.yml and the full tier.
+MAIN_BUILD = ["linux-x86_64"]
 FULL_LLVM = ["linux-x86_64", "macos-arm64"]
 
 # The parts of the test suite, run as parallel jobs on one compiler.
@@ -257,7 +262,7 @@ def main():
         seed_update = True
         cross = True
     elif tier == "main":
-        seed_hosts = set(MAIN_SEED)
+        build_hosts = set(MAIN_BUILD)
     elif tier == "pr":
         build_hosts = set(PR_BUILD)
         for label, pattern, adds in COMPONENTS:
@@ -336,7 +341,7 @@ def main():
 
     labels = {
         "pr": "PR check: selected tests, not the full suite; not a qualification",
-        "main": "Integration: the full Linux test suite, S2 == S3 and the seed check; not a qualification",
+        "main": "Integration: one build and the full Linux test suite; not a qualification",
         "full": "Qualification run: every host, backend and test",
         "docs": "Documentation check only",
     }
