@@ -70,7 +70,8 @@
 #
 # A superseded pull-request run is cancelled (the newest push is the one that
 # matters); every push to main, and every scheduled, dispatched and
-# qualification run, always finishes, so each commit on main has a result. Each job step has its own timeout, sized from a normal run, so a
+# qualification run, runs at once in its own group and always finishes, so
+# each commit on main has a result. Each job step has its own timeout, sized from a normal run, so a
 # hang fails within the step that hangs. Builds of the compiler also have a
 # per-command limit inside build.sh (SULTANC_CI_COMPILE_TIMEOUT).
 # Compilers and test logs are uploaded as artifacts.
@@ -119,10 +120,12 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: sultanc-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.ref || 'head' }}-${{ inputs.scope || 'auto' }}-${{ inputs.extended && 'ext' || 'std' }}
-  # Only a pull request's older runs are cancelled (its newest push is the one
-  # that matters). Every commit on main keeps its run, so a broken commit is
-  # always named; its runs queue one after another.
+  # A pull request is one group: its newest push cancels the older run. Any
+  # other run (a push to main, a schedule, a dispatch, a qualification) is a
+  # group of its own commit, so commits on main run side by side: none waits
+  # for another, and none is dropped (a group keeps one running and one
+  # waiting run, and cancels a waiting run when a third arrives).
+  group: sultanc-ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}-${{ inputs.ref || 'head' }}-${{ inputs.scope || 'auto' }}-${{ inputs.extended && 'ext' || 'std' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
