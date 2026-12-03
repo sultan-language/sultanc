@@ -202,7 +202,7 @@ for spelling in {"+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "
     if spelling in operators:
         fail(f"parser-ownerless operator remains registered: {spelling!r}")
 
-expected_future = {"USE", "FLOAT", "UNDERSCORE_WITH_INDEX", "LIT_FLO"}
+expected_future = {"USE", "FLOAT", "UNDERSCORE_WITH_INDEX", "LIT_FLO", "TRAIT", "IMPL", "DYN"}
 actual_future = {token.identity for token in tokens if token.lifecycle == "Future_Reserved"}
 if actual_future != expected_future:
     fail(f"future-reserved token disposition changed: {sorted(actual_future)!r}")

@@ -2,7 +2,7 @@
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.codegen.virtual_registers;
 
-عام نوع مجال_حياة_سجل = {
+عام بنية مجال_حياة_سجل {
     السجل: معرف_سجل_افتراضي,
     البداية: طبيعي,
     النهاية: طبيعي,
@@ -17,26 +17,26 @@
     // with its holes (Traub et al.'s lifetime holes). A definition nothing
     // reads is live at its own position.
     المقاطع: متجه طبيعي
-};
+}
 
 // Sparse sets keep backing capacity across fixed-point iterations. The same
 // owned buffers hold final per-block liveness; no second finalized copy.
-نوع مخزن_حياة_مؤقت = {
+بنية مخزن_حياة_مؤقت {
     القيم: متجه معرف_سجل_افتراضي,
     العدد: طبيعي
-};
+}
 
-نوع حياة_كتلة_تخصيص = {
+بنية حياة_كتلة_تخصيص {
     الاستخدامات: متجه معرف_سجل_افتراضي,
     التعريفات: متجه معرف_سجل_افتراضي,
     الدخول: مخزن_حياة_مؤقت,
     الخروج: مخزن_حياة_مؤقت
-};
+}
 
-نوع فهارس_حواف_حياة = {
+بنية فهارس_حواف_حياة {
     الخارجة: متجه متجه طبيعي,
     الأسلاف: متجه متجه طبيعي
-};
+}
 
 عرف انسخ_مجموعة_حياة(
     المصدر: &متجه معرف_سجل_افتراضي

@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_default_type_arguments.sn
+// A `dyn` type leaves out the type arguments that have defaults
+// (docs/en/reference/traits.md, "Dynamic dispatch"): `dyn Measure` of
+// `trait Measure<By = int, Out = By>` is `dyn Measure<int, int>`, each default
+// at the arguments before it, so both name one table.
+trait Measure<By = int, Out = By> {
+    def measure(self: &Self, by: By): Out;
+}
+
+struct rod { length: int }
+
+impl Measure for rod {
+    def measure(self: &Self, by: int): int { return self.length * by; }
+}
+
+def full(m: &dyn Measure<int, int>): int { return m.measure(2); }
+
+def main(): int {
+    let r: rod = { length: 7 };
+    let short: &dyn Measure = &r;
+    let wide: &dyn Measure<int> = &r;
+    // 21 + 14 + 7
+    return short.measure(3) + full(short) + wide.measure(1);
+}

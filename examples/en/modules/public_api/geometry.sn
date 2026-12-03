@@ -1,5 +1,5 @@
 // Only `public` declarations are visible to modules that import this file.
-public type Rectangle = { width: int, height: int };
+public struct Rectangle { width: int, height: int }
 
 public def area(shape: &Rectangle): int {
     return (*shape).width * (*shape).height;

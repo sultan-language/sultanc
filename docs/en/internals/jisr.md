@@ -77,7 +77,7 @@ and macros.
 |---|---|
 | integer and floating types | the type of the same width on the target (`int` is `i32`, `long` follows LP64/LLP64/ILP32) |
 | `char *` / `const char *` | `*mutable u8` / `*u8` |
-| other pointers | typed: `*T`, `*mutable T`, `*void`; `const` decides `*T` or `*mutable T` at each level |
+| other pointers | typed: `*T`, `*mutable T`, `*unit`; `const` decides `*T` or `*mutable T` at each level |
 | a pointer to a function, or to a type with no SultanC form | an address word of the target's pointer width |
 | a struct whose C layout is SultanC's natural layout | a record (an array member is a tuple) |
 | a union, a record with bit-fields, a packed record | opaque storage of the C size and alignment, `{ opaque: (u64, ...) }` |

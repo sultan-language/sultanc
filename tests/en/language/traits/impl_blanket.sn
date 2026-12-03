@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_blanket.sn
+// A blanket impl, `impl<T> Tagged for T`, implements the trait for every
+// type: a struct, a built-in type, and a generic function's type parameter.
+// It is then the trait's only impl (any other would overlap it). Inside it
+// `Self` is the impl's type parameter, which the impl itself implements.
+trait Tagged {
+    def tag(self: &Self): int;
+    def tag_plus(self: &Self, n: int): int { return Tagged.tag(self) + n; }
+}
+
+impl<T> Tagged for T {
+    def tag(self: &Self): int { return 10; }
+    def tag_plus(self: &Self, n: int): int { return Self.tag(self) + n; }
+}
+
+struct circle { radius: int }
+
+def tag_of<T>(value: &T): int { return Tagged.tag(value); }
+
+def main(): int {
+    let c: circle = { radius: 2 };
+    let n: int = 5;
+    // 10 + 10 + 10 + 12
+    return Tagged.tag(&c) + circle.tag(&c) + tag_of(&n) + Tagged.tag_plus(&n, 2);
+}

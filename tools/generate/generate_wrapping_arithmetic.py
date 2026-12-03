@@ -15,9 +15,9 @@ OUTPUT = ROOT / "library/core/math/wrapping.sn"
 # (Arabic type, English suffix, bits, signed)
 TYPES = [
     ("ص8", "i8", 8, True), ("ص16", "i16", 16, True), ("ص32", "i32", 32, True), ("ص64", "i64", 64, True),
-    ("عدد", "int", 64, True),
+    ("عدد", "int", 64, True), ("ص128", "i128", 128, True),
     ("ط8", "u8", 8, False), ("ط16", "u16", 16, False), ("ط32", "u32", 32, False), ("ط64", "u64", 64, False),
-    ("طبيعي", "uint", 64, False),
+    ("طبيعي", "uint", 64, False), ("ط128", "u128", 128, False),
 ]
 # Names std.math.integer already defines (same contract); not repeated here.
 EXISTING = {"جمع_طبيعي_متحقق", "طرح_طبيعي_متحقق", "ضرب_طبيعي_متحقق", "جمع_طبيعي_مشبع",
@@ -28,7 +28,7 @@ def bounds(bits, signed):
     if signed:
         lo = -(1 << (bits - 1))
         hi = (1 << (bits - 1)) - 1
-        lo_lit = f"({lo + 1} - 1)" if bits == 64 else f"({lo})"
+        lo_lit = f"({lo + 1} - 1)" if bits >= 64 else f"({lo})"
         return lo_lit, str(hi)
     return "0", str((1 << bits) - 1)
 

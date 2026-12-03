@@ -4,7 +4,7 @@
 // خرج-تشخيص-عربي: record_pun_unknown_field.ar.stderr
 // خرج-تشخيص-إنجليزي: record_pun_unknown_field.en.stderr
 // A punned field is a field of the record: `depth` is not one.
-type Size = { width: int, height: int };
+struct Size { width: int, height: int }
 def f(s: Size): int {
     match s with
     | { width, depth } -> { return width; };

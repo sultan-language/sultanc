@@ -3,20 +3,22 @@
 // Canonical source-content provider. Physical source identity remains the
 // registered source path; an active overlay changes only the bytes supplied
 // to the existing frontend pipeline.
-عام نوع تراكب_مصدر = {
+@@اشتق(استنساخ)
+عام بنية تراكب_مصدر {
     المسار: نص,
     المحتوى: نص,
     نشط: منطقي
-};
+}
 
-عام نوع مزود_مصادر = {
+@@اشتق(استنساخ)
+عام بنية مزود_مصادر {
     التراكبات: متجه تراكب_مصدر
-};
+}
 
-عام نوع نتيجة_محتوى_تراكب_مصدر = {
+عام بنية نتيجة_محتوى_تراكب_مصدر {
     موجود: منطقي,
     المحتوى: نص
-};
+}
 
 عام عرف مزود_مصادر_جديد(): مزود_مصادر {
     ليكن التراكبات: متجه تراكب_مصدر = [];

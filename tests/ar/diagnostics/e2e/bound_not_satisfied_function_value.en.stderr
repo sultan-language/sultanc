@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `نقطة_ما` does not implement `شكل`, which `ضعف_المساحة` requires of `ق`
+  --> tests/ar/diagnostics/e2e/bound_not_satisfied_function_value.sn:12:35..12:46
+    |
+ 12 |     ليكن ج: دالة(&نقطة_ما): عدد = ضعف_المساحة<نقطة_ما>;
+    |                                   ^^^^^^^^^^^
+    |

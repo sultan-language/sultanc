@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-SIGNATURE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_method_bound.sn
+// An impl's method asks no more of its type parameters than the trait's
+// method does: the trait's `combine` has no bound on U.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+trait Combine {
+    def combine<U>(self: &Self, other: &U): int;
+}
+
+struct square { side: int }
+
+impl Combine for square {
+    def combine<V: Shape>(self: &Self, other: &V): int {
+        return Shape.area(other);
+    }
+}
+
+def main(): int { return 0; }

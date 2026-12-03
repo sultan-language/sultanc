@@ -12,13 +12,13 @@
 // reported as unsupported (link.elf.unsupported-relocation), never left
 // unpatched, and a value outside its field is reported as out of range.
 
-عام نوع نتيجة_رقعة_إلف =
-    | تمت
-    | غير_مدعومة
-    | خارج_النطاق
-;
+عام تعداد نتيجة_رقعة_إلف {
+    تمت,
+    غير_مدعومة,
+    خارج_النطاق,
+}
 
-عام نوع قيم_إزاحة_إلف = {
+عام بنية قيم_إزاحة_إلف {
     // r_type (MIPS64: r_type | r_type2 << 8 | r_type3 << 16 | r_ssym << 24).
     النوع: طبيعي,
     // The file offset of the patched field in the image.
@@ -36,7 +36,7 @@
     // PowerPC 64: the target's local entry offset (st_other), added to a
     // direct call, which keeps r2 (one TOC per image).
     الدخول_المحلي: طبيعي
-};
+}
 
 // The width in bytes of the field a relocation patches, or none when the
 // linker does not support the type for the architecture.

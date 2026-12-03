@@ -1,0 +1,29 @@
+// Scoped threads: two threads read halves of one vector by borrowing it, and
+// the scope waits for both before the vector can change again. The values
+// they share are Send and Sync, which the compiler proves from their types.
+import std.io.println;
+import std.text.number;
+import std.thread.thread;
+
+def add_all(v: [] int): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    let n: int = length(v) as int;
+    while (i < n) { total := total + v[i]; i := i + 1; }
+    return total;
+}
+
+def halves(s: &mutable thread_scope, low: [] int, high: [] int): int {
+    let a: mutable scoped_handle<int> = s.spawn(fn(): int -> add_all(low));
+    let b: mutable scoped_handle<int> = s.spawn(fn(): int -> add_all(high));
+    return a.join() + b.join();
+}
+
+def main(): int {
+    let data: vector int = [1, 2, 3, 4, 5, 6, 7, 8];
+    let low: [] int = data[0..4];
+    let high: [] int = data[4..8];
+    let total: int = scope(fn(s: &mutable thread_scope): int -> halves(s, low, high));
+    println(int_to_text(total));
+    return 0;
+}

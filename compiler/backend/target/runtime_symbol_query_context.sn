@@ -12,10 +12,10 @@
 // selection. MSIR binds the std functions as program facts and backends call
 // them directly; there are no storage-service symbols. Previously Linux
 // x86-64 and Darwin AArch64 called the C runtime's malloc/realloc/free.
-عام نوع مزود_خدمات_ذاكرة_هدف =
-    | مكتبة_قياسية
-    | غير_متاح
-;
+عام تعداد مزود_خدمات_ذاكرة_هدف {
+    مكتبة_قياسية,
+    غير_متاح,
+}
 
 عام عرف مزود_خدمات_ذاكرة_للهدف(الهدف: &واصف_هدف): مزود_خدمات_ذاكرة_هدف {
     إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.ويب_أسمبلي()

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COPY-WITH-DROP
+// نظير: tests/ar/language/ownership/reject_copy_with_drop.sn
+// A copy of a value that owns memory would share that memory: a struct that
+// holds text implements Clone, never Copy.
+struct named_tag { title: string }
+
+impl Clone for named_tag {
+    def clone(self: &Self): Self { return { title: clone(&self.title) }; }
+}
+
+impl Copy for named_tag { }
+
+def main(): int { return 0; }

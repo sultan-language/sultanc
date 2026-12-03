@@ -20,7 +20,7 @@ def make(n: int): vector int {
     while (i < n) { append(v, i); i := i + 1; }
     return v;
 }
-type Bag = { items: vector int };
+struct Bag { items: vector int }
 
 def round(k: int): int {
     let v: mutable vector int = [1, 2, 3];

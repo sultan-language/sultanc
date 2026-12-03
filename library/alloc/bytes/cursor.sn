@@ -1,10 +1,10 @@
 استورد نصوص.من_بايتات;
 // Bounds-checked byte cursor for binary protocols and parsers. It owns no I/O;
 // callers provide an already available byte vector.
-عام نوع مؤشر_بايتات = {
+عام بنية مؤشر_بايتات {
     البايتات: متجه ط8,
     الموضع: طبيعي
-};
+}
 
 عام عرف أنشئ_مؤشر_بايتات(البايتات: &متجه ط8): مؤشر_بايتات {
     // The cursor owns its bytes: an independent copy of the borrowed input.

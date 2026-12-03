@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-FOR-NOT-ITERABLE
+// نظير: tests/ar/language/for_in/reject_for_not_iterable.sn
+// A `for … in` loop iterates a type implementing IntoIterator or Iterator;
+// a struct implementing neither cannot be iterated.
+struct point { x: int, y: int }
+
+def main(): int {
+    let p: point = { x: 1, y: 2 };
+    for item in p { }
+    return 0;
+}

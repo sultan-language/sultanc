@@ -6,6 +6,6 @@ import std.debug.assert;
 public def triple(x: int): int { return x * 3; }
 
 @@test
-def dependency_test_is_not_run(): void {
+def dependency_test_is_not_run(): unit {
     assert(triple(1) == 4);
 }

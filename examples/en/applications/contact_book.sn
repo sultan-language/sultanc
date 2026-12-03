@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.text.compare;
 
-type Contact = { name: string, phone: string };
+struct Contact { name: string, phone: string }
 
 def main(): int {
     let contacts: vector Contact = [

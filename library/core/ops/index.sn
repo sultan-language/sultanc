@@ -1,0 +1,22 @@
+// std.ops.index (المكتبة.عوامل.فهارس): indexing a type that is not built-in
+// (docs/en/reference/traits.md, "Operator traits"). The compiler knows each
+// trait by this module's key and its name
+// (compiler/frontend/types/language_traits.sn): `v[k]` on such a type is
+// `*Index.at(&v, k)`, `&v[k]` is `Index.at(&v, k)`, and `v[k] := x` and
+// `&mutable v[k]` are through `IndexMutable.at_mutable(&mutable v, k)`; a
+// slice `v[a..b]` is `v[a..b]` with the range as the key. Built-in vectors,
+// slices and text keep their own indexing and slicing.
+//
+// This module joins every program (frontend/semantic_pipeline.sn,
+// حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
+
+عام سمة فهرسة<المفتاح> {
+    نوع الناتج;
+    عرف عند(هذا: &الذات, المفتاح: المفتاح): &الذات.الناتج;
+}
+عام مرادف Index = فهرسة;
+
+عام سمة فهرسة_متغيرة<المفتاح>: فهرسة<المفتاح> {
+    عرف عند_متغير(هذا: &متغير الذات, المفتاح: المفتاح): &متغير الذات.الناتج;
+}
+عام مرادف IndexMutable = فهرسة_متغيرة;

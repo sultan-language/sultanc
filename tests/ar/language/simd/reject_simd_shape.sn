@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-SIMD-SHAPE
+// نظير: tests/en/language/simd/reject_simd_shape.sn
+// السبب: simd.unsupported-shape. ثلاثة مسارات ع32 تملأ 96 بتا لا 128.
+استورد المكتبة.حزم;
+
+عرف الرئيسية(): عدد {
+    ليكن ق: حزمة<ع32، 3> = املأ(1.0);
+    أرجع 0;
+}

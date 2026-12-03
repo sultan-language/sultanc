@@ -1,0 +1,6 @@
+خطأ[SULTANC-CALL-UNKNOWN-ARGUMENT-NAME]: ليس للدالة ⁨`area_of`⁩ معامل اسمه ⁨`hieght`⁩؛ هل تقصد ⁨`height`⁩؟
+  --> tests/en/diagnostics/e2e/named_argument_unknown.sn:8:23..8:29
+   |
+ 8 |     return area_of(2, hieght: 3);
+   |                       ^^^^^^
+   |

@@ -6,9 +6,10 @@
 // relocatable inputs; only Target facts and object-format rules matter after that point.
 // 32-bit: a position in the link plan, made only by معرف_مدخل_ربط_من, which
 // checks it (ط32_متحقق, compiler/source/span.sn).
-عام نوع معرف_مدخل_ربط = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_مدخل_ربط {
     القيمة: ط32
-};
+}
 
 عام عرف معرف_مدخل_ربط_من(القيمة: طبيعي): معرف_مدخل_ربط {
     ليكن المعرف: معرف_مدخل_ربط = { القيمة: ط32_متحقق(القيمة) };
@@ -22,11 +23,12 @@
     أرجع المعرف_الأول.القيمة == المعرف_الثاني.القيمة;
 }
 
-عام نوع صنف_مدخل_ربط =
-    | كائن
-    | أرشيف
-    | مكتبة_ديناميكية
-;
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد صنف_مدخل_ربط {
+    كائن,
+    أرشيف,
+    مكتبة_ديناميكية,
+}
 
 // How an input entered the plan. Inputs keep the order in which they were
 // added, which is the link order; provenance records why each one is there:
@@ -44,19 +46,20 @@
 // nor passed to a delegated linker.
 // Previously the plan held no provenance, and every consumer re-parsed the
 // scripts and matched the following inputs' paths to recover it.
-عام نوع أصل_مدخل_ربط =
-    | مباشر
-    | من_سكربت بنوع (معرف_مدخل_ربط, منطقي)
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد أصل_مدخل_ربط {
+    مباشر,
+    من_سكربت بنوع (معرف_مدخل_ربط, منطقي),
+}
 
-عام نوع مدخل_ربط = {
+عام بنية مدخل_ربط {
     المعرف: معرف_مدخل_ربط,
     الصنف: صنف_مدخل_ربط,
     البايتات: متجه ط8,
     المسار: اختياري نص,
     الأصل: أصل_مدخل_ربط,
     سكربت_جنو: منطقي
-};
+}
 
 عام عرف مدخل_ربط_سكربت_جنو(المدخل: &مدخل_ربط): منطقي {
     أرجع (*المدخل).سكربت_جنو;
@@ -136,12 +139,12 @@
     أرجع أنشئ_مدخل_ربط(المعرف, صنف_مدخل_ربط.كائن(), البايتات);
 }
 
-عام نوع اعتماد_مكتبة_ديناميكية_ربط = {
+عام بنية اعتماد_مكتبة_ديناميكية_ربط {
     الاسم: متجه ط8,
     دليل_البحث: اختياري متجه ط8,
     // The dynamic-library input that defines this dependency's symbols.
     المدخل: اختياري معرف_مدخل_ربط
-};
+}
 
 عام عرف اعتماد_مكتبة_ديناميكية_باسم(
     الاسم: متجه ط8
@@ -177,19 +180,19 @@
 // host, valid only for outputs whose target is that host
 // (link/dependency/llvm.sn). المسار is the file the host loader mapped;
 // هدف_المضيف is the registered host target of the compiler that found it.
-عام نوع بيانات_مكتبة_إل_إل_في_إم_المضيف_ربط = {
+عام بنية بيانات_مكتبة_إل_إل_في_إم_المضيف_ربط {
     المسار: نص,
     هدف_المضيف: معرف_هدف
-};
+}
 
 // Facts about the compiler's environment that a link may use. SultanC runs
 // no external linker program, so the plan records no linker tool; the only
 // such fact is the host libLLVM (link/dependency/llvm.sn). Previously ELF,
 // WebAssembly and SPIR-V plans also named ld.lld, wasm-ld or spirv-link and
 // the ELF loader and library search paths handed to them.
-عام نوع بيانات_أداة_ربط = {
+عام بنية بيانات_أداة_ربط {
     إل_إل_في_إم_المضيف: اختياري بيانات_مكتبة_إل_إل_في_إم_المضيف_ربط
-};
+}
 
 عام عرف بيانات_أداة_ربط_فارغة(): بيانات_أداة_ربط {
     ليكن البيانات: بيانات_أداة_ربط = {
@@ -198,17 +201,19 @@
     أرجع البيانات;
 }
 
-عام نوع نوع_خرج_ربط =
-    | تنفيذي
-    | مكتبة_مشتركة
-    | كائن_مترابط
-    | وحدة_هدف
-;
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد نوع_خرج_ربط {
+    تنفيذي,
+    مكتبة_مشتركة,
+    كائن_مترابط,
+    وحدة_هدف,
+}
 
-عام نوع سياسة_تجريد_ربط =
-    | احتفظ_بالكل
-    | جرد_غير_المستخدم
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد سياسة_تجريد_ربط {
+    احتفظ_بالكل,
+    جرد_غير_المستخدم,
+}
 
 // A function the program declares as imported from a named platform library
 // (`خارجي «kernel32.dll» عرف GetLastError(): ط32;`). الرمز is the canonical
@@ -219,14 +224,14 @@
 // library of each import travels to the linker); WebAssembly objects carry
 // their import modules themselves. Previously the compiler held fixed
 // per-target symbol tables (runtime_symbol_query_context.sn).
-عام نوع استيراد_مكتبة_مصرح_ربط = {
+عام بنية استيراد_مكتبة_مصرح_ربط {
     الرمز: متجه ط8,
     المكتبة: متجه ط8
-};
+}
 
 // TargetID is the only target identity carried by the plan. Backend identity is
 // deliberately absent: a linker must accept any conforming object producer.
-عام نوع خطة_ربط = {
+عام بنية خطة_ربط {
     الهدف: معرف_هدف,
     الخرج: نوع_خرج_ربط,
     المدخلات: متجه مدخل_ربط,
@@ -237,7 +242,7 @@
     رمز_الدخول: اختياري متجه ط8,
     سياسة_التجريد: سياسة_تجريد_ربط,
     الاستيرادات_المصرحة: متجه استيراد_مكتبة_مصرح_ربط
-};
+}
 
 عرف انسخ_بايتات_خطة_ربط(المصدر: &متجه ط8): متجه ط8 {
     ليكن الناتج: متغير متجه ط8 = [];

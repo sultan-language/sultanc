@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-NOT-CALLED]: `area` is a method: call it, `c.area()`, or name it, `Shape.area`
+  --> tests/en/diagnostics/e2e/method_not_called.sn:11:20..11:24
+    |
+ 11 |     let n: int = c.area;
+    |                    ^^^^
+    |

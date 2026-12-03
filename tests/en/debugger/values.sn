@@ -9,9 +9,9 @@ import std.io.println;
 import std.text.number;
 import "helpers/math.sn";
 
-type Point = { x: int, y: int };
-type Big = { a: int, b: int, c: int, label: string };
-type Shape = | Square of int | Rect of Point | Empty;
+struct Point { x: int, y: int }
+struct Big { a: int, b: int, c: int, label: string }
+enum Shape { Square of int, Rect of Point, Empty }
 
 let counter_global: int = 7;
 
@@ -28,7 +28,7 @@ def area(shape: Shape): int {
     | Shape.Empty -> { return 0; };
 }
 
-def bump(target: &mutable int): void {
+def bump(target: &mutable int): unit {
     *target := *target + 1;                                 // BP:bump
 }
 

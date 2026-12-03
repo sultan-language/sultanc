@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: as_borrowed_move.en.stderr
 // `all` and `a` would own the same storage: the arm borrows its scrutinee, so
 // `all` is a view and cannot move.
-type Named = | One of string | Two of (string, string);
+enum Named { One of string, Two of (string, string) }
 def take(n: Named): int { return 1; }
 def f(n: Named): int {
     match n with

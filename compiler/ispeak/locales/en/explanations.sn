@@ -9,7 +9,7 @@
 عام عرف نص_شرح_عنصر_نحوي_غير_صالح(): نص { أرجع «A top-level declaration is malformed. Check the keyword, name and body of the declaration.»; }
 عام عرف نص_شرح_فاصلة_منقوطة_في_غير_موضعها(): نص { أرجع «A semicolon is placed where the grammar does not allow one. Move it to the end of the statement.»; }
 عام عرف نص_شرح_تهجئة_كلمة_محجوزة_غير_معروفة(): نص { أرجع «This word looks like a misspelled keyword. Use the suggested keyword spelling.»; }
-عام عرف نص_شرح_تهجئة_مهجورة(): نص { أرجع «This old spelling is still accepted for one release and will then be removed. Replace it with the new spelling the message names.»; }
+عام عرف نص_شرح_تهجئة_سابقة(): نص { أرجع «This spelling was renamed and is no longer accepted. Write the new spelling the message names; the fix writes it for you.»; }
 عام عرف نص_شرح_عبارة_بلا_عملية(): نص { أرجع «This statement does nothing. A statement must call a function or assign a value.»; }
 عام عرف نص_شرح_نوع_ناتج_دالة_مفقود(): نص { أرجع «Every function must declare its return type. Add the type after the parameter list.»; }
 عام عرف نص_شرح_خطأ_معجمي(): نص { أرجع «The source contains characters that do not form a valid token. Remove or correct them.»; }
@@ -70,7 +70,7 @@
 عام عرف نص_شرح_استخدام_قبل_التهيئة(): نص { أرجع «The variable is read before it has a value. Assign it on every path before use.»; }
 عام عرف نص_شرح_استخدام_بعد_النقل(): نص { أرجع «Value used after move. Find the move in the related spans.»; }
 عام عرف نص_شرح_تعارض_ملكية_عند_الدمج(): نص { أرجع «A local holds a value on one path and none, moved, released or borrowed differently on another, and the paths join. Give it the same state on every path before the join.»; }
-عام عرف نص_شرح_تجميع_غير_مدعوم(): نص { أرجع «SultanC does not compile asm yet, at module level or in functions. Write the code in C and import the file, or write it in SultanC.»; }
+عام عرف نص_شرح_تجميع_غير_مدعوم(): نص { أرجع «SultanC has no inline assembly. `std.intrinsics` counts bits, swaps bytes, rotates, hints a spin, fences and reads the cycle counter; other machine code goes in a `.s` file whose object is linked in.»; }
 عام عرف نص_شرح_بدائي_غير_مستدعى(): نص { أرجع «A built-in function such as `append` or `length` is only called with its arguments, as in `append(v, x)`: it cannot be stored, returned or assigned.»; }
 عام عرف نص_شرح_مطابقة_تعبيرية_بلا_قيمة(): نص { أرجع «A match used as an expression takes its value from the arm that matches, so at least one arm ends with a value: `| p -> value` or `| p -> { statements; value }`.»; }
 عام عرف نص_شرح_ذراع_مطابقة_بلا_قيمة(): نص { أرجع «An arm of a match expression without a final value must not finish: on every path its block returns, leaves or continues a loop, or panics. Give the arm a final expression without `;`, or end it so.»; }
@@ -80,16 +80,92 @@
 عام عرف نص_شرح_فرع_إذا_بلا_قيمة(): نص { أرجع «A branch of an `if` used as a value without a final value must not finish: on every path it returns, leaves or continues a loop, or panics. Give the branch a final expression without `;`, or end it so.»; }
 عام عرف نص_شرح_ربط_صف_غير_صالح(): نص { أرجع «`let (a, b): T = e;` gives each name its element for the rest of the block. Its pattern holds only names, `_` and nested tuples, in a block's statements; to test a value against other patterns, use `match`.»; }
 عام عرف نص_شرح_ربط_صف_بنوع_غير_مطابق(): نص { أرجع «A tuple `let` writes the Type of what it takes apart: a tuple with one element for each name or `_`, and a tuple for each nested pattern: `let (a, (b, _)): (int, (string, bool)) = e;`.»; }
-عام عرف نص_شرح_مقطع_نص_غير_صالح(): نص { أرجع «Slice text with `&s[a..b]`: a read-only `&string` over bytes a through b, with no copy. `&mutable s[a..b]` is not allowed (a write could split a character), and `s[a..b]` needs the `&`.»; }
+عام عرف نص_شرح_صيغة_تصريح_سابقة(): نص { أرجع «Declare a record `struct Name { field: T }` and an enum `enum Name { A of T, B }`, with no `=` or `;`. `type` declares an alias only (`type Name = T;`). The fix rewrites it.»; }
+عام عرف نص_شرح_اسم_نوع_محجوز(): نص { أرجع «The compiler owns the core trait names (Display, Debug, Eq, Ord, Add, Iterator, Copy, Clone, Send, Sync and others): no type, struct, enum or trait is declared with one.»; }
+عام عرف نص_شرح_سمة_ليست_نوعا(): نص { أرجع «A trait names methods a type implements; it has no values. Write the type that implements it.»; }
+عام عرف نص_شرح_عضو_سمة_مكرر(): نص { أرجع «Each method name is declared once in a trait. Remove or rename the second declaration.»; }
+عام عرف نص_شرح_مستقبل_سمة_غير_صالح(): نص { أرجع «A method's receiver self is its first parameter, of type Self, &Self or &mutable Self.»; }
+عام عرف نص_شرح_ليست_سمة(): نص { أرجع «In impl TRAIT for TYPE the first name is a trait. Write impl TYPE for the type's own methods.»; }
+عام عرف نص_شرح_دالة_تنفيذ_مفقودة(): نص { أرجع «An impl of a trait defines every method the trait gives no default body.»; }
+عام عرف نص_شرح_دالة_تنفيذ_مجهولة(): نص { أرجع «An impl of a trait defines only the trait's methods. Put other methods in an impl of the type itself.»; }
+عام عرف نص_شرح_توقيع_تنفيذ_غير_مطابق(): نص { أرجع «A method of an impl has the parameters and result its trait declares, with Self as the impl's type.»; }
+عام عرف نص_شرح_تعارض_اسم_تنفيذ(): نص { أرجع «A type's fields, constructors and methods have distinct names. Rename the method.»; }
+عام عرف نص_شرح_علنية_دالة_سمة(): نص { أرجع «A trait's methods and the methods of its impls are visible where the trait is. Remove public.»; }
+عام عرف نص_شرح_تنفيذ_مكرر(): نص { أرجع «A type implements a trait once, so each call of the trait's methods selects one function.»; }
+عام عرف نص_شرح_تنفيذ_ذاتي_يتيم(): نص { أرجع «impl TYPE declares methods of a type in the package that declares the type; a built-in type's are the standard library's. Wrap the type in a struct of this package.»; }
+عام عرف نص_شرح_قيد_غير_محقق(): نص { أرجع «A trait's method is called for a type that implements the trait. Add the impl or call another function.»; }
+عام عرف نص_شرح_عدد_حجج_سمة(): نص { أرجع «A trait reference gives at most one type argument per parameter of the trait, and one for each parameter without a default; the defaults fill in the rest.»; }
+عام عرف نص_شرح_ترتيب_افتراضي_سمة(): نص { أرجع «A trait's type parameters without a default come first, so a reference that leaves its last arguments out takes their defaults: trait Plus<Rhs = Self>.»; }
+عام عرف نص_شرح_نوع_مرتبط_مجهول(): نص { أرجع «Self.X names an associated type its trait declares (type X;). An impl of the trait defines those only, and an impl of a type itself defines none.»; }
+عام عرف نص_شرح_نوع_تنفيذ_مفقود(): نص { أرجع «An impl of a trait defines each associated type the trait declares, once: type Output = vec2;.»; }
+عام عرف نص_شرح_معامل_تنفيذ_غير_مستعمل(): نص { أرجع «Each type parameter of an impl appears in the trait's arguments or the type, so every use of the impl gives it a type. Use it there or remove it.»; }
+عام عرف نص_شرح_تنفيذان_متداخلان(): نص { أرجع «Two impls of one trait may not apply to the same type, or a call would have two functions to choose from. Make their types differ or remove one.»; }
+عام عرف نص_شرح_تنفيذ_يتيم(): نص { أرجع «An impl of a trait another package declares names a type this package declares. Wrap the other package's type in a struct of this package.»; }
+عام عرف نص_شرح_تنفيذ_يتيم_غير_مغطى(): نص { أرجع «In an impl of another package's trait, a type parameter before the first local type may appear only inside another type, as in vector T, not alone or behind &.»; }
+عام عرف نص_شرح_حد_مفقود(): نص { أرجع «A body calls a trait method for a type parameter through its bounds. Add the bound that provides it: def f<T: Shape>(x: &T).»; }
+عام عرف نص_شرح_مساواة_مرتبطة_غير_محققة(): نص { أرجع «A bound such as I: Iterator<Item = int> fixes an associated type: the type given for I defines it as that type.»; }
+عام عرف نص_شرح_تجاوز_عمق_القيود(): نص { أرجع «Proving the bound went through 64 impls without ending, as when an impl requires the bound of a larger type. Simplify the bounds of the impls.»; }
+عام عرف نص_شرح_قيمة_بلا_حجم(): نص { أرجع «A type parameter written ?Sized may stand for a type with no size, so its values are used only behind a reference or a box: &T, box T.»; }
+عام عرف نص_شرح_قيد_سمة_مجهولة(): نص { أرجع «A bound names a trait: T: Shape. Check the name's spelling and that the trait is declared or imported.»; }
+عام عرف نص_شرح_أنواع_تحتاج_تصريحا(): نص { أرجع «A call gives each bounded type parameter a type from its arguments or the expected type. When neither does, write it: f<int>().»; }
+عام عرف نص_شرح_دورة_سمات_أم(): نص { أرجع «The supertraits of a trait may not lead back to it: with trait A: B and trait B: A no impl of either can come first.»; }
+عام عرف نص_شرح_سمة_أم_غير_منفذة(): نص { أرجع «trait Ord: Eq means that an impl of Ord for a type needs an impl of Eq for the same type. Add the impl of the supertrait.»; }
+عام عرف نص_شرح_قيد_نوع_مرتبط_غير_محقق(): نص { أرجع «A trait's associated type may carry bounds (type IntoIter: Iterator). Each impl's definition of it implements those traits.»; }
+عام عرف نص_شرح_عملية_بلا_قيد_مصرح(): نص { أرجع «No longer reported: an operator on a type parameter without the bound that provides it is SULTANC-BOUND-MISSING.»; }
+عام عرف نص_شرح_طريقة_مجهولة(): نص { أرجع «x.f() calls a field of x that holds a function, a method of the type of x, or a method of a trait in scope that the type implements. Check the name, or import the trait.»; }
+عام عرف نص_شرح_طريقة_غامضة(): نص { أرجع «Two traits in scope that the type implements give it a method of this name. Name the trait in the call: Shape.name(&c).»; }
+عام عرف نص_شرح_طريقة_غير_مستدعاة(): نص { أرجع «A method is not a value of x. Call it, x.area(), or name the function through its trait or type: Shape.area.»; }
+عام عرف نص_شرح_نقل_مستقبل_طريقة(): نص { أرجع «A method with the receiver self: Self takes the value, which cannot be moved out of a reference. Call it on a value, or clone it first.»; }
+عام عرف نص_شرح_نسخ_حقل_غير_منسوخ(): نص { أرجع «A read copies a Copy value, so every field and payload of a Copy type is Copy. Derive or implement Copy for the member's type, or leave Copy out.»; }
+عام عرف نص_شرح_نسخ_مع_تحرير(): نص { أرجع «A copy of a value that owns memory would share that memory. Implement Clone instead and call clone(&x) for an independent value.»; }
+عام عرف نص_شرح_اشتقاق_مفقود(): نص { أرجع «A read copies only a Copy type and moves any other; == of an enum needs Eq and a clone needs Clone. Derive Copy and Clone where copies are meant, Eq where enums are compared, or borrow.»; }
+عام عرف نص_شرح_اشتقاق_مجهول(): نص { أرجع «@@derive implements a trait from a type's members. It derives Eq, PartialEq, Ord, PartialOrd, Copy, Clone and Debug.»; }
+عام عرف نص_شرح_اشتقاق_عضو_غير_منفذ(): نص { أرجع «A derived impl reads each member through the trait, so every field and payload implements it. Derive or implement it for the member's type.»; }
+عام عرف نص_شرح_اشتقاق_يتطلب(): نص { أرجع «A derived trait may need another: Copy needs Clone. List both, @@derive(Copy, Clone), or implement the other one.»; }
+عام عرف نص_شرح_هدف_اشتقاق_غير_صالح(): نص { أرجع «@@derive generates impls from a declaration's fields or constructors, which only a struct or an enum has.»; }
+عام عرف نص_شرح_ديناميكي_غير_آمن(): نص { أرجع «A dyn type calls methods through a table: each takes &self or &mutable self, names Self nowhere else and has no type parameters. Mark any other one where Self: Sized.»; }
+عام عرف نص_شرح_ديناميكي_مرتبط_غير_محدد(): نص { أرجع «A dyn type fixes every associated type of its trait and of its supertraits: dyn Source<Item = int>.»; }
+عام عرف نص_شرح_ديناميكي_بالقيمة(): نص { أرجع «A dyn value or a str has no size known when the program is compiled. Hold it behind a reference or a box: &dyn Shape, box dyn Shape, &str.»; }
+عام عرف نص_شرح_ديناميكي_غير_منفذ(): نص { أرجع «&x becomes a &dyn Shape only when the type of x implements Shape, with the associated types the dyn type gives. Add the impl.»; }
+عام عرف نص_شرح_ديناميكي_طريقة_محددة_الحجم(): نص { أرجع «A method marked where Self: Sized is not in the table of a dyn type. Call it on a value of a type with a size.»; }
+عام عرف نص_شرح_ديناميكي_سمة_غير_تلقائية(): نص { أرجع «After its trait a dyn type names only auto traits, which a type holds through its structure: dyn Job + Send.»; }
+عام عرف نص_شرح_اسم_حجة_مجهول(): نص { أرجع «A named argument is a parameter's name or alias, a colon and the value: connect(&h, port: 8080). Check the spelling against the declaration.»; }
+عام عرف نص_شرح_حجة_مكررة(): نص { أرجع «Each parameter takes one argument: by position or by name, not both, and no name twice.»; }
+عام عرف نص_شرح_حجة_موضعية_بعد_مسماة(): نص { أرجع «Positional arguments come first, in parameter order; named ones follow, in their parameters' order: f(1, b: 2), not f(a: 1, 2).»; }
+عام عرف نص_شرح_حجة_مفقودة(): نص { أرجع «A parameter without a default takes an argument at every call, by position or by name.»; }
+عام عرف نص_شرح_افتراضي_غير_ثابت(): نص { أرجع «A default is a literal, a negated number, a named constant, a constructor of constants, the null pointer or [].»; }
+عام عرف نص_شرح_افتراضي_عام(): نص { أرجع «A default has one type at every call. Give the parameter a concrete type or drop the default.»; }
+عام عرف نص_شرح_حجة_مسماة_لقيمة_دالة(): نص { أرجع «Names and defaults belong to a declaration. Call the function by its name, or pass every argument by position.»; }
+عام عرف نص_شرح_افتراضي_في_تنفيذ(): نص { أرجع «An impl's method takes the trait method's names and defaults: declare the default on the trait.»; }
+عام عرف نص_شرح_تعارض_مرادف_معامل(): نص { أرجع «A parameter's names and aliases name it in a call; two parameters cannot share one. Rename the alias.»; }
+عام عرف نص_شرح_حجة_مسماة_خارج_الترتيب(): نص { أرجع «Arguments are evaluated as written: positional ones first, then named ones in their parameters' order, leaving out any with a default: f(a: 1, c: 3), not f(c: 3, a: 1).»; }
+عام عرف نص_شرح_خيط_غير_مرسل(): نص { أرجع «A value moved to another thread must be Send, and a closure is when all it captures is. A raw pointer is not: wrap it in a type with unsafe impl Send.»; }
+عام عرف نص_شرح_خيط_غير_متزامن(): نص { أرجع «A shared reference used from several threads needs a Sync referent. A type with raw pointers is not Sync unless its author writes unsafe impl Sync.»; }
+عام عرف نص_شرح_خيط_التقاط_استعارة(): نص { أرجع «A thread may outlive the frame that spawned it, so its closure must be Detached: it captures no reference or view. Move owned values in, or share an Arc.»; }
+عام عرف نص_شرح_تنفيذ_سمة_تلقائية(): نص { أرجع «Send, Sync and Detached hold through a type's members. Where they do not, unsafe impl adds one: its author vouches for what the type's raw pointers reach.»; }
+عام عرف نص_شرح_تنفيذ_خطر_غير_مطابق(): نص { أرجع «An unsafe trait states a promise the compiler cannot check, and each of its impls is written unsafe impl. An impl of any other trait is written without unsafe.»; }
+عام عرف نص_شرح_سمة_تلقائية_محجوزة(): نص { أرجع «Only core declares auto traits: Send, Sync and Detached, which the compiler proves from a type's structure. Declare an ordinary trait instead.»; }
+عام عرف نص_شرح_عالمي_متغير_خارج_الخطر(): نص { أرجع «Any thread may reach a writable module variable through any call. Access it inside unsafe, saying why it is single-threaded, or make it an atomic.»; }
+عام عرف نص_شرح_خيط_نطاق_هارب(): نص { أرجع «A thread_scope and its scoped_handle values live only inside the scope call, which joins every thread spawned in it before it returns.»; }
+عام عرف نص_شرح_لكل_غير_قابل_للتكرار(): نص { أرجع «for x in e iterates e through IntoIterator, and an iterator iterates itself. Implement one of them for the type, or iterate a vector or a range.»; }
+عام عرف نص_شرح_لكل_نص_مباشر(): نص { أرجع «Text holds bytes and characters, so a loop names which it takes: for b in s.bytes() { ... } or for c in s.chars() { ... }.»; }
+عام عرف نص_شرح_نمط_لكل_غير_صالح(): نص { أرجع «A for pattern binds each item: a name, _ or a tuple of them. Test the item in the body with a match.»; }
+عام عرف نص_شرح_نمط_لكل_عبر_مرجع(): نص { أرجع «A tuple pattern takes apart a tuple, not a reference to one. Bind the item to a name and read its fields through it.»; }
+عام عرف نص_شرح_حدا_مدى_مختلفان(): نص { أرجع «Both ends of a range have one type. Convert one of them with as.»; }
+عام عرف نص_شرح_حرفي_عامل_ملتبس(): نص { أرجع «Impls of the operator's trait take more than one number type here. Give the literal its type: 2.0 as f64.»; }
+عام عرف نص_شرح_فهرسة_غير_قابلة_للكتابة(): نص { أرجع «v[k] := x and &mutable v[k] write through IndexMutable. Implement it for the type, or only read the element.»; }
+عام عرف نص_شرح_ترتيب_جزئي_فقط(): نص { أرجع «A PartialOrd type may hold unordered values, as a float NaN is. Ord needs a total order: compare with partial_cmp, or order by an integer key.»; }
+عام عرف نص_شرح_شكل_حزمة_غير_مدعوم(): نص { أرجع «A SIMD type `simd<T, N>` names N lanes of a number type T that fill 128 bits (`simd<f32, 4>`, `simd<u8, 16>`, `simd<f64, 2>`), and needs std.simd imported, where its operations are.»; }
+عام عرف نص_شرح_مقطع_نص_غير_صالح(): نص { أرجع «`&s[a..b]` is a read-only `&string` over the bytes from a up to b (`..=` includes b), with no copy. `&mutable s[a..b]` is not allowed; `s[a..b]` needs the `&`.»; }
 عام عرف نص_شرح_منشئ_تمهيدي_بلا_نوع(): نص { أرجع «`none`, `ok(x)` and `err(e)` take their option or result type from where they stand: a declared type, a parameter, a returned value. Here nothing gives one; name the value first: `let found: option int = none;`.»; }
 عام عرف نص_شرح_ربط_صف_قابل_للتغيير(): نص { أرجع «In a tuple `let` only a writable view `mutable [] T` is written `mutable`. To change a value taken out, copy it into its own `let name: mutable T = name;`.»; }
 عام عرف نص_شرح_مورد_محرر(): نص { أرجع «The resource is used after it was released. Use it before the release, or do not release it yet.»; }
 عام عرف نص_شرح_تعارض_استعارة(): نص { أرجع «A borrow conflicts with another active borrow of the same value. End one borrow first.»; }
 عام عرف نص_شرح_هروب_مرجع(): نص { أرجع «A reference outlives the value it points to. Return or store the value instead.»; }
 عام عرف نص_شرح_عملية_غير_آمنة(): نص { أرجع «This operation is only allowed inside an explicit unsafe scope.»; }
-عام عرف نص_شرح_التقاط_خيط_مؤشر_خام(): نص { أرجع «Nothing synchronizes what a raw pointer points to. Share the value through an Arc with a Mutex or an atomic, or spawn inside unsafe.»; }
-عام عرف نص_شرح_التقاط_خيط_مرجع(): نص { أرجع «The thread may outlive the borrowed storage. Move an owned value into the closure, or share it through an Arc.»; }
-عام عرف نص_شرح_التقاط_خيط_مشترك_غير_ذري(): نص { أرجع «Every thread shares a writable module variable without atomicity. Use an atomic, a Mutex or an Arc instead.»; }
+عام عرف نص_شرح_التقاط_خيط_مؤشر_خام(): نص { أرجع «No longer reported: a spawned closure that captures a raw pointer is SULTANC-THREAD-NOT-SEND.»; }
+عام عرف نص_شرح_التقاط_خيط_مرجع(): نص { أرجع «No longer reported: a spawned closure that captures a borrow is SULTANC-THREAD-BORROW-CAPTURE.»; }
+عام عرف نص_شرح_التقاط_خيط_مشترك_غير_ذري(): نص { أرجع «No longer reported: a writable module variable used outside unsafe is SULTANC-SAFETY-MUTABLE-GLOBAL.»; }
 عام عرف نص_شرح_فهرس_خارج_الحدود(): نص { أرجع «The index is outside the bounds of the collection. Check the index against the length.»; }
 عام عرف نص_شرح_نمط_غير_شامل(): نص { أرجع «Pattern match misses possible values. Cover the missing cases.»; }
 عام عرف نص_شرح_نمط_غير_قابل_للوصول(): نص { أرجع «An earlier pattern already covers this one, so it never runs. Remove or reorder it.»; }
@@ -127,7 +203,7 @@
 عام عرف نص_شرح_رمز_ربط_بنوع_غير_متطابق(): نص { أرجع «A symbol is defined as one kind, such as data, and used as another, such as a function. Make both agree.»; }
 عام عرف نص_شرح_رمز_خارجي_بتوقيعين(): نص { أرجع «Every external declaration of one linker symbol must declare the same parameter and result types. Keep one extern for the symbol and reach other shapes through ordinary functions.»; }
 عام عرف نص_شرح_معالج_انهيار_غير_صالح(): نص { أرجع «A program has at most one `@@panic_handler` besides std's. It takes the message (`text`) and never returns: every path ends in `exit`, `panic` or an endless loop.»; }
-عام عرف نص_شرح_مخصص_عام_غير_صالح(): نص { أرجع «Mark all three or none: `@@global_alloc` (size: W): W, `@@global_realloc` (address: W, size: W): W, `@@global_dealloc` (address: W): void, W the pointer-width unsigned integer.»; }
+عام عرف نص_شرح_مخصص_عام_غير_صالح(): نص { أرجع «Mark all three or none: `@@global_alloc` (size: W): W, `@@global_realloc` (address: W, size: W): W, `@@global_dealloc` (address: W): unit, W the pointer-width unsigned integer.»; }
 عام عرف نص_شرح_رمز_خارجي_غير_مدعوم(): نص { أرجع «The linker cannot bind this external symbol for the target. Provide it from a supported library.»; }
 عام عرف نص_شرح_إعادة_توطين_غير_مدعومة(): نص { أرجع «The output needs a relocation its object format cannot express. Try another backend or target.»; }
 عام عرف نص_شرح_صيغة_كائن_غير_مدعومة_للهدف(): نص { أرجع «Object files of this format cannot be written for this target. Pick a supported target or backend.»; }
@@ -187,7 +263,7 @@
     | مفتاح_شرح.عنصر_نحوي_غير_صالح -> { أرجع نص_شرح_عنصر_نحوي_غير_صالح(); }
     | مفتاح_شرح.فاصلة_منقوطة_في_غير_موضعها -> { أرجع نص_شرح_فاصلة_منقوطة_في_غير_موضعها(); }
     | مفتاح_شرح.تهجئة_كلمة_محجوزة_غير_معروفة -> { أرجع نص_شرح_تهجئة_كلمة_محجوزة_غير_معروفة(); }
-    | مفتاح_شرح.تهجئة_مهجورة -> { أرجع نص_شرح_تهجئة_مهجورة(); }
+    | مفتاح_شرح.تهجئة_سابقة -> { أرجع نص_شرح_تهجئة_سابقة(); }
     | مفتاح_شرح.عبارة_بلا_عملية -> { أرجع نص_شرح_عبارة_بلا_عملية(); }
     | مفتاح_شرح.نوع_ناتج_دالة_مفقود -> { أرجع نص_شرح_نوع_ناتج_دالة_مفقود(); }
     | مفتاح_شرح.خطأ_معجمي -> { أرجع نص_شرح_خطأ_معجمي(); }
@@ -261,6 +337,74 @@
     | مفتاح_شرح.ربط_صف_قابل_للتغيير -> { أرجع نص_شرح_ربط_صف_قابل_للتغيير(); }
     | مفتاح_شرح.منشئ_تمهيدي_بلا_نوع -> { أرجع نص_شرح_منشئ_تمهيدي_بلا_نوع(); }
     | مفتاح_شرح.مقطع_نص_غير_صالح -> { أرجع نص_شرح_مقطع_نص_غير_صالح(); }
+    | مفتاح_شرح.صيغة_تصريح_سابقة -> { أرجع نص_شرح_صيغة_تصريح_سابقة(); }
+    | مفتاح_شرح.اسم_نوع_محجوز -> { أرجع نص_شرح_اسم_نوع_محجوز(); }
+    | مفتاح_شرح.سمة_ليست_نوعا -> { أرجع نص_شرح_سمة_ليست_نوعا(); }
+    | مفتاح_شرح.عضو_سمة_مكرر -> { أرجع نص_شرح_عضو_سمة_مكرر(); }
+    | مفتاح_شرح.مستقبل_سمة_غير_صالح -> { أرجع نص_شرح_مستقبل_سمة_غير_صالح(); }
+    | مفتاح_شرح.ليست_سمة -> { أرجع نص_شرح_ليست_سمة(); }
+    | مفتاح_شرح.دالة_تنفيذ_مفقودة -> { أرجع نص_شرح_دالة_تنفيذ_مفقودة(); }
+    | مفتاح_شرح.دالة_تنفيذ_مجهولة -> { أرجع نص_شرح_دالة_تنفيذ_مجهولة(); }
+    | مفتاح_شرح.توقيع_تنفيذ_غير_مطابق -> { أرجع نص_شرح_توقيع_تنفيذ_غير_مطابق(); }
+    | مفتاح_شرح.تعارض_اسم_تنفيذ -> { أرجع نص_شرح_تعارض_اسم_تنفيذ(); }
+    | مفتاح_شرح.علنية_دالة_سمة -> { أرجع نص_شرح_علنية_دالة_سمة(); }
+    | مفتاح_شرح.تنفيذ_مكرر -> { أرجع نص_شرح_تنفيذ_مكرر(); }
+    | مفتاح_شرح.تنفيذ_ذاتي_يتيم -> { أرجع نص_شرح_تنفيذ_ذاتي_يتيم(); }
+    | مفتاح_شرح.قيد_غير_محقق -> { أرجع نص_شرح_قيد_غير_محقق(); }
+    | مفتاح_شرح.عدد_حجج_سمة -> { أرجع نص_شرح_عدد_حجج_سمة(); }
+    | مفتاح_شرح.ترتيب_افتراضي_سمة -> { أرجع نص_شرح_ترتيب_افتراضي_سمة(); }
+    | مفتاح_شرح.نوع_مرتبط_مجهول -> { أرجع نص_شرح_نوع_مرتبط_مجهول(); }
+    | مفتاح_شرح.نوع_تنفيذ_مفقود -> { أرجع نص_شرح_نوع_تنفيذ_مفقود(); }
+    | مفتاح_شرح.معامل_تنفيذ_غير_مستعمل -> { أرجع نص_شرح_معامل_تنفيذ_غير_مستعمل(); }
+    | مفتاح_شرح.تنفيذان_متداخلان -> { أرجع نص_شرح_تنفيذان_متداخلان(); }
+    | مفتاح_شرح.تنفيذ_يتيم -> { أرجع نص_شرح_تنفيذ_يتيم(); }
+    | مفتاح_شرح.تنفيذ_يتيم_غير_مغطى -> { أرجع نص_شرح_تنفيذ_يتيم_غير_مغطى(); }
+    | مفتاح_شرح.حد_مفقود -> { أرجع نص_شرح_حد_مفقود(); }
+    | مفتاح_شرح.مساواة_مرتبطة_غير_محققة -> { أرجع نص_شرح_مساواة_مرتبطة_غير_محققة(); }
+    | مفتاح_شرح.تجاوز_عمق_القيود -> { أرجع نص_شرح_تجاوز_عمق_القيود(); }
+    | مفتاح_شرح.قيمة_بلا_حجم -> { أرجع نص_شرح_قيمة_بلا_حجم(); }
+    | مفتاح_شرح.قيد_سمة_مجهولة -> { أرجع نص_شرح_قيد_سمة_مجهولة(); }
+    | مفتاح_شرح.أنواع_تحتاج_تصريحا -> { أرجع نص_شرح_أنواع_تحتاج_تصريحا(); }
+    | مفتاح_شرح.دورة_سمات_أم -> { أرجع نص_شرح_دورة_سمات_أم(); }
+    | مفتاح_شرح.سمة_أم_غير_منفذة -> { أرجع نص_شرح_سمة_أم_غير_منفذة(); }
+    | مفتاح_شرح.قيد_نوع_مرتبط_غير_محقق -> { أرجع نص_شرح_قيد_نوع_مرتبط_غير_محقق(); }
+    | مفتاح_شرح.عملية_بلا_قيد_مصرح -> { أرجع نص_شرح_عملية_بلا_قيد_مصرح(); }
+    | مفتاح_شرح.طريقة_مجهولة -> { أرجع نص_شرح_طريقة_مجهولة(); }
+    | مفتاح_شرح.طريقة_غامضة -> { أرجع نص_شرح_طريقة_غامضة(); }
+    | مفتاح_شرح.طريقة_غير_مستدعاة -> { أرجع نص_شرح_طريقة_غير_مستدعاة(); }
+    | مفتاح_شرح.نقل_مستقبل_طريقة -> { أرجع نص_شرح_نقل_مستقبل_طريقة(); }
+    | مفتاح_شرح.نسخ_حقل_غير_منسوخ -> { أرجع نص_شرح_نسخ_حقل_غير_منسوخ(); }
+    | مفتاح_شرح.نسخ_مع_تحرير -> { أرجع نص_شرح_نسخ_مع_تحرير(); }
+    | مفتاح_شرح.اشتقاق_مفقود -> { أرجع نص_شرح_اشتقاق_مفقود(); }
+    | مفتاح_شرح.اشتقاق_مجهول -> { أرجع نص_شرح_اشتقاق_مجهول(); }
+    | مفتاح_شرح.اشتقاق_عضو_غير_منفذ -> { أرجع نص_شرح_اشتقاق_عضو_غير_منفذ(); }
+    | مفتاح_شرح.اشتقاق_يتطلب -> { أرجع نص_شرح_اشتقاق_يتطلب(); }
+    | مفتاح_شرح.هدف_اشتقاق_غير_صالح -> { أرجع نص_شرح_هدف_اشتقاق_غير_صالح(); }
+    | مفتاح_شرح.ديناميكي_غير_آمن -> { أرجع نص_شرح_ديناميكي_غير_آمن(); }
+    | مفتاح_شرح.ديناميكي_مرتبط_غير_محدد -> { أرجع نص_شرح_ديناميكي_مرتبط_غير_محدد(); }
+    | مفتاح_شرح.ديناميكي_بالقيمة -> { أرجع نص_شرح_ديناميكي_بالقيمة(); }
+    | مفتاح_شرح.ديناميكي_غير_منفذ -> { أرجع نص_شرح_ديناميكي_غير_منفذ(); }
+    | مفتاح_شرح.ديناميكي_طريقة_محددة_الحجم -> { أرجع نص_شرح_ديناميكي_طريقة_محددة_الحجم(); }
+    | مفتاح_شرح.ديناميكي_سمة_غير_تلقائية -> { أرجع نص_شرح_ديناميكي_سمة_غير_تلقائية(); }
+    | مفتاح_شرح.اسم_حجة_مجهول -> { أرجع نص_شرح_اسم_حجة_مجهول(); }
+    | مفتاح_شرح.حجة_مكررة -> { أرجع نص_شرح_حجة_مكررة(); }
+    | مفتاح_شرح.حجة_موضعية_بعد_مسماة -> { أرجع نص_شرح_حجة_موضعية_بعد_مسماة(); }
+    | مفتاح_شرح.حجة_مفقودة -> { أرجع نص_شرح_حجة_مفقودة(); }
+    | مفتاح_شرح.افتراضي_غير_ثابت -> { أرجع نص_شرح_افتراضي_غير_ثابت(); }
+    | مفتاح_شرح.افتراضي_عام -> { أرجع نص_شرح_افتراضي_عام(); }
+    | مفتاح_شرح.حجة_مسماة_لقيمة_دالة -> { أرجع نص_شرح_حجة_مسماة_لقيمة_دالة(); }
+    | مفتاح_شرح.افتراضي_في_تنفيذ -> { أرجع نص_شرح_افتراضي_في_تنفيذ(); }
+    | مفتاح_شرح.تعارض_مرادف_معامل -> { أرجع نص_شرح_تعارض_مرادف_معامل(); }
+    | مفتاح_شرح.حجة_مسماة_خارج_الترتيب -> { أرجع نص_شرح_حجة_مسماة_خارج_الترتيب(); }
+    | مفتاح_شرح.لكل_غير_قابل_للتكرار -> { أرجع نص_شرح_لكل_غير_قابل_للتكرار(); }
+    | مفتاح_شرح.لكل_نص_مباشر -> { أرجع نص_شرح_لكل_نص_مباشر(); }
+    | مفتاح_شرح.نمط_لكل_غير_صالح -> { أرجع نص_شرح_نمط_لكل_غير_صالح(); }
+    | مفتاح_شرح.نمط_لكل_عبر_مرجع -> { أرجع نص_شرح_نمط_لكل_عبر_مرجع(); }
+    | مفتاح_شرح.حدا_مدى_مختلفان -> { أرجع نص_شرح_حدا_مدى_مختلفان(); }
+    | مفتاح_شرح.حرفي_عامل_ملتبس -> { أرجع نص_شرح_حرفي_عامل_ملتبس(); }
+    | مفتاح_شرح.فهرسة_غير_قابلة_للكتابة -> { أرجع نص_شرح_فهرسة_غير_قابلة_للكتابة(); }
+    | مفتاح_شرح.ترتيب_جزئي_فقط -> { أرجع نص_شرح_ترتيب_جزئي_فقط(); }
+    | مفتاح_شرح.شكل_حزمة_غير_مدعوم -> { أرجع نص_شرح_شكل_حزمة_غير_مدعوم(); }
     | مفتاح_شرح.مورد_محرر -> { أرجع نص_شرح_مورد_محرر(); }
     | مفتاح_شرح.تعارض_استعارة -> { أرجع نص_شرح_تعارض_استعارة(); }
     | مفتاح_شرح.هروب_مرجع -> { أرجع نص_شرح_هروب_مرجع(); }
@@ -355,5 +499,13 @@
     | مفتاح_شرح.نداء_خارجي_تفسير_غير_مدعوم -> { أرجع نص_شرح_نداء_خارجي_تفسير_غير_مدعوم(); }
     | مفتاح_شرح.بدائي_آلة_تفسير_غير_مدعوم -> { أرجع نص_شرح_بدائي_آلة_تفسير_غير_مدعوم(); }
     | مفتاح_شرح.خلل_ثابت_داخلي -> { أرجع نص_شرح_خلل_ثابت_داخلي(); }
+    | مفتاح_شرح.خيط_غير_مرسل -> { أرجع نص_شرح_خيط_غير_مرسل(); }
+    | مفتاح_شرح.خيط_غير_متزامن -> { أرجع نص_شرح_خيط_غير_متزامن(); }
+    | مفتاح_شرح.خيط_التقاط_استعارة -> { أرجع نص_شرح_خيط_التقاط_استعارة(); }
+    | مفتاح_شرح.تنفيذ_سمة_تلقائية -> { أرجع نص_شرح_تنفيذ_سمة_تلقائية(); }
+    | مفتاح_شرح.تنفيذ_خطر_غير_مطابق -> { أرجع نص_شرح_تنفيذ_خطر_غير_مطابق(); }
+    | مفتاح_شرح.سمة_تلقائية_محجوزة -> { أرجع نص_شرح_سمة_تلقائية_محجوزة(); }
+    | مفتاح_شرح.عالمي_متغير_خارج_الخطر -> { أرجع نص_شرح_عالمي_متغير_خارج_الخطر(); }
+    | مفتاح_شرح.خيط_نطاق_هارب -> { أرجع نص_شرح_خيط_نطاق_هارب(); }
     ;
 }

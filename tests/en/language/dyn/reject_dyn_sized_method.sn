@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-SIZED-METHOD
+// نظير: tests/ar/language/dyn/reject_dyn_sized_method.sn
+// A method stated `where Self: Sized` is not in the table of a `dyn` type,
+// so it is not called on a `dyn` value.
+trait Figure {
+    def area(self: &Self): int;
+    def doubled(self: &Self): int where Self: Sized;
+}
+
+def again(f: &dyn Figure): int { return f.doubled(); }
+
+def main(): int { return 0; }

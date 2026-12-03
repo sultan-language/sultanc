@@ -1,0 +1,6 @@
+error[SULTANC-CALL-NAMED-ARGUMENT-ORDER]: named arguments follow the parameters' order: write `a` before `b`
+  --> tests/en/diagnostics/e2e/named_argument_order.sn:8:31..8:32
+   |
+ 8 |     return place_digits(b: 3, a: 2);
+   |                               ^
+   |

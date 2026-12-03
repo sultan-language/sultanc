@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.text.compare;
 
-type Item = { name: string, quantity: int };
+struct Item { name: string, quantity: int }
 
 def main(): int {
     let stock: mutable vector Item = [

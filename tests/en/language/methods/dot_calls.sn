@@ -1,0 +1,58 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/dot_calls.sn
+// Dot calls `x.f(a)` of a type's own methods and of a trait's methods, the
+// receiver adjusted to the method's first parameter. `self: &Self` borrows a
+// place (`c.area()` is `Shape.area(&c)`), takes a reference as it is
+// (`r.area()`), dereferences a reference to a reference (`rr.area()`) and
+// borrows what a box holds (`b.area()`); a temporary is borrowed for the call
+// (`make(3).area()`). `self: &mutable Self` borrows a writable place
+// (`c.grow(2)`) and reborrows through a `&mutable` (`m.grow(1)`). `self:
+// Self` copies a value that owns no memory, from a place and through a
+// reference. A default body calls the trait's methods on `self`.
+trait Shape {
+    def area(self: &Self): int;
+    def doubled(self: &Self): int { return self.area() * 2; }
+}
+
+@@derive(Copy, Clone)
+struct Circle { radius: int }
+
+impl Circle {
+    def new(radius: int): Circle {
+        let c: Circle = { radius: radius };
+        return c;
+    }
+    def grow(self: &mutable Self, by: int): unit {
+        self.radius := self.radius + by;
+    }
+    def size(self: Self): int { return self.radius; }
+}
+
+impl Shape for Circle {
+    def area(self: &Self): int { return self.radius * self.radius; }
+}
+
+def make(radius: int): Circle { return Circle.new(radius); }
+
+def main(): int {
+    let c: mutable Circle = Circle.new(1);
+    c.grow(2);
+    let a: int = c.area();
+    let r: &Circle = &c;
+    let from_reference: int = r.area();
+    let rr: & &Circle = &r;
+    let from_two: int = rr.area();
+    let m: &mutable Circle = &mutable c;
+    m.grow(1);
+    let copied: int = c.size();
+    let rc: &Circle = &c;
+    let through: int = rc.size();
+    let b: box Circle = box Circle.new(2);
+    let boxed: int = b.area();
+    let temporary: int = make(3).area();
+    let twice: int = c.doubled();
+    // 9 + 9 + 9 + 4 + 4 + 4 + 9 + 32 = 80
+    return a + from_reference + from_two + copied + through + boxed + temporary + twice - 38;
+}

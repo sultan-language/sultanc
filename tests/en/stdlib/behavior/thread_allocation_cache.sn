@@ -12,7 +12,7 @@ import std.os.allocation_cache;
 import std.thread.thread;
 import std.text.number;
 
-def work(): void {
+def work(): unit {
     let i: mutable int = 0;
     while (i < 20000) {
         let t: string = int_to_text(i * 7919);

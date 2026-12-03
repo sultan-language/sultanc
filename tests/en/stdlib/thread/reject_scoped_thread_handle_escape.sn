@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-SCOPE-ESCAPE
+// نظير: tests/ar/stdlib/thread/reject_scoped_thread_handle_escape.sn
+// `scope` joins its threads before it returns, so a scoped handle (or the
+// scope handle itself) cannot be its result.
+import std.thread.thread;
+
+def answer(): int { return 42; }
+
+def main(): int {
+    let h: mutable scoped_handle<int> = scope(
+        fn(s: &mutable thread_scope): scoped_handle<int> -> s.spawn(fn(): int -> answer())
+    );
+    return h.join();
+}

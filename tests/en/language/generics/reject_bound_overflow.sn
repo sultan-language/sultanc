@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-OVERFLOW
+// نظير: tests/ar/language/generics/reject_bound_overflow.sn
+// The only impl of Deep requires Deep of a larger type each time, so the
+// proof of `int: Deep` never ends.
+trait Deep {
+    def depth(self: &Self): int;
+}
+
+struct wrap<T> { inner: T }
+
+impl<T> Deep for T where wrap<T>: Deep {
+    def depth(self: &Self): int { return 1; }
+}
+
+def main(): int {
+    let n: int = 1;
+    return Deep.depth(&n);
+}

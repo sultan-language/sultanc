@@ -1,0 +1,19 @@
+# The packages of the trait tests that need another package: app (the tests
+# themselves) and geometry, a dependency of app.
+version = 1
+root = "app"
+
+[[package]]
+id = "app"
+source_root = "app"
+name = "app"
+
+[[package]]
+id = "geometry"
+source_root = "geometry"
+name = "geometry"
+
+[[edge]]
+from = "app"
+to = "geometry"
+name = "geometry"

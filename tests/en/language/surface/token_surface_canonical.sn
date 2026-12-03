@@ -1,4 +1,4 @@
-type Payload = | Empty | Value of int;
+enum Payload { Empty, Value of int }
 
 def main(): int {
     let result: int = 20;

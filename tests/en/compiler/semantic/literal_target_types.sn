@@ -1,5 +1,5 @@
 type Small = i16;
-type ByteBox = { value: u8 };
+struct ByteBox { value: u8 }
 
 def accept_all(a: i8, b: i16, c: i32, d: i64, e: u8, f: u16, g: u32, h: u64, i: Small): i32 {
     let local_i8: i8 = -128;

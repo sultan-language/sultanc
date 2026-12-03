@@ -69,14 +69,14 @@ wasmtime run --dir=. build/hello.wasm
 | الفئة | الأمثلة | ما تعرضه |
 |---|---|---|
 | `basics` | `arithmetic`, `hello`, `constants`, `integer_types` | الطباعة، والثوابت على مستوى الوحدة، والأعداد الصحيحة ثابتة العرض، والحرفيات الست عشرية، والتحويلات بـ `مثل`، والإخراج الست عشري والثنائي عبر std.fmt |
-| `control_flow` | `conditions`, `loops`, `for_loop`, `match_patterns` | `طالما`، و`لكل` بأسلوب C مع `اخرج_من_حلقة` و`تابع_حلقة`، و`طابق` على الأعداد الصحيحة والمديات والحروف والنصوص |
+| `control_flow` | `conditions`, `loops`, `for_loop`, `match_patterns` | `طالما`، و`لكل` بأسلوب C مع `اخرج` و`استمر`، و`طابق` على الأعداد الصحيحة والمديات والحروف والنصوص |
 | `functions` | `recursion`, `indirect_call`, `closures`, `higher_order` | الدوال بوصفها قيمًا، والدوال المغلقة التي تلتقط متغيرات وتُرجَع، والتحويل والترشيح والطي |
 | `numbers` | `floating_point` | العمليات الحسابية على `ع64` |
 | `math` | `float_math` | الجذور التربيعية، والوتر (`وتر64`)، والمتوسط والانحراف المعياري، والمقارنة بهامش تسامح |
 | `data` | `records`, `enums`, `shapes`, `tuples`, `type_aliases` | السجلات، والتعدادات، وأنواع البيانات الجبرية (ADTs) التي تحمل سجلات، والصفوف، و`نوع` و`مرادف` |
 | `generics` | `identity`, `maybe`, `stack` | أنواع البيانات الجبرية العامة، والسجلات والدوال العامة، وعدة تجسيدات |
-| `comptime` | `compile_time_values`, `specialization`, `decorators`, `reflection`, `compile_error` | تعابير وكتل `وقت_الترجمة`، ومعاملات `وقت_الترجمة`، والمزخرفات (decorators)، والانعكاس على الأنواع |
-| `memory` | `box_and_pointers` | `صندوق`، والمؤشرات الخام داخل `غير_آمن` |
+| `comptime` | `compile_time_values`, `specialization`, `decorators`, `reflection`, `compile_error` | تعابير وكتل `ترجمة`، ومعاملات `ترجمة`، والمزخرفات (decorators)، والانعكاس على الأنواع |
+| `memory` | `box_and_pointers` | `صندوق`، والمؤشرات الخام داخل `خطر` |
 | `ownership` | `references`, `moves_and_borrows` | النقل، والاستعارة المشتركة واستعارة `&متغير`، و`استنسخ` |
 | `collections` | `vector`, `slices`, `word_count`, `sorting`, `priority_queue`, `set`, `deque`, `ordered_map`, `bit_set` | الشرائح، والخريطة والمجموعة المبنيتان على التجزئة، والفرز والبحث الثنائي، والكومة، والطابور مزدوج الطرف، والخريطة المبنية على شجرة B (B-tree)، ومجموعة البتات |
 | `strings` | `text`, `builder`, `search_and_replace`, `unicode` | باني النصوص، والتقسيم، والدمج، وإزالة الفراغات الطرفية، والاستبدال والبحث، وUTF-8 والنص العربي |
@@ -97,7 +97,7 @@ wasmtime run --dir=. build/hello.wasm
 | `env` | `environment` | متغيرات البيئة، ومجلد العمل |
 | `fs` | `files`, `directories` | الملفات؛ وإنشاء المجلدات وسردها واجتيازها وإزالتها |
 | `process` | `arguments`, `exit_code`, `child_process` | الوسائط، و`اخرج`، وتشغيل برنامج آخر |
-| `ffi` | `extern_call` | استدعاء دالة C بـ `خارجي` و`غير_آمن` |
+| `ffi` | `extern_call` | استدعاء دالة C بـ `خارجي` و`خطر` |
 | `algorithms` | `binary_search`, `matrix_multiply`, `sieve`, `gcd`, `insertion_sort` | خوارزميات كلاسيكية، يُتحقق من نتائجها بمقارنتها بالمكتبة القياسية حيث يوجد فيها مقابل |
 | `programs` | `stack_machine` | مفسّر صغير: نوع بيانات جبري للتعليمات يُنفَّذ بـ `طابق` |
 | `modules` | `basic`, `public_api`, `selective_import`, `import_alias` | برامج متعددة الملفات، وتصريحات `عام`، و`من ... استورد`، و`استورد ... مثل` |

@@ -184,10 +184,10 @@
 }
 
 // A checked product: the wrapped value and the overflow flag (i1).
-عام نوع ضرب_مفحوص_إل_إل_في_إم = {
+عام بنية ضرب_مفحوص_إل_إل_في_إم {
     الناتج: مرجع_قيمة_إل_إل_في_إم,
     التجاوز: مرجع_قيمة_إل_إل_في_إم
-};
+}
 
 // Checked 64-bit multiplication from 32-bit halves, for targets without a
 // 128-bit product (wasm32, wasm64, SPARC V9, the 32-bit targets), where

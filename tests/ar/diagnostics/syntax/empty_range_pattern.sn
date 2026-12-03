@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-PATTERN
+// نظير: tests/en/diagnostics/syntax/empty_range_pattern.sn
+// خرج-تشخيص-عربي: empty_range_pattern.ar.stderr
+// خرج-تشخيص-إنجليزي: empty_range_pattern.en.stderr
+// نمط المدى نصف المفتوح `أ..ب` يقف قبل ب: فإذا لم تزد ب على أ فلا قيمة فيه،
+// وهذا خطأ تسمي مساعدته `أ..=ب`.
+عرف الرئيسية(): عدد {
+    ليكن ن: عدد = 5;
+    طابق ن مع
+    | 5..5 -> { أرجع 1; }
+    | _ -> { أرجع 0; };
+}

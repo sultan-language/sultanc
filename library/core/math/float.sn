@@ -33,10 +33,11 @@
 // placed with their top bit at bit 125 of a 128-bit integer, the one with the
 // smaller exponent is shifted right keeping a sticky bit, the two are added
 // or subtracted exactly, and the sum is rounded once to nearest, ties to even.
-نوع عدد_مزدوج_عائم = {
+@@اشتق(نسخ، استنساخ)
+بنية عدد_مزدوج_عائم {
     عالي: ط64,
     منخفض: ط64
-};
+}
 
 عرف قناع_بتات_عائم(العدد: ط64): ط64 {
     إذا (العدد >= 64) { أرجع ~(0 مثل ط64); };
@@ -140,10 +141,10 @@
 
 // The significand (with the implicit bit) and exponent of a finite nonzero
 // float, normalized so that value = significand * 2^(exponent - F).
-نوع مكونات_عائم_بتات = {
+بنية مكونات_عائم_بتات {
     الدلالة: ط64,
     الأس: عدد
-};
+}
 
 عرف فك_بتات_عائم(البتات: ط64, الكسر: ط64, الانحياز: ط64): مكونات_عائم_بتات {
     ليكن الحقل: ط64 = (البتات >> الكسر) & ((الانحياز * 2) + 1);

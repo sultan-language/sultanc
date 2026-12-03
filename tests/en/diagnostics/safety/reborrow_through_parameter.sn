@@ -2,9 +2,9 @@
 // تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
 // نظير: tests/ar/diagnostics/safety/reborrow_through_parameter.sn
 // `first` reads through `source`; the call may grow the vector it points into.
-type table = {
+struct table {
     items: vector int
-};
+}
 
 def grow(target: &mutable table): int {
     append((*target).items, 9);

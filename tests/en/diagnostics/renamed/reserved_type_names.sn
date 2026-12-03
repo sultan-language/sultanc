@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-RESERVED-TYPE-NAME
+// نظير: tests/ar/diagnostics/renamed/reserved_type_names.sn
+// خرج-تشخيص-عربي: reserved_type_names.ar.stderr
+// خرج-تشخيص-إنجليزي: reserved_type_names.en.stderr
+// The compiler owns the core traits' names in the type namespace: a type,
+// struct or enum may not take one. A value, a function, a field and a longer
+// name may: `Display_name`, a parameter `Eq`, a field `Iterator`.
+struct Display { width: int }
+enum Ord { Less, Equal, Greater }
+type Copy = int;
+struct Holder { Iterator: int }
+
+def Add(Eq: int, Sub: int): int { return Eq + Sub; }
+
+def main(): int {
+    let Display_name: int = Add(1, 2);
+    let h: Holder = { Iterator: Display_name };
+    return h.Iterator - 3;
+}

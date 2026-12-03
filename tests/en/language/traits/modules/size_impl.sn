@@ -1,0 +1,11 @@
+// A module of reject_impl_duplicate_across_modules.sn: a trait, a type and
+// its impl.
+public trait Size {
+    def size(self: &Self): int;
+}
+
+public struct parcel { kilos: int }
+
+impl Size for parcel {
+    def size(self: &Self): int { return self.kilos; }
+}

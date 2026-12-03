@@ -1,15 +1,51 @@
 استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.types.trait_table;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.source.span;
 
 // الهاش is below 1048573 (امزج_هاش_نوع reduces modulo it), so it is 32-bit;
-عام نوع مدخل_فهرس_نوع = {
+@@اشتق(نسخ، استنساخ)
+عام بنية مدخل_فهرس_نوع {
     الهاش: ط32,
     المعرف: معرف_نوع
-};
+}
+
+// A `dyn` type as a written Type names it, at the span it is written; مفحوص
+// once its trait reference has been checked (types/semantic_pipeline.sn,
+// افحص_الأنواع_الديناميكية).
+@@اشتق(نسخ، استنساخ)
+عام بنية نوع_ديناميكي_مكتوب {
+    النوع: معرف_نوع,
+    النطاق: نطاق,
+    مفحوص: منطقي
+}
+
+// The auto traits a written function type names after `+` (`fn(): unit +
+// Send`), with the span of the function type; مفحوص once each has been
+// checked to be an auto trait (types/semantic_pipeline.sn,
+// افحص_الأنواع_الديناميكية).
+@@اشتق(استنساخ)
+عام بنية سمات_دالة_مكتوبة {
+    السمات: متجه معرف_رمز,
+    النطاق: نطاق,
+    مفحوص: منطقي
+}
+
+// Why no `dyn` type may name a trait (SULTANC-DYN-NOT-OBJECT-SAFE): the
+// trait, the method that keeps it from it (none when the trait requires
+// `Self: Sized`), and the reason (صنف_خطأ_سمة_أنواع.ديناميكي_غير_آمن).
+@@اشتق(نسخ، استنساخ)
+عام بنية سبب_منع_ديناميكي {
+    السمة: معرف_رمز,
+    الطريقة: اختياري معرف_رمز,
+    السبب: ط8
+}
 
 // Canonical Type-owned context shape shared across Type consumers.
 // Mutation operations remain private to type_registry.sn; read-only consumers use semantic queries.
-عام نوع سجل_أنواع = {
+@@اشتق(استنساخ)
+عام بنية سجل_أنواع {
     الأنواع: متجه نوع_مقنن,
     فهرس_الأنواع: متجه اختياري مدخل_فهرس_نوع,
     // SymbolID is the canonical identity of a named declaration. Keep the named-Type
@@ -31,5 +67,91 @@
     // instance's definition can turn a "may hold one" into "free", never the
     // reverse. Emptied whenever a named Type's definition is set or the
     // instances are rebuilt.
-    خلو_المراجع: متجه ط8
-};
+    خلو_المراجع: متجه ط8,
+    // Every trait, every trait method and every impl of a trait
+    // (types/trait_table.sn).
+    السمات_المسجلة: متجه سمة_مسجلة,
+    دوال_السمات: متجه دالة_سمة_مسجلة,
+    تنفيذات_السمات: متجه تنفيذ_سمة_مسجل,
+    // The projections on type parameters, the own type parameters of
+    // methods, and the obligations the solver has proved or refuted
+    // (types/trait_solver.sn).
+    الإسقاطات_المسجلة: متجه إسقاط_مسجل,
+    معاملات_الأعضاء: متجه معاملات_دالة_عضو,
+    ذاكرة_الالتزامات: متجه مدخل_ذاكرة_التزام,
+    // core's `Copy` and `Clone` (types/language_traits.sn), when the loaded
+    // modules declare them: the solver implements both for the built-in
+    // types (types/trait_solver.sn, التزام_مدمج). Set by the Type pass.
+    رمز_سمة_النسخ: اختياري معرف_رمز,
+    رمز_سمة_الاستنساخ: اختياري معرف_رمز,
+    // core's auto traits `Send`, `Sync` and `Detached` (types/language_traits.sn),
+    // when the loaded modules declare them: the solver proves them from a
+    // type's structure (types/auto_traits.sn). Set by the Type pass.
+    رمز_سمة_الإرسال: اختياري معرف_رمز,
+    رمز_سمة_التزامن: اختياري معرف_رمز,
+    رمز_سمة_الاستقلال: اختياري معرف_رمز,
+    // The records of core.simd that `simd<T, N>` names (types/language_traits.sn,
+    // أول_موضع_نوع_حزمة): laid out as a vector, aligned to their size
+    // (backend/layout/layout_resolution.sn). Set by the
+    // Type pass.
+    رموز_أنواع_الحزم: متجه معرف_رمز,
+    // The sources whose migration warnings are reported (names/name_context.sn,
+    // مصادر_الترحيل), for the analysis of generic templates on MSIR, which
+    // reads the registry only (msir/ssf/template_legality.sn).
+    مصادر_الترحيل: متجه طبيعي,
+    // The `dyn` types written Types name (نوع_ديناميكي_مكتوب), the trait
+    // methods stated `where Self: Sized` (left out of every table), and the
+    // traits whose `Self` is `Sized` (`trait Owned: Sized`), which no `dyn`
+    // type names (docs/en/reference/traits.md, "Dynamic dispatch").
+    الديناميكية_المكتوبة: متجه نوع_ديناميكي_مكتوب,
+    الطرق_محددة_الحجم: متجه معرف_رمز,
+    السمات_محددة_الحجم: متجه معرف_رمز,
+    أسباب_منع_الديناميكية: متجه سبب_منع_ديناميكي,
+    // The auto traits written function types name (سمات_دالة_مكتوبة).
+    سمات_الدوال_المكتوبة: متجه سمات_دالة_مكتوبة,
+    // The traits declared `unsafe trait`: each impl of one is `unsafe impl`
+    // (core's auto traits are unsafe to implement too, types/auto_traits.sn).
+    السمات_الخطرة: متجه معرف_رمز,
+    // The language traits (types/language_traits.sn), by their position in
+    // that table, when the loaded modules declare them; set by the Type pass.
+    رموز_السمات_اللغوية: متجه اختياري معرف_رمز,
+    // The compiler's impls of the comparison and operator traits for the
+    // built-in types (types/trait_solver.sn, التزام_مدمج): per trait and
+    // kind of built-in type, the function that is its method. And the type
+    // parameters of those functions, whose operations their instances check
+    // (types/semantic_pipeline.sn, معامل_مدمج).
+    مدمجات_السمات: متجه مدمج_سمة_مسجل,
+    معاملات_المدمجات: متجه معرف_رمز,
+    // The declaration of std.iter's حرف_من_رمز__ (core/iter/iterator.sn), the
+    // one function whose `u32 as char` the Type pass and lowering accept: its
+    // source and its bytes (none when the loaded modules do not declare it).
+    له_تحويل_حرف: منطقي,
+    مصدر_تحويل_الحرف: ط32,
+    بداية_تحويل_الحرف: ط32,
+    نهاية_تحويل_الحرف: ط32,
+    // Scoped threads (types/scoped_threads.sn): the functions marked
+    // `@@scoped_spawn`, and the heads of their scope handle (the referent of
+    // the first parameter, `thread_scope`) and of their result
+    // (`scoped_handle`).
+    الدوال_المحدودة: متجه معرف_رمز,
+    رؤوس_النطاق: متجه معرف_رمز,
+    رؤوس_المقابض: متجه معرف_رمز
+}
+
+// The function that is the method of the compiler's impl of the trait
+// السمة at a built-in type of the kind الصنف (types/language_traits.sn,
+// صنف_مدمج_لسمة, by its position).
+// المعامل is the function's type parameter (the type it is the method at),
+// none for a function of one type (bool's and text's orderings).
+@@اشتق(نسخ، استنساخ)
+عام بنية مدمج_سمة_مسجل {
+    السمة: معرف_رمز,
+    الصنف: ط8,
+    الدالة: معرف_رمز,
+    المعامل: اختياري معرف_رمز,
+    // A container's clone (الصنف 100 on): its function's other type
+    // parameters, in order (a result's error type, a tuple's members).
+    المعامل_الثاني: اختياري معرف_رمز,
+    المعامل_الثالث: اختياري معرف_رمز,
+    المعامل_الرابع: اختياري معرف_رمز
+}

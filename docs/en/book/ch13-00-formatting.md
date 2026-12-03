@@ -96,7 +96,7 @@ text lines up as well as Latin text:
 import std.fmt.fmt;
 import std.io.print_formatted;
 
-type Item = { name: string, price: int };
+struct Item { name: string, price: int }
 
 def main(): int {
     let items: vector Item = [

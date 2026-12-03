@@ -1,0 +1,17 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-COMPTIME-PROHIBITED-EFFECT
+// نظير: tests/ar/stdlib/intrinsics/reject_cycle_counter_comptime.sn
+// The cycle counter reads the machine, so compile-time evaluation refuses
+// it (as it refuses the spin hint and the fences); the bit operations are
+// the intrinsics that run at compile time.
+import std.intrinsics.intrinsics;
+
+def main(): int {
+    comptime {
+        match cycle_counter() with
+        | result.ok(_) -> { }
+        | result.err(_) -> { };
+    }
+    return 0;
+}

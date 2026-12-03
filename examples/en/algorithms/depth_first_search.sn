@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-def walk(graph: &vector vector int, node: int, visited: &mutable vector bool, order: &mutable vector int): void {
+def walk(graph: &vector vector int, node: int, visited: &mutable vector bool, order: &mutable vector int): unit {
     if ((*visited)[node]) { return; };
     (*visited)[node] := true;
     append(*order, node);

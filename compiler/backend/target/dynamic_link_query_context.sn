@@ -4,9 +4,9 @@
 
 // Dynamic-loader facts are Target-owned. Libraries are explicit link inputs;
 // an unresolved symbol must never inject a system C runtime dependency.
-عام نوع إعداد_ربط_ديناميكي_هدف = {
+عام بنية إعداد_ربط_ديناميكي_هدف {
     مفسر_إلف: متجه ط8
-};
+}
 
 عرف بايتات_ربط_ديناميكي_من_نص(القيمة: &نص): متجه ط8 {
     ليكن البايتات: متغير متجه ط8 = [];

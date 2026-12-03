@@ -25,19 +25,30 @@ alef forms آ, أ and إ to ا and ignores tatweel
 | `else` | `وإلا` | Alternate branch |
 | `while` | `طالما` | While loop ("as long as") |
 | `for` | `لكل` | For loop |
-| `break` | `اخرج_من_حلقة` | Exit the current loop |
-| `continue` | `تابع_حلقة` | Continue the current loop |
-| `type` | `نوع` | Type declaration |
+| `break` | `اخرج` | Exit the current loop |
+| `continue` | `استمر` | Continue the current loop |
+| `type` | `نوع` | Type alias, and an opaque type (`type T = opaque;`) |
+| `struct` | `بنية` | Record type declaration: `struct P { f: T, ... }` / `بنية ن { ح: ن، ... }` |
+| `enum` | `تعداد` | Enum type declaration: `enum E { A of T, B }` / `تعداد ت { أ بنوع ن، ب }` |
 | `match` | `طابق` | Pattern match |
 | `with` | `مع` | Match-arm introducer |
 | `mutable` | `متغير` | Mutable wrapper |
 | `public` | `عام` | Public declaration |
 | `extern` | `خارجي` | External function declaration |
 | `import` | `استورد` | Module import |
+| `module` | `وحدة_نمطية` | Module spellings in a folder's root file |
 | `as` | `مثل` | Conversion/cast syntax; after a pattern, names the whole matched value |
-| `unsafe` | `غير_آمن` | Unsafe context |
+| `unsafe` | `خطر` | Unsafe context ("danger") |
+| `comptime` | `ترجمة` | Compile-time code ("translation", the compiler's work) |
+| `undefined` | `مجهول` | An uninitialized value ("unknown") |
 
-Patterns use the same words in both surfaces: `|` between alternatives, `إذا` (`if`) before a guard, `مثل` (`as`) before the name of the whole value, `بقية` (`rest`) before the name or `_` that stands for the other elements of a vector pattern (`بقية الذيل`, `rest tail`), and `مدى` (`range`) before a range of values, whose two ends `..` joins (`مدى 1..9`, `range 'a'..'z'`, both ends included; `مدى 100..` and `مدى ..0` leave one end open). `مدى` is special only there: elsewhere it is an ordinary name. A record pattern lists only the fields it looks at. `..` is also the range of a slice (`م[1..3]`, `م[2..]`, `م[..1]`, `م[..]`), again with both ends included; a slice is read-only, and `&متغير م[2..]` (`&mutable v[2..]`) is a writable view. `اقسم_قابلا_للتعديل` (`split_mutable`) splits a vector into two writable views: the verb `اقسم` (split) and `قابلا_للتعديل` (writable), the accusative of state for what it gives. See [The `match` statement](../book/ch06-02-match.md).
+The traits' keywords are `trait` / `سمة`, `impl` / `نفذ` (`impl X for T` / `نفذ س لكل ن`) and
+`dyn` / `ديناميكي` ([Traits](traits.md)). The contextual words `self` / `هذا` (a method's receiver),
+`Self` / `الذات` (the implementing type) and `in` / `في` (`for x in v` / `لكل س في م`) mean these only
+where they are written so; elsewhere they stay ordinary names
+(`tools/generate/registry/token_registry.def`, `SULTANC__CONTEXTUAL_RESERVED__`).
+
+Patterns use the same words in both surfaces: `|` between alternatives, `إذا` (`if`) before a guard, `مثل` (`as`) before the name of the whole value, and `بقية` (`rest`) before the name or `_` that stands for the other elements of a vector pattern (`بقية الذيل`, `rest tail`). A range of values is written bare: `1..10` holds 1 up to 9 (the end excluded), `1..=9` holds 1 through 9, `'a'..='z'`, `100..` and `..0` / `..=0` leave one end open. A record pattern lists only the fields it looks at. A slice takes the same ranges: `م[1..3]` holds the elements 1 and 2, `م[1..=3]` the elements 1 through 3, `م[2..]` from 2 to the end, `م[..1]` / `م[..=1]` from the start, `م[..]` all of it; a slice is read-only, and `&متغير م[2..]` (`&mutable v[2..]`) is a writable view. `اقسم_قابلا_للتعديل` (`split_mutable`) splits a vector into two writable views: the verb `اقسم` (split) and `قابلا_للتعديل` (writable), the accusative of state for what it gives. See [The `match` statement](../book/ch06-02-match.md).
 
 The program entry function is `main` in English and `الرئيسية` ("the main function") in Arabic: `عرف الرئيسية(): عدد { … }`.
 
@@ -51,9 +62,10 @@ The program entry function is `main` in English and `الرئيسية` ("the mai
 | `char` | `حرف` |
 | `int` | `عدد` |
 | `uint` | `طبيعي` (a natural number: an integer ≥ 0, zero included) |
-| `void` | `فراغ` |
-| `i8`, `i16`, `i32`, `i64` | `ص8`, `ص16`, `ص32`, `ص64` |
-| `u8`, `u16`, `u32`, `u64` | `ط8`, `ط16`, `ط32`, `ط64` |
+| `unit` | `فراغ` (no value) |
+| `float` | `عائم` (reserved) |
+| `i8`, `i16`, `i32`, `i64`, `i128` | `ص8`, `ص16`, `ص32`, `ص64`, `ص128` |
+| `u8`, `u16`, `u32`, `u64`, `u128` | `ط8`, `ط16`, `ط32`, `ط64`, `ط128` |
 | `f32`, `f64` | `ع32`, `ع64` |
 
 `طبيعي` also reads as "normal" in floating-point text, so the decimal float conversion calls the
@@ -67,17 +79,43 @@ These names are contextual: they name the type only in a type or constructor pos
 | English | Arabic | Constructors |
 | --- | --- | --- |
 | `option` | `اختياري` | `some`/`Some` = `موجود`, `none`/`None` = `لا_شيء` |
-| `result` | `نتيجة` | `ok`/`Ok` = `نجح`, `err`/`Err` = `خطأ` |
-| prelude | | `some`, `none`, `ok`, `err` (`موجود`, `لا_شيء`, `نجح`, `خطأ`) are written bare; a declaration of the same name shadows them in expressions; `خطأ` alone is false, `خطأ(e)` the error case |
+| `result` | `نتيجة` | `ok`/`Ok` = `نجح`, `err`/`Err` = `فشل` |
+| prelude | | `some`, `none`, `ok`, `err` (`موجود`, `لا_شيء`, `نجح`, `فشل`) are written bare; a declaration of the same name shadows them in expressions |
 | `vector` | `متجه` | |
+
+### Core trait names
+
+The compiler owns the names of the core traits in the type namespace (the traits themselves come
+with a later phase): no type, struct or enum may be declared with one of them
+(`SULTANC-NAME-RESERVED-TYPE-NAME`). A value, a function, a field and a longer name may use them
+(`عرض_المؤشر`, a parameter `جمع`).
+
+| English | Arabic |
+| --- | --- |
+| `Display` | `عرض` |
+| `Debug` | `تصحيح` |
+| `Eq` | `تساوي` |
+| `Ord` | `ترتيب` |
+| `Add`, `Sub`, `Mul`, `Div` | `جمع`, `طرح`, `ضرب`, `قسمة` |
+| `Iterator` | `مكرر` |
+| `Copy` | `نسخ` |
+| `Clone` | `استنساخ` |
+| `Send` | `إرسال` |
+| `Sync` | `تزامن` |
+| `Sized` | `محدد_الحجم` |
+
+So the std modules once spelled with two of these words took other names: `std.debug` is
+`المكتبة.تدقيق` (was `المكتبة.تصحيح`) and `std.sync` is `المكتبة.مزامنة` (was `المكتبة.تزامن`).
+The format kinds `صيغة_تنسيق.عرض` and `صيغة_تنسيق.تصحيح` are constructors, not type names, and stay.
 
 ### Propagation and runtime failures
 
 `إنهيار` is the canonical spelling of `panic`, with hamza under the alef; `انهيار` written without
-hamza names the same identifier. It is a std function on top of the std process exit, as `اخرج` /
-`exit` is, not a compiler primitive or a lexical token; the compiler knows it never returns (see
-[Errors](errors.md)). The hidden names of the compiler's expansions (`انتشار__N…`, `نقطة_دخول__…`)
-are ordinary identifiers with a reserved prefix that no source declares.
+hamza names the same identifier. It is a std function on top of the std process exit, as
+`اخرج_من_البرنامج` / `exit` is, not a compiler primitive or a lexical token; the compiler knows it
+never returns (see [Errors](errors.md)). The hidden names of the compiler's expansions
+(`انتشار__N…`, `نقطة_دخول__…`) are ordinary identifiers with a reserved prefix that no source
+declares.
 
 | English | Arabic | Meaning |
 | --- | --- | --- |
@@ -94,34 +132,66 @@ are ordinary identifiers with a reserved prefix that no source declares.
 
 ### Renamed spellings
 
-Some Arabic spellings were renamed because the old word did not mean the concept. Except for the
-entry function, the old spelling remains accepted as a deprecated alias. It compiles exactly as
-the new spelling, and the self-hosted compiler reports one warning per use,
-`SULTANC-SYNTAX-DEPRECATED-SPELLING`, naming the old and the new spelling (Stage0 accepts the old
-spelling silently). English spellings never change.
+Some spellings were renamed: the old word did not mean the concept, or the concept took a shorter
+word. A renamed spelling is no longer accepted. A renamed keyword spelling is no keyword: it
+lexes as an ordinary identifier, and each place it is written where the keyword was is an error,
+`SULTANC-SYNTAX-RENAMED-SPELLING`, with a machine-applicable fix that writes the new spelling.
+The renamed contextual names (the Option type and its constructor, result's error constructor,
+the word of a range pattern) are rejected the same way where they are read as what they named; a
+local named `اختيار` or `مدى` is an ordinary name. The former declaration forms are rejected with
+`SULTANC-PARSE-FORMER-DECLARATION`, whose fix writes the new form.
 
-| English | Old Arabic (deprecated) | New Arabic | Why |
+| English | Old | New | Why |
 | --- | --- | --- | --- |
 | `while` | `بينما` | `طالما` | `طالما` means "as long as", which is what the loop tests. `بينما` is a time adverb ("during", "whereas"), a calque of English *while*. |
-| entry function `main` | the project nickname "the castle" (removed, no alias) | `الرئيسية` | `الرئيسية` means "the main (function)", the standard term. The old name, "the castle", was a project nickname; it is no longer recognised at all, so a program whose only entry function still has it reports `SULTANC-ENTRYPOINT-NOT-FOUND`. |
-| `let` | `دع` (removed, no alias) | `ليكن` | `ليكن` is how Arabic states "let": «ليكن س عددًا صحيحًا» ("let x be an integer") is the mathematics textbook phrasing, and a binding declares what a name is. `دع` is the imperative of «ودع», "leave, let go" («دعنا نحسب», «دع هذا»), so `دع العدد…` read as "leave the number…". `دع` is no longer a keyword at all: it lexes as an ordinary identifier, so `دع س: عدد = 1;` is a syntax error. |
+| `break` | `اخرج_من_حلقة` | `اخرج` | One word: "get out". |
+| `continue` | `تابع_حلقة` | `استمر` | One word: "go on". |
+| `comptime` | `وقت_الترجمة` | `ترجمة` | One word: the compiler's own work, "translation". |
+| `unsafe` | `غير_آمن` | `خطر` | One word: "danger". |
+| `undefined` | `غير_معرف` | `مجهول` | One word: "unknown". |
+| `float` | `عدد_عائم` | `عائم` | One word, as the width types `ع32`, `ع64` take its initial. |
+| `module` | `وحدة` | `وحدة_نمطية` | `وحدة` alone is the ordinary word "unit", free for names; `وحدة_نمطية` is "module". |
+| `void` (English) | `void` | `unit` | The type with one value and no data is the unit type; Arabic `فراغ` is unchanged. |
+| `type T = { ... };` | `نوع ن = { ... };` | `struct T { ... }` / `بنية ن { ... }` | A record is declared with its own keyword; `type` / `نوع` declares an alias only. |
+| `type T = \| A \| B;` | `نوع ت = \| أ \| ب;` | `enum T { A, B }` / `تعداد ت { أ، ب }` | An enum is declared with its own keyword, its constructors between braces. |
+| `range a..b` (a pattern) | `مدى أ..ب` | `a..=b` | A range pattern is written bare, and `a..b` now stops before b: the old pattern, which included b, is `a..=b`. |
+| `err` constructor | `خطأ` (`نتيجة.خطأ`) | `فشل` (`نتيجة.فشل`) | `خطأ` is also `false`; `فشل` ("failure") names the error case alone. |
+| entry function `main` | the project nickname "the castle" | `الرئيسية` | `الرئيسية` means "the main (function)", the standard term. The old name, "the castle", was a project nickname; it is no longer recognised at all, so a program whose only entry function still has it reports `SULTANC-ENTRYPOINT-NOT-FOUND`. |
+| `let` | `دع` | `ليكن` | `ليكن` is how Arabic states "let": «ليكن س عددًا صحيحًا» ("let x be an integer") is the mathematics textbook phrasing, and a binding declares what a name is. `دع` is the imperative of «ودع», "leave, let go" («دعنا نحسب», «دع هذا»), so `دع العدد…` read as "leave the number…". |
 | `option` | `اختيار` | `اختياري` | `اختياري` means "optional", the standard word for an optional field or value. `اختيار` is the noun "choice" (and, in the compiler, instruction *selection*). |
 | `some` / `Some` | `بعض` (`اختيار.بعض`) | `موجود` (`اختياري.موجود`) | `موجود` says "a value is present". Arabic `بعض` is partitive ("some of", "part of"), while the constructor means "there is a value x". |
-| `none` / `None` | `لا_شيء` | `لا_شيء` (unchanged) | Only the type prefix changes: `اختياري.لا_شيء`. |
 | `uint` | `غير_موقع` | `طبيعي` | `طبيعي` is a natural number. **It includes 0** («طبيعي: عدد صحيح ≥ 0، يشمل الصفر»), although many Arabic sources start the natural numbers at 1. `غير_موقع` was a calque: `موقَّع` means "signed" as in a signed document. |
 | `u8`, `u16`, `u32`, `u64` | `غ8`, `غ16`, `غ32`, `غ64` | `ط8`, `ط16`, `ط32`, `ط64` | The fixed-width natural types take the initial of `طبيعي`, as `ص8` takes that of `صحيح`. |
+| `std.debug` | `المكتبة.تصحيح` | `المكتبة.تدقيق` | `تصحيح` is the core trait Debug's name. |
+| `std.sync` | `المكتبة.تزامن` | `المكتبة.مزامنة` | `تزامن` is the core trait Sync's name. |
 
-The deprecated keyword spellings are rows of `tools/generate/registry/token_registry.def` (`SULTANC__KEYWORD_DEPRECATED__`), the deprecated contextual type spellings rows of `tools/generate/registry/type_registry.def` (`SULTANC__TYPE_CONTEXTUAL_DEPRECATED__`); the Option constructor spellings are matched in `compiler/frontend/types/type_semantic_shape_queries.sn` and Stage0's `bootstrap/src/kernel/type/type_tagged.c`. A keyword warns at the token; the contextual type name and constructor warn where the name pass meets them in a type or constructor position, so a local named `اختيار` does not warn. Rewrite sources with the lexer-based tool, which changes only the renamed tokens (never strings, comments or longer identifiers) and is idempotent:
+The renamed keyword spellings are rows of `tools/generate/registry/token_registry.def`
+(`SULTANC__KEYWORD_RENAMED__`), the renamed contextual type spellings rows of
+`tools/generate/registry/type_registry.def` (`SULTANC__TYPE_CONTEXTUAL_RENAMED__`); the
+constructor spellings are matched in `compiler/frontend/types/type_semantic_shape_queries.sn`,
+and `compiler/frontend/former_syntax.sn` finds the former spellings and forms in a module's
+tokens. Rewrite sources with the lexer-based tool, which changes only the renamed tokens (never
+strings, comments or longer identifiers) and is idempotent:
 
 ```sh
+python3 tools/rename/rename_tokens.py --wave 9 --collisions path/to/sources   # names that are new keywords
+python3 tools/rename/rename_tokens.py --wave 9 --constructors path/to/sources # names spelled as renamed keywords
+python3 tools/rename/rename_tokens.py --wave 9 path/to/sources                # the wave's renames, forms and ranges
+python3 tools/rename/rename_tokens.py --wave 9 --check path/to/sources        # counts what is left
 python3 tools/rename/rename_tokens.py --wave 1 path/to/sources   # بينما -> طالما
 python3 tools/rename/rename_tokens.py --wave 7 path/to/sources   # the entry function -> الرئيسية
 python3 tools/rename/rename_tokens.py --wave 8 path/to/sources   # دع -> ليكن
 python3 tools/rename/rename_tokens.py --wave 2 path/to/sources   # اختيار -> اختياري, اختيار.بعض -> اختياري.موجود
 python3 tools/rename/rename_tokens.py --wave 3 path/to/sources   # غير_موقع -> طبيعي, غN -> طN
 python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أصغر_غير_موقع -> أصغر_طبيعي
-python3 tools/rename/rename_tokens.py --wave 1 --check path/to/sources   # counts what is left
 ```
+
+Wave 9 renames the identifiers that the wave's new keywords took first (`--collisions`): a name
+spelled `عائم`, `اخرج`, `استمر`, `ترجمة`, `خطر`, `مجهول`, `بنية`, `تعداد`, `سمة`, `نفذ`,
+`ديناميكي`, `unit`, `struct`, `enum`, `trait`, `impl` or `dyn` takes another (std's exit function
+`اخرج` is `اخرج_من_البرنامج`, its module `خروج`). It also rewrites each range whose `..` had an
+end, which the old `..` included: `v[a..b]` becomes `v[a..=b]`, `v[..b]` becomes `v[..=b]`, and
+`a..` and `..` stay.
 
 Names built on the unsigned types follow them (`--segments`): the segment `غير_موقع` becomes `طبيعي` (`أصغر_طبيعي`, `طبيعي_إلى_نص`, `عدد_صحيح_طبيعي`), the feminine adjective `غير_موقعة` becomes `طبيعية` (`قيمة_حجة_رسالة.طبيعية`, `قيمة_طبيعية_عشرية_ويب`), `لغير_موقع` becomes `لطبيعي` (`سالب_لطبيعي`), and a width segment `غ8`…`غ64` becomes `ط8`…`ط64` (`ألحق_ط32_كوف`, `اقرأ_ط16_صغير`). Every other use of the word `غير` is unchanged. A public std name keeps its old name as an alias (`عام مرادف أصغر_غير_موقع = أصغر_طبيعي;`, `عام مرادف خطأ_تحليل_عدد.سالب_لغير_موقع = خطأ_تحليل_عدد.سالب_لطبيعي;`); the pass leaves that alias table alone.
 
@@ -375,6 +445,11 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | compiler intrinsics | — | `بدائي_جمع_ملتف`, `بدائي_طرح_ملتف`, `بدائي_ضرب_ملتف`, `بدائي_إزاحة_يسرى_ملتفة`, `بدائي_إزاحة_يمنى_ملتفة` | reached through private aliases, as `بدائي_بتات_ع64` |
 | std.math.float | `copysign_f64 / round_ties_even_f64 / mul_add_f64` (and f32) | `نسخ_إشارة64 / تقريب_زوجي64 / ضرب_جمع_مدمج64` (and …32) | IEEE copysign, roundToIntegralTiesToEven, fused multiply-add (see [Type system](type-system.md), "Float operations") |
 | compiler intrinsics | — | `بدائي_جذر_تربيعي_عائم`, `بدائي_قيمة_مطلقة_عائمة`, `بدائي_أرضية_عائمة`, `بدائي_سقف_عائم`, `بدائي_بتر_عائم`, `بدائي_تقريب_زوجي_عائم`, `بدائي_أدنى_عائم`, `بدائي_أقصى_عائم`, `بدائي_نسخ_إشارة_عائمة`, `بدائي_ضرب_جمع_مدمج_عائم` | the float primitives behind std.math.float; `أدنى`/`أقصى` are IEEE minimum/maximum |
+| std.intrinsics | `count_leading_zeros_T / count_trailing_zeros_T / count_ones_T` | `عد_الأصفار_البادئة_T / عد_الأصفار_التابعة_T / عد_الآحاد_T` | bit counts, a u32 ([Intrinsics](intrinsics.md)) |
+| | `byte_swap_T / rotate_left_T / rotate_right_T` | `قلب_البايتات_T / تدوير_لليسار_T / تدوير_لليمين_T` | byte swap; rotation by a u32 amount modulo the width |
+| | `spin_hint / fence_acquire / fence_release / fence_sequential` | `تلميح_الانتظار / سور_الاكتساب / سور_الإطلاق / سور_تسلسلي` | the spin-wait hint and memory fences |
+| | `cycle_counter / cycle_counter_error.unavailable` | `عداد_الدورات / خطأ_عداد_الدورات.غير_متاح` | the hardware tick counter, or none on the target |
+| compiler intrinsics | — | `بدائي_أصفار_بادئة`, `بدائي_أصفار_تابعة`, `بدائي_عدد_الآحاد`, `بدائي_قلب_البايتات`, `بدائي_تدوير_يسار`, `بدائي_تدوير_يمين`, `بدائي_تلميح_انتظار`, `بدائي_عداد_الدورات` | the primitives behind std.intrinsics |
 
 `T` is the type's own spelling (`ص8`…`ص64`, `ط8`…`ط64`, `عدد`, `طبيعي`) in Arabic and `i8`…`u64`, `int`, `uint` in English.
 
@@ -414,8 +489,8 @@ The verb is `نسق` ("arrange, format"): `نسق` formats, `نسق_في` format
 | std.fmt.fmt | `format` / `format_into` | `نسق` / `نسق_في` | format to new text / into an existing text or formatter |
 | | `write_fmt` / `write_fmt_with` | `اكتب_منسقا` / `اكتب_منسقا_بمنسق` | `write!` to a std.io writer (with a reused formatter) |
 | | `print_fmt` / `println_fmt` / `eprint_fmt` / `eprintln_fmt` | `اطبع_منسقا` / `اطبع_سطرا_منسقا` / `اطبع_خطأ_منسقا` / `اطبع_سطر_خطأ_منسقا` | `print!` / `println!` / `eprint!` / `eprintln!` |
-| | `fmt_arg` (`int`, `uint`, `i8`…`u64`, `f32`, `f64`, `bool`, `char`, `text`, `bytes`, `ints`, `texts`, `list`, `custom`) | `قيمة_تنسيق` (`عدد`، `طبيعي`، `ص8`…`ط64`، `ع32`، `ع64`، `منطقي`، `حرف`، `نص`، `بايتات`، `أعداد`، `نصوص`، `قائمة`، `مخصص`) | one argument; `مخصص` holds a closure (Display/Debug of a user type) |
-| | `fmt_error` (`unclosed_brace`, `unmatched_close_brace`, `invalid_spec`, `unknown_type`, `named_argument`, `missing_argument`, `unused_argument`, `mismatched_type`, `invalid_count`, `write_failed`, `custom_failed`) | `خطأ_تنسيق` (`قوس_غير_مغلق`، `قوس_إغلاق_منفرد`، `مواصفة_غير_صالحة`، `نوع_غير_معروف`، `وسيط_مسمى`، `وسيط_مفقود`، `وسيط_غير_مستخدم`، `نوع_غير_مناسب`، `عدد_غير_صالح`، `فشل_الكتابة`، `فشل_مخصص`) | a format or formatting error |
+| | `fmt_arg` (`int`, `uint`, `i8`…`u64`, `f32`, `f64`, `bool`, `char`, `text`, `bytes`, `ints`, `texts`, `list`, `custom`, `named`) | `قيمة_تنسيق` (`عدد`، `طبيعي`، `ص8`…`ط64`، `ع32`، `ع64`، `منطقي`، `حرف`، `نص`، `بايتات`، `أعداد`، `نصوص`، `قائمة`، `مخصص`، `مسمى`) | one argument; `مخصص` holds a closure (Display/Debug of a user type) |
+| | `fmt_error` (`unclosed_brace`, `unmatched_close_brace`, `invalid_spec`, `unknown_type`, `named_argument`, `missing_argument`, `unused_argument`, `mismatched_type`, `invalid_count`, `write_failed`, `custom_failed`, `unknown_name`, `duplicate_name`, `positional_after_named`) | `خطأ_تنسيق` (`قوس_غير_مغلق`، `قوس_إغلاق_منفرد`، `مواصفة_غير_صالحة`، `نوع_غير_معروف`، `وسيط_مسمى`، `وسيط_مفقود`، `وسيط_غير_مستخدم`، `نوع_غير_مناسب`، `عدد_غير_صالح`، `فشل_الكتابة`، `فشل_مخصص`، `اسم_غير_معروف`، `اسم_مكرر`، `موضعي_بعد_مسمى`) | a format or formatting error |
 | | `formatter` / `fmt_spec` | `منسق` / `مواصفة_تنسيق` | the formatter and its format spec |
 | | `fmt_alignment` (`unknown`, `left`, `center`, `right`) | `محاذاة_تنسيق` (`بلا`، `يسار`، `وسط`، `يمين`) | `fmt::Alignment` |
 | | `fmt_kind` (`display`, `debug`, `lower_hex`, `upper_hex`, `octal`, `binary`, `lower_exp`, `upper_exp`, `debug_lower_hex`, `debug_upper_hex`) | `صيغة_تنسيق` (`عرض`، `تصحيح`، `ست_عشري`، `ست_عشري_كبير`، `ثماني`، `ثنائي`، `أسي`، `أسي_كبير`، `تصحيح_ست_عشري`، `تصحيح_ست_عشري_كبير`) | the placeholder's type: `{}` `{:?}` `{:x}` `{:X}` `{:o}` `{:b}` `{:e}` `{:E}` `{:x?}` `{:X?}` |

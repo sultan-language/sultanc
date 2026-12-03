@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-SIMD-SHAPE
+// نظير: tests/ar/language/simd/reject_simd_shape.sn
+// Reason: simd.unsupported-shape. Three f32 lanes fill 96 bits, not 128.
+import std.simd;
+
+def main(): int {
+    let v: simd<f32, 3> = splat(1.0);
+    return 0;
+}

@@ -1,0 +1,38 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/clone_trait.sn
+// Clone makes an independent value. A written impl is called by clone(&x),
+// x.clone() and Clone.clone(&x); text, vectors and tuples clone with the
+// compiler's glue; a generic function clones a T through the bound T: Clone.
+struct label_box { text: string, uses: int }
+
+impl Clone for label_box {
+    def clone(self: &Self): Self {
+        return { text: clone(&self.text), uses: self.uses + 1 };
+    }
+}
+
+def duplicate_of<T: Clone>(value: &T): T { return clone(value); }
+
+def main(): int {
+    let original: label_box = { text: "abc", uses: 0 };
+    let once: label_box = clone(&original);
+    let twice: label_box = once.clone();
+    let thrice: label_box = Clone.clone(&twice);
+    if (original.uses != 0 || once.uses != 1 || twice.uses != 2 || thrice.uses != 3) { return 1; };
+    if ((length(thrice.text) as int) != 3) { return 2; };
+    let generic: label_box = duplicate_of(&thrice);
+    if (generic.uses != 4) { return 3; };
+    let words: vector string = ["one", "two"];
+    let more: mutable vector string = clone(&words);
+    append(more, "three");
+    if ((length(words) as int) != 2 || (length(more) as int) != 3) { return 4; };
+    let base: vector int = [1, 2, 3];
+    let numbers: vector int = duplicate_of(&base);
+    if ((length(numbers) as int) != 3 || numbers[2] != 3) { return 5; };
+    let named: (string, int) = ("xy", 30);
+    let named_copy: (string, int) = clone(&named);
+    match named_copy with
+    | (t, n) -> { return (length(t) as int) + n + generic.uses + 6; };
+}

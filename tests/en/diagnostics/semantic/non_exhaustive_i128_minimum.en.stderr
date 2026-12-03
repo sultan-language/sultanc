@@ -1,0 +1,7 @@
+error[SULTANC-PATTERN-NON-EXHAUSTIVE]: non-exhaustive pattern: `_` not covered — Every value of the matched type must match one of the arms.
+  --> tests/en/diagnostics/semantic/non_exhaustive_i128_minimum.sn:9:11..9:16
+   |
+ 9 |     match level with
+   |           ^^^^^
+   |
+  = help: add an arm for each case that is not covered

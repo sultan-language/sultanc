@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-FOR-PATTERN-THROUGH-REFERENCE
+// نظير: tests/ar/language/for_in/reject_for_pattern_through_reference.sn
+// The items of `&v` are references: a tuple pattern cannot destructure a
+// tuple through one; bind a name, then read its fields.
+def main(): int {
+    let pairs: vector (int, int) = [(1, 2)];
+    for (a, b) in &pairs { }
+    return 0;
+}

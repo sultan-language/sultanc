@@ -219,22 +219,23 @@
 // cannot be located or read), and the file's size and modification time, which
 // let the next request keep the hash without reading the file. بلا_بيانات:
 // the text is an editor's unsaved text or a C import (always read again).
-عام نوع حالة_نص_جلسة = {
+@@اشتق(نسخ، استنساخ)
+عام بنية حالة_نص_جلسة {
     الهاش: اختياري طبيعي,
     الحجم: عدد,
     وقت_التعديل: عدد,
     بلا_بيانات: منطقي
-};
+}
 
-نوع بيانات_ملف_جلسة_ناتجة = { الحجم: عدد, الوقت: عدد };
+بنية بيانات_ملف_جلسة_ناتجة { الحجم: عدد, الوقت: عدد }
 
 // The size and modification time of a file, when both can be read.
 عرف بيانات_ملف_جلسة(المسار: &نص): اختياري بيانات_ملف_جلسة_ناتجة {
     طابق حجم_المسار(المسار) مع
-    | نتيجة.خطأ(_) -> { أرجع اختياري.لا_شيء(); }
+    | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); }
     | نتيجة.نجح(الحجم) -> {
         طابق وقت_تعديل_المسار_نانو(المسار) مع
-        | نتيجة.خطأ(_) -> { أرجع اختياري.لا_شيء(); }
+        | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); }
         | نتيجة.نجح(الوقت) -> {
             ليكن البيانات: بيانات_ملف_جلسة_ناتجة = { الحجم: الحجم, الوقت: الوقت };
             أرجع اختياري.موجود(البيانات);
@@ -289,7 +290,7 @@
 // ---- Session -----------------------------------------------------------------
 
 // One module of the last request.
-عام نوع وحدة_جلسة_تحليل = {
+عام بنية وحدة_جلسة_تحليل {
     المفتاح: مفتاح_وحدة_مقنن,
     هاش_المفتاح: طبيعي,
     // The hash of the text it was analysed from.
@@ -305,10 +306,10 @@
     متسخة: منطقي,
     // A folder's root file (`module` spellings): a change invalidates everything.
     ملف_جذر: منطقي
-};
+}
 
 // A kept state: its modules (all analysed) and the hash of each text.
-عام نوع لقطة_تحليل = {
+عام بنية لقطة_تحليل {
     الحالة: حالة_واجهة_مرحلية,
     الهاشات_المفتاحية: متجه طبيعي,
     المفاتيح: متجه مفتاح_وحدة_مقنن,
@@ -321,10 +322,11 @@
     // trees is made once per state (ملكية_مخبأة_واجهة).
     التوليد: طبيعي,
     عدد_الأشجار: طبيعي
-};
+}
 
 // What the last request did (for an editor's status and for measurements).
-عام نوع إحصاء_طلب_جلسة = {
+@@اشتق(نسخ، استنساخ)
+عام بنية إحصاء_طلب_جلسة {
     // 0: no kept state (a full analysis), 1: الأساس, 2: المساحة, 3: the
     // final state of the request before, with one module's bodies checked
     // again (early cutoff).
@@ -343,9 +345,9 @@
     // Early cutoff: the edit changed one module's bodies (or only its
     // comments and spacing), and only those were checked again.
     قطع_مبكر: منطقي
-};
+}
 
-عام نوع جلسة_تحليل_تزايدي = {
+عام بنية جلسة_تحليل_تزايدي {
     لها_بصمة: منطقي,
     البصمة: طبيعي,
     الأساس: اختياري لقطة_تحليل,
@@ -367,7 +369,7 @@
     // The final state of the last request that changed one module, for an
     // edit of that module's bodies (early cutoff).
     النهائية: اختياري نهائية_جلسة
-};
+}
 
 عرف إحصاء_طلب_جلسة_فارغ(): إحصاء_طلب_جلسة {
     ليكن الإحصاء: إحصاء_طلب_جلسة = {
@@ -717,7 +719,7 @@
         طابق *المستثنى مع
         | اختياري.موجود(المفتاح) -> { مستثنى := مفتاحا_وحدة_متساويان(&المفتاح, &(*اللقطة).المفاتيح[ف]); }
         | اختياري.لا_شيء -> { };
-        إذا (مستثنى) { ف := ف + 1; تابع_حلقة; };
+        إذا (مستثنى) { ف := ف + 1; استمر; };
         طابق موضع_في_السجل(السجل, &(*اللقطة).المفاتيح[ف], (*اللقطة).الهاشات_المفتاحية[ف]) مع
         | اختياري.لا_شيء -> { أرجع خطأ; }
         | اختياري.موجود(الموضع) -> {
@@ -816,7 +818,7 @@
 // braces), its tokens, and whether the function is generic or has
 // compile-time parameters (its callers instantiate its body). Comments and
 // spacing are not tokens.
-نوع هيكل_نص_جلسة = {
+بنية هيكل_نص_جلسة {
     الأنواع: متجه رمز,
     البدايات: متجه طبيعي,
     النهايات: متجه طبيعي,
@@ -828,13 +830,13 @@
     بدايات_الداخلية: متجه طبيعي,
     نهايات_الداخلية: متجه طبيعي,
     الطول: طبيعي
-};
+}
 
-نوع نص_محلل_جلسة = {
+بنية نص_محلل_جلسة {
     الهيكل: هيكل_نص_جلسة,
     الشجرة: وحدة_مصدر,
     الرموز: متجه رمز_مصدر
-};
+}
 
 // Lexes and parses a module's text (as a tooling request loads it, as source
 // المعرف) and records what it is made of. None when it does not lex or parse
@@ -880,7 +882,9 @@
             | عنصر_وحدة.قيمة_عليا(التصريح) -> {
                 إذا ((الطول(التصريح.السمات) مثل طبيعي) > 0) { أرجع اختياري.لا_شيء(); };
             }
-            | عنصر_وحدة.تجميع(_, _) -> { };
+            // A trait or an impl: its methods' facts are read through it.
+            | عنصر_وحدة.سمة(_) -> { أرجع اختياري.لا_شيء(); }
+            | عنصر_وحدة.تنفيذ(_) -> { أرجع اختياري.لا_شيء(); };
             ع := ع + 1;
         }
         ليكن عدد_الأجسام: طبيعي = الطول(الأجسام) مثل طبيعي;
@@ -1076,11 +1080,11 @@
 // bodies reuses it whole; the first module that request analysed (thread
 // captures are checked from there, as it did); and the ownership analysis of
 // every module, in which each fact is one module's (ملكية_بلا_مصدر_جلسة).
-عام نوع نهائية_جلسة = {
+عام بنية نهائية_جلسة {
     اللقطة: لقطة_تحليل,
     بداية_الطلب: طبيعي,
     الملكية: اختياري ملكية_مخبأة_واجهة
-};
+}
 
 // Keeps the final state of a request that changed at most one module (an
 // editor's edits change one at a time; a request that changed more keeps
@@ -1434,11 +1438,11 @@
 
 // ---- Requests ----------------------------------------------------------------
 
-نوع ناتج_طلب_مرحلي =
-    | مكتمل بنوع نتيجة_بناء_واجهة_قابلة_للإلغاء
+تعداد ناتج_طلب_مرحلي {
+    مكتمل بنوع نتيجة_بناء_واجهة_قابلة_للإلغاء,
     // Something a kept state cannot account for: analyse in full.
-    | كامل
-;
+    كامل,
+}
 
 // Analyses a tooling request (الطلب.احتفظ_بحقائق_الأدوات) in the session: the
 // same result as ابن_واجهة_وحدة_بهدف_قابلة_للإلغاء, reusing what the session

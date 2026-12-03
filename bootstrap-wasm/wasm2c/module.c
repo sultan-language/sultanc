@@ -95,6 +95,7 @@ static const struct {
     {"path_filestat_get", "iiiii:i"},
     {"path_open", "iiiiiIIii:i"},
     {"path_remove_directory", "iii:i"},
+    {"path_readlink", "iiiiii:i"},
     {"path_rename", "iiiiii:i"},
     {"path_unlink_file", "iii:i"},
     {"poll_oneoff", "iiii:i"},

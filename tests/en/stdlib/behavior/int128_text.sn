@@ -1,0 +1,77 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/int128_text.sn
+// The 128-bit integers in std: i128_to_text and u128_to_text (std.text.number),
+// parse_i128 and parse_u128 at the bounds and past them, and the wrapping,
+// checked and saturating forms of std.math.wrapping.
+import std.text.number;
+import std.math.wrapping;
+
+def parsed_i(t: string, expected: i128): bool {
+    match parse_i128(&t) with
+    | result.ok(v) -> { return v == expected; }
+    | result.err(_) -> { return false; };
+}
+def parse_fails_i(t: string): bool {
+    match parse_i128(&t) with
+    | result.ok(_) -> { return false; }
+    | result.err(_) -> { return true; };
+}
+def parsed_u(t: string, expected: u128): bool {
+    match parse_u128(&t) with
+    | result.ok(v) -> { return v == expected; }
+    | result.err(_) -> { return false; };
+}
+def parse_fails_u(t: string): bool {
+    match parse_u128(&t) with
+    | result.ok(_) -> { return false; }
+    | result.err(_) -> { return true; };
+}
+def none_i(value: option i128): bool {
+    match value with
+    | option.some(_) -> { return false; }
+    | option.none -> { return true; };
+}
+def none_u(value: option u128): bool {
+    match value with
+    | option.some(_) -> { return false; }
+    | option.none -> { return true; };
+}
+
+def main(): int {
+    if (i128_to_text((-170141183460469231731687303715884105727 - 1)) != "-170141183460469231731687303715884105728") { return 1; };
+    if (i128_to_text(170141183460469231731687303715884105727) != "170141183460469231731687303715884105727") { return 2; };
+    if (i128_to_text((-1)) != "-1") { return 3; };
+    if (i128_to_text(0) != "0") { return 4; };
+    if (i128_to_text((-1000000000000000000000000000007)) != "-1000000000000000000000000000007") { return 5; };
+    if (u128_to_text(340282366920938463463374607431768211455) != "340282366920938463463374607431768211455") { return 6; };
+    if (u128_to_text(0) != "0") { return 7; };
+    if (u128_to_text(100000000000000000000000000000000000000) != "100000000000000000000000000000000000000") { return 8; };
+    if (u128_to_text(18446744073709551616) != "18446744073709551616") { return 9; };
+    if (!parsed_i("-170141183460469231731687303715884105728", (-170141183460469231731687303715884105727 - 1))) { return 10; };
+    if (!parsed_i("170141183460469231731687303715884105727", 170141183460469231731687303715884105727)) { return 11; };
+    if (!parsed_i("+42", 42)) { return 12; };
+    if (!parsed_i("-0", 0)) { return 13; };
+    if (!parse_fails_i("170141183460469231731687303715884105728")) { return 14; };
+    if (!parse_fails_i("-170141183460469231731687303715884105729")) { return 15; };
+    if (!parse_fails_i("")) { return 16; };
+    if (!parse_fails_i("-")) { return 17; };
+    if (!parse_fails_i("12a")) { return 18; };
+    if (!parsed_u("340282366920938463463374607431768211455", 340282366920938463463374607431768211455)) { return 19; };
+    if (!parsed_u("+0", 0)) { return 20; };
+    if (!parsed_u("18446744073709551616", 18446744073709551616)) { return 21; };
+    if (!parse_fails_u("340282366920938463463374607431768211456")) { return 22; };
+    if (!parse_fails_u("-1")) { return 23; };
+    if (!parse_fails_u("1 ")) { return 24; };
+    if (wrapping_add_u128(340282366920938463463374607431768211455, 1) != 0 || wrapping_sub_u128(0, 1) != 340282366920938463463374607431768211455) { return 25; };
+    if (wrapping_mul_i128(170141183460469231731687303715884105727, 2) != (-2) || wrapping_add_i128(170141183460469231731687303715884105727, 1) != (-170141183460469231731687303715884105727 - 1)) { return 26; };
+    if (wrapping_shl_u128(1, 129) != 2 || wrapping_shr_i128((-170141183460469231731687303715884105727 - 1), 127) != (-1) || wrapping_shr_u128(340282366920938463463374607431768211455, 255) != 1) { return 27; };
+    if (!none_u(checked_mul_u128(18446744073709551616, 18446744073709551616)) || none_u(checked_mul_u128(9223372036854775808, 2))) { return 28; };
+    if (!none_i(checked_mul_i128((-170141183460469231731687303715884105727 - 1), (-1))) || !none_i(checked_add_i128(170141183460469231731687303715884105727, 1)) || none_i(checked_sub_i128((-170141183460469231731687303715884105727 - 1), (-1)))) { return 29; };
+    if (saturating_add_i128(170141183460469231731687303715884105727, 1) != 170141183460469231731687303715884105727 || saturating_sub_i128((-170141183460469231731687303715884105727 - 1), 1) != (-170141183460469231731687303715884105727 - 1)) { return 30; };
+    if (saturating_mul_u128(1267650600228229401496703205376, 1267650600228229401496703205376) != 340282366920938463463374607431768211455 || saturating_sub_u128(0, 1) != 0) { return 31; };
+    if (saturating_mul_i128((-1267650600228229401496703205376), 1267650600228229401496703205376) != (-170141183460469231731687303715884105727 - 1)) { return 32; };
+    return 42;
+}

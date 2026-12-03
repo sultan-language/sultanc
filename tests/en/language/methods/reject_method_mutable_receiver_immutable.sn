@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/language/methods/reject_method_mutable_receiver_immutable.sn
+// A method whose receiver is `self: &mutable Self` borrows its receiver
+// exclusively, as `&mutable c` does: c must be declared `mutable`.
+struct Counter { value: int }
+
+impl Counter {
+    def bump(self: &mutable Self): unit { self.value := self.value + 1; }
+}
+
+def main(): int {
+    let c: Counter = { value: 1 };
+    c.bump();
+    return c.value;
+}

@@ -3,9 +3,9 @@ import std.io.println;
 import std.text.number;
 import std.thread.thread;
 
-def worker(): void { println("worker running"); }
+def worker(): unit { println("worker running"); }
 def main(): int {
-    match spawn(fn(): void -> worker()) with
+    match spawn(fn(): unit -> worker()) with
     | result.err(_) -> { return 1; }
     | result.ok(handle) -> { let h: mutable join_handle = handle; join(&mutable h); };
     println("workers joined");

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-UNSUPPORTED
+// نظير: tests/en/diagnostics/syntax/reject_asm_statement.sn
+// خرج-تشخيص-عربي: reject_asm_statement.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_asm_statement.en.stderr
+// `تجميع` داخل جسم دالة، ولو داخل `خطر`، يرفضه المحلل عند كلمته (وُجد
+// بالتشويش حين كان يبلغ الخفض).
+عرف الرئيسية(): عدد { خطر { تجميع «nop»; }; أرجع 0; }

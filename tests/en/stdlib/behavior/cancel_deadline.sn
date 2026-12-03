@@ -13,7 +13,7 @@ import std.http.headers;
 import std.http.deadline;
 import std.text.from_bytes;
 
-type State = { delay: int };
+struct State { delay: int }
 
 def service(state: &State, request: &buffered_http_request): buffered_http_response {
     if ((*state).delay > 0) { let n: result int, int = sleep_ns((*state).delay); };

@@ -18,7 +18,7 @@
 // re-check their condition in a loop, as with every futex. It answers خطأ
 // only when the timeout passed. The timeout is relative, in nanoseconds;
 // none waits without a deadline.
-استورد تزامن.ذري;
+استورد مزامنة.ذري;
 
 إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») {
     استورد نظام_التشغيل.منصات.يونكس.لينكس.انتظار_العنوان;

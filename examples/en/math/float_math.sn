@@ -6,7 +6,7 @@ def close_to(value: f64, expected: f64): bool {
     return approx_eq_f64(value, expected, 0.000001, 0.0);
 }
 
-def report(label: string, ok: bool): void {
+def report(label: string, ok: bool): unit {
     if (ok) { println(label); } else { println("unexpected result"); };
 }
 

@@ -3,11 +3,11 @@
 import std.io.println;
 import std.text.number;
 
-type Entry = { path: string, handler: fn(int): int };
+struct Entry { path: string, handler: fn(int): int }
 
 let routes: mutable vector Entry = [];
 
-def register(path: string, handler: fn(int): int): void {
+def register(path: string, handler: fn(int): int): unit {
     unsafe { append(routes, { path: path, handler: handler }); }
 }
 

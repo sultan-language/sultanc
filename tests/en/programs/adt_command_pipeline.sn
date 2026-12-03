@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/programs/adt_command_pipeline.sn
-type Operation = | Add of int | Multiply of int;
+enum Operation { Add of int, Multiply of int }
 
 def apply(value: int, operation: Operation): int {
     match operation with

@@ -1,0 +1,24 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-OVERLAP
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn
+// خرج-تشخيص-عربي: reject_impl_overlap_bound_foreign.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_impl_overlap_bound_foreign.en.stderr
+// `vector int` does not implement geometry's Shape today, but geometry or the
+// standard library could add that impl, so the bound does not keep the two
+// impls apart.
+import geometry.shapes;
+
+trait Show {
+    def show(self: &Self): int;
+}
+
+impl<T: Shape> Show for T {
+    def show(self: &Self): int { return 1; }
+}
+
+impl Show for vector int {
+    def show(self: &Self): int { return 2; }
+}
+
+def main(): int { return 0; }

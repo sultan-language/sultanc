@@ -1,0 +1,23 @@
+خطأ[SULTANC-NAME-RESERVED-TYPE-NAME]: ⁨`Display`⁩ محجوز لسمة أساسية؛ اختر اسما آخر للنوع
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:9:8..9:15
+   |
+ 9 | struct Display { width: int }
+   |        ^^^^^^^
+   |
+  = مساعدة: سمّ النوع باسم آخر؛ ويجوز للقيمة والدالة والحقل أن تبقي هذا الاسم
+
+خطأ[SULTANC-NAME-RESERVED-TYPE-NAME]: ⁨`Ord`⁩ محجوز لسمة أساسية؛ اختر اسما آخر للنوع
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:10:6..10:9
+    |
+ 10 | enum Ord { Less, Equal, Greater }
+    |      ^^^
+    |
+  = مساعدة: سمّ النوع باسم آخر؛ ويجوز للقيمة والدالة والحقل أن تبقي هذا الاسم
+
+خطأ[SULTANC-NAME-RESERVED-TYPE-NAME]: ⁨`Copy`⁩ محجوز لسمة أساسية؛ اختر اسما آخر للنوع
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:11:6..11:10
+    |
+ 11 | type Copy = int;
+    |      ^^^^
+    |
+  = مساعدة: سمّ النوع باسم آخر؛ ويجوز للقيمة والدالة والحقل أن تبقي هذا الاسم

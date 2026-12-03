@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-OVERLAP
+// نظير: tests/ar/language/traits/reject_impl_overlap_unify.sn
+// `impl<T> Size for pair<T>` already applies to `pair<int>`: the two impls overlap.
+trait Size {
+    def size(self: &Self): int;
+}
+
+struct pair<T> { first: T, second: T }
+
+impl<T> Size for pair<T> {
+    def size(self: &Self): int { return 2; }
+}
+
+impl Size for pair<int> {
+    def size(self: &Self): int { return 3; }
+}
+
+def main(): int { return 0; }

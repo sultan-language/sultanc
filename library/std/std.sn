@@ -9,7 +9,7 @@ module text { ar: نصوص, fr: texte, es: texto };
 module memory { ar: ذاكرة, fr: memoire };
 module net { ar: شبكة, fr: reseau, es: red };
 module http { ar: ويب };
-module debug { ar: تصحيح };
+module debug { ar: تدقيق };
 module error { ar: أخطاء };
 module process { ar: عمليات };
 module env { ar: بيئة };
@@ -17,11 +17,12 @@ module time { ar: وقت };
 module testing { ar: اختبارات };
 module async { ar: غير_متزامن };
 module os { ar: نظام_التشغيل };
-module sync { ar: تزامن };
+module sync { ar: مزامنة };
 module thread { ar: خيوط };
 module tls { ar: تي_إل_إس };
 module uri { ar: عنوان_موحد };
 module uuid { ar: معرف_فريد };
+module intrinsics { ar: مضمنات };
 
 // Re-exported: these children are modules and folders of alloc and core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.
@@ -43,5 +44,10 @@ module unicode = alloc.unicode { ar: يونيكود };
 module version = alloc.version { ar: إصدار };
 module chars = core.chars { ar: حروف, fr: caracteres };
 module hash = core.hash { ar: تجزئة };
+module clone = core.clone { ar: استنساخ };
+module marker = core.marker { ar: علامات };
 module meta = core.meta { ar: انعكاس };
+module ops = core.ops { ar: عوامل };
+module iter = core.iter { ar: تكرار };
 module random = core.random { ar: عشوائي };
+module simd = core.simd { ar: حزم };

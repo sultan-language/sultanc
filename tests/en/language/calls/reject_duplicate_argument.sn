@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-DUPLICATE-ARGUMENT
+// نظير: tests/ar/language/calls/reject_duplicate_argument.sn
+// A parameter is filled twice: by position and by name.
+def area_of(width: int, height: int): int { return width * height; }
+
+def main(): int {
+    return area_of(2, width: 3);
+}

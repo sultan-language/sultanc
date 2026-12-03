@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNSIZED-VALUE
+// نظير: tests/ar/language/generics/reject_bound_unsized_value.sn
+// A type parameter written `?Sized` may have no size: a parameter of that
+// type by value is not allowed (`&T` is).
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def keep<T: ?Sized + Shape>(x: T): int {
+    return 0;
+}
+
+def main(): int { return 0; }

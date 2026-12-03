@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-ALIAS-CONFLICT
+// نظير: tests/ar/language/calls/reject_alias_conflict.sn
+// An alias names its parameter in a call: it cannot be the name of another.
+def area_of(width alias height: int, height: int): int { return width * height; }
+
+def main(): int {
+    return area_of(2, 3);
+}

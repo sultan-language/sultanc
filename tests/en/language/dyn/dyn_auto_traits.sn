@@ -1,0 +1,33 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_auto_traits.sn
+// A `dyn` type names auto traits after its trait (docs/en/reference/traits.md,
+// "Send, Sync and Detached"): `box dyn Job + Send` holds a value whose type
+// is `Send`, and is itself `Send`; `box dyn Job` holds no borrow (it is
+// `Detached`), so a function asking for `Detached` takes it. A value whose
+// type is `Sync` becomes a `&dyn Job + Sync`.
+trait Job {
+    def run(self: &Self): int;
+}
+
+struct counter { start: int, steps: vector int }
+
+impl Job for counter {
+    def run(self: &Self): int { return self.start + self.steps[0]; }
+}
+
+def needs_send<T: Send>(x: &T): int { return 1; }
+def needs_detached<T: Detached>(x: &T): int { return 1; }
+def shared_run(j: &dyn Job + Sync): int { return j.run(); }
+
+def main(): int {
+    let c: counter = { start: 10, steps: [5] };
+    let sent: box dyn Job + Send = box c;
+    let total: mutable int = sent.run() + needs_send(&sent) + needs_detached(&sent);
+    let d: counter = { start: 20, steps: [5] };
+    total := total + shared_run(&d);
+    // 15 + 1 + 1 + 25
+    return total;
+}

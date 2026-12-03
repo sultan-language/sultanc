@@ -7,8 +7,8 @@
 // argument (Apple packs narrow stack arguments instead), narrow integers
 // unextended, records of at most 16 bytes in register pairs and larger
 // records by address.
-type Pair = { first: i64, second: i64 };
-type Triple = { a: i64, b: i64, c: i64 };
+struct Pair { first: i64, second: i64 }
+struct Triple { a: i64, b: i64, c: i64 }
 
 def narrow_tail(
     a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64,

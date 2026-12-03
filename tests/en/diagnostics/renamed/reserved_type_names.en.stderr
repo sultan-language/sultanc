@@ -1,0 +1,23 @@
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `Display` is reserved for a core trait; choose another type name
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:9:8..9:15
+   |
+ 9 | struct Display { width: int }
+   |        ^^^^^^^
+   |
+  = help: give the type another name; a value, a function or a field may keep this one
+
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `Ord` is reserved for a core trait; choose another type name
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:10:6..10:9
+    |
+ 10 | enum Ord { Less, Equal, Greater }
+    |      ^^^
+    |
+  = help: give the type another name; a value, a function or a field may keep this one
+
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `Copy` is reserved for a core trait; choose another type name
+  --> tests/en/diagnostics/renamed/reserved_type_names.sn:11:6..11:10
+    |
+ 11 | type Copy = int;
+    |      ^^^^
+    |
+  = help: give the type another name; a value, a function or a field may keep this one

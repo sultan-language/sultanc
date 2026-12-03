@@ -1,0 +1,27 @@
+// Copy and move: a read copies a `Copy` value and moves any other. `point`
+// derives `Copy`, so it can be used after it is passed; `account` does not,
+// so it moves, and `clone` keeps an independent copy first.
+import std.io.println;
+import std.text.number;
+
+@@derive(Copy, Clone)
+struct point { x: int, y: int }
+
+@@derive(Clone)
+struct account { owner: string, balance: int }
+
+def sum(p: point): int { return p.x + p.y; }
+
+def close(a: account): int { return a.balance; }
+
+def main(): int {
+    let p: point = { x: 2, y: 3 };
+    println(int_to_text(sum(p)));
+    println(int_to_text(p.x));
+
+    let a: account = { owner: "Sara", balance: 100 };
+    let backup: account = clone(&a);
+    println(int_to_text(close(a)));
+    println(backup.owner);
+    return 0;
+}

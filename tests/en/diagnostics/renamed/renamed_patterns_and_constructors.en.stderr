@@ -1,0 +1,23 @@
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `range 1..9` was renamed; write `1..=9`
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:14:7..14:17
+    |
+ 14 |     | range 1..9 -> { return 1; }
+    |       ^^^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `range 10..=99` was renamed; write `10..=99`
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:15:7..15:20
+    |
+ 15 |     | range 10..=99 -> { return range; }
+    |       ^^^^^^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `range 100..` was renamed; write `100..`
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:16:7..16:18
+    |
+ 16 |     | range 100.. -> { return 3; }
+    |       ^^^^^^^^^^^
+    |
+  = help: write the new spelling

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-AUTO-TRAIT
+// نظير: tests/ar/language/threads/reject_function_not_auto_trait.sn
+// After its result a function type names only auto traits (`Send`, `Sync`,
+// `Detached`); `Show` is an ordinary trait.
+trait Show {
+    def code(self: &Self): int;
+}
+
+def run(job: fn(): int + Show): int { return job(); }
+
+def main(): int { return 0; }

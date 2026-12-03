@@ -20,7 +20,7 @@ A declaration is visible to other modules only when it is marked `public`. Anyth
 module, and a use from outside is `SULTANC-NAME-PRIVATE`.
 
 ```sultan
-public type Rectangle = { width: int, height: int };
+public struct Rectangle { width: int, height: int }
 
 public def area(shape: &Rectangle): int {
     return (*shape).width * (*shape).height;
@@ -77,6 +77,10 @@ exist or is not public is `SULTANC-NAME-UNKNOWN`, and a name declared in more th
 name exists, is public or is ambiguous belongs to name resolution. The same form works on directories of the
 project as on those of the library.
 
+The path may also name one module file (`from std.sync.mutex import mutex;`): the names are then that module's.
+It is read as `import` reads a path, re-exports included, so `from std.sync.atomic import atomic_u32;` reaches the
+module std re-exports from core.
+
 ### Aliased import
 
 ```sultan
@@ -107,7 +111,7 @@ mapping comes from the `[imports-alias]` table of `library/Supax.toml`:
 |---|---|---|---|
 | `io` | `دخ` | `net` | `شبكة` |
 | `fs` | `ملفات` | `http` | `ويب` |
-| `text` | `نصوص` | `debug` | `تصحيح` |
+| `text` | `نصوص` | `debug` | `تدقيق` |
 | `chars` | `حروف` | `meta` | `انعكاس` |
 | `bytes` | `بايتات` | `error` | `أخطاء` |
 | `encoding` | `ترميز` | `fmt` | `تنسيق` |

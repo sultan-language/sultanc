@@ -28,7 +28,7 @@
 // element count when the buffer is made, grown by append as the native
 // growth policy grows it (vector_memory_policy.sn), raised by reserve, and
 // kept by pop and truncate, so `capacity` answers as in an executable.
-عام نوع مخزن_مفسر = {
+عام بنية مخزن_مفسر {
     حي: منطقي,
     الجيل: طبيعي,
     بايتات: منطقي,
@@ -40,18 +40,18 @@
     القيم: متجه قيمة_تشغيل,
     البايتات: متجه ط8,
     التالي_الحر: اختياري طبيعي
-};
+}
 
-عام نوع خلية_صندوق_مفسر = {
+عام بنية خلية_صندوق_مفسر {
     حي: منطقي,
     الجيل: طبيعي,
     القيمة: قيمة_تشغيل,
     التالي_الحر: اختياري طبيعي
-};
+}
 
 // A closure environment, reference counted as the native environment header
 // is (docs/en/reference/ownership.md, "Closure environments").
-عام نوع سجل_إغلاق_مفسر = {
+عام بنية سجل_إغلاق_مفسر {
     حي: منطقي,
     الجيل: طبيعي,
     الدالة: معرف_دالة_مسير,
@@ -59,12 +59,12 @@
     المراجع: طبيعي,
     المدمر: اختياري معرف_دالة_مسير,
     التالي_الحر: اختياري طبيعي
-};
+}
 
-عام نوع خلية_عام_مفسر = {
+عام بنية خلية_عام_مفسر {
     مهيأة: منطقي,
     القيمة: قيمة_تشغيل
-};
+}
 
 // A host region: memory the host returned to the interpreted program (an
 // environment block, a CERT_CONTEXT, an opaque handle): every foreign
@@ -79,7 +79,7 @@
 // reads them back afterwards. An opaque region (a pointer whose extent no
 // contract gives) has no elements: it can be compared and passed back, and
 // any dereference is out of bounds.
-عام نوع منطقة_مضيف_مفسر = {
+عام بنية منطقة_مضيف_مفسر {
     حية: منطقي,
     المخزن: معرف_مخزن_مفسر,
     العنوان: ط64,
@@ -91,19 +91,19 @@
     اللقطة: متجه ط8,
     // Regions reached through this one's pointer fields, freed with it.
     التابعة: متجه طبيعي
-};
+}
 
 // An interpreter-side DIR stream (opendir/readdir/closedir shims): the
 // token buffer the program holds, the host DIR*, and the buffer of the last
 // entry readdir returned (valid until the next readdir, as POSIX says).
-عام نوع دليل_مضيف_مفسر = {
+عام بنية دليل_مضيف_مفسر {
     حي: منطقي,
     الرمز: معرف_مخزن_مفسر,
     العنوان: ط64,
     المدخل: اختياري معرف_مخزن_مفسر
-};
+}
 
-عام نوع ذاكرة_مفسر = {
+عام بنية ذاكرة_مفسر {
     الصناديق: متجه خلية_صندوق_مفسر,
     رأس_الصناديق_الحرة: اختياري طبيعي,
     المخازن: متجه مخزن_مفسر,
@@ -143,16 +143,16 @@
     // (compiler/msir/static_environments.sn): one shared environment per
     // function, made by its first static construction.
     البيئات_الساكنة: متجه بيئة_إغلاق_ساكنة_مفسر
-};
+}
 
-عام نوع بيئة_إغلاق_ساكنة_مفسر = {
+عام بنية بيئة_إغلاق_ساكنة_مفسر {
     الدالة: معرف_دالة_مسير,
     الإغلاق: معرف_إغلاق_مفسر
-};
+}
 
 // A frame stack set aside by the task switch: its frames and depth, and the
 // slot of the pending switch call that receives 0 when it resumes.
-عام نوع سياق_مهمة_مفسر = {
+عام بنية سياق_مهمة_مفسر {
     المكدس: متجه إطار_تفسير_مسير,
     العمق: طبيعي,
     الوجهة: اختياري معرف_قيمة_مسير,
@@ -160,9 +160,9 @@
     // The machine word its token was saved in (a task's stack slot), 0 for
     // a variable.
     العنوان: طبيعي
-};
+}
 
-نوع إطار_معلق_مفسر = { السياق: طبيعي, الإطار: طبيعي };
+بنية إطار_معلق_مفسر { السياق: طبيعي, الإطار: طبيعي }
 
 // The frame of التفعيل in a suspended task's stack.
 عرف إطار_معلق_للتفعيل(الذاكرة: &ذاكرة_مفسر, التفعيل: معرف_تفعيل_مفسر): اختياري إطار_معلق_مفسر {
@@ -210,15 +210,15 @@
     أرجع نتيجة_كتابة_من_فشل(اكتب_إسقاطا(&متغير (*الإطار).المحليات[الخلية].القيمة, الإسقاطات, 0, القيمة));
 }
 
-عام نوع نتيجة_قراءة_ذاكرة_مفسر =
-    | قيمة بنوع قيمة_تشغيل
-    | أخفق بنوع فشل_تفسير_مسير
-;
+عام تعداد نتيجة_قراءة_ذاكرة_مفسر {
+    قيمة بنوع قيمة_تشغيل,
+    أخفق بنوع فشل_تفسير_مسير,
+}
 
-عام نوع نتيجة_كتابة_ذاكرة_مفسر =
-    | نجحت
-    | أخفق بنوع فشل_تفسير_مسير
-;
+عام تعداد نتيجة_كتابة_ذاكرة_مفسر {
+    نجحت,
+    أخفق بنوع فشل_تفسير_مسير,
+}
 
 عام عرف ذاكرة_مفسر_جديدة(): ذاكرة_مفسر {
     ليكن الصناديق: متجه خلية_صندوق_مفسر = [];
@@ -1542,11 +1542,11 @@
 // bridges: elements of a buffer from an index on, each of a fixed width (u8
 // vectors and text are bytes; wider integer vectors are little-endian
 // elements), or one integer scalar. Other storage has no byte layout here.
-عام نوع امتداد_بايتات_مفسر =
-    | مخزن بنوع (معرف_مخزن_مفسر, طبيعي, طبيعي)
-    | عدد بنوع (مكان_تشغيل, طبيعي)
-    | غير_صالح
-;
+عام تعداد امتداد_بايتات_مفسر {
+    مخزن بنوع (معرف_مخزن_مفسر, طبيعي, طبيعي),
+    عدد بنوع (مكان_تشغيل, طبيعي),
+    غير_صالح,
+}
 
 // The width in bytes of an integer Type, or 0.
 عام عرف عرض_صحيح_نوع_مفسر(الأنواع: &سجل_أنواع, النوع: معرف_نوع): طبيعي {
@@ -1655,10 +1655,10 @@
     | امتداد_بايتات_مفسر.غير_صالح -> { أرجع 0; };
 }
 
-عام نوع نتيجة_نسخ_بايتات_مفسر =
-    | بايتات بنوع متجه ط8
-    | أخفق بنوع فشل_تفسير_مسير
-;
+عام تعداد نتيجة_نسخ_بايتات_مفسر {
+    بايتات بنوع متجه ط8,
+    أخفق بنوع فشل_تفسير_مسير,
+}
 
 عرف فشل_نطاق_بايتات_مفسر(): فشل_تفسير_مسير {
     أرجع فشل_تفسير_مسير.وقت_تشغيل(خطأ_وقت_تشغيل_مفسر.جذر_مكان_تالف());
@@ -1877,16 +1877,16 @@
 
 // A normalized span identifies the live storage containing its bytes, so
 // pointers to different elements of one buffer can be compared.
-عام نوع نطاق_تخزين_بايتات_مفسر = {
+عام بنية نطاق_تخزين_بايتات_مفسر {
     الأصل: مكان_تشغيل,
     البداية: طبيعي,
     المطلوب: طبيعي
-};
+}
 
-عام نوع نتيجة_هوية_نطاق_بايتات_مفسر =
-    | موجود بنوع نطاق_تخزين_بايتات_مفسر
-    | غير_صالح
-;
+عام تعداد نتيجة_هوية_نطاق_بايتات_مفسر {
+    موجود بنوع نطاق_تخزين_بايتات_مفسر,
+    غير_صالح,
+}
 
 عام عرف هوية_امتداد_بايتات_مفسر(
     الامتداد: &امتداد_بايتات_مفسر,

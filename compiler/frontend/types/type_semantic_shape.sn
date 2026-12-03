@@ -4,40 +4,46 @@
 // Name-free semantic Type contract for representation consumers.
 // Values from this contract are derived from the canonical Type registry;
 // this file owns no registry storage and no Name/Symbol identity.
-عام نوع صنف_شكل_نوع_دلالي =
-    | بدائي بنوع نوع_بدائي_مقنن
-    | معامل_نوع
-    | صف
-    | سجل
-    | تعداد
+عام تعداد صنف_شكل_نوع_دلالي {
+    بدائي بنوع نوع_بدائي_مقنن,
+    معامل_نوع,
+    صف,
+    سجل,
+    تعدادي,
     // A named opaque type: no fields, size or alignment. Representation
     // consumers only ever see it as the pointee of a raw pointer.
-    | معتم
-    | صندوق
-    | اختيار
-    | نتيجة
-    | دالة
-    | مؤشر
-    | مرجع
-    | شريحة
-    | متجه
-;
+    معتم,
+    صندوق,
+    اختيار,
+    نتيجة,
+    دالة,
+    مؤشر,
+    مرجع,
+    شريحة,
+    متجه,
+    // A `dyn` type: no size, no value of its own (docs/en/reference/traits.md,
+    // "Dynamic dispatch").
+    ديناميكي,
+    // `&dyn Tr` (0), `&mutable dyn Tr` (1), `box dyn Tr` (2): two words, the
+    // data address then the table address, laid out as a pair of pointers.
+    مرجع_ديناميكي بنوع ط8,
+}
 
-عام نوع وصف_شكل_نوع_دلالي = {
+عام بنية وصف_شكل_نوع_دلالي {
     المعرف: معرف_نوع,
     الصنف: صنف_شكل_نوع_دلالي
-};
+}
 
 // Canonical aggregate member facts for lowering and other semantic consumers.
 // `الترتيب` is declaration/member order only; it is never a physical offset or backend tag.
-عام نوع وصف_حقل_سجل_دلالي = {
+عام بنية وصف_حقل_سجل_دلالي {
     الترتيب: طبيعي,
     النوع: معرف_نوع
-};
+}
 
 // Constructor ordinal is the canonical semantic constructor order. Payload Types
 // remain ordered exactly as declared (or as defined by builtin Option/Result semantics).
-عام نوع وصف_منشئ_نوع_دلالي = {
+عام بنية وصف_منشئ_نوع_دلالي {
     الترتيب: طبيعي,
     عدد_الحمولات: طبيعي
-};
+}

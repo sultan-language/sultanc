@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/field_wins_over_method.sn
+// A field and a trait's method may share a name. A field wins: `b.weight` is
+// the field, and `b.label(4)` calls the function the field `label` holds. The
+// trait's methods are called through the trait.
+trait Measured {
+    def weight(self: &Self): int;
+    def label(self: &Self): int;
+}
+
+struct bag { weight: int, label: fn(int): int }
+
+impl Measured for bag {
+    def weight(self: &Self): int { return self.weight * 10; }
+    def label(self: &Self): int { return 7; }
+}
+
+def triple(x: int): int { return x * 3; }
+
+def main(): int {
+    let b: bag = { weight: 2, label: triple };
+    let field: int = b.weight;
+    let called: int = b.label(4);
+    let method: int = Measured.weight(&b);
+    let other: int = Measured.label(&b);
+    // 2 + 12 + 20 + 7 + 1
+    return field + called + method + other + 1;
+}

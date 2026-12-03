@@ -2,10 +2,10 @@
 
 استورد compiler.frontend.lexer.token;
 
-عام نوع مطابقة_عامل =
-    | ليس_عاملا
-    | عامل بنوع (رمز, عدد)
-;
+عام تعداد مطابقة_عامل {
+    ليس_عاملا,
+    عامل بنوع (رمز, عدد),
+}
 
 // The operator at الموضع: dispatched on its first byte, then the
 // longest spelling whose remaining bytes follow (maximal munch).

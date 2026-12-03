@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 
-type Bucket = { items: vector int };
+struct Bucket { items: vector int }
 
 def sum(bucket: Bucket): int {
     let i: mutable uint = 0;

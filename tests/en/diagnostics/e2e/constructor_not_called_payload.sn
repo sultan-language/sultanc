@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: constructor_not_called_payload.en.stderr
 // A constructor with a payload read as a value: it takes arguments. A help
 // only; no fix, since the arguments are the author's to write.
-type Shape = | Circle of i32 | Square;
+enum Shape { Circle of i32, Square }
 
 def main(): i32 {
     let s: Shape = Shape.Circle;

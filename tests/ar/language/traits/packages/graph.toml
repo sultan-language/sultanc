@@ -1,0 +1,21 @@
+# The packages of the trait tests that need another package: app (the tests
+# themselves) and geometry, a dependency of app named هندسة there.
+version = 1
+root = "app"
+
+[[package]]
+id = "app"
+source_root = "app"
+name = "app"
+spellings = { ar = "تطبيق" }
+
+[[package]]
+id = "geometry"
+source_root = "geometry"
+name = "geometry"
+spellings = { ar = "هندسة" }
+
+[[edge]]
+from = "app"
+to = "geometry"
+name = "هندسة"

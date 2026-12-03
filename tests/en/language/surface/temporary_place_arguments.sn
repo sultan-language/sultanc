@@ -7,7 +7,7 @@
 // `&f().a`): the temporary is stored in a slot the block owns, and the call
 // borrows its element or field (compiler/msir/lowering/expressions.sn,
 // خفض_مكان_إلى_مسير).
-type Pair = { a: int, b: int };
+struct Pair { a: int, b: int }
 
 def names(): vector string { return ["zero", "one", "three"]; }
 def make(): Pair { return { a: 30, b: 4 }; }

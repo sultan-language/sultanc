@@ -1,9 +1,11 @@
-# Nightly: the full tier of ci.yml (the seed route on every host, the LLVM
-# fixpoint and cross-backend equality, the cross-target compilers, every test
-# step) on main, with the opt-in test suites on (the self-host fixpoint inside
-# the runner, RSS and allocation checks), built from the head of main every
-# day. Pull requests build once and pushes to main check the fixpoint on
-# Linux only, so this is where the whole matrix runs on main.
+# Nightly: the full tier of ci.yml on the head of main, every day, with the
+# opt-in RSS and allocation checks on. Each tested compiler is built once from
+# the seed (linux-x86_64 LLVM-enabled, macos-arm64 Native); then, in parallel,
+# its three test parts, its fixpoint (S2 == S3; on linux-x86_64 also the LLVM
+# fixpoint, the cross-backend equality and the seed check) and the
+# cross-target compilers, run on their hosts; Stage1 builds on the hosts
+# without a Native backend. Pull requests and pushes to main build once and
+# run selected tests, so this is where the whole matrix runs on main.
 #
 # A passing run qualifies the commit (the sultanc/qualification status), so
 # the next promotion to beta of that commit runs no matrix (promote.yml).

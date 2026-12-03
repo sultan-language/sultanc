@@ -79,7 +79,7 @@ import std.io.println;
 import std.text.number;
 import std.text.transform;
 
-type Rectangle = { width: int, height: int };
+struct Rectangle { width: int, height: int }
 
 def area(rectangle: &Rectangle): int {
     return rectangle.width * rectangle.height;
@@ -117,7 +117,7 @@ import std.io.println;
 import std.text.number;
 import std.text.transform;
 
-type Rectangle = { width: int, height: int };
+struct Rectangle { width: int, height: int }
 
 def describe(rectangle: &Rectangle): string {
     let text: string = concat3(&int_to_text(rectangle.width), &" x ", &int_to_text(rectangle.height));

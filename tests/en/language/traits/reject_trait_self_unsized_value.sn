@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNSIZED-VALUE
+// نظير: tests/ar/language/traits/reject_trait_self_unsized_value.sn
+// In a trait `Self` is not `Sized`: a default body that takes `self: Self` by
+// value needs `where Self: Sized` (or the trait the supertrait `Sized`).
+trait Score {
+    def points(self: &Self): int;
+    def doubled(self: Self): int { return Score.points(&self) * 2; }
+}
+
+def main(): int { return 0; }

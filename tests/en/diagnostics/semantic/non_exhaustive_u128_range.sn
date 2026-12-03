@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-NON-EXHAUSTIVE
+// نظير: tests/ar/diagnostics/semantic/non_exhaustive_u128_range.sn
+// خرج-تشخيص-عربي: non_exhaustive_u128_range.ar.stderr
+// خرج-تشخيص-إنجليزي: non_exhaustive_u128_range.en.stderr
+// 2^64, the first value of two words, is in neither range: a match over u128
+// is checked as at every width, and the value no arm covers is `_`.
+def main(): i32 {
+    let size: u128 = 7;
+    match size with
+    | 0..=18446744073709551615 -> { return 0; }
+    | 18446744073709551617.. -> { return 1; }
+}

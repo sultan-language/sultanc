@@ -1,0 +1,44 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/method_type_parameters.sn
+// A method of a trait or of an impl may take type parameters of its own,
+// with bounds. An impl's method takes those of the trait's method by
+// position (its own names), and its body relies on its own bounds.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+trait Combine {
+    def combine<U: Shape>(self: &Self, other: &U): int;
+}
+
+struct square { side: int }
+struct rect { width: int, height: int }
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+impl Shape for rect {
+    def area(self: &Self): int { return self.width * self.height; }
+}
+
+impl Combine for square {
+    def combine<V: Shape>(self: &Self, other: &V): int {
+        return Shape.area(self) + Shape.area(other);
+    }
+}
+
+impl square {
+    def plus<T>(self: &Self, x: &T): int where T: Shape {
+        return self.side + Shape.area(x);
+    }
+}
+
+def main(): int {
+    let s: square = { side: 3 };
+    let r: rect = { width: 2, height: 5 };
+    // (9 + 10) + (9 + 9) + (3 + 2)
+    return Combine.combine(&s, &r) + Combine.combine(&s, &s) + square.plus(&s, &r) - 8;
+}

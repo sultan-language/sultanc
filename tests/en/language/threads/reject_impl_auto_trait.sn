@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-AUTO-TRAIT
+// نظير: tests/ar/language/threads/reject_impl_auto_trait.sn
+// `Send` is implemented from a type's structure (docs/en/reference/traits.md,
+// "Send, Sync and Detached"): where the structure does not give it, only
+// `unsafe impl Send` adds it, stating the author's promise.
+struct raw_buffer { data: *mutable u8, size: uint }
+impl Send for raw_buffer { }
+
+def main(): int { return 0; }

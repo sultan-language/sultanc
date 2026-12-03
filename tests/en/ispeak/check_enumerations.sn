@@ -19,7 +19,8 @@ import compiler.ispeak.keys.surface;
 // exactly once, so a missing entry fails here instead of silently shrinking
 // every table check that iterates the list. Run from the repository root.
 
-// Variant names of `عام نوع <name> =` up to the closing `;`.
+// Variant names of `عام تعداد <name> {` up to the closing `}`: one a line,
+// before its `,` (comment and blank lines skipped).
 def متغيرات_نوع(المصدر: &string, الترويسة: &string): vector string {
     let الناتج: mutable vector string = [];
     let العدد: uint = length(*المصدر) as uint;
@@ -33,12 +34,14 @@ def متغيرات_نوع(المصدر: &string, الترويسة: &string): vec
     while (ف < العدد && !انتهى) {
         ف := ف + 1;
         while (ف < العدد && (*المصدر)[ف] == 0x20) { ف := ف + 1; }
-        if (ف < العدد && (*المصدر)[ف] == 0x3B) {
+        if (ف < العدد && (*المصدر)[ف] == 0x7D) {
             انتهى := true;
-        } else if ((ف + 1) < العدد && (*المصدر)[ف] == 0x7C && (*المصدر)[ف + 1] == 0x20) {
-            ف := ف + 2;
+        } else if ((ف + 1) < العدد && (*المصدر)[ف] == 0x2F && (*المصدر)[ف + 1] == 0x2F) {
+        } else if (ف < العدد && (*المصدر)[ف] != 0x0A && (*المصدر)[ف] != 0x0D) {
             let الاسم: mutable vector u8 = [];
-            while (ف < العدد && (*المصدر)[ف] != 0x20 && (*المصدر)[ف] != 0x0A && (*المصدر)[ف] != 0x0D) {
+            while (ف < العدد && (*المصدر)[ف] != 0x20 && (*المصدر)[ف] != 0x2C
+                && !((*المصدر)[ف] == 0xD8 && (ف + 1) < العدد && (*المصدر)[ف + 1] == 0x8C)
+                && (*المصدر)[ف] != 0x0A && (*المصدر)[ف] != 0x0D) {
                 append(الاسم, (*المصدر)[ف]);
                 ف := ف + 1;
             }
@@ -98,9 +101,9 @@ def تحقق_تعداد(
 }
 
 def main(): int {
-    if (تحقق_تعداد("compiler/diagnostics/reason.sn", "عام نوع سبب_تشخيص =", "compiler/diagnostics/reason.sn", "سبب_تشخيص", length(كل_أسباب_التشخيص()) as uint) != 0) { return 1; };
-    if (تحقق_تعداد("compiler/diagnostics/identity.sn", "عام نوع معرف_تشخيص =", "compiler/diagnostics/registry.sn", "معرف_تشخيص", length(كل_معرفات_التشخيص()) as uint) != 0) { return 2; };
-    if (تحقق_تعداد("compiler/ispeak/keys/surface.sn", "عام نوع مفتاح_نص_مترجم =", "compiler/ispeak/keys/surface.sn", "مفتاح_نص_مترجم", length(كل_مفاتيح_النص_المترجم()) as uint) != 0) { return 3; };
-    if (تحقق_تعداد("compiler/diagnostics/schema.sn", "عام نوع مفتاح_صياغة =", "compiler/diagnostics/schema.sn", "مفتاح_صياغة", length(كل_مفاتيح_الصياغة()) as uint) != 0) { return 4; };
+    if (تحقق_تعداد("compiler/diagnostics/reason.sn", "عام تعداد سبب_تشخيص {", "compiler/diagnostics/reason.sn", "سبب_تشخيص", length(كل_أسباب_التشخيص()) as uint) != 0) { return 1; };
+    if (تحقق_تعداد("compiler/diagnostics/identity.sn", "عام تعداد معرف_تشخيص {", "compiler/diagnostics/registry.sn", "معرف_تشخيص", length(كل_معرفات_التشخيص()) as uint) != 0) { return 2; };
+    if (تحقق_تعداد("compiler/ispeak/keys/surface.sn", "عام تعداد مفتاح_نص_مترجم {", "compiler/ispeak/keys/surface.sn", "مفتاح_نص_مترجم", length(كل_مفاتيح_النص_المترجم()) as uint) != 0) { return 3; };
+    if (تحقق_تعداد("compiler/diagnostics/schema.sn", "عام تعداد مفتاح_صياغة {", "compiler/diagnostics/schema.sn", "مفتاح_صياغة", length(كل_مفاتيح_الصياغة()) as uint) != 0) { return 4; };
     return 0;
 }

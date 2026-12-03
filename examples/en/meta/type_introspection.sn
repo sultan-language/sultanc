@@ -3,8 +3,8 @@ import std.io.println;
 import std.text.number;
 import std.meta.reflect;
 
-type Inner = { a: int, b: int };
-type Nested = { inner: Inner, label: string };
+struct Inner { a: int, b: int }
+struct Nested { inner: Inner, label: string }
 def main(): int {
     let inner: Inner = { a: 1, b: 2 };
     let sample: Nested = { inner: inner, label: "nested" };

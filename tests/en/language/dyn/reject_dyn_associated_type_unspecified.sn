@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED
+// نظير: tests/ar/language/dyn/reject_dyn_associated_type_unspecified.sn
+// A `dyn` type fixes every associated type of its trait: `dyn Supply` must
+// say what `Unit` is, `dyn Supply<Unit = int>`.
+trait Supply {
+    type Unit;
+    def draw(self: &Self): Self.Unit;
+}
+
+def drawn(s: &dyn Supply): int { return 0; }
+
+def main(): int { return 0; }

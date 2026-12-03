@@ -3,12 +3,12 @@
 
 // Input classification is based on container bytes, not filename spelling.
 // The selected format provider remains responsible for validating the full file.
-عام نوع نوع_ملف_مدخل_ربط =
-    | كائن
-    | أرشيف
-    | مكتبة_ديناميكية
-    | غير_معروف
-;
+عام تعداد نوع_ملف_مدخل_ربط {
+    كائن,
+    أرشيف,
+    مكتبة_ديناميكية,
+    غير_معروف,
+}
 
 عرف ضمن_حدود_تصنيف_مدخل_ربط(
     البايتات: &متجه ط8,

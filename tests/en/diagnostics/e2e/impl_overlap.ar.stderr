@@ -1,0 +1,11 @@
+خطأ[SULTANC-IMPL-OVERLAP]: يتداخل ⁨`impl Size for pair<int>`⁩ مع ⁨`impl<T> Size for pair<T>`⁩
+  --> tests/en/diagnostics/e2e/impl_overlap.sn:13:1..13:24
+    |
+ 13 | impl Size for pair<int> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  ::: tests/en/diagnostics/e2e/impl_overlap.sn:10:1..10:25
+    |
+ 10 | impl<T> Size for pair<T> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^ التصريح السابق هنا
+    |

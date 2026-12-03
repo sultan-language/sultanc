@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/ar/diagnostics/e2e/bound_missing_operator.sn
+// خرج-تشخيص-عربي: bound_missing_operator.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_missing_operator.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+def smaller<T: Shape>(a: T, b: T): bool {
+    return a < b;
+}
+def main(): int { return 0; }

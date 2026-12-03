@@ -1,0 +1,307 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.source.span;
+
+// The trait and impl tables Name owns. A trait (`trait NAME { ... }`) is a
+// Symbol of the type namespace; its methods are its child Symbols (a method
+// with no default body has the kind دالة_سمة, a default body is the function
+// item the trait owns, of kind دالة). An impl has a Symbol of its own, with no
+// name in any scope: the methods of `impl TRAIT for TYPE` are its children,
+// and the methods of `impl TYPE` are children of TYPE's Symbol, beside an
+// enum's constructors. Each trait and impl has a scope in which `Self` /
+// `الذات` names its implementing type: the trait's implicit type parameter,
+// or the impl's type (a Symbol whose Type the Type pass records,
+// types/traits.sn). A method's function item names its owner by the owner's
+// declaration span (تصريح_دالة.المالك), which keys both tables.
+
+@@اشتق(استنساخ)
+عام بنية سمة_أسماء {
+    النطاق: نطاق,
+    الرمز: معرف_رمز,
+    النطاق_المعجمي: معرف_نطاق,
+    ذات: معرف_رمز,
+    // Its associated types (child Symbols, in declaration order) and the
+    // traits its supertrait bounds name (`trait Ord: Eq + PartialOrd`),
+    // resolved once every module's declarations exist
+    // (سجل_أمهات_سمات_وحدة). A bound `T: Ord` gives T the members of all of
+    // them.
+    المرتبطة: متجه معرف_رمز,
+    الأمهات: متجه معرف_رمز
+}
+
+// A trait a bound gives a type parameter: `T: Shape` in a function, an impl
+// or a trait (`where Rhs: Copy`). `T.f` names the trait's member f and
+// `T.Item` its associated type (types/trait_solver.sn).
+@@اشتق(استنساخ)
+عام بنية قيد_معامل_أسماء {
+    المعامل: معرف_رمز,
+    السمة: معرف_رمز
+}
+
+// A projection `T.Item` on a type parameter T that is not a trait's or an
+// impl's `Self`: a child Symbol of T named Item (kind نوع_مرتبط), made where
+// the projection is first written or where a bound of T names a trait that
+// declares Item. The Type pass gives it the Type the bound fixes (`T:
+// Iterator<Item = int>`), or an opaque type parameter that each use fills
+// in (types/trait_solver.sn).
+@@اشتق(نسخ، استنساخ)
+عام بنية إسقاط_أسماء {
+    الرمز: معرف_رمز,
+    الأساس: معرف_رمز,
+    الاسم: معرف_اسم
+}
+
+// A copy of a trait's entry.
+عام عرف انسخ_سمة_أسماء(القيمة: &سمة_أسماء): سمة_أسماء {
+    ليكن الناتج: سمة_أسماء = {
+        النطاق: (*القيمة).النطاق,
+        الرمز: (*القيمة).الرمز,
+        النطاق_المعجمي: (*القيمة).النطاق_المعجمي,
+        ذات: (*القيمة).ذات,
+        المرتبطة: انسخ_مملوكا_متجه_معرف_رمز(&(*القيمة).المرتبطة),
+        الأمهات: انسخ_مملوكا_متجه_معرف_رمز(&(*القيمة).الأمهات)
+    };
+    أرجع الناتج;
+}
+
+// The traits a bound gives the type parameter المعامل, each once.
+عام عرف سمات_قيود_معامل(القيود: &متجه قيد_معامل_أسماء, المعامل: معرف_رمز): متجه معرف_رمز {
+    ليكن الناتج: متغير متجه معرف_رمز = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيود) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*القيود)[ف].المعامل, المعامل)) {
+            ليكن موجود: متغير منطقي = خطأ;
+            ليكن ع: متغير طبيعي = 0;
+            طالما (ع < (الطول(الناتج) مثل طبيعي)) {
+                إذا (معرفا_رمز_متساويان(الناتج[ع], (*القيود)[ف].السمة)) { موجود := صواب; };
+                ع := ع + 1;
+            }
+            إذا (!موجود) { ألحق(الناتج, (*القيود)[ف].السمة); };
+        };
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+// The traits السمات with every trait their supertraits name, transitively,
+// each once (a cycle of supertraits ends; the Type pass reports it).
+عام عرف سمات_مع_أمهاتها(السمات_المسجلة: &متجه سمة_أسماء, السمات: &متجه معرف_رمز): متجه معرف_رمز {
+    ليكن الناتج: متغير متجه معرف_رمز = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        ألحق(الناتج, (*السمات)[ف]);
+        ف := ف + 1;
+    }
+    ليكن الموضع: متغير طبيعي = 0;
+    طالما (الموضع < (الطول(الناتج) مثل طبيعي) && الموضع < 256) {
+        طابق سمة_أسماء_برمز(السمات_المسجلة, الناتج[الموضع]) مع
+        | اختياري.موجود(المسجلة) -> {
+            ليكن م: متغير طبيعي = 0;
+            طالما (م < (الطول(المسجلة.الأمهات) مثل طبيعي)) {
+                ليكن موجود: متغير منطقي = خطأ;
+                ليكن ع: متغير طبيعي = 0;
+                طالما (ع < (الطول(الناتج) مثل طبيعي)) {
+                    إذا (معرفا_رمز_متساويان(الناتج[ع], المسجلة.الأمهات[م])) { موجود := صواب; };
+                    ع := ع + 1;
+                }
+                إذا (!موجود) { ألحق(الناتج, المسجلة.الأمهات[م]); };
+                م := م + 1;
+            }
+        }
+        | اختياري.لا_شيء -> { };
+        الموضع := الموضع + 1;
+    }
+    أرجع الناتج;
+}
+
+// The traits a module sees by name (declared in it or imported into it), in
+// the order they were registered, keyed by the module's source: a method of
+// one of them, which the receiver's type implements, is a candidate for a dot
+// call `x.f()` in the module (types/semantic_pipeline.sn). Recorded before
+// the module's bodies are bound (سجل_السمات_المرئية_لوحدة).
+@@اشتق(استنساخ)
+عام بنية سمات_مرئية_مصدر {
+    المصدر: طبيعي,
+    السمات: متجه معرف_رمز
+}
+
+// The traits the module of the source المصدر sees; none before its bodies
+// are bound.
+عام عرف سمات_مرئية_في_مصدر(المرئية: &متجه سمات_مرئية_مصدر, المصدر: طبيعي): متجه معرف_رمز {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المرئية) مثل طبيعي)) {
+        إذا ((*المرئية)[ف].المصدر == المصدر) {
+            أرجع انسخ_مملوكا_متجه_معرف_رمز(&(*المرئية)[ف].السمات);
+        };
+        ف := ف + 1;
+    }
+    ليكن بلا_سمات: متجه معرف_رمز = [];
+    أرجع بلا_سمات;
+}
+
+// Records السمات as the traits the module of المصدر sees, in place of what
+// an earlier binding of the module recorded.
+عام عرف ضع_سمات_مرئية_لمصدر(
+    المرئية: &متغير متجه سمات_مرئية_مصدر,
+    المصدر: طبيعي,
+    السمات: متجه معرف_رمز
+): فراغ {
+    ليكن الموضع: متغير اختياري طبيعي = اختياري.لا_شيء();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المرئية) مثل طبيعي)) {
+        إذا ((*المرئية)[ف].المصدر == المصدر) { الموضع := اختياري.موجود(ف); };
+        ف := ف + 1;
+    }
+    طابق الموضع مع
+    | اختياري.موجود(الموجود) -> { (*المرئية)[الموجود].السمات := السمات; }
+    | اختياري.لا_شيء -> {
+        ليكن المدخل: سمات_مرئية_مصدر = { المصدر: المصدر, السمات: السمات };
+        ألحق(*المرئية, المدخل);
+    };
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية تنفيذ_أسماء {
+    النطاق: نطاق,
+    الرمز: معرف_رمز,
+    النطاق_المعجمي: معرف_نطاق,
+    ذات: معرف_رمز,
+    // The trait of `impl TRAIT for TYPE`; none for an inherent impl.
+    السمة: اختياري معرف_رمز,
+    // The Symbol of TYPE's head when TYPE is a named type (`Circle`,
+    // `pair<int>`), through any alias of it: `T.f` finds the impl by it.
+    نوع_الذات: اختياري معرف_رمز,
+    // A blanket impl: TYPE is one of the impl's type parameters
+    // (`impl<T> Show for T`), so the impl is a candidate for every type.
+    شامل: منطقي
+}
+
+// A type alias whose written type is a named type: the Symbol that type's
+// head names (another alias, or a struct, an enum or an opaque type).
+// Recorded for every alias of the loaded modules before impls are
+// registered: `impl Alias { ... }` and `Alias.f` reach the type it stands for.
+@@اشتق(استنساخ)
+عام بنية ربط_رأس_مرادف {
+    المرادف: معرف_رمز,
+    الهدف: معرف_رمز
+}
+
+// The package of each loaded source (frontend/semantic_pipeline.sn records
+// it before the later phases run): 0 for the standard library, whose roots
+// (core, alloc and std) are one package, and another number for each other
+// root; and the package's name, for diagnostics. The orphan rule reads it
+// (types/traits.sn).
+@@اشتق(استنساخ)
+عام بنية حزمة_مصدر_أسماء {
+    المصدر: طبيعي,
+    الحزمة: طبيعي,
+    الاسم: متجه ط8
+}
+
+عام عرف حزمة_المكتبة_القياسية(): طبيعي { أرجع 0; }
+
+// A trait of the standard library the compiler knows (types/language_traits.sn),
+// found by its module's canonical key and declared name: its position in
+// that table, its Symbol, and, for a trait a bound names without an import,
+// one of the names it is declared by (an entry per name; الاسم is empty
+// for the others).
+@@اشتق(استنساخ)
+عام بنية سمة_لغوية_أسماء {
+    الموضع: طبيعي,
+    الرمز: معرف_رمز,
+    الاسم: اختياري معرف_اسم
+}
+
+// The Symbol of the language trait at الموضع, when the loaded modules
+// declare it.
+عام عرف رمز_سمة_لغوية_أسماء(السمات: &متجه سمة_لغوية_أسماء, الموضع: طبيعي): اختياري معرف_رمز {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا ((*السمات)[ف].الموضع == الموضع) { أرجع اختياري.موجود((*السمات)[ف].الرمز); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The language trait a bound names by الهوية without an import.
+عام عرف سمة_لغوية_بلا_استيراد_بهوية(السمات: &متجه سمة_لغوية_أسماء, الهوية: معرف_اسم): اختياري معرف_رمز {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        طابق (*السمات)[ف].الاسم مع
+        | اختياري.موجود(الاسم) -> {
+            إذا (معرفا_اسم_متساويان(الاسم, الهوية)) { أرجع اختياري.موجود((*السمات)[ف].الرمز); };
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+عام عرف حزمة_مصدر_عند(الحزم: &متجه حزمة_مصدر_أسماء, المصدر: طبيعي): اختياري طبيعي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الحزم) مثل طبيعي)) {
+        إذا ((*الحزم)[ف].المصدر == المصدر) { أرجع اختياري.موجود((*الحزم)[ف].الحزمة); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The name of the package الحزمة (the first source of it that has one).
+عام عرف اسم_حزمة_عند(الحزم: &متجه حزمة_مصدر_أسماء, الحزمة: طبيعي): متجه ط8 {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الحزم) مثل طبيعي)) {
+        إذا ((*الحزم)[ف].الحزمة == الحزمة && (الطول((*الحزم)[ف].الاسم) مثل طبيعي) > 0) {
+            أرجع انسخ_بايتات(&(*الحزم)[ف].الاسم);
+        };
+        ف := ف + 1;
+    }
+    ليكن بلا_اسم: متجه ط8 = [];
+    أرجع بلا_اسم;
+}
+
+عام عرف سمة_أسماء_بنطاق(السمات: &متجه سمة_أسماء, النطاق: نطاق): اختياري سمة_أسماء {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا (نطاقان_متساويان((*السمات)[ف].النطاق, النطاق)) { أرجع اختياري.موجود(انسخ_سمة_أسماء(&(*السمات)[ف])); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+عام عرف سمة_أسماء_برمز(السمات: &متجه سمة_أسماء, الرمز: معرف_رمز): اختياري سمة_أسماء {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*السمات)[ف].الرمز, الرمز)) { أرجع اختياري.موجود(انسخ_سمة_أسماء(&(*السمات)[ف])); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The trait whose `Self` is the Symbol ذات.
+عام عرف سمة_أسماء_بذات(السمات: &متجه سمة_أسماء, ذات: معرف_رمز): اختياري سمة_أسماء {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*السمات)[ف].ذات, ذات)) { أرجع اختياري.موجود(انسخ_سمة_أسماء(&(*السمات)[ف])); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+عام عرف تنفيذ_أسماء_بنطاق(التنفيذات: &متجه تنفيذ_أسماء, النطاق: نطاق): اختياري تنفيذ_أسماء {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*التنفيذات) مثل طبيعي)) {
+        إذا (نطاقان_متساويان((*التنفيذات)[ف].النطاق, النطاق)) { أرجع اختياري.موجود((*التنفيذات)[ف]); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The impl whose `Self` is the Symbol ذات.
+عام عرف تنفيذ_أسماء_بذات(التنفيذات: &متجه تنفيذ_أسماء, ذات: معرف_رمز): اختياري تنفيذ_أسماء {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*التنفيذات) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*التنفيذات)[ف].ذات, ذات)) { أرجع اختياري.موجود((*التنفيذات)[ف]); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}

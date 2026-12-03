@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-NON-EXHAUSTIVE
+// نظير: tests/en/diagnostics/semantic/non_exhaustive_i128_minimum.sn
+// خرج-تشخيص-عربي: non_exhaustive_i128_minimum.ar.stderr
+// خرج-تشخيص-إنجليزي: non_exhaustive_i128_minimum.en.stderr
+// تبدأ المديات فوق -2^127، أصغر قيمة من ص128، بواحد: لا تغطيها أي ذراع.
+عرف الرئيسية(): ص32 {
+    ليكن المستوى: ص128 = 7;
+    طابق المستوى مع
+    | -170141183460469231731687303715884105727..0 -> { أرجع 0; }
+    | 0.. -> { أرجع 1; }
+}

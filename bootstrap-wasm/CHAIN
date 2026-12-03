@@ -1,0 +1,24 @@
+# The wasm bootstrap chain (.github/ci/wasm_chain.sh, .github/workflows/chain.yml):
+# an independent audit of the committed seed with no C Stage0. It starts from
+# an older commit's seed instead of today's, climbs through later compilers to
+# the current sources, and requires the result to equal, byte for byte, what
+# today's seed builds.
+#
+#   start COMMIT   the commit whose committed seed (bootstrap-wasm/seed) gives
+#                  the chain's first compiler (that commit's Stage1)
+#   step  COMMIT   in order: the compiler of COMMIT, built with that commit's
+#                  ./build.sh by the compiler of the line before. Every commit
+#                  after the start that changed the seed is a step: a seed
+#                  bump's own sources build with the previous compiler, and its
+#                  compiler has what the next sources use.
+#
+# The start is the language wave (traits, impls, methods, Copy and Clone,
+# dyn, ranges, operators, named arguments, Send and Sync, SIMD, 128-bit
+# integers), after which the compiler changed most. A later seed bump adds a
+# step line here.
+start fa4fcfb2a11500da938402b57a2145bb55c0d6db
+step  fcba980f5409deff469e8ec39790ed4963702ac1
+step  76b95647a023c43a0130840097b77ad533d21568
+step  1b2836bf53927b34d0064908fca7ae5e458e87a6
+step  69dca010ae95a30cff0379f69e4d62c8c5343041
+step  e6a0343fc3677edaab26ff4ed071304a094b1321

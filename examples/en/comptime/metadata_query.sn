@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.meta.reflect;
 
-type Pixel = { r: u8, g: u8, b: u8 };
+struct Pixel { r: u8, g: u8, b: u8 }
 
 def main(): int {
     let sample: Pixel = { r: 1, g: 2, b: 3 };

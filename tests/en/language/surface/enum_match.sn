@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/language/surface/enum_match.sn
-type Option = | None | Some of i32;
+enum Option { None, Some of i32 }
 
 def main(): i32 {
     let value: Option = Option.Some(40);

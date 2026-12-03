@@ -1,0 +1,26 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/threads/closure_send_conversion.sn
+// A function value becomes a `fn(): int + Send + Detached` where one is
+// expected (docs/en/reference/traits.md, "Send, Sync and Detached"): a
+// closure literal when every value it captures holds both, a named function
+// always (it captures nothing). A value whose type names the auto traits
+// keeps them through a variable, and drops them where a plain `fn(): int`
+// is expected.
+def run_sent(job: fn(): int + Send + Detached): int { return job(); }
+def run_plain(job: fn(): int): int { return job(); }
+def seven(): int { return 7; }
+
+def main(): int {
+    let base: int = 10;
+    let values: vector int = [1, 2, 3];
+    let total: mutable int = run_sent(fn(): int -> base + values[2]);
+    total := total + run_sent(seven);
+    let kept: fn(): int + Send + Detached = fn(): int -> base * 2;
+    total := total + run_sent(kept);
+    let plain: fn(): int = kept;
+    // 13 + 7 + 20 + 20 = 60
+    return total + run_plain(plain) - 18;
+}

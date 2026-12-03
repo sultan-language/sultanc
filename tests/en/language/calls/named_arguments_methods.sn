@@ -1,0 +1,52 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/named_arguments_methods.sn
+// Named and default arguments in calls of methods and generic functions: a
+// dot call names the parameters after the receiver (`c.grow(by: 2)`), a
+// type-qualified call names them all, a type's function without a receiver
+// takes them as any function does, a trait method's call, dot or qualified,
+// and a dot call on a value of a bounded type parameter take the trait
+// method's names and defaults, and a generic call infers its type arguments
+// from the arguments it writes.
+trait Scaled {
+    def scaled(self: &Self, factor: int, shift: int = 0): int;
+}
+
+struct counter_box { count: int }
+
+impl counter_box {
+    def make(start: int = 0): counter_box {
+        let c: counter_box = { count: start };
+        return c;
+    }
+    def grow(self: &mutable Self, by: int = 1, times: int = 1): unit {
+        self.count := self.count + by * times;
+    }
+}
+
+impl Scaled for counter_box {
+    def scaled(self: &Self, factor: int, shift: int): int { return self.count * factor + shift; }
+}
+
+def scale_any<T: Scaled>(value: &T): int { return value.scaled(factor: 2, shift: 1); }
+
+def width_of<T>(items: &vector T, extra: int = 0): int {
+    return (length(*items) as int) + extra;
+}
+
+def main(): int {
+    let c: mutable counter_box = counter_box.make(start: 2);
+    c.grow();
+    c.grow(by: 2);
+    c.grow(by: 3, times: 2);
+    counter_box.grow(&mutable c, by: 1);
+    let s: int = c.scaled(factor: 2);
+    let t: int = Scaled.scaled(&c, 1, shift: 2);
+    let u: int = scale_any(&c);
+    let items: vector int = [1, 2, 3];
+    let w: int = width_of(&items, extra: 1);
+    let z: int = width_of<int>(&items);
+    // count 12; 24 + 14 + 25 + 4 + 3 = 70
+    return c.count + s + t + u + w + z - 40;
+}

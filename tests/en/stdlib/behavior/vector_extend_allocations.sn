@@ -32,11 +32,11 @@ def check(label: string, ok: bool): int {
 }
 
 def main(): int {
-    let unit: string = "0123456789abcdef";
+    let unit_value: string = "0123456789abcdef";
     let a0: u64 = allocation_count();
     let r0: u64 = reallocation_count();
     let b0: u64 = requested_bytes();
-    let body: string = repeat_text(&unit, 4096);
+    let body: string = repeat_text(&unit_value, 4096);
     let allocations: u64 = allocation_count() - a0;
     let reallocations: u64 = reallocation_count() - r0;
     let bytes: u64 = requested_bytes() - b0;

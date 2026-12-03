@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-NOT-SYNC
+// نظير: tests/ar/language/threads/reject_thread_not_sync.sn
+// A shared reference is `Send` only when what it points to is `Sync`
+// (docs/en/reference/traits.md, "Send, Sync and Detached"). `slot` holds a
+// raw pointer, so it is not `Sync`, and a closure capturing a `&slot` is not
+// `Send`.
+struct slot { at: *mutable int }
+
+def run_sent(job: fn(): unit + Send): unit { job(); }
+def peek(s: &slot): unit { }
+
+def main(): int {
+    let n: mutable int = 1;
+    let s: slot = { at: &mutable n };
+    let r: &slot = &s;
+    run_sent(fn(): unit -> peek(r));
+    return 0;
+}

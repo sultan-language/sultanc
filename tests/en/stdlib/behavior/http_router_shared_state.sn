@@ -15,7 +15,7 @@ import std.http.http1.connection;
 import std.http.limits;
 import std.sync.atomic;
 
-public type app_state = { hits: atomic_u64 };
+public struct app_state { hits: atomic_u64 }
 
 def hit(state: &app_state, request: &buffered_http_request, params: &route_parameters): buffered_http_response {
     let before: u64 = atomic_u64_fetch_add(&(*state).hits, 1, memory_ordering.seq_cst());

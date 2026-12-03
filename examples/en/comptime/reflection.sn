@@ -3,8 +3,8 @@ import std.io.println;
 import std.text.number;
 import std.meta.reflect;
 
-type Pixel = { red: u8, green: u8, blue: u8, alpha: u8 };
-type Direction = | North | East | South | West;
+struct Pixel { red: u8, green: u8, blue: u8, alpha: u8 }
+enum Direction { North, East, South, West }
 
 def main(): int {
     let pixel: Pixel = { red: 1, green: 2, blue: 3, alpha: 4 };

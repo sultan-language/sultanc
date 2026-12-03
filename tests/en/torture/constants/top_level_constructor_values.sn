@@ -9,9 +9,10 @@
 // and one named by another. MSIR has no tagged constant, so each read
 // builds the value where it is read; every backend and the interpreter see
 // the instructions of a constructor call.
-type Color = | Red | Green | Blue;
-type Shape = | Circle of i32 | Square of (i32, i32) | Tinted of (Color, i32) | Empty;
-type Label = | Named of string | Unnamed;
+@@derive(Copy, Clone)
+enum Color { Red, Green, Blue }
+enum Shape { Circle of i32, Square of (i32, i32), Tinted of (Color, i32), Empty }
+enum Label { Named of string, Unnamed }
 
 let favorite: Color = Color.Green();
 let same: Color = favorite;

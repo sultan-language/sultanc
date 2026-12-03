@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
-type Holder = { text: string, value: int };
+struct Holder { text: string, value: int }
 
 def build(): Holder {
     let holder: Holder = { text: "answer", value: 36 };

@@ -1,0 +1,48 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/traits/operator_traits.sn
+// Operator traits (docs/en/reference/traits.md, "Operator traits"): `a + b`
+// on a type that is not built-in is `Add.add(&a, &b)`, `-a` is `Neg.neg(&a)`
+// and `a | b` is `BitOr.bitor(&a, &b)`; the operands are borrowed. A bound
+// `T: Add<Output = T>` lets a generic function add its values.
+import std.ops.arithmetic;
+import std.ops.bits;
+
+@@derive(Copy, Clone)
+struct point { x: int, y: int }
+
+impl Add for point {
+    type Output = point;
+    def add(self: &Self, other: &point): point { return { x: self.x + other.x, y: self.y + other.y }; }
+}
+
+impl Neg for point {
+    type Output = point;
+    def neg(self: &Self): point { return { x: -self.x, y: -self.y }; }
+}
+
+struct flags { bits: int }
+
+impl BitOr for flags {
+    type Output = flags;
+    def bitor(self: &Self, other: &flags): flags { return { bits: self.bits | other.bits }; }
+}
+
+def twice<T: Add<Output = T> + Copy>(value: T): T {
+    return value + value;
+}
+
+def main(): int {
+    let a: point = { x: 1, y: 2 };
+    let b: point = { x: 10, y: 20 };
+    let c: point = a + b;
+    let d: point = -a;
+    let e: point = twice(c);
+    let g: flags = { bits: 8 };
+    let h: flags = { bits: 2 };
+    let f: flags = g | h;
+    // (22 + 44) + (-1 - 2) + 10 = 73
+    return e.x + e.y + d.x + d.y + f.bits - 31;
+}

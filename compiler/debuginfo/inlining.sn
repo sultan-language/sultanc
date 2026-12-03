@@ -9,7 +9,7 @@
 // مضمن_عند the call's location) holds a copy of each callee scope and
 // variable. The callee's own records are never changed: the callee may still
 // be called, or inlined elsewhere.
-عام نوع خريطة_تضمين_تصحيح = {
+عام بنية خريطة_تضمين_تصحيح {
     // The inlined-call scope (the copy of the callee's root scope).
     الجذر: معرف_نطاق_تصحيح,
     // Callee scope and variable identities and their copies, in parallel.
@@ -17,7 +17,7 @@
     النطاقات_الجديدة: متجه طبيعي,
     متغيرات_المستدعى: متجه طبيعي,
     المتغيرات_الجديدة: متجه طبيعي
-};
+}
 
 // The map of no inlined call (before one is opened).
 عام عرف خريطة_تضمين_تصحيح_فارغة(): خريطة_تضمين_تصحيح {

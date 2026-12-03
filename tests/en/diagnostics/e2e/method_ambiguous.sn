@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-AMBIGUOUS
+// نظير: tests/ar/diagnostics/e2e/method_ambiguous.sn
+// خرج-تشخيص-عربي: method_ambiguous.ar.stderr
+// خرج-تشخيص-إنجليزي: method_ambiguous.en.stderr
+trait Shape { def name(self: &Self): int; }
+trait Named { def name(self: &Self): int; }
+struct Circle { radius: int }
+impl Shape for Circle { def name(self: &Self): int { return 1; } }
+impl Named for Circle { def name(self: &Self): int { return 2; } }
+def main(): int {
+    let c: Circle = { radius: 1 };
+    return c.name();
+}

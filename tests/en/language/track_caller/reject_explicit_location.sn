@@ -7,6 +7,6 @@
 import std.debug.assert;
 import std.debug.location;
 
-def forward(location: source_location): void { assert(true, location); }
+def forward(location: source_location): unit { assert(true, location); }
 
 def main(): int { return 0; }

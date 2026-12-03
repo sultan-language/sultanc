@@ -16,7 +16,7 @@ import std.text.number;
 import std.thread.thread;
 import std.sync.channel;
 
-def produce(out: &sender<int>): void {
+def produce(out: &sender<int>): unit {
     for (let i: mutable int = 1; i <= 5; i := i + 1) {
         match send(out, i * i) with
         | result.ok(_) -> { }
@@ -28,7 +28,7 @@ def main(): int {
     let inbox: receiver<int> = channel_receiver<int>();
     let out: sender<int> = sender_for(&inbox);
     let worker: mutable join_handle;
-    match spawn(fn(): void -> produce(&out)) with
+    match spawn(fn(): unit -> produce(&out)) with
     | result.ok(h) -> { worker := h; }
     | result.err(_) -> { return 1; };
     let done: mutable bool = false;

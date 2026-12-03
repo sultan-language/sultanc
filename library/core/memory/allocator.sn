@@ -59,7 +59,7 @@
 عام عرف محاذاة_المخصص(): طبيعي { أرجع 16; }
 
 // A block's size and alignment.
-عام نوع تخطيط_ذاكرة = { الحجم: طبيعي, المحاذاة: طبيعي };
+عام بنية تخطيط_ذاكرة { الحجم: طبيعي, المحاذاة: طبيعي }
 
 // A layout the allocator can serve: the alignment a power of two no larger
 // than محاذاة_المخصص(), and the size rounded up to it without overflow.

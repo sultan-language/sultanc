@@ -1,0 +1,46 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_mutable_reference.sn
+// A `&mutable dyn Tally` changes the value it refers to through its table.
+// `&mutable c` becomes a `&mutable dyn Tally` or a `&dyn Tally`, and `&*r`
+// of a `&mutable dyn Tally` is a `&dyn Tally` that reads the same value.
+trait Tally {
+    def bump(self: &mutable Self, by: int): unit;
+    def reading(self: &Self): int;
+}
+
+struct ones { total: int }
+struct tens { total: int }
+
+impl Tally for ones {
+    def bump(self: &mutable Self, by: int): unit { self.total := self.total + by; }
+    def reading(self: &Self): int { return self.total; }
+}
+
+impl Tally for tens {
+    def bump(self: &mutable Self, by: int): unit { self.total := self.total + by * 10; }
+    def reading(self: &Self): int { return self.total; }
+}
+
+def bump_twice(t: &mutable dyn Tally): unit {
+    t.bump(1);
+    Tally.bump(t, 1);
+}
+
+def look(t: &dyn Tally): int { return t.reading(); }
+
+def main(): int {
+    let a: mutable ones = { total: 0 };
+    let b: mutable tens = { total: 0 };
+    bump_twice(&mutable a);
+    bump_twice(&mutable b);
+    let r: &mutable dyn Tally = &mutable a;
+    r.bump(5);
+    let seen: &dyn Tally = &*r;
+    let first: int = look(seen);
+    let later: &dyn Tally = &mutable b;
+    // 7 + 20 + 15
+    return first + look(later) + 15;
+}

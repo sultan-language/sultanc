@@ -6,8 +6,9 @@
 #
 #   seed          Stage1 from the seed (bootstrap.c, no LLVM) with every C
 #                 toolchain: MSVC (cl), clang-cl, and MinGW gcc (x64). The
-#                 MSVC Stage1 rebuilds the committed seed, which must match
-#                 byte for byte.
+#                 MSVC Stage1 of the seed's commit (the last to change
+#                 bootstrap-wasm/seed) rebuilds the committed seed from that
+#                 commit's sources, which must match byte for byte.
 #   cross-run     the compiler cross-built for this host on linux-x86_64 runs
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $env:LLVM_SDK, unless cached
 #   chain         (release check) bootstrap/chain.ps1: the frozen C Stage0 ->
@@ -83,18 +84,41 @@ function Invoke-SeedStage1([string]$cc, [string]$out) {
 }
 
 if ($Job -eq 'seed') {
-    # 1. MSVC (cl), then the seed check: this Stage1 rebuilds the committed
-    #    seed (Native-only, wasm32-wasi, -O2), which must match byte for byte.
+    # 1. MSVC (cl), then the seed check: the MSVC Stage1 of the commit that
+    #    last changed the seed (bootstrap-wasm/seed) rebuilds the committed seed
+    #    from that commit's sources (Native-only, wasm32-wasi, -O2), which must
+    #    match byte for byte. The seed is refreshed only when it can no longer
+    #    build the compiler; between refreshes the sources move on. Needs the
+    #    full history (fetch-depth: 0).
     $out = 'build\ci-seed-msvc'
-    Invoke-SeedStage1 'cl' $out
-    & "$out\sultanc-stage1.exe" compiler/main.sn -O2 --backend=native --target=wasm32-wasi `
-        '--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn' `
-        -o "$out\sultanc.wasm"; Check 'seed rebuild'
-    & "$out\sultanc-wasm2c.exe" --decompress bootstrap-wasm/seed/sultanc.wasm.zst "$out\sultanc.committed.wasm"; Check 'seed decompress'
-    if ((Get-FileHash "$out\sultanc.wasm").Hash -ne (Get-FileHash "$out\sultanc.committed.wasm").Hash) {
-        throw 'seed check: the current sources give a different seed (./build.sh seed-update)'
+    if ((git rev-parse --is-shallow-repository) -eq 'true') {
+        throw 'seed check: a shallow checkout; the commit that last changed the seed needs the full history (fetch-depth: 0)'
     }
-    Write-Host 'seed check: the committed seed is reproduced exactly'
+    $seedCommit = git log -1 --format=%H -- bootstrap-wasm/seed; Check 'seed commit'
+    $head = git rev-parse HEAD; Check 'HEAD'
+    $tree = '.'
+    if ($seedCommit -and $seedCommit -ne $head) {
+        Write-Host "seed check: the seed was last changed by $seedCommit; its sources must rebuild it"
+        $tree = 'build\seed-commit'
+        if (Test-Path $tree) { Remove-Item -Recurse -Force $tree }
+        git worktree prune; Check 'worktree prune'
+        git worktree add --detach $tree $seedCommit; Check 'worktree add'
+        Invoke-SeedStage1 'cl' $out
+    }
+    Push-Location $tree
+    try {
+        Invoke-SeedStage1 'cl' $out
+        & "$out\sultanc-stage1.exe" compiler/main.sn -O2 --backend=native --target=wasm32-wasi `
+            '--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn' `
+            -o "$out\sultanc.wasm"; Check 'seed rebuild'
+        & "$out\sultanc-wasm2c.exe" --decompress bootstrap-wasm/seed/sultanc.wasm.zst "$out\sultanc.committed.wasm"; Check 'seed decompress'
+        if ((Get-FileHash "$out\sultanc.wasm").Hash -ne (Get-FileHash "$out\sultanc.committed.wasm").Hash) {
+            throw "seed check: the sources of $seedCommit (the seed's commit) give a different seed"
+        }
+    } finally {
+        Pop-Location
+    }
+    Write-Host 'seed check: the committed seed is reproduced exactly from the sources of its commit'
 
     # 2. clang-cl (the pinned upstream clang-cl).
     Invoke-SeedStage1 (Join-Path (Get-HostLlvm) 'clang-cl.exe') 'build\ci-seed-clang-cl'

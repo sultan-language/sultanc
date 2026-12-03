@@ -1,0 +1,44 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// Counterpart: tests/ar/language/threads/arc_mutex_threads.sn (no pair
+// directive: the interpreter runs one OS thread and stops at a spawn).
+// The first program of docs/en/reference/concurrency.md, unchanged under the
+// auto traits: four threads each own a clone of an `arc<mutex<i64>>`, which
+// is `Send` and `Detached` because `i64` is, and add a thousand to the
+// counter under the lock.
+import std.sync.arc;
+import std.sync.mutex;
+import std.thread.thread;
+
+def bump(v: &mutable i64): unit { *v := *v + 1; }
+def read(v: &mutable i64): i64 { return *v; }
+
+def add_thousand(m: &arc<mutex<i64>>): unit {
+    let i: mutable i64 = 0;
+    while (i < 1000) {
+        with_lock(arc_get(m), fn(v: &mutable i64): unit -> bump(v));
+        i := i + 1;
+    }
+}
+
+def main(): i32 {
+    let counter: arc<mutex<i64>> = arc_new(mutex_new(0 as i64));
+    let handles: mutable vector join_handle = [];
+    let t: mutable i32 = 0;
+    while (t < 4) {
+        let mine: arc<mutex<i64>> = arc_clone(&counter);
+        match spawn(fn(): unit -> add_thousand(&mine)) with
+        | result.ok(h) -> { append(handles, h); }
+        | result.err(_) -> { return 1; };
+        t := t + 1;
+    }
+    let j: mutable uint = 0;
+    while (j < (length(handles) as uint)) {
+        join(&mutable handles[j]);
+        j := j + 1;
+    }
+    let total: i64 = with_lock(arc_get(&counter), fn(v: &mutable i64): i64 -> read(v));
+    if (total != (4000 as i64)) { return 2; };
+    return 0;
+}

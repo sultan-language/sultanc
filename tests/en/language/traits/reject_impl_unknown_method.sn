@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-UNKNOWN-METHOD
+// نظير: tests/ar/language/traits/reject_impl_unknown_method.sn
+// An impl of a trait defines only the trait's methods; another method belongs in `impl Circle`.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct Circle { radius: int }
+
+impl Shape for Circle {
+    def area(self: &Self): int { return 3 * self.radius * self.radius; }
+    def perimeter(self: &Self): int { return 6 * self.radius; }
+}
+
+def main(): int { return 0; }

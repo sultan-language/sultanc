@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-RECEIVER-MOVE]: `consume` takes `self` by value and `r` is behind a reference
+  --> tests/en/diagnostics/e2e/method_receiver_move.sn:11:12..11:13
+    |
+ 11 |     return r.consume();
+    |            ^
+    |

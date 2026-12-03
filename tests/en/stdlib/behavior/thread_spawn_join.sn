@@ -13,13 +13,13 @@ import std.thread.thread;
 import std.sync.arc;
 import std.sync.atomic;
 
-def write_mark(cell: &arc<atomic_u64>): void {
+def write_mark(cell: &arc<atomic_u64>): unit {
     atomic_u64_store(arc_get(cell), 777 as u64, memory_ordering.seq_cst());
 }
 
 def start(cell: &arc<atomic_u64>): option join_handle {
     let mine: arc<atomic_u64> = arc_clone(cell);
-    match spawn(fn(): void -> write_mark(&mine)) with
+    match spawn(fn(): unit -> write_mark(&mine)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

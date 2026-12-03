@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type Expr = | Number of int | Add of int | Multiply of int;
+enum Expr { Number of int, Add of int, Multiply of int }
 
 def eval(e: Expr, base: int): int {
     match e with

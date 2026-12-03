@@ -10,17 +10,17 @@
 // stays valid because the lock is held again. Waits may wake spuriously, so
 // callers loop on their condition, or use `انتظر_طالما` / wait_while, which
 // loops for them.
-استورد تزامن.ذري;
-استورد تزامن.قفل;
+استورد مزامنة.ذري;
+استورد مزامنة.قفل;
 استورد نظام_التشغيل.انتظار_العنوان;
 استورد وقت.مدة;
 
-عام نوع شرط_انتظار = {
+عام بنية شرط_انتظار {
     التسلسل: ذرة_ط32,
     // An owned, never-allocated marker: a condition variable moves, it is
     // never copied (a copy would be notified apart from its original).
     منع_النسخ: متجه ط8
-};
+}
 عام مرادف condvar = شرط_انتظار;
 
 // A new condition variable.
@@ -67,7 +67,7 @@
 عام مرادف condvar_wait_while = انتظر_طالما;
 
 عرف اختبر_القيمة<ق>(المؤشر: *متغير ق, الشرط_المنطقي: دالة(&ق): منطقي): منطقي {
-    غير_آمن { أرجع الشرط_المنطقي(&(*المؤشر)); }
+    خطر { أرجع الشرط_المنطقي(&(*المؤشر)); }
 }
 
 // Wakes one waiter.

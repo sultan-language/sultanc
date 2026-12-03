@@ -1,96 +1,97 @@
 // الهوية الدلالية المقننة للبدائيات التي يوفرها المترجم.
 // هذه القيم ليست تهجئات مصدرية ولا تعرف شيئا عن المرادفات اللغوية.
-عام نوع هوية_بدائي_مترجم =
-    | طول
-    | إلحاق
-    | تبديل_موضعين
-    | تحرير
-    | معمارية_المضيف
-    | منصة_المضيف
-    | بيئة_المضيف
-    | نداء_نواة_خام
-    | بتات_ع64
-    | ع64_من_بتات
-    | بتات_ع32
-    | ع32_من_بتات
+@@اشتق(نسخ، استنساخ)
+عام تعداد هوية_بدائي_مترجم {
+    طول,
+    إلحاق,
+    تبديل_موضعين,
+    تحرير,
+    معمارية_المضيف,
+    منصة_المضيف,
+    بيئة_المضيف,
+    نداء_نواة_خام,
+    بتات_ع64,
+    ع64_من_بتات,
+    بتات_ع32,
+    ع32_من_بتات,
     // Wrapping integer arithmetic on two operands of one integer Type (the
     // shift amount is taken modulo the width). MSIR lowering replaces each
     // call with the non-trapping arithmetic operation, so no backend sees it.
-    | جمع_ملتف
-    | طرح_ملتف
-    | ضرب_ملتف
-    | إزاحة_يسرى_ملتفة
-    | إزاحة_يمنى_ملتفة
+    جمع_ملتف,
+    طرح_ملتف,
+    ضرب_ملتف,
+    إزاحة_يسرى_ملتفة,
+    إزاحة_يمنى_ملتفة,
     // WebAssembly linear-memory machine operations (wasm targets only). They
     // address the module's single linear memory by u32 offset, which is the
     // WebAssembly memory model itself; std's wasm allocation provider is
     // their consumer. Other targets reject them at backend selection.
-    | نمو_ذاكرة_خطية
-    | قراءة_ذاكرة_خطية
-    | كتابة_ذاكرة_خطية
-    | نسخ_ذاكرة_خطية
-    | قاعدة_كومة_خطية
+    نمو_ذاكرة_خطية,
+    قراءة_ذاكرة_خطية,
+    كتابة_ذاكرة_خطية,
+    نسخ_ذاكرة_خطية,
+    قاعدة_كومة_خطية,
     // Flat machine memory of a 64-bit native process: a u64 word load/store at
     // a u64 address. std's allocation provider is their consumer on native
     // 64-bit targets; wasm and 32-bit targets reject them at backend selection.
-    | قراءة_ذاكرة_آلة
-    | كتابة_ذاكرة_آلة
+    قراءة_ذاكرة_آلة,
+    كتابة_ذاكرة_آلة,
     // Compile-time type facts of the type a reference argument refers to
     // (target layout for size and alignment). The driver folds every call
     // into a constant before code generation (driver/compile_time.sn), so no
     // backend or runtime sees them.
-    | حجم_النوع
-    | محاذاة_النوع
-    | عدد_حقول_النوع
-    | عدد_منشئات_النوع
+    حجم_النوع,
+    محاذاة_النوع,
+    عدد_حقول_النوع,
+    عدد_منشئات_النوع,
     // Fails compile-time evaluation with the text argument as the diagnostic
     // message. Lowering ends its block with a trap; the driver removes the call
     // after compile-time evaluation, so at run time the block only traps.
-    | فشل_وقت_الترجمة
+    فشل_وقت_الترجمة,
     // Sets the instruction budget left to the compile-time evaluation it
     // runs in (the argument, a طبيعي); nothing at run time: the driver
     // removes every call once compile-time work is done.
-    | ميزانية_وقت_الترجمة
+    ميزانية_وقت_الترجمة,
     // Explicit deep copy of the value a reference argument refers to. MSIR
     // lowering replaces every call with a call of the Type's clone glue
     // (compiler/msir/lowering/ownership_glue.sn), so no backend sees it.
-    | استنساخ
+    استنساخ,
     // Closure environments are reference counted (OWNERSHIP_AND_DESTRUCTION.md,
     // "Closure environments"). None of these has a source name: MSIR lowering
     // and ownership glue emit them.
     // A copy of a value that holds closures, of the argument's own Type: the
     // ownership-glue pass replaces every call with the Type's copy glue, so no
     // backend sees it.
-    | احتفاظ_بقيمة
+    احتفاظ_بقيمة,
     // Machine operations on a closure environment, used only by the drop and
     // copy glue of function Types: count one more reference; count one fewer
     // and answer whether none is left; and, for an environment with no
     // reference left, the same environment as a `() -> ()` closure running
     // its destructor.
-    | زيادة_مراجع_إغلاق
-    | إنقاص_مراجع_إغلاق
-    | مدمر_بيئة_إغلاق
+    زيادة_مراجع_إغلاق,
+    إنقاص_مراجع_إغلاق,
+    مدمر_بيئة_إغلاق,
     // Vector pop and truncate (أزل_الأخير, اقتطع). Lowering
     // passes a mutable reference to the vector; the ownership-glue pass
     // replaces every call with a call of the vector Type's pop or truncate
     // glue (compiler/msir/lowering/ownership_glue.sn), which moves, drops and
     // releases with ordinary MSIR, so no backend sees them.
-    | إزالة_الأخير
-    | اقتطاع_متجه
+    إزالة_الأخير,
+    اقتطاع_متجه,
     // The length of the vector at the mutated place becomes the second
     // argument, which is below the current length (zero empties it; its
     // buffer stays). Only the
     // pop and truncate glue emit it; every backend and the interpreter store
     // it into the vector header, as append stores the grown header.
-    | ضبط_طول_متجه
+    ضبط_طول_متجه,
     // The capacity of a vector (السعة): how many
     // elements its buffer holds before an append reallocates it.
-    | سعة_متجه
+    سعة_متجه,
     // Grows the buffer of the vector at the mutated place so that it holds at
     // least `length + additional` elements, allocating exactly that many when
     // it grows. Every backend and the
     // interpreter reallocate the buffer as append does when it is full.
-    | حجز_سعة_متجه
+    حجز_سعة_متجه,
     // Appends a range of another vector of the same integer element Type
     // (a slice of it appended at once):
     // arguments are the mutated vector place, a reference to the source,
@@ -101,44 +102,57 @@
     // does), and the range is copied as one block (x86-64 REP MOVSB, an
     // AArch64 word loop, WebAssembly memory.copy, an LLVM loop the optimizer
     // widens), never per element.
-    | إلحاق_نطاق_متجه
+    إلحاق_نطاق_متجه,
     // IEEE 754 operations on the float Type of the first argument (f32 or
     // f64): every operand and the result have that Type. They lower to the
     // target's instruction (x86-64 SQRTSD, AArch64 FSQRT/FRINT*/FMIN/FMADD,
     // WebAssembly f64.sqrt/f64.floor/f64.min, LLVM llvm.sqrt.* ...): the LLVM
     // backend lowers each to its LLVM intrinsic.
-    | عملية_عائمة بنوع عملية_عائمة_بدائية
+    عملية_عائمة بنوع عملية_عائمة_بدائية,
+    // std.intrinsics (docs/en/reference/intrinsics.md). Bit operations on an
+    // integer Type of 8 to 64 bits, signed or unsigned, on its bit pattern:
+    // every backend lowers them to the target's instructions, with a
+    // fallback sequence where the target has none, and the interpreters
+    // compute them (also at compile time).
+    عملية_بتية بنوع عملية_بتية_بدائية,
+    // A hint that the thread spins in a wait loop (x86-64 PAUSE, AArch64
+    // YIELD; nothing where the target has no such hint). No operand, no result.
+    تلميح_انتظار,
+    // The hardware tick counter as a u64 (x86-64 RDTSC, AArch64 CNTVCT_EL0):
+    // only on targets that have one (std.intrinsics gives an error result on
+    // the others); the interpreters count its reads.
+    عداد_الدورات,
     // Thread support (docs/en/reference/concurrency.md). Atomic operations on the
     // integer a mutable reference refers to (32 or 64 bits); the last
     // argument(s) are memory orderings (0 Relaxed, 1 Release, 2 Acquire,
     // 3 AcqRel, 4 SeqCst). Every backend lowers them; the interpreter runs
     // one thread and performs them as plain operations.
-    | ذري_حمل
-    | ذري_خزن
-    | ذري_تبديل
-    | ذري_قارن_وبدل
-    | ذري_جلب_جمع
-    | ذري_جلب_و
-    | ذري_جلب_أو
-    | ذري_جلب_أو_حصري
-    | سياج_ذاكرة
+    ذري_حمل,
+    ذري_خزن,
+    ذري_تبديل,
+    ذري_قارن_وبدل,
+    ذري_جلب_جمع,
+    ذري_جلب_و,
+    ذري_جلب_أو,
+    ذري_جلب_أو_حصري,
+    سياج_ذاكرة,
     // A box whose cell is never freed, as a raw pointer to its payload
     // (the box's address kept, its ownership given up): the same machine word.
-    | سرب_قيمة
+    سرب_قيمة,
     // A closure environment's address (the value keeps its reference),
     // the closure `() -> ()` at an address, and the address of a C-callable
     // entry that runs the closure whose environment is its one argument.
-    | عنوان_دالة
-    | دالة_من_عنوان
-    | مدخل_سي_لدالة
+    عنوان_دالة,
+    دالة_من_عنوان,
+    مدخل_سي_لدالة,
     // The machine address of a function compiled with the C calling
     // convention (@@c_abi): C calls it directly, with no trampoline. The argument is
     // the function's name; lowering makes it the function constant.
-    | عنوان_دالة_سي
+    عنوان_دالة_سي,
     // Linux clone of a thread onto a new stack: the arguments of a raw
     // kernel call whose last word is a closure environment; the child
     // runs that closure and exits the thread when it returns.
-    | استنساخ_خيط_نواة
+    استنساخ_خيط_نواة,
     // A call of the C function at an address, with the platform C calling
     // convention (a call through a C function pointer, with a fixed register
     // image). Arguments: a result witness (ط64 for the
@@ -150,8 +164,8 @@
     // positional word k in its slot (rcx, rdx, r8, r9, then the stack) and,
     // for k < 4, the same bits in xmm k. Only the interpreter's foreign-call
     // bridge uses it; it needs غير_آمن. wasm32 rejects it.
-    | نداء_عنوان_سي
-;
+    نداء_عنوان_سي,
+}
 
 // The float operations of `هوية_بدائي_مترجم.عملية_عائمة`. Every result is
 // the exactly rounded IEEE 754-2019 result (sqrt and fma round once, to
@@ -165,18 +179,54 @@
 // - fused multiply-add a * b + c, rounded once (only where the target has
 //   the instruction; runtime_primitive_query_context.sn).
 // A NaN result is a quiet NaN whose payload is not specified.
-عام نوع عملية_عائمة_بدائية =
-    | جذر_تربيعي
-    | قيمة_مطلقة
-    | أرضية
-    | سقف
-    | بتر
-    | تقريب_زوجي
-    | أدنى
-    | أقصى
-    | نسخ_إشارة
-    | ضرب_جمع_مدمج
-;
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد عملية_عائمة_بدائية {
+    جذر_تربيعي,
+    قيمة_مطلقة,
+    أرضية,
+    سقف,
+    بتر,
+    تقريب_زوجي,
+    أدنى,
+    أقصى,
+    نسخ_إشارة,
+    ضرب_جمع_مدمج,
+}
+
+// The bit operations of `هوية_بدائي_مترجم.عملية_بتية`, on the bit pattern of
+// an integer of N = 8, 16, 32 or 64 bits:
+// - leading and trailing zeros and the count of one bits: a u32 result in
+//   0..N (N for zero);
+// - byte swap: the bytes in reverse order, of the operand's Type (an 8-bit
+//   value is itself);
+// - rotations by a u32 amount taken modulo N, of the operand's Type.
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد عملية_بتية_بدائية {
+    أصفار_بادئة,
+    أصفار_تابعة,
+    عدد_الآحاد,
+    قلب_البايتات,
+    تدوير_يسار,
+    تدوير_يمين,
+}
+
+// The number of operands of a bit operation: the value, and the amount of
+// a rotation.
+عام عرف عدد_معاملات_عملية_بتية(العملية: عملية_بتية_بدائية): طبيعي {
+    طابق العملية مع
+    | عملية_بتية_بدائية.تدوير_يسار -> { أرجع 2; }
+    | عملية_بتية_بدائية.تدوير_يمين -> { أرجع 2; }
+    | _ -> { أرجع 1; };
+}
+
+// Whether the bit operation counts bits (its result is a u32).
+عام عرف عملية_بتية_عادة(العملية: عملية_بتية_بدائية): منطقي {
+    طابق العملية مع
+    | عملية_بتية_بدائية.أصفار_بادئة -> { أرجع صواب; }
+    | عملية_بتية_بدائية.أصفار_تابعة -> { أرجع صواب; }
+    | عملية_بتية_بدائية.عدد_الآحاد -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
 
 // The number of operands of a float operation.
 عام عرف عدد_معاملات_عملية_عائمة(العملية: عملية_عائمة_بدائية): طبيعي {
@@ -242,6 +292,9 @@
     | هوية_بدائي_مترجم.حجز_سعة_متجه -> { أرجع هوية_بدائي_مترجم.حجز_سعة_متجه(); }
     | هوية_بدائي_مترجم.إلحاق_نطاق_متجه -> { أرجع هوية_بدائي_مترجم.إلحاق_نطاق_متجه(); }
     | هوية_بدائي_مترجم.عملية_عائمة(العملية) -> { أرجع هوية_بدائي_مترجم.عملية_عائمة(العملية); }
+    | هوية_بدائي_مترجم.عملية_بتية(العملية) -> { أرجع هوية_بدائي_مترجم.عملية_بتية(العملية); }
+    | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع هوية_بدائي_مترجم.تلميح_انتظار(); }
+    | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع هوية_بدائي_مترجم.عداد_الدورات(); }
     | هوية_بدائي_مترجم.ذري_حمل -> { أرجع هوية_بدائي_مترجم.ذري_حمل(); }
     | هوية_بدائي_مترجم.ذري_خزن -> { أرجع هوية_بدائي_مترجم.ذري_خزن(); }
     | هوية_بدائي_مترجم.ذري_تبديل -> { أرجع هوية_بدائي_مترجم.ذري_تبديل(); }
@@ -305,6 +358,9 @@
     | هوية_بدائي_مترجم.حجز_سعة_متجه -> { طابق ب مع | هوية_بدائي_مترجم.حجز_سعة_متجه -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.إلحاق_نطاق_متجه -> { طابق ب مع | هوية_بدائي_مترجم.إلحاق_نطاق_متجه -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.عملية_عائمة(الأولى) -> { طابق ب مع | هوية_بدائي_مترجم.عملية_عائمة(الثانية) -> { أرجع الأولى == الثانية; } | _ -> { أرجع خطأ; }; }
+    | هوية_بدائي_مترجم.عملية_بتية(الأولى) -> { طابق ب مع | هوية_بدائي_مترجم.عملية_بتية(الثانية) -> { أرجع الأولى == الثانية; } | _ -> { أرجع خطأ; }; }
+    | هوية_بدائي_مترجم.تلميح_انتظار -> { طابق ب مع | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
+    | هوية_بدائي_مترجم.عداد_الدورات -> { طابق ب مع | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_حمل -> { طابق ب مع | هوية_بدائي_مترجم.ذري_حمل -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_خزن -> { طابق ب مع | هوية_بدائي_مترجم.ذري_خزن -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_تبديل -> { طابق ب مع | هوية_بدائي_مترجم.ذري_تبديل -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }

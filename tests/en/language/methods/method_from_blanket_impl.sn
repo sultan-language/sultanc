@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/method_from_blanket_impl.sn
+// A blanket impl gives its trait's methods to every type: a dot call reaches
+// them on a struct, on a built-in type and on a type parameter with no bound,
+// since the solver proves the trait for each through the blanket impl.
+trait Tagged {
+    def tag(self: &Self): int;
+}
+
+impl<T> Tagged for T {
+    def tag(self: &Self): int { return 10; }
+}
+
+struct circle { radius: int }
+
+def tag_of<T>(value: &T): int { return value.tag(); }
+
+def main(): int {
+    let c: circle = { radius: 2 };
+    let n: int = 5;
+    // 10 + 10 + 10 + 12
+    return c.tag() + n.tag() + tag_of(&c) + 12;
+}

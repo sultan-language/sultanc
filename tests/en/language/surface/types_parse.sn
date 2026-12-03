@@ -1,5 +1,5 @@
-type Pair = { left: int, right: int };
-type Result = | Empty | Value of int | PairValue of (int, int);
+struct Pair { left: int, right: int }
+enum Result { Empty, Value of int, PairValue of (int, int) }
 type Count = int;
 
 def main(): int {

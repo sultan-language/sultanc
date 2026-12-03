@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SYNTAX-RENAMED-SPELLING
+// نظير: tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn
+// خرج-تشخيص-عربي: renamed_patterns_and_constructors.ar.stderr
+// خرج-تشخيص-إنجليزي: renamed_patterns_and_constructors.en.stderr
+// rename_tokens: keep-deprecated wave 9
+// A range pattern is written bare now. The former word `range` came with a
+// `..` that included its end, so `range 1..9` is an error whose fix writes
+// `1..=9`; `range 100..` loses the word only. A local named `range` is an
+// ordinary name.
+def digits(n: int): int {
+    let range: int = 2;
+    match n with
+    | range 1..9 -> { return 1; }
+    | range 10..=99 -> { return range; }
+    | range 100.. -> { return 3; }
+    | _ -> { return 0; };
+}
+
+def main(): int {
+    return digits(5) - 1;
+}

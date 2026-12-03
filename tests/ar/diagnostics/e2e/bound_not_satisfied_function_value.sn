@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/en/diagnostics/e2e/bound_not_satisfied_function_value.sn
+// خرج-تشخيص-عربي: bound_not_satisfied_function_value.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_not_satisfied_function_value.en.stderr
+سمة شكل {
+    عرف المساحة(هذا: &الذات): عدد;
+}
+بنية نقطة_ما { س: عدد }
+عرف ضعف_المساحة<ق: شكل>(ع: &ق): عدد { أرجع شكل.المساحة(ع) * 2; }
+عرف الرئيسية(): عدد {
+    ليكن ج: دالة(&نقطة_ما): عدد = ضعف_المساحة<نقطة_ما>;
+    أرجع 0;
+}

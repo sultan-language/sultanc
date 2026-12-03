@@ -1,33 +1,38 @@
 // اختبار: قبول
 // Counterpart: tests/ar/compiler/semantic/thread_capture_allowed.sn (no pair
 // directive: interpreting it would spawn, which the interpreter refuses).
-// The spawn capture check accepts what may cross threads: an Arc (its count
-// is atomic), an owned value moved into the closure, plain numbers, and a
-// raw pointer when the spawn sits inside an unsafe block, where the
-// programmer vouches for the pointee (docs/en/reference/type-system.md).
+// A spawned closure is `Send` and `Detached` (docs/en/reference/traits.md,
+// "Send, Sync and Detached") when what it captures may cross threads: an Arc
+// (its count is atomic), an owned value moved into the closure, plain
+// numbers, and a raw pointer wrapped in a type whose author vouches for it
+// with `unsafe impl Send`, which replaces the old exception of a spawn
+// inside an unsafe block.
 import std.thread.thread;
 import std.sync.arc;
 import std.sync.atomic;
 
-type cell = { value: u64 };
+struct cell { value: u64 }
 
-def bump(c: &arc<atomic_u64>, by: u64): void {
+// The pointee outlives the thread: main joins nothing, but the cell lives in
+// main's frame for the whole program.
+struct cell_pointer { at: *mutable cell }
+unsafe impl Send for cell_pointer { }
+
+def bump(c: &arc<atomic_u64>, by: u64): unit {
     let old: u64 = atomic_u64_fetch_add(arc_get(c), by, memory_ordering.seq_cst());
 }
 def total(v: &vector i64): i64 { return (*v)[0] + (*v)[1]; }
-def keep(x: i64): void { }
-def write_mark(p: *mutable cell): void { unsafe { (*p).value := 7 as u64; } }
+def keep(x: i64): unit { }
+def write_mark(p: &cell_pointer): unit { unsafe { (*(*p).at).value := 7 as u64; } }
 
 def main(): i32 {
     let counter: arc<atomic_u64> = arc_new(atomic_u64_new(0 as u64));
     let by: u64 = 3 as u64;
     let owned: vector i64 = [1 as i64, 2 as i64];
     let c: mutable cell = { value: 0 as u64 };
-    let p: *mutable cell = &mutable c;
-    match spawn(fn(): void -> bump(&counter, by)) with | result.ok(_) -> { } | result.err(_) -> { };
-    match spawn(fn(): void -> keep(total(&owned))) with | result.ok(_) -> { } | result.err(_) -> { };
-    unsafe {
-        match spawn(fn(): void -> write_mark(p)) with | result.ok(_) -> { } | result.err(_) -> { };
-    }
+    let p: cell_pointer = { at: &mutable c };
+    match spawn(fn(): unit -> bump(&counter, by)) with | result.ok(_) -> { } | result.err(_) -> { };
+    match spawn(fn(): unit -> keep(total(&owned))) with | result.ok(_) -> { } | result.err(_) -> { };
+    match spawn(fn(): unit -> write_mark(&p)) with | result.ok(_) -> { } | result.err(_) -> { };
     return 0;
 }

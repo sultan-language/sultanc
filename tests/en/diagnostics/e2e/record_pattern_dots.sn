@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: record_pattern_dots.en.stderr
 // A record pattern names only the fields it needs: there is no `..` for the
 // others.
-type Size = { width: int, height: int };
+struct Size { width: int, height: int }
 def f(s: Size): int {
     match s with
     | { width, .. } -> { return width; };

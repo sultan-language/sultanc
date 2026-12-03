@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-MUTABLE-GLOBAL
+// نظير: tests/ar/language/threads/mutable_global_through_call.sn
+// A spawned closure that reaches a writable module variable through a call:
+// the old spawn capture check looked only at the closure's own body and let
+// it pass; the access itself is an error where it is written
+// (docs/en/reference/concurrency.md, "Writable module variables").
+import std.thread.thread;
+
+let hits: mutable i64 = 0;
+
+def count_hit(): unit { hits := hits + 1; }
+
+def main(): i32 {
+    match spawn(fn(): unit -> count_hit()) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { };
+    return 0;
+}

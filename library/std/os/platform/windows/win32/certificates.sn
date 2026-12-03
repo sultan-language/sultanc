@@ -6,13 +6,13 @@
 // CertEnumCertificatesInStore frees the previous context it is given and
 // returns NULL after the last one. The DER bytes are read in place through
 // the context's pointer; std needs no memory-copy routine from kernel32.
-نوع سياق_شهادة_ويندوز_أصلي = {
+بنية سياق_شهادة_ويندوز_أصلي {
     نوع_الترميز: ط32,
     البيانات: *ط8,
     الطول: ط32,
     المعلومات: *ط8,
     المخزن: ط64
-};
+}
 
 خارجي «crypt32.dll» عرف CertOpenSystemStoreW(المزود: ط64, الاسم: *ط16): ط64;
 خارجي «crypt32.dll» عرف CertEnumCertificatesInStore(
@@ -29,7 +29,7 @@
     طالما (السياق != الفارغ) {
         ليكن البيانات: متغير *ط8 = الفارغ;
         ليكن الطول: متغير ط32 = 0;
-        غير_آمن {
+        خطر {
             البيانات := (*السياق).البيانات;
             الطول := (*السياق).الطول;
         }
@@ -38,7 +38,7 @@
             ليكن ف: متغير ط32 = 0;
             طالما (ف < الطول) {
                 ليكن البايت: متغير ط8 = 0;
-                غير_آمن { البايت := البيانات[ف مثل طبيعي]; }
+                خطر { البايت := البيانات[ف مثل طبيعي]; }
                 ألحق(البايتات, البايت);
                 ف := ف + 1;
             }

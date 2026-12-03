@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-UNSUPPORTED
+// نظير: tests/ar/diagnostics/syntax/reject_asm.sn
+// خرج-تشخيص-عربي: reject_asm.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_asm.en.stderr
+// `asm` is reserved and never part of SultanC: module-level `asm` is rejected
+// by the parser at its keyword, with std.intrinsics and an assembled object
+// linked in as the alternatives.
+asm "nop";
+def main(): int { return 0; }

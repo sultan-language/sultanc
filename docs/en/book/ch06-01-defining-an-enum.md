@@ -5,7 +5,7 @@
 An enum lists its cases, each after a `|`:
 
 ```sultan ignore
-type Signal = | Red | Amber | Green;
+enum Signal { Red, Amber, Green }
 ```
 
 A case is named through its type: `Signal.Green`. To make a value of a case, call it like a function
@@ -14,7 +14,7 @@ with empty parentheses:
 ```sultan
 import std.io.println;
 
-type Signal = | Red | Amber | Green;
+enum Signal { Red, Amber, Green }
 
 def action(signal: Signal): string {
     match signal with
@@ -44,7 +44,7 @@ stop
 A case can carry a value, declared with `of`. Each case may carry a different type, or nothing:
 
 ```sultan ignore
-type Shape = | Circle of int | Square of int | Dot;
+enum Shape { Circle of int, Square of int, Dot }
 ```
 
 A `Circle` carries its radius, a `Square` its side, and a `Dot` nothing. The value is given when the
@@ -54,7 +54,7 @@ case is made, `Shape.Circle(2)`, and taken out in a `match`:
 import std.io.println;
 import std.text.number;
 
-type Shape = | Circle of int | Square of int | Dot;
+enum Shape { Circle of int, Square of int, Dot }
 
 def area(shape: &Shape): int {
     match *shape with
@@ -96,8 +96,8 @@ Each case carries one value. When it needs several, make that value a record or 
 import std.io.println;
 import std.text.number;
 
-type Size = { width: int, height: int };
-type Shape = | Circle of int | Rectangle of Size;
+struct Size { width: int, height: int }
+enum Shape { Circle of int, Rectangle of Size }
 
 def area(shape: &Shape): int {
     match *shape with
@@ -127,7 +127,7 @@ function decides the next one:
 ```sultan
 import std.io.println;
 
-type Order = | Placed | Paid | Shipped | Delivered;
+enum Order { Placed, Paid, Shipped, Delivered }
 
 def next(order: Order): Order {
     match order with

@@ -2,9 +2,9 @@
 // تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
 // نظير: tests/en/diagnostics/safety/reborrow_through_parameter.sn
 // `الأول` reads through `المصدر`; the call may grow the vector it points into.
-نوع جدول = {
+بنية جدول {
     العناصر: متجه عدد
-};
+}
 
 عرف كبر(الهدف: &متغير جدول): عدد {
     ألحق((*الهدف).العناصر, 9);

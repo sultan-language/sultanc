@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-INHERENT
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/reject_impl_orphan_inherent.sn
+// The methods of geometry's type are declared in geometry.
+import geometry.shapes;
+
+impl Circle {
+    def grow(self: &Self): int { return 1; }
+}
+
+def main(): int { return 0; }

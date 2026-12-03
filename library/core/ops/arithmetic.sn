@@ -1,0 +1,62 @@
+// std.ops.arithmetic (المكتبة.عوامل.حساب): the arithmetic operator traits
+// (docs/en/reference/traits.md, "Operator traits"). The compiler knows each
+// trait by this module's key and its name
+// (compiler/frontend/types/language_traits.sn). `a + b` on operands that are
+// not both built-in is `Add.add(&a, &b)`, with `Rhs` the type of `b` and the
+// result `Output`; `-a` is `Neg.neg(&a)`. The operands are borrowed: an
+// operator moves neither of them.
+//
+// The compiler implements Add, Sub, Mul, Div and Rem for the integer and float
+// types and Neg for the signed integer and float types, each with the same
+// type on both sides and as Output; their methods are the functions marked
+// "built-in" below at that type, the machine operation with its overflow
+// trap. Operators on built-in operands never reach them: they are the
+// operation itself.
+//
+// This module joins every program (frontend/semantic_pipeline.sn,
+// حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
+
+عام سمة جمع<الأيمن = الذات> {
+    نوع الناتج;
+    عرف اجمع(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Add = جمع;
+
+عام سمة طرح<الأيمن = الذات> {
+    نوع الناتج;
+    عرف اطرح(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Sub = طرح;
+
+عام سمة ضرب<الأيمن = الذات> {
+    نوع الناتج;
+    عرف اضرب(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Mul = ضرب;
+
+عام سمة قسمة<الأيمن = الذات> {
+    نوع الناتج;
+    عرف اقسم(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Div = قسمة;
+
+عام سمة باقي<الأيمن = الذات> {
+    نوع الناتج;
+    عرف الباقي(هذا: &الذات, الآخر: &الأيمن): الذات.الناتج;
+}
+عام مرادف Rem = باقي;
+
+عام سمة سالب {
+    نوع الناتج;
+    عرف اسلب(هذا: &الذات): الذات.الناتج;
+}
+عام مرادف Neg = سالب;
+
+// ---- Built-in: the methods of the compiler's impls ----
+
+عرف اجمع_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول + *الثاني; }
+عرف اطرح_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول - *الثاني; }
+عرف اضرب_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول * *الثاني; }
+عرف اقسم_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول / *الثاني; }
+عرف الباقي_مدمج__<ق>(الأول: &ق, الثاني: &ق): ق { أرجع *الأول % *الثاني; }
+عرف اسلب_مدمج__<ق>(الأول: &ق): ق { أرجع -*الأول; }

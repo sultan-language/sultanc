@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-NOT-SATISFIED]: لا ينفذ ⁨`dot`⁩ السمة ⁨`Shape`⁩ التي تتطلبها ⁨`area_twice`⁩ من ⁨`T`⁩
+  --> tests/en/diagnostics/e2e/bound_not_satisfied_function_value.sn:12:28..12:38
+    |
+ 12 |     let g: fn(&dot): int = area_twice<dot>;
+    |                            ^^^^^^^^^^
+    |

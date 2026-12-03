@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-RECEIVER-MOVE
+// نظير: tests/ar/diagnostics/e2e/method_receiver_move.sn
+// خرج-تشخيص-عربي: method_receiver_move.ar.stderr
+// خرج-تشخيص-إنجليزي: method_receiver_move.en.stderr
+struct Token { id: int, name: string }
+impl Token { def consume(self: Self): int { return self.id; } }
+def main(): int {
+    let t: Token = { id: 1, name: "a" };
+    let r: &Token = &t;
+    return r.consume();
+}

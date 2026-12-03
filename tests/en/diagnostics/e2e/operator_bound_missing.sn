@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/ar/diagnostics/e2e/operator_bound_missing.sn
+// خرج-تشخيص-عربي: operator_bound_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: operator_bound_missing.en.stderr
+// `<` on a type parameter with no bound that provides it: an error at the
+// operation that names the bound to add, with a fix in the parameter's
+// declaration.
+def smaller<T>(a: T, b: T): bool { return a < b; }
+
+def main(): int {
+    if (smaller(2, 3)) { return 0; };
+    return 1;
+}

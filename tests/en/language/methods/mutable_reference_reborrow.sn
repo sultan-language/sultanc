@@ -1,0 +1,35 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/mutable_reference_reborrow.sn
+// One `&mutable` reference passed to several calls: as a receiver
+// (`r.bump(20)` is `Counter.bump(&mutable *r, 20)`) and as an argument for a
+// `&mutable` parameter (`add_to(r, 10)`, reborrowed for the call), each call
+// reborrows it, so the reference stays usable after each call, also inside
+// functions that pass on a `&mutable` parameter.
+struct Counter { value: int }
+
+impl Counter {
+    def bump(self: &mutable Self, by: int): unit {
+        self.value := self.value + by;
+    }
+    def get(self: &Self): int { return self.value; }
+}
+
+def add_to(c: &mutable Counter, by: int): unit { c.bump(by); }
+
+def twice(c: &mutable Counter): unit {
+    add_to(c, 1);
+    add_to(c, 1);
+}
+
+def main(): int {
+    let counter: mutable Counter = { value: 0 };
+    let r: &mutable Counter = &mutable counter;
+    add_to(r, 10);
+    r.bump(20);
+    twice(r);
+    add_to(r, 10);
+    // 10 + 20 + 2 + 10
+    return r.get();
+}

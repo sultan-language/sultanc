@@ -3,7 +3,8 @@
 import std.io.println;
 import std.text.number;
 
-type Interval = { start: int, end: int };
+@@derive(Copy, Clone)
+struct Interval { start: int, end: int }
 
 def main(): int {
     let items: vector Interval = [

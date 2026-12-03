@@ -34,12 +34,12 @@ def decodes_to(stream: &vector u8, expected: &vector u8): bool {
     | result.err(_) -> { return false; };
 }
 
-def repeated(unit: &vector u8, times: uint, tail: &vector u8): vector u8 {
+def repeated(unit_value: &vector u8, times: uint, tail: &vector u8): vector u8 {
     let out: mutable vector u8 = [];
     let k: mutable uint = 0;
     while (k < times) {
         let i: mutable uint = 0;
-        while (i < (length(*unit) as uint)) { append(out, (*unit)[i]); i := i + 1; }
+        while (i < (length(*unit_value) as uint)) { append(out, (*unit_value)[i]); i := i + 1; }
         k := k + 1;
     }
     let i: mutable uint = 0;
@@ -57,9 +57,9 @@ def main(): int {
     let sentence: vector u8 = unhex("53756c74616e4320787a20746573743a2074686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e20");
     let digits: vector u8 = unhex("30313233343536373839");
     let text: vector u8 = repeated(&sentence, 4, &digits);
-    let unit: vector u8 = unhex("554889e5e81000000090e820010000c3");
+    let unit_value: vector u8 = unhex("554889e5e81000000090e820010000c3");
     let nothing: vector u8 = [];
-    let code: vector u8 = repeated(&unit, 8, &nothing);
+    let code: vector u8 = repeated(&unit_value, 8, &nothing);
     let t6: vector u8 = unhex("fd377a585a000004e6d6b4460200210116000000742fe5a3e00101004a5d00299d49877763edbf826504dda7d9392ece028fce2bd2247da8ca314babf96a66b75606b13512aa5497b89e2d8dfed6fbcb5890dbef607c80d6d9a77c8ddfa2fb2236181c2ec80c87c4d200000033424e314be9d46d0001668202000000e313d77cb1c467fb020000000004595a");
     let t32: vector u8 = unhex("fd377a585a0000016922de360200210116000000742fe5a3e00101004a5d00299d49877763edbf826504dda7d9392ece028fce2bd2247da8ca314babf96a66b75606b13512aa5497b89e2d8dfed6fbcb5890dbef607c80d6d9a77c8ddfa2fb2236181c2ec80c87c4d200000058b59d430001628202000000f55146e73e300d8b020000000001595a");
     let tsha: vector u8 = unhex("fd377a585a00000ae1fb0ca10200210116000000742fe5a3e00101004a5d00299d49877763edbf826504dda7d9392ece028fce2bd2247da8ca314babf96a66b75606b13512aa5497b89e2d8dfed6fbcb5890dbef607c80d6d9a77c8ddfa2fb2236181c2ec80c87c4d20000005f8a88503517e570ec34c81ba45d574bf1b66e404aad1ed36d5eb84583111a7600017e820200000015935293b6e9df1c02000000000a595a");

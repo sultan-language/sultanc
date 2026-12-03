@@ -17,7 +17,7 @@ import std.process.exit;
 def line_here(location: source_location): uint { return source_location_line(&location); }
 @@track_caller
 def line_of_caller(location: source_location): uint { return line_here(); }
-def check(condition: bool, status: int): void { if (!condition) { exit(status); }; }
+def check(condition: bool, status: int): unit { if (!condition) { exit(status); }; }
 
 def main(): int {
     check(line_here() == 23, 2);

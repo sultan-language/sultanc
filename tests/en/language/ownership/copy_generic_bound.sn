@@ -1,0 +1,23 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/copy_generic_bound.sn
+// A type parameter bounded by Copy is copied by a read: `T: Copy` lets a
+// generic function copy an element out of a borrowed vector and use a value
+// twice, for a number and for a struct that derives Copy.
+@@derive(Copy, Clone)
+struct cell_pos { row: int, col: int }
+
+def element_at<T: Copy>(items: &vector T, index: int): T { return (*items)[index]; }
+
+def twice_of<T: Copy>(value: T): vector T { return [value, value]; }
+
+def main(): int {
+    let numbers: vector int = [5, 6, 7];
+    let picked: int = element_at(&numbers, 2);
+    let cells: vector cell_pos = [{ row: 1, col: 2 }, { row: 3, col: 4 }];
+    let cell: cell_pos = element_at(&cells, 1);
+    let doubled: vector cell_pos = twice_of(cell);
+    // 7 + 3 + 4 + 3 + 4 + 5 + 16
+    return picked + cell.row + cell.col + doubled[0].row + doubled[1].col + numbers[0] + 16;
+}

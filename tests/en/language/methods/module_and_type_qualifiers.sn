@@ -1,0 +1,21 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/module_and_type_qualifiers.sn
+// How `q.f` resolves when q is a qualifier: an import alias reaches a type
+// (`geometry.Circle.new(2)`), whose own method is then called by a dot call
+// on the result or through the type (`geometry.Circle.diameter(&...)`). A
+// trait whose name the module sees through an import gives its method to a
+// dot call (`m.extent()`), as the trait-qualified call does.
+import "modules/geometry.sn" as geometry;
+import "modules/measures.sn";
+
+def main(): int {
+    let a: int = geometry.Circle.new(2).diameter();
+    let b: int = geometry.Circle.diameter(&geometry.Circle.new(3));
+    let m: meter = make_meter(5);
+    let c: int = m.extent();
+    let d: int = Extent.extent(&m);
+    // 4 + 6 + 5 + 5 + 22
+    return a + b + c + d + 22;
+}

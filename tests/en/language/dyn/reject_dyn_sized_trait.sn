@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-OBJECT-SAFE
+// نظير: tests/ar/language/dyn/reject_dyn_sized_trait.sn
+// A trait that requires `Sized` of every type that implements it is not
+// implemented by any `dyn` type.
+trait Owned: Sized {
+    def size(self: &Self): int;
+}
+
+def size_of(o: &dyn Owned): int { return o.size(); }
+
+def main(): int { return 0; }

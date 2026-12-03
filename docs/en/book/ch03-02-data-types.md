@@ -21,6 +21,7 @@ they can be negative:
 | 16 bits | `i16` | `u16` |
 | 32 bits | `i32` | `u32` |
 | 64 bits | `i64`, `int` | `u64`, `uint` |
+| 128 bits | `i128` | `u128` |
 
 `int` and `uint` are the 64-bit types, and the ones to use unless you have a reason to choose another:
 `int` for ordinary counting and arithmetic, including positions in a vector, and `uint` for values

@@ -8,8 +8,8 @@
 // payloads, patterns and imports. Both commas mix in one list.
 import std.text.number;
 
-type Point = { x: int، y: int };
-type Shape = | Circle of int | Line of (int، int) | Nothing;
+struct Point { x: int، y: int }
+enum Shape { Circle of int, Line of (int، int), Nothing }
 
 def add(a: int، b: int, c: int): int { return a + b + c; }
 

@@ -10,7 +10,7 @@
 // exact for reducible CFGs; an irreducible one is rejected (it never arises
 // from SultanC's structured sources). Unreachable blocks are not emitted.
 
-عام نوع بنية_تدفق_ويب_أسمبلي = {
+عام بنية بنية_تدفق_ويب_أسمبلي {
     عدد_الكتل: طبيعي,
     المدخل: طبيعي,
     // Reverse-postorder number of each block; عدد_الكتل marks unreachable.
@@ -21,13 +21,13 @@
     عقدة_دمج: متجه منطقي,
     // Dominator-tree children that are merge nodes, highest RPO number first.
     أطفال_الدمج: متجه متجه طبيعي
-};
+}
 
-عام نوع نتيجة_بنية_تدفق_ويب_أسمبلي =
-    | نجحت بنوع بنية_تدفق_ويب_أسمبلي
-    | غير_قابلة_للاختزال
-    | غير_صالحة
-;
+عام تعداد نتيجة_بنية_تدفق_ويب_أسمبلي {
+    نجحت بنوع بنية_تدفق_ويب_أسمبلي,
+    غير_قابلة_للاختزال,
+    غير_صالحة,
+}
 
 // Every control edge of a block, with multiplicity (a conditional whose two
 // edges reach one block contributes two edges).

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-INVALID-RECEIVER
+// نظير: tests/ar/language/traits/reject_trait_invalid_receiver.sn
+// The receiver `self` is a method's first parameter, of type `Self`, `&Self` or `&mutable Self`.
+trait Shape {
+    def scaled(by: int, self: &Self): int;
+}
+
+def main(): int { return 0; }

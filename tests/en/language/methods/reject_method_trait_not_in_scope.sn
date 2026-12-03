@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-UNKNOWN
+// نظير: tests/ar/language/methods/reject_method_trait_not_in_scope.sn
+// A trait's method is called by a dot call only where the trait's name is in
+// scope: through an import alias it is not, and the error names the trait
+// to import.
+import "modules/measures.sn" as measures;
+
+def main(): int {
+    return measures.make_meter(5).extent();
+}

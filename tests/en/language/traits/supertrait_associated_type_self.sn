@@ -1,0 +1,37 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/supertrait_associated_type_self.sn
+// In a trait whose supertrait declares an associated type, `Self.Item` names
+// the supertrait's: opaque in the trait's default bodies and signatures, and
+// at each use the type the supertrait's impl for the type defines.
+trait Source {
+    type Item;
+    def first(self: &Self): Self.Item;
+}
+
+trait Counted: Source {
+    def count(self: &Self): int;
+    def pick(self: &Self): Self.Item;
+    def head(self: &Self): Self.Item { return Source.first(self); }
+}
+
+struct bag { n: int }
+
+impl Source for bag {
+    type Item = int;
+    def first(self: &Self): int { return self.n; }
+}
+
+impl Counted for bag {
+    def count(self: &Self): int { return 2; }
+    def pick(self: &Self): int { return self.n + 1; }
+}
+
+def picked<T: Counted>(x: &T): T.Item { return Counted.pick(x); }
+
+def main(): int {
+    let b: bag = { n: 10 };
+    // 10 + 11 + 11 + 2 + 8
+    return Counted.head(&b) + Counted.pick(&b) + picked(&b) + Counted.count(&b) + 8;
+}

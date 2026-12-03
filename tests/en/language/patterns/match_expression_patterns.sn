@@ -10,9 +10,9 @@
 // vector patterns (owning elements are views of the vector, `rest tail` a
 // slice of it), also with braced arms, a match expression in a guard, and in a
 // closure body.
-type Shape = | Circle of int | Square of int | Rect of (int, int) | Dot;
-type Size = { width: int, height: int, depth: int };
-type Named = | One of string | Two of (string, string) | Nothing;
+enum Shape { Circle of int, Square of int, Rect of (int, int), Dot }
+struct Size { width: int, height: int, depth: int }
+enum Named { One of string, Two of (string, string), Nothing }
 
 def kind(s: Shape): int {
     return match s with

@@ -16,7 +16,7 @@ and every sender with it:
 <sub>Listing 20-5: stopping after two connections. Filename: src/main.sn</sub>
 
 ```sultan ignore
-def serve(listener: &tcp_listener, senders: vector sender<tcp_stream>, limit: int): void {
+def serve(listener: &tcp_listener, senders: vector sender<tcp_stream>, limit: int): unit {
     let next: mutable int = 0;
     for (let served: mutable int = 0; served < limit; served := served + 1) {
         match tcp_accept(listener) with

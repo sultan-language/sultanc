@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE
+// نظير: tests/en/language/traits/reject_trait_unknown_associated_type.sn
+// لا تسمي `الذات.العضو` نوعا مرتبطا تصرح به السمة.
+سمة حاوية {
+    نوع العنصر;
+    عرف الأول(هذا: &الذات): الذات.العضو;
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

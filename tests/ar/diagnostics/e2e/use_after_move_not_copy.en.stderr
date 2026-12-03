@@ -1,0 +1,17 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `أ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/use_after_move_not_copy.sn:13:21..13:22
+    |
+ 13 |     أرجع ب.الأعلى - أ.الأعلى;
+    |                     ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/use_after_move_not_copy.sn:11:5..11:45
+    |
+ 11 |     ليكن أ: مكان = { اليسار: 1، الأعلى: 2 };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/use_after_move_not_copy.sn:12:20..12:21
+    |
+ 12 |     ليكن ب: مكان = أ;
+    |                    ^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves

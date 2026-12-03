@@ -1,0 +1,159 @@
+استورد compiler.frontend.names.identifiers;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.source.span;
+استورد compiler.frontend.types.type_model;
+
+// The trait and impl facts the Type pass owns (types/traits.sn), kept in the
+// Type registry so that every later layer reads them: MSIR lowering turns a
+// call of a trait method into a call of the function that implements it.
+
+// A method of a trait: its Symbol, its trait, the trait's `Self` (the
+// implicit type parameter of its signature and of a default body), its name,
+// and whether it has a default body (then the method's Symbol is that body's
+// function, a template over `Self`).
+@@اشتق(نسخ، استنساخ)
+عام بنية دالة_سمة_مسجلة {
+    الدالة: معرف_رمز,
+    السمة: معرف_رمز,
+    ذات: معرف_رمز,
+    الاسم: معرف_اسم,
+    لها_افتراضي: منطقي
+}
+
+// A trait: its Symbol, its `Self`, its type parameters in order with their
+// defaults (Types over `Self` and the parameters before each; none when a
+// parameter has no default), and its associated types (Symbols of the
+// type namespace, each the type parameter `Self.X` stands for in the trait's
+// signatures and default bodies) with their names.
+@@اشتق(استنساخ)
+عام بنية سمة_مسجلة {
+    الرمز: معرف_رمز,
+    ذات: معرف_رمز,
+    المعاملات: متجه معرف_رمز,
+    الافتراضيات: متجه اختياري معرف_نوع,
+    الأنواع_المرتبطة: متجه معرف_رمز,
+    أسماء_المرتبطة: متجه معرف_اسم,
+    // Its supertraits (bounds on its `Self`: `trait Ord: Eq`, `where Self:
+    // Eq`), its associated types' bounds (on `Self.X`) and the bounds of its
+    // type parameters, over `Self`, its parameters and its associated types
+    // (types/trait_solver.sn). Filled once every trait and impl is recorded.
+    الأمهات: متجه قيد_سمة_مسجل,
+    قيود_المرتبطة: متجه قيد_سمة_مسجل,
+    القيود: متجه قيد_سمة_مسجل
+}
+
+// A bound (types/trait_solver.sn): `X: Tr<A...>`, with the trait's arguments
+// (the defaults filled in) and the associated types it fixes (`Tr<Item =
+// int>`), over the type parameters in scope where it is written. النطاق is
+// the bound as written.
+@@اشتق(استنساخ)
+عام بنية قيد_سمة_مسجل {
+    الموضوع: معرف_نوع,
+    السمة: معرف_رمز,
+    الحجج: متجه معرف_نوع,
+    المساويات: متجه نوع_مرتبط_معرف,
+    النطاق: نطاق
+}
+
+// A projection `P.X` on a type parameter P that no bound fixes: its Symbol
+// (an opaque type parameter), P, the trait whose associated type X is (a
+// trait a bound of P names, or one of its supertraits), and that associated
+// type. A use that gives P a type gives the projection what P's impl of the
+// trait defines (types/trait_solver.sn).
+@@اشتق(استنساخ)
+عام بنية إسقاط_مسجل {
+    الرمز: معرف_رمز,
+    الأساس: معرف_رمز,
+    السمة: معرف_رمز,
+    المرتبط: معرف_رمز
+}
+
+// The own type parameters of a trait's method or of an impl's method
+// (`def map<U>(...)`), in order: an impl's method takes those of the
+// trait's method by position.
+@@اشتق(استنساخ)
+عام بنية معاملات_دالة_عضو {
+    الدالة: معرف_رمز,
+    المعاملات: متجه معرف_رمز
+}
+
+// An obligation `X: Tr<A...>` on Types with no type parameter, once proved
+// or refuted (types/trait_solver.sn): the impl that proves it and what its
+// header gives the impl's type parameters, or none. Dropped when an impl is
+// recorded and, for the Types it names, when the registry is cut back.
+@@اشتق(استنساخ)
+عام بنية مدخل_ذاكرة_التزام {
+    السمة: معرف_رمز,
+    النوع: معرف_نوع,
+    الحجج: متجه معرف_نوع,
+    الموضع: اختياري طبيعي,
+    الربط: متجه ربط_استبدال_نوع
+}
+
+// A method an impl of a trait defines: its name in the trait and its function.
+@@اشتق(نسخ، استنساخ)
+عام بنية دالة_تنفيذ_مسجلة {
+    الاسم: معرف_اسم,
+    الدالة: معرف_رمز
+}
+
+// An associated type an impl defines: the trait's associated type and the
+// Type the impl gives it (over the impl's type parameters).
+@@اشتق(نسخ، استنساخ)
+عام بنية نوع_مرتبط_معرف {
+    المرتبط: معرف_رمز,
+    النوع: معرف_نوع
+}
+
+// An impl of a trait: its header, `impl<P...> Tr<A...> for S`, is the type
+// it is for (نوع_الذات, S) and the trait's arguments (حجج_السمة, A..., with
+// the defaults filled in), both over the impl's type parameters
+// (المعاملات, P...), which are its variables when a use selects it
+// (types/traits.sn). The overlap check keeps at most one impl whose header
+// matches any use for which the impl's bounds hold.
+@@اشتق(استنساخ)
+عام بنية تنفيذ_سمة_مسجل {
+    السمة: معرف_رمز,
+    نوع_الذات: معرف_نوع,
+    التنفيذ: معرف_رمز,
+    الدوال: متجه دالة_تنفيذ_مسجلة,
+    المعاملات: متجه معرف_رمز,
+    حجج_السمة: متجه معرف_نوع,
+    الأنواع_المرتبطة: متجه نوع_مرتبط_معرف,
+    // The impl's declaration and its header as written (diagnostics).
+    النطاق: نطاق,
+    نطاق_الترويسة: نطاق,
+    // Its `where` clause and the bounds of its type parameters: a use that
+    // matches its header selects it when they hold (types/trait_solver.sn).
+    القيود: متجه قيد_سمة_مسجل
+}
+
+// Deep copies (the registry grows while a copy is in use: read through a
+// reference, then hold an owned copy).
+
+عام عرف انسخ_مملوكا_قيد_سمة_مسجل(القيمة: &قيد_سمة_مسجل): قيد_سمة_مسجل {
+    ليكن المساويات: متغير متجه نوع_مرتبط_معرف = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*القيمة).المساويات) مثل طبيعي)) {
+        ألحق(المساويات, (*القيمة).المساويات[ف]);
+        ف := ف + 1;
+    }
+    ليكن الناتج: قيد_سمة_مسجل = {
+        الموضوع: (*القيمة).الموضوع,
+        السمة: (*القيمة).السمة,
+        الحجج: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).الحجج),
+        المساويات: المساويات,
+        النطاق: (*القيمة).النطاق
+    };
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_متجه_قيد_سمة_مسجل(القيمة: &متجه قيد_سمة_مسجل): متجه قيد_سمة_مسجل {
+    ليكن الناتج: متغير متجه قيد_سمة_مسجل = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_قيد_سمة_مسجل(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}

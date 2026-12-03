@@ -4,6 +4,6 @@ import lib.lib;
 import std.debug.assert;
 
 @@test
-def triples(): void {
+def triples(): unit {
     assert(triple(2) == 6);
 }

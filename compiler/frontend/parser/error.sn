@@ -1,41 +1,50 @@
 استورد compiler.source.span;
 استورد compiler.frontend.lexer.token;
 
-عام نوع فئة_خطأ_نحوي =
-    | متوقع
-    | فاصلة_منقوطة_في_غير_موضعها
-    | تهجئة_كلمة_محجوزة_محتملة
-    | عبارة_بلا_عملية
-    | نوع_ناتج_دالة_مفقود
-    | تعبير
-    | نوع
-    | نمط
-    | عنصر
-    | شرط_هدف_غير_صالح
-    | شرط_هدف_بلا_هدف
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد فئة_خطأ_نحوي {
+    متوقع,
+    فاصلة_منقوطة_في_غير_موضعها,
+    تهجئة_كلمة_محجوزة_محتملة,
+    عبارة_بلا_عملية,
+    نوع_ناتج_دالة_مفقود,
+    تعبير,
+    نوع,
+    نمط,
+    عنصر,
+    شرط_هدف_غير_صالح,
+    شرط_هدف_بلا_هدف,
     // Brackets and prefix operators nested past حد_تعشيش_المحلل.
-    | تعشيش_عميق_جدا
+    تعشيش_عميق_جدا,
     // `ضمن_ملف(«path»)` names a file that cannot be read.
-    | ملف_مضمن_غير_مقروء
+    ملف_مضمن_غير_مقروء,
     // A top-level `let` initialized with a record, tuple or box literal.
-    | تهيئة_قيمة_عليا_غير_مدعومة
-    // `1..9` in a pattern without the word `range` (`range 1..9`).
-    | مدى_بلا_كلمته
+    تهيئة_قيمة_عليا_غير_مدعومة,
+    // A half-open pattern range that holds no value (`range 5..5`).
+    مدى_نمط_فارغ,
     // An `if` used as a value without its `else`.
-    | إذا_تعبيرية_بلا_وإلا
+    إذا_تعبيرية_بلا_وإلا,
     // A tuple `let` whose pattern is not a tuple of names, `_` and nested
     // tuples, or one outside a block's statements.
-    | ربط_صف_غير_صالح
-    | داخلي
-;
+    ربط_صف_غير_صالح,
+    // `asm` / `تجميع`: reserved, never part of the language (no inline
+    // assembly); SULTANC-ASM-UNSUPPORTED at the keyword.
+    تجميع_مرفوض,
+    داخلي,
+    // A `for … in` pattern that is not a name, `_` or a tuple of them
+    // (SULTANC-PARSE-FOR-PATTERN), at the part that tests a value.
+    نمط_لكل_غير_صالح,
+}
 
-عام نوع تهجئة_كلمة_مقترحة =
-    | بلا_اقتراح
-    | عربية
-    | إنجليزية
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد تهجئة_كلمة_مقترحة {
+    بلا_اقتراح,
+    عربية,
+    إنجليزية,
+}
 
-عام نوع خطأ_نحوي = {
+@@اشتق(نسخ، استنساخ)
+عام بنية خطأ_نحوي {
     الفئة: فئة_خطأ_نحوي,
     النطاق: نطاق,
     نطاق_الإدراج: اختياري نطاق,
@@ -43,7 +52,7 @@
     التهجئة_المقترحة: تهجئة_كلمة_مقترحة,
     المتوقع: رمز,
     الموجود: رمز
-};
+}
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).

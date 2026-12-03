@@ -3,18 +3,19 @@
 // Providers decide concrete layout; the generic linker stores one placement per
 // canonical SectionID. File bytes and mapped memory size are distinct facts so
 // zero-fill sections do not inflate the executable file.
-عام نوع موضع_قسم_خرج_ربط = {
+@@اشتق(نسخ، استنساخ)
+عام بنية موضع_قسم_خرج_ربط {
     القسم: معرف_قسم_ربط,
     إزاحة_الملف: طبيعي,
     العنوان_الافتراضي: اختياري طبيعي,
     حجم_الملف: طبيعي,
     حجم_الذاكرة: طبيعي
-};
+}
 
-عام نوع تخطيط_خرج_ربط = {
+عام بنية تخطيط_خرج_ربط {
     الأقسام: متجه اختياري موضع_قسم_خرج_ربط,
     حجم_الملف: طبيعي
-};
+}
 
 عام عرف أنشئ_تخطيط_خرج_ربط(): تخطيط_خرج_ربط {
     ليكن الأقسام: متجه اختياري موضع_قسم_خرج_ربط = [];

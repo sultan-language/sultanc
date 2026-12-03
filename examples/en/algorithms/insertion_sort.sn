@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.text.transform;
 
-def insertion_sort(values: &mutable vector int): void {
+def insertion_sort(values: &mutable vector int): unit {
     let i: mutable uint = 1;
     while (i < (length(*values) as uint)) {
         let current: int = (*values)[i];

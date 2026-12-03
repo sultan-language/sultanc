@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 def main(): int {
     let a: Point = { x: 0, y: 0 };

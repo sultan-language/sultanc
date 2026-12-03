@@ -3,10 +3,12 @@
 // تحقق_مسابر_المكدس). Twin: tests/ar/object/source/large_frame.sn.
 
 // 64, 512, 4096 and 16384 bytes.
-type W = { a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64, h: u64 };
-type X = { a: W, b: W, c: W, d: W, e: W, f: W, g: W, h: W };
-type Y = { a: X, b: X, c: X, d: X, e: X, f: X, g: X, h: X };
-type Z = { a: Y, b: Y, c: Y, d: Y };
+@@derive(Copy, Clone)
+struct W { a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64, h: u64 }
+@@derive(Copy, Clone)
+struct X { a: W, b: W, c: W, d: W, e: W, f: W, g: W, h: W }
+struct Y { a: X, b: X, c: X, d: X, e: X, f: X, g: X, h: X }
+struct Z { a: Y, b: Y, c: Y, d: Y }
 
 def w(s: u64): W { return { a: s, b: s, c: s, d: s, e: s, f: s, g: s, h: s }; }
 def x(s: u64): X { let v: W = w(s); return { a: v, b: v, c: v, d: v, e: v, f: v, g: v, h: v }; }

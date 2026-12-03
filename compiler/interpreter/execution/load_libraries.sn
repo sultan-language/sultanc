@@ -33,18 +33,18 @@
 // A library to load: the -l name as given (for diagnostics) and the resolved
 // path of a loadable shared library (.so; a .dylib or a dyld-cache install
 // name on macOS; a .dll on Windows).
-عام نوع مكتبة_تحميل_مفسر = {
+عام بنية مكتبة_تحميل_مفسر {
     الاسم: نص,
     المسار: نص
-};
+}
 
 // Why a library could not be loaded: its -l name, its path, and what the
 // host loader reported.
-عام نوع تعذر_تحميل_مكتبة_مفسر = {
+عام بنية تعذر_تحميل_مكتبة_مفسر {
     الاسم: نص,
     المسار: نص,
     التفصيل: تفصيل_محمل_مفسر
-};
+}
 
 // Opens each library in order; their handles in the same order, or why the
 // first that could not be loaded failed. The caller has checked that the host
@@ -85,7 +85,7 @@
         المسار: انسخ_نص(&(*المكتبات)[الأول_المتعذر].المسار),
         التفصيل: تفصيل_الأول
     };
-    أرجع نتيجة.خطأ(التعذر);
+    أرجع نتيجة.فشل(التعذر);
 }
 
 // The address of الاسم in the first loaded library that defines it; 0 when

@@ -2,9 +2,9 @@
 import std.io.println;
 import std.text.number;
 
-type Account = { balance: int };
+struct Account { balance: int }
 def read_account(a: &Account): int { return (*a).balance; }
-def deposit(a: &mutable Account, delta: int): void { (*a).balance := (*a).balance + delta; }
+def deposit(a: &mutable Account, delta: int): unit { (*a).balance := (*a).balance + delta; }
 
 def main(): int {
     let original: mutable Account = { balance: 50 };

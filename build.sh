@@ -90,6 +90,24 @@ with=
 for argument in "$@"; do
     case "$argument" in --with=*) with=${argument#--with=} ;; esac
 done
+# A compiler given by --with finds the std installed beside it before the
+# folder it runs in (compiler/driver/std_location.sn). An installed compiler
+# would then build this checkout against its own std, so the checkout's
+# library is named for it, unless SULTANC_STD is already set. A compiler with
+# no library beside it, or beside this checkout's own, uses ./library anyway.
+if [ -n "$with" ] && [ -z "${SULTANC_STD:-}" ] && [ -x "$with" ]; then
+    with_dir=$(cd "$(dirname "$with")" && pwd -P)
+    for candidate in "$with_dir/library" "$with_dir/../library" "$with_dir/../lib/sultanc/library"; do
+        if [ -d "$candidate/std" ]; then
+            if [ "$(cd "$candidate" && pwd -P)" != "$(cd library && pwd -P)" ]; then
+                SULTANC_STD="$root/library"; export SULTANC_STD
+                say "std: $SULTANC_STD (the compiler given has its own beside it)"
+            fi
+            break
+        fi
+    done
+fi
+
 driver=build/bootstrap/sultanc-build
 driver_compiler=
 for candidate in build/sultanc "$with"; do

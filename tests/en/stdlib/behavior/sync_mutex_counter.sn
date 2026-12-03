@@ -10,13 +10,13 @@ import std.sync.arc;
 import std.sync.mutex;
 import std.thread.thread;
 
-def bump(v: &mutable i64): void { *v := *v + 1; }
+def bump(v: &mutable i64): unit { *v := *v + 1; }
 def read(v: &mutable i64): i64 { return *v; }
 
-def work(m: &arc<mutex<i64>>): void {
+def work(m: &arc<mutex<i64>>): unit {
     let i: mutable i64 = 0;
     while (i < 10000) {
-        with_lock(arc_get(m), fn(v: &mutable i64): void -> bump(v));
+        with_lock(arc_get(m), fn(v: &mutable i64): unit -> bump(v));
         i := i + 1;
     }
 }
@@ -27,7 +27,7 @@ def main(): i32 {
     let t: mutable i32 = 0;
     while (t < 8) {
         let mine: arc<mutex<i64>> = arc_clone(&counter);
-        match spawn(fn(): void -> work(&mine)) with
+        match spawn(fn(): unit -> work(&mine)) with
         | result.ok(h) -> { append(handles, h); }
         | result.err(_) -> { return 1; };
         t := t + 1;

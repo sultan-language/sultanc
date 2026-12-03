@@ -1,0 +1,39 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/derive/derive_compare_debug.sn
+// `@@derive` writes PartialEq, Eq, PartialOrd, Ord and Debug from a type's
+// members (docs/en/reference/traits.md, "Derive"): `==` compares the members
+// in order, `<` orders by the first member that differs, a constructor
+// orders by its position, and Debug writes the value as it is written,
+// `point { x: 1, y: 2 }`.
+import std.text.from_bytes;
+
+@@derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)
+struct point { x: int, y: int }
+
+@@derive(Clone, PartialEq, PartialOrd, Debug)
+enum shape { dot, line of int }
+
+def main(): int {
+    let a: point = { x: 1, y: 2 };
+    let b: point = { x: 1, y: 3 };
+    let score: mutable int = 0;
+    if (a == a) { score := score + 1; };
+    if (a != b) { score := score + 2; };
+    if (a < b) { score := score + 4; };
+    let s: shape = shape.dot();
+    let t: shape = shape.line(5);
+    if (s < t) { score := score + 8; };
+    let out: mutable vector u8 = [];
+    Debug.fmt_debug(&a, &mutable out, -1);
+    let written: string = from_bytes(&out);
+    if (written == "point { x: 1, y: 2 }") { score := score + 16; };
+    let line_out: mutable vector u8 = [];
+    Debug.fmt_debug(&t, &mutable line_out, -1);
+    let line_text: string = from_bytes(&line_out);
+    if (line_text == "shape.line(5)") { score := score + 11; };
+    // 1 + 2 + 4 + 8 + 16 + 11
+    return score;
+}

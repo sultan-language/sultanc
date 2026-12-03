@@ -54,7 +54,7 @@ with `&mutable`. The type is `&mutable T`, the call writes `&mutable name`, and 
 import std.io.println;
 import std.text.number;
 
-def add_item(cart: &mutable vector string, item: &string): void {
+def add_item(cart: &mutable vector string, item: &string): unit {
     append(*cart, clone(item));
 }
 
@@ -83,7 +83,7 @@ The compiler checks two rules for every reference.
 program may change a value, no other part may read it:
 
 ```sultan fail
-def both(target: &mutable vector int, source: &vector int): void {
+def both(target: &mutable vector int, source: &vector int): unit {
     append(*target, length(*source));
 }
 

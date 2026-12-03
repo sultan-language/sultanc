@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-ASSOCIATED-MISMATCH]: `م.العنصر` is `string`, and `مرتين` requires `int`
+  --> tests/ar/diagnostics/e2e/bound_associated_mismatch.sn:20:16..20:18
+    |
+ 20 |     أرجع مرتين(&ك);
+    |                ^^
+    |

@@ -1,0 +1,29 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/stdlib/fmt/captured_arguments.sn
+// A placeholder that names a local in scope captures it: `{count}` writes
+// `count` with its Display impl, `{count:?}` with its Debug impl, and a name
+// written both ways is captured once. A `uint` local gives a width or a
+// precision, `{:width$}`. The captures are borrowed and appended to the
+// arguments, which are a vector literal, or none at all.
+import std.fmt.fmt;
+
+def main(): int {
+    let count: int = 7;
+    let word: string = "hi";
+    let width: uint = 6;
+    let digits: uint = 2;
+    let ratio: f64 = 3.14159;
+    let failures: mutable int = 0;
+    match format("{count} {count:?} {word:?} {word}") with
+    | result.ok(text) -> { if (text != "7 7 \"hi\" hi") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    match format("[{count:>width$}] [{ratio:.digits$}] [{:>width$}]", [fmt_arg.int(1)]) with
+    | result.ok(text) -> { if (text != "[     7] [3.14] [     1]") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    match format("{ratio:.1} {count:x} {count:03}") with
+    | result.ok(text) -> { if (text != "3.1 7 007") { failures := failures + 1; }; }
+    | result.err(_) -> { failures := failures + 10; };
+    return 42 - failures + count - 7;
+}

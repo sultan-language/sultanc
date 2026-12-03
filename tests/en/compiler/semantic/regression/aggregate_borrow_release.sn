@@ -1,4 +1,4 @@
-type Holder = { item: &u8 };
+struct Holder { item: &u8 }
 def main(): int {
     let text: string = "hello";
     let item: &u8 = &text[0];

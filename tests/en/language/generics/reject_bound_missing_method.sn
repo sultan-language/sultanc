@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-MISSING
+// نظير: tests/ar/language/generics/reject_bound_missing_method.sn
+// A trait method called for a type parameter needs a bound that gives the
+// parameter the trait: `T: Shape`.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def total<T>(x: &T): int {
+    return Shape.area(x);
+}
+
+def main(): int { return 0; }

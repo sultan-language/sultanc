@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-INHERENT
+// رسم-الحزم: ../graph.toml
+// نظير: tests/en/language/traits/packages/app/reject_impl_orphan_inherent.sn
+// يصرح بدوال نوع geometry في geometry.
+استورد هندسة.shapes;
+
+نفذ دائرة {
+    عرف كبر(هذا: &الذات): عدد { أرجع 1; }
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

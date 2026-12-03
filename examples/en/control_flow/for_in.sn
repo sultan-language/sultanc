@@ -1,0 +1,28 @@
+// `for … in`: over a range, an inclusive range, a vector by reference and
+// by value, and a type of our own that implements `Iterator`.
+import std.io.println;
+import std.text.number;
+import std.ops.range;
+
+struct countdown { left: int }
+
+impl Iterator for countdown {
+    type Item = int;
+    def next(self: &mutable Self): option int {
+        if (self.left == 0) { return option.none(); };
+        self.left := self.left - 1;
+        return option.some(self.left + 1);
+    }
+}
+
+def main(): int {
+    for i in 0..3 { println(int_to_text(i)); }
+    let total: mutable int = 0;
+    for i in 1..=10 { total := total + i; }
+    println(int_to_text(total));
+    let names: vector string = ["Ali", "Mona"];
+    for name in &names { println(*name); }
+    let counter: countdown = { left: 3 };
+    for step in counter { println(int_to_text(step)); }
+    return 0;
+}

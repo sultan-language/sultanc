@@ -14,14 +14,14 @@
 
 // Runtime owns the semantic primitive relation. This file only projects the
 // dependencies still required by genuine compiler primitives onto a Target.
-عام نوع اعتماد_ربط_بدائي_هدف =
-    | خدمة_تشغيل بنوع خدمة_تشغيل_هدف
-;
+عام تعداد اعتماد_ربط_بدائي_هدف {
+    خدمة_تشغيل بنوع خدمة_تشغيل_هدف,
+}
 
-عام نوع خطة_ربط_بدائي_هدف = {
+عام بنية خطة_ربط_بدائي_هدف {
     البدائي: هوية_بدائي_مترجم,
     الاعتمادات: متجه اعتماد_ربط_بدائي_هدف
-};
+}
 
 عرف أضف_خدمة_بدائي(
     الاعتمادات: &متغير متجه اعتماد_ربط_بدائي_هدف,
@@ -136,6 +136,13 @@
     // A vector capacity read: a header read.
     | هوية_بدائي_مترجم.سعة_متجه -> { أرجع صواب; }
     | هوية_بدائي_مترجم.عملية_عائمة(العملية) -> { أرجع يدعم_عملية_عائمة_للهدف(الهدف, العملية); }
+    // std.intrinsics: every backend lowers the bit operations (with a
+    // fallback sequence where the target has no instruction) and the spin
+    // hint (nothing where the target has none); the cycle counter only
+    // where the target has one.
+    | هوية_بدائي_مترجم.عملية_بتية(_) -> { أرجع صواب; }
+    | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع صواب; }
+    | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع يدعم_عداد_الدورات_للهدف(الهدف); }
     // Thread support: every backend lowers the atomics and the closure
     // address conversions; the thread entries exist where std starts
     // threads through them (the Linux clone on direct-kernel targets, a C
@@ -187,6 +194,15 @@
             || المعمارية == هوية_معمارية.لونغ_آرتش_أربعة_وستون();
     };
     أرجع صواب;
+}
+
+// Where the target has a hardware tick counter user code may read: x86-64
+// (RDTSC) and AArch64 (CNTVCT_EL0, readable at EL0 on every system SultanC
+// targets). std.intrinsics returns an error result elsewhere.
+عام عرف يدعم_عداد_الدورات_للهدف(الهدف: &واصف_هدف): منطقي {
+    ليكن المعمارية: هوية_معمارية = (*الهدف).المعمارية.الهوية;
+    أرجع المعمارية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
+        || المعمارية == هوية_معمارية.ذراع_أربعة_وستون();
 }
 
 // The linear-memory primitives exist only where the target's machine model is

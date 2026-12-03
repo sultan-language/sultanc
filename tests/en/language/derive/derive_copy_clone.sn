@@ -1,0 +1,54 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/derive/derive_copy_clone.sn
+// @@derive(Copy, Clone) and @@derive(Clone) write ordinary impls from a
+// type's members: a struct, an enum with payloads, and a generic struct
+// whose impls take its type parameter bounded by each trait. A derived
+// Clone clones each owning member, so the clone is independent.
+@@derive(Copy, Clone)
+struct grid_point { gx: int, gy: int }
+
+@@derive(Clone)
+struct trail { name: string, points: vector grid_point }
+
+@@derive(Clone)
+enum figure { dot of grid_point, path of (trail, int), empty }
+
+@@derive(Copy, Clone)
+struct duo<T> { left: T, right: T }
+
+def figure_size(f: &figure): int {
+    match *f with
+    | figure.dot(p) -> { return p.gx + p.gy; }
+    | figure.path(tr, extra) -> { return (length(tr.points) as int) + (length(tr.name) as int) + extra; }
+    | figure.empty -> { return 0; };
+}
+
+def main(): int {
+    let p: grid_point = { gx: 1, gy: 2 };
+    let q: grid_point = p;
+    let r: grid_point = clone(&p);
+    if (p.gx + q.gy + r.gx != 4) { return 1; };
+
+    let t: trail = { name: "ab", points: [p, q] };
+    let renamed: mutable trail = clone(&t);
+    renamed.name := "changed";
+    if ((length(t.name) as int) != 2 || (length(renamed.name) as int) != 7) { return 2; };
+    if ((length(renamed.points) as int) != 2) { return 3; };
+
+    let f: figure = figure.path(t, 5);
+    let g: figure = clone(&f);
+    let h: figure = figure.dot(p);
+    let e: figure = figure.empty();
+    if (figure_size(&f) != 9 || figure_size(&g) != 9 || figure_size(&h) != 3 || figure_size(&e) != 0) { return 4; };
+
+    let d: duo<int> = { left: 10, right: 20 };
+    let d2: duo<int> = d;
+    let d3: duo<int> = clone(&d);
+    if (d.left + d2.right + d3.left != 40) { return 5; };
+    let words: duo<string> = { left: "x", right: "yz" };
+    let words2: duo<string> = clone(&words);
+    if ((length(words.left) as int) + (length(words2.right) as int) != 3) { return 6; };
+    return 42;
+}

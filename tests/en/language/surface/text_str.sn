@@ -1,0 +1,42 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/text_str.sn
+// `&string` is the address of a text and `&str` a view of text
+// (docs/en/reference/type-system.md, "Text slices and `str`"): a `&string`
+// is accepted where a `&str` is expected, a slice is a `&str` a function may
+// return, `&"literal"` is borrowed for a `&str` parameter, and a `&string`
+// becomes a `&dyn` whose data is the text, also when the `dyn` value leaves
+// the generic function that made it. A `&str` formats as text.
+import std.fmt.fmt;
+
+trait Measured { def measure(self: &Self): uint; }
+impl Measured for string { def measure(self: &string): uint { return length(*self) as uint; } }
+
+def bytes(text: &str): int { return length(*text); }
+def as_measured<T: Measured>(value: &T): &dyn Measured { return value; }
+def noise(a: int, b: int): int { return a * b + 1; }
+
+// The first word of a text: a slice of the text it is given.
+def first_word(text: &str): &str {
+    let end: mutable int = 0;
+    while (end < length(*text) && (*text)[end] != 32) { end := end + 1; }
+    return &text[0..end];
+}
+
+def main(): int {
+    let s: string = "hello world";
+    let whole: &string = &s;
+    let word: &str = first_word(whole);
+    if (bytes(whole) != 11 || bytes(word) != 5 || word != "hello") { return 1; };
+    if (bytes(&"abc") != 3) { return 2; };
+    let direct: &dyn Measured = &s;
+    let returned: &dyn Measured = as_measured(&s);
+    let other: int = noise(6, 7);
+    if (direct.measure() != 11 || returned.measure() != 11) { return 3; };
+    match format("{} {}", [display_arg(&s), display_arg(&word)]) with
+    | result.ok(text) -> { if (text != "hello world hello") { return 4; }; }
+    | result.err(_) -> { return 5; };
+    return other - 1;
+}

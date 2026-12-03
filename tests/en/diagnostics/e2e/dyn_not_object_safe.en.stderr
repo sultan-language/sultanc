@@ -1,0 +1,6 @@
+error[SULTANC-DYN-NOT-OBJECT-SAFE]: `Figure` cannot be used as `dyn`: `same` takes another `Self`; mark it `where Self: Sized` to leave it out
+  --> tests/en/diagnostics/e2e/dyn_not_object_safe.sn:10:17..10:27
+    |
+ 10 | def area_of(f: &dyn Figure): int {
+    |                 ^^^^^^^^^^
+    |

@@ -18,8 +18,8 @@
 import std.os.allocation;
 import std.text.number;
 
-type Kind = | small of int | named of string | pair of (string, string);
-type Wrap = | some of Kind | empty;
+enum Kind { small of int, named of string, pair of (string, string) }
+enum Wrap { some of Kind, empty }
 
 // Seven digits, on the heap.
 def payload(n: uint): string { return int_to_text((n + 1000000) as int); }

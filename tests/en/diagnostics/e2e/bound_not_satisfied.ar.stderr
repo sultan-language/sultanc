@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-NOT-SATISFIED]: لا ينفذ ⁨`عدد`⁩ السمة ⁨`Shape`⁩ التي تتطلبها ⁨`area`⁩ من ⁨`الذات`⁩
+  --> tests/en/diagnostics/e2e/bound_not_satisfied.sn:11:12..11:26
+    |
+ 11 |     return Shape.area(&n);
+    |            ^^^^^^^^^^^^^^
+    |

@@ -2,9 +2,9 @@
 // تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/diagnostics/safety/reference_through_local_escape.sn
 // The returned reference reads through `view`, which borrows a local.
-type table = {
+struct table {
     items: vector int
-};
+}
 
 def escape(): &int {
     let start: vector int = [1, 2, 3];

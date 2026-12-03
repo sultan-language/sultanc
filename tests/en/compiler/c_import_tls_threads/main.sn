@@ -14,7 +14,7 @@ import std.thread.thread;
 def main(): int {
     let a: i32 = bump();
     let b: i32 = bump();
-    match spawn(fn(): void -> record()) with
+    match spawn(fn(): unit -> record()) with
     | result.ok(h) -> {
         let handle: mutable join_handle = h;
         join(&mutable handle);

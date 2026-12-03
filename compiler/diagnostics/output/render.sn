@@ -10,11 +10,12 @@
 
 // --diagnostic-format: the full terminal frame (with the source excerpt),
 // one line per diagnostic, or JSON.
-عام نوع صيغة_عرض_تشخيص =
-    | طرفي
-    | مختصر
-    | جيسون
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد صيغة_عرض_تشخيص {
+    طرفي,
+    مختصر,
+    جيسون,
+}
 
 // Writes المجموعة in اللغة and الصيغة; أنسي colours the terminal forms.
 عام عرف اعرض_مجموعة_تشخيصات_بصيغة(

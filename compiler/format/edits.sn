@@ -10,11 +10,11 @@
 
 // Replace the source bytes [البداية, النهاية) with النص. Offsets are UTF-8
 // byte offsets into the source text.
-عام نوع تعديل_تنسيق = {
+عام بنية تعديل_تنسيق {
     البداية: طبيعي,
     النهاية: طبيعي,
     النص: نص
-};
+}
 
 عرف مدى_متساو(
     القديم: &نص,

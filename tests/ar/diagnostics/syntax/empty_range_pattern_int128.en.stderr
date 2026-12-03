@@ -1,0 +1,7 @@
+error[SULTANC-PARSE-PATTERN]: Cannot parse the pattern syntax — The parser could not recognize the pattern syntax.
+  --> tests/ar/diagnostics/syntax/empty_range_pattern_int128.sn:11:7..11:49
+    |
+ 11 |     | 18446744073709551616..18446744073709551616 -> { أرجع 1; }
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  = help: `a..b` stops before b, so it holds no value here; write `a..=b` to include b

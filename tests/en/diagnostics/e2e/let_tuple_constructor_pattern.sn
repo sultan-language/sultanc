@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: let_tuple_constructor_pattern.en.stderr
 // A tuple `let` gives names to the elements; testing an element against a
 // constructor is a `match`.
-type Light = | Red | Green;
+enum Light { Red, Green }
 
 def main(): int {
     let (Light.Red, count): (Light, int) = (Light.Red, 3);

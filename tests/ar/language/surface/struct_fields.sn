@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/en/language/surface/struct_fields.sn
-نوع Pair = { left: عدد, right: عدد };
+بنية Pair { left: عدد, right: عدد }
 
 عرف الرئيسية(): عدد {
     ليكن pair: متغير Pair = { left: 40, right: 1 };

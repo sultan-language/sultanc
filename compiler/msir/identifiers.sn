@@ -4,29 +4,34 @@
 // of one function, a global, an external) and is made only through its
 // constructor below, which checks it (ط32_متحقق, compiler/source/span.sn).
 // A Value ID is 8 bytes instead of 16; every operand holds one.
-عام نوع معرف_دالة_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_دالة_مسير {
     القيمة: ط32
-};
+}
 
 // External functions have their own identity space; they are declarations, not SultanC bodies.
-عام نوع معرف_دالة_خارجية_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_دالة_خارجية_مسير {
     القيمة: ط32
-};
+}
 
 // Top-level writable storage has a program-wide identity independent of functions.
-عام نوع معرف_عام_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_عام_مسير {
     القيمة: ط32
-};
+}
 
-عام نوع معرف_كتلة_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_كتلة_مسير {
     الدالة: معرف_دالة_مسير,
     القيمة: ط32
-};
+}
 
-عام نوع معرف_قيمة_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية معرف_قيمة_مسير {
     الدالة: معرف_دالة_مسير,
     القيمة: ط32
-};
+}
 
 عام عرف معرف_عام_مسير_من(القيمة: طبيعي): معرف_عام_مسير {
     ليكن المعرف: معرف_عام_مسير = { القيمة: ط32_متحقق(القيمة) };

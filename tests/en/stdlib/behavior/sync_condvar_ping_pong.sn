@@ -13,29 +13,29 @@ import std.sync.condvar;
 import std.thread.thread;
 import std.time.duration;
 
-type table = { turn: mutex<i64>, changed: condvar };
+struct table { turn: mutex<i64>, changed: condvar }
 
 def not_mine(parity: i64, v: &i64): bool { return (*v % 2) != parity; }
 
-def take_turn(t: &arc<table>, parity: i64, v: &mutable i64): void {
+def take_turn(t: &arc<table>, parity: i64, v: &mutable i64): unit {
     let shared: &table = arc_get(t);
     condvar_wait_while(&(*shared).changed, &(*shared).turn, fn(c: &i64): bool -> not_mine(parity, c));
     *v := *v + 1;
     condvar_notify_all(&(*shared).changed);
 }
 
-def player(t: arc<table>, parity: i64): void {
+def player(t: arc<table>, parity: i64): unit {
     let i: mutable i64 = 0;
     while (i < 1000) {
         let shared: &table = arc_get(&t);
-        with_lock(&(*shared).turn, fn(v: &mutable i64): void -> take_turn(&t, parity, v));
+        with_lock(&(*shared).turn, fn(v: &mutable i64): unit -> take_turn(&t, parity, v));
         i := i + 1;
     }
 }
 
 def start(t: &arc<table>, parity: i64): option join_handle {
     let mine: arc<table> = arc_clone(t);
-    match spawn(fn(): void -> player(mine, parity)) with
+    match spawn(fn(): unit -> player(mine, parity)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

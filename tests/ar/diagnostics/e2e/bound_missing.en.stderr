@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-MISSING]: `المساحة` is not available for `ق`: add the bound `ق: شكل`
+  --> tests/ar/diagnostics/e2e/bound_missing.sn:10:10..10:24
+    |
+ 10 |     أرجع شكل.المساحة(س);
+    |          ^^^^^^^^^^^^^^
+    |

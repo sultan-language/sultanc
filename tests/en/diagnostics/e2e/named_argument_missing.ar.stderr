@@ -1,0 +1,6 @@
+خطأ[SULTANC-CALL-MISSING-ARGUMENT]: تحتاج ⁨`area_of`⁩ إلى ⁨`العرض`⁩، وليس له قيمة افتراضية
+  --> tests/en/diagnostics/e2e/named_argument_missing.sn:8:12..8:30
+   |
+ 8 |     return area_of(height: 3);
+   |            ^^^^^^^^^^^^^^^^^^
+   |

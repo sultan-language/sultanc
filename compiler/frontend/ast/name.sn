@@ -1,18 +1,42 @@
 استورد compiler.source.span;
 
 // أسماء المصدر تبقى أسماء عادية؛ تصنيف Option/Result/Vector تملكه Type لا Lexer/Parser.
-عام نوع صنف_اسم_تركيبي =
-    | عادي
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد صنف_اسم_تركيبي {
+    عادي,
     // The implied Type of a prelude constructor written bare in a pattern
     // (`some(x)`, `none`): an empty name Name binds to `option` or `result`.
-    | منشئ_تمهيدي
-;
+    منشئ_تمهيدي,
+    // The constructor a range expression is written as (`a..b` is a call of
+    // std.ops.range's `مدى__`, parser/expressions.sn): Name binds it to that
+    // function (types/language_traits.sn, دالة_لغوية), whatever bytes it
+    // spans (the `..` between the bounds).
+    مدى,
+    مدى_شامل,
+    مدى_من,
+    مدى_إلى,
+    مدى_إلى_شامل,
+    مدى_كامل,
+    // The function a placeholder that captures a local is a call of (`{x}`,
+    // `{x:?}`, a width or precision `{:w$}` in a std format call whose
+    // template is a literal, parser/expressions.sn): std.fmt's عرض_ملتقط__,
+    // تصحيح_ملتقط__ and عدد_ملتقط__, whatever bytes it spans.
+    عرض_ملتقط,
+    تصحيح_ملتقط,
+    عرض_وتصحيح_ملتقط,
+    عدد_ملتقط,
+    // A SIMD type as written (`simd<f32, 4>`, `حزمة<ع32، 4>`): Name binds it to
+    // the record core.simd declares for its shape (types/language_traits.sn,
+    // شكل_حزمة_مكتوب), from the text it spans.
+    حزمة,
+}
 
 // اسم كما ظهر في source؛ دلالته تُحسم في طبقة لاحقة.
-عام نوع اسم = {
+@@اشتق(نسخ، استنساخ)
+عام بنية اسم {
     النطاق: نطاق,
     الصنف: صنف_اسم_تركيبي
-};
+}
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).

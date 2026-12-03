@@ -16,14 +16,17 @@
 // record, a record parameter of a function value) and tagged values with
 // large payloads keep their values. A 16-byte record (Duo) is a hidden
 // reference on x86-64 and two registers on AArch64.
-type Duo = { u: int, v: int };
-type Big = { a: int, b: int, c: int, d: int, e: int };
-type Wide = { left: Big, right: Big, tag: int };
-type Shape =
-    | Box of Big
-    | Pair of (Big, Big)
-    | Dot
-;
+@@derive(Copy, Clone)
+struct Duo { u: int, v: int }
+@@derive(Copy, Clone)
+struct Big { a: int, b: int, c: int, d: int, e: int }
+@@derive(Copy, Clone)
+struct Wide { left: Big, right: Big, tag: int }
+enum Shape {
+    Box of Big,
+    Pair of (Big, Big),
+    Dot,
+}
 
 let pool: mutable vector Big = [];
 

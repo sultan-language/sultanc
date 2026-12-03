@@ -8,22 +8,21 @@
 #                   x86_64 (no Native backend): Stage1 from the seed only
 #   seed-build    main and nightly: arm64: seed -> Stage1 -> S2 -> S3, S2 == S3;
 #                 x86_64: seed -> Stage1
-#   seed-check    the committed seed equals what the sources rebuild
+#   seed-check    the committed seed equals what the sources of its commit rebuild
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $LLVM_SDK, unless cached
 #   llvm-build    (arm64) one build of an LLVM-enabled compiler from the previous compiler
 #   llvm-verify   (arm64, nightly) LLVM-enabled S2 == S3, the LLVM fixpoint and
 #                 cross-backend equality
 #   cross-run     (x86_64, nightly) the compiler cross-built for this host on
 #                 linux-x86_64 runs: version, check, run under the interpreter
-#   chain         (release check) bootstrap/chain.sh: the frozen C Stage0 ->
+#   chain         (manual only; no workflow runs it) bootstrap/chain.sh: the frozen C Stage0 ->
 #                 the pinned commit's compiler -> the current compiler, equal
 #                 to the seed route's; on a host without a Native backend its
 #                 LLVM-enabled compiler becomes build/sultanc
-#   release       (release.yml) the compiler of a release, reporting
-#                 $SULTANC_RELEASE_VERSION (./build.sh --release-version):
-#                   Native host: from the seed, S2 == S3 (as seed-build)
-#                   no Native backend: the chain's LLVM-enabled compiler
-#                   (chain, run before) builds it once more with LLVM
+#   release       (release.yml, arm64) the compiler of a release, reporting
+#                 $SULTANC_RELEASE_VERSION (./build.sh --release-version): one
+#                 build from the seed's Stage1; x86_64's is cross-built on
+#                 linux-x86_64 (linux.sh release-cross)
 #   test          the test suite on build/sultanc, reported to the job summary
 #   seed | llvm   every step of that route in order (for local runs)
 #
@@ -37,7 +36,7 @@
 #           once, in its own job; then cached).
 set -eu
 
-job=${1:?usage: macos.sh build|seed-build|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm}
+job=${1:?usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm}
 # shellcheck source=.github/ci/common.sh
 . "$(dirname "$0")/common.sh"
 cd "$ci_root"
@@ -182,8 +181,75 @@ seed_build() {
     fi
 }
 
+# One build of the compiler from the seed (full tier): Stage1, then S2 by
+# Stage1, with no second compile; the fixpoint job checks it apart. On a host
+# without a Native backend, Stage1 only.
+seed_compiler() {
+    if [ "$native" = yes ]; then
+        ./build.sh --bootstrap=wasm
+        build/sultanc version
+    else
+        ./build.sh bootstrap
+        build/bootstrap/sultanc-stage1 version
+    fi
+}
+
+# The self-host fixpoint of a compiler built earlier (the full tier's compiler
+# job), with no rebuild of it: S2 ($SULTANC_FIXPOINT_COMPILER) builds S3, and
+# S3 must equal S2 byte for byte. An LLVM-enabled S2 also gives the LLVM
+# fixpoint (S3 builds llvm-a with LLVM, llvm-a builds llvm-b, a == b) and the
+# cross-backend equality (llvm-a builds the native compiler, equal to S3), as
+# ./build.sh verify --enable-llvm does.
+fixpoint() {
+    s2=${SULTANC_FIXPOINT_COMPILER:?SULTANC_FIXPOINT_COMPILER: the compiler under test}
+    out=build/ci-fixpoint
+    rm -rf "$out"
+    mkdir -p "$out"
+    cp "$s2" "$out/sultanc-s2"
+    chmod +x "$out/sultanc-s2"
+    llvm=
+    if "$out/sultanc-s2" version | grep -qi llvm; then
+        llvm=--enable-llvm
+        llvm_env
+    fi
+    # shellcheck disable=SC2086 # llvm is one flag or none
+    ./build.sh $llvm --with="$out/sultanc-s2" --rebuild
+    cp build/sultanc "$out/sultanc-s3"
+    cmp "$out/sultanc-s2" "$out/sultanc-s3" || { echo "fixpoint failed: S2 and S3 differ" >&2; exit 1; }
+    echo "fixpoint: S2 == S3"
+    [ -n "$llvm" ] || return 0
+    ./build.sh --enable-llvm --backend=llvm --with="$out/sultanc-s3" --rebuild
+    cp build/sultanc "$out/sultanc-llvm-a"
+    ./build.sh --enable-llvm --backend=llvm --with="$out/sultanc-llvm-a" --rebuild
+    cp build/sultanc "$out/sultanc-llvm-b"
+    cmp "$out/sultanc-llvm-a" "$out/sultanc-llvm-b" || { echo "LLVM fixpoint failed: llvm-a and llvm-b differ" >&2; exit 1; }
+    echo "LLVM fixpoint: llvm-a == llvm-b"
+    ./build.sh --enable-llvm --with="$out/sultanc-llvm-a" --rebuild
+    cmp build/sultanc "$out/sultanc-s3" || { echo "cross-backend failed: the native compiler built by llvm-a differs from S3" >&2; exit 1; }
+    echo "cross-backend: the native compiler built by llvm-a == S3"
+}
+
+# The seed check: the committed seed is reproduced byte for byte from the
+# sources of the commit that last changed it (bootstrap-wasm/seed), not from
+# the current sources. The seed is refreshed only when it can no longer build
+# the compiler, which every build from the seed (seed-build) proves; between
+# refreshes the compiler sources move on. Needs the full history (fetch-depth: 0).
 seed_check() {
-    ./build.sh seed-check
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+        echo "seed check: a shallow checkout; the commit that last changed the seed needs the full history (fetch-depth: 0)" >&2
+        exit 1
+    fi
+    commit=$(git log -1 --format=%H -- bootstrap-wasm/seed)
+    if [ -z "$commit" ] || [ "$commit" = "$(git rev-parse HEAD)" ]; then
+        ./build.sh seed-check
+        return
+    fi
+    echo "seed check: the seed was last changed by $commit; its sources must rebuild it"
+    tree=build/seed-commit
+    rm -rf "$tree"
+    git worktree prune
+    git worktree add --detach "$tree" "$commit"
+    (cd "$tree" && env -u SULTANC_STD ./build.sh seed-check)
 }
 
 llvm_build() {
@@ -209,13 +275,13 @@ cross_run() {
     "$sc" run examples/en/basics/hello.sn
 }
 
-# The release check (bootstrap/chain.sh): the frozen C Stage0 builds the
-# pinned commit's compiler, the chain climbs to the current sources, and the
-# result must equal the seed route's compiler. On a host without a Native
-# backend its LLVM-enabled compiler is the one the tests run.
-# On a Native host the build driver runs it (./build.sh chain); on a host
-# without one only Stage1 from the seed exists before the chain, and the
-# driver cannot be built with it, so the POSIX script runs it.
+# The frozen C Stage0 chain (bootstrap/chain.sh), kept for a run by hand: no
+# workflow runs it (the bootstrap audit is the wasm chain, wasm_chain.sh). The
+# frozen C Stage0 builds the pinned commit's compiler, the chain climbs to the
+# current sources, and the result must equal the seed route's compiler. On a
+# Native host the build driver runs it (./build.sh chain); on a host without
+# one only Stage1 from the seed exists before the chain, and the driver
+# cannot be built with it, so the POSIX script runs it.
 chain() {
     llvm_env
     if [ "$native" = yes ]; then
@@ -226,22 +292,17 @@ chain() {
     fi
 }
 
-# The compiler of a release (release.yml): the same routes as seed-build and
-# chain, with the version the release reports. On a host without a Native
-# backend the chain's LLVM-enabled compiler (build/chain/sultanc-a) builds the
-# current sources with LLVM, as its step A does, now with the version.
+# The compiler of a release (release.yml) on arm64: one build from the seed's
+# Stage1, with the version the release reports. The self-host fixpoint
+# (S2 == S3) runs apart (verify.yml). x86_64's release compiler is
+# cross-built on linux-x86_64 (linux.sh release-cross).
 release_compiler() {
     v=${SULTANC_RELEASE_VERSION:?macos.sh release: set SULTANC_RELEASE_VERSION}
-    if [ "$native" = yes ]; then
-        ./build.sh verify "--release-version=$v"
-    else
-        llvm_env
-        [ -x build/chain/sultanc-a ] || {
-            echo "macos.sh: release needs the chain's compiler build/chain/sultanc-a (macos.sh chain)" >&2
-            exit 2
-        }
-        ./build.sh --enable-llvm --backend=llvm --with=build/chain/sultanc-a "--release-version=$v"
+    if [ "$native" = no ]; then
+        echo "macos.sh: x86_64 has no Native backend; its release compiler is cross-built (linux.sh release-cross)" >&2
+        exit 2
     fi
+    ./build.sh --bootstrap=wasm "--release-version=$v"
     build/sultanc version
 }
 
@@ -249,7 +310,7 @@ run_tests() {
     if [ -x "$sdk/bin/llvm-config" ]; then llvm_env; fi
     if [ "$native" = no ]; then
         if [ ! -x build/sultanc ]; then
-            echo "macos.sh: x86_64 has no Native backend; only the release check's chain builds a compiler here" >&2
+            echo "macos.sh: x86_64 has no Native backend and no compiler here (its release compiler is cross-built)" >&2
             return 0
         fi
         # The chain's compiler was generated by LLVM: the runner builds the
@@ -262,6 +323,8 @@ run_tests() {
 case "$job" in
 build) ci_step "Compiler from the previous compiler" build_compiler ;;
 seed-build) ci_step "Seed bootstrap, S2 == S3" seed_build ;;
+seed-compiler) ci_step "Compiler from the seed" seed_compiler ;;
+fixpoint) ci_step "Fixpoint" fixpoint ;;
 seed-check) ci_step "Seed reproducible" seed_check ;;
 llvm-sdk) ci_step "LLVM $version SDK" llvm_sdk ;;
 llvm-build) ci_step "LLVM-enabled compiler" llvm_build ;;
@@ -281,7 +344,7 @@ llvm)
     ci_step "Tests" run_tests
     ;;
 *)
-    echo "usage: macos.sh build|seed-build|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm" >&2
+    echo "usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm" >&2
     exit 2
     ;;
 esac

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/diagnostics/e2e/bound_not_satisfied_function_value.sn
+// خرج-تشخيص-عربي: bound_not_satisfied_function_value.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_not_satisfied_function_value.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+struct dot { x: int }
+def area_twice<T: Shape>(x: &T): int { return Shape.area(x) * 2; }
+def main(): int {
+    let g: fn(&dot): int = area_twice<dot>;
+    return 0;
+}

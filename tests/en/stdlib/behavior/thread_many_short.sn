@@ -16,16 +16,16 @@ import std.sync.arc;
 import std.sync.atomic;
 import std.os.allocation;
 
-type slots = { values: vector atomic_u64 };
+struct slots { values: vector atomic_u64 }
 
-def add_to_slot(shared: &arc<slots>, position: uint, number: u64): void {
+def add_to_slot(shared: &arc<slots>, position: uint, number: u64): unit {
     let s: &slots = arc_get(shared);
     let ignored: u64 = atomic_u64_fetch_add(&(*s).values[position], number, memory_ordering.seq_cst());
 }
 
 def start(shared: &arc<slots>, position: uint, number: u64): option join_handle {
     let mine: arc<slots> = arc_clone(shared);
-    match spawn(fn(): void -> add_to_slot(&mine, position, number)) with
+    match spawn(fn(): unit -> add_to_slot(&mine, position, number)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

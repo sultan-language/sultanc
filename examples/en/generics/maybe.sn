@@ -2,8 +2,8 @@
 import std.io.println;
 import std.text.number;
 
-type Maybe<T> = | Nothing | Just of T;
-type Pair<A, B> = { first: A, second: B };
+enum Maybe<T> { Nothing, Just of T }
+struct Pair<A, B> { first: A, second: B }
 
 def value_or<T>(value: Maybe<T>, fallback: T): T {
     match value with
@@ -11,7 +11,7 @@ def value_or<T>(value: Maybe<T>, fallback: T): T {
     | Maybe.Just(item) -> { return item; };
 }
 
-def flip<A, B>(pair: &Pair<A, B>): Pair<B, A> {
+def flip<A: Clone, B: Clone>(pair: &Pair<A, B>): Pair<B, A> {
     let result_pair: Pair<B, A> = { first: clone(&(*pair).second), second: clone(&(*pair).first) };
     return result_pair;
 }

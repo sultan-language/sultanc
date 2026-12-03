@@ -1,0 +1,6 @@
+خطأ[SULTANC-METHOD-AMBIGUOUS]: ⁨`name`⁩ دالة للسمتين ⁨`Shape`⁩ و⁨`Named`⁩ للنوع ⁨`Circle`⁩: اكتب ⁨`Shape.name(&c)`⁩ أو ⁨`Named.name(&c)`⁩
+  --> tests/en/diagnostics/e2e/method_ambiguous.sn:13:14..13:18
+    |
+ 13 |     return c.name();
+    |              ^^^^
+    |

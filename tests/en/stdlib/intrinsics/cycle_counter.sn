@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/intrinsics/cycle_counter.sn
+// The cycle counter exists on x86-64 and AArch64, and a later read is never
+// below an earlier one (the hardware counter in native code; the count of
+// reads in the interpreters).
+import std.intrinsics.intrinsics;
+
+def read_ticks(): u64 {
+    match cycle_counter() with
+    | result.ok(ticks) -> { return ticks; }
+    | result.err(_) -> { return 0; };
+}
+
+def main(): int {
+    let first: u64 = read_ticks();
+    let sum: mutable u64 = 0;
+    let i: mutable u64 = 0;
+    while (i < 1000) { sum := sum + i; i := i + 1; }
+    let second: u64 = read_ticks();
+    let third: u64 = read_ticks();
+    if (first == 0) { return 1; };
+    if (second < first || third < second) { return 2; };
+    if (sum != 499500) { return 3; };
+    return 42;
+}

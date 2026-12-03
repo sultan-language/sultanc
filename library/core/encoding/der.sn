@@ -4,13 +4,13 @@
 // alloc.encoding.der re-exports these at the same path, beside what copies
 // content out or builds encodings.
 
-عام نوع عنصر_دي_إي_آر = {
+عام بنية عنصر_دي_إي_آر {
     الوسم: طبيعي,
     الرأس: طبيعي,
     البداية: طبيعي,
     الطول: طبيعي,
     النهاية: طبيعي
-};
+}
 
 // Universal and context-specific tags used by X.509, PKCS#1/#8/#12 and SEC 1.
 عام عرف وسم_عدد_صحيح_دي_إي_آر(): طبيعي { أرجع 0x02; }

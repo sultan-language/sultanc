@@ -1,0 +1,17 @@
+// Format strings with captured locals: `{name}` reads the local `name`, and
+// options follow a colon (`{total:>8}`, `{ratio:.2}`).
+import std.io.println;
+import std.fmt.fmt;
+
+def main(): int {
+    let name: string = "Sara";
+    let total: int = 1250;
+    let ratio: f64 = 0.4567;
+    match format("{name} spent {total} riyals") with
+    | result.ok(text) -> { println(text); }
+    | result.err(_) -> { return 1; };
+    match format("[{total:>8}] [{ratio:.2}]") with
+    | result.ok(text) -> { println(text); }
+    | result.err(_) -> { return 1; };
+    return 0;
+}

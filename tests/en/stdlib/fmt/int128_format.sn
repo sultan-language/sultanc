@@ -1,0 +1,48 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/fmt/int128_format.sn
+// fmt_arg.i128 and fmt_arg.u128 (docs/en/reference/formatting.md): decimal,
+// hexadecimal, binary and octal digits of the whole range, the two's
+// complement pattern of a negative value, sign, width, fill, zero padding,
+// exponent form, and a 128-bit argument as a width.
+import std.fmt.fmt;
+import std.text.compare;
+import std.io.print;
+
+def check(template: string, args: vector fmt_arg, expected: string): int {
+    match format(template, args) with
+    | result.ok(got) -> {
+        if (texts_equal(&got, &expected)) { return 0; };
+        let r: result int, int = eprint(got);
+        let r2: result int, int = eprint("\n");
+        return 1;
+    }
+    | result.err(_) -> { return 1; };
+}
+
+def main(): int {
+    let failures: mutable int = 0;
+    failures := failures + check("{}", [fmt_arg.i128((-170141183460469231731687303715884105727 - 1))], "-170141183460469231731687303715884105728");
+    failures := failures + check("{}", [fmt_arg.i128(170141183460469231731687303715884105727)], "170141183460469231731687303715884105727");
+    failures := failures + check("{}", [fmt_arg.u128(340282366920938463463374607431768211455)], "340282366920938463463374607431768211455");
+    failures := failures + check("{}", [fmt_arg.u128(0)], "0");
+    failures := failures + check("{:x}", [fmt_arg.i128((-1))], "ffffffffffffffffffffffffffffffff");
+    failures := failures + check("{:x}", [fmt_arg.i128((-170141183460469231731687303715884105727 - 1))], "80000000000000000000000000000000");
+    failures := failures + check("{:#X}", [fmt_arg.u128(170141183460469231731687303715884108476)], "0x80000000000000000000000000000ABC");
+    failures := failures + check("{:b}", [fmt_arg.u128(1267650600228229401496703205376)], "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
+    failures := failures + check("{:#o}", [fmt_arg.u128(340282366920938463463374607431768211455)], "0o3777777777777777777777777777777777777777777");
+    failures := failures + check("{:+}", [fmt_arg.i128(1180591620717411303424)], "+1180591620717411303424");
+    failures := failures + check("[{:>45}]", [fmt_arg.i128((-1267650600228229401496703205376))], "[             -1267650600228229401496703205376]");
+    failures := failures + check("{:045}", [fmt_arg.i128((-1267650600228229401496703205376))], "-00000000000001267650600228229401496703205376");
+    failures := failures + check("[{:<42}]", [fmt_arg.u128(340282366920938463463374607431768211455)], "[340282366920938463463374607431768211455   ]");
+    failures := failures + check("{:e}", [fmt_arg.u128(1000000000000000000000000000000)], "1e30");
+    failures := failures + check("{:e}", [fmt_arg.i128((-12345678901234567890123456789))], "-1.2345678901234567890123456789e28");
+    failures := failures + check("{:?}", [fmt_arg.i128((-5))], "-5");
+    // A 128-bit count of a width.
+    failures := failures + check("[{:>1$}]", [fmt_arg.int(7), fmt_arg.u128(9)], "[        7]");
+    failures := failures + check("[{:>1$}]", [fmt_arg.int(7), fmt_arg.i128(3)], "[  7]");
+    if (failures != 0) { return failures; };
+    return 42;
+}

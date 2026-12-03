@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-SUPERTRAIT-CYCLE
+// نظير: tests/ar/language/traits/reject_trait_supertrait_cycle.sn
+// A trait's supertraits may not lead back to it.
+trait Named: Titled {
+    def code(self: &Self): int;
+}
+
+trait Titled: Named {
+    def title(self: &Self): int;
+}
+
+def main(): int { return 0; }

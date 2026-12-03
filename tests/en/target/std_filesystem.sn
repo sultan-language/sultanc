@@ -24,7 +24,7 @@ import std.fs.handle;
 import std.fs.path;
 import std.collections.sort;
 
-def remove_quietly(directory: &string, name: string): void {
+def remove_quietly(directory: &string, name: string): unit {
     let path: string = صل_المسار(directory, &name);
     match remove_file(&path) with | _ -> { };
 }

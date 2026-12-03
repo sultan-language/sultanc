@@ -24,15 +24,15 @@
 // it is the memory the live address register (or spilled address) points to.
 
 // Where one virtual register lives for its whole lifetime.
-عام نوع تخزين_قيمة_آلة_تصحيح =
-    | بلا
+عام تعداد تخزين_قيمة_آلة_تصحيح {
+    بلا,
     // DWARF register number.
-    | سجل بنوع طبيعي
+    سجل بنوع طبيعي,
     // Offset of its spill slot from the stack pointer.
-    | مكدس بنوع طبيعي
-;
+    مكدس بنوع طبيعي,
+}
 
-عام نوع حقائق_قيم_دالة_آلة_تصحيح = {
+عام بنية حقائق_قيم_دالة_آلة_تصحيح {
     // Per allocation position (a selected instruction, numbered across the
     // function's blocks in order): the function-relative byte range of the
     // machine code it became. A position with no code has equal bounds.
@@ -60,7 +60,7 @@
     بدايات_الكتل: متجه طبيعي,
     // Per position: the DWARF registers it writes.
     المكتوبة: متجه متجه طبيعي
-};
+}
 
 // Positions of one function from its blocks: each block's first position,
 // per block the first allocated instruction of each selected instruction (and
@@ -97,11 +97,12 @@
     }
 }
 
-نوع مدى_قيمة_متغير_تصحيح = {
+@@اشتق(نسخ، استنساخ)
+بنية مدى_قيمة_متغير_تصحيح {
     البداية: طبيعي,
     النهاية: طبيعي,
     الموقع: موقع_آلة_تصحيح
-};
+}
 
 // Whether a Type's values are the address of their storage.
 عرف نوع_بعنوان_تصحيح(
@@ -115,7 +116,7 @@
         طابق التخطيط.التفاصيل مع
         | تفاصيل_تخطيط.صف(_) -> { أرجع صواب; }
         | تفاصيل_تخطيط.سجل(_) -> { أرجع صواب; }
-        | تفاصيل_تخطيط.تعداد(_) -> { أرجع صواب; }
+        | تفاصيل_تخطيط.تعدادي(_) -> { أرجع صواب; }
         | _ -> { أرجع خطأ; };
     }
     | _ -> { أرجع خطأ; };

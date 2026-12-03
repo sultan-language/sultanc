@@ -97,7 +97,7 @@ an ownership operation.
 |---|---|
 | Name resolution, type identity, type checking, pattern semantics | frontend |
 | Ownership class of a type (owning, plain, counted, borrowed) | memory classification (`compiler/frontend/memory`), cached per type for lowering and glue (`املأ_تصنيفات_ملكية_مسير`) |
-| Inferred plain bounds of generic type parameters | the analysis of generic templates (`compiler/msir/ssf/template_legality.sn`), recorded in lowering's copy of the memory facts (`قيد_معامل_نوع_عاديا`); instantiations with an owning type are rejected at the call |
+| Plain generic type parameters | a `Copy` bound, recorded by the analysis of generic templates (`compiler/msir/ssf/template_legality.sn`) in lowering's copy of the memory facts (`قيد_معامل_نوع_عاديا`); an instantiation proves the bound at the call |
 | Where each borrow ends | the lifetime analysis on initial MSIR (`compiler/msir/ssf/borrow_liveness.sn`), from the liveness of the local that holds it |
 | Legality of moves, initialization, borrows, lifetimes, escapes | the ownership legality analysis on initial MSIR (`compiler/msir/ssf/ownership_legality.sn`), for functions, closures, compile-time blocks and generic templates |
 | Which locals are borrowed views | lowering, from the MSIR that computes the value a local is given (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/lowering/borrow_events.sn`) |
@@ -181,14 +181,16 @@ operation (`compiler/msir/msir_model.sn`, `ملكية_مكان_مسير`):
     itself: a closure capture, a match arm that moves parts of the scrutinee out, and
     `return local.field`.
   - `إسقاط` (`owner.drop`): a potential destruction obligation. Lowering states one at every scope
-    exit (block end, `break`, `continue`), before every assignment (for the old value), and in the
-    function's exit block for every owner.
+    exit (block end, `break`, `continue`), before every assignment (for the old value), in each block of the
+    function's drop chain for its owner (the blocks a return goes through, sharing one per owner), and in
+    the function's exit block for every owner. A merge into the chain or the exit, from which only
+    obligations and the return follow, is not a merge conflict: no use reads its state.
 - **Reads and writes** of storage are the existing loads and stores. **Copies** that keep the
   source owner are explicit: the copy primitive, rewritten into clone glue, and the retain of a
   counted value (a function value or an aggregate of plain members and function values).
 - **References** are the existing place-to-reference operation; **field and index projections**
   are the existing field and index places. **Arguments, returns and captures** are calls, the
-  return terminator (through the exit block, which holds the obligations) and closure
+  return terminator (through the drop chain and the exit block, which hold the obligations) and closure
   constructions.
 - **Values without an owner place** (a temporary no local owns, the old value of an assigned
   field, a discarded call result) are destroyed unconditionally where lowering knows their last
@@ -468,8 +470,8 @@ slots block and removes the owner's declaration use (`اجعل_المحلي_عر
 reads it. Closure bodies and a `for`'s own locals have no views.
 
 **Order of the errors.** The driver states one error per rejected function, in the order of the
-modules and their declarations (`رتب_دوال_الوحدات_مسير`), generic templates among them, then the
-calls that break a plain bound (`رتب_أخطاء_ملكية_مسير`). A compilation whose frontend gathered
+modules and their declarations (`رتب_دوال_الوحدات_مسير`), generic templates among them
+(`رتب_أخطاء_ملكية_مسير`). A compilation whose frontend gathered
 errors (declarations it set aside) is rejected with those first, then the ownership errors of what
 remains: the frontend runs the analysis-only lowering for them through the analyzer the driver
 registers with it (`سجل_محلل_ملكية_أدوات`). Warnings are shown only when the program is accepted.
@@ -480,18 +482,18 @@ A generic template is checked before substitution: an instance with a plain type
 what the template rejects, and a template nobody instantiates is checked too
 (`compiler/msir/ssf/template_legality.sn`, `حلل_قوالب_دوال_للخفض`). After the program is lowered, each
 template is lowered once more for the analysis only: each type parameter is itself, an owning type
-for ownership glue's classification unless a plain bound says otherwise; every call to a generic
+for ownership glue's classification unless a `Copy` bound makes it plain; every call to a generic
 function with a type parameter among its arguments is bound to a declaration of that function
-without a body; the template's debug data and source origins stay in a scratch record. The
+without a body, and a call of a trait's method that has no default body to its signature in the
+trait, declared the same way (`أعلن_طريقة_سمة_قالب`); the template's debug data and source origins stay in a scratch record. The
 analysis checks it as any function (`حلل_شرعية_دوال_من_مسير`) and its functions are emptied.
 
-A template whose first error copies a value of exactly one of its type parameters out of borrowed
-storage infers a plain bound on that parameter instead: its memory facts and its cached ownership
-class become plain (a type built from it keeps its class, as its memory facts do), and the template
-is lowered and analyzed again. After every template, inferred bounds propagate from a generic callee
-to the caller's type parameter it is instantiated with, and every call that instantiates a
-plain-bound parameter with an owning type is rejected (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`,
-with the bound named at the call). Nothing of this lowering stays: the program's tables and the
+A type parameter a `Copy` bound covers is plain before the template is lowered: its memory facts and
+its cached ownership class become plain (a type built from it keeps its class, as its memory facts
+do). A template whose first error copies a value of a type parameter with no bound out of borrowed
+storage is rejected with that error as `SULTANC-DERIVE-MISSING` (`نسخ_معامل_بلا_قيد`, reason
+`derive.inferred-plain-bound`), whose fix writes `T: Copy`; a call never needs checking against the
+template's body, as the bound is proved at the call. Nothing of this lowering stays: the program's tables and the
 type registry are restored (`أعد_سجل_أنواع_إلى_عدد`), so the types registered later keep their
 identities and generated code does not change.
 
@@ -517,17 +519,14 @@ An incremental tooling session (`compiler/frontend/incremental_analysis.sn`) doe
 module on every request. A function's legality reads its own body (and, for a closure, its enclosing
 function's, in the same module) and the signatures it calls, never another module's bodies; so the
 analysis can be given the modules it covers (`حلل_ملكية_وحدات_مختارة_للأدوات_مسير`): only their bodies
-are lowered, their templates' errors, left-out functions and moved names stated, and their calls checked
-against plain bounds (every template is still analysed, as a covered call may instantiate a template of
-any module). A request that continues a kept state analyses the kept state's modules once per kept
+and templates are lowered and their errors, left-out functions and moved names stated. A request that continues a kept state analyses the kept state's modules once per kept
 state (`ملكية_مخبأة_واجهة`, keyed by the state's number and module count: its modules keep their Symbol
 and source IDs in every copy, and none imports a later module) and its own modules every time
 (`حلل_ملكية_مرحلية_واجهة`). A request that keeps its final state for edits of one module's bodies
 (early cutoff, [Compiler Architecture](compiler-architecture.md)) keeps the analysis of every module with
 it; a later edit of one module's bodies alone takes from it every fact of the other modules (a moved
 name, a left-out function and a diagnostic each belong to the module they are in) and analyses that
-module only. Only a generic template's body is read by another module's analysis (its
-plain bounds), so an edit that changes the body of a generic function, or of one with compile-time
+module only. An edit that changes the body of a generic function, or of one with compile-time
 parameters, is analysed in full stages instead. The result is that of analysing every module.
 
 The frontend does not import MSIR. It holds one registered analyzer (`سجل_محلل_ملكية_أدوات`):

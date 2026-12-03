@@ -8,7 +8,7 @@
 // block vouches for the address. The reference reads and writes the
 // pointer's address and owns nothing. Safe references keep every check
 // (reject_borrow_through_pointer_cast.sn, reject_escape_beside_pointer.sn).
-type cell = { value: int, label: string };
+struct cell { value: int, label: string }
 
 // Returns a reference made from a pointer to its own local: no escape error,
 // and the result dangles. It is the caller's responsibility never to read it.

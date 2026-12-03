@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-OBJECT-SAFE
+// نظير: tests/ar/diagnostics/e2e/dyn_not_object_safe.sn
+// خرج-تشخيص-عربي: dyn_not_object_safe.ar.stderr
+// خرج-تشخيص-إنجليزي: dyn_not_object_safe.en.stderr
+trait Figure {
+    def area(self: &Self): int;
+    def same(self: &Self, other: &Self): bool;
+}
+def area_of(f: &dyn Figure): int {
+    return f.area();
+}
+def main(): int { return 0; }

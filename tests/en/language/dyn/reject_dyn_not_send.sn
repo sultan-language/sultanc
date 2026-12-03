@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-IMPLEMENTED
+// نظير: tests/ar/language/dyn/reject_dyn_not_send.sn
+// The auto traits of a `dyn` type are exactly those written in it, and the
+// conversion checks the value's type against each (docs/en/reference/traits.md,
+// "Send, Sync and Detached"): `handle` holds a raw pointer, so it is not
+// `Send`, and `box h` is not a `box dyn Job + Send`.
+trait Job {
+    def run(self: &Self): int;
+}
+struct handle { at: *int }
+impl Job for handle {
+    def run(self: &Self): int { return 1; }
+}
+
+def main(): int {
+    let n: int = 1;
+    let h: handle = { at: &n };
+    let job: box dyn Job + Send = box h;
+    return 0;
+}

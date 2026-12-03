@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-SIGNATURE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_signature_mismatch.sn
+// A method of an impl has its trait's signature with `Self` as the impl's type.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct Circle { radius: int }
+
+impl Shape for Circle {
+    def area(self: &Self): bool { return true; }
+}
+
+def main(): int { return 0; }

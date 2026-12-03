@@ -46,24 +46,24 @@
 // Instances of generic templates are not checked here.
 
 // The first rejected use of a source function.
-عام نوع خطأ_ملكية_دالة_مسير = {
+عام بنية خطأ_ملكية_دالة_مسير {
     الرمز: معرف_رمز,
     الخطأ: خطأ_تدفق_سلامة
-};
+}
 
 عرف بلا_ط32_شرعية(): ط32 { أرجع 0xFFFFFFFF; }
 
 // The root of a place: kinds 0 none, 1 a source local (الخانة), 2 a module
 // value, 3 a dereference of a reference, 4 a box payload. الإسقاط: a member
 // or element of it.
-نوع جذر_مكان_شرعية = {
+بنية جذر_مكان_شرعية {
     الصنف: طبيعي,
     الخانة: طبيعي,
     الإسقاط: منطقي
-};
+}
 
 // The facts of one function the analysis reads.
-نوع دالة_شرعية = {
+بنية دالة_شرعية {
     الدالة: طبيعي,
     // Per value: its defining instruction as block * 2^32 + position plus one
     // (0 for none: a parameter or block parameter).
@@ -102,7 +102,7 @@
     // extraction, a closure or call it analyzes, a borrow event, a deferred
     // move). The entry states are the dataflow's, so the others are skipped.
     المفحوصة: متجه منطقي
-};
+}
 
 عرف رقم_تعريف_شرعية(الكتلة: طبيعي, الموضع: طبيعي): طبيعي {
     أرجع (الكتلة * 4294967296) + الموضع + 1;
@@ -522,7 +522,7 @@
 // The analysis of the functions of one program: each source function's
 // result, computed once (closures and compile-time blocks are reached from
 // the function they are written in).
-نوع حالة_شرعية_برنامج = {
+بنية حالة_شرعية_برنامج {
     // Per function: 0 not analyzed, 1 accepted, 2 rejected (الأخطاء).
     الحالات: متجه طبيعي,
     الأخطاء: متجه اختياري خطأ_تدفق_سلامة,
@@ -533,7 +533,7 @@
     // or releases it (tooling's moved names, ownership_tooling.sn).
     يجمع_النقول: منطقي,
     النقول: متجه نطاق
-};
+}
 
 // The name of every use that reads a whole owner's value to move it out or
 // release it: the moved names tooling shows.
@@ -1283,7 +1283,7 @@
 }
 
 // The facts of one walk over the blocks of a function.
-نوع مسار_شرعية = {
+بنية مسار_شرعية {
     الترتيب: متجه طبيعي,
     الرتب: متجه طبيعي,
     السوابق: متجه متجه طبيعي,
@@ -1298,7 +1298,7 @@
     // The same for the borrow state.
     أولى_الاستعارات: متجه طبيعي,
     كاملة_الاستعارات: متجه طبيعي
-};
+}
 
 // Checks block ك from its entry state (الكاملة or الأولى): each statement's
 // reads, then its effects.
@@ -1372,6 +1372,7 @@
     طابق (*البرنامج).الدوال[(*الحقائق).الدالة].الكتل[ك].المنهي مع
     | اختياري.موجود(منهي_مسير.إرجاع(_)) -> { أرجع اختياري.لا_شيء(); }
     | _ -> { };
+    إذا (مخرج_إسقاط_شرعية(&(*البرنامج).الدوال[(*الحقائق).الدالة], ك)) { أرجع اختياري.لا_شيء(); };
     ليكن المجمعة: متغير متجه طبيعي = [];
     ليكن م: متغير طبيعي = 0;
     احجز_سعة(المجمعة, العدد);
@@ -1398,6 +1399,33 @@
         س := س + 1;
     }
     أرجع اختياري.لا_شيء();
+}
+
+// Whether only ownership operations follow the entry of block ك until a
+// return: the blocks of a function's drop chain (lowering/drops.sn, "The drop
+// chain"), which lead to its exit. As at the exit, no use of the source reads
+// a state merged there, and drop elaboration resolves an obligation in any
+// state (a flag where the paths disagree).
+عرف مخرج_إسقاط_شرعية(الدالة: &دالة_مسير, ك: طبيعي): منطقي {
+    ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
+    ليكن الحالية: متغير طبيعي = ك;
+    ليكن الخطوات: متغير طبيعي = 0;
+    طالما (الخطوات < العدد && الحالية < العدد) {
+        ليكن الكتلة: &كتلة_مسير = &(*الدالة).الكتل[الحالية];
+        ليكن ت: متغير طبيعي = 0;
+        طالما (ت < (الطول((*الكتلة).التعليمات) مثل طبيعي)) {
+            طابق (*الكتلة).التعليمات[ت].العملية مع
+            | عملية_مسير.ملكية_مكان(_) -> { }
+            | _ -> { أرجع خطأ; };
+            ت := ت + 1;
+        }
+        طابق (*الكتلة).المنهي مع
+        | اختياري.موجود(منهي_مسير.إرجاع(_)) -> { أرجع صواب; }
+        | اختياري.موجود(منهي_مسير.فرع(الحافة)) -> { الحالية := الحافة.الهدف.القيمة مثل طبيعي; }
+        | _ -> { أرجع خطأ; };
+        الخطوات := الخطوات + 1;
+    }
+    أرجع خطأ;
 }
 
 // Two kinds of the legality lattice the source cannot merge: none of them
@@ -2228,11 +2256,11 @@
 // partial program cannot lower, a generic template it cannot lower): the
 // analysis checked nothing of theirs, so no error and no moved name of
 // theirs is known.
-عام نوع نقول_أسماء_مسير = {
+عام بنية نقول_أسماء_مسير {
     يجمع: منطقي,
     النقول: متجه نطاق,
     المتروكة: متجه معرف_رمز
-};
+}
 
 عام عرف نقول_أسماء_مسير_جديدة(يجمع: منطقي): نقول_أسماء_مسير {
     ليكن الناتج: نقول_أسماء_مسير = { يجمع: يجمع, النقول: [], المتروكة: [] };

@@ -23,17 +23,17 @@
 // declaration (test_mode/harness.sn) and validates it there.
 
 // What a `@@test` annotation marks.
-عام نوع صنف_مكتشف_اختبار =
+عام تعداد صنف_مكتشف_اختبار {
     // An ordinary function: the candidate test.
-    | دالة
+    دالة,
     // A generic function, a function with compile-time parameters, or an
     // external one: no single function to run.
-    | دالة_غير_قابلة
+    دالة_غير_قابلة,
     // A type or a module value.
-    | ليس_دالة
-;
+    ليس_دالة,
+}
 
-عام نوع اختبار_مكتشف = {
+عام بنية اختبار_مكتشف {
     // The name as written (its first spelling).
     الاسم: نص,
     // Every spelling of the name: the name, then the function's other names
@@ -43,7 +43,7 @@
     نطاق_الاسم: نطاق,
     الصنف: صنف_مكتشف_اختبار,
     عدد_المعاملات: طبيعي
-};
+}
 
 عرف نص_من_نطاق_اكتشاف(الأصل: &متجه ط8, النطاق: نطاق): نص {
     ليكن البايتات: متغير متجه ط8 = [];

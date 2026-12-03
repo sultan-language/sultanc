@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type Timespec = { seconds: i64, nanoseconds: i64 };
+struct Timespec { seconds: i64, nanoseconds: i64 }
 
 extern def nanosleep(req: *Timespec, remaining: *Timespec): i32 = «nanosleep»;
 

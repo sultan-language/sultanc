@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-ARGUMENT-COUNT
+// نظير: tests/ar/diagnostics/e2e/trait_argument_count.sn
+// خرج-تشخيص-عربي: trait_argument_count.ar.stderr
+// خرج-تشخيص-إنجليزي: trait_argument_count.en.stderr
+trait Plus<Rhs = Self> {
+    def plus(self: &Self, other: &Rhs): int;
+}
+struct vec2 { x: int, y: int }
+impl Plus<int, int> for vec2 {
+    def plus(self: &Self, other: &int): int { return 0; }
+}
+def main(): int { return 0; }

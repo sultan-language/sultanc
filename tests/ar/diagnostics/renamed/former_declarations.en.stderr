@@ -1,0 +1,31 @@
+error[SULTANC-PARSE-FORMER-DECLARATION]: `نوع` no longer declares a record or an enum; declare it with `بنية`
+  --> tests/ar/diagnostics/renamed/former_declarations.sn:10:1..10:11
+    |
+ 10 | نوع نقطة = { س: عدد، ص: عدد };
+    | ^^^^^^^^^^
+    |
+  = help: declare a record with `struct Name { ... }` and an enum with `enum Name { A, B }`, with no `=` and no `;`
+
+error[SULTANC-PARSE-FORMER-DECLARATION]: `نوع` no longer declares a record or an enum; declare it with `بنية`
+  --> tests/ar/diagnostics/renamed/former_declarations.sn:11:1..11:13
+    |
+ 11 | نوع زوج<ن> = { الأول: ن، الثاني: ن };
+    | ^^^^^^^^^^^^
+    |
+  = help: declare a record with `struct Name { ... }` and an enum with `enum Name { A, B }`, with no `=` and no `;`
+
+error[SULTANC-PARSE-FORMER-DECLARATION]: `نوع` no longer declares a record or an enum; declare it with `تعداد`
+  --> tests/ar/diagnostics/renamed/former_declarations.sn:12:1..12:10
+    |
+ 12 | نوع شكل = | دائرة بنوع عدد | مربع بنوع عدد;
+    | ^^^^^^^^^
+    |
+  = help: declare a record with `struct Name { ... }` and an enum with `enum Name { A, B }`, with no `=` and no `;`
+
+error[SULTANC-PARSE-FORMER-DECLARATION]: `نوع` no longer declares a record or an enum; declare it with `تعداد`
+  --> tests/ar/diagnostics/renamed/former_declarations.sn:13:1..13:13
+    |
+ 13 | نوع حدث<ن> =
+    | ^^^^^^^^^^^^
+    |
+  = help: declare a record with `struct Name { ... }` and an enum with `enum Name { A, B }`, with no `=` and no `;`

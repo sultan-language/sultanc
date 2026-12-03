@@ -1,5 +1,7 @@
-type SmallValue = { first: i64, second: i64 };
-type LargeValue = { first: i64, second: i64, third: i64 };
+@@derive(Copy, Clone)
+struct SmallValue { first: i64, second: i64 }
+@@derive(Copy, Clone)
+struct LargeValue { first: i64, second: i64, third: i64 }
 
 def mutate_small(value: mutable SmallValue): i64 {
     value.first := 99;

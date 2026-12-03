@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-OBJECT-SAFE
+// نظير: tests/ar/language/dyn/reject_dyn_no_receiver.sn
+// A function of the trait without a `&self` receiver has no value to call it
+// on: `unit_area` keeps the trait from `dyn` unless it says
+// `where Self: Sized`.
+trait Figure {
+    def area(self: &Self): int;
+    def unit_area(): int;
+}
+
+def area_of(f: &dyn Figure): int { return f.area(); }
+
+def main(): int { return 0; }

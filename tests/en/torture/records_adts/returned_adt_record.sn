@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
-type Payload = { base: int, delta: int };
-type ResultValue = | Failed of int | Ready of Payload;
+struct Payload { base: int, delta: int }
+enum ResultValue { Failed of int, Ready of Payload }
 
 def build(base: int): ResultValue {
     let payload: Payload = { base: base, delta: 2 };

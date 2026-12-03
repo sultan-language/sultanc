@@ -4,18 +4,20 @@
 
 // Counted nouns used by count comparisons. Each locale owns the word forms and
 // its own agreement rule; this file only names which thing is being counted.
-عام نوع معدود_رسالة =
-    | حجة
-    | حمولة
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد معدود_رسالة {
+    حجة,
+    حمولة,
+}
 
 // Which count sentence an identity uses: who expects how many of what, and who
 // supplies them. لا_شيء keeps the generic "count is N" wording.
-عام نوع إطار_مقارنة_عدد =
-    | حجج_دالة
-    | حجج_بدائي
-    | حمولات_منشئ
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد إطار_مقارنة_عدد {
+    حجج_دالة,
+    حجج_بدائي,
+    حمولات_منشئ,
+}
 
 عام عرف إطار_مقارنة_عدد_للمفتاح(المفتاح: اختياري مفتاح_رسالة_تشخيص): اختياري إطار_مقارنة_عدد {
     طابق المفتاح مع

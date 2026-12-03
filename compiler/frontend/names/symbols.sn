@@ -2,28 +2,41 @@
 استورد compiler.frontend.names.identifiers;
 استورد compiler.source.span;
 
-عام نوع نوع_تصريح =
-    | دالة
-    | دالة_خارجية
-    | مرادف_نوع
-    | سجل
-    | تعداد
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد نوع_تصريح {
+    دالة,
+    دالة_خارجية,
+    مرادف_نوع,
+    سجل,
+    تعدادي,
     // `type T = opaque;`: a type name with no fields and no constructors.
-    | معتم
-    | منشئ_تعداد
-    | معامل_نوع
-    | معامل
-    | قيمة_عليا
-    | ربط_محلي
-;
+    معتم,
+    منشئ_تعداد,
+    معامل_نوع,
+    معامل,
+    قيمة_عليا,
+    ربط_محلي,
+    // `trait NAME { ... }`: a name of the type namespace that is not a type.
+    سمة,
+    // A trait's method with no default body: a child Symbol of the trait
+    // with a signature and no function (names/impl_table.sn).
+    دالة_سمة,
+    // An impl: no scope names it; a trait impl's methods are its children.
+    تنفيذ,
+    // An associated type: `type Item;`, a child Symbol of its trait, and
+    // `type Item = T;`, a child Symbol of the impl that defines it
+    // (names/impl_table.sn). `Self.Item` names one.
+    نوع_مرتبط,
+}
 
 // Name identity remains unified, but lookup is contextual: syntactic Type positions
 // consume only type declarations while value positions consume callable/local/value declarations.
-عام نوع حيز_اسم =
-    | الكل
-    | قيمة
-    | نوع
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد حيز_اسم {
+    الكل,
+    قيمة,
+    نوع,
+}
 
 عام عرف هل_نوع_تصريح_في_حيز(النوع: نوع_تصريح, الحيز: حيز_اسم): منطقي {
     طابق الحيز مع
@@ -32,33 +45,40 @@
         طابق النوع مع
         | نوع_تصريح.مرادف_نوع -> { أرجع صواب; }
         | نوع_تصريح.سجل -> { أرجع صواب; }
-        | نوع_تصريح.تعداد -> { أرجع صواب; }
+        | نوع_تصريح.تعدادي -> { أرجع صواب; }
         | نوع_تصريح.معتم -> { أرجع صواب; }
         | نوع_تصريح.معامل_نوع -> { أرجع صواب; }
+        | نوع_تصريح.سمة -> { أرجع صواب; }
+        | نوع_تصريح.نوع_مرتبط -> { أرجع صواب; }
         | _ -> { أرجع خطأ; };
     }
     | حيز_اسم.قيمة -> {
         طابق النوع مع
         | نوع_تصريح.مرادف_نوع -> { أرجع خطأ; }
         | نوع_تصريح.سجل -> { أرجع خطأ; }
-        | نوع_تصريح.تعداد -> { أرجع خطأ; }
+        | نوع_تصريح.تعدادي -> { أرجع خطأ; }
         | نوع_تصريح.معتم -> { أرجع خطأ; }
         | نوع_تصريح.معامل_نوع -> { أرجع خطأ; }
+        | نوع_تصريح.سمة -> { أرجع خطأ; }
+        | نوع_تصريح.تنفيذ -> { أرجع خطأ; }
+        | نوع_تصريح.نوع_مرتبط -> { أرجع خطأ; }
         | _ -> { أرجع صواب; };
     };
 }
 
 // الاسم المقنن يملك نسخة واحدة من بايتات الهوية داخل Name System.
-عام نوع اسم_مقنن = {
+@@اشتق(استنساخ)
+عام بنية اسم_مقنن {
     المعرف: معرف_اسم,
     البايتات: متجه ط8,
     // The first spelling seen, as written (before identifier normalization).
     // Diagnostics print it; identity always uses البايتات.
     المكتوبة: متجه ط8
-};
+}
 
 // الرمز لا يملك مصدرا. يحتفظ بهوية الاسم وبنطاق الظهور الذي يتضمن معرف المصدر.
-عام نوع رمز_دلالي = {
+@@اشتق(نسخ، استنساخ)
+عام بنية رمز_دلالي {
     المعرف: معرف_رمز,
     الاسم: معرف_اسم,
     نطاق_الاسم: نطاق,
@@ -71,15 +91,15 @@
     // Error = فشل;`): the alias's name, which English diagnostics print
     // (types/tooling_queries.sn). None otherwise.
     الاسم_الإنجليزي: اختياري معرف_اسم
-};
+}
 
-عام نوع نتيجة_إضافة =
-    | أضيف بنوع معرف_رمز
-    | مكرر بنوع (
+عام تعداد نتيجة_إضافة {
+    أضيف بنوع معرف_رمز,
+    مكرر بنوع (
         معرف_رمز,
         نطاق
-    )
-;
+    ),
+}
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).

@@ -1,0 +1,34 @@
+// اختبار: قبول
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/overlap_bound_allowed.sn
+// `impl<T: Shape> Show for T` and `impl Show for square` do not overlap:
+// square is this package's type and does not implement geometry's Shape, and
+// no other package can make it. A call selects the impl whose bounds hold.
+import geometry.shapes;
+
+struct square { side: int }
+
+trait Show {
+    def show(self: &Self): int;
+}
+
+impl Shape for disk {
+    def area(self: &Self): int { return 0; }
+}
+
+struct disk { radius: int }
+
+impl<T: Shape> Show for T {
+    def show(self: &Self): int { return Shape.area(self) + 1; }
+}
+
+impl Show for square {
+    def show(self: &Self): int { return self.side; }
+}
+
+def main(): int {
+    let s: square = { side: 2 };
+    let c: disk = { radius: 1 };
+    if (Show.show(&s) != 2 || Show.show(&c) != 1) { return 1; };
+    return 0;
+}

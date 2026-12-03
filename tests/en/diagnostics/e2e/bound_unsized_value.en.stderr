@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-UNSIZED-VALUE]: `T` may be `dyn Shape`, which has no size: use `&T`
+  --> tests/en/diagnostics/e2e/bound_unsized_value.sn:10:15..10:16
+    |
+ 10 |     let held: T = *x;
+    |               ^
+    |

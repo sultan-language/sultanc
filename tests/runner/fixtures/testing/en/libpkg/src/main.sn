@@ -4,7 +4,7 @@ import "lib.sn";
 import std.debug.assert;
 
 @@test
-def program_triples(): void {
+def program_triples(): unit {
     assert(triple(2) == 6);
 }
 

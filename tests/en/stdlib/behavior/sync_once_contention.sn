@@ -12,9 +12,9 @@ import std.sync.atomic;
 import std.sync.once;
 import std.thread.thread;
 
-type state = { once: once, runs: atomic_u64, ready: atomic_u64, seen: atomic_u64, cell: once_lock<i64> };
+struct state { once: once, runs: atomic_u64, ready: atomic_u64, seen: atomic_u64, cell: once_lock<i64> }
 
-def initialize(s: &arc<state>): void {
+def initialize(s: &arc<state>): unit {
     let shared: &state = arc_get(s);
     let old: u64 = atomic_u64_fetch_add(&(*shared).runs, 1 as u64, memory_ordering.seq_cst());
     // Slow down the winner so the others really wait.
@@ -25,9 +25,9 @@ def initialize(s: &arc<state>): void {
 
 def forty_two(): i64 { return 42; }
 
-def contend(s: arc<state>): void {
+def contend(s: arc<state>): unit {
     let shared: &state = arc_get(&s);
-    call_once(&(*shared).once, fn(): void -> initialize(&s));
+    call_once(&(*shared).once, fn(): unit -> initialize(&s));
     if (atomic_u64_load(&(*shared).ready, memory_ordering.seq_cst()) == (1 as u64)) {
         let seen: u64 = atomic_u64_fetch_add(&(*shared).seen, 1 as u64, memory_ordering.seq_cst());
     };
@@ -47,7 +47,7 @@ def main(): i32 {
     let t: mutable i32 = 0;
     while (t < 8) {
         let mine: arc<state> = arc_clone(&s);
-        match spawn(fn(): void -> contend(mine)) with
+        match spawn(fn(): unit -> contend(mine)) with
         | result.ok(h) -> { append(handles, h); }
         | result.err(_) -> { return 1; };
         t := t + 1;

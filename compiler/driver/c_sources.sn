@@ -18,16 +18,16 @@
 // C import that calls nothing in libc still links) and the driver warns
 // (SULTANC-LINK-LIBC-NOT-FOUND).
 
-عام نوع نتيجة_كائنات_سي =
+عام تعداد نتيجة_كائنات_سي {
     // The link inputs, the temporary objects, and whether the libc the
     // target names was found in no library directory.
-    | جاهزة بنوع (متجه نص, متجه نص, منطقي)
+    جاهزة بنوع (متجه نص, متجه نص, منطقي),
     // SULTANC_C_COMPILER=cc for a target other than the host: the .c file.
-    | لغير_المضيف بنوع نص
+    لغير_المضيف بنوع نص,
     // The system C compiler did not build this translation unit, and why
     // (compiler/jisr/translate.sn كائن_مصدر_سي_بحالة).
-    | فشل بنوع (نص, فشل_كائن_سي)
-;
+    فشل بنوع (نص, فشل_كائن_سي),
+}
 
 عرف اسم_ملف_سي_للربط(المسار: &نص): نص {
     طابق اسم_الملف(المسار) مع
@@ -84,7 +84,7 @@
             ليكن ج_: متغير طبيعي = 0;
             طالما (ج_ < (الطول(الأجزاء) مثل طبيعي)) {
                 طابق كائن_مصدر_سي_بحالة(&الأجزاء[ج_]) مع
-                | نتيجة.خطأ(السبب) -> {
+                | نتيجة.فشل(السبب) -> {
                     أزل_كائنات_سي(&المؤقتة);
                     أرجع نتيجة_كائنات_سي.فشل(انسخ_نص(&الأجزاء[ج_]), السبب);
                 }

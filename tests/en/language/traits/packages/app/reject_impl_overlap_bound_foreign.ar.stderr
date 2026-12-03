@@ -1,0 +1,11 @@
+خطأ[SULTANC-IMPL-OVERLAP]: يتداخل ⁨`impl Show for vector int`⁩ مع ⁨`impl<T: Shape> Show for T`⁩: قد تنفذ الحزمة geometry ⁨`Shape`⁩ لـ⁨`متجه عدد`⁩
+  --> tests/en/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn:20:1..20:25
+    |
+ 20 | impl Show for vector int {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  ::: tests/en/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn:16:1..16:26
+    |
+ 16 | impl<T: Shape> Show for T {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^ التصريح السابق هنا
+    |

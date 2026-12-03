@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-UNKNOWN
+// نظير: tests/ar/diagnostics/e2e/method_unknown.sn
+// خرج-تشخيص-عربي: method_unknown.ar.stderr
+// خرج-تشخيص-إنجليزي: method_unknown.en.stderr
+struct Circle { radius: int }
+def main(): int {
+    let c: Circle = { radius: 1 };
+    return c.perimeter();
+}

@@ -147,6 +147,66 @@ it. A `mutable` one, a vector whose elements are built by constructors, and a co
 argument is no such constant (a call, a vector) are `SULTANC-COMPTIME-NON-CONSTANT` with the reason
 `comptime.module-constructor-not-constant`, a user error at the declaration.
 
+### Dynamic dispatch
+
+A `dyn` value (`&dyn Tr`, `&mutable dyn Tr`, `box dyn Tr`; [Traits](../reference/traits.md#dynamic-dispatch))
+is two pointer words: word 0 is the address of the value (for a box, the box), word 1 the address of the
+table of the value's type for the trait reference. The program keeps its tables
+(`برنامج_مسير.جداول_السمات`, `جدول_سمة_مسير` in `compiler/msir/msir_model.sn`), one per trait reference
+(the trait, its type arguments, then the associated types the `dyn` type gives) and concrete type, each
+made the first time lowering converts a value to such a `dyn` type (`جدول_سمة_للخفض`,
+`compiler/msir/lowering/expressions.sn`). A table is read-only data of pointer-sized words:
+
+| Word | Holds |
+|---|---|
+| 0 | the drop function: the drop glue of `box C`, which drops the value and frees the box |
+| 1 | the size of `C` in bytes |
+| 2 | the alignment of `C` in bytes |
+| 3 and on | one function per method of the trait's dynamic interface, in its order: the supertraits first (the most distant first), each trait's methods in declaration order, every method stated `where Self: Sized` left out (`compiler/frontend/types/dynamic_dispatch.sn`) |
+
+Each method word holds the function a call of the method at `Self` := `C` stands for: the impl's method,
+or the trait's default body instantiated at `C`. The type checker records those calls where the value is
+made, so the instantiation of templates makes each one, and lowering fills the words once every instance
+is lowered (`املأ_جداول_السمات_مسير`, `compiler/msir/semantic_lowering.sn`); the ownership glue fills word 0
+(`compiler/msir/lowering/ownership_glue.sn`). The tables are data objects named as globals after the static
+closure environments (`معرف_عام_جدول_سمة_مسير`), and the consumer keeps every function a table holds.
+
+Two MSIR forms use them. `بناء_مرجع_ديناميكي` (`dyn %data, table N` in MSIR text) builds a `dyn` value from
+its data and a table of the program, or `dyn %data, table of %v` with the table of the `dyn` value `%v` (the
+reborrow `&*q`, and `&*b` of a box, whose data is word 0 of `b`). It consumes its data, so `box c` as
+`box dyn Tr` moves the box. The call target `مدخل_جدول(%v, N)` (`call table %v[N]`) calls the function at
+word N of `%v`'s table; its first argument is `%v`'s word 0. The verifier checks that a table position
+names a table of the program, that an entry lies within the trait's interface, and that every function a
+table holds exists. The drop of a `box dyn Tr` reads word 0 of the value and calls entry
+0 with it.
+
+Each consumer lowers them with what it has for tuples and function values. The x86-64 and AArch64
+selectors build the value in a frame slot (the data word, then the table's address or the other value's
+word 1) and call an entry as they call a function value: the entry's address stands where a closure
+environment would, whose first word is the code address, and the callee ignores the environment
+register. wasm32 does the same with the table index the entry holds (`call_indirect`); the LLVM provider
+loads the function pointer from the table and calls it with a null environment. Native output emits each
+table after the static environments, with relocations for its functions (table indices on wasm); the LLVM
+provider emits `sultanc_dyn_table_N` globals. The machine interpreter runs the x86-64 selected code and
+places the tables with the other data objects. The checked interpreter keeps a `dyn` value as the pair
+(data, table position) and calls the function the program's table holds, giving a box's data to a method
+as a reference to its contents. DWARF and LLVM debug information describe a `dyn` value as its two words.
+
+### Upcasting
+
+An upcast (`&dyn Sub` as `&dyn Super`, [Traits](../reference/traits.md#upcasting)) needs the table of
+`Super` for the value's type, which only the value's table knows. The program records each upcast it
+makes (`برنامج_مسير.طلبات_الرفع_الديناميكي`, `طلب_رفع_ديناميكي_مسير`): the source's trait reference as a
+table keys it and the target type. Each table of that reference holds, after its methods, one function per
+such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `compiler/msir/lowering/expressions.sn`). The
+function takes the data as `&T`, `&mutable T` or `box T` and returns `dyn %0, table N` with the target's
+table for `T` (`ابن_دالة_رفع_ديناميكي_مسير`), so the conversion is `call table %v[E] (%data)` and every backend
+and interpreter runs it as a method call; the tables of `Super` it names are made while the tables are
+filled. A `box dyn Sub` moves into the result: the source is stored in a slot no drop reads. The checked
+interpreter gives such a function the box itself, as its parameter is a box. Dropping auto traits keeps
+the table: `dyn %data, table of %v`. The verifier allows entries up to the methods plus the upcasts of the
+trait reference.
+
 ### Pattern dispatch
 
 A `match` whose arms are constructor patterns of the scrutinee's type, with or without payload
@@ -171,7 +231,7 @@ source, integer operands and a slice result of the source's element type, or a t
 result: a slice of text `&s[a..b]` is the same operation on the text's header, and a `&string` is a text
 header value with the sequence layout, held by the address of its storage like every aggregate, so `&s`
 (`مكان_إلى_مرجع`) and `*w` (`مرجع_إلى_مكان`) stay register moves on the native backends and address
-passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices)). The checked interpreter
+passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices-and-str)). The checked interpreter
 holds the view as a view of the source's buffer (`مقطع_مخزن_تشغيل`: the buffer, the start and the
 length), so reads and writes through it reach the source's own elements as on the other consumers;
 the borrow rules keep the source unchanged while a read-only view lives. A subslice owns nothing, so drop elaboration never destroys one. A guard is lowered in
@@ -256,6 +316,16 @@ executables do not link. The interpreter computes every operation on the raw bit
 rounding by masking the fraction, IEEE minimum and maximum, and SoftFloat's mulAdd for fma, which
 give the hardware's bits. The verifier checks a float primitive's result against its first
 argument's type.
+
+### Bit intrinsics
+
+std.intrinsics' bit operations are one primitive, `هوية_بدائي_مترجم.عملية_بتية` (leading and trailing zeros,
+one bits, byte swap, rotations), lowered by each selector to one selected instruction (`عملية_بتية_إكس`,
+`عملية_بتية_ذراع`) that the encoder spells out, by the wasm32 selector to its numeric instructions, and by LLVM
+to `llvm.ctlz`, `llvm.cttz`, `llvm.ctpop`, `llvm.bswap`, `llvm.fshl` and `llvm.fshr`; the spin hint
+(`تلميح_انتظار`) and the cycle counter (`عداد_الدورات`) are one instruction each. The x86-64 and AArch64
+sequences copy the value to an encoder scratch register first (R11, X16) and write the destination last.
+[Intrinsics](../reference/intrinsics.md) gives the instructions per target and the fallbacks.
 
 ### Division and remainder by a constant
 
@@ -352,6 +422,23 @@ the interpreters included. The tests are `tests/*/object/source/proven_checks.sn
 `tests/*/runtime/overflow_bounds/loop_le_bound.sn` (`i <= n` proves nothing: the check stays and
 reports).
 
+### 128-bit integers on words
+
+`compiler/msir/wide_integers.sn` runs on the verified program the driver hands to a consumer
+(`مدى_تفكيك_عريض_لطلب`, `compiler/driver/compiler_driver.sn`), whose changed functions are verified again. For
+the native backends and `sultanc run` it expands every 128-bit operation into operations on 64-bit words. A
+128-bit value is the aggregate of its two words (`تجميع`, the low word first, read back with `استخراج_حقل`),
+which the selectors hold by address as they hold a 16-byte record and pass in the ABI's register pair. Add and
+subtract propagate a branch-free carry or borrow; multiply builds the high word from four 32-bit products; shifts
+and comparisons are two-word sequences; the 128-bit parameters of every block but the entry are split into their
+words. Division and remainder call `sultanc.udivmod128`, an MSIR function the pass adds once to the program (a
+64-bit fast path, else a restoring loop from the dividend's highest bit), with the signs applied around it; float
+conversions go through `f64` with explicit rounding. For the LLVM backend the pass expands only what LLVM would
+lower to compiler-rt calls, which no SultanC link provides (the reason `compiler/backend/provider/llvm/wide_division.sn`
+exists): the multiply on 32-bit targets, the checked multiply, division and remainder, and float conversions; LLVM
+keeps `i128` for the rest. `check` and `--emit=msir` expand nothing, and compile-time evaluation computes on 128-bit
+values directly (`compiler/interpreter/operations/operations.sn`).
+
 ### AArch64 selected-code simplification and branch layout
 
 Before register allocation (native objects only; the machine interpreter translates the selector's
@@ -390,6 +477,37 @@ register). So 0, every 16-bit value, -1, -2 and `0x5555555555555555` are one ins
 MOVK writes a zero halfword. Every sequence that branches over a materialization measures it
 instead of assuming four words. The object check `تحقق_أنماط_التحسين` looks for the single
 MOVZ, MOVN and ORR and for the absence of a MOVK of 0.
+
+### AArch64 stack offsets, copies and saves
+
+The ARM64 encoder forms an offset from a register (above all from SP) as LLVM
+(`emitFrameOffset`, `rewriteAArch64FrameIndex`) and GCC (`aarch64_add_offset_1`,
+`aarch64_legitimize_address_displacement`) do, within the A64 encodings (`ألحق_جمع_إزاحة_ذراع`,
+`ألحق_ذاكرة_بإزاحة_ذراع`, `arm64/encoder.sn`):
+
+- an address below 16 MiB is `add xd, sp, #hi, lsl #12` then `add xd, xd, #lo` (one instruction
+  when either part is 0); ADD (immediate) reads register 31 as SP;
+- a load or store keeps the low 12 bits in its own scaled immediate: a slot past the immediate
+  costs `add x17, sp, #hi, lsl #12` and `ldr xt, [x17, #lo]`; an unaligned offset below 256 is
+  LDUR/STUR; anything larger is MOVZ/MOVK into a scratch register and the register-offset form
+  `ldr xt, [sp, x17]` (an address, the extended-register ADD `add xd, sp, xm, uxtx`), both of which
+  read register 31 as SP;
+- SP itself moves by `sub/add sp, sp, #hi, lsl #12` and `#lo`; each step keeps SP 16-byte aligned,
+  and the pages of a large allocation are still probed (`ألحق_طرح_مكدس_بمسبار_ذراع`);
+- a copy of an aggregate moves 32 bytes per `ldp/stp q16, q17` and 16 per `ldp/stp d16, d17` or
+  `ldr/str q16`, then 8, 4, 2 and 1 bytes through X15. V16..V31 are caller-saved temporaries that
+  carry no argument or result in AAPCS64 and Apple's arm64 ABI, and no value of this encoder lives in
+  a vector register between instructions (x86-64 copies through XMM0/XMM1 the same way). When only
+  one side of a copy lies past the immediates, its address is formed once in X17;
+- the callee-saved registers are saved and restored in STP/LDP pairs, from X17 when the save area
+  lies past the pairs' 504-byte reach. Windows keeps one STR/LDR per register at `[sp, #n]`, the form
+  its unwind codes describe one by one (`object/coff`, which also reads `sub/add sp, sp, #n, lsl #12`
+  as an allocation of n * 4096 bytes).
+
+X15, X16 and X17 are the encoder's scratch registers; X18 is never written (Apple reserves it). The
+object check `تحقق_أنماط_إطار_ذراع` (`tests/runner/suites/objects.sn`) looks in the arm64-darwin
+objects of `tests/{en,ar}/codegen/arm64/large_frame_copies.sn` for `add xd, sp, #hi, lsl #12`, the
+Q and D pairs and `stp x19, x20`, and for the absence of two consecutive `add #4095`.
 
 ### Register allocation and vector length reads
 

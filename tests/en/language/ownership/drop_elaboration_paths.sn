@@ -16,7 +16,7 @@
 // this reads.
 import std.os.allocation;
 
-type Two = | both of (string, string) | none_two;
+enum Two { both of (string, string), none_two }
 
 def make(n: uint): string {
     if ((n % 2) == 0) { return "even"; };

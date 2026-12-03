@@ -1,0 +1,35 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_trait_arguments.sn
+// One type implements a trait once per argument: `Times<int>` and
+// `Times<vec2>` for `vec2`, each with its own `Output`. The argument a call
+// passes selects the impl.
+trait Times<Rhs> {
+    type Output;
+    def times(self: &Self, k: &Rhs): Self.Output;
+}
+
+struct vec2 { x: int, y: int }
+
+impl Times<int> for vec2 {
+    type Output = vec2;
+    def times(self: &Self, k: &int): vec2 {
+        let r: vec2 = { x: self.x * *k, y: self.y * *k };
+        return r;
+    }
+}
+
+impl Times<vec2> for vec2 {
+    type Output = int;
+    def times(self: &Self, k: &vec2): int { return self.x * k.x + self.y * k.y; }
+}
+
+def main(): int {
+    let v: vec2 = { x: 3, y: 1 };
+    let k: int = 2;
+    let w: vec2 = Times.times(&v, &k);
+    // 6 * 6 + 2 * 2 + 2
+    let dot: int = Times.times(&w, &w);
+    return dot + w.y;
+}

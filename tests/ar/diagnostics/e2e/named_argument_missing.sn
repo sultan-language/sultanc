@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-MISSING-ARGUMENT
+// نظير: tests/en/diagnostics/e2e/named_argument_missing.sn
+// خرج-تشخيص-عربي: named_argument_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: named_argument_missing.en.stderr
+عرف مساحة_المستطيل(العرض مرادف width: عدد، الارتفاع: عدد = 1): عدد { أرجع العرض * الارتفاع; }
+عرف الرئيسية(): عدد {
+    أرجع مساحة_المستطيل(الارتفاع: 3);
+}

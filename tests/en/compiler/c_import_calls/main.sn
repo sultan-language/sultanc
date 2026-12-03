@@ -51,10 +51,10 @@ def main(): int {
     if (bytes[0] != 7 || bytes[3] != 7) { return 9; };
     if (unprototyped() != 7) { return 10; };
     // C objects are external data, read where they are used.
-    if (counter_variable != 0 || table_size != 3) { return 12; };
+    unsafe { if (counter_variable != 0 || table_size != 3) { return 12; } };
     bump_counter();
     bump_counter();
-    if (counter_variable != 4) { return 13; };
+    unsafe { if (counter_variable != 4) { return 13; } };
     let variadic: int = variadic_check();
     if (variadic != 0) { return variadic; };
     return 42;

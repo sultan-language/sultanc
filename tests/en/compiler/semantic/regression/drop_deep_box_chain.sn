@@ -5,9 +5,10 @@
 // نظير: tests/ar/compiler/semantic/regression/drop_deep_box_chain.sn
 // Destroying a long chain of boxes of the same Type loops in the drop glue instead
 // of recursing once per link, so it does not overflow the stack.
-type List =
-    | empty
-    | node of (int, string, box List);
+enum List {
+    empty,
+    node of (int, string, box List),
+}
 
 def build(count: int): List {
     let list: mutable List = List.empty();

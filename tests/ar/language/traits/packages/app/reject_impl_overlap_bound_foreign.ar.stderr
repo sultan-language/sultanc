@@ -1,0 +1,11 @@
+خطأ[SULTANC-IMPL-OVERLAP]: يتداخل ⁨`نفذ اعرض لكل متجه عدد`⁩ مع ⁨`نفذ<ق: شكل> اعرض لكل ق`⁩: قد تنفذ الحزمة geometry ⁨`شكل`⁩ لـ⁨`متجه عدد`⁩
+  --> tests/ar/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn:19:1..19:22
+    |
+ 19 | نفذ اعرض لكل متجه عدد {
+    | ^^^^^^^^^^^^^^^^^^^^^
+    |
+  ::: tests/ar/language/traits/packages/app/reject_impl_overlap_bound_foreign.sn:15:1..15:23
+    |
+ 15 | نفذ<ق: شكل> اعرض لكل ق {
+    | ^^^^^^^^^^^^^^^^^^^^^^ التصريح السابق هنا
+    |

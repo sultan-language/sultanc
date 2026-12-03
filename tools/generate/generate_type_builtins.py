@@ -17,6 +17,9 @@ TYPE_NAME_OUTPUT = ROOT / "compiler/frontend/types/contextual_names_generated.sn
 C_TYPE_NAME_OUTPUT = ROOT / "bootstrap/include/private/kernel/type/type_contextual.generated.h"
 C_REGISTRY_OUTPUT = ROOT / "bootstrap/include/private/kernel/type/type_registry.def"
 TOKEN_REGISTRY = Path(__file__).resolve().parent / "registry/token_registry.def"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The generated sources' declaration form, the token surface's own switch.
+from generate_token_surface import enum_declaration  # noqa: E402
 TOKEN_ENTRY = re.compile(r'^SULTANC__TOKEN__\(([^,]+),\s*"([^"]+)"')
 ENTRY = re.compile(
     r'^SULTANC__TYPE_(BUILTIN|MACHINE)__\('
@@ -28,8 +31,8 @@ CONTEXTUAL_ENTRY = re.compile(
     r'^SULTANC__TYPE_CONTEXTUAL__\('
     r'([^,]+),\s*([^,]+),\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\)\s*$'
 )
-DEPRECATED_CONTEXTUAL_ENTRY = re.compile(
-    r'^SULTANC__TYPE_CONTEXTUAL_DEPRECATED__\(([^,]+),\s*"([^"]+)"\)\s*$'
+RENAMED_CONTEXTUAL_ENTRY = re.compile(
+    r'^SULTANC__TYPE_CONTEXTUAL_RENAMED__\(([^,]+),\s*"([^"]+)"\)\s*$'
 )
 
 @dataclass(frozen=True)
@@ -99,13 +102,13 @@ def contextual_entries() -> list[Contextual]:
         if m:
             out.append(Contextual(*[part.strip() for part in m.groups()]))
             continue
-        m = DEPRECATED_CONTEXTUAL_ENTRY.match(raw.strip())
+        m = RENAMED_CONTEXTUAL_ENTRY.match(raw.strip())
         if m:
             deprecated.setdefault(m.group(1).strip(), []).append(m.group(2))
     idents = {e.ident for e in out}
     for ident in deprecated:
         if ident not in idents:
-            raise RuntimeError(f"deprecated contextual spelling targets an unknown Type name: {ident}")
+            raise RuntimeError(f"renamed contextual spelling targets an unknown Type name: {ident}")
     spellings = [x for e in out for x in (e.english, e.arabic)] + [x for xs in deprecated.values() for x in xs]
     if len(spellings) != len(set(spellings)):
         raise RuntimeError("duplicate contextual Type spelling in the type registry")
@@ -124,16 +127,14 @@ def render_contextual_surface(es: list[Contextual]) -> str:
         'استورد compiler.source.source_file;',
         'استورد compiler.source.span;',
         'استورد compiler.frontend.identifier_identity;',
-        'استورد compiler.frontend.lexer.keywords.deprecated_registry;',
+        'استورد compiler.frontend.lexer.token;',
+        'استورد compiler.frontend.lexer.keywords.renamed_registry;',
         "",
-        "عام نوع صنف_اسم_نوع_سياقي =",
-        "    | عادي",
-    ]
-    for e in es:
-        lines.append(f"    | {e.stage1}")
-    lines += [
-        ";",
+        *enum_declaration("صنف_اسم_نوع_سياقي", ["عادي", *[e.stage1 for e in es]]),
         "",
+        "// A renamed spelling (SULTANC__TYPE_CONTEXTUAL_RENAMED__) still names its Type",
+        "// here, so the Name pass binds it and rejects it with a fix-it",
+        "// (SULTANC-SYNTAX-RENAMED-SPELLING) instead of reporting an unknown name.",
         "عام عرف صنف_اسم_نوع_سياقي_في_نطاق(المصدر: &مصدر, النطاق: نطاق): صنف_اسم_نوع_سياقي {",
         "    ليكن الأصل: مصدر = *المصدر;",
     ]
@@ -153,19 +154,19 @@ def render_contextual_surface(es: list[Contextual]) -> str:
         ]
     lines += ["    أرجع صنف_اسم_نوع_سياقي.عادي();", "}", ""]
     lines += [
-        "// The canonical spelling that replaces a deprecated contextual Type name",
-        "// (SULTANC__TYPE_CONTEXTUAL_DEPRECATED__), when the slice is one.",
-        "عام عرف تهجئة_مهجورة_لاسم_نوع_سياقي(",
+        "// The canonical spelling that replaces a renamed contextual Type name",
+        "// (SULTANC__TYPE_CONTEXTUAL_RENAMED__), when the slice is one.",
+        "عام عرف تهجئة_سابقة_لاسم_نوع_سياقي(",
         "    النص: &نص,",
         "    البداية: طبيعي,",
         "    النهاية: طبيعي",
-        "): اختياري تهجئة_كلمة_مهجورة {",
+        "): اختياري تهجئة_كلمة_سابقة {",
     ]
     for e in es:
         for spelling in e.deprecated:
             lines += [
                 f"    إذا (تطابق_هوية_معرف_وشريحة(النص, البداية, النهاية, «{spelling}»)) {{",
-                f"        ليكن التهجئة: تهجئة_كلمة_مهجورة = {{ القديمة: «{spelling}», الجديدة: «{e.arabic}» }};",
+                f"        ليكن التهجئة: تهجئة_كلمة_سابقة = {{ القديمة: «{spelling}», الجديدة: «{e.arabic}», الرمز: رمز.معرف() }};",
                 "        أرجع اختياري.موجود(التهجئة);",
                 "    };",
             ]
@@ -264,23 +265,11 @@ def render(es: list[Entry]) -> str:
         "// Owner: tools/generate/registry/type_registry.def",
         "// Regenerate with: python3 tools/generate/generate_type_builtins.py",
         "",
-        "عام نوع نوع_بدائي_مقنن =",
-    ]
-    for e in es:
-        lines.append(f"    | {e.stage1}")
-    lines += [
-        ";",
+        *enum_declaration("نوع_بدائي_مقنن", [e.stage1 for e in es]),
         "",
-        "عام نوع صنف_نوع_بدائي =",
-        "    | غير_معروف",
-        "    | منطقي",
-        "    | عدد_موقع",
-        "    | عدد_صحيح_طبيعي",
-        "    | عشري",
-        "    | حرف",
-        "    | نص",
-        "    | فراغ",
-        ";",
+        *enum_declaration("صنف_نوع_بدائي", [
+            "غير_معروف", "منطقي", "عدد_موقع", "عدد_صحيح_طبيعي", "عشري", "حرف", "نص", "فراغ",
+        ]),
         "",
         "عام عرف صنف_النوع_البدائي(النوع: نوع_بدائي_مقنن): صنف_نوع_بدائي {",
         "    طابق النوع مع",
@@ -459,21 +448,18 @@ def main() -> int:
     contextual = contextual_entries()
     content = render(es)
     parser_content = render_parser_bridge(es)
-    c_parser_content = render_c_parser_bridge(es)
+    # The C Stage0's generated headers (C_PARSER_OUTPUT, C_TYPE_NAME_OUTPUT,
+    # C_REGISTRY_OUTPUT) are frozen with Stage0 (bootstrap/FROZEN): they keep
+    # the vocabulary of the commit Stage0 compiles, so they are no outputs.
     contextual_content = render_contextual_surface(contextual)
     type_name_content = render_type_contextual_names(contextual)
-    c_type_name_content = render_c_type_contextual_header(contextual)
-    c_registry_content = render_c_registry()
     if args.check:
         stale = []
         for path, expected in (
             (OUTPUT, content),
             (PARSER_OUTPUT, parser_content),
-            (C_PARSER_OUTPUT, c_parser_content),
             (CONTEXTUAL_OUTPUT, contextual_content),
             (TYPE_NAME_OUTPUT, type_name_content),
-            (C_TYPE_NAME_OUTPUT, c_type_name_content),
-            (C_REGISTRY_OUTPUT, c_registry_content),
         ):
             if not path.is_file() or path.read_text(encoding="utf-8") != expected:
                 stale.append(path.relative_to(ROOT))
@@ -485,11 +471,8 @@ def main() -> int:
     for path, expected in (
         (OUTPUT, content),
         (PARSER_OUTPUT, parser_content),
-        (C_PARSER_OUTPUT, c_parser_content),
         (CONTEXTUAL_OUTPUT, contextual_content),
         (TYPE_NAME_OUTPUT, type_name_content),
-        (C_TYPE_NAME_OUTPUT, c_type_name_content),
-        (C_REGISTRY_OUTPUT, c_registry_content),
     ):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(expected, encoding="utf-8")

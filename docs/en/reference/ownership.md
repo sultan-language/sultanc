@@ -15,6 +15,12 @@ vector, a box, or an aggregate member that does. Every other type is plain, and 
 Numbers, characters and booleans are plain, and so are records made only of plain members. A `string`, a `vector`
 and any record that contains one are owning.
 
+`Copy` ([Traits](traits.md#copy-and-clone)) sorts the types that own no memory again
+(`صنف_نقل_نوع`, `compiler/frontend/memory/memory_classification.sn`): a `Copy` type is copied by a read, and a
+struct or an enum that is neither `Copy` nor owning is **move-only** (`صنف_نقل.نقل_فقط`): it is moved like an
+owning value ([Copy and move](#copy-and-move)) and destroyed with no code. Whether a type has drop glue is decided by
+memory classification alone, as before.
+
 ## The ownership rule
 
 The ownership legality analysis on MSIR (`compiler/msir/ssf/ownership_legality.sn`) enforces single ownership of owning values. Using an owning value moves it, and the old name cannot be used again. A function that takes its
@@ -28,9 +34,9 @@ can (`length(x) + consume(x)`).
 import std.io.println;
 import std.text.number;
 
-type Account = { owner: string, balance: int };
+struct Account { owner: string, balance: int }
 
-def deposit(account: &mutable Account, amount: int): void {
+def deposit(account: &mutable Account, amount: int): unit {
     (*account).balance := (*account).balance + amount;
 }
 
@@ -74,7 +80,7 @@ The rule has these parts:
   does, and is read-only. `&mutable v[a..b]`, and `&mutable v` where a `mutable [] T` is expected, is a writable
   view that borrows v as `&mutable v` does: while it is live, v is not read, written or viewed another way, and no
   view outlives v.
-- **Slices of text** ([Type system](type-system.md#text-slices)). `&s[a..b]` is a `&string` that borrows the place s
+- **Slices of text** ([Type system](type-system.md#text-slices-and-str)). `&s[a..b]` is a `&str` that borrows the place s
   as `&s` does: while it is live, s is not moved, assigned or changed (`SULTANC-BORROW-CONFLICT`), and it does not
   outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`), so a slice of a local text is not returned while a slice of a text
   the function was given is. A slice of text is always read-only. It owns nothing: `copy_text(w)` or `clone(w)` makes
@@ -154,28 +160,23 @@ started (`SULTANC-BORROW-REFERENCE-ESCAPE`). The compiler decides these regions 
 ([Ownership analysis](../internals/ownership-analysis.md#borrow-regions)); a program they accept is the same program
 on every backend and the interpreter.
 
-### Generic templates: inferred plain bounds
+### Generic templates and `Copy` bounds
 
-A generic template is checked before substitution, with every type parameter treated as owning. Some templates copy
-a value of exactly a type parameter `P` out of borrowed storage, for example a map lookup that returns the stored
-value. Such a template gets an inferred plain bound on `P`:
+A generic template is checked before substitution, with every type parameter treated as owning. A type parameter
+bounded by `Copy` is plain: `def first<T: Copy>(items: &vector T): T` copies its element, and every instantiation
+proves `T: Copy` (`SULTANC-BOUND-NOT-SATISFIED` at the argument otherwise:
+`` `string` does not implement `Copy`, which `btree_map_keys` requires of `م` ``). A template that copies a value of
+a type parameter out of borrowed storage without that bound is rejected at the copy:
 
-1. The analysis lowers and analyzes the template again with `P` plain (`قيد_معامل_نوع_عاديا`, `compiler/msir/ssf/template_legality.sn`).
-2. The bound propagates through the generic calls recorded in the call facts. When `F<P>` is instantiated with a
-   caller's parameter `Q`, `Q` gets the bound too (`انشر_قيود_عادية_لتدفق`).
-3. Every call that instantiates a bound parameter with an owning type is rejected at that call
-   (`تحقق_قيود_عادية_لتدفق`).
+- with no bound on the parameter, `SULTANC-DERIVE-MISSING` (reason `derive.inferred-plain-bound`), with a
+  machine-applicable fix that writes `T: Copy` (`ق: نسخ` in an Arabic source,
+  `compiler/msir/ssf/template_legality.sn`);
+- with other bounds, `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`, fixed by adding `Copy` to them or by `clone`.
 
-The bound is inferred, never written. `map_get<K, i32>` is accepted. `map_get<K, text>` is
-rejected at the call, because the lookup would copy owned text out of the map.
-
-The rejection (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`) is marked at the call and names the function, its type
-parameter and the owning type: ``btree_map_keys` copies values of `م` out of borrowed storage, so `م` must be a
-plain type; `string` owns memory`, with the reason and a help that points to a variant that copies each value. The
-function is named in the language of the message (its English alias in English). For keys that own memory, std has
-those variants: `btree_map_keys_cloned` (`مفاتيح_خريطة_شجرة_بي_منسوخة`) returns a copy of each key in order, and
-`map_keys_cloned_with` (`مفاتيح_الخريطة_بناسخ`) copies each key with the function it is given (`copy_text` for text
-keys; std.collections.map is compiled by the C Stage0, which has no `clone`).
+std's lookups that copy values state the bound: `map_get` takes `V: Copy` and `btree_map_keys` `K: Copy`. For keys
+that own memory std has variants that copy each value: `btree_map_keys_cloned` (`مفاتيح_خريطة_شجرة_بي_منسوخة`)
+returns a copy of each key in order, and `map_keys_cloned_with` (`مفاتيح_الخريطة_بناسخ`) copies each key with the
+function it is given (`copy_text` for text keys).
 
 ## Copies
 
@@ -217,6 +218,50 @@ Where the ownership rule rejects a site, the fix follows the intent of the code:
 - A genuinely independent value is copied with its per-type function. Branch snapshots of flow and lowering state,
   values returned by public std query APIs, and generic instantiation work this way.
 
+### Clone
+
+`clone(&x)` is `clone<T: Clone>(value: &T): T` ([Traits](traits.md#copy-and-clone)). For a built-in type the
+compiler implements `Clone` for, the call keeps the primitive and its glue. For a struct or an enum that
+implements `Clone`, derived or written, the type checker records the call (`موضع_ضمني` of kind 4,
+`compiler/frontend/types/expression_types.sn`) and the frontend binds its callee to `Clone.clone`
+(`compiler/frontend/desugar/implicit_places.sn`), so the call is a call of the impl's function; `x.clone()` is
+the same call. A call of the trait's method whose `Self` is a built-in type is lowered to the primitive
+(`رمز_استنساخ_مدمج_للخفض`, `compiler/msir/lowering/expressions.sn`). The glue of a vector, a tuple, an option or a
+box copies each element by its structure; it calls no element's written `clone`.
+
+### Copy and move
+
+A read of a place copies the value when its type is `Copy` and moves any other value: a read that takes the value
+(a `let` initializer, the right of `:=`, an argument, a returned value, a member of a literal or a payload). A
+move-only value (a struct or an enum that owns no memory and is not `Copy`) is then checked as an owning one is:
+
+- used again after the move, it is `SULTANC-OWNERSHIP-USE-AFTER-MOVE` at the use, with the move ("value moved
+  here") and the local's declaration as related spans; a read inside a loop that the local is declared outside of
+  is the use of the next iteration, at that read. Only a use on a path from the move counts: the other arm of an
+  `if` or a `match`, the code after a `return` the move is in or that ends its block, and the rest of the loop a
+  `break` leaves are other paths (`tests/en/language/ownership/move_on_separate_paths.sn`);
+- moved out of a place nothing can be moved out of (an element, a value through a reference, a module value), it
+  is `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE` at the read.
+
+Each carries a help that names the derive that would make the read a copy, with a fix that adds
+`@@derive(Copy, Clone)` to the type and to each member type it needs (maybe incorrect: a move may be what was
+meant; clone the value before it moves to keep both). A local is reported once.
+
+`clone(&x)` of a type without `Clone`, and a template that copies a type parameter out of borrowed storage, are
+the error `SULTANC-DERIVE-MISSING`, once per type and function, with a fix:
+
+| Reason | Where | Fix |
+|---|---|---|
+| `derive.implicit-clone` | `clone(&x)` of a struct or an enum without `Clone`, or of a type parameter without bounds | `@@derive(Clone)`, or the bound `T: Clone` |
+| `derive.inferred-plain-bound` | a template that copies a value of a type parameter out of borrowed storage | the bound `T: Copy` |
+
+A read in place does not copy: under `&` or `&mutable`, as the base of a field, an element or a slice, as an
+operand of a comparison, as a match's scrutinee. The fix inserts the derive line before each declaration, in the
+language of its source (`@@اشتق(نسخ، استنساخ)` in an Arabic one); it is machine-applicable when every declaration
+it names is the program's own and its members' structure gives the trait. `SULTANC-BOUND-NOT-SATISFIED` for `Copy`
+or `Clone` of a struct or an enum of the program carries the same fix. The check covers every package: the
+program's, its dependencies, the standard library and the compiler's own sources.
+
 ## Destruction
 
 One target-neutral MSIR implementation (`compiler/msir/lowering/drops.sn`, `compiler/msir/drop_elaboration.sn`,
@@ -236,8 +281,11 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    place for each owner local in declaration order, and states each owner's ownership on that place in initial
    MSIR: its initialization on declaration, parameter binding or match-arm binding, its give-up on a recorded move,
    an explicit release or a closure capture, and a destruction obligation where it leaves scope. Every `return`,
-   explicit or by falling off the end, routes through one shared exit block that holds an obligation for every
-   owner in reverse declaration order, before the real return. A loop `break` or `continue` likewise states the
+   explicit or by falling off the end, routes through the function's drop chain: one block per owner, holding
+   its obligation and continuing to the owner declared before it in scope, then to the exit block and the real
+   return. A return enters the chain at the innermost owner in scope, so owners are destroyed in reverse
+   declaration order, and returns share the chain: a function's size grows with its returns plus its owners,
+   not with their product. A loop `break` or `continue` likewise states the
    obligations of the locals going out of scope before branching.
    **Drop elaboration** (`drop_elaboration.sn`) then resolves the obligations of verified initial MSIR from an
    initialization dataflow over the control-flow graph: an owner that holds its value on every path reaching an
@@ -482,6 +530,21 @@ it). A literal or call result becomes a temporary as `&"x"` does (see the tempor
 The Type pass accepts the argument by typing it as `string` and records it; the frontend writes the `&` out with the
 dereferences above. The C Stage0 seed has no such rule, so std and the compiler sources pass `&text` explicitly.
 `tests/{ar,en}/language/ownership/text_argument_borrow.sn` and `reject_implicit_borrow_other_types.sn` cover it.
+
+### Method receivers and reborrows
+
+A dot call `c.area()` passes its receiver as the method's first parameter takes it
+([Traits](traits.md#dot-calls)): `&c` for `self: &Self`, `&mutable c` (or the reborrow `&mutable *r`
+through a `&mutable` reference) for `self: &mutable Self`, `c` or `*r` for `self: Self`. The Type pass
+records each such call (`موضع_ضمني` of kind 3) and the frontend writes the receiver out with the
+dereferences above, so the ownership analysis checks the written call. The receiver's borrow, like every
+reference argument's, starts once the arguments are evaluated: `c.add(c.get())` with
+`add(&mutable Self)` reads `c` for `get` first, then borrows it for `add`, and is accepted. A
+`&mutable T` reference passed as an argument to a function's `&mutable T` parameter is reborrowed for the
+call by the ownership analysis: the borrow derives from r, starts where the call is made and ends with it,
+so r stays usable afterwards.
+`tests/{ar,en}/language/methods/dot_calls.sn`, `mutable_reference_reborrow.sn` and
+`receiver_borrowed_after_arguments.sn` cover it.
 
 ## Type registry access
 

@@ -1,0 +1,19 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: int128_shift_en.stderr
+// نظير: tests/en/runtime/failure/int128_shift_en.sn
+// A 128-bit shift by 128 or more stops the program through the panic path
+// (docs/en/reference/errors.md, "Runtime checks"), with the amount and the
+// width: the frame "the program stopped", then the kind and the place, exit
+// status 1.
+عرف أزح(القيمة: ط128, المقدار: ط128): ط128 {
+    أرجع القيمة >> المقدار;
+}
+
+عرف الرئيسية(): عدد {
+    أرجع أزح(1, 128) مثل عدد;
+}

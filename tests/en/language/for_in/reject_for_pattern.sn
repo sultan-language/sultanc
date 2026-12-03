@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-FOR-PATTERN
+// نظير: tests/ar/language/for_in/reject_for_pattern.sn
+// A `for` pattern is a name, `_` or a tuple of them: a constructor pattern
+// is matched in the body.
+def main(): int {
+    let values: vector int = [1, 2];
+    for option.some(x) in values { }
+    return 0;
+}

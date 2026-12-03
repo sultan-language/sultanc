@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/ar/diagnostics/e2e/bound_unknown_trait_suggestion.sn
+// خرج-تشخيص-عربي: bound_unknown_trait_suggestion.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_unknown_trait_suggestion.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+def total<T: Shapes>(x: &T): int {
+    return 0;
+}
+def main(): int { return 0; }

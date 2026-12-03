@@ -1,0 +1,18 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 48
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/alignment.sn
+// A SIMD type is aligned to its size (docs/en/reference/simd.md): a
+// 128-bit shape has alignment 16, so a struct pads
+// before a SIMD field (1 byte, 15 of padding, then 16).
+import std.simd;
+import std.meta.reflect;
+
+struct tagged { tag: u8, lanes: simd<i32, 4> }
+
+def main(): int {
+    let v: simd<i32, 4> = splat(1);
+    let t: tagged = { tag: 2, lanes: v };
+    return (align_of(&v) as int) + (size_of(&t) as int);
+}

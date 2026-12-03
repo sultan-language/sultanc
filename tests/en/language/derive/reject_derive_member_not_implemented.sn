@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED
+// نظير: tests/ar/language/derive/reject_derive_member_not_implemented.sn
+// A derived Clone clones each member through Clone: a field whose struct
+// does not implement Clone cannot be cloned with it.
+struct bare_spot { x: int }
+
+@@derive(Clone)
+struct bare_line { start: bare_spot, finish: bare_spot }
+
+def main(): int { return 0; }

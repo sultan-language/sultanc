@@ -1,0 +1,45 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_generic.sn
+// A generic impl, `impl<T> Size for pair<T>`, serves every pair: a call
+// selects it by the head of the receiver's type and fills T from it, and its
+// methods are instantiated once per type argument. A type's own methods may
+// be generic too (`impl<T> pair<T>`); a default body reaches the generic
+// impl's method at each instance.
+trait Size {
+    def size(self: &Self): int;
+    def doubled(self: &Self): int {
+        return Size.size(self) * 2;
+    }
+}
+
+struct pair<T> { first: T, second: T }
+
+impl<T> Size for pair<T> {
+    def size(self: &Self): int { return 2; }
+}
+
+impl<T> pair<T> {
+    def left(self: Self): T {
+        match self with
+        | { first: x, second: _ } -> { return x; };
+    }
+    def swapped(self: Self): pair<T> {
+        match self with
+        | { first: x, second: y } -> {
+            let p: pair<T> = { first: y, second: x };
+            return p;
+        };
+    }
+}
+
+def main(): int {
+    let a: pair<int> = { first: 30, second: 4 };
+    let b: pair<bool> = { first: true, second: false };
+    let n: int = Size.size(&a) + Size.doubled(&b);
+    let s: pair<int> = pair.swapped(a);
+    let c: pair<int> = { first: 30, second: 4 };
+    // 2 + 4 + 2 + 4 + 30
+    return n + pair.size(&s) + pair.left(s) + pair.left(c);
+}

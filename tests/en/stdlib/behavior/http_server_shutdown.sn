@@ -18,14 +18,14 @@ def service(state: &int, request: &buffered_http_request): buffered_http_respons
     return text_http_response(200, &body);
 }
 
-def stop_soon(): void {
+def stop_soon(): unit {
     let ignored: result int, int = sleep_ns(300000000);
     request_http_shutdown();
 }
 
 def main(): int {
     if (http_shutdown_requested()) { return 1; };
-    match spawn(fn(): void -> stop_soon()) with
+    match spawn(fn(): unit -> stop_soon()) with
     | result.err(_) -> { return 2; }
     | result.ok(_) -> { };
     let address: string = «127.0.0.1:0»;

@@ -2,7 +2,7 @@
 import std.io.println;
 import std.version.semver;
 
-def describe(left: string, right: string): void {
+def describe(left: string, right: string): unit {
     match parse_semver(&left) with
     | result.err(_) -> { println("invalid version"); }
     | result.ok(a) -> {

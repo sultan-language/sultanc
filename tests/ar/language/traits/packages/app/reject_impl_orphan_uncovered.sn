@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-UNCOVERED
+// رسم-الحزم: ../graph.toml
+// نظير: tests/en/language/traits/packages/app/reject_impl_orphan_uncovered.sn
+// سمة من geometry لكل نوع: يقف ق غير مغطى قبل أي نوع محلي.
+استورد هندسة.shapes;
+
+نفذ<ق> شكل لكل ق {
+    عرف المساحة(هذا: &الذات): عدد { أرجع 0; }
+}
+
+عرف الرئيسية(): عدد { أرجع 0; }

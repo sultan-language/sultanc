@@ -1,0 +1,56 @@
+// اختبار: قبول
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/coherence_allowed.sn
+// The orphan rule allows each of these impls in this package: a trait of
+// geometry for a type of this package, and for a reference to one (`&` is
+// fundamental); a trait of geometry whose argument is this package's type,
+// for `vector T`, where T is covered; this package's trait for geometry's
+// type; this package's trait as a blanket impl; and the methods of this
+// package's own type.
+import geometry.shapes;
+
+struct square { side: int }
+
+trait Named {
+    def code(self: &Self): int;
+}
+
+trait Tagged {
+    def tag(self: &Self): int;
+}
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+impl Shape for &square {
+    def area(self: &Self): int { return 1; }
+}
+
+impl<T> Measure<square> for vector T {
+    def measure(self: &Self, measure_by: &square): int { return measure_by.side; }
+}
+
+impl Measure<int> for square {
+    def measure(self: &Self, measure_by: &int): int { return *measure_by; }
+}
+
+impl Named for Circle {
+    def code(self: &Self): int { return 3; }
+}
+
+impl<T> Tagged for T {
+    def tag(self: &Self): int { return 5; }
+}
+
+impl square {
+    def double_side(self: &Self): int { return self.side * 2; }
+}
+
+def main(): int {
+    let s: square = { side: 3 };
+    let four: int = 4;
+    if (Shape.area(&s) != 9 || Measure.measure(&s, &four) != 4) { return 1; };
+    if (Tagged.tag(&s) != 5 || square.double_side(&s) != 6) { return 2; };
+    return 0;
+}

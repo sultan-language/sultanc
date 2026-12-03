@@ -1,0 +1,27 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/named_arguments.sn
+// Named arguments: `name: value` fills the parameter of that name. Named
+// arguments follow the positional ones, in their parameters' order, and the
+// call is the positional call in parameter order: any parameter may be
+// named, the first among them, and a call may name every one.
+def blend_parts(base: int, scale: int, offset: int): int {
+    return base * scale + offset;
+}
+
+def tag_flag(code: int, on: bool): int {
+    if (on) { return code; };
+    return 0;
+}
+
+def main(): int {
+    let written: int = blend_parts(2, 3, 4);
+    let named_last: int = blend_parts(2, scale: 3, offset: 4);
+    let all_named: int = blend_parts(base: 3, scale: 2, offset: 1);
+    let one_named: int = blend_parts(5, 1, offset: 0);
+    let with_negative: int = blend_parts(base: 1, scale: 10, offset: -1);
+    let flag: int = tag_flag(code: 1, on: true);
+    // 10 + 10 + 7 + 5 + 9 + 1
+    return written + named_last + all_named + one_named + with_negative + flag;
+}

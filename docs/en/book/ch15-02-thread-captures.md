@@ -13,7 +13,7 @@ def show(v: &vector int): int {
     return length(*v);
 }
 
-def start(values: &vector int): void {
+def start(values: &vector int): unit {
     match spawn_value(fn(): int -> show(values)) with
     | result.ok(_) -> { }
     | result.err(_) -> { };
@@ -27,7 +27,7 @@ def main(): int {
 ```
 
 ```text
-error[SULTANC-THREAD-CAPTURE-REFERENCE]: a closure sent to another thread captures a borrowed reference — The symbol is `values`. The type is `&vector int`.
+error[SULTANC-THREAD-BORROW-CAPTURE]: the closure captures `values` of type `&vector int`, a borrow the thread may outlive
   --> main.sn:8:41..8:47
    |
  8 |     match spawn_value(fn(): int -> show(values)) with
@@ -36,11 +36,14 @@ error[SULTANC-THREAD-CAPTURE-REFERENCE]: a closure sent to another thread captur
 ```
 
 `start` lends `values` to the closure, but `start` returns at once, while the thread may still be
-running. The compiler refuses it before anything can go wrong.
+running. The compiler refuses it before anything can go wrong: `spawn_value` takes a closure that is
+`Send` and `Detached`, and a reference is not `Detached` (it holds a borrow).
 
 The fix is to give the thread a value of its own: move the value in, as `sum_in_thread` did in the last
 section, or `clone` it when the caller still needs it.
 
-The same check covers values that would let two threads change one thing at the same time: a value can
-be shared between threads only through the types made for it, which the next section shows.
+The same rules, the auto traits `Send` and `Sync`, cover values that would let two threads change one
+thing at the same time: a value can be shared between threads only through the types made for it, which
+the next section shows. A scoped thread may borrow, because the scope joins it before the borrowed values
+end ([Traits](../reference/traits.md#send-sync-and-detached)).
 [Concurrency](../reference/concurrency.md) in the reference gives the full rules.

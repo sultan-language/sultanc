@@ -4,7 +4,7 @@
 // خرج-تشخيص-عربي: keyword_type_parameter.ar.stderr
 // خرج-تشخيص-إنجليزي: keyword_type_parameter.en.stderr
 // A keyword as a type parameter name is a syntax error at the keyword.
-type holder<if> = { value: int };
+struct holder<if> { value: int }
 def main(): i32 {
     return 0;
 }

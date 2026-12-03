@@ -6,8 +6,8 @@
 // Type facts of the referenced type, folded for the target.
 import std.meta.reflect;
 
-type Pair = { left: i32, right: i32 };
-type Shape = | Circle | Square | Triangle;
+struct Pair { left: i32, right: i32 }
+enum Shape { Circle, Square, Triangle }
 
 def main(): int {
     let p: Pair = { left: 1, right: 2 };

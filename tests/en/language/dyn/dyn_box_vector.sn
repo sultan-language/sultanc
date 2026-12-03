@@ -1,0 +1,53 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_box_vector.sn
+// A vector of `box dyn Figure` holds values of different types; each box
+// owns its value. `box c` becomes a `box dyn Figure` where one is expected,
+// `&*b` lends a box's value as a `&dyn Figure`, and dropping the vector drops
+// each value (one holds a vector of its own) through its table and frees its
+// box.
+trait Figure {
+    def area(self: &Self): int;
+}
+
+struct tile { side: int }
+struct strip { parts: vector int }
+
+impl Figure for tile {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+impl Figure for strip {
+    def area(self: &Self): int {
+        let sum: mutable int = 0;
+        let i: mutable int = 0;
+        while (i < length(self.parts)) { sum := sum + self.parts[i]; i := i + 1; }
+        return sum;
+    }
+}
+
+def area_of(f: &dyn Figure): int { return f.area(); }
+
+def made(n: int): box dyn Figure {
+    let t: tile = { side: n };
+    let b: box dyn Figure = box t;
+    return b;
+}
+
+def main(): int {
+    let figures: mutable vector box dyn Figure = [];
+    let s: strip = { parts: [1, 2, 3] };
+    let first: box dyn Figure = box s;
+    append(figures, first);
+    append(figures, made(4));
+    append(figures, made(2));
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < length(figures)) { total := total + figures[i].area(); i := i + 1; }
+    let lone: box dyn Figure = made(3);
+    let lent: &dyn Figure = &*lone;
+    // 6 + 16 + 4 + 9 + 7
+    return total + area_of(lent) + 7;
+}

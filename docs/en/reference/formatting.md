@@ -33,7 +33,7 @@ values, with one constructor per type.
 | Constructor | Holds |
 |---|---|
 | `int`, `uint` | `int`, `uint` |
-| `i8` … `i64`, `u8` … `u64` | the fixed-width integers; the width matters for `x`, `o` and `b` of negative values |
+| `i8` … `i128`, `u8` … `u128` | the fixed-width integers; the width matters for `x`, `o` and `b` of negative values |
 | `f32`, `f64` | floats |
 | `bool`, `char` | booleans and characters |
 | `text` | `&string`: borrowed, never copied |
@@ -41,10 +41,42 @@ values, with one constructor per type.
 | `ints`, `texts` | `&vector int`, `&vector string` (Debug only) |
 | `list` | `&vector fmt_arg`: any list, nested lists included (Debug only) |
 | `custom` | `fn(&mutable formatter): result uint, fmt_error`, the Display and Debug of a user type |
+| `named("x", value)` | another argument under a name, written by `{x}` |
 
 Text and vectors are borrowed, so formatting copies nothing and the caller keeps its values. The
-argument vector is passed by value, which costs nothing to move. It is usually a vector literal in
-the call itself, which also lets the compiler check the format string against it.
+argument vector is passed by value, which costs nothing to move. A named argument owns its name, so
+a `fmt_arg` moves into the call; `a.clone()` keeps one for a second call. It is usually a vector literal in
+the call itself, which also lets the compiler check the format string against it. A call with
+no arguments leaves the vector out: `format("{count}")`.
+
+### Named and captured arguments
+
+`fmt_arg.named("x", value)` gives an argument a name; `{x}`, `{x:>8}` and `{x:?}` write it, as
+often as the string names it. Named arguments come after the positional ones, and `{}` counts the
+positional ones only. A named `uint` gives a width or a precision: `{:w$}`, `{:.p$}`.
+
+Named arguments are written in the call's vector literal, where the parser sees their names. A
+name that no named argument has captures the local of that name in scope: `{count}` writes
+`count` with its Display impl and `{count:?}` with its Debug impl. A name written both ways is
+captured once, with both impls. A width or precision name, `{:width$}`, captures a `uint` local.
+The parser appends each capture to the argument vector as a borrowed `fmt_arg.named`, so nothing
+is copied and the local stays usable. Capturing needs the arguments to be a vector literal, or
+none at all.
+
+```
+let count: int = 7;
+let width: uint = 6;
+format("[{count:>width$}] {count:?}")        // "[     7] 7"
+format("{x} {}", [fmt_arg.int(1), fmt_arg.named("x", fmt_arg.int(2))])   // "2 1"
+```
+
+| Error | Reason |
+|---|---|
+| a name that is neither a named argument nor a local | `format.unknown-name` |
+| two named arguments with one name | `format.duplicate-name` |
+| a positional argument after a named one | `format.positional-after-named` |
+| a captured local whose type has no Display impl (or Debug for `{x:?}`) | `format.capture-not-display` |
+| a capture with arguments that are not a vector literal | `format.capture-needs-literal-arguments` |
 
 ## API
 
@@ -71,7 +103,7 @@ A `formatter` is one output buffer. `new_formatter`, `formatter_with_capacity`,
 format_string := text [ maybe_format text ] *
 maybe_format  := '{' '{' | '}' '}' | format
 format        := '{' [ argument ] [ ':' format_spec ] [ ws ] * '}'
-argument      := integer
+argument      := integer | identifier
 format_spec   := [[fill]align][sign]['#']['0'][width]['.' precision]type
 fill          := character
 align         := '<' | '^' | '>'
@@ -79,11 +111,12 @@ sign          := '+' | '-'
 width         := count
 precision     := count | '*'
 type          := '' | '?' | 'x?' | 'X?' | 'x' | 'X' | 'o' | 'b' | 'e' | 'E'
-count         := integer | integer '$'
+count         := integer | integer '$' | identifier '$'
 ```
 
-There are no named arguments. `{}` takes the next argument, `{N}` takes argument
-N, and `{{` and `}}` are literal braces. Every argument must be used.
+`{}` takes the next positional argument, `{N}` takes argument N, `{name}` takes the named
+argument or captured local `name` (see [Named and captured arguments](#named-and-captured-arguments)),
+and `{{` and `}}` are literal braces. Every argument must be used.
 
 | Element | Behavior |
 |---|---|
@@ -141,7 +174,7 @@ a user type.
 ```sultan
 import std.fmt.fmt;
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
     if (formatter_debug(f)) {
@@ -234,18 +267,22 @@ Each error is a
 | `unmatched_close_brace` | offset |
 | `invalid_spec` | offset |
 | `unknown_type` | offset |
-| `named_argument` | offset |
+| `named_argument` | offset (kept for existing matches; std.fmt no longer returns it) |
 | `missing_argument` | argument index |
 | `unused_argument` | argument index |
 | `mismatched_type` | argument index |
 | `invalid_count` | argument index |
+| `unknown_name` | offset of the name |
+| `duplicate_name` | argument index |
+| `positional_after_named` | argument index |
 | `write_failed` | the writer's status |
 | `custom_failed` | none |
 
 At compile time the first nine are the reasons of `SULTANC-FORMAT-STRING`:
 `format.unclosed-brace`, `format.unmatched-close-brace`, `format.invalid-spec`,
 `format.unknown-type`, `format.named-argument`, `format.missing-argument`,
-`format.unused-argument`, `format.mismatched-type` and `format.invalid-count`.
+`format.unused-argument`, `format.mismatched-type` and `format.invalid-count`; then
+`format.unknown-name`, `format.duplicate-name` and `format.positional-after-named`.
 
 `std.error` converts the error with `error_from_fmt_error`; see
 [Errors](errors.md).
@@ -266,7 +303,7 @@ the allocator's live bytes unchanged (`tests/{en,ar}/stdlib/fmt/rss_flat.sn`).
 
 ## Limitations
 
-- Named arguments (`{name}`) are not supported.
+- A capture names a local only: `{point.x}` and `{items[0]}` are not captures.
 - Custom closures capture plain values only.
 - Debug-only argument kinds (`ints`, `texts`, `list`) reject Display placeholders.
 

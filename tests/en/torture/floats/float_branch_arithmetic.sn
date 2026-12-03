@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: floats
-type PairF = { left: f64, right: f64 };
+struct PairF { left: f64, right: f64 }
 
 def combine(value: PairF): f64 {
     return (value.left * 2.0) + value.right;

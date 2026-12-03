@@ -7,40 +7,44 @@
 
 // Name owns one canonical semantic fact per source-name occurrence.
 // NameID is always present; SymbolID is present only for occurrences that resolve to a Symbol.
-عام نوع ظهور_اسم_محلول = {
+@@اشتق(نسخ، استنساخ)
+عام بنية ظهور_اسم_محلول {
     النطاق: نطاق,
     الاسم: معرف_اسم,
     الرمز: اختياري معرف_رمز,
     // Authenticated only by the Name pass for the exact unbound الفارغ occurrence.
     مؤشر_فارغ_سياقي: منطقي
-};
+}
 
 // الهاش is below 1048573 (every mix reduces modulo it), so it is 32-bit;
 // الموضع is a position in الظهورات, checked where the entry is made.
-عام نوع مدخل_فهرس_ظهور_اسم = {
+@@اشتق(استنساخ)
+عام بنية مدخل_فهرس_ظهور_اسم {
     الهاش: ط32,
     النطاق: نطاق,
     الموضع: ط32
-};
+}
 
 // A deprecated spelling met while binding: the contextual Option type name
 // (اختيار) or its constructor (بعض). The frontend warns once per such token
 // (SULTANC-SYNTAX-DEPRECATED-SPELLING); keyword spellings warn after lexing.
-عام نوع تهجئة_مهجورة_مربوطة = {
+@@اشتق(استنساخ)
+عام بنية تهجئة_سابقة_مربوطة {
     النطاق: نطاق,
     القديمة: نص,
     الجديدة: نص
-};
+}
 
 // `Enum.Ctor` used as a value: a constructor is called, with `()` when it
 // has no payload (SULTANC-NAME-CONSTRUCTOR-NOT-CALLED). نطاق_النوع and
 // نطاق_المنشئ are the two names as written; تصريح_المنشئ is the name span of
 // the constructor's declaration, from which the frontend reads its payloads.
-عام نوع منشئ_غير_مستدعى_مؤجل = {
+@@اشتق(نسخ، استنساخ)
+عام بنية منشئ_غير_مستدعى_مؤجل {
     نطاق_النوع: نطاق,
     نطاق_المنشئ: نطاق,
     تصريح_المنشئ: نطاق
-};
+}
 
 // A value-name occurrence that resolved to nothing. The Name pass records it
 // and goes on binding the module, so every independent unknown name of a
@@ -52,19 +56,21 @@
 // المنشئ_غير_المستدعى: the occurrence is no unknown name but `Enum.Ctor`
 // read as a value without its call (`Color.Red` for `Color.Red()`); then
 // النطاق is the whole expression and الاقتراح and الوحدات_المصرحة are empty.
-عام نوع اسم_مفقود_مؤجل = {
+@@اشتق(استنساخ)
+عام بنية اسم_مفقود_مؤجل {
     النطاق: نطاق,
     الاقتراح: اختياري نص,
     الوحدات_المصرحة: متجه معرف_وحدة,
     المنشئ_غير_المستدعى: اختياري منشئ_غير_مستدعى_مؤجل
-};
+}
 
-عام نوع سياق_روابط_أسماء = {
+@@اشتق(استنساخ)
+عام بنية سياق_روابط_أسماء {
     الظهورات: متجه ظهور_اسم_محلول,
     فهرس_النطاقات: متجه اختياري مدخل_فهرس_ظهور_اسم,
-    التهجئات_المهجورة: متجه تهجئة_مهجورة_مربوطة,
+    التهجئات_السابقة: متجه تهجئة_سابقة_مربوطة,
     الأسماء_المفقودة: متجه اسم_مفقود_مؤجل
-};
+}
 
 عرف امزج_هاش_نطاق_اسم(الهاش: طبيعي, القيمة: طبيعي): طبيعي {
     أرجع ((الهاش * 257) + (القيمة % 1048573)) % 1048573;
@@ -181,10 +187,10 @@
 عام عرف سياق_روابط_أسماء_جديد(): سياق_روابط_أسماء {
     ليكن الظهورات: متجه ظهور_اسم_محلول = [];
     ليكن الفهرس: متجه اختياري مدخل_فهرس_ظهور_اسم = [];
-    ليكن المهجورة: متجه تهجئة_مهجورة_مربوطة = [];
+    ليكن المهجورة: متجه تهجئة_سابقة_مربوطة = [];
     ليكن المفقودة: متجه اسم_مفقود_مؤجل = [];
     ليكن السياق: سياق_روابط_أسماء = {
-        الظهورات: الظهورات, فهرس_النطاقات: الفهرس, التهجئات_المهجورة: المهجورة,
+        الظهورات: الظهورات, فهرس_النطاقات: الفهرس, التهجئات_السابقة: المهجورة,
         الأسماء_المفقودة: المفقودة
     };
     أرجع السياق;
@@ -203,14 +209,14 @@
     ألحق((*السياق).الأسماء_المفقودة, المفقود);
 }
 
-عام عرف سجل_تهجئة_مهجورة(
+عام عرف سجل_تهجئة_سابقة(
     السياق: &متغير سياق_روابط_أسماء,
     النطاق: نطاق,
     القديمة: نص,
     الجديدة: نص
 ): فراغ {
-    ليكن المدخل: تهجئة_مهجورة_مربوطة = { النطاق: النطاق, القديمة: القديمة, الجديدة: الجديدة };
-    ألحق((*السياق).التهجئات_المهجورة, المدخل);
+    ليكن المدخل: تهجئة_سابقة_مربوطة = { النطاق: النطاق, القديمة: القديمة, الجديدة: الجديدة };
+    ألحق((*السياق).التهجئات_السابقة, المدخل);
 }
 
 // Name-only occurrences include record-field identities and compiler-known tagged names.
@@ -264,6 +270,48 @@
     };
     سجل_فهرس_ظهور_اسم(السياق, المدخل);
     أرجع صواب;
+}
+
+// Gives the occurrence at النطاق the Symbol الرمز: the name of a dot call's
+// method, which Name recorded without one (the Type pass resolved it,
+// frontend/desugar/implicit_places.sn). An occurrence with a Symbol keeps
+// it; a span with no occurrence gets a new one.
+عام عرف اربط_ظهورا_برمز(
+    السياق: &متغير سياق_روابط_أسماء,
+    النطاق: نطاق,
+    الاسم: معرف_اسم,
+    الرمز: معرف_رمز
+): منطقي {
+    طابق موضع_ظهور_اسم_مفهرس(السياق, النطاق) مع
+    | اختياري.موجود(الموضع) -> {
+        إذا (الموضع >= (الطول((*السياق).الظهورات) مثل طبيعي)) { أرجع خطأ; };
+        طابق (*السياق).الظهورات[الموضع].الرمز مع
+        | اختياري.موجود(_) -> { أرجع خطأ; }
+        | اختياري.لا_شيء -> {
+            (*السياق).الظهورات[الموضع].الرمز := اختياري.موجود(الرمز);
+            أرجع صواب;
+        };
+    }
+    | اختياري.لا_شيء -> { أرجع أضف_ظهور_اسم_محلول(السياق, النطاق, الاسم, الرمز); };
+}
+
+// Gives the occurrence at النطاق the Symbol الرمز in place of the one it
+// had: the callee `clone` of a call the Type pass wrote out as a call of
+// Clone's method (frontend/desugar/implicit_places.sn, kind 4). A span with
+// no occurrence gets a new one.
+عام عرف أعد_ربط_ظهور_برمز(
+    السياق: &متغير سياق_روابط_أسماء,
+    النطاق: نطاق,
+    الاسم: معرف_اسم,
+    الرمز: معرف_رمز
+): منطقي {
+    طابق موضع_ظهور_اسم_مفهرس(السياق, النطاق) مع
+    | اختياري.موجود(الموضع) -> {
+        إذا (الموضع >= (الطول((*السياق).الظهورات) مثل طبيعي)) { أرجع خطأ; };
+        (*السياق).الظهورات[الموضع].الرمز := اختياري.موجود(الرمز);
+        أرجع صواب;
+    }
+    | اختياري.لا_شيء -> { أرجع أضف_ظهور_اسم_محلول(السياق, النطاق, الاسم, الرمز); };
 }
 
 // Appends an occurrence as it is (its Symbol, if any, and its contextual

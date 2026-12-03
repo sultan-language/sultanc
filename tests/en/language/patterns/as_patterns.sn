@@ -13,10 +13,10 @@
 import std.os.allocation;
 import std.text.number;
 
-type Hand = | Rock | Paper | Scissors;
-type Shape = | Circle of int | Square of int;
-type Named = | One of string | Two of (string, string);
-type Item = { name: string, id: int };
+enum Hand { Rock, Paper, Scissors }
+enum Shape { Circle of int, Square of int }
+enum Named { One of string, Two of (string, string) }
+struct Item { name: string, id: int }
 
 def code(h: Hand): int {
     match h with
