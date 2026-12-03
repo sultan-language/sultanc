@@ -266,6 +266,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
+          # The seed check finds the commit that last changed the seed.
+          fetch-depth: ${{ matrix.script == 'windows' && '0' || '1' }}
       - name: Compiler of the base commit
         if: matrix.native
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -327,6 +329,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
+          # The seed check finds the commit that last changed the seed.
+          fetch-depth: ${{ matrix.script == 'windows' && '0' || '1' }}
       - name: Compiler from the seed
         # One build (Stage1, then S2); the fixpoint job checks it apart,
         # while its tests run. Stage1 only on a host without a Native backend.
@@ -433,7 +437,7 @@ jobs:
     # compiler's own artifact, while its tests run: S2 builds S3, S3 == S2;
     # with the LLVM-enabled compiler also the LLVM fixpoint, the cross-backend
     # equality and the seed check (the committed seed equals what the sources
-    # build). No test runs here.
+    # of the commit that last changed it build). No test runs here.
     name: Fixpoint / ${{ matrix.host }}
     needs: [plan, seed, llvm]
     if: ${{ !cancelled() && needs.plan.outputs.fixpoint == 'true' }}
@@ -448,6 +452,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
+          # The seed check finds the commit that last changed the seed.
+          fetch-depth: ${{ matrix.seed_check && '0' || '1' }}
       - name: LLVM SDK
         if: matrix.llvm
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

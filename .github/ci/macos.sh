@@ -8,7 +8,7 @@
 #                   x86_64 (no Native backend): Stage1 from the seed only
 #   seed-build    main and nightly: arm64: seed -> Stage1 -> S2 -> S3, S2 == S3;
 #                 x86_64: seed -> Stage1
-#   seed-check    the committed seed equals what the sources rebuild
+#   seed-check    the committed seed equals what the sources of its commit rebuild
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $LLVM_SDK, unless cached
 #   llvm-build    (arm64) one build of an LLVM-enabled compiler from the previous compiler
 #   llvm-verify   (arm64, nightly) LLVM-enabled S2 == S3, the LLVM fixpoint and
@@ -229,8 +229,27 @@ fixpoint() {
     echo "cross-backend: the native compiler built by llvm-a == S3"
 }
 
+# The seed check: the committed seed is reproduced byte for byte from the
+# sources of the commit that last changed it (bootstrap-wasm/seed), not from
+# the current sources. The seed is refreshed only when it can no longer build
+# the compiler, which every build from the seed (seed-build) proves; between
+# refreshes the compiler sources move on. Needs the full history (fetch-depth: 0).
 seed_check() {
-    ./build.sh seed-check
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+        echo "seed check: a shallow checkout; the commit that last changed the seed needs the full history (fetch-depth: 0)" >&2
+        exit 1
+    fi
+    commit=$(git log -1 --format=%H -- bootstrap-wasm/seed)
+    if [ -z "$commit" ] || [ "$commit" = "$(git rev-parse HEAD)" ]; then
+        ./build.sh seed-check
+        return
+    fi
+    echo "seed check: the seed was last changed by $commit; its sources must rebuild it"
+    tree=build/seed-commit
+    git worktree remove --force "$tree" 2>/dev/null || true
+    git worktree prune
+    git worktree add --detach "$tree" "$commit"
+    (cd "$tree" && env -u SULTANC_STD ./build.sh seed-check)
 }
 
 llvm_build() {
