@@ -9,8 +9,8 @@
 #                             Tags), with the tag as input; a re-run after a
 #                             failed or deleted draft
 #
-# guard     the tag is X.Y.Z or X.Y.Z-rc.N; its commit is on master (an
-#           ancestor of origin/master) and qualified (the check master.yml runs,
+# guard     the tag is X.Y.Z or X.Y.Z-rc.N; its commit is on stable (an
+#           ancestor of origin/stable) and qualified (the check stable.yml runs,
 #           ci/evidence.sh); Supax.toml and compiler/Supax.toml say X.Y.Z;
 #           .github/ci/components.toml pins real commits that exist
 # llvm-sdk  the pinned LLVM SDK of linux-x86_64, unless cached (as ci.yml)
@@ -103,7 +103,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # origin/master for the ancestry check.
+          # origin/stable for the ancestry check.
           fetch-depth: 0
       - name: The tagged commit
         id: commit
@@ -117,17 +117,17 @@ jobs:
           version=${TAG#v}
           echo "stamp=$version+$(printf '%s' "$sha" | cut -c1-12)" >> "$GITHUB_OUTPUT"
           echo "release $TAG: commit \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
-      - name: On master
+      - name: On stable
         env:
           TAG: ${{ steps.ref.outputs.tag }}
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
-          if ! git merge-base --is-ancestor "$SHA" origin/master; then
-            echo "::error::$TAG ($SHA) is not on master: release only commits promoted to master (promote.yml)"
+          if ! git merge-base --is-ancestor "$SHA" origin/stable; then
+            echo "::error::$TAG ($SHA) is not on stable: release only commits promoted to stable (promote.yml)"
             exit 1
           fi
       - name: Qualified
-        # The check of master.yml: the commit status sultanc/qualification.
+        # The check of stable.yml: the commit status sultanc/qualification.
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -136,7 +136,7 @@ jobs:
         run: |
           url=$(sh .github/ci/evidence.sh "$SHA")
           if [ -z "$url" ]; then
-            echo "::error::$TAG ($SHA) has no qualification: tag a commit master.yml calls qualified"
+            echo "::error::$TAG ($SHA) has no qualification: tag a commit stable.yml calls qualified"
             exit 1
           fi
           echo "- qualified by $url" >> "$GITHUB_STEP_SUMMARY"

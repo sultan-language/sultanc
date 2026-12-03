@@ -1,6 +1,6 @@
-# Promotion: main -> beta, beta -> master. Started by hand ("Run workflow",
+# Promotion: main -> beta, beta -> stable. Started by hand ("Run workflow",
 # from main); GitHub lets only people with write access start a run. Nothing
-# else moves beta or master, and nothing ever pushes to them directly.
+# else moves beta or stable, and nothing ever pushes to them directly.
 #
 # The rules:
 #   - test the exact tree, then move the branch to it;
@@ -11,7 +11,7 @@
 #   target  source  needs                                     then
 #   beta    main    the head of main qualified: a passing     main merged into beta
 #                   nightly, or the full tier run here now
-#   master  beta    the head of beta qualified (always so,    beta merged into master
+#   stable  beta    the head of beta qualified (always so,    beta merged into stable
 #                   unless beta was moved by hand)
 #
 # The commit is the head of the source branch when the run starts; a push to
@@ -22,12 +22,12 @@
 # files, keeps its history, and the merge carries the commit's qualification
 # (same tree). A target whose tree already equals the commit's is left alone.
 #
-# Releases are not made here: the owner tags master, and release.yml builds a
+# Releases are not made here: the owner tags stable, and release.yml builds a
 # draft release that the owner publishes.
 #
 # Setup: the secret PROMOTE_TOKEN in the
 # environment `promotion` (a fine-grained token of the owner: this repository,
-# Contents read and write), and a ruleset on beta and master that allows
+# Contents read and write), and a ruleset on beta and stable that allows
 # updates only by the owner (bypass: repository admin), with no force push.
 name: SultanC Promote
 
@@ -35,9 +35,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: beta (from main) or master (from beta)
+        description: beta (from main) or stable (from beta)
         type: choice
-        options: [beta, master]
+        options: [beta, stable]
         required: true
 
 permissions:
@@ -78,7 +78,7 @@ jobs:
           [ "$RUN_REF" = refs/heads/main ] || fail "run this workflow from main (it ran from $RUN_REF)"
           case "$TARGET" in
             beta) source=main ;;
-            master) source=beta ;;
+            stable) source=beta ;;
             *) fail "unknown target $TARGET" ;;
           esac
           sha=$(gh api "repos/$REPO/git/ref/heads/$source" --jq .object.sha) || fail "cannot read $source"
