@@ -1,5 +1,5 @@
 # SultanC CI: one definition of every job, in tiers. The same .github is on
-# main, beta and master (promotion carries the qualified files to each
+# main, beta and stable (promotion carries the qualified files to each
 # branch); each entry workflow filters on its own branch.
 #
 # Each build of the compiler is one compile of compiler/main.sn by the
