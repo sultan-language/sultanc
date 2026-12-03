@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
-def increment(value: & mutable i32): void { *value := *value + 1; }
-def add(value: & mutable i32, amount: i32): void { *value := *value + amount; }
+def increment(value: & mutable i32): unit { *value := *value + 1; }
+def add(value: & mutable i32, amount: i32): unit { *value := *value + amount; }
 
 def main(): i32 {
     let value: mutable i32 = 39;

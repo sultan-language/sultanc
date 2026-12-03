@@ -1,0 +1,47 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/bound_supertrait.sn
+// `trait Titled: Named` requires an impl of Named for every type that
+// implements Titled, and gives a bound `T: Titled` the methods of Named
+// too. In the trait's default body, `Self` implements its supertrait.
+trait Named {
+    def code(self: &Self): int;
+}
+
+trait Titled: Named {
+    def title(self: &Self): int;
+    def label(self: &Self): int { return Named.code(self) * 10 + Titled.title(self); }
+}
+
+trait Ranked where Self: Titled {
+    def rank(self: &Self): int;
+}
+
+struct book { pages: int }
+
+impl Named for book {
+    def code(self: &Self): int { return 3; }
+}
+
+impl Titled for book {
+    def title(self: &Self): int { return self.pages; }
+}
+
+impl Ranked for book {
+    def rank(self: &Self): int { return 1; }
+}
+
+def describe<T: Titled>(x: &T): int {
+    return Named.code(x) + Titled.label(x);
+}
+
+def place<T: Ranked>(x: &T): int {
+    return Named.code(x) + Ranked.rank(x);
+}
+
+def main(): int {
+    let b: book = { pages: 4 };
+    // 3 + 34 + 4 + 1
+    return describe(&b) + place(&b) + 1;
+}

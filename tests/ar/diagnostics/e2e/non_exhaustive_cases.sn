@@ -4,8 +4,9 @@
 // خرج-تشخيص-عربي: non_exhaustive_cases.ar.stderr
 // خرج-تشخيص-إنجليزي: non_exhaustive_cases.en.stderr
 // A match that misses cases names up to three of them, then how many more.
-نوع ضوء =
-    | أحمر | أصفر | أخضر | أزرق بنوع عدد | بنفسجي | أبيض;
+تعداد ضوء {
+    أحمر, أصفر, أخضر, أزرق بنوع عدد, بنفسجي, أبيض,
+}
 
 عرف الرئيسية(): عدد {
     ليكن الضوء: ضوء = ضوء.أحمر();

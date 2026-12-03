@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-NAMED-ARGUMENT-ORDER
+// نظير: tests/en/diagnostics/e2e/named_argument_order.sn
+// خرج-تشخيص-عربي: named_argument_order.ar.stderr
+// خرج-تشخيص-إنجليزي: named_argument_order.en.stderr
+عرف ضع_الأرقام(أ: عدد، ب: عدد): عدد { أرجع أ * 10 + ب; }
+عرف الرئيسية(): عدد {
+    أرجع ضع_الأرقام(ب: 3، أ: 2);
+}

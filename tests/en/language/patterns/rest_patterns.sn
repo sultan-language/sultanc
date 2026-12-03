@@ -8,7 +8,7 @@
 // style arguments, a rest nested in a tuple and in an enum payload, `rest`
 // as an ordinary name, and under `match &mutable v` a writable rest that
 // writes into v while the element bindings stay read-only values.
-type Command = | Run of vector string | Help;
+enum Command { Run of vector string, Help }
 
 def last(v: vector int): int {
     match v with

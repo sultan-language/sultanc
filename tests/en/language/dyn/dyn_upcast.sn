@@ -1,0 +1,47 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_upcast.sn
+// A `dyn` value of a trait is one of any of its supertraits, near or distant
+// (docs/en/reference/traits.md, "Upcasting"): `&dyn Top` as `&dyn Base`,
+// `&mutable dyn Top` as `&mutable dyn Mid` or `&dyn Base`, `box dyn Top` as
+// `box dyn Base`, which moves the box. A supertrait with arguments takes the
+// ones the bound gives it (`Wide<int>: Conv<int>`), and auto traits may be
+// dropped (`&dyn Top + Send` as `&dyn Top`). The box is destroyed once.
+trait Base { def id(self: &Self): int; }
+trait Mid: Base { def bump(self: &mutable Self): unit; }
+trait Top: Mid { def top(self: &Self): int; }
+trait Conv<T> { def conv(self: &Self): T; }
+trait Wide<T>: Conv<T> + Base { def wide(self: &Self): int; }
+
+struct cell { v: int, log: vector int }
+
+impl Base for cell { def id(self: &Self): int { return self.v; } }
+impl Mid for cell { def bump(self: &mutable Self): unit { self.v := self.v + 1; } }
+impl Top for cell { def top(self: &Self): int { return 100; } }
+impl Conv<int> for cell { def conv(self: &Self): int { return self.v * 2; } }
+impl Wide<int> for cell { def wide(self: &Self): int { return 7; } }
+
+def base_id(b: &dyn Base): int { return b.id(); }
+
+def main(): int {
+    let x: mutable cell = { v: 1, log: [1, 2] };
+    let t: &mutable dyn Top = &mutable x;
+    let m: &mutable dyn Mid = t;
+    m.bump();
+    let b: &dyn Base = m;
+    let total: mutable int = b.id();
+    let w: &dyn Wide<int> = &x;
+    let cv: &dyn Conv<int> = w;
+    total := total + cv.conv() + base_id(w);
+    let s: &dyn Top + Send = &x;
+    let s2: &dyn Top = s;
+    total := total + s2.top() + base_id(s);
+    let y: cell = { v: 3, log: [3] };
+    let boxed: box dyn Top = box y;
+    let as_base: box dyn Base = boxed;
+    total := total + as_base.id();
+    // 2 + 4 + 2 + 100 + 2 + 3
+    return total - 71;
+}

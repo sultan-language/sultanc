@@ -1,0 +1,6 @@
+error[SULTANC-DERIVE-REQUIRES]: deriving `Copy` requires `Clone`: add it to the list
+  --> tests/en/diagnostics/e2e/derive_requires.sn:8:10..8:14
+   |
+ 8 | @@derive(Copy)
+   |          ^^^^
+   |

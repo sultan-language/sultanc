@@ -26,7 +26,7 @@ public def search(query: &string, contents: &string): vector string {
 }
 
 @@test
-def one_result(): void {
+def one_result(): unit {
     let contents: string = "Slow and steady.\nsafe, fast, productive.\nPick three.";
     let found: vector string = search(&"fast", &contents);
     assert(length(found) == 1);
@@ -61,7 +61,7 @@ import std.debug.assert;
 import std.text.search;
 import std.text.transform;
 
-public type Config = { query: string, file_path: string };
+public struct Config { query: string, file_path: string }
 
 public def build_config(args: &vector string): result Config, string {
     if (length(*args) < 3) {
@@ -83,7 +83,7 @@ public def search(query: &string, contents: &string): vector string {
 }
 
 @@test
-def one_result(): void {
+def one_result(): unit {
     let contents: string = "Slow and steady.\nsafe, fast, productive.\nPick three.";
     let found: vector string = search(&"fast", &contents);
     assert(length(found) == 1);

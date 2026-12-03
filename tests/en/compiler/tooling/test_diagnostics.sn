@@ -23,7 +23,7 @@ def host(): اختياري واصف_هدف {
     | نتيجة_حل_هدف.محلول(target) -> { return اختياري.موجود(target); };
 }
 
-type reported = { id: معرف_تشخيص, line: int };
+struct reported { id: معرف_تشخيص, line: int }
 
 // The identity of each diagnostic and the line its span starts on (0 without one).
 def reported_of(diagnostics: &vector تشخيص): vector reported {

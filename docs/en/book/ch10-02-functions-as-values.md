@@ -82,7 +82,7 @@ caller for the comparison:
 import std.io.println;
 import std.text.number;
 
-type City = { name: string, population: int };
+struct City { name: string, population: int }
 
 def largest<T>(values: &vector T, greater: fn(&T, &T): bool): option T {
     if (length(*values) == 0) {

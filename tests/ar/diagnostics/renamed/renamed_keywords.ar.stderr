@@ -1,0 +1,95 @@
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`وحدة`⁩ لم تعد مقبولة؛ اكتب ⁨`وحدة_نمطية`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:12:1..12:5
+    |
+ 12 | وحدة أدوات { en: tools };
+    | ^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غير_موقع`⁩ لم تعد مقبولة؛ اكتب ⁨`طبيعي`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:15:24..15:32
+    |
+ 15 |     ليكن العداد: متغير غير_موقع = 0;
+    |                        ^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غ8`⁩ لم تعد مقبولة؛ اكتب ⁨`ط8`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:16:18..16:20
+    |
+ 16 |     ليكن البايت: غ8 = 1;
+    |                  ^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غ16`⁩ لم تعد مقبولة؛ اكتب ⁨`ط16`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:17:18..17:21
+    |
+ 17 |     ليكن الكلمة: غ16 = 2;
+    |                  ^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غ32`⁩ لم تعد مقبولة؛ اكتب ⁨`ط32`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:18:19..18:22
+    |
+ 18 |     ليكن الواسعة: غ32 = 3;
+    |                   ^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غ64`⁩ لم تعد مقبولة؛ اكتب ⁨`ط64`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:19:18..19:21
+    |
+ 19 |     ليكن الأوسع: غ64 = 4;
+    |                  ^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`تابع_حلقة`⁩ لم تعد مقبولة؛ اكتب ⁨`استمر`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:22:29..22:38
+    |
+ 22 |         إذا (العداد == 2) { تابع_حلقة; };
+    |                             ^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`اخرج_من_حلقة`⁩ لم تعد مقبولة؛ اكتب ⁨`اخرج`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:23:29..23:41
+    |
+ 23 |         إذا (العداد == 5) { اخرج_من_حلقة; };
+    |                             ^^^^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`وقت_الترجمة`⁩ لم تعد مقبولة؛ اكتب ⁨`ترجمة`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:25:24..25:35
+    |
+ 25 |     ليكن الثابت: عدد = وقت_الترجمة { 40 + 2 };
+    |                        ^^^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غير_آمن`⁩ لم تعد مقبولة؛ اكتب ⁨`خطر`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:27:5..27:12
+    |
+ 27 |     غير_آمن { ليكن ب: ط8 = *الخام; };
+    |     ^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`غير_معرف`⁩ لم تعد مقبولة؛ اكتب ⁨`مجهول`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:28:23..28:31
+    |
+ 28 |     ليكن لاحقا: عدد = غير_معرف;
+    |                       ^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`عدد_عائم`⁩ لم تعد مقبولة؛ اكتب ⁨`عائم`⁩
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:29:17..29:25
+    |
+ 29 |     ليكن تقريب: عدد_عائم = 1;
+    |                 ^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة

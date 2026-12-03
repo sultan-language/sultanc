@@ -1,0 +1,36 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/masks_select.sn
+// A comparison gives a mask of unsigned lanes, all ones where it holds
+// (docs/en/reference/simd.md): `lanes_less` and the others. `select` takes
+// each lane from its first value where the mask's lane is set; `min` and
+// `max` work lane by lane, a float NaN lane giving the other.
+import std.simd;
+
+def main(): int {
+    let v: vector i32 = [1, 9, 3, 7];
+    let x: simd<i32, 4> = load(v, 0);
+    let four: simd<i32, 4> = splat(4);
+    let small: simd<u32, 4> = lanes_less(x, four);
+    let squared: simd<i32, 4> = x * x;
+    // [1, 9, 9, 7]
+    let picked: simd<i32, 4> = select(small, squared, x);
+    let total: mutable int = sum(picked) as int;
+    // A set lane is all ones.
+    if (lane(small, 0) != 4294967295 || lane(small, 1) != 0) { return 1; };
+    let low: simd<i32, 4> = min(x, four);
+    let high: simd<i32, 4> = max(x, four);
+    // 1 + 4 + 3 + 4 = 12 and 4 + 9 + 4 + 7 = 24
+    total := total + (sum(low) as int) - (sum(high) as int);
+    let nan: f64 = 0.0 / 0.0;
+    let f: simd<f64, 2> = with_lane(splat(2.5), 1, nan);
+    let g: simd<f64, 2> = splat(1.0);
+    let fmin: simd<f64, 2> = min(f, g);
+    total := total + (lane(fmin, 1) as int);
+    let eq: simd<u64, 2> = lanes_equal(f, f);
+    if (lane(eq, 1) != 0) { return 2; };
+    // 26 + 12 - 24 + 1
+    return total + 27;
+}

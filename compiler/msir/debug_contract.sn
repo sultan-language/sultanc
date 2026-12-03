@@ -16,29 +16,29 @@
 استورد compiler.source.source_map;
 استورد compiler.source.source_file;
 
-عام نوع سلوك_تحويل_تصحيح_مسير =
-    | حفظ
-    | استبدال بنوع معرف_موقع_تصحيح
-    | دمج بنوع معرف_موقع_تصحيح
-    | إسقاط
-;
+عام تعداد سلوك_تحويل_تصحيح_مسير {
+    حفظ,
+    استبدال بنوع معرف_موقع_تصحيح,
+    دمج بنوع معرف_موقع_تصحيح,
+    إسقاط,
+}
 
-عام نوع ربط_نطاق_مصدر_تصحيح = {
+عام بنية ربط_نطاق_مصدر_تصحيح {
     المصدر: طبيعي,
     البداية: طبيعي,
     النهاية: طبيعي,
     النطاق: معرف_نطاق_تصحيح
-};
+}
 
 // Debug variables of one MSIR function keyed by source symbol ID. Symbol IDs
 // are program-wide while one function's symbols form a narrow range, so the
 // dense table starts at the function's smallest symbol instead of ID zero
 // (indexing from zero cost every function a table as large as the program's
 // symbol count).
-عام نوع جدول_رموز_متغيرات_تصحيح = {
+عام بنية جدول_رموز_متغيرات_تصحيح {
     البداية: طبيعي,
     المتغيرات: متجه اختياري معرف_متغير_تصحيح
-};
+}
 
 // The place of a source local (every local lowering declares has one,
 // msir_model.sn, مكان_محلي_مسير): its function, source symbol and slot (the
@@ -49,17 +49,18 @@
 // the slot and to the block parameters it adds, and a slot it keeps stays the
 // variable's memory. An owner's slot is recorded with its symbol but not
 // bound: its value is valid only while the owner holds one.
-عام نوع مكان_محلي_تصحيح_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية مكان_محلي_تصحيح_مسير {
     الدالة: معرف_دالة_مسير,
     الرمز: معرف_رمز,
     المكان: معرف_قيمة_مسير,
     الموقع: اختياري معرف_موقع_تصحيح,
     المالك: منطقي
-};
+}
 
 // Compact MSIR bridge. Rich records stay in compiler/debuginfo; this contract only
 // maps dense MSIR identities to stable debug identities.
-عام نوع عقد_تصحيح_مسير = {
+عام بنية عقد_تصحيح_مسير {
     دوال: متجه اختياري معرف_دالة_تصحيح,
     متغيرات_القيم: متجه متجه متجه معرف_متغير_تصحيح,
     مواقع_القيم: متجه متجه اختياري معرف_موقع_تصحيح,
@@ -68,7 +69,7 @@
     العوام: متجه اختياري معرف_عام_تصحيح,
     أماكن_المحليات: متجه مكان_محلي_تصحيح_مسير,
     أماكن_المعاملات: متجه مكان_معامل_تصحيح_مسير
-};
+}
 
 // A parameter lowering keeps in a frame slot (an owned aggregate's owner
 // slot, which the incoming bytes are copied into): the parameter's value and
@@ -77,15 +78,16 @@
 // debugger reads the slot. At -O0 the parameter's value stays live where its
 // variable is in scope, so the record is not used (and -O0 code, whose
 // liveness follows the debug bindings, is unchanged).
-عام نوع مكان_معامل_تصحيح_مسير = {
+@@اشتق(نسخ، استنساخ)
+عام بنية مكان_معامل_تصحيح_مسير {
     المعامل: معرف_قيمة_مسير,
     المكان: معرف_قيمة_مسير
-};
+}
 
-عام نوع بيانات_تصحيح_مسير = {
+عام بنية بيانات_تصحيح_مسير {
     الدلالي: سياق_تصحيح,
     العقد: عقد_تصحيح_مسير
-};
+}
 
 عام عرف بيانات_تصحيح_مسير_جديدة(): بيانات_تصحيح_مسير {
     ليكن الدلالي: سياق_تصحيح = سياق_تصحيح_جديد();

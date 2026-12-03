@@ -3,7 +3,7 @@
 import std.io.println;
 import std.text.number;
 
-type Arena = { values: vector int };
+struct Arena { values: vector int }
 
 def main(): int {
     let memory: mutable vector int = [];

@@ -14,6 +14,6 @@
 def main(): int {
     let text: string = "سلام";
     let start: int = 1;
-    let part: &string = &text[start..];
+    let part: &str = &text[start..];
     return length(*part);
 }

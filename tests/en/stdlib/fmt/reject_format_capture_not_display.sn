@@ -1,0 +1,16 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-FORMAT-STRING
+// نظير: tests/ar/stdlib/fmt/reject_format_capture_not_display.sn
+// Reason: format.capture-not-display. A captured local is written with its
+// Display impl (`{p}`) or its Debug impl (`{p:?}`); this record has neither.
+import std.fmt.fmt;
+
+struct point { x: int, y: int }
+
+def main(): int {
+    let p: point = { x: 1, y: 2 };
+    match format("{p}") with
+    | result.ok(_) -> { return p.x - 1; }
+    | result.err(_) -> { return 1; };
+}

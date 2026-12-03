@@ -7,8 +7,8 @@
 // reference to a raw pointer, dropping `mutable`, a raw pointer to its address
 // word, and the bare literal `0 as *T` (null). Inside unsafe: an address word
 // to a pointer, another pointee, to and from *void, adding `mutable`.
-type First = { value: int };
-type Second = { other: int };
+struct First { value: int }
+struct Second { other: int }
 
 def main(): int {
     let record: mutable First = { value: 30 };
@@ -22,7 +22,7 @@ def main(): int {
     if (none == 0 as *First && dropped == same && word != 0) { total := total + 2; };
     unsafe {
         let from_word: *First = word as *First;
-        let untyped: *void = from_word as *void;
+        let untyped: *unit = from_word as *unit;
         let back: *First = untyped as *First;
         let other: *Second = back as *Second;
         let again: *First = other as *First;

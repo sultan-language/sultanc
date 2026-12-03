@@ -1,0 +1,33 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// Counterpart: tests/ar/language/threads/unsafe_impl_send.sn (no pair
+// directive: the interpreter runs one OS thread and stops at a spawn).
+// A raw pointer is not `Send`, so a struct holding one is not either
+// (docs/en/reference/traits.md, "Send, Sync and Detached"); its author adds
+// the trait with `unsafe impl Send`, vouching for what the pointer reaches.
+// Here main keeps the buffer alive and joins the thread before reading it.
+import std.thread.thread;
+
+struct raw_buffer { data: *mutable u8, size: uint }
+unsafe impl Send for raw_buffer { }
+
+def fill(b: &raw_buffer): unit {
+    let i: mutable uint = 0;
+    while (i < (*b).size) {
+        unsafe { (*b).data[i] := (i * 3) as u8; }
+        i := i + 1;
+    }
+}
+
+def main(): i32 {
+    let bytes: mutable vector u8 = [0, 0, 0, 0];
+    let buffer: raw_buffer = { data: &mutable bytes[0], size: 4 };
+    let handle: mutable join_handle;
+    match spawn(fn(): unit -> fill(&buffer)) with
+    | result.ok(h) -> { handle := h; }
+    | result.err(_) -> { return 1; };
+    join(&mutable handle);
+    if (bytes[3] != (9 as u8)) { return 2; };
+    return 0;
+}

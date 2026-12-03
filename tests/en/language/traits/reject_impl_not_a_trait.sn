@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-NOT-A-TRAIT
+// نظير: tests/ar/language/traits/reject_impl_not_a_trait.sn
+// In `impl X for T` the name X is a trait; `Point` is a struct.
+struct Point { x: int }
+struct Circle { radius: int }
+
+impl Point for Circle {
+    def area(self: &Self): int { return 0; }
+}
+
+def main(): int { return 0; }

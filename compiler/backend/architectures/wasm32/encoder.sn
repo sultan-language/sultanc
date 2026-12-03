@@ -4,12 +4,13 @@
 // Opcode numbers are written by the selector with their mnemonic in a comment;
 // this file owns only the byte-level encodings shared by selector and writer.
 
-عام نوع نوع_قيمة_ويب_أسمبلي =
-    | صحيح32
-    | صحيح64
-    | عائم32
-    | عائم64
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد نوع_قيمة_ويب_أسمبلي {
+    صحيح32,
+    صحيح64,
+    عائم32,
+    عائم64,
+}
 
 عام عرف رمز_نوع_قيمة_ويب_أسمبلي(النوع: نوع_قيمة_ويب_أسمبلي): طبيعي {
     طابق النوع مع

@@ -6,7 +6,7 @@
 // built and dispatched inside a comptime block (the closures live in the
 // evaluation's own storage), and a function name passed as an argument of a
 // compile-time call is that function.
-type route = { path: string, handler: fn(int): int };
+struct route { path: string, handler: fn(int): int }
 def double(x: int): int { return x * 2; }
 def tenfold(x: int): int { return x * 10; }
 def apply(f: fn(int): int, x: int): int { return f(x); }

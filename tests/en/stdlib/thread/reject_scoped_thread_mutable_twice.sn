@@ -1,0 +1,23 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/stdlib/thread/reject_scoped_thread_mutable_twice.sn
+// A scoped thread holds each borrow its closure captures until the scope
+// ends, an exclusive one as an exclusive use of its own: a second thread
+// capturing the same writable reference conflicts with the first.
+import std.thread.thread;
+
+def put(r: &mutable int, value: int): unit { *r := value; }
+
+def twice(s: &mutable thread_scope, r: &mutable int): unit {
+    let a: mutable scoped_handle<unit> = s.spawn(fn(): unit -> put(r, 1));
+    let b: mutable scoped_handle<unit> = s.spawn(fn(): unit -> put(r, 2));
+    a.join();
+    b.join();
+}
+
+def main(): int {
+    let slot: mutable int = 0;
+    let r: &mutable int = &mutable slot;
+    scope(fn(s: &mutable thread_scope): unit -> twice(s, r));
+    return slot;
+}

@@ -1,0 +1,6 @@
+error[SULTANC-COPY-FIELD-NOT-COPY]: `قضيب` cannot be `Copy`: field `البداية` of type `مقبض_صغير` is not `Copy`
+  --> tests/ar/diagnostics/e2e/copy_field_not_copy.sn:12:5..12:8
+    |
+ 12 | نفذ نسخ لكل قضيب { }
+    |     ^^^
+    |

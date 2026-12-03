@@ -3,7 +3,7 @@
 // نظير: tests/ar/diagnostics/semantic/unreachable_alternative.sn
 // An alternative the earlier arms already cover never matches: a warning at
 // the alternative, and the program builds.
-type Hand = | Rock | Paper | Scissors;
+enum Hand { Rock, Paper, Scissors }
 def main(): int {
     let h: Hand = Hand.Paper();
     match h with

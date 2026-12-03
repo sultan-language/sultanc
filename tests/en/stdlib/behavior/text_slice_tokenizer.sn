@@ -20,7 +20,7 @@ def is_word(b: u8): bool {
 }
 
 // The token that starts at byte `start` of the text: its last byte.
-def token_end(text: &string, start: int): int {
+def token_end(text: &str, start: int): int {
     let end: mutable int = start;
     if (is_word((*text)[start])) {
         while (end + 1 < length(*text) && is_word((*text)[end + 1])) { end := end + 1; }
@@ -42,7 +42,7 @@ def main(): int {
             position := position + 1;
         } else {
             let end: int = token_end(&source, position);
-            let token: &string = &source[position..end];
+            let token: &str = &source[position..=end];
             tokens := tokens + 1;
             if (token == "let") { keywords := keywords + 1; };
             if (token == "12") { numbers := numbers + 1; };

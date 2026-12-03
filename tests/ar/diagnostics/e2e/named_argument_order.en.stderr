@@ -1,0 +1,6 @@
+error[SULTANC-CALL-NAMED-ARGUMENT-ORDER]: named arguments follow the parameters' order: write `أ` before `ب`
+  --> tests/ar/diagnostics/e2e/named_argument_order.sn:8:27..8:28
+   |
+ 8 |     أرجع ضع_الأرقام(ب: 3، أ: 2);
+   |                           ^
+   |

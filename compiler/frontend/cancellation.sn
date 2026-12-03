@@ -1,4 +1,4 @@
-استورد المكتبة.تزامن.ذري;
+استورد المكتبة.مزامنة.ذري;
 
 // Cooperative frontend cancellation owned by the compiler boundary.
 // The LSP/runtime may request cancellation; semantic phases only observe this
@@ -8,13 +8,20 @@
 // its own shared reference, as with std.sync.cancel. Put the token in a
 // shared owner (std.sync.arc مشترك) to hand it to that thread; a token used
 // by one thread needs nothing more. A request is never undone.
-عام نوع حالة_إلغاء_واجهة = {
+عام بنية حالة_إلغاء_واجهة {
     العلم: ذرة_ط32
-};
+}
 
 عام عرف حالة_إلغاء_واجهة_جديدة(): حالة_إلغاء_واجهة {
     ليكن الحالة: حالة_إلغاء_واجهة = { العلم: أنشئ_ذرة_ط32(0 مثل ط32) };
     أرجع الحالة;
+}
+
+// A new token holding what الحالة holds now: a request to one is not seen
+// by the other.
+عام عرف انسخ_حالة_إلغاء_واجهة(الحالة: &حالة_إلغاء_واجهة): حالة_إلغاء_واجهة {
+    ليكن الناتج: حالة_إلغاء_واجهة = { العلم: أنشئ_ذرة_ط32(احمل_ط32(&(*الحالة).العلم, ترتيب_ذاكرة.اكتساب())) };
+    أرجع الناتج;
 }
 
 // Safe from any thread that holds a reference to the token.

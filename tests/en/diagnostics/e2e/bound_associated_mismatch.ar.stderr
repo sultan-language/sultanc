@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-ASSOCIATED-MISMATCH]: ⁨`S.Item`⁩ من النوع ⁨`نص`⁩، و⁨`twice`⁩ تتطلب ⁨`عدد`⁩
+  --> tests/en/diagnostics/e2e/bound_associated_mismatch.sn:20:18..20:20
+    |
+ 20 |     return twice(&w);
+    |                  ^^
+    |

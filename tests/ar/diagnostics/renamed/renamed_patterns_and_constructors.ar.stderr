@@ -1,0 +1,23 @@
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`خطأ`⁩ لم تعد مقبولة؛ اكتب ⁨`فشل`⁩
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:17:31..17:34
+    |
+ 17 |     إذا (ب == 0) { أرجع نتيجة.خطأ("قسمة على صفر"); };
+    |                               ^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`خطأ`⁩ لم تعد مقبولة؛ اكتب ⁨`فشل`⁩
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:26:7..26:10
+    |
+ 26 |     | خطأ(_) -> { };
+    |       ^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`مدى 1..9`⁩ لم تعد مقبولة؛ اكتب ⁨`1..=9`⁩
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:28:7..28:15
+    |
+ 28 |     | مدى 1..9 -> { أرجع 0; }
+    |       ^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة

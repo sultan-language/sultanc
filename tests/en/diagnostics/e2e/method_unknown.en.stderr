@@ -1,0 +1,6 @@
+error[SULTANC-METHOD-UNKNOWN]: `Circle` has no method `perimeter`
+  --> tests/en/diagnostics/e2e/method_unknown.sn:9:14..9:23
+   |
+ 9 |     return c.perimeter();
+   |              ^^^^^^^^^
+   |

@@ -1,0 +1,48 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/thread/scoped_threads.sn
+// Scoped threads (docs/en/reference/concurrency.md, "Scoped threads"): a
+// thread spawned through a `thread_scope` may borrow what lives outside the
+// `scope` call. Two threads read views of one vector, a third writes through
+// a writable reference, and every borrow is the main thread's again once
+// `scope` has returned. Without threads (the interpreter) each spawn runs its
+// closure at once, with the same result.
+import std.thread.thread;
+
+def add_all(v: [] int): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    let n: int = length(v) as int;
+    while (i < n) {
+        total := total + v[i];
+        i := i + 1;
+    }
+    return total;
+}
+
+def put(r: &mutable int, value: int): unit { *r := value; }
+
+def halves(s: &mutable thread_scope, low: [] int, high: [] int): int {
+    let a: mutable scoped_handle<int> = s.spawn(fn(): int -> add_all(low));
+    let b: mutable scoped_handle<int> = s.spawn(fn(): int -> add_all(high));
+    return a.join() + b.join();
+}
+
+def store(s: &mutable thread_scope, r: &mutable int): unit {
+    let h: mutable scoped_handle<unit> = s.spawn(fn(): unit -> put(r, 14));
+    h.join();
+}
+
+def main(): int {
+    let data: vector int = [1, 2, 3, 4, 5, 6];
+    let low: [] int = data[0..3];
+    let high: [] int = data[3..6];
+    let total: int = scope(fn(s: &mutable thread_scope): int -> halves(s, low, high));
+    let slot: mutable int = 0;
+    let r: &mutable int = &mutable slot;
+    scope(fn(s: &mutable thread_scope): unit -> store(s, r));
+    // 21 + 14 + 7.
+    return total + slot + 7;
+}

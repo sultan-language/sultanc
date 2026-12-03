@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE
+// نظير: tests/ar/language/traits/reject_trait_unknown_associated_type.sn
+// `Self.Element` names no associated type the trait declares.
+trait Container {
+    type Item;
+    def first(self: &Self): Self.Element;
+}
+
+def main(): int { return 0; }

@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-NOT-A-TYPE
+// نظير: tests/ar/language/traits/reject_trait_as_type.sn
+// A trait is no type: a parameter cannot have the type `Shape`.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def measure(s: Shape): int { return 0; }
+
+def main(): int { return 0; }

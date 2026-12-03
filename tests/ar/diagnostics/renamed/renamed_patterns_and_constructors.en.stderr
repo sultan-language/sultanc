@@ -1,0 +1,23 @@
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `خطأ` was renamed; write `فشل`
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:17:31..17:34
+    |
+ 17 |     إذا (ب == 0) { أرجع نتيجة.خطأ("قسمة على صفر"); };
+    |                               ^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `خطأ` was renamed; write `فشل`
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:26:7..26:10
+    |
+ 26 |     | خطأ(_) -> { };
+    |       ^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `مدى 1..9` was renamed; write `1..=9`
+  --> tests/ar/diagnostics/renamed/renamed_patterns_and_constructors.sn:28:7..28:15
+    |
+ 28 |     | مدى 1..9 -> { أرجع 0; }
+    |       ^^^^^^^^
+    |
+  = help: write the new spelling

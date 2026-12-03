@@ -102,22 +102,23 @@
 
 // One CIE or FDE of an input `.eh_frame`: its place and size in the
 // section, and, for an FDE, the place of its CIE.
-نوع سجل_إطارات_إلف = {
+@@اشتق(نسخ، استنساخ)
+بنية سجل_إطارات_إلف {
     البداية: طبيعي,
     الحجم: طبيعي,
     سي_آي_إي: منطقي,
     بداية_سي_آي_إي: طبيعي,
     محتفظ: منطقي,
     الموضع_الجديد: طبيعي
-};
+}
 
-نوع قسم_إطارات_مقروء = {
+بنية قسم_إطارات_مقروء {
     الفهرس: طبيعي,
     البايتات: متجه ط8,
     السجلات: متجه سجل_إطارات_إلف,
     // The context relocation indices whose source is this section.
     الإزاحات: متجه طبيعي
-};
+}
 
 // The records of an input `.eh_frame`, or none when it is malformed or uses
 // the 64-bit DWARF length form.
@@ -430,16 +431,17 @@
     أرجع ((أ & 0xFFFFFFFF) + 0x100000000 - (ب & 0xFFFFFFFF)) & 0xFFFFFFFF;
 }
 
-نوع مؤشر_مقروء_إطارات = {
+بنية مؤشر_مقروء_إطارات {
     القيمة: طبيعي,
     الحجم: طبيعي
-};
+}
 
 // One table entry: an FDE's initial location and its address.
-نوع زوج_جدول_إطارات = {
+@@اشتق(نسخ، استنساخ)
+بنية زوج_جدول_إطارات {
     الموقع: طبيعي,
     العنوان: طبيعي
-};
+}
 
 // A pointer of the DW_EH_PE encoding at الموضع of the image, whose address
 // is العنوان: its value and its size, or none for an encoding the table does

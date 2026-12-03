@@ -1,0 +1,38 @@
+// Dynamic dispatch: a vector of `box dyn Shape` holds values of different
+// types, and each call goes to its own type's `area`.
+import std.io.println;
+import std.text.number;
+
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct rectangle { width: int, height: int }
+struct square { side: int }
+
+impl Shape for rectangle {
+    def area(self: &Self): int { return self.width * self.height; }
+}
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+def total_area(shapes: &vector box dyn Shape): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < length(*shapes)) { total := total + (*shapes)[i].area(); i := i + 1; }
+    return total;
+}
+
+def main(): int {
+    let shapes: mutable vector box dyn Shape = [];
+    let r: rectangle = { width: 3, height: 4 };
+    let s: square = { side: 5 };
+    let first: box dyn Shape = box r;
+    let second: box dyn Shape = box s;
+    append(shapes, first);
+    append(shapes, second);
+    println(int_to_text(total_area(&shapes)));
+    return 0;
+}

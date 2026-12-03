@@ -10,7 +10,7 @@
 // are evaluated left to right and moved in, as in `let v: T = [..];`.
 import std.text.number;
 
-type Bag = { items: vector int, label: string };
+struct Bag { items: vector int, label: string }
 
 def total(v: &vector int): int {
     let s: mutable int = 0;

@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-NOT-AUTO-TRAIT
+// نظير: tests/ar/language/dyn/reject_dyn_not_auto_trait.sn
+// After its trait a `dyn` type names only auto traits; `Named` is an ordinary
+// trait.
+trait Figure {
+    def area(self: &Self): int;
+}
+
+trait Named {
+    def code(self: &Self): int;
+}
+
+def area_of(f: &dyn Figure + Named): int { return f.area(); }
+
+def main(): int { return 0; }

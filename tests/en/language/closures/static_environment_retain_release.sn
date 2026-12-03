@@ -8,7 +8,8 @@
 // and dropped, 10^5 times. Each copy retains and each drop releases the one
 // shared count, which never reaches zero, so the environment is never
 // destroyed and every value keeps calling its function.
-type Holder = { f: fn(int): int, bias: int };
+@@derive(Copy, Clone)
+struct Holder { f: fn(int): int, bias: int }
 
 def negate(x: int): int { return 0 - x; }
 

@@ -7,6 +7,7 @@
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.msir.identifiers;
 استورد compiler.msir.msir_model;
+استورد compiler.runtime.wide_integer;
 استورد compiler.msir.msir_builder;
 استورد compiler.msir.msir_inlining;
 استورد compiler.msir.msir_optimization_pipeline;
@@ -31,10 +32,10 @@
 // message is formatted at the check.
 //
 // What reports:
-//   - add, subtract and multiply of every integer width up to 64 bits,
+//   - add, subtract and multiply of every integer width, 128 bits included,
 //     signed and unsigned (so `uint` going below zero, and `-x`): add and
 //     subtract compute the wrapping result and test it, multiply widens
-//     (32 bits and below) or tests the operands (64 bits);
+//     (32 bits and below) or tests the operands (64 and 128 bits);
 //   - division and remainder by zero, and the signed minimum divided by -1
 //     (an overflow);
 //   - a shift by the width or more (as unsigned: a negative amount is past
@@ -44,7 +45,7 @@
 //     whose start or end is outside the vector or whose end is before its
 //     start, or a slice of text `&s[a..b]` whose start or end falls inside a
 //     character (lowering/places.sn).
-// What still traps: conversions that do not fit, 128-bit operations, a check whose place is unknown, functions that
+// What still traps: conversions that do not fit, a check whose place is unknown, functions that
 // hold compile-time work, the module initializer, std's task switch, std's
 // allocator and the report itself; and every check of a program without std (bare metal), which
 // has no report to call.
@@ -56,15 +57,15 @@
 // blocks of a changed function are ordered so each path's continuations
 // follow it and the cold blocks come last.
 
-عام نوع نتيجة_فحوص_تشغيل_مسير =
+عام تعداد نتيجة_فحوص_تشغيل_مسير {
     // By position, the functions the pass changed.
-    | أضيفت بنوع متجه منطقي
+    أضيفت بنوع متجه منطقي,
     // An MSIR construction was refused: a compiler fault.
-    | أخفقت
-;
+    أخفقت,
+}
 
 // The report's parameter Types (its signature is fixed by std).
-نوع مبلغ_فحص_تشغيل = {
+بنية مبلغ_فحص_تشغيل {
     الدالة: معرف_دالة_مسير,
     نوع_الصنف: معرف_نوع,
     نوع_المرجع: معرف_نوع,
@@ -72,20 +73,20 @@
     نوع_العمود: معرف_نوع,
     نوع_الأول: معرف_نوع,
     نوع_الثاني: معرف_نوع
-};
+}
 
 // A check's place: the file's text global, the 1-based line and column.
-نوع مكان_فحص_تشغيل = {
+بنية مكان_فحص_تشغيل {
     العام: معرف_عام_مسير,
     السطر: طبيعي,
     العمود: طبيعي
-};
+}
 
 // Where scanning goes on after a check: the block and the instruction.
-نوع متابعة_فحص_تشغيل = {
+بنية متابعة_فحص_تشغيل {
     الكتلة: طبيعي,
     التعليمة: طبيعي
-};
+}
 
 // The kinds the report takes (process.failure_text, نص_فحص_تشغيل). A
 // bounds check's kind is the one lowering recorded (موقع_فحص_تشغيل_مسير):
@@ -135,7 +136,14 @@
     أرجع ثابت_مسير.صحيح_طبيعي(القيمة مثل طبيعي);
 }
 
-// The least signed value of البتات bits, -2^(bits-1).
+// The constant of the least signed value of the Type الوصف describes: its
+// whole 128-bit pattern at 128 bits.
+عرف ثابت_أدنى_موقع_فحص(الوصف: وصف_صحيح_خفض): ثابت_مسير {
+    إذا (الوصف.البتات > 64) { أرجع ثابت_مسير.صحيح_عريض(أدنى_عريض_موقع()); };
+    أرجع ثابت_صحيح_فحص(الوصف, أدنى_موقع_فحص(الوصف.البتات));
+}
+
+// The least signed value of البتات bits (64 or fewer), -2^(bits-1).
 عرف أدنى_موقع_فحص(البتات: طبيعي): عدد {
     ليكن القيمة: متغير عدد = -1;
     ليكن ف: متغير طبيعي = 1;
@@ -606,9 +614,14 @@
         البرنامج, &البناء, الدالة, الكتلة, عملية_حساب_صحيح.ضرب_ملتف(), أ, ب, النوع
     ), الدالة, أخفق);
     // The hot test: (a | b) below 2^32 unsigned; signed operands are moved
-    // by 2^31 first, so both lie in [-2^31, 2^31).
-    ليكن الطبيعي: معرف_نوع = نوع_بدائي_فحص(نوع_بدائي_مقنن.طبيعي());
-    ليكن وصف_الطبيعي: وصف_صحيح_خفض = { موقع: خطأ, البتات: 64 };
+    // by 2^31 first, so both lie in [-2^31, 2^31). The unsigned Type of the
+    // operands' width (u128 at 128 bits) holds the moved values.
+    ليكن الطبيعي: متغير معرف_نوع = نوع_بدائي_فحص(نوع_بدائي_مقنن.طبيعي());
+    ليكن وصف_الطبيعي: متغير وصف_صحيح_خفض = { موقع: خطأ, البتات: 64 };
+    إذا (الوصف.البتات > 64) {
+        الطبيعي := نوع_بدائي_فحص(نوع_بدائي_مقنن.ط128());
+        وصف_الطبيعي.البتات := 128;
+    };
     ليكن المجموع: متغير معرف_قيمة_مسير = أ;
     ليكن نوع_المجموع: متغير معرف_نوع = النوع;
     إذا (الوصف.موقع) {
@@ -668,7 +681,7 @@
             البرنامج, &البناء, الدالة, السالب, هو_سالب, حافة_فحص(الحد), حافة_فحص(القسمة)
         ), أخفق);
         ليكن الأدنى: معرف_قيمة_مسير = ناتج_فحص(أصدر_ثابتا_مسير(
-            البرنامج, &البناء, الدالة, الحد, ثابت_صحيح_فحص(الوصف, أدنى_موقع_فحص(64)), النوع
+            البرنامج, &البناء, الدالة, الحد, ثابت_أدنى_موقع_فحص(الوصف), النوع
         ), الدالة, أخفق);
         ليكن هو_الأدنى: معرف_قيمة_مسير = ناتج_فحص(أصدر_مقارنة_صحيح_مسير(
             البرنامج, &البناء, الدالة, الحد, عملية_مقارنة_صحيح.يساوي(), ب, الأدنى, نوع_المنطق
@@ -761,7 +774,7 @@
             البرنامج, &البناء, الدالة, غير_صفر, هو_سالب, حافة_فحص(الحد), حافة_فحص(المتابعة)
         ), أخفق);
         ليكن الأدنى: معرف_قيمة_مسير = ناتج_فحص(أصدر_ثابتا_مسير(
-            البرنامج, &البناء, الدالة, الحد, ثابت_صحيح_فحص(الوصف, أدنى_موقع_فحص(الوصف.البتات)), النوع
+            البرنامج, &البناء, الدالة, الحد, ثابت_أدنى_موقع_فحص(الوصف), النوع
         ), الدالة, أخفق);
         ليكن هو_الأدنى: معرف_قيمة_مسير = ناتج_فحص(أصدر_مقارنة_صحيح_مسير(
             البرنامج, &البناء, الدالة, الحد, عملية_مقارنة_صحيح.يساوي(), أ, الأدنى, نوع_المنطق
@@ -815,7 +828,7 @@
     | اختياري.موجود(ن) -> {
         طابق وصف_صحيح_للخفض(الأنواع, ن) مع
         | اختياري.موجود(و) -> {
-            إذا (و.البتات > 0 && و.البتات <= 64) { نوع_المقدار := ن; وصف_المقدار := و; };
+            إذا (و.البتات > 0 && و.البتات <= 128) { نوع_المقدار := ن; وصف_المقدار := و; };
         }
         | اختياري.لا_شيء -> { };
     }
@@ -843,7 +856,20 @@
     // and is past the width as uint), a narrow unsigned one zero-extended.
     ليكن المقدار_الطبيعي: متغير معرف_قيمة_مسير = ب;
     ليكن المقدار_للبلاغ: متغير معرف_قيمة_مسير = ب;
-    إذا (وصف_المقدار.البتات == 64) {
+    // The Type of the test: uint, or u128 for a 128-bit amount, which is
+    // tested in its own width and reported truncated to int.
+    ليكن نوع_الاختبار: متغير معرف_نوع = الطبيعي;
+    إذا (وصف_المقدار.البتات > 64) {
+        نوع_الاختبار := نوع_بدائي_فحص(نوع_بدائي_مقنن.ط128());
+        إذا (وصف_المقدار.موقع) {
+            المقدار_الطبيعي := ناتج_فحص(أصدر_تحويل_صحيح_مسير(
+                البرنامج, &البناء, الدالة, الكتلة, عملية_تحويل_صحيح.إعادة_تفسير(), ب, نوع_الاختبار
+            ), الدالة, أخفق);
+        };
+        المقدار_للبلاغ := ناتج_فحص(أصدر_تحويل_صحيح_مسير(
+            البرنامج, &البناء, الدالة, الكتلة, عملية_تحويل_صحيح.اقتطاع(), ب, العدد
+        ), الدالة, أخفق);
+    } وإلا إذا (وصف_المقدار.البتات == 64) {
         إذا (!معرفا_نوع_متساويان(نوع_المقدار, الطبيعي)) {
             المقدار_الطبيعي := ناتج_فحص(أصدر_تحويل_صحيح_مسير(
                 البرنامج, &البناء, الدالة, الكتلة, عملية_تحويل_صحيح.إعادة_تفسير(), ب, الطبيعي
@@ -863,7 +889,7 @@
         المقدار_للبلاغ := المقدار_الطبيعي;
     };
     ليكن العرض: معرف_قيمة_مسير = ناتج_فحص(أصدر_ثابتا_مسير(
-        البرنامج, &البناء, الدالة, الكتلة, ثابت_مسير.صحيح_طبيعي(الوصف.البتات), الطبيعي
+        البرنامج, &البناء, الدالة, الكتلة, ثابت_مسير.صحيح_طبيعي(الوصف.البتات), نوع_الاختبار
     ), الدالة, أخفق);
     ليكن خارج: معرف_قيمة_مسير = ناتج_فحص(أصدر_مقارنة_صحيح_مسير(
         البرنامج, &البناء, الدالة, الكتلة, عملية_مقارنة_صحيح.أكبر_أو_يساوي(), المقدار_الطبيعي, العرض, نوع_المنطق
@@ -1100,7 +1126,7 @@
                 | اختياري.موجود(ن) -> {
                     طابق وصف_صحيح_للخفض(الأنواع, ن) مع
                     | اختياري.موجود(و) -> {
-                        إذا (و.البتات > 0 && و.البتات <= 64) { الوصف := اختياري.موجود(و); };
+                        إذا (و.البتات > 0 && و.البتات <= 128) { الوصف := اختياري.موجود(و); };
                     }
                     | اختياري.لا_شيء -> { };
                 }

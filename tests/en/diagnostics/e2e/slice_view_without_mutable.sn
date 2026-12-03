@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: slice_view_without_mutable.en.stderr
 // A `mutable [] T` parameter writes into the vector it views, so the call
 // asks for it with `&mutable`: `fill(&mutable values, 0)`. The fix writes it.
-def fill(part: mutable [] int, value: int): void {
+def fill(part: mutable [] int, value: int): unit {
     let i: mutable int = 0;
     while (i < length(part)) { part[i] := value; i := i + 1; }
 }

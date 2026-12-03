@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-RECEIVER-MOVE
+// نظير: tests/ar/language/methods/reject_method_receiver_move.sn
+// A method whose receiver is `self: Self` takes the value; a value that owns
+// memory cannot be moved out of the reference it is reached through.
+struct Token { id: int, name: string }
+
+impl Token {
+    def consume(self: Self): int { return self.id; }
+}
+
+def main(): int {
+    let t: Token = { id: 1, name: "a" };
+    let r: &Token = &t;
+    return r.consume();
+}

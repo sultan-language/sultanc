@@ -1,11 +1,12 @@
 // Generic System V/BSD Unix ar container header decoding. Archive symbol
 // selection, thin member resolution and object/link policy stay with consumers.
-عام نوع حقيقة_عضو_حاوية_أرشيف = {
+@@اشتق(نسخ، استنساخ)
+عام بنية حقيقة_عضو_حاوية_أرشيف {
     موضع_الرأس: طبيعي,
     موضع_المحتوى: طبيعي,
     الحجم: طبيعي,
     موضع_الرأس_التالي: طبيعي
-};
+}
 
 عام عرف ضمن_حدود_حاوية_أرشيف(
     البايتات: &متجه ط8,

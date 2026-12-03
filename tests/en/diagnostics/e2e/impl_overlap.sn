@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-OVERLAP
+// نظير: tests/ar/diagnostics/e2e/impl_overlap.sn
+// خرج-تشخيص-عربي: impl_overlap.ar.stderr
+// خرج-تشخيص-إنجليزي: impl_overlap.en.stderr
+trait Size {
+    def size(self: &Self): int;
+}
+struct pair<T> { first: T, second: T }
+impl<T> Size for pair<T> {
+    def size(self: &Self): int { return 2; }
+}
+impl Size for pair<int> {
+    def size(self: &Self): int { return 3; }
+}
+def main(): int { return 0; }

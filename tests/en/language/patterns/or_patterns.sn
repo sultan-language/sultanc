@@ -11,10 +11,10 @@
 import std.os.allocation;
 import std.text.number;
 
-type Hand = | Rock | Paper | Scissors;
-type Shape = | Circle of int | Square of int | Dot | Line of (int, int);
-type Point = { x: int, y: int };
-type Named = | One of string | Two of (string, string) | Nothing;
+enum Hand { Rock, Paper, Scissors }
+enum Shape { Circle of int, Square of int, Dot, Line of (int, int) }
+struct Point { x: int, y: int }
+enum Named { One of string, Two of (string, string), Nothing }
 
 def soft(h: Hand): int {
     match h with

@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-DUPLICATE
+// نظير: tests/ar/language/traits/reject_impl_duplicate.sn
+// A type implements a trait once.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct Circle { radius: int }
+
+impl Shape for Circle {
+    def area(self: &Self): int { return 3; }
+}
+
+impl Shape for Circle {
+    def area(self: &Self): int { return 4; }
+}
+
+def main(): int { return 0; }

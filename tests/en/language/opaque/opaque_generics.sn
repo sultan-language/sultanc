@@ -7,7 +7,7 @@
 // null tests, comparisons, a vector of pointers, and a generic record whose
 // fields are pointers. Each instance is checked on its own body.
 type Db = opaque;
-type Node<A> = { item: *A, next: *Node<A> };
+struct Node<A> { item: *A, next: *Node<A> }
 
 def open_at(word: u64): *Db {
     unsafe { return word as *Db; };

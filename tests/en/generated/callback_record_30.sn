@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 
-type Handler = { callback: fn(i32): i32 };
-type Action = | Direct of i32 | Through of Handler;
+struct Handler { callback: fn(i32): i32 }
+enum Action { Direct of i32, Through of Handler }
 
 def add_delta(value: i32): i32 { return value + 12; }
 

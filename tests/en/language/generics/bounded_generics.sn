@@ -1,0 +1,49 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/generics/bounded_generics.sn
+// A bound `T: Shape` lets a generic body call the trait's methods for T,
+// through the trait (`Shape.area(a)`) or through T (`T.area(b)`); a call of
+// a bounded function proves the bound for the type it gives T, and a generic
+// body calls another bounded function with its own bound. An impl's bounds
+// limit it to the types they hold for.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+trait Named {
+    def code(self: &Self): int;
+}
+
+struct square { side: int }
+@@derive(Copy, Clone)
+struct rect { width: int, height: int }
+struct holder<T> { item: T }
+
+impl Shape for square {
+    def area(self: &Self): int { return self.side * self.side; }
+}
+
+impl Shape for rect {
+    def area(self: &Self): int { return self.width * self.height; }
+}
+
+impl<T: Shape> Named for holder<T> {
+    def code(self: &Self): int { return Shape.area(&self.item) + 1; }
+}
+
+def total<T: Shape>(a: &T, b: &T): int {
+    return Shape.area(a) + T.area(b);
+}
+
+def doubled<T: Shape>(x: &T): int {
+    return total(x, x);
+}
+
+def main(): int {
+    let s: square = { side: 3 };
+    let r: rect = { width: 2, height: 5 };
+    let h: holder<rect> = { item: r };
+    // 9 + 9 + 2 * 10 + (10 + 1) - 7
+    return total(&s, &s) + doubled(&r) + Named.code(&h) - 7;
+}

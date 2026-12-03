@@ -13,7 +13,7 @@ import std.sync.atomic;
 import std.sync.channel;
 import std.thread.thread;
 
-def produce(tx: &sender<i64>, counts: &arc<vector atomic_u64>): void {
+def produce(tx: &sender<i64>, counts: &arc<vector atomic_u64>): unit {
     let i: mutable i64 = 0;
     while (i < 200) {
         let value: i64 = i;
@@ -35,7 +35,7 @@ def produce(tx: &sender<i64>, counts: &arc<vector atomic_u64>): void {
 
 def start(tx: sender<i64>, counts: &arc<vector atomic_u64>): option join_handle {
     let mine: arc<vector atomic_u64> = arc_clone(counts);
-    match spawn(fn(): void -> produce(&tx, &mine)) with
+    match spawn(fn(): unit -> produce(&tx, &mine)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

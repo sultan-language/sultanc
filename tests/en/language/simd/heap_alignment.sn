@@ -1,0 +1,36 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/heap_alignment.sn
+// The allocator returns 16-byte aligned blocks (core/memory/allocator.sn,
+// allocator_alignment), so every element of a vector of 16-byte aligned
+// simd values is aligned too, while the vector grows and between blocks of
+// other sizes.
+import std.simd;
+
+def element_address(v: &mutable vector simd<i32, 4>, i: uint): u64 {
+    let a: u64;
+    unsafe { a := ((&mutable (*v)[i]) as *mutable simd<i32, 4>) as u64; }
+    return a;
+}
+
+def main(): int {
+    let lanes: mutable vector simd<i32, 4> = [];
+    let others: mutable vector vector u8 = [];
+    let i: mutable uint = 0;
+    while (i < 40) {
+        append(lanes, splat(i as i32));
+        let odd: mutable vector u8 = [];
+        let k: mutable uint = 0;
+        while (k < i % 7 + 1) { append(odd, 1 as u8); k := k + 1; }
+        append(others, odd);
+        let j: mutable uint = 0;
+        while (j < (length(lanes) as uint)) {
+            if (element_address(&mutable lanes, j) % 16 != 0) { return 1; };
+            j := j + 1;
+        }
+        i := i + 1;
+    }
+    return 42;
+}

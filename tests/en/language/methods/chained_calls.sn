@@ -1,0 +1,37 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/chained_calls.sn
+// Dot calls chain: each call's result is the next call's receiver. A
+// temporary taken by value is moved into the call (`Counter.new().bumped(1)`),
+// one borrowed by `&Self` lives to the end of the statement (`.get()`), a
+// returned reference is a receiver as it is (`w.holder().get()`), and a field
+// is read through it (`w.holder().value`).
+struct Counter { value: int }
+
+impl Counter {
+    def new(): Counter {
+        let c: Counter = { value: 0 };
+        return c;
+    }
+    def bumped(self: Self, by: int): Counter {
+        let c: Counter = { value: self.value + by };
+        return c;
+    }
+    def get(self: &Self): int { return self.value; }
+}
+
+struct Wrapper { inner: Counter, label: int }
+
+impl Wrapper {
+    def holder(self: &Self): &Counter { return &self.inner; }
+}
+
+def main(): int {
+    let n: int = Counter.new().bumped(1).bumped(2).get();
+    let w: Wrapper = { inner: Counter.new().bumped(10), label: 5 };
+    let held: int = w.holder().get();
+    let field: int = w.holder().value;
+    // 3 + 10 + 10 + 5 + 14
+    return n + held + field + w.label + 14;
+}

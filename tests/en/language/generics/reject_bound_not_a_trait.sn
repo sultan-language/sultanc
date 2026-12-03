@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-NOT-A-TRAIT
+// نظير: tests/ar/language/generics/reject_bound_not_a_trait.sn
+// A bound names a trait; point is a struct.
+struct point { x: int }
+
+def total<T: point>(x: &T): int {
+    return 0;
+}
+
+def main(): int { return 0; }

@@ -116,9 +116,9 @@
 // ---- Libraries, modules and spellings ------------------------------------------
 
 // الهدف: a re-export's LIBRARY.a.b, "" for the folder's own child.
-نوع تهجئة_طبقات = { المجلد: نص, التهجئة: نص, الاسم: نص, الهدف: نص };
+بنية تهجئة_طبقات { المجلد: نص, التهجئة: نص, الاسم: نص, الهدف: نص }
 
-نوع مكتبة_طبقات = {
+بنية مكتبة_طبقات {
     // One entry per source file: its library (std, alloc, core), its module
     // path (a.b) and its file.
     المكتبات: متجه نص,
@@ -126,7 +126,7 @@
     الملفات: متجه نص,
     التهجئات: متجه تهجئة_طبقات,
     المجلدات_المحملة: متجه نص
-};
+}
 
 // A library and the libraries beneath it, nearest first.
 عرف سلسلة_مكتبة_طبقات(المكتبة: &نص): متجه نص {
@@ -441,7 +441,10 @@
         «library/std/async/runtime.sn», «library/std/env/environment.sn», «library/std/env/executable.sn»,
         «library/std/env/variables.sn», «library/std/fs/canonical.sn», «library/std/fs/path.sn»,
         «library/std/fs/temporary.sn», «library/std/http/server.sn», «library/std/memory/system.sn»,
-        «library/std/net/tcp.sn», «library/std/process/child.sn»
+        «library/std/net/tcp.sn», «library/std/process/child.sn»,
+        // The cycle counter exists on x86-64 and AArch64 only: a choice by
+        // architecture, not by operating system.
+        «library/std/intrinsics/intrinsics.sn»
     ];
     أرجع القائمة;
 }

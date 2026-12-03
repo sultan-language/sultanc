@@ -1,0 +1,162 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// Returns leave through the drop chain (docs/en/reference/ownership.md,
+// "Destruction"): each return enters it at the innermost owner in scope and
+// the chain destroys the owners below in reverse declaration order, shared by
+// every return. Each function below returns from many points: between owners
+// declared one after another, with the innermost owner moved out by the
+// return itself, before and after a local declared without a value is given
+// one, and from sibling scopes whose owners never meet. A missed destruction
+// grows the allocator's live bytes, a second one traps in the allocator, and
+// a destroyed value read again gives a wrong length.
+// Counterpart: tests/ar/language/ownership/drop_chain_returns.sn; no pair
+// directive: the interpreter does not use the std allocator whose counters
+// this reads.
+import std.os.allocation;
+
+def make(n: uint): string {
+    if ((n % 2) == 0) { return "even"; };
+    return "odd value";
+}
+
+def size(t: &string): int { return length(*t) as int; }
+
+// Twelve owners, a return after each: the return at k leaves k owners.
+def ladder(n: uint): int {
+    let a: string = make(n);
+    if (n == 0) { return size(&a); };
+    let b: string = make(n + 1);
+    if (n == 1) { return size(&a) + size(&b); };
+    let c: string = make(n);
+    if (n == 2) { return size(&c); };
+    let d: string = make(n + 1);
+    if (n == 3) { return size(&d) + 1; };
+    let e: string = make(n);
+    if (n == 4) { return size(&e) + 2; };
+    let f: string = make(n + 1);
+    if (n == 5) { return size(&f) + 3; };
+    let g: string = make(n);
+    if (n == 6) { return size(&g) + 4; };
+    let h: string = make(n + 1);
+    if (n == 7) { return size(&h) + 5; };
+    let i: string = make(n);
+    if (n == 8) { return size(&i) + 6; };
+    let j: string = make(n + 1);
+    if (n == 9) { return size(&j) + 7; };
+    let k: string = make(n);
+    if (n == 10) { return size(&k) + 8; };
+    let l: string = make(n + 1);
+    return size(&a) + size(&l);
+}
+
+// The return moves the innermost owner out: it is not destroyed, the owners
+// below it are.
+def moved_out(n: uint): string {
+    let first: string = make(n);
+    if (n == 1) { return first; };
+    let second: string = make(n + 1);
+    if (n == 2) { return second; };
+    let third: string = make(n);
+    if ((n % 2) == 0) { return third; };
+    return second;
+}
+
+// A local declared without a value: returns before and after it has one.
+def declared_later(n: uint): int {
+    let held: string = make(n);
+    let later: string;
+    if (n == 3) { return size(&held); };
+    if ((n % 2) == 0) {
+        later := make(n + 1);
+    } else {
+        later := make(n);
+    };
+    if (n == 5) { return size(&later); };
+    return size(&held) + size(&later);
+}
+
+// Sibling scopes: the owners of one block are gone before the other's exist.
+def siblings(n: uint): int {
+    let base: string = make(n);
+    if ((n % 2) == 0) {
+        let left: string = make(n + 1);
+        if (n == 4) { return size(&left); };
+    } else {
+        let right: string = make(n);
+        let more: string = make(n + 1);
+        if (n == 5) { return size(&right) + size(&more); };
+    };
+    return size(&base);
+}
+
+def round(n: uint): int {
+    let kept: string = moved_out(n);
+    return ladder(n % 13) + size(&kept) + declared_later(n % 7) + siblings(n % 9);
+}
+
+def expected_ladder(n: uint): int {
+    let even: int = 4;
+    let odd: int = 9;
+    if (n == 0) { return even; };
+    if (n == 1) { return odd + even; };
+    if (n == 2) { return even; };
+    if (n == 3) { return even + 1; };
+    if (n == 4) { return even + 2; };
+    if (n == 5) { return even + 3; };
+    if (n == 6) { return even + 4; };
+    if (n == 7) { return even + 5; };
+    if (n == 8) { return even + 6; };
+    if (n == 9) { return even + 7; };
+    if (n == 10) { return even + 8; };
+    if ((n % 2) == 0) { return even + odd; };
+    return odd + even;
+}
+
+def length_of(n: uint): int {
+    if ((n % 2) == 0) { return 4; };
+    return 9;
+}
+
+def expected_moved(n: uint): int {
+    if (n == 1) { return length_of(n); };
+    if (n == 2) { return length_of(n + 1); };
+    if ((n % 2) == 0) { return length_of(n); };
+    return length_of(n + 1);
+}
+
+def expected_later(n: uint): int {
+    if (n == 3) { return length_of(n); };
+    let later: mutable int = length_of(n);
+    if ((n % 2) == 0) { later := length_of(n + 1); };
+    if (n == 5) { return later; };
+    return length_of(n) + later;
+}
+
+def expected_siblings(n: uint): int {
+    if (n == 4) { return length_of(n + 1); };
+    if (n == 5) { return length_of(n) + length_of(n + 1); };
+    return length_of(n);
+}
+
+def expected(n: uint): int {
+    return expected_ladder(n % 13) + expected_moved(n) + expected_later(n % 7) + expected_siblings(n % 9);
+}
+
+def main(): int {
+    let warm_up: mutable int = 0;
+    let w: mutable uint = 0;
+    while (w < 13) { warm_up := warm_up + round(w); w := w + 1; }
+    let before: u64 = بايتات_حية_مخصص_النظام();
+    let wrong: mutable uint = 0;
+    let n: mutable uint = 0;
+    while (n < 20000) {
+        if (round(n) != expected(n)) { wrong := wrong + 1; };
+        n := n + 1;
+    }
+    let after: u64 = بايتات_حية_مخصص_النظام();
+    if (warm_up == 0) { return 1; };
+    if (wrong != 0) { return 2; };
+    if (after != before) { return 3; };
+    return 42;
+}

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-UNSUPPORTED]: `asm` is reserved and not part of SultanC: use `std.intrinsics`, or link a separately assembled object
+  --> tests/en/diagnostics/syntax/reject_asm_statement.sn:8:28..8:31
+   |
+ 8 | def main(): int { unsafe { asm "nop"; }; return 0; }
+   |                            ^^^
+   |

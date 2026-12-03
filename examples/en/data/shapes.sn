@@ -2,12 +2,12 @@
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
-type Shape =
-    | Square of int
-    | Rectangle of Point
-    | Triangle of Point
-;
+struct Point { x: int, y: int }
+enum Shape {
+    Square of int,
+    Rectangle of Point,
+    Triangle of Point,
+}
 
 def area(shape: Shape): int {
     match shape with

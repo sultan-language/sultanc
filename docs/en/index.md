@@ -22,10 +22,13 @@ The [README](README.md) gives a short overview of the project and its build rout
 | --- | --- |
 | [The `sultanc` command](reference/command-line.md) | Building the compiler, the standard library's location, compiling, running, checking, cross-compiling, the LLVM backend and diagnostics |
 | [Type system](reference/type-system.md) | Built-in and structural types, type identity, generics, numeric casts and wrapping arithmetic |
+| [Traits and implementations](reference/traits.md) | Traits, impls, a type's own methods, method calls through a trait or a type |
+| [Functions and calls](reference/functions-and-calls.md) | Named arguments, default arguments and parameter aliases |
 | [Ownership and destruction](reference/ownership.md) | Moves, borrows, copies, drop glue, temporaries, vector capacity and the allocator |
 | [Errors](reference/errors.md) | Results, propagation with `?`, `panic`, `std.error`, runtime failures and localized messages |
 | [Compile-time evaluation](reference/comptime.md) | `comptime`, declaration annotations and compile-time assertions |
 | [Modules and imports](reference/modules-and-imports.md) | Import forms, packages and module identity |
+| [Intrinsics](reference/intrinsics.md) | `std.intrinsics`: bit counts, byte swaps, rotations, spin hints, fences and the cycle counter; `asm` is rejected |
 | [Concurrency](reference/concurrency.md) | Threads, atomics, `Arc`, `Mutex`, `RwLock`, `Condvar`, `Once`, channels and the capture check |
 | [Formatting](reference/formatting.md) | `std.fmt`: format strings, arguments, custom formatters and the compile-time check |
 | [Standard library coverage](reference/std-coverage.md) | What std provides, module by module |
@@ -41,6 +44,7 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [MSIR and code generation](internals/msir-and-codegen.md) | The verified intermediate representation, the native and LLVM backends, and the linkers |
 | [Safety flow](internals/safety-flow.md) | How moves, borrows, lifetimes and escapes are checked |
 | [Ownership analysis](internals/ownership-analysis.md) | How initial MSIR states ownership and drop elaboration decides destruction |
+| [Language wave design](internals/language-wave-design.md) | The design of the 0.1.2 language wave and where the build differs |
 | [Interpreter](internals/interpreter.md) | `sultanc run`: execution model, memory model and host calls |
 | [Bootstrap](internals/bootstrap.md) | The roots (the WebAssembly seed, the frozen C Stage0), the N-1 and seed-bump policies, the build driver and the CI tiers |
 | [The compilation cache](internals/compile-cache.md) | What `sultanc` caches, the key, when nothing is stored and the limits |

@@ -1,8 +1,8 @@
 // Canonical target-neutral identities for compiler-internal allocation services.
 // Ordinary STD operations use compiled source declarations and symbolic calls;
 // these identities are reserved for compiler-owned storage services.
-عام نوع هوية_خدمة_تشغيل =
-    | تخصيص
-    | إعادة_تخصيص
-    | تحرير
-;
+عام تعداد هوية_خدمة_تشغيل {
+    تخصيص,
+    إعادة_تخصيص,
+    تحرير,
+}

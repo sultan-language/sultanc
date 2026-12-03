@@ -3,7 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: integers
-type Bytes = { a: u8, b: i8, c: u16 };
+@@derive(Copy, Clone)
+struct Bytes { a: u8, b: i8, c: u16 }
 
 def score(value: Bytes): i32 {
     return (value.a as i32) + (value.b as i32) + (value.c as i32);

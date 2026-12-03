@@ -7,7 +7,7 @@
 // returned, stored and compared, and a public alias is the same type.
 import "store.sn";
 
-type Session = { connection: *Handle, statements: vector *Statement };
+struct Session { connection: *Handle, statements: vector *Statement }
 
 def main(): int {
     let connection: *Connection = connect(4096);

@@ -1,0 +1,41 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/methods/method_on_type_parameter.sn
+// A dot call on a value of a type parameter calls a method of a trait its
+// bounds give it: a bound written inline (`T: Named`), one written in a
+// `where` clause, and a supertrait of the bound's trait (`Titled: Named`), on
+// a reference and on an element of a vector. Inside a trait's default body
+// `self` has the trait's `Self`, which implements the trait and its
+// supertraits.
+trait Named {
+    def code(self: &Self): int;
+}
+
+trait Titled: Named {
+    def title(self: &Self): int { return self.code() + 10; }
+}
+
+@@derive(Copy, Clone)
+struct point { x: int }
+
+impl Named for point {
+    def code(self: &Self): int { return self.x; }
+}
+
+impl Titled for point { }
+
+def code_of<T: Named>(value: &T): int { return value.code(); }
+
+def title_of<T: Titled>(value: &T): int { return value.title() + value.code(); }
+
+def first_code<T>(items: &vector T): int where T: Named {
+    return (*items)[0].code();
+}
+
+def main(): int {
+    let p: point = { x: 3 };
+    let points: vector point = [p];
+    // 3 + (13 + 3) + 3 + 20
+    return code_of(&p) + title_of(&p) + first_code(&points) + 20;
+}

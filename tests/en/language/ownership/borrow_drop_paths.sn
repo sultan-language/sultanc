@@ -20,7 +20,7 @@
 import std.os.allocation;
 import std.text.number;
 
-type pair = { left: string, right: string };
+struct pair { left: string, right: string }
 
 // Seven digits, on the heap.
 def payload(n: uint): string { return int_to_text((n + 1000000) as int); }

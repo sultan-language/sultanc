@@ -9,8 +9,8 @@ let ready: bool = (base == shifted) && !false;
 let stored: mutable int = base + (10 % 8) - 2;
 
 def main(): int {
-    if (ready && stored == 42) {
+    unsafe { if (ready && stored == 42) {
         return stored;
-    };
+    } };
     return 0;
 }

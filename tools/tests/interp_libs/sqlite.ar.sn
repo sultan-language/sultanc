@@ -2,7 +2,7 @@
 خارجي عرف sqlite3_libversion_number(): ص32;
 
 عرف الرئيسية(): عدد {
-    غير_آمن {
+    خطر {
         إذا (sqlite3_libversion_number() >= 3000000) { أرجع 42; };
     }
     أرجع 1;

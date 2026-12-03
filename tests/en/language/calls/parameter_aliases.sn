@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/parameter_aliases.sn
+// A parameter declares other spellings with `alias`, and a named argument may
+// use any of them: this English program names the parameters of an English
+// function by their Arabic aliases, and those of an Arabic-named function by
+// their Arabic names and their English aliases.
+def mix_steps(base alias الأساس: int, step alias الخطوة: int = 1, offset alias الإزاحة: int = 0): int {
+    return base * step + offset;
+}
+
+def ضاعف_القيمة(القيمة alias amount: int, المرات alias times: int = 2): int {
+    return القيمة * المرات;
+}
+
+def main(): int {
+    let a: int = mix_steps(3, الخطوة: 2);
+    let b: int = mix_steps(الأساس: 2, step: 5, الإزاحة: 1);
+    let c: int = ضاعف_القيمة(amount: 5);
+    let d: int = ضاعف_القيمة(القيمة: 4, times: 3);
+    let e: int = mix_steps(base: 0, offset: 3);
+    // 6 + 11 + 10 + 12 + 3
+    return a + b + c + d + e;
+}

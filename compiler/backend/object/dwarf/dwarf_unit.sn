@@ -193,9 +193,9 @@
 // DWARF consumers only query the location of each encoded function. Line,
 // lexical-scope and variable ranges are already owned by machine debug; the
 // encoded-origin vector must not be re-indexed or retained a second time.
-عام نوع فهرس_دوال_دوارف = {
+عام بنية فهرس_دوال_دوارف {
     المواضع: متجه اختياري طبيعي
-};
+}
 
 عام عرف ابن_فهرس_دوال_دوارف(
     المواضع: &متجه موضع_دالة_دوارف,

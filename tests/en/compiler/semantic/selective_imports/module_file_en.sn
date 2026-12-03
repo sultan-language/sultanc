@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/semantic/selective_imports/module_file_ar.sn
+// `from` names a module file as well as a folder, and a module std
+// re-exports from core (std.sync.atomic is core.sync.atomic) is reached
+// through std's path, as `import std.sync.atomic` reaches it.
+from std.sync.atomic import atomic_u32, atomic_u32_new;
+from core.sync.atomic import atomic_u32_load, memory_ordering;
+
+def main(): int {
+    let cell: atomic_u32 = atomic_u32_new(42);
+    return atomic_u32_load(&cell, memory_ordering.relaxed()) as int;
+}

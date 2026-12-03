@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-UNKNOWN-ARGUMENT-NAME
+// نظير: tests/ar/language/calls/reject_unknown_argument_name.sn
+// A named argument names no parameter of the function: `hieght` is none of
+// its spellings (the diagnostic suggests `height`).
+def area_of(width: int, height: int): int { return width * height; }
+
+def main(): int {
+    return area_of(2, hieght: 3);
+}

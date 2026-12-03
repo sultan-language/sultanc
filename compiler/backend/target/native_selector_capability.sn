@@ -2,11 +2,11 @@
 
 // Target registry resolves the full native target composition once. Selector consumers
 // map that canonical composition identity to the narrow ISA selector capability only.
-عام نوع قدرة_منتق_أصلي =
-    | ذراع_أربعة_وستون
-    | إكس_ستة_وثمانون_أربعة_وستون
-    | غير_متاحة
-;
+عام تعداد قدرة_منتق_أصلي {
+    ذراع_أربعة_وستون,
+    إكس_ستة_وثمانون_أربعة_وستون,
+    غير_متاحة,
+}
 
 عام عرف حل_قدرة_منتق_أصلي(الهدف: &واصف_هدف): قدرة_منتق_أصلي {
     طابق تركيب_الهدف_الأصلي(الهدف) مع

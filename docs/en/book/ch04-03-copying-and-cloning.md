@@ -44,7 +44,7 @@ as the original. A record whose fields are all plain is plain too:
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 def main(): int {
     let a: Point = { x: 1, y: 2 };

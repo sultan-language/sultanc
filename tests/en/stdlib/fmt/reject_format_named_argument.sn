@@ -2,8 +2,7 @@
 // خروج: 1
 // تشخيص: SULTANC-FORMAT-STRING
 // نظير: tests/ar/stdlib/fmt/reject_format_named_argument.sn
-// A named argument; std.fmt refers to arguments by position.
-// Named arguments are not supported.
+// `{name}` captures the local `name`, so the positional argument is unused.
 import std.fmt.fmt;
 
 def main(): int {

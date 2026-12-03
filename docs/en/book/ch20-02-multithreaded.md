@@ -51,7 +51,7 @@ worker, so at every moment exactly one thread owns each connection.
 <sub>Listing 20-3: the workers. Filename: src/main.sn</sub>
 
 ```sultan ignore
-def work(id: int, inbox: &receiver<tcp_stream>): void {
+def work(id: int, inbox: &receiver<tcp_stream>): unit {
     let done: mutable bool = false;
     while (!done) {
         match recv(inbox) with
@@ -67,7 +67,7 @@ def work(id: int, inbox: &receiver<tcp_stream>): void {
 def start_worker(id: int, workers: &mutable vector join_handle): option sender<tcp_stream> {
     let inbox: receiver<tcp_stream> = channel_receiver<tcp_stream>();
     let out: sender<tcp_stream> = sender_for(&inbox);
-    match spawn(fn(): void -> work(id, &inbox)) with
+    match spawn(fn(): unit -> work(id, &inbox)) with
     | result.ok(handle) -> {
         append(*workers, handle);
         return option.some(out);

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DYN-BY-VALUE
+// نظير: tests/en/language/surface/reject_str_by_value.sn
+// ليس لـ`نصي` حجم: يُستعار النص `&نصي`، أو يُملك `نص`
+// (docs/ar/reference/type-system.md، «شرائح النص و`نصي`»).
+عرف عد(النص: نصي): عدد { أرجع 0; }
+
+عرف الرئيسية(): عدد { أرجع 0; }

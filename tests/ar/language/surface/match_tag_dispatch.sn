@@ -7,13 +7,15 @@
 // (P6(0) before P6(x)), a failing payload test falls through to the final
 // wildcard, and a match over a high subrange of tags (W12..W16) dispatches
 // through a table offset by the lowest tag.
-نوع Code =
-    | C0 | C1 | C2 | C3 | C4 | C5
-    | P6 بنوع عدد | P7 بنوع عدد | C8 | C9 | P10 بنوع عدد | C11;
+تعداد Code {
+    C0, C1, C2, C3, C4, C5,
+    P6 بنوع عدد, P7 بنوع عدد, C8, C9, P10 بنوع عدد, C11,
+}
 
-نوع Wide =
-    | W0 | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9
-    | W10 | W11 | W12 | W13 | W14 | W15 | W16 | W17 | W18 | W19;
+تعداد Wide {
+    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9,
+    W10, W11, W12, W13, W14, W15, W16, W17, W18, W19,
+}
 
 عرف score(code: Code): عدد {
     طابق code مع

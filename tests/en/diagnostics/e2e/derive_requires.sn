@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-REQUIRES
+// نظير: tests/ar/diagnostics/e2e/derive_requires.sn
+// خرج-تشخيص-عربي: derive_requires.ar.stderr
+// خرج-تشخيص-إنجليزي: derive_requires.en.stderr
+// Deriving Copy alone for a type without Clone: the error is at the trait in
+// the derive list.
+@@derive(Copy)
+struct knob { x: int }
+
+def main(): int { return 0; }

@@ -3,14 +3,14 @@
 import std.io.println;
 import std.text.number;
 
-type Account = { owner: string, balance: int };
+struct Account { owner: string, balance: int }
 
 def open_account(owner: string, deposit: int): Account {
     let account: Account = { owner: owner, balance: deposit };
     return account;
 }
 
-def deposit(account: &mutable Account, amount: int): void {
+def deposit(account: &mutable Account, amount: int): unit {
     (*account).balance := (*account).balance + amount;
 }
 

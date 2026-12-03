@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-ARGUMENT-COUNT
+// نظير: tests/ar/language/generics/reject_sized_type_arguments.sn
+// `Sized` is core's marker trait and takes no type argument.
+def keep<T: Sized<int>>(x: &T): int {
+    return 0;
+}
+
+def main(): int { return 0; }

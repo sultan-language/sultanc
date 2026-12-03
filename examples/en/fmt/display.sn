@@ -6,8 +6,10 @@
 import std.fmt.fmt;
 import std.io.print_formatted;
 
-type Currency = | Riyal | Dollar;
-type Money = { cents: int, currency: Currency };
+@@derive(Copy, Clone)
+enum Currency { Riyal, Dollar }
+@@derive(Copy, Clone)
+struct Money { cents: int, currency: Currency }
 
 def show_money(m: &Money, f: &mutable formatter): result uint, fmt_error {
     let code: mutable string = "SAR";

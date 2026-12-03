@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-UNKNOWN-ASSOCIATED-TYPE
+// نظير: tests/ar/language/traits/reject_self_unknown_associated_type.sn
+// `Self.Key` in a trait names an associated type of the trait or of one of
+// its supertraits; neither declares Key.
+trait Source {
+    type Item;
+    def first(self: &Self): Self.Item;
+}
+
+trait Counted: Source {
+    def key(self: &Self): Self.Key;
+}
+
+def main(): int { return 0; }

@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
-type Point = { x: int, y: int };
-type Box = { start: Point, end: Point };
+struct Point { x: int, y: int }
+struct Box { start: Point, end: Point }
 
 def main(): int {
     let left: Point = { x: 10, y: 11 };

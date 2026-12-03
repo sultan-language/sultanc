@@ -77,7 +77,7 @@ import std.net.socket_address;
 import std.net.tcp;
 import std.fs.read_file;
 
-def handle_connection(stream: tcp_stream): void {
+def handle_connection(stream: tcp_stream): unit {
     let buffer: mutable vector u8 = [];
     for (let i: mutable int = 0; i < 1024; i := i + 1) {
         append(buffer, 0 as u8);

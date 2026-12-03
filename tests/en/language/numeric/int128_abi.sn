@@ -1,0 +1,42 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/numeric/int128_abi.sn
+// 128-bit integers across calls (docs/en/reference/type-system.md,
+// "128-bit integers"): arguments in register pairs and on the stack, after an
+// odd number of word arguments, mixed with floats, in records passed and
+// returned by value, through a function value and a closure capturing one.
+struct Pair { first: u128, second: u128 }
+struct Halves { low: u64, high: i64 }
+
+// Nine 128-bit arguments and one word: past the argument registers of every
+// target, so some travel on the stack, each at 16-byte alignment.
+def many(a1: u128, a2: u128, a3: u128, a4: u128, k: int, a5: u128, a6: u128, a7: u128, a8: u128, a9: u128): u128 {
+    return a1 + 2 * a2 + 3 * a3 + 4 * a4 + 5 * a5 + 6 * a6 + 7 * a7 + 8 * a8 + 9 * a9 + (k as u128);
+}
+
+def after_odd(x: int, a: i128, y: int, b: i128, z: int): i128 {
+    return (x as i128) + a + (y as i128) + b + (z as i128);
+}
+
+def pair_of(a: i128, b: u128): Pair { return { first: (a as u128) ^ (b >> 1), second: b }; }
+def swap_pair(p: Pair): Pair { return { first: p.second & (p.first | (p.first >> 1)), second: p.first }; }
+def halves(v: i128): Halves { return { low: v as u64, high: (v >> 64) as i64 }; }
+def add(a: i128, b: i128): i128 { return a + b; }
+def mixed(p: f64, a: u128, k: int, q: f64): u128 { return a + (k as u128) + ((p + q + q) as u128); }
+
+def main(): int {
+    if (many(1267650600228229401496703205376, 1267650600228229401496703209745, 1267650600228229401496703214114, 1267650600228229401496703218483, 7, 1267650600228229401496703222852, 1267650600228229401496703227221, 1267650600228229401496703231590, 1267650600228229401496703235959, 1267650600228229401496703240328) != 57044277010270323067351645290487) { return 1; };
+    if (after_odd(1, (-1208925819614629174706176), 2, 1237940039285380274899124224, 3) != 1236731113465765645724418054) { return 2; };
+    if (swap_pair(pair_of((-170141183460469231731687303715884105727 - 1), 340282366920938463463374607431768211455)).first != 340282366920938463463374607431768211455 || swap_pair(pair_of(1, 2)).second != 0) { return 3; };
+    if (swap_pair(pair_of((-1267650600228229401496703205376), 2535301200456458802993406410752)).first != 2535301200456458802993406410752) { return 4; };
+    if (halves((-1180591620717411303429)).high != (-65) || halves(5).low != 5) { return 5; };
+    let f: fn(i128, i128): i128 = add;
+    if (f(170141183460469231731687303715884105724, 3) != 170141183460469231731687303715884105727) { return 6; };
+    let offset: i128 = 633825300114114700748351602688;
+    let g: fn(i128): i128 = fn(x: i128): i128 -> x + offset;
+    if (g(1) != 633825300114114700748351602689) { return 7; };
+    if (mixed(1.5, 1329227995784915872903807060280344576, 2, 0.25) != 1329227995784915872903807060280344580) { return 8; };
+    return 42;
+}

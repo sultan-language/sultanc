@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: guard_moves_binding.en.stderr
 // The guard borrows the bindings: it cannot move the payload, which still
 // belongs to the scrutinee when the guard fails.
-type Named = | One of string | Nothing;
+enum Named { One of string, Nothing }
 def take(s: string): int { return length(s) as int; }
 def f(n: Named): int {
     match n with

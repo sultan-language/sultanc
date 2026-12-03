@@ -12,7 +12,7 @@
 // اختبر_مراجع_محلية_بإل_إل_في_إم_دون_تحسين), where every local stays in its
 // frame slot.
 
-type Choice = | First | Second;
+enum Choice { First, Second }
 
 let primes: vector int = [2, 3, 5, 7];
 

@@ -1,0 +1,19 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=ar
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: int128_shift_ar.stderr
+// نظير: tests/ar/runtime/failure/int128_shift_ar.sn
+// A 128-bit shift by 128 or more stops the program through the panic path
+// (docs/en/reference/errors.md, "Runtime checks"), with the amount and the
+// width: the frame "the program stopped", then the kind and the place, exit
+// status 1.
+def shift(value: u128, amount: u128): u128 {
+    return value >> amount;
+}
+
+def main(): int {
+    return shift(1, 128) as int;
+}

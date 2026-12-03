@@ -1,9 +1,11 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
 // نظير: tests/en/diagnostics/e2e/plain_bound_owning_keys.sn
 // خرج-تشخيص-عربي: plain_bound_owning_keys.ar.stderr
 // خرج-تشخيص-إنجليزي: plain_bound_owning_keys.en.stderr
-// A generic function that copies its keys takes only plain keys: named at the call.
+// الدالة العامة التي تنسخ مفاتيحها من تخزين مستعار تعلن `م: نسخ`، و`نص` ليس
+// `نسخ`: فيُرفض الاستدعاء عند الحجة. وقبل إعلان القيد كان القيد البسيط المستنتج
+// يرفضه بـ SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE.
 استورد المكتبة.مجموعات.خريطة_شجرية;
 استورد المكتبة.نصوص.مقارنة;
 

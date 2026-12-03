@@ -6,8 +6,8 @@
 // قراءة حقل من تخزين له موضع (محلي مالك، معامل، متجه عام، فك مرجع، عنصر
 // متجه) تحمّل ذلك الحقل وحده عبر الإسقاطات المتداخلة؛ القيم المقروءة هي نفسها
 // قبل الكتابة وبعدها، وحين تنقل قراءة الحقل المالك.
-نوع Point = { x: عدد, y: عدد };
-نوع Shape = { name: نص, corner: Point, points: متجه Point, tags: متجه نص };
+بنية Point { x: عدد, y: عدد }
+بنية Shape { name: نص, corner: Point, points: متجه Point, tags: متجه نص }
 
 ليكن origin: متغير متجه عدد = [3, 4];
 
@@ -46,7 +46,7 @@
     total := total + through_ref(&s);
     ليكن i: متغير طبيعي = 0;
     طالما (i < (الطول(s.points) مثل طبيعي)) { total := total + s.points[i].x; i := i + 1; }
-    غير_آمن { origin[1] := 5; total := total + origin[0] + origin[1]; }
+    خطر { origin[1] := 5; total := total + origin[0] + origin[1]; }
     ليكن copy: Shape = make(2);
     total := total + by_value(copy);
     ليكن n: نص = take_name(make(0));

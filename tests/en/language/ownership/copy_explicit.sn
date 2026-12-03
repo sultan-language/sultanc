@@ -1,0 +1,59 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/copy_explicit.sn
+// A struct or an enum is Copy through @@derive(Copy, Clone) or a written
+// impl, and a read of a Copy value copies it: the original stays usable.
+// Tuples and options of Copy members are Copy too.
+@@derive(Copy, Clone)
+struct spot { across: int, down: int }
+
+@@derive(Copy, Clone)
+enum heading { north, east of int }
+
+struct weight_mark { weight: int }
+
+impl Clone for weight_mark {
+    def clone(self: &Self): Self { return *self; }
+}
+
+impl Copy for weight_mark { }
+
+def shifted(at: spot, by: int): spot {
+    return { across: at.across + by, down: at.down };
+}
+
+def steps(h: heading): int {
+    match h with
+    | heading.north -> { return 1; }
+    | heading.east(n) -> { return n; };
+}
+
+def main(): int {
+    let a: spot = { across: 3, down: 4 };
+    let b: spot = a;
+    let c: spot = shifted(a, 10);
+    if (a.across + b.down + c.across != 20) { return 1; };
+    let h: heading = heading.east(5);
+    let g: heading = h;
+    if (steps(h) + steps(g) != 10) { return 2; };
+    let m: weight_mark = { weight: 7 };
+    let n: weight_mark = m;
+    if (m.weight + n.weight != 14) { return 3; };
+    let both: (spot, weight_mark) = (a, m);
+    let again: (spot, weight_mark) = both;
+    match both with
+    | (s, k) -> { if (s.across + k.weight != 10) { return 4; }; };
+    match again with
+    | (s, k) -> { if (s.down + k.weight != 11) { return 5; }; };
+    let maybe: option spot = some(b);
+    let other: option spot = maybe;
+    match maybe with
+    | some(s) -> { if (s.down != 4) { return 6; }; }
+    | none -> { return 7; };
+    match other with
+    | some(s) -> { if (s.across != 3) { return 8; }; }
+    | none -> { return 9; };
+    // 3 + 4 + 3 + 4 + 7 + 7 + 14
+    return a.across + a.down + b.across + c.down + m.weight + n.weight + 14;
+}

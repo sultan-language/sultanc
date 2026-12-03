@@ -15,14 +15,15 @@
 // libraries and every WebAssembly and SPIR-V link that needed merging were
 // reported as supported and handed to ld.lld, nld, avr-ld, msp430-ld,
 // wasm-ld or spirv-link.
-عام نوع هوية_مزود_ربط =
-    | إلف
-    | ماتشو
-    | كوف
-    | ويب_أسمبلي
-    | سبير_في
-    | غير_متاح
-;
+@@اشتق(تساوي)
+عام تعداد هوية_مزود_ربط {
+    إلف,
+    ماتشو,
+    كوف,
+    ويب_أسمبلي,
+    سبير_في,
+    غير_متاح,
+}
 
 عام عرف مزود_ربط_للهدف(الهدف: &واصف_هدف): هوية_مزود_ربط {
     طابق (*الهدف).صيغة_الكائن مع

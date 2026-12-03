@@ -4,15 +4,15 @@
 
 // Callers describe value-location semantics. This module alone selects the
 // concrete DW_OP encoding (compact register opcodes versus extended forms).
-عام نوع عملية_تعبير_دوارف =
-    | سجل بنوع طبيعي
-    | سجل_بإزاحة بنوع (طبيعي, عدد)
-    | عنوان_مفهرس بنوع طبيعي
-    | عنوان_رمزي بنوع (قاعدة_عنوان_دوارف, طبيعي)
+عام تعداد عملية_تعبير_دوارف {
+    سجل بنوع طبيعي,
+    سجل_بإزاحة بنوع (طبيعي, عدد),
+    عنوان_مفهرس بنوع طبيعي,
+    عنوان_رمزي بنوع (قاعدة_عنوان_دوارف, طبيعي),
     // A WebAssembly local: its value is the variable's value (false) or the
     // address of the variable's storage (true).
-    | محلي_ويب_أسمبلي بنوع (طبيعي, منطقي)
-;
+    محلي_ويب_أسمبلي بنوع (طبيعي, منطقي),
+}
 
 عام عرف ألحق_عملية_تعبير_دوارف(
     ب: &متغير متجه ط8,

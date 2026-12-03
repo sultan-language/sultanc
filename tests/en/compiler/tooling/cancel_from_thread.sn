@@ -13,7 +13,7 @@ import compiler.frontend.module_loading.logical_environment;
 import std.thread.thread;
 import std.sync.arc;
 
-def cancel_later(token: &arc<حالة_إلغاء_واجهة>): void {
+def cancel_later(token: &arc<حالة_إلغاء_واجهة>): unit {
     sleep(0, 200000000);
     اطلب_إلغاء_واجهة(arc_get(token));
 }
@@ -27,7 +27,7 @@ def main(): int {
         let request: طلب_واجهة_وحدة = { البيئة: env, المفتاح_الجذري: key, احتفظ_بحقائق_الأدوات: true };
         let token: arc<حالة_إلغاء_واجهة> = arc_new(حالة_إلغاء_واجهة_جديدة());
         let reader: arc<حالة_إلغاء_واجهة> = arc_clone(&token);
-        match spawn(fn(): void -> cancel_later(&reader)) with
+        match spawn(fn(): unit -> cancel_later(&reader)) with
         | result.err(_) -> { return 2; }
         | result.ok(handle) -> {
             let joined: mutable join_handle = handle;

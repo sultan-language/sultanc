@@ -1,4 +1,4 @@
-type Holder = { items: vector int };
+struct Holder { items: vector int }
 def make(): Holder {
     let items: vector int = [40, 2];
     let holder: Holder = { items: items };

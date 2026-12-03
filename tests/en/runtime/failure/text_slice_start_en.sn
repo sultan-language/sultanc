@@ -13,6 +13,6 @@
 def main(): int {
     let text: string = "hello world";
     let start: int = 12;
-    let part: &string = &text[start..];
+    let part: &str = &text[start..];
     return length(*part);
 }

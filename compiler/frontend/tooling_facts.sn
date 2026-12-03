@@ -15,12 +15,13 @@
 //   الأنواع  false when no Type, Pattern or SSF facts exist for it because a
 //            phase stopped.
 // The diagnostics in تشخيصات_الأدوات say why, at their own spans.
-عام نوع اكتمال_مصدر_أدوات = {
+@@اشتق(نسخ، استنساخ)
+عام بنية اكتمال_مصدر_أدوات {
     المصدر: طبيعي,
     التحميل: منطقي,
     الأسماء: منطقي,
     الأنواع: منطقي
-};
+}
 
 // المصادر_الناقصة lists only incomplete sources; an empty list means every
 // analysed source is complete (its diagnostics may still report errors).
@@ -28,21 +29,22 @@
 // الأنواع_متوقفة: the last resort was taken: a phase failed in a way that no
 // single source accounts for, so no source has Type facts (every entry of
 // المصادر_الناقصة then says so).
-عام نوع حقائق_أدوات_واجهة = {
+عام بنية حقائق_أدوات_واجهة {
     علاقات_الاستيراد: متجه علاقة_استيراد_وحدة,
     المصادر_الناقصة: متجه اكتمال_مصدر_أدوات,
     الاستيرادات_الفاشلة: متجه نطاق,
     الأنواع_متوقفة: منطقي
-};
+}
 
 // What a tooling request recorded instead of stopping while it loaded the
 // modules: sources that did not load whole, sources whose tokens could not be
 // read (they stand as empty modules), and the failed import statements.
-عام نوع إخفاقات_تحميل_أدوات = {
+@@اشتق(استنساخ)
+عام بنية إخفاقات_تحميل_أدوات {
     بلا_تحميل: متجه طبيعي,
     بلا_تصريحات: متجه طبيعي,
     الاستيرادات: متجه نطاق
-};
+}
 
 عام عرف إخفاقات_تحميل_أدوات_جديدة(): إخفاقات_تحميل_أدوات {
     ليكن بلا_تحميل: متجه طبيعي = [];

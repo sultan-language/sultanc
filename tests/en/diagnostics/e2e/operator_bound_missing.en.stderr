@@ -1,0 +1,7 @@
+error[SULTANC-BOUND-MISSING]: `<` is not available for `T`: add the bound `T: Ord`
+  --> tests/en/diagnostics/e2e/operator_bound_missing.sn:9:43..9:48
+   |
+ 9 | def smaller<T>(a: T, b: T): bool { return a < b; }
+   |                                           ^^^^^
+   |
+  = help: add the bound to the type parameter's declaration

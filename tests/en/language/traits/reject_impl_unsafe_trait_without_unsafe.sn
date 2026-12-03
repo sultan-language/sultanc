@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-UNSAFE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_unsafe_trait_without_unsafe.sn
+// An `unsafe trait` states a promise the compiler cannot check: each impl of
+// it is written `unsafe impl`, where its author makes the promise.
+unsafe trait Trusted {
+    def level(self: &Self): int;
+}
+struct point { x: int }
+impl Trusted for point {
+    def level(self: &Self): int { return self.x; }
+}
+
+def main(): int { return 0; }

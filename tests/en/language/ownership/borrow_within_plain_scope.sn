@@ -13,8 +13,8 @@
 // local of the enclosing block read after an inner block, references to
 // outer locals stored into a record member and appended to a vector in an
 // inner block, and a closure that copies a block's value.
-type Pair = { a: int, b: int };
-type Holder = { item: &int };
+struct Pair { a: int, b: int }
+struct Holder { item: &int }
 
 def read_in_branch(flag: bool): int {
     let outer: int = 0;

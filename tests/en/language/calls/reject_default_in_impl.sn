@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-DEFAULT-IN-IMPL
+// نظير: tests/ar/language/calls/reject_default_in_impl.sn
+// An impl's method takes the trait method's defaults: it declares none of
+// its own.
+trait Area_shape {
+    def area(self: &Self, scale: int): int;
+}
+
+struct square_shape { side: int }
+
+impl Area_shape for square_shape {
+    def area(self: &Self, scale: int = 1): int { return self.side * self.side * scale; }
+}
+
+def main(): int {
+    let s: square_shape = { side: 2 };
+    return s.area(1);
+}

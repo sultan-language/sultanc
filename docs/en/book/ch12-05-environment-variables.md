@@ -19,7 +19,7 @@ import std.debug.assert;
 import std.text.search;
 import std.text.transform;
 
-public type Config = { query: string, file_path: string, ignore_case: bool };
+public struct Config { query: string, file_path: string, ignore_case: bool }
 
 public def build_config(args: &vector string, ignore_case: bool): result Config, string {
     if (length(*args) < 3) {
@@ -57,7 +57,7 @@ public def search_case_insensitive(query: &string, contents: &string): vector st
 }
 
 @@test
-def one_result(): void {
+def one_result(): unit {
     let contents: string = "Slow and steady.\nsafe, fast, productive.\nPick three.";
     let found: vector string = search(&"fast", &contents);
     assert(length(found) == 1);
@@ -65,21 +65,21 @@ def one_result(): void {
 }
 
 @@test
-def case_sensitive(): void {
+def case_sensitive(): unit {
     let contents: string = "Fast cars.\nsafe, fast, productive.\nFASTER still.";
     let found: vector string = search(&"fast", &contents);
     assert(length(found) == 1);
 }
 
 @@test
-def case_insensitive(): void {
+def case_insensitive(): unit {
     let contents: string = "Fast cars.\nsafe, fast, productive.\nFASTER still.";
     let found: vector string = search_case_insensitive(&"fast", &contents);
     assert(length(found) == 3);
 }
 
 @@test
-def too_few_arguments(): void {
+def too_few_arguments(): unit {
     let args: vector string = ["finder", "fast"];
     match build_config(&args, false) with
     | result.ok(_) -> { assert(false); }

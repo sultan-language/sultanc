@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/language/surface/struct_fields.sn
-type Pair = { left: int, right: int };
+struct Pair { left: int, right: int }
 
 def main(): int {
     let pair: mutable Pair = { left: 40, right: 1 };

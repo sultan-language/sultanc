@@ -4,5 +4,5 @@
 // نظير: tests/ar/language/opaque/reject_field_by_value.sn
 // A record field of an opaque type.
 type Db = opaque;
-type Holder = { db: Db };
+struct Holder { db: Db }
 def main(): int { return 0; }

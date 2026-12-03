@@ -1,0 +1,23 @@
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`range 1..9`⁩ لم تعد مقبولة؛ اكتب ⁨`1..=9`⁩
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:14:7..14:17
+    |
+ 14 |     | range 1..9 -> { return 1; }
+    |       ^^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`range 10..=99`⁩ لم تعد مقبولة؛ اكتب ⁨`10..=99`⁩
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:15:7..15:20
+    |
+ 15 |     | range 10..=99 -> { return range; }
+    |       ^^^^^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة
+
+خطأ[SULTANC-SYNTAX-RENAMED-SPELLING]: التهجئة ⁨`range 100..`⁩ لم تعد مقبولة؛ اكتب ⁨`100..`⁩
+  --> tests/en/diagnostics/renamed/renamed_patterns_and_constructors.sn:16:7..16:18
+    |
+ 16 |     | range 100.. -> { return 3; }
+    |       ^^^^^^^^^^^
+    |
+  = مساعدة: اكتب التهجئة الجديدة

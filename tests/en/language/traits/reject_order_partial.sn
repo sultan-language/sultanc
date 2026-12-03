@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-ORDER-PARTIAL
+// نظير: tests/ar/language/traits/reject_order_partial.sn
+// A float type is only PartialOrd (a NaN is unordered): a bound asking for
+// Ord does not hold for it.
+def largest<T: Ord + Copy>(a: T, b: T): T {
+    if (a < b) { return b; };
+    return a;
+}
+
+def main(): int {
+    let x: f64 = largest(1.5, 2.5);
+    return 0;
+}

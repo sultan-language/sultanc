@@ -7,7 +7,7 @@
 // `ok(x)` and `err(e)`, in expressions (arguments, returns, locals, record
 // fields, vector elements) and in patterns, where they are constructors, not
 // names. The qualified forms keep working beside them.
-type Reading = { value: option int, count: int };
+struct Reading { value: option int, count: int }
 
 def half(n: int): option int {
     if (n % 2 != 0) { return none; };
@@ -16,7 +16,7 @@ def half(n: int): option int {
 
 def parse_digit(c: char): result int, string {
     match c with
-    | range '0'..'9' -> { return ok(((c as u32) - ('0' as u32)) as int); }
+    | '0'..='9' -> { return ok(((c as u32) - ('0' as u32)) as int); }
     | _ -> { return err("not a digit"); };
 }
 

@@ -72,6 +72,13 @@
 عام عرف نص_سبب_سبب_تنسيق_وسيط_غير_مستخدم(): نص { أرجع «The call passes an argument the format string never uses»; }
 عام عرف نص_سبب_سبب_تنسيق_نوع_غير_مناسب(): نص { أرجع «The placeholder's format type does not apply to the argument it formats»; }
 عام عرف نص_سبب_سبب_تنسيق_عدد_غير_صالح(): نص { أرجع «A width or precision taken from an argument needs an integer argument»; }
+عام عرف نص_سبب_سبب_تنسيق_اسم_غير_معروف(): نص { أرجع «No argument or local is named by this placeholder»; }
+عام عرف نص_سبب_سبب_تنسيق_اسم_مكرر(): نص { أرجع «Two named arguments have the same name»; }
+عام عرف نص_سبب_سبب_تنسيق_موضعي_بعد_مسمى(): نص { أرجع «A positional argument follows a named argument; positional arguments come first»; }
+عام عرف نص_سبب_سبب_حزمة_شكل_غير_مدعوم(): نص { أرجع «The lanes of a SIMD type fill 128 bits: f32, i32 and u32 by 4; f64, i64 and u64 by 2; i16 and u16 by 8; i8 and u8 by 16»; }
+عام عرف نص_سبب_سبب_حزمة_بلا_استيراد(): نص { أرجع «A SIMD type needs std.simd imported (import std.simd)»; }
+عام عرف نص_سبب_سبب_تنسيق_التقاط_بلا_عرض(): نص { أرجع «The captured value's type does not implement Display (or Debug, for {x:?})»; }
+عام عرف نص_سبب_سبب_تنسيق_التقاط_بلا_حرفي(): نص { أرجع «A placeholder captures a local, so the arguments must be a vector literal»; }
 عام عرف نص_سبب_سبب_وقت_الترجمة_هدف_غير_معروف(): نص { أرجع «Compile-time evaluation does not recognize the selected target»; }
 عام عرف نص_سبب_سبب_وقت_الترجمة_ناتج_غير_قابل_للتمثيل(): نص { أرجع «The compile-time result cannot be represented as a constant of the expected type»; }
 
@@ -502,7 +509,7 @@
     | سبب_تشخيص.سبب_نوع_غير_صحيح_نوع_تعريف -> { أرجع «The type definition violates type-declaration requirements»; }
     | سبب_تشخيص.سبب_نوع_معتم_يحجب_نوعا_مرئيا -> { أرجع «A type with this name is visible here, so this declaration would stop aliasing it and declare an opaque type»; }
     | سبب_تشخيص.سبب_أمان_عدد_إلى_مؤشر_خام -> { أرجع «An integer converted to a raw pointer names memory the program never checked»; }
-    | سبب_تشخيص.سبب_أمان_مؤشر_خام_إلى_نوع_آخر -> { أرجع «A raw pointer converted to a pointer of another pointee type (or to or from *void) reads its memory as a type it may not hold»; }
+    | سبب_تشخيص.سبب_أمان_مؤشر_خام_إلى_نوع_آخر -> { أرجع «A raw pointer converted to a pointer of another pointee type (or to or from *unit) reads its memory as a type it may not hold»; }
     | سبب_تشخيص.سبب_أمان_إضافة_متغير_لمؤشر_خام -> { أرجع «A cast from *T to *mutable T allows writes through a pointer that only allowed reads»; }
     | سبب_تشخيص.سبب_نوع_مفقود_اسم_ربط_اسم -> { أرجع «The required name binding is missing during type checking»; }
     | سبب_تشخيص.سبب_نوع_مفقود_اسم_هوية -> { أرجع «The required name identity is missing during type checking»; }
@@ -593,6 +600,13 @@
     | سبب_تشخيص.سبب_تنسيق_وسيط_غير_مستخدم -> { أرجع نص_سبب_سبب_تنسيق_وسيط_غير_مستخدم(); }
     | سبب_تشخيص.سبب_تنسيق_نوع_غير_مناسب -> { أرجع نص_سبب_سبب_تنسيق_نوع_غير_مناسب(); }
     | سبب_تشخيص.سبب_تنسيق_عدد_غير_صالح -> { أرجع نص_سبب_سبب_تنسيق_عدد_غير_صالح(); }
+    | سبب_تشخيص.سبب_تنسيق_اسم_غير_معروف -> { أرجع نص_سبب_سبب_تنسيق_اسم_غير_معروف(); }
+    | سبب_تشخيص.سبب_تنسيق_اسم_مكرر -> { أرجع نص_سبب_سبب_تنسيق_اسم_مكرر(); }
+    | سبب_تشخيص.سبب_تنسيق_موضعي_بعد_مسمى -> { أرجع نص_سبب_سبب_تنسيق_موضعي_بعد_مسمى(); }
+    | سبب_تشخيص.سبب_حزمة_شكل_غير_مدعوم -> { أرجع نص_سبب_سبب_حزمة_شكل_غير_مدعوم(); }
+    | سبب_تشخيص.سبب_حزمة_بلا_استيراد -> { أرجع نص_سبب_سبب_حزمة_بلا_استيراد(); }
+    | سبب_تشخيص.سبب_تنسيق_التقاط_بلا_عرض -> { أرجع نص_سبب_سبب_تنسيق_التقاط_بلا_عرض(); }
+    | سبب_تشخيص.سبب_تنسيق_التقاط_بلا_حرفي -> { أرجع نص_سبب_سبب_تنسيق_التقاط_بلا_حرفي(); }
     | سبب_تشخيص.سبب_وقت_الترجمة_ناتج_غير_متوقع -> { أرجع «Compile-time evaluation returned an unexpected result»; }
     | سبب_تشخيص.سبب_وقت_الترجمة_هدف_غير_معروف -> { أرجع نص_سبب_سبب_وقت_الترجمة_هدف_غير_معروف(); }
     | سبب_تشخيص.سبب_وقت_الترجمة_ناتج_غير_قابل_للتمثيل -> { أرجع نص_سبب_سبب_وقت_الترجمة_ناتج_غير_قابل_للتمثيل(); }
@@ -764,4 +778,8 @@
     | سبب_تشخيص.سبب_مترجم_سي_خرج_بحالة -> { أرجع «The system C compiler exited with a failure status (the status is given)»; }
     | سبب_تشخيص.سبب_مترجم_سي_أنهته_إشارة -> { أرجع «The system C compiler was ended by a signal (the signal number is given)»; }
     | سبب_تشخيص.سبب_جسون_نوع_حقل_غير_قابل_للاشتقاق -> { أرجع «JSON derivation supports integers, floats, booleans, characters, strings, named types without type arguments, and vectors and options of these»; }
+    | سبب_تشخيص.سبب_اشتقاق_نسخ_ضمني -> { أرجع «A read moves a value whose type is not Copy, and the value is used after this read»; }
+    | سبب_تشخيص.سبب_اشتقاق_استنساخ_ضمني -> { أرجع «A clone needs the type to implement Clone»; }
+    | سبب_تشخيص.سبب_اشتقاق_قيد_عادي_مستنتج -> { أرجع «The generic function copies a value of its type parameter out of borrowed storage, which needs the bound Copy»; }
+    | سبب_تشخيص.سبب_اشتقاق_مساواة_ضمنية -> { أرجع «== of an enum needs the enum to implement `Eq`»; }
 }

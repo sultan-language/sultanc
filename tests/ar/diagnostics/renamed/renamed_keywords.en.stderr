@@ -1,0 +1,95 @@
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `وحدة` was renamed; write `وحدة_نمطية`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:12:1..12:5
+    |
+ 12 | وحدة أدوات { en: tools };
+    | ^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غير_موقع` was renamed; write `طبيعي`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:15:24..15:32
+    |
+ 15 |     ليكن العداد: متغير غير_موقع = 0;
+    |                        ^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غ8` was renamed; write `ط8`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:16:18..16:20
+    |
+ 16 |     ليكن البايت: غ8 = 1;
+    |                  ^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غ16` was renamed; write `ط16`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:17:18..17:21
+    |
+ 17 |     ليكن الكلمة: غ16 = 2;
+    |                  ^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غ32` was renamed; write `ط32`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:18:19..18:22
+    |
+ 18 |     ليكن الواسعة: غ32 = 3;
+    |                   ^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غ64` was renamed; write `ط64`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:19:18..19:21
+    |
+ 19 |     ليكن الأوسع: غ64 = 4;
+    |                  ^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `تابع_حلقة` was renamed; write `استمر`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:22:29..22:38
+    |
+ 22 |         إذا (العداد == 2) { تابع_حلقة; };
+    |                             ^^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `اخرج_من_حلقة` was renamed; write `اخرج`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:23:29..23:41
+    |
+ 23 |         إذا (العداد == 5) { اخرج_من_حلقة; };
+    |                             ^^^^^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `وقت_الترجمة` was renamed; write `ترجمة`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:25:24..25:35
+    |
+ 25 |     ليكن الثابت: عدد = وقت_الترجمة { 40 + 2 };
+    |                        ^^^^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غير_آمن` was renamed; write `خطر`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:27:5..27:12
+    |
+ 27 |     غير_آمن { ليكن ب: ط8 = *الخام; };
+    |     ^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `غير_معرف` was renamed; write `مجهول`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:28:23..28:31
+    |
+ 28 |     ليكن لاحقا: عدد = غير_معرف;
+    |                       ^^^^^^^^
+    |
+  = help: write the new spelling
+
+error[SULTANC-SYNTAX-RENAMED-SPELLING]: the spelling `عدد_عائم` was renamed; write `عائم`
+  --> tests/ar/diagnostics/renamed/renamed_keywords.sn:29:17..29:25
+    |
+ 29 |     ليكن تقريب: عدد_عائم = 1;
+    |                 ^^^^^^^^
+    |
+  = help: write the new spelling

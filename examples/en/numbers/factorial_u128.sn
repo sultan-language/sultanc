@@ -1,0 +1,17 @@
+// 128-bit integers: 30! does not fit in 64 bits, but fits in u128.
+import std.io.println;
+import std.text.number;
+
+def factorial(n: u128): u128 {
+    let result: mutable u128 = 1;
+    let i: mutable u128 = 2;
+    while (i <= n) { result := result * i; i := i + 1; }
+    return result;
+}
+
+def main(): int {
+    println(u128_to_text(factorial(30)));
+    let smallest: i128 = -170141183460469231731687303715884105728;
+    println(i128_to_text(smallest));
+    return 0;
+}

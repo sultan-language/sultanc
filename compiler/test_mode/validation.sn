@@ -33,21 +33,22 @@
 // of nothing or `نتيجة عدد, فشل` (std.error.failure's فشل).
 
 // What a discovered test is, by the rules.
-عام نوع حكم_اختبار =
+@@اشتق(نسخ، استنساخ)
+عام تعداد حكم_اختبار {
     // A valid test returning nothing.
-    | بلا_ناتج
+    بلا_ناتج,
     // A valid test returning `نتيجة عدد, فشل`.
-    | بنتيجة
+    بنتيجة,
     // SULTANC-TEST-PARAMETERS.
-    | بمعاملات
+    بمعاملات,
     // SULTANC-TEST-RESULT-TYPE.
-    | ناتج_غير_صالح
+    ناتج_غير_صالح,
     // SULTANC-TEST-NOT-A-FUNCTION.
-    | ليس_دالة_عادية
+    ليس_دالة_عادية,
     // No Type facts for the declaration (a tooling request set it aside for
     // another error): nothing to say about its result.
-    | بلا_حقائق
-;
+    بلا_حقائق,
+}
 
 عرف نوع_مقنن_أساس(الأنواع: &سجل_أنواع, المعرف: معرف_نوع): اختياري معرف_نوع {
     أرجع معرف_نوع_أساس_عند(الأنواع, المعرف);

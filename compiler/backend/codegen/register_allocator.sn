@@ -21,12 +21,12 @@
 // physical register; every position allocated a vector header even when no
 // interval started there. Order is unchanged: by start position, then by
 // interval index.
-نوع جدول_تخصيص_خطي = {
+بنية جدول_تخصيص_خطي {
     المرتبة_بالبداية: متجه معرف_سجل_افتراضي,
     حدود_البدايات: متجه طبيعي,
     الثوابت_المرتبة: متجه معرف_سجل_افتراضي,
     حدود_الثوابت: متجه طبيعي
-};
+}
 
 عرف عدد_مواضع_جدول_خطي(الجدول: &جدول_تخصيص_خطي): طبيعي {
     أرجع (الطول((*الجدول).حدود_البدايات) مثل طبيعي) - 1;
@@ -234,13 +234,13 @@
 ): فراغ {
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*المؤشرات) مثل طبيعي)) {
-        ليكن استمر: متغير منطقي = صواب;
-        طالما (استمر && (*المؤشرات)[ف] < عدد_ثوابت_الفعلي(الجدول, ف)) {
+        ليكن يواصل: متغير منطقي = صواب;
+        طالما (يواصل && (*المؤشرات)[ف] < عدد_ثوابت_الفعلي(الجدول, ف)) {
             ليكن مؤشر_الثابت: طبيعي = (*المؤشرات)[ف];
             ليكن السجل: معرف_سجل_افتراضي = ثابت_الفعلي_عند(الجدول, ف, مؤشر_الثابت);
             إذا ((*المجالات)[السجل.القيمة].النهاية < البداية) {
                 (*المؤشرات)[ف] := (*المؤشرات)[ف] + 1;
-            } وإلا { استمر := خطأ; };
+            } وإلا { يواصل := خطأ; };
         }
         ف := ف + 1;
     }
@@ -620,7 +620,7 @@
 // destination from (a call argument's ABI register) is the one the move's
 // source would rather be in too, back along a chain of moves, so a value
 // computed for a call is computed in its argument register.
-نوع تلميحات_نقل_تخصيص = {
+بنية تلميحات_نقل_تخصيص {
     المصدر: متجه طبيعي,
     الموضع: متجه طبيعي,
     // Whether the hint's position may be shared (an instruction move).
@@ -628,7 +628,7 @@
     // The physical register (+ 1, 0 for none) an instruction reading the
     // register would rather find it in (a call argument's ABI register).
     المفضل: متجه طبيعي
-};
+}
 
 عرف ابن_تلميحات_نقل_تخصيص(المسألة: &مسألة_تخصيص): تلميحات_نقل_تخصيص {
     ليكن العدد: طبيعي = (*المسألة).عدد_السجلات_الافتراضية;
@@ -796,10 +796,10 @@
 
 // One register's occupied segments, sorted by start: pairs of positions
 // and the owner of each pair.
-نوع حجوزات_سجل_مقاطع = {
+بنية حجوزات_سجل_مقاطع {
     المقاطع: متجه طبيعي,
     المالكون: متجه طبيعي
-};
+}
 
 // Whether الثانية (sorted pairs) meets any segment in الحجوزات, other than
 // one of المسموح (+ 1; 0 for none) ending exactly at the position

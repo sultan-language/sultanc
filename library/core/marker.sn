@@ -1,0 +1,62 @@
+// The marker traits of the language (docs/en/reference/traits.md, "Sized and
+// ?Sized", "Copy and Clone"). The compiler knows each one by this module's
+// key and its name (compiler/frontend/types/language_traits.sn), and every
+// program sees it: a module names it without an import. A trait of the
+// standard library may take a core trait's name; another module may not.
+استورد "clone.sn";
+
+// The bound every type parameter has, and `Self` in an impl: a value of the
+// type has a size known when the program is compiled. `T: ?Sized` removes
+// it; in a trait `Self` does not have it unless the trait or a method states
+// `Self: Sized`. Every type of the language has a size, and the compiler
+// proves the bound itself: an impl of it adds nothing.
+عام سمة محدد_الحجم { }
+عام مرادف Sized = محدد_الحجم;
+
+// The marker of a type whose values a read copies: reading a place of a
+// `Copy` type copies its value, and the place keeps it. The compiler
+// implements it itself for the integer and float types, bool, char, unit,
+// raw pointers, shared references `&T`, read-only views `[] T` and
+// `&string`, function values (a copy shares their immutable environment),
+// and tuples, options and results whose members are `Copy`. A struct or an
+// enum is `Copy` only through `@@derive(Copy, Clone)` or `impl Copy for T { }`,
+// and only when every field and payload is `Copy`: a type that owns memory
+// (text, a vector, a box) never is, nor is `&mutable T`. `Clone` is its
+// supertrait: an impl of `Copy` needs one of `Clone` (a derived one returns
+// the copy).
+عام سمة نسخ: استنساخ { }
+عام مرادف Copy = نسخ;
+
+// The auto traits (docs/en/reference/traits.md, "Send, Sync and Detached").
+// A type holds each through its structure: the compiler proves it from the
+// type's members, never from an impl a program writes, and every program
+// names them without an import. Only `unsafe impl` adds one where structure
+// does not give it (`unsafe impl Send for raw_buffer { }`): the author
+// vouches for what the type's raw pointers reach. The compiler knows them
+// as core's auto traits by this module's key and their names
+// (compiler/frontend/types/language_traits.sn); they are written as plain
+// traits here because the previous compiler builds this module, and the
+// `unsafe auto trait` form joins them once the seed reads it (design: The
+// bootstrap constraint).
+//
+// `Send`: a value of the type may move to another thread. Numbers, bool,
+// char, text and unit are; a raw pointer is not; `&T` and `[] T` are when T
+// is `Sync`, `&mutable T` and `mutable [] T` when T is `Send`; a vector, a
+// box, an option, a result, a tuple, a struct or an enum when every member
+// is; a function or `dyn` type when it names `Send` (`fn(): unit + Send`).
+عام سمة إرسال { }
+عام مرادف Send = إرسال;
+
+// `Sync`: a shared reference to a value of the type may be used from several
+// threads at once. The same rules, with `&T`, `[] T`, `&mutable T` and
+// `mutable [] T` `Sync` when T is.
+عام سمة تزامن { }
+عام مرادف Sync = تزامن;
+
+// `Detached`: the type holds no borrow, so a value of it may outlive the
+// frame that made it. References and views are not; raw pointers and
+// opaque types are; aggregates are when every member is; a function or
+// `dyn` type when it names `Detached`, and `box dyn Tr` always (a boxed
+// value holds no borrow).
+عام سمة مستقل { }
+عام مرادف Detached = مستقل;

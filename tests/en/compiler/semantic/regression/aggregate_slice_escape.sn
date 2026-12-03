@@ -1,4 +1,4 @@
-type Holder = { view: [] int };
+struct Holder { view: [] int }
 def make(): Holder {
     let values: [] int = [40, 2];
     let holder: Holder = { view: values };

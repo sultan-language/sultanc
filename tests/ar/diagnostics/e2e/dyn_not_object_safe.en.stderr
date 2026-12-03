@@ -1,0 +1,6 @@
+error[SULTANC-DYN-NOT-OBJECT-SAFE]: `هيئة` cannot be used as `dyn`: `مماثل` takes another `Self`; mark it `where Self: Sized` to leave it out
+  --> tests/ar/diagnostics/e2e/dyn_not_object_safe.sn:10:22..10:35
+    |
+ 10 | عرف مساحة_الهيئة(ه: &ديناميكي هيئة): عدد {
+    |                      ^^^^^^^^^^^^^
+    |

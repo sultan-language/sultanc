@@ -34,7 +34,7 @@ def name_values(): حقائق_اسم_غير_معروف {
 }
 
 def type_values(): حقائق_نوعان_غير_متوافقين {
-    let values: حقائق_نوعان_غير_متوافقين = { المتوقع: "غ8", الموجود: "نص" };
+    let values: حقائق_نوعان_غير_متوافقين = { المتوقع: "ط8", الموجود: "نص" };
     return values;
 }
 
@@ -72,7 +72,7 @@ def main(): int {
         | _ -> { };
         number := number + 1;
     }
-    if (public_count != 252 || (length(all_keys) as uint) != 939) { return 6; };
+    if (public_count != 328 || (length(all_keys) as uint) != 1026) { return 6; };
     let unknown_code: string = "SULTANC-E0001";
     match معرف_تشخيص_من_كود(&unknown_code) with
     | option.none -> { }
@@ -106,14 +106,14 @@ def main(): int {
     let type_facts: حقائق_رسالة = حقائق_رسالة.نوعان_غير_متوافقين(type_values());
     match رسالة_تشخيص_بحجج(لغة_تشخيص.الإنجليزية(), type_key, type_facts) with
     | option.some(text) -> {
-        let expected: string = "expected `غ8`, found `نص`";
+        let expected: string = "expected `ط8`, found `نص`";
         if (!texts_equal(&text, &expected)) { return 21; };
     }
     | _ -> { return 21; };
     let type_facts_arabic: حقائق_رسالة = حقائق_رسالة.نوعان_غير_متوافقين(type_values());
     match رسالة_تشخيص_بحجج(لغة_تشخيص.العربية(), type_key, type_facts_arabic) with
     | option.some(text) -> {
-        let expected: string = "النوع الموجود `نص` لا يطابق النوع المتوقع `غ8`";
+        let expected: string = "النوع الموجود `نص` لا يطابق النوع المتوقع `ط8`";
         if (!texts_equal(&text, &expected)) { return 22; };
     }
     | _ -> { return 22; };
@@ -176,7 +176,7 @@ def main(): int {
     if (!texts_equal(&english_reason_message_2, &english_expected_2)) { return 33; };
     if (!texts_equal(&arabic_reason_message_2, &arabic_expected_2)) { return 34; };
     if (!check_specific_message(معرف_تشخيص.خلفية_مترجم_غير_متاحة(), "the selected code-generation backend is not available in this compiler", "خلفية توليد الشفرة المختارة غير متاحة في هذا المترجم")) { return 35; };
-    if (!check_specific_message(معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت(), "comptime expression must be a pure compile-time constant", "تعبير وقت_الترجمة يجب أن يكون ثابتا نقيا وقت الترجمة")) { return 36; };
+    if (!check_specific_message(معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت(), "comptime expression must be a pure compile-time constant", "تعبير ترجمة يجب أن يكون ثابتا نقيا وقت الترجمة")) { return 36; };
     let comptime_explanation: string = شرح_تشخيص(لغة_تشخيص.الإنجليزية(), معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت());
     let expected_comptime_explanation: string = "This expression requires runtime evaluation, not compile-time computation.";
     if (!texts_equal(&comptime_explanation, &expected_comptime_explanation)) { return 38; };

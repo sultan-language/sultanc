@@ -9,7 +9,7 @@
 type Db = opaque;
 type Stmt = opaque;
 type DbAlias = Db;
-type Holder = { db: *Db, stmts: vector *Stmt, count: int };
+struct Holder { db: *Db, stmts: vector *Stmt, count: int }
 
 def open_at(address: u64): *Db {
     unsafe { return address as *Db; };

@@ -1,0 +1,6 @@
+error[SULTANC-DYN-NOT-IMPLEMENTED]: `بقعة` does not implement `هيئة`, so `&ب` is not a `&dyn هيئة`
+  --> tests/ar/diagnostics/e2e/dyn_not_implemented.sn:12:30..12:32
+    |
+ 12 |     ليكن ه: &ديناميكي هيئة = &ب;
+    |                              ^^
+    |

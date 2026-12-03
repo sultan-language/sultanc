@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-DEFAULT-GENERIC
+// نظير: tests/ar/language/calls/reject_default_generic.sn
+// A default has one type at every call: a parameter whose type is a type
+// parameter cannot have one.
+def first_or<T>(items: &vector T, fallback: T = 0): int { return length(*items) as int; }
+
+def main(): int {
+    let items: vector int = [1];
+    return first_or(&items, 2);
+}

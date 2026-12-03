@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-SIMD-SHAPE
+// نظير: tests/en/language/simd/reject_simd_needs_import.sn
+// السبب: simd.needs-import. أنواع الحزم وعملياتها من المكتبة.حزم.
+عرف المسارات(ق: حزمة<ص32، 4>): عدد {
+    أرجع 4;
+}
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

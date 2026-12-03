@@ -1,4 +1,4 @@
-def increment(value: & mutable i32): void {
+def increment(value: & mutable i32): unit {
     *value := *value + 1;
 }
 

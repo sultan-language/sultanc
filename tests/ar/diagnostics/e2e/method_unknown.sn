@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-UNKNOWN
+// نظير: tests/en/diagnostics/e2e/method_unknown.sn
+// خرج-تشخيص-عربي: method_unknown.ar.stderr
+// خرج-تشخيص-إنجليزي: method_unknown.en.stderr
+بنية دائرة { نصف_القطر: عدد }
+عرف الرئيسية(): عدد {
+    ليكن د: دائرة = { نصف_القطر: 1 };
+    أرجع د.المحيط();
+}

@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-INDEX-NOT-WRITABLE
+// نظير: tests/ar/language/traits/reject_index_not_writable.sn
+// `grid[k] := v` writes through IndexMutable; a type implementing only
+// Index can be read at k, not written.
+import std.ops.index;
+
+struct grid { cells: vector int }
+
+impl Index<int> for grid {
+    type Output = int;
+    def at(self: &Self, key: int): &int { return &self.cells[key]; }
+}
+
+def main(): int {
+    let g: mutable grid = { cells: [1, 2, 3] };
+    g[1] := 5;
+    return g[1];
+}

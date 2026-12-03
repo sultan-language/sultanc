@@ -4,7 +4,7 @@
 // خرج-تشخيص-عربي: match_expression_non_exhaustive.ar.stderr
 // خرج-تشخيص-إنجليزي: match_expression_non_exhaustive.en.stderr
 // A match expression covers every value of its scrutinee, as the statement does.
-type Light = | Red | Amber | Green;
+enum Light { Red, Amber, Green }
 
 def code(light: Light): int {
     return match light with

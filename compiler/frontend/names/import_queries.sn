@@ -17,17 +17,18 @@
 // statement and the spans of the alias and selected names. No AST node and no
 // second graph is kept; the edges are read once from the canonical graph.
 
-عام نوع صنف_استيراد_وحدة =
-    | كامل
-    | مسمى
-    | انتقائي
-;
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد صنف_استيراد_وحدة {
+    كامل,
+    مسمى,
+    انتقائي,
+}
 
 // نطاق_العبارة: the import statement in the importing source. نطاق_المرادف:
 // the `as` name of an aliased import. الأسماء_الانتقائية: the selected names of
 // a selective import. يعيد_التصدير: the imported module is a C import module
 // whose public names include those of the C modules it imports plainly.
-عام نوع علاقة_استيراد_وحدة = {
+عام بنية علاقة_استيراد_وحدة {
     المستورد: معرف_وحدة,
     المستورد_منه: معرف_وحدة,
     مصدر_المستورد: طبيعي,
@@ -37,7 +38,7 @@
     نطاق_المرادف: اختياري نطاق,
     الأسماء_الانتقائية: متجه نطاق,
     يعيد_التصدير: منطقي
-};
+}
 
 عرف نطاق_عبارة_استيراد(الاستيراد: &استيراد): نطاق {
     طابق *الاستيراد مع
@@ -187,7 +188,7 @@
 // in the same form is a duplicate. A selective import whose statement is used
 // can still select names nothing uses.
 
-عام نوع استيراد_غير_مستخدم = {
+عام بنية استيراد_غير_مستخدم {
     العلاقة: طبيعي,
     نطاق_العبارة: اختياري نطاق,
     مصدر_المستورد_منه: طبيعي,
@@ -198,7 +199,7 @@
     العبارة_غير_مستخدمة: منطقي,
     مكرر: منطقي,
     الأسماء_غير_المستخدمة: متجه نطاق
-};
+}
 
 عرف وحدة_نطاق_للاستيراد(السياق: &سياق_استعلامات_أسماء, النطاق: معرف_نطاق): اختياري طبيعي {
     إذا ((النطاق.القيمة مثل طبيعي) >= (الطول((*السياق).النطاقات) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };

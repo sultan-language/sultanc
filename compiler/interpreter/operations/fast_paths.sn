@@ -88,13 +88,14 @@
 // one step: their descriptors (the function's table) and their bits (the
 // slots, in place). صالح is false when any of them is not where a fast path
 // expects it.
-نوع معاملان_سريعان = {
+@@اشتق(نسخ، استنساخ)
+بنية معاملان_سريعان {
     صالح: منطقي,
     رمز_أ: طبيعي,
     رمز_ب: طبيعي,
     أ: طبيعي,
     ب: طبيعي
-};
+}
 
 عرف اقرأ_معاملين_سريعين(
     الحالة: &حالة_تنفيذ_مفسر,
@@ -491,11 +492,12 @@
 
 // Where a fast store writes: 1 a byte of a byte buffer, 2 an element of a
 // value buffer, 3 a local cell of the active frame; 0 for any other place.
-نوع هدف_تخزين_سريع = {
+@@اشتق(نسخ، استنساخ)
+بنية هدف_تخزين_سريع {
     الصنف: طبيعي,
     المعرف: طبيعي,
     الفهرس: طبيعي
-};
+}
 
 عرف هدف_تخزين_سريع_لمكان(
     الحالة: &حالة_تنفيذ_مفسر,
@@ -587,10 +589,10 @@
     أرجع صواب;
 }
 
-نوع أصل_فهرسة_سريع = {
+بنية أصل_فهرسة_سريع {
     المخزن: معرف_مخزن_مفسر,
     قابل_للكتابة: منطقي
-};
+}
 
 // The buffer an element place indexes, when the origin place is a local cell
 // of the active frame holding a vector, slice or text handle.

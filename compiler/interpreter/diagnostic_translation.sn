@@ -456,7 +456,7 @@
 // renderer (compiler/diagnostics/output/render.sn). The context owns the
 // run's data (the driver moves it in and keeps the context alive for the
 // whole run), so it holds no raw pointer.
-عام نوع سياق_مبلغ_فشل_خيط = {
+عام بنية سياق_مبلغ_فشل_خيط {
     المصادر: خريطة_مصادر,
     الأصول: سجل_أصول_مصدر,
     // The run's debug data while the program runs (emptied once the MSIR is
@@ -465,7 +465,7 @@
     اللغة: لغة_تشخيص,
     الصيغة: صيغة_عرض_تشخيص,
     أنسي: منطقي
-};
+}
 
 // Translates الفشل and writes it to stderr with السياق's settings.
 عام عرف اعرض_فشل_تفسير_بسياق(الفشل: &فشل_تفسير_موضعي, السياق: &سياق_مبلغ_فشل_خيط): فراغ {

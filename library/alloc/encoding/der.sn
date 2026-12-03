@@ -299,13 +299,13 @@
 // string is known only to the schema, which must join their segments itself.
 // High tag numbers are refused; nesting is limited to 64 levels.
 
-نوع عنصر_محول_بي_إي_آر = {
+بنية عنصر_محول_بي_إي_آر {
     الترميز: متجه ط8,
     // The tag, and for a primitive element its content (to join segments).
     الوسم: طبيعي,
     المحتوى: متجه ط8,
     النهاية: طبيعي
-};
+}
 
 عرف ترميز_طول_دي_إي_آر(الهدف: &متغير متجه ط8, الوسم: طبيعي, المحتوى: &متجه ط8): فراغ {
     ليكن المرمز: متجه ط8 = رمز_عنصر_دي_إي_آر(الوسم, المحتوى);

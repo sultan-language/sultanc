@@ -1,4 +1,5 @@
 استورد compiler.diagnostics.record;
+استورد compiler.source.span;
 استورد compiler.diagnostics.engine;
 استورد compiler.frontend.semantic_pipeline;
 استورد compiler.frontend.names.name_context;
@@ -8,12 +9,20 @@
 استورد compiler.msir.ssf.template_legality;
 استورد compiler.frontend.ownership_errors;
 استورد compiler.msir.semantic_lowering;
+استورد compiler.diagnostics.identity;
+استورد compiler.diagnostics.reason;
+استورد compiler.diagnostics.schema;
+استورد compiler.diagnostics.builder;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.types.type_registry;
+استورد compiler.frontend.types.diagnostic_types;
+استورد compiler.frontend.suggestion_edits;
 
 // The diagnostics of a compilation's ownership (msir/ssf/ownership_legality.sn,
 // msir/ssf/template_legality.sn): one error per rejected function, the
 // analysis's or its generic template's, in the order of the modules and their
-// declarations, then the calls that break a plain bound
-// (semantic_lowering.sn, رتب_أخطاء_ملكية_مسير).
+// declarations (semantic_lowering.sn, رتب_أخطاء_ملكية_مسير).
 
 // Whether the analysis rejects the program.
 عام عرف ملكية_مرفوضة_مترجم(
@@ -21,7 +30,7 @@
     القوالب: &ناتج_شرعية_قوالب_مسير
 ): منطقي {
     أرجع (الطول(*الأخطاء) مثل طبيعي) > 0
-        || (الطول((*القوالب).الأخطاء) مثل طبيعي) > 0 || (الطول((*القوالب).القيود) مثل طبيعي) > 0;
+        || (الطول((*القوالب).الأخطاء) مثل طبيعي) > 0;
 }
 
 // Every diagnostic of a program the analysis rejects, in their order.

@@ -1,4 +1,5 @@
-type Pair = { left: i32, right: i32 };
+@@derive(Copy, Clone)
+struct Pair { left: i32, right: i32 }
 
 def mutate_copy(pair: Pair): Pair {
     let local: mutable Pair = pair;

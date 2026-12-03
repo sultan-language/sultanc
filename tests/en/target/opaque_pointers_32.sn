@@ -9,7 +9,7 @@
 import std.meta.reflect;
 
 type Db = opaque;
-type Holder = { db: *Db };
+struct Holder { db: *Db }
 
 def open_at(word: u32): *Db {
     unsafe { return word as *Db; };
@@ -23,7 +23,7 @@ def main(): int {
     unsafe {
         let word: u32 = holder.db as u32;
         let writable: *mutable Db = word as *mutable Db;
-        let untyped: *void = writable as *void;
+        let untyped: *unit = writable as *unit;
         let back: *Db = untyped as *Db;
         if (word == 4096) { total := total + 10; };
         if (back == db && (writable as u32) == word) { total := total + 22; };

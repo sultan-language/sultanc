@@ -16,8 +16,8 @@
 import std.os.allocation;
 import std.text.number;
 
-type Named = { name: string, id: int };
-type Kind = | small of int | named of string | entry of Named;
+struct Named { name: string, id: int }
+enum Kind { small of int, named of string, entry of Named }
 
 // Seven digits, on the heap.
 def payload(n: uint): string { return int_to_text((n + 1000000) as int); }

@@ -1,0 +1,25 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-OPERATOR-AMBIGUOUS-LITERAL
+// نظير: tests/ar/language/traits/reject_operator_ambiguous_literal.sn
+// A literal operand takes the type of the other operand; where an operator
+// trait is implemented for several types the literal could be, it asks for
+// a typed literal.
+import std.ops.arithmetic;
+
+struct meters { value: f64 }
+
+impl Add<f32> for meters {
+    type Output = meters;
+    def add(self: &Self, other: &f32): meters { return { value: self.value }; }
+}
+
+impl Add<f64> for meters {
+    type Output = meters;
+    def add(self: &Self, other: &f64): meters { return { value: self.value + *other }; }
+}
+
+def main(): int {
+    let m: meters = { value: 1.0 };
+    let n: meters = m + 2.0;
+    return 0;
+}

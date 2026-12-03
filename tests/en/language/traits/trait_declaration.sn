@@ -1,0 +1,43 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/trait_declaration.sn
+// A trait names methods; an impl of the trait for a type defines them. A
+// method with no default body ends with `;`; a default body serves every impl
+// that does not define the method. A trait's method is called through the
+// trait, `Shape.area(&s)`, where the receiver's type selects the impl, or
+// through the type, `Square.area(&s)`. Inside a default body `Self` is the
+// implementing type: `Self.area(self)` calls the impl's method.
+trait Shape {
+    def area(self: &Self): int;
+    def sides(self: &Self): int;
+    def describe(self: &Self): int {
+        return Self.area(self) * 10 + Shape.sides(self);
+    }
+}
+
+struct Square { side: int }
+struct Triangle { base: int, height: int }
+
+impl Shape for Square {
+    def area(self: &Self): int {
+        return self.side * self.side;
+    }
+    def sides(self: &Self): int { return 4; }
+}
+
+impl Shape for Triangle {
+    def area(self: &Triangle): int {
+        return self.base * self.height / 2;
+    }
+    def sides(self: &Self): int { return 3; }
+    def describe(self: &Self): int { return 0; }
+}
+
+def main(): int {
+    let s: Square = { side: 2 };
+    let t: Triangle = { base: 4, height: 3 };
+    // 44 - 4 + 3 + 0 - 1
+    return Shape.describe(&s) - Square.area(&s) + Shape.sides(&t) + Triangle.describe(&t)
+        - (Shape.area(&t) - 5);
+}

@@ -278,6 +278,14 @@ static uint32_t os_path_op(int op, const char *a, const char *b) {
     return ok ? WASI_ESUCCESS : win_error(GetLastError());
 }
 
+/* A path is never read as a symbolic link here: EINVAL, "not a link", so a
+ * guest resolving a path (realpath) keeps the component as it is. */
+static uint32_t os_readlink(const char *path, char *buf, size_t cap, size_t *used) {
+    (void)path; (void)buf; (void)cap;
+    *used = 0;
+    return WASI_EINVAL;
+}
+
 typedef struct { HANDLE h; WIN32_FIND_DATAW data; int first, done; } HostDir;
 
 static uint32_t os_dir_open(const char *path, HostDir *d) {
@@ -601,6 +609,14 @@ static uint32_t os_sync(HostFile f) {
     if (fsync(f) == 0) return WASI_ESUCCESS;
     /* Pipes, terminals and some special files cannot be synced. */
     return errno == EINVAL || errno == EROFS || errno == ENOTSUP ? WASI_ESUCCESS : posix_error(errno);
+}
+
+/* The target of the symbolic link at path, not terminated (WASI path_readlink). */
+static uint32_t os_readlink(const char *path, char *buf, size_t cap, size_t *used) {
+    ssize_t n = readlink(path, buf, cap);
+    if (n < 0) return posix_error(errno);
+    *used = (size_t)n;
+    return WASI_ESUCCESS;
 }
 
 static uint32_t os_path_op(int op, const char *a, const char *b) {
@@ -1161,6 +1177,21 @@ uint32_t wasi_snapshot_preview1_path_filestat_get(uint32_t dirfd, uint32_t looku
     err = os_stat_path(path, (lookupflags & 1) != 0, &st);
     free(path);
     return err ? err : write_filestat(stat_ptr, &st);
+}
+
+uint32_t wasi_snapshot_preview1_path_readlink(uint32_t dirfd, uint32_t path_ptr, uint32_t path_len,
+                                              uint32_t buf_ptr, uint32_t buf_len, uint32_t used_ptr) {
+    uint32_t err = 0;
+    char *path = resolve(dirfd, path_ptr, path_len, &err);
+    uint8_t *buf;
+    size_t used = 0;
+    if (!path) return err;
+    buf = guest(buf_ptr, buf_len);
+    if (!buf) { free(path); return WASI_EFAULT; }
+    err = os_readlink(path, (char *)buf, buf_len, &used);
+    free(path);
+    if (err) return err;
+    return put32(used_ptr, (uint32_t)used) ? WASI_ESUCCESS : WASI_EFAULT;
 }
 
 static uint32_t path_call(int op, uint32_t dirfd, uint32_t ptr, uint32_t len) {

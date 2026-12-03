@@ -1,0 +1,14 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-FORMAT-STRING
+// نظير: tests/ar/stdlib/fmt/reject_format_unknown_name.sn
+// Reason: format.unknown-name. `{nmae}` names no named argument and no
+// local in scope.
+import std.fmt.fmt;
+
+def main(): int {
+    let name: int = 1;
+    match format("{nmae}") with
+    | result.ok(_) -> { return name - 1; }
+    | result.err(_) -> { return 1; };
+}

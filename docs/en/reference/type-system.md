@@ -39,15 +39,15 @@ derived from it.
 | Character | `char` | `حرف` |
 | Signed integer | `int` | `عدد` |
 | Unsigned integer | `uint` | `طبيعي` |
-| No value | `void` | `فراغ` |
-| Fixed signed | `i8`, `i16`, `i32`, `i64` | `ص8`, `ص16`, `ص32`, `ص64` |
-| Fixed unsigned | `u8`, `u16`, `u32`, `u64` | `ط8`, `ط16`, `ط32`, `ط64` |
+| No value | `unit` | `فراغ` |
+| Fixed signed | `i8`, `i16`, `i32`, `i64`, `i128` | `ص8`, `ص16`, `ص32`, `ص64`, `ص128` |
+| Fixed unsigned | `u8`, `u16`, `u32`, `u64`, `u128` | `ط8`, `ط16`, `ط32`, `ط64`, `ط128` |
 | Floating point | `f32`, `f64` | `ع32`, `ع64` |
 
-`طبيعي` is a natural number: an integer greater than or equal to zero, with zero included. The old Arabic
-spellings `غير_موقع` and `غ8`…`غ64` are deprecated aliases that compile as the new ones and are reported once per
-use as `SULTANC-SYNTAX-DEPRECATED-SPELLING`. [Arabic terminology](arabic-terminology.md#renamed-spellings) lists
-every renamed spelling and the reason for each.
+`طبيعي` is a natural number: an integer greater than or equal to zero, with zero included. The former Arabic
+spellings `غير_موقع` and `غ8`…`غ64`, and the former English `void`, are no longer accepted: each use is
+`SULTANC-SYNTAX-RENAMED-SPELLING`, with a fix to the new spelling. [Arabic terminology](arabic-terminology.md#renamed-spellings)
+lists every renamed spelling and the reason for each.
 
 ## Composite types
 
@@ -58,16 +58,27 @@ The semantic model represents these composite forms:
 - option and result values;
 - function types, written `fn(int): int`;
 - pointers, and shared and mutable references (`&T`, `&mutable T`);
+- `dyn` types (`dyn Shape`), held behind a reference or a box;
 - slices and vectors;
 - mutable wrappers (`mutable T`);
 - named record, enum and alias types, which may take type parameters.
+
+A record type is declared with `struct` (`بنية`) and an enum type with `enum` (`تعداد`), with braces, commas
+between the fields or constructors (`،` too), an optional trailing comma, and no `=` or `;`:
+`struct Pair<T> { first: T, second: T }`, `enum Shape { Circle of int, Rectangle of (int, int), Empty }`.
+`type` (`نوع`) declares an alias (`type Count = int;`) and an opaque type (`type Handle = opaque;`) only; the
+former forms `type T = { ... };` and `type T = | A | B;` are `SULTANC-PARSE-FORMER-DECLARATION`, with a
+machine-applicable fix that writes the new form. A type, struct or enum may not take a core trait's name
+(`SULTANC-NAME-RESERVED-TYPE-NAME`, [Arabic terminology](arabic-terminology.md#core-trait-names)).
 
 The identity of a named record or enum is its resolved declaration, not its spelling. Generic arguments nest, and
 `arc<mutex<i64>>` closes both lists with one `>>` token; the parser takes it as two
 closing angle brackets. A generic call infers a type parameter from the type of the value passed, so a `mutable`
 local passed for a parameter `T` binds `T` to the value's type rather than to `mutable T`
-(`compiler/frontend/types/call_signature.sn`). A generic instance whose result type is `void` may bind and return
-that result, as in `let n: R = f(); return n;` with `R` = void: the binding holds no value.
+(`compiler/frontend/types/call_signature.sn`). A generic instance whose result type is `unit` may bind and return
+that result, as in `let n: R = f(); return n;` with `R` = unit: the binding holds no value. `unit` is otherwise a type like
+any other: `vector unit`, `option unit` and a `unit` argument hold its one value, which takes one
+byte where a vector, an option or a record stores it, and none where a function takes or returns it.
 
 A generic call may also infer its type parameters from the type its destination expects. The result it then has is
 checked against that destination like any other value, so `let removed: int = remove_at(&mutable values, 1);`,
@@ -76,7 +87,7 @@ whose call has the type `option int`, is `SULTANC-TYPE-MISMATCH` at the initiali
 the absence or the error on with `?`.
 
 ```sultan
-type Pair<A, B> = { first: A, second: B };
+struct Pair<A, B> { first: A, second: B }
 
 def main(): int {
     let pair: Pair<int, bool> = { first: 1, second: true };
@@ -95,8 +106,9 @@ identifiers, and they name the builtin type only in a type or constructor positi
 (`tools/generate/registry/type_registry.def`; the constructor spellings are matched in
 `compiler/frontend/types/type_semantic_shape_queries.sn`).
 
-The old Arabic spellings `اختيار` for the type and `بعض` for the constructor are deprecated aliases. They name the
-same type and constructor, and each use is warned once with `SULTANC-SYNTAX-DEPRECATED-SPELLING`.
+The former Arabic spellings `اختيار` for the type, `بعض` for its constructor and `خطأ` for result's error
+constructor (now `فشل`) are no longer accepted: each use is `SULTANC-SYNTAX-RENAMED-SPELLING`, with a fix to the new
+spelling.
 
 ### Enum constructors
 
@@ -133,14 +145,14 @@ vector's root local. A vector argument viewed as a slice is borrowed for the cal
 viewing a vector place holds a shared borrow, so the vector cannot be changed while the view is alive. MSIR retypes
 the vector header with `نقل_تسلسل_مملوك`.
 
-A slice can also view part of a vector or slice. `v[a..b]` is the slice of the elements `a` through `b`, both
-included; `v[a..]` runs to the last element, `v[..b]` starts at the first, `v[..]` is all of v, and `v[a..a - 1]` is
-empty. The `rest name` of a vector pattern ([The `match` statement](../book/ch06-02-match.md)) is the same kind of
+A slice can also view part of a vector or slice. `v[a..b]` is the slice of the elements from `a` up to `b`, `b`
+excluded (half-open), and `v[a..=b]` the elements `a` through `b`; `v[a..]` runs to the last element, `v[..b]` and
+`v[..=b]` start at the first, `v[..]` is all of v, `v[a..a]` is empty and `v[0..length]` is all of v. The `rest name` of a vector pattern ([The `match` statement](../book/ch06-02-match.md)) is the same kind of
 slice. Either has the representation of every slice (the data pointer moved to its first element, and its length), no
 copy, whatever the element type; MSIR builds it with `مقطع_تسلسل`
 ([MSIR and code generation](../internals/msir-and-codegen.md)). v must be a place: slicing a call result is
-`SULTANC-TYPE-ADDRESS-OF-NON-LVALUE`. The bounds are integers. When the program runs, `0 <= a <= length`,
-`-1 <= b < length` and `b >= a - 1` are checked, and a failed check stops the program with the start, the end or both
+`SULTANC-TYPE-ADDRESS-OF-NON-LVALUE`. The bounds are integers. When the program runs, `0 <= a <= b <= length` is checked for `v[a..b]` (and
+`0 <= a <= length`, `-1 <= b < length`, `b >= a - 1` for `v[a..=b]`), and a failed check stops the program with the start, the end or both
 ([Errors](errors.md#runtime-checks)); a constant end past a local of known length is
 `SULTANC-SAFETY-INDEX-OUT-OF-BOUNDS` at compile time.
 
@@ -168,61 +180,81 @@ temporary's lifetime to the block. The same holds for a call result passed direc
 literal or call result later (`s := [...]`) keeps no owner for it, so the buffer leaks instead of letting the view
 outlive it.
 
-### Text slices
+### Text slices and `str`
 
-A slice of text is a `&string`, the read-only borrowed text type, written with the borrow operator: `&s[a..b]`
-views the bytes a through b of the text s, both included, with no copy; `&s[a..]` runs to the last byte, `&s[..b]`
-starts at the first, `&s[..]` is all of s, and `&s[a..a - 1]` is empty. No new word or type is involved: `&s` is
-still the borrow of all of s, and both are `&string`.
+Text comes in two forms, as an owned value and as a borrowed view:
+
+| Type | What it is | Its value |
+|---|---|---|
+| `string` / `نص` | an owned text: its own bytes, which it may grow, freed when it is dropped | data, length, capacity |
+| `&string` / `&نص` | a borrow of a whole `string` | the address of the `string` |
+| `&str` / `&نصي` | a borrowed view of text: all of a text or part of one | data, length, capacity (= length) |
+
+`str` / `نصي` is text only behind `&`: it has no size of its own (it is not `Sized`), so a `str` held by value
+(`let t: str`, a `str` parameter or field) is `SULTANC-DYN-BY-VALUE`, and a type parameter takes it only when it is
+written `?Sized`. A slice of text is a `&str`, written with the borrow operator: `&s[a..b]` views the bytes of the
+text s from a up to b, b excluded, with no copy (`&s[a..=b]` includes b); `&s[a..]` runs to the last byte,
+`&s[..b]` starts at the first, `&s[..]` is all of s, and `&s[a..a]` is empty.
+
+A `&string` (or `&mutable string`) is accepted where a `&str` is expected: the text's own header is the view, with
+no copy (a coercion, as a vector is viewed as a slice). A text argument or `&"literal"` for a `&str` parameter is
+borrowed for the call. std's functions that read text take `&str`, so they take a slice or a borrow of a whole
+text alike; a function that keeps or returns a borrowed text takes and returns `&str`.
 
 ```sultan
+def word_count(text: &str): int { return length(*text); }
+
 def main(): int {
     let s: string = "hello world";
-    let w: &string = &s[6..10];   // "world", no copy
-    let all: &string = &s;
-    if (w == "world" && length(*all) == 11) { return 0; };
+    let w: &str = &s[6..=10];      // "world", no copy
+    let all: &string = &s;         // the address of s
+    if (w == "world" && word_count(all) == 11) { return 0; };
     return 1;
 }
 ```
 
 - **Byte offsets on character boundaries.** a and b are byte offsets, integers. When the program runs, the bounds
-  are checked as a vector slice's are (`0 <= a <= length`, `-1 <= b < length`, `b >= a - 1`), and then each written
-  bound must fall on a character's boundary: a is the length, or byte a does not continue a UTF-8 character (it is
-  not `0b10xxxxxx`); b + 1 is the length, or byte b + 1 does not continue one. A bound inside a character stops the
-  program with `byte offset 1 is inside a character at …` (`إزاحة البايت 1 داخل حرف عند …`, kind 9), which
-  reports a, or b + 1 for the end ([Errors](errors.md#runtime-checks)). A constant end past a text local of known
+  are checked as a vector slice's are (`0 <= a <= b <= length`; for `&s[a..=b]`, `0 <= a <= length`,
+  `-1 <= b < length` and `b >= a - 1`), and then each written bound must fall on a character's boundary: a is the
+  length, or byte a does not continue a UTF-8 character (it is not `0b10xxxxxx`); the end (b, or b + 1 with `..=`)
+  is the length, or the byte there does not continue one. A bound inside a character stops the program with
+  `byte offset 1 is inside a character at …` (`إزاحة البايت 1 داخل حرف عند …`, kind 9), which reports a, or the end ([Errors](errors.md#runtime-checks)). A constant end past a text local of known
   contents is `SULTANC-SAFETY-INDEX-OUT-OF-BOUNDS` at compile time.
 - **Read-only.** Writing into a slice could cut a character in two, so a slice of text is never writable:
   `&mutable s[a..b]` is `SULTANC-TYPE-TEXT-SLICE`, and so is `s[a..b]` of text without `&`, which is not a value of
   its own.
-- **Through references.** The base may be reached through references: `&w[1..3]` with `w: &string` (or
-  `&mutable string`) reads `&(*w)[1..3]`, a slice of a slice; the frontend writes the dereferences out
+- **Through references.** The base may be reached through references: `&w[1..3]` with `w: &str`, `&string` or
+  `&mutable string` reads `&(*w)[1..3]`, a slice of a slice; the frontend writes the dereferences out
   (`compiler/frontend/desugar/implicit_places.sn`).
 - **Borrowing.** A slice borrows the place it views as `&s` does
   ([Ownership](ownership.md#the-ownership-rule)): while it is live, s is not moved, assigned or changed
   (`SULTANC-BORROW-CONFLICT`), and it does not outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`). A slice of a text a
-  function was given (through a `&string` parameter) may be returned. A thread does not capture one
-  (`SULTANC-THREAD-CAPTURE-REFERENCE`).
-- **Reading it.** Everything that reads a `&string` reads a slice: `length(*w)` (its bytes), `(*w)[i]`, `==` and `!=`
-  against text, literals and other `&string` (a `&string` operand is read through its references, `w == "let"`
-  compares `*w`; see [Comparison operators](#comparison-operators)), a `match *w with` on text literal patterns,
-  printing (`println(w)`), formatting and std's read-only text functions, which take `&string`. `copy_text(w)`
-  (`انسخ_نص`, `std.text.from_bytes`) or `clone(w)` makes an owned `string` of it.
+  function was given (through a `&str` parameter) may be returned. A spawned thread does not capture one
+  (`SULTANC-THREAD-BORROW-CAPTURE`).
+- **Reading it.** `*w` of a `&str` is the text it views, a read-only `string` place: `length(*w)` (its bytes),
+  `(*w)[i]`, `==` and `!=` against text, literals and other borrowed texts (an operand is read through its
+  references, `w == "let"` compares `*w`; see [Comparison operators](#comparison-operators)), a `match *w with` on
+  text literal patterns, printing (`println(w)`) and formatting. `copy_text(w)` (`انسخ_نص`, `std.text.from_bytes`) or
+  `clone(w)` makes an owned `string` of it.
+- **Traits.** `str` implements `Display` and `Debug` as `string` does, and the impls for `&T` take `T: ?Sized`, so
+  `&str` and `&&str` format as text. A `&string` becomes a `&dyn Display` as any reference does: the `dyn` value's
+  data is the address of the `string`; a `&str` does not (`str` is not `Sized`), as `&&str` does.
 
-**Representation.** A `&string` is a text header value, data, length and capacity, with the layout of every
-sequence (`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
-`compiler/backend/layout/layout_resolution.sn`), not the address of one. A borrow of all of a text and a slice of
-part of it are therefore the same kind of value. `&s` is s's own header and `*w` is the storage of w's header: the
-native backends and LLVM hold every aggregate by the address of its storage, so the MSIR of `&s` (`مكان_إلى_مرجع`)
-and of `*w` (`مرجع_إلى_مكان`) is unchanged, and the header is copied where a value is stored, passed, returned or
-put in an aggregate. `&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&string` result (capacity
-= length), built in a frame slot as a vector slice is (`compiler/msir/lowering/places.sn`,
-`أصدر_مقطعا_مفحوصا_للخفض`). Debug information describes a `&string` as it describes text. The checked interpreter
-keeps a `&string` as a reference to a place; a slice is a read-only place whose value is the view
-(`جذر_مكان_تشغيل.مقطع`, `compiler/interpreter/values/runtime_values.sn`). `&mutable string` stays the address of
-the text. A `&string` is not a C type: a C function takes the bytes as `*u8`.
-`tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`,
-`tests/{ar,en}/runtime/failure/text_slice_*.sn` and `tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
+**Representation.** A `&str` is a text header value, data, length and capacity, with the layout of every sequence
+(`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
+`compiler/backend/layout/layout_resolution.sn`), not the address of one. `&string` is the address of a `string`, as
+every other reference. A `&string` used as a `&str` borrows the `string`'s place as a view (`مرجع_إلى_مكان`, then
+`مكان_إلى_مرجع` with the `&str` type; `compiler/msir/lowering/expressions.sn`), and `*w` of a `&str` is the storage of
+w's header, a `string` place (`مكان_خلف_مرجع_دلالي`). The native backends and LLVM hold every aggregate by the address
+of its storage, and the header is copied where a value is stored, passed, returned or put in an aggregate.
+`&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&str` result (capacity = length), built in a
+frame slot as a vector slice is (`compiler/msir/lowering/places.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
+describes a `&str` as it describes text. The checked interpreter keeps a borrowed text as a reference to a place; a
+slice is a read-only place whose value is the view (`جذر_مكان_تشغيل.مقطع`,
+`compiler/interpreter/values/runtime_values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
+`tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
+`tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
+`tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
 
 ### Vector literal expressions
 
@@ -334,15 +366,16 @@ The compiler sources do not use match expressions: the C Stage0 seed does not pa
 without payloads (by constructor). Text compares by content, byte by byte, as std's `texts_equal`
 (`نصان_متساويان`) does, so `name == "Sultan"` is true for a `string` holding those bytes. An operand of type
 `&string` (or a reference to one) is read through its references, so a slice compares with text, a literal or
-another slice directly: `w == "let"` is `*w == "let"` ([Text slices](#text-slices)). Neither operand is moved:
+another slice directly: `w == "let"` is `*w == "let"` ([Text slices](#text-slices-and-str)). Neither operand is moved:
 a text local stays usable after the comparison, and a call result compared directly is destroyed at the end of its
 block. `<`, `<=`, `>` and `>=` are defined for integers, floats and characters. Ordering text needs
 `compare_texts_lexicographically`.
 
 Any other operand type is `SULTANC-TYPE-MISMATCH` with the reason `type.operator-not-defined`, reported at the
-operation and naming the operator and the type: "`>` is not defined for `Point`". A generic body may apply an
-operator to its type parameter (there are no trait bounds); the check then runs when the generic is instantiated,
-and the error points at the operation inside the generic with the instantiating call as a related span
+operation and naming the operator and the type: "`>` is not defined for `Point`". A generic body applies an
+operator to its type parameter only through a bound that provides it (`T: Eq`, `T: Ord`); without one the
+operation is the error `SULTANC-BOUND-MISSING`, which names the bound to add
+([Traits](traits.md#bounds-and-where-clauses)), and an instance is never checked again
 (`هل_عامل_ثنائي_معرف_للنوع`,
 `compiler/frontend/types/semantic_pipeline.sn`; the text loop is `اخفض_مساواة_نصين_إلى_مسير`,
 `compiler/msir/lowering/expressions.sn`). `tests/{ar,en}/language/surface/text_equality.sn`,
@@ -365,6 +398,33 @@ def open_count(handle: *Database): int {
 
 def main(): int {
     return 0;
+}
+```
+
+## `dyn` types
+
+`dyn Tr` / `ديناميكي سمة` is the type of a value whose type implements the trait `Tr` and is known only when
+the program runs ([Traits: Dynamic dispatch](traits.md#dynamic-dispatch)). It is one canonical type per
+trait reference: the trait, its type arguments, the associated types it gives and its auto traits, so
+`dyn Source<Item = int>` and `dyn Source<Item = bool>` are two types. A `dyn` type has no size (it is the
+one type that does not implement `Sized`), so it is written only behind `&`, `&mutable` or `box`, or as the
+type argument of a `T: ?Sized`; elsewhere it is `SULTANC-DYN-BY-VALUE`. `&dyn Tr`, `&mutable dyn Tr` and
+`box dyn Tr` are two pointers wide: the address of the value and the address of the table of its type for
+`Tr` (the semantic shape class `مرجع_ديناميكي`, laid out as a pair of pointers by
+`compiler/backend/layout/layout_resolution.sn`). A value of another type becomes one only where one is
+expected: `&c` as `&dyn Tr`, `&mutable c` as `&dyn Tr` or `&mutable dyn Tr`, `box c` as `box dyn Tr`
+(`مصدر_تحويل_ديناميكي`, `compiler/frontend/types/compatibility.sn`). A type is displayed as written: `dyn
+Plus<int>`, `dyn Source<Item = int> + Send`.
+
+```sultan
+trait Shape { def area(self: &Self): int; }
+struct square { side: int }
+impl Shape for square { def area(self: &Self): int { return self.side * self.side; } }
+
+def main(): int {
+    let q: square = { side: 6 };
+    let s: &dyn Shape = &q;
+    return s.area() + 6;
 }
 ```
 
@@ -437,6 +497,35 @@ type. A shift takes its amount modulo the width.
 `shl`, `shr`), a checked form `checked_add_T` that returns an `option`, and a saturating form
 `saturating_add_T`.
 
+## 128-bit integers
+
+`i128` / `ص128` and `u128` / `ط128` are the fixed integers of 128 bits. A literal may be as large as
+2^128 - 1, written in decimal or hexadecimal; a literal past the range of its type is `SULTANC-TYPE-MISMATCH`, as
+at every width. They have every operation and rule of the narrower integers: `+ - * <<` and `-x` stop the program
+on overflow, `/` and `%` truncate toward zero and stop it on a zero divisor and on the least `i128` divided by -1,
+a shift by 128 or more stops it ([Runtime checks](errors.md#runtime-checks)), and `as` converts to and from every
+integer and float type by the table above. A module constant is evaluated on 128 bits at compile time.
+
+- A match over a 128-bit type is checked for exhaustiveness as at every width: arms whose literals and ranges
+  together cover every value need no wildcard (`..=-1`, `0` and `1..` cover every `i128`), a value no arm covers is
+  `SULTANC-PATTERN-NON-EXHAUSTIVE` (`` `_` not covered ``), and an arm the earlier arms cover is
+  `SULTANC-PATTERN-UNREACHABLE`.
+- An index of a 128-bit type is narrowed to 64 bits before its bounds check: a negative index, or one past
+  2^64 - 1, fails the check. A raw pointer's index is taken modulo 2^64.
+- Size 16 and alignment 16 on every target. At a call, System V AMD64 passes one in two consecutive general
+  registers, the low half first, or wholly on the stack at 16-byte alignment, and returns it in RAX and RDX;
+  AAPCS64 (Darwin and Linux) starts it at an even-numbered x register and returns it in x0 and x1; wasm32 passes
+  two `i64` parameters and returns it through a hidden result address. A foreign function's 128-bit parameter or
+  result is C's `__int128` on the 64-bit targets; the Microsoft x64 convention and the 32-bit targets have no C
+  128-bit integer, and such a foreign function has no ABI plan there.
+- `fmt_arg.i128` and `fmt_arg.u128` format them ([Formatting](formatting.md#arguments)); `std.text.number` writes
+  and reads their decimal text (`i128_to_text`, `u128_to_text`, `parse_i128`, `parse_u128`), and
+  `std.math.wrapping` has their wrapping, checked and saturating forms.
+
+The native backends and the machine interpreter compute them on 64-bit words; the LLVM backend gives LLVM its
+`i128` and computes on words only what would need a compiler runtime library
+([MSIR and code generation](../internals/msir-and-codegen.md#128-bit-integers-on-words)).
+
 ## Float operations
 
 Beyond `+ - * /` and the comparisons, the IEEE 754 operations below are compiler
@@ -476,25 +565,21 @@ the declared type.
 
 ## Thread capture rules
 
-A closure handed to another thread may capture only values that are safe to send there and that outlive the
-spawning scope. SultanC has no traits, so the frontend checks the closure
-literal at the call (`compiler/frontend/types/thread_capture.sn`, run after the unsafe check and before SSF).
+What a closure handed to another thread may capture is decided by the auto traits `Send`, `Sync` and
+`Detached` ([Traits](traits.md#send-sync-and-detached)): std's `spawn` takes `fn(): unit + Send +
+Detached`, and the conversion of a closure literal to that type checks every capture's type.
 
 | Captured | Verdict | Diagnostic |
 |---|---|---|
-| a value whose type holds a raw pointer (`*T`, `*mutable T`, anywhere inside records, enums, tuples, options, results, vectors or boxes) | rejected, unless the call that hands the closure over sits inside `unsafe` (the programmer vouches for the pointee's synchronization) | `SULTANC-THREAD-CAPTURE-RAW-POINTER` |
-| a value whose type holds a borrowed reference or a slice (`&T`, `&mutable T`, `[] T`) | rejected: the thread may outlive the borrowed storage | `SULTANC-THREAD-CAPTURE-REFERENCE` |
-| a writable module variable named in the closure body, outside an unsafe block of that body | rejected: every thread shares it and its reads and writes are not atomic | `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED` |
-| plain values (numbers, records of them), owned values (moved into the closure), function values and the std.sync handles built on them (`arc`, whose count is atomic), type parameters | accepted | none |
+| a value whose type holds a raw pointer (`*T`, `*mutable T`, anywhere inside records, enums, tuples, options, results, vectors or boxes), unless the type has an `unsafe impl Send` | rejected: it is not `Send` | `SULTANC-THREAD-NOT-SEND` |
+| a value whose type holds a borrowed reference or a slice (`&T`, `&mutable T`, `[] T`) | rejected: it is not `Detached`, the thread may outlive the borrowed storage | `SULTANC-THREAD-BORROW-CAPTURE` |
+| a writable module variable named in the closure body, outside an unsafe block | rejected: using one is an unsafe operation anywhere ([Concurrency](concurrency.md#writable-module-variables)) | `SULTANC-SAFETY-MUTABLE-GLOBAL` |
+| plain values, owned values, function values, std.sync handles, type parameters | accepted | none |
 
-Each diagnostic names the captured symbol and its type at its first use in the closure, in Arabic and English
-(iSpeak).
-
-Which calls send a closure is derived, not listed. The function-typed parameters of a function that calls a
-closure-address intrinsic (`بدائي_عنوان_دالة`, `بدائي_مدخل_سي_لدالة`, which is how std.thread hands a closure to a
-new thread on every OS) are *sending*, and a parameter a function forwards to a sending parameter is sending too,
-to a fixpoint over all units. When no unit names those intrinsics, as in the compiler itself and most programs, the
-pass does nothing. See [Concurrency](concurrency.md) for the user-facing side.
+The older check of the closure literal at the call (`SULTANC-THREAD-CAPTURE-RAW-POINTER`,
+`SULTANC-THREAD-CAPTURE-REFERENCE`, `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED`) was removed when the
+migration ended; its codes stay reserved and are no longer reported. See [Concurrency](concurrency.md) for
+the user-facing side.
 
 ## Responsibilities of the type layer
 
@@ -536,9 +621,11 @@ The meaning of a type stays target-neutral while its physical representation var
 
 ## See also
 
+- [Traits and implementations](traits.md)
 - [Arabic terminology](arabic-terminology.md)
 - [Ownership and destruction](ownership.md)
 - [Compile-time evaluation](comptime.md)
 - [Concurrency](concurrency.md)
 - [Formatting](formatting.md)
+- [SIMD types](simd.md)
 - [The SultanC Book](../book/ch00-00-introduction.md)

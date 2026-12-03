@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-UNCOVERED
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/reject_impl_orphan_uncovered.sn
+// geometry's trait for every type: T stands uncovered before any local type.
+import geometry.shapes;
+
+impl<T> Shape for T {
+    def area(self: &Self): int { return 0; }
+}
+
+def main(): int { return 0; }

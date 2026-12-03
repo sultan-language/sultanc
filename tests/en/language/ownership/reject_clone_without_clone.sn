@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/language/ownership/reject_clone_without_clone.sn
+// A type parameter with a bound is Clone only through a bound: `clone(&x)`
+// of a `T: measured` that is not also `T: Clone` does not hold.
+trait measured {
+    def measure(self: &Self): int;
+}
+
+def copy_out<T: measured>(value: &T): T { return clone(value); }
+
+def main(): int { return 0; }

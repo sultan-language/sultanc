@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/en/diagnostics/e2e/bound_unknown_trait_suggestion.sn
+// خرج-تشخيص-عربي: bound_unknown_trait_suggestion.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_unknown_trait_suggestion.en.stderr
+سمة شكل_هندسي {
+    عرف المساحة(هذا: &الذات): عدد;
+}
+عرف المجموع<ق: شكل_هندس>(س: &ق): عدد {
+    أرجع 0;
+}
+عرف الرئيسية(): عدد { أرجع 0; }

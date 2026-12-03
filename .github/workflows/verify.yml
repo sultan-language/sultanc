@@ -1,0 +1,35 @@
+# Verify: the self-host fixpoint, and nothing else, run by hand (for a
+# diagnosis). On each Native host the seed's Stage1 builds S2, S2 builds S3,
+# and S2 must equal S3 byte for byte (./build.sh verify). No test runs and no
+# commit is qualified. The nightly full tier checks the same fixpoint from
+# the compiler it tests (ci.yml, fixpoint job).
+#
+# Its token can only read.
+name: SultanC Verify
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sultanc-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: S2 == S3 / ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux}
+          - {host: macos-arm64, runner: macos-15, script: macos}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Seed bootstrap, S2 == S3
+        timeout-minutes: 100
+        run: sh .github/ci/${{ matrix.script }}.sh seed-build

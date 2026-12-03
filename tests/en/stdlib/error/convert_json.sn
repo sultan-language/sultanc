@@ -10,7 +10,7 @@ import std.json.value;
 import std.json.parse;
 import std.text.compare;
 
-def has_identity(failure: &Error, kind: &string): bool {
+def has_identity(failure: &Error, kind: &str): bool {
     let its_domain: string = error_domain(failure);
     let its_kind: string = error_kind(failure);
     let domain: string = "std.json";

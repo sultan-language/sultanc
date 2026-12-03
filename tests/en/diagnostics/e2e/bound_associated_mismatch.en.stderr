@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-ASSOCIATED-MISMATCH]: `S.Item` is `string`, and `twice` requires `int`
+  --> tests/en/diagnostics/e2e/bound_associated_mismatch.sn:20:18..20:20
+    |
+ 20 |     return twice(&w);
+    |                  ^^
+    |

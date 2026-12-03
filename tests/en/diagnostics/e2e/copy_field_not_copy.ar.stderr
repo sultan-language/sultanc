@@ -1,0 +1,6 @@
+خطأ[SULTANC-COPY-FIELD-NOT-COPY]: لا يكون ⁨`rod`⁩ من ⁨`نسخ`⁩: الحقل ⁨`start`⁩ من النوع ⁨`knob`⁩ ليس من ⁨`نسخ`⁩
+  --> tests/en/diagnostics/e2e/copy_field_not_copy.sn:13:6..13:10
+    |
+ 13 | impl Copy for rod { }
+    |      ^^^^
+    |

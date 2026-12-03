@@ -8,8 +8,8 @@
 // argument whatever the call returns, a constructor argument inside a vector
 // literal, a record field. The value holding the borrow is used within the
 // statement.
-type Arg = | Text of &string | Num of &i32 | Flag of &bool;
-type Pair = { left: &int, right: &int };
+enum Arg { Text of &string, Num of &i32, Flag of &bool }
+struct Pair { left: &int, right: &int }
 
 def weight(args: vector Arg): int {
     let total: mutable int = 0;

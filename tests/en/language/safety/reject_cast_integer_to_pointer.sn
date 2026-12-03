@@ -3,8 +3,8 @@
 // تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
 // نظير: tests/ar/language/safety/reject_cast_integer_to_pointer.sn
 // An address word taken as a raw pointer needs unsafe.
-type First = { value: int };
-type Second = { other: int };
+struct First { value: int }
+struct Second { other: int }
 
 def main(): int {
     let word: u64 = 4096;

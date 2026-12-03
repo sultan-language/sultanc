@@ -7,7 +7,7 @@ import std.sync.mutex;
 import std.sync.condvar;
 import std.thread.thread;
 
-type Shared = { message: mutex<i64>, changed: condvar };
+struct Shared { message: mutex<i64>, changed: condvar }
 
 def empty(v: &i64): bool {
     return *v == 0 as i64;
@@ -19,13 +19,13 @@ def wait_message(t: &arc<Shared>, v: &mutable i64): i64 {
     return *v;
 }
 
-def set_message(v: &mutable i64): void {
+def set_message(v: &mutable i64): unit {
     *v := 99 as i64;
 }
 
-def producer(t: arc<Shared>): void {
+def producer(t: arc<Shared>): unit {
     let state: &Shared = arc_get(&t);
-    with_lock(&(*state).message, fn(v: &mutable i64): void -> set_message(v));
+    with_lock(&(*state).message, fn(v: &mutable i64): unit -> set_message(v));
     condvar_notify_one(&(*state).changed);
 }
 
@@ -34,7 +34,7 @@ def main(): int {
     let shared: arc<Shared> = arc_new(state);
     let cloned: arc<Shared> = arc_clone(&shared);
     let worker: mutable join_handle;
-    match spawn(fn(): void -> producer(cloned)) with
+    match spawn(fn(): unit -> producer(cloned)) with
     | result.ok(h) -> { worker := h; }
     | result.err(_) -> { return 1; };
     let locked: &Shared = arc_get(&shared);

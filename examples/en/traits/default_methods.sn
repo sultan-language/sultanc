@@ -1,0 +1,37 @@
+// Default methods and supertraits: `Describe` has a default `summary`, and
+// `Priced` requires `Describe` (a supertrait), so a priced item can use both.
+import std.io.println;
+import std.text.number;
+
+trait Describe {
+    def name(self: &Self): string;
+    def summary(self: &Self): string {
+        let n: string = Describe.name(self);
+        return n;
+    }
+}
+
+trait Priced: Describe {
+    def price(self: &Self): int;
+}
+
+struct book { title: string, cost: int }
+
+impl Describe for book {
+    def name(self: &Self): string { return clone(&self.title); }
+}
+
+impl Priced for book {
+    def price(self: &Self): int { return self.cost; }
+}
+
+def show<T: Priced>(item: &T): unit {
+    println(item.summary());
+    println(int_to_text(item.price()));
+}
+
+def main(): int {
+    let b: book = { title: "SultanC basics", cost: 40 };
+    show(&b);
+    return 0;
+}

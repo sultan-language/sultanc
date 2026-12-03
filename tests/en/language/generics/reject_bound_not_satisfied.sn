@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/language/generics/reject_bound_not_satisfied.sn
+// A call proves each bound of the callee for the type it gives the type
+// parameter: point implements no Shape.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+struct point { x: int }
+
+def total<T: Shape>(x: &T): int {
+    return Shape.area(x);
+}
+
+def main(): int {
+    let p: point = { x: 1 };
+    return total(&p);
+}

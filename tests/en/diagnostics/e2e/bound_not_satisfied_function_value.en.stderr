@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `dot` does not implement `Shape`, which `area_twice` requires of `T`
+  --> tests/en/diagnostics/e2e/bound_not_satisfied_function_value.sn:12:28..12:38
+    |
+ 12 |     let g: fn(&dot): int = area_twice<dot>;
+    |                            ^^^^^^^^^^
+    |

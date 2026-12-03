@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-MISSING
+// نظير: tests/ar/language/ownership/reject_derive_missing.sn
+// `clone` of a type without Clone is SULTANC-DERIVE-MISSING, with the derive
+// to add; the read that moves the struct makes the later use of `a`
+// SULTANC-OWNERSHIP-USE-AFTER-MOVE as well.
+struct place { left: int, top: int }
+
+def main(): int {
+    let a: place = { left: 1, top: 2 };
+    let b: place = a;
+    let c: place = clone(&a);
+    return a.left + b.top + c.left - 4;
+}

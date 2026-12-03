@@ -2,38 +2,40 @@
 استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.literals;
 
-عام نوع حقل_نمط = {
+@@اشتق(استنساخ)
+عام بنية حقل_نمط {
     الاسم: اسم,
     النمط: نمط
-};
+}
 
-عام نوع نمط =
-    | بدل بنوع نطاق
-    | ربط بنوع (نطاق, اسم)
-    | حرفي بنوع (نطاق, حرفي)
+@@اشتق(استنساخ)
+عام تعداد نمط {
+    بدل بنوع نطاق,
+    ربط بنوع (نطاق, اسم),
+    حرفي بنوع (نطاق, حرفي),
     // `range a..b`: the values a through b, both included; an open end
     // (`range 100..`, `range ..0`) is absent and reaches the end of the Type.
-    | مدى بنوع (نطاق, اختياري حرفي, اختياري حرفي)
-    | بدائل بنوع (نطاق, متجه نمط)
-    | منشئ بنوع (
+    مدى بنوع (نطاق, اختياري حرفي, اختياري حرفي),
+    بدائل بنوع (نطاق, متجه نمط),
+    منشئ بنوع (
         نطاق,
         اسم,
         اسم,
         متجه نمط
-    )
-    | صف بنوع (نطاق, متجه نمط)
-    | سجل بنوع (
+    ),
+    صف بنوع (نطاق, متجه نمط),
+    سجل بنوع (
         نطاق,
         متجه حقل_نمط
-    )
+    ),
     // `pattern as name` (`مثل`): the pattern, and a name for the whole value
     // it matches.
-    | مستعار بنوع (نطاق, صندوق نمط, اسم)
+    مستعار بنوع (نطاق, صندوق نمط, اسم),
     // A vector or slice pattern `[p, q, rest tail, r]`: the elements before
     // the rest, the rest (none, or one pattern: a wildcard at `rest _`, or a
     // binding at `rest name`), and the elements after it.
-    | تسلسل بنوع (نطاق, متجه نمط, متجه نمط, متجه نمط)
-;
+    تسلسل بنوع (نطاق, متجه نمط, متجه نمط, متجه نمط),
+}
 
 // AST owns the source extent of syntactic patterns. Semantic consumers query
 // this fact instead of reconstructing a second pattern-range rule.

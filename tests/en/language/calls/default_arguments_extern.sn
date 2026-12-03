@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// ربط: c
+// Twin: tests/ar/language/calls/default_arguments_extern.sn (no `نظير`
+// header: the pair step interprets both twins, and the interpreter does not
+// call external functions).
+// An external function may declare names, aliases and defaults: the call is
+// complete, in parameter order, before the foreign call.
+extern def absolute_c(value alias القيمة: i32 = -42): i32 = "abs";
+
+def main(): i32 {
+    unsafe {
+        let a: i32 = absolute_c();
+        let b: i32 = absolute_c(value: -1);
+        let c: i32 = absolute_c(القيمة: 0);
+        return a + b + c - 1;
+    }
+}

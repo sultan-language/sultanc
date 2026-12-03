@@ -90,10 +90,10 @@ return x+1;
 }
 ») != 0) { return 10; };
     // Continuation lines, brackets, match arms and type variants.
-    if (check_case(«type shape =
-| circle of int
-      | square of int
-;
+    if (check_case(«enum shape {
+circle of int,
+      square of int,
+}
 def area(s: shape): int {
 let a: int = 1
 + 2;
@@ -107,10 +107,10 @@ def g(a: int,
 b: int): int { return f(
 a,
 b); }
-», «type shape =
-    | circle of int
-    | square of int
-;
+», «enum shape {
+    circle of int,
+    square of int,
+}
 def area(s: shape): int {
     let a: int = 1
         + 2;
@@ -175,7 +175,7 @@ def f(
         // before a closing brace
     };
 }
-type point = { a: int, b: int };
+struct point { a: int, b: int }
 def p(): point {
     let q: point = {
         a: 1, // field comment
@@ -205,7 +205,7 @@ def f(
         // before a closing brace
     };
 }
-type point = { a: int, b: int };
+struct point { a: int, b: int }
 def p(): point {
     let q: point = {
         a: 1, // field comment
@@ -234,12 +234,12 @@ def p(): point {
     // Both keyword languages in one source, each kept as written, and a
     // deprecated spelling kept.
     if (check_case(«عرف د(س: عدد): عدد {
-    بينما (س>0) { أرجع س; }
+    طالما (س>0) { أرجع س; }
     أرجع 0;
 }
 def e(x: int): int { return د(x); }
 », «عرف د(س: عدد): عدد {
-    بينما (س > 0) { أرجع س; }
+    طالما (س > 0) { أرجع س; }
     أرجع 0;
 }
 def e(x: int): int { return د(x); }
@@ -304,9 +304,9 @@ module fs { ar: ملفات };
     // arguments, stacked annotations with a comment between them, and an
     // annotated type, all at the top level.
     if (check_case(«@@test
-    def doubles(): void { return; }
+    def doubles(): unit { return; }
 », «@@test
-def doubles(): void { return; }
+def doubles(): unit { return; }
 ») != 0) { return 33; };
     if (check_case(«import std.io.println;
 @@register( "/a" )
@@ -316,7 +316,7 @@ def doubles(): void { return; }
 return x + 1;
 }
 @@json
-    type point = { x: int, y: int };
+    struct point { x: int, y: int }
 def plain(): int { return 0; }
 », «import std.io.println;
 @@register("/a")
@@ -326,7 +326,7 @@ def a(x: int): int {
     return x + 1;
 }
 @@json
-type point = { x: int, y: int };
+struct point { x: int, y: int }
 def plain(): int { return 0; }
 ») != 0) { return 34; };
     // An annotation whose arguments span lines.
@@ -364,25 +364,25 @@ match v with
     // Slices and ranges of values: `..` with no spaces, one after the word
     // `range` and one before what follows an open end.
     if (check_case(«def f(v: vector int, n: int): int {
-let a: [] int = v[ 1 .. 3 ];
+let a: [] int = v[ 1 ..= 3 ];
 let b: [] int = v[2 ..];
-let c: [] int = v[.. 1];
+let c: [] int = v[..= 1];
 let d: [] int = v[ .. ];
 match n with
-| range  1 .. 9 -> { return 1; }
-| range ..0 -> { return 0; }
-| range 100..->{ return 2; }
+| 1 ..= 9 -> { return 1; }
+| ..=0 -> { return 0; }
+| 100..->{ return 2; }
 | _ -> { return length(a) as int; };
 }
 », «def f(v: vector int, n: int): int {
-    let a: [] int = v[1..3];
+    let a: [] int = v[1..=3];
     let b: [] int = v[2..];
-    let c: [] int = v[..1];
+    let c: [] int = v[..=1];
     let d: [] int = v[..];
     match n with
-    | range 1..9 -> { return 1; }
-    | range ..0 -> { return 0; }
-    | range 100.. -> { return 2; }
+    | 1..=9 -> { return 1; }
+    | ..=0 -> { return 0; }
+    | 100.. -> { return 2; }
     | _ -> { return length(a) as int; };
 }
 ») != 0) { return 38; };
@@ -399,6 +399,72 @@ return a+b;
     return a + b;
 }
 ») != 0) { return 39; };
+    // Traits and impls: a trait's methods, with or without a default body,
+    // and an impl's methods, one level in.
+    if (check_case(«trait Shape {
+def area(self: &Self): int;
+    def sides(self: &Self): int {
+return 4;
+}
+}
+impl Shape for Square {
+        def area(self: &Self): int { return 2; }
+}
+impl Square {
+  public def new(side: int): Square {
+let s: Square = { side: side };
+return s;
+  }
+}
+», «trait Shape {
+    def area(self: &Self): int;
+    def sides(self: &Self): int {
+        return 4;
+    }
+}
+impl Shape for Square {
+    def area(self: &Self): int { return 2; }
+}
+impl Square {
+    public def new(side: int): Square {
+        let s: Square = { side: side };
+        return s;
+    }
+}
+») != 0) { return 40; };
+    // Generic traits and impls: type parameters with a default, associated
+    // types and their projections, one level in like the methods.
+    if (check_case(«trait Plus<Rhs = Self> {
+type Output;
+      def plus(self: &Self, other: &Rhs): Self.Output;
+}
+impl<T> Plus for pair<T> {
+  type Output = pair<T>;
+def plus(self: &Self, other: &pair<T>): Self.Output { return *other; }
+}
+», «trait Plus<Rhs = Self> {
+    type Output;
+    def plus(self: &Self, other: &Rhs): Self.Output;
+}
+impl<T> Plus for pair<T> {
+    type Output = pair<T>;
+    def plus(self: &Self, other: &pair<T>): Self.Output { return *other; }
+}
+») != 0) { return 41; };
+    // Bounds: inline, after `+`, `?Sized`, supertraits and `where` clauses.
+    if (check_case(«trait Titled:Named+Shape where Self:Named {
+def title<U:?Sized>(self: &Self, u: &U): int;
+}
+def total<T :Shape+Named>(a: &T): int where T:Shape {
+  return 1;
+}
+», «trait Titled: Named + Shape where Self: Named {
+    def title<U: ?Sized>(self: &Self, u: &U): int;
+}
+def total<T: Shape + Named>(a: &T): int where T: Shape {
+    return 1;
+}
+») != 0) { return 42; };
     // Sources that do not lex or parse are rejected, with diagnostics and
     // no output: a syntax error, an unterminated literal, and a raw
     // isolate control (U+2067) in a comment.

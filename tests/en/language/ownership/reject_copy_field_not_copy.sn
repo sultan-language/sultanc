@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COPY-FIELD-NOT-COPY
+// نظير: tests/ar/language/ownership/reject_copy_field_not_copy.sn
+// A read copies a Copy value with all its members, so every field of a Copy
+// struct is Copy: a field whose struct derives Clone alone is not.
+@@derive(Clone)
+struct inner_spot { x: int }
+
+@@derive(Copy, Clone)
+struct outer_spot { at: inner_spot, size: int }
+
+def main(): int { return 0; }

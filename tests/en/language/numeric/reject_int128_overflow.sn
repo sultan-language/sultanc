@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COMPTIME-EVALUATION-FAILED
+// نظير: tests/ar/language/numeric/reject_int128_overflow.sn
+// A 128-bit module constant that overflows its type traps when it is
+// evaluated at compile time, as it would at run time: a diagnostic, not an
+// internal compiler error.
+let K: i128 = 170141183460469231731687303715884105727 + 1;
+
+def main(): int {
+    return K as int;
+}

@@ -176,7 +176,7 @@ A function that changes a vector takes `&mutable vector T`:
 import std.io.println;
 import std.text.number;
 
-def double_all(values: &mutable vector int): void {
+def double_all(values: &mutable vector int): unit {
     for (let i: mutable int = 0; i < length(*values); i := i + 1) {
         (*values)[i] := (*values)[i] * 2;
     }
@@ -196,10 +196,10 @@ def main(): int {
 
 ## Parts of a vector: slices
 
-`values[a..b]` is the part of a vector from position `a` through position `b`, both ends included: a *slice* of
-type `[] T`. It is a view of the vector's own values, not a copy. Either end may be left open: `values[2..]` runs to
-the last value, `values[..1]` starts at the first, and `values[..]` is all of it. `values[a..a - 1]` is the empty
-slice. A function that only reads takes `[] T`, and a vector or any slice of one can be passed to it:
+`values[a..b]` is the part of a vector from position `a` up to position `b`, `b` excluded: a *slice* of type
+`[] T`, holding `b - a` values. `values[a..=b]` includes `b`. It is a view of the vector's own values, not a copy.
+Either end may be left open: `values[2..]` runs to the last value, `values[..2]` holds the first two, and
+`values[..]` is all of it. `values[a..a]` is the empty slice. A function that only reads takes `[] T`, and a vector or any slice of one can be passed to it:
 
 ```sultan
 import std.io.println;
@@ -215,7 +215,7 @@ def total(values: [] int): int {
 
 def main(): int {
     let marks: vector int = [10, 20, 30, 40, 50];
-    println(int_to_text(total(marks[1..3])));
+    println(int_to_text(total(marks[1..=3])));
     println(int_to_text(total(marks[3..])));
     println(int_to_text(total(marks)));
     return 0;
@@ -236,7 +236,7 @@ writable view of the whole vector where a `mutable [] T` is expected:
 import std.io.println;
 import std.text.number;
 
-def fill(part: mutable [] int, value: int): void {
+def fill(part: mutable [] int, value: int): unit {
     for (let i: mutable int = 0; i < length(part); i := i + 1) {
         part[i] := value;
     }

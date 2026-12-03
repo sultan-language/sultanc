@@ -9,12 +9,12 @@
 // Freestanding targets compile it to an object (assembly for nvptx64 and
 // xcore); hosted targets run it.
 
-type point = { x: i64, y: i64 };
-type shape =
-    | circle of i64
-    | rectangle of point
-    | empty
-;
+struct point { x: i64, y: i64 }
+enum shape {
+    circle of i64,
+    rectangle of point,
+    empty,
+}
 
 def area(s: shape): i64 {
     match s with

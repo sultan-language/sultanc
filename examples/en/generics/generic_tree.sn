@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-type Box<T> = { value: T };
+struct Box<T> { value: T }
 
 def main(): int {
     let box_value: Box<int> = { value: 9 };

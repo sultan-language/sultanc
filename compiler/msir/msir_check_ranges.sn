@@ -37,18 +37,19 @@
 
 // A range of one value: [الأدنى, الأعلى] read as signed (موقع) or unsigned
 // 64-bit patterns of the value's Type.
-نوع مدى_فحص = {
+@@اشتق(نسخ، استنساخ)
+بنية مدى_فحص {
     الأدنى: طبيعي,
     الأعلى: طبيعي
-};
+}
 
 // The bounds of an integer Type: patterns, read by موقع.
-نوع حدود_نوع_فحص = {
+بنية حدود_نوع_فحص {
     موقع: منطقي,
     البتات: طبيعي,
     الأدنى: طبيعي,
     الأعلى: طبيعي
-};
+}
 
 // A pattern minus 1 and plus 1, modulo 2^64.
 عرف أنقص_واحدا_فحص(س: طبيعي): طبيعي {
@@ -105,12 +106,12 @@
 }
 
 // What the pass reads of a function, once.
-نوع سياق_فحص_مدى = {
+بنية سياق_فحص_مدى {
     التعريفات_الكتلة: متجه طبيعي,
     التعريفات_التعليمة: متجه طبيعي,
     السوابق: متجه طبيعي,
     الهيمنة: تحليل_هيمنة_مسير
-};
+}
 
 // The value's own range from its definition (no compare), within الحدود.
 عرف مدى_تعريف_فحص(

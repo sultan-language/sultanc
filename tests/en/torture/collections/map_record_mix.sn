@@ -5,7 +5,8 @@
 // فئة: collections
 from std.collections import map, new_map, map_insert, map_get;
 
-type Item = { value: i32 };
+@@derive(Copy, Clone)
+struct Item { value: i32 }
 def hash_i32(value: &i32): uint { return ((*value) as uint) * 17; }
 def eq_i32(left: &i32, right: &i32): bool { return *left == *right; }
 

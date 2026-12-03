@@ -1,4 +1,4 @@
-type PairSurface = { left_surface: int, right_surface: int };
+struct PairSurface { left_surface: int, right_surface: int }
 
 def main(): int {
     let pair_surface: mutable PairSurface = { left_surface: 40, right_surface: 1 };

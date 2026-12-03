@@ -3,7 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: control
-type State = { value: int, steps: int };
+struct State { value: int, steps: int }
 
 def main(): int {
     let state: mutable State = { value: 0, steps: 1 };

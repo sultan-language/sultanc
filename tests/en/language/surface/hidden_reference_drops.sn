@@ -17,8 +17,9 @@
 import std.os.allocation;
 import std.text.number;
 
-type Owned = { name: string, tags: vector string, n: int };
-type Pair = { left: Owned, right: Owned };
+@@derive(Clone)
+struct Owned { name: string, tags: vector string, n: int }
+struct Pair { left: Owned, right: Owned }
 
 // Seven characters, owned (heap) text.
 def text(i: int): string { return int_to_text(1000000 + i); }

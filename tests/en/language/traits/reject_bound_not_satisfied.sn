@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/language/traits/reject_bound_not_satisfied.sn
+// A trait's method is called for a type that implements the trait; `int` does not implement `Shape`.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def main(): int {
+    let n: int = 5;
+    return Shape.area(&n);
+}

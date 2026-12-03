@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-NOT-SEND
+// نظير: tests/ar/stdlib/thread/reject_scoped_thread_not_send.sn
+// A scoped thread's closure need not be `Detached`, but it is `Send`: a raw
+// pointer it captures is not.
+import std.thread.thread;
+
+def peek(p: *mutable int): int { return 0; }
+
+def run(s: &mutable thread_scope, p: *mutable int): int {
+    let h: mutable scoped_handle<int> = s.spawn(fn(): int -> peek(p));
+    return h.join();
+}
+
+def main(): int { return 0; }

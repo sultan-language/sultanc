@@ -5,15 +5,20 @@
 استورد compiler.source.source_file;
 استورد compiler.source.span;
 استورد compiler.frontend.identifier_identity;
-استورد compiler.frontend.lexer.keywords.deprecated_registry;
+استورد compiler.frontend.lexer.token;
+استورد compiler.frontend.lexer.keywords.renamed_registry;
 
-عام نوع صنف_اسم_نوع_سياقي =
-    | عادي
-    | اختياري
-    | نتيجة
-    | متجه
-;
+@@اشتق(نسخ، استنساخ)
+عام تعداد صنف_اسم_نوع_سياقي {
+    عادي,
+    اختياري,
+    نتيجة,
+    متجه,
+}
 
+// A renamed spelling (SULTANC__TYPE_CONTEXTUAL_RENAMED__) still names its Type
+// here, so the Name pass binds it and rejects it with a fix-it
+// (SULTANC-SYNTAX-RENAMED-SPELLING) instead of reporting an unknown name.
 عام عرف صنف_اسم_نوع_سياقي_في_نطاق(المصدر: &مصدر, النطاق: نطاق): صنف_اسم_نوع_سياقي {
     ليكن الأصل: مصدر = *المصدر;
     إذا (تطابق_هوية_معرف_وشريحة(&الأصل.المحتوى, النطاق.البداية.البايت, النطاق.النهاية.البايت, «option»)
@@ -32,15 +37,15 @@
     أرجع صنف_اسم_نوع_سياقي.عادي();
 }
 
-// The canonical spelling that replaces a deprecated contextual Type name
-// (SULTANC__TYPE_CONTEXTUAL_DEPRECATED__), when the slice is one.
-عام عرف تهجئة_مهجورة_لاسم_نوع_سياقي(
+// The canonical spelling that replaces a renamed contextual Type name
+// (SULTANC__TYPE_CONTEXTUAL_RENAMED__), when the slice is one.
+عام عرف تهجئة_سابقة_لاسم_نوع_سياقي(
     النص: &نص,
     البداية: طبيعي,
     النهاية: طبيعي
-): اختياري تهجئة_كلمة_مهجورة {
+): اختياري تهجئة_كلمة_سابقة {
     إذا (تطابق_هوية_معرف_وشريحة(النص, البداية, النهاية, «اختيار»)) {
-        ليكن التهجئة: تهجئة_كلمة_مهجورة = { القديمة: «اختيار», الجديدة: «اختياري» };
+        ليكن التهجئة: تهجئة_كلمة_سابقة = { القديمة: «اختيار», الجديدة: «اختياري», الرمز: رمز.معرف() };
         أرجع اختياري.موجود(التهجئة);
     };
     أرجع اختياري.لا_شيء();

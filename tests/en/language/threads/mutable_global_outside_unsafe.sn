@@ -1,0 +1,23 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-MUTABLE-GLOBAL
+// نظير: tests/ar/language/threads/mutable_global_outside_unsafe.sn
+// Any thread may reach a writable module variable through any call
+// (docs/en/reference/concurrency.md, "Writable module variables"), so every
+// read or write of one outside `unsafe` is an error, with a fix that wraps
+// the statement in `unsafe { ... }`. The access inside `unsafe` is not reported.
+let counter: mutable int = 0;
+
+def bump(): unit {
+    counter := counter + 1;
+}
+
+def read(): int {
+    let seen: int;
+    unsafe { seen := counter; }
+    return seen;
+}
+
+def main(): int {
+    bump();
+    return read() - 1;
+}

@@ -1,4 +1,4 @@
-type Pair = { left: i32, right: i32 };
+struct Pair { left: i32, right: i32 }
 
 def sum(pair: Pair): i32 {
     return pair.left + pair.right;

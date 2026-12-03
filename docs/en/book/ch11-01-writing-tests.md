@@ -4,7 +4,7 @@
 
 ## The anatomy of a test
 
-A test is a function marked with `@@test`. It takes no parameters and returns `void`. It checks what it
+A test is a function marked with `@@test`. It takes no parameters and returns `unit`. It checks what it
 expects with `assert`: a test *passes* if it runs to its end, and *fails* if an assertion stops it.
 
 <sub>Filename: calc.sn</sub>
@@ -17,13 +17,13 @@ def add(a: int, b: int): int {
 }
 
 @@test
-def adding_works(): void {
+def adding_works(): unit {
     assert(add(2, 3) == 5);
     assert(add(-1, 1) == 0);
 }
 
 @@test
-def adding_zero_changes_nothing(): void {
+def adding_zero_changes_nothing(): unit {
     assert(add(7, 0) == 7);
 }
 
@@ -63,12 +63,12 @@ def add(a: int, b: int): int {
 }
 
 @@test
-def adding_works(): void {
+def adding_works(): unit {
     assert(add(2, 3) == 5);
 }
 
 @@test
-def a_wrong_expectation(): void {
+def a_wrong_expectation(): unit {
     assert(add(2, 2) == 5);
 }
 
@@ -110,14 +110,14 @@ def divide(a: int, b: int): result int, string {
 }
 
 @@test
-def dividing_works(): void {
+def dividing_works(): unit {
     match divide(10, 2) with
     | result.ok(q) -> { assert(q == 5); }
     | result.err(_) -> { assert(false); };
 }
 
 @@test
-def dividing_by_zero_fails(): void {
+def dividing_by_zero_fails(): unit {
     match divide(1, 0) with
     | result.ok(_) -> { assert(false); }
     | result.err(_) -> { };
@@ -147,10 +147,10 @@ def is_leap_year(year: int): bool {
     return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
 }
 
-type Case = { year: int, leap: bool };
+struct Case { year: int, leap: bool }
 
 @@test
-def leap_years(): void {
+def leap_years(): unit {
     let cases: vector Case = [
         { year: 2024, leap: true },
         { year: 2023, leap: false },

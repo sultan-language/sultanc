@@ -4,19 +4,19 @@
 // SULTANC-TEST-NOT-A-FUNCTION (a type, a generic function, a function with a
 // compile-time parameter).
 @@test
-def takes_a_value(x: int): void { }
+def takes_a_value(x: int): unit { }
 
 @@test
 def returns_text(): string { return "x"; }
 
 @@test
-type point = { x: int };
+struct point { x: int }
 
 @@test
-def generic_test<T>(): void { }
+def generic_test<T>(): unit { }
 
 @@test
-def compile_time_test(comptime n: int): void { }
+def compile_time_test(comptime n: int): unit { }
 
 @@test
-def fine(): void { }
+def fine(): unit { }

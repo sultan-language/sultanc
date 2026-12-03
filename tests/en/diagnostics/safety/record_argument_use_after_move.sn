@@ -4,7 +4,7 @@
 // An owning record passed by value moves into the callee, even when the
 // backends pass it as a hidden reference (the address of the caller's
 // storage): reading it after the call reads a moved value.
-type Owned = { name: string, tags: vector string, n: int };
+struct Owned { name: string, tags: vector string, n: int }
 
 def consume(p: Owned): int { return p.n; }
 

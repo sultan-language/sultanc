@@ -1,12 +1,13 @@
 // اختبار: رفض
-// تشخيص: SULTANC-TYPE-MISMATCH
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
 // نظير: tests/ar/language/surface/reject_generic_operator_not_defined.sn
-// A generic body may apply `>` to its type parameter; instantiated with a
-// record, which defines no ordering, the instantiation is a type error at
-// the operation (`>` is not defined for `Point`), not an internal error.
-type Point = { x: int, y: int };
+// A generic body applies `>` to its type parameter through the bound
+// `T: Ord`; a record that does not implement `Ord` is rejected at the call's
+// argument, never inside the generic body. Before the bound was written, the
+// instantiation was a type error at the operation (SULTANC-TYPE-MISMATCH).
+struct Point { x: int, y: int }
 
-def larger<T>(a: T, b: T): bool { return a > b; }
+def larger<T: Ord>(a: T, b: T): bool { return a > b; }
 
 def main(): int {
     let a: Point = { x: 1, y: 2 };

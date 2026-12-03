@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-DEFAULT-ORDER
+// نظير: tests/ar/language/traits/reject_trait_default_order.sn
+// A trait's type parameter with a default comes after those without one.
+trait Convert<A = int, B> {
+    def convert(self: &Self, value: &A): B;
+}
+
+def main(): int { return 0; }

@@ -30,7 +30,7 @@ def first_even(values: &vector int): option int {
     return option.none();
 }
 
-def report(values: &vector int): void {
+def report(values: &vector int): unit {
     match first_even(values) with
     | option.some(n) -> { println(int_to_text(n)); }
     | option.none -> { println("no even number"); };
@@ -92,7 +92,7 @@ def divide(a: int, b: int): result int, string {
     return result.ok(a / b);
 }
 
-def show(outcome: result int, string): void {
+def show(outcome: result int, string): unit {
     match outcome with
     | result.ok(n) -> { println(int_to_text(n)); }
     | result.err(message) -> { println(message); };
@@ -120,7 +120,7 @@ matching it everywhere, and how to describe errors with the standard `Error` typ
 
 ## Summary
 
-- `type Name = | A | B of T | …;` declares an enum; a case may carry one value with `of`.
+- `enum Name { A, B of T, … }` declares an enum; a case may carry one value with `of`.
 - `Name.A()` makes a value; `Name.B(x)` makes one that carries `x`.
 - `match` chooses the case and names what it carries; patterns nest, and take tuples and records apart.
 - Every case must be handled; prefer listing cases to `_`.

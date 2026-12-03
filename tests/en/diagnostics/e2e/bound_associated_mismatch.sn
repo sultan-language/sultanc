@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-ASSOCIATED-MISMATCH
+// نظير: tests/ar/diagnostics/e2e/bound_associated_mismatch.sn
+// خرج-تشخيص-عربي: bound_associated_mismatch.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_associated_mismatch.en.stderr
+trait Source {
+    type Item;
+    def next(self: &Self): Self.Item;
+}
+struct words { count: int }
+impl Source for words {
+    type Item = string;
+    def next(self: &Self): string { return "word"; }
+}
+def twice<S>(s: &S): int where S: Source<Item = int> {
+    return Source.next(s) + Source.next(s);
+}
+def main(): int {
+    let w: words = { count: 1 };
+    return twice(&w);
+}

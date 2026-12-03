@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.meta.reflect;
 
-type Triple = { left: int, mid: int, right: int };
+struct Triple { left: int, mid: int, right: int }
 def main(): int {
     let sample: Triple = { left: 1, mid: 2, right: 3 };
     let i: mutable uint = 0;

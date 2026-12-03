@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-PATTERN
+// نظير: tests/ar/diagnostics/syntax/empty_range_pattern_int128.sn
+// خرج-تشخيص-عربي: empty_range_pattern_int128.ar.stderr
+// خرج-تشخيص-إنجليزي: empty_range_pattern_int128.en.stderr
+// A half-open range pattern with bounds past 64 bits stops before its end as
+// at every width: `2^64..2^64` holds no value, an error whose help names
+// `a..=b`.
+def main(): int {
+    let n: u128 = 5;
+    match n with
+    | 18446744073709551616..18446744073709551616 -> { return 1; }
+    | _ -> { return 0; };
+}

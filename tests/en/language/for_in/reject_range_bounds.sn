@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-RANGE-BOUNDS
+// نظير: tests/ar/language/for_in/reject_range_bounds.sn
+// Both ends of a range have one type.
+def main(): int {
+    let low: int = 0;
+    let high: u8 = 3;
+    for i in low..high { }
+    return 0;
+}

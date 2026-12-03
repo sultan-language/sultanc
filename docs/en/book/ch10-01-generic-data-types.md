@@ -53,7 +53,7 @@ Types take type parameters too. Here is a stack that works for any element type:
 import std.io.println;
 import std.text.number;
 
-type Stack<T> = { items: vector T };
+struct Stack<T> { items: vector T }
 
 def new_stack<T>(): Stack<T> {
     let empty: vector T = [];
@@ -61,7 +61,7 @@ def new_stack<T>(): Stack<T> {
     return stack;
 }
 
-def push<T>(stack: &mutable Stack<T>, item: T): void {
+def push<T>(stack: &mutable Stack<T>, item: T): unit {
     append(stack.items, item);
 }
 
@@ -113,7 +113,7 @@ directly:
 import std.io.println;
 import std.text.number;
 
-type Maybe<T> = | Nothing | Just of T;
+enum Maybe<T> { Nothing, Just of T }
 
 def value_or<T>(value: Maybe<T>, fallback: T): T {
     match value with

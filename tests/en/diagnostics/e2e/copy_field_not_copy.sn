@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COPY-FIELD-NOT-COPY
+// نظير: tests/ar/diagnostics/e2e/copy_field_not_copy.sn
+// خرج-تشخيص-عربي: copy_field_not_copy.ar.stderr
+// خرج-تشخيص-إنجليزي: copy_field_not_copy.en.stderr
+// An impl of Copy for a struct with a field that is not Copy: the error is
+// at the trait in the impl's header.
+struct knob { x: int }
+struct rod { start: knob, size: int }
+impl Clone for rod {
+    def clone(self: &Self): Self { return *self; }
+}
+impl Copy for rod { }
+
+def main(): int { return 0; }

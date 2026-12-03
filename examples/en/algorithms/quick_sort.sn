@@ -2,7 +2,7 @@
 import std.io.println;
 import std.text.number;
 
-def quicksort(values: &mutable vector int, low: int, high: int): void {
+def quicksort(values: &mutable vector int, low: int, high: int): unit {
     if (low >= high) { return; };
     let pivot: int = (*values)[high];
     let i: mutable int = low;

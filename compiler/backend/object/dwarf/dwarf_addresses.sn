@@ -3,17 +3,17 @@
 استورد compiler.backend.object.dwarf.dwarf_byte_writer;
 استورد compiler.backend.object.dwarf.dwarf_constants;
 
-نوع مدخل_عنوان_دوارف = {
+بنية مدخل_عنوان_دوارف {
     المرجع: مرجع_عنوان_دوارف,
     التالي: اختياري طبيعي
-};
+}
 
 // Indexed, append-only address table. Entries are symbolic until the object
 // writer translates their fixups into Mach-O/ELF relocation semantics.
-عام نوع جدول_عناوين_دوارف = {
+عام بنية جدول_عناوين_دوارف {
     المداخل: متجه مدخل_عنوان_دوارف,
     الدلاء: متجه اختياري طبيعي
-};
+}
 
 عرف دلاء_عناوين_دوارف(السعة: طبيعي): متجه اختياري طبيعي {
     ليكن الدلاء: متغير متجه اختياري طبيعي = [];

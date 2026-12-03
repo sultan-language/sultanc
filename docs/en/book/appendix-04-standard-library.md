@@ -120,14 +120,14 @@ Http messages, clients and servers.
 | `std.http.http1` | `المكتبة.ويب.ويب1` |
 | `std.http.http2` | `المكتبة.ويب.ويب2` |
 
-## `std.debug`, `المكتبة.تصحيح`
+## `std.debug`, `المكتبة.تدقيق`
 
 Assertions.
 
 | Module | Arabic |
 | --- | --- |
-| `std.debug.assert` | `المكتبة.تصحيح.تأكد` |
-| `std.debug.location` | `المكتبة.تصحيح.موقع` |
+| `std.debug.assert` | `المكتبة.تدقيق.تأكد` |
+| `std.debug.location` | `المكتبة.تدقيق.موقع` |
 
 ## `std.error`, `المكتبة.أخطاء`
 
@@ -249,20 +249,20 @@ Operating-system details.
 | `std.os.wait_address` | `المكتبة.نظام_التشغيل.انتظار_العنوان` |
 | `std.os.platform` | `المكتبة.نظام_التشغيل.منصات` |
 
-## `std.sync`, `المكتبة.تزامن`
+## `std.sync`, `المكتبة.مزامنة`
 
 Arc, mutex, channels, atomics, locks.
 
 | Module | Arabic |
 | --- | --- |
-| `std.sync.arc` | `المكتبة.تزامن.مشترك` |
-| `std.sync.cancel` | `المكتبة.تزامن.إلغاء` |
-| `std.sync.channel` | `المكتبة.تزامن.قناة` |
-| `std.sync.condvar` | `المكتبة.تزامن.شرط_انتظار` |
-| `std.sync.mutex` | `المكتبة.تزامن.قفل` |
-| `std.sync.once` | `المكتبة.تزامن.مرة` |
-| `std.sync.rwlock` | `المكتبة.تزامن.قفل_قراءة_كتابة` |
-| `std.sync.atomic` | `المكتبة.تزامن.ذري` |
+| `std.sync.arc` | `المكتبة.مزامنة.مشترك` |
+| `std.sync.cancel` | `المكتبة.مزامنة.إلغاء` |
+| `std.sync.channel` | `المكتبة.مزامنة.قناة` |
+| `std.sync.condvar` | `المكتبة.مزامنة.شرط_انتظار` |
+| `std.sync.mutex` | `المكتبة.مزامنة.قفل` |
+| `std.sync.once` | `المكتبة.مزامنة.مرة` |
+| `std.sync.rwlock` | `المكتبة.مزامنة.قفل_قراءة_كتابة` |
+| `std.sync.atomic` | `المكتبة.مزامنة.ذري` |
 
 ## `std.thread`, `المكتبة.خيوط`
 
@@ -308,6 +308,15 @@ Uuids.
 | --- | --- |
 | `std.uuid.generate` | `المكتبة.معرف_فريد.توليد` |
 | `std.uuid.uuid` | `المكتبة.معرف_فريد.معرف_فريد` |
+
+## `std.intrinsics`, `المكتبة.مضمنات`
+
+Bit counts, byte swaps, rotations, the spin hint, fences and the cycle counter, in place of inline
+assembly ([Intrinsics](../reference/intrinsics.md)).
+
+| Module | Arabic |
+| --- | --- |
+| `std.intrinsics.intrinsics` | `المكتبة.مضمنات.مضمنات` |
 
 ## `std.archive`, `المكتبة.أرشيف`
 

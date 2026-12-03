@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/traits/packages/app/reject_impl_orphan.sn
+// geometry's trait for a built-in type: neither is this package's.
+import geometry.shapes;
+
+impl Shape for vector int {
+    def area(self: &Self): int { return 0; }
+}
+
+def main(): int { return 0; }

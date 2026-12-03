@@ -18,7 +18,7 @@ SULTANC__TYPE_BUILTIN__(STRING, STRING, String, String, 0, 0, 0, "نص", "string
 SULTANC__TYPE_BUILTIN__(CHAR, CHAR, Character, Character, 32, 1, 0, "حرف", "char")
 SULTANC__TYPE_BUILTIN__(INT, INT, Integer, Signed_Integer, 64, 1, 1, "عدد", "int")
 SULTANC__TYPE_BUILTIN__(UINT, UINT, Unsigned_Integer, Unsigned_Integer, 64, 1, 0, "طبيعي", "uint")
-SULTANC__TYPE_BUILTIN__(VOID, VOID, Void, Void, 0, 0, 0, "فراغ", "void")
+SULTANC__TYPE_BUILTIN__(VOID, VOID, Void, Void, 0, 0, 0, "فراغ", "unit")
 
 SULTANC__TYPE_MACHINE__(I8, I8, I8, Signed_Integer, 8, 1, 1, "ص8", "i8")
 SULTANC__TYPE_MACHINE__(I16, I16, I16, Signed_Integer, 16, 1, 1, "ص16", "i16")
@@ -30,6 +30,10 @@ SULTANC__TYPE_MACHINE__(U32, U32, U32, Unsigned_Integer, 32, 1, 0, "ط32", "u32"
 SULTANC__TYPE_MACHINE__(U64, U64, U64, Unsigned_Integer, 64, 1, 0, "ط64", "u64")
 SULTANC__TYPE_MACHINE__(F32, F32, F32, Float, 32, 1, 1, "ع32", "f32")
 SULTANC__TYPE_MACHINE__(F64, F64, F64, Float, 64, 1, 1, "ع64", "f64")
+SULTANC__TYPE_MACHINE__(I128, I128, I128, Signed_Integer, 128, 1, 1, "ص128", "i128")
+SULTANC__TYPE_MACHINE__(U128, U128, U128, Unsigned_Integer, 128, 1, 0, "ط128", "u128")
+/* Appended: positions of the earlier rows are kept. */
+SULTANC__TYPE_BUILTIN__(STR, STR, Str, String, 0, 0, 0, "نصي", "str")
 /* Contextual/container Type names.
  *
  * These are ordinary IDENTIFIER tokens lexically. Type/Name ownership decides their
@@ -44,12 +48,12 @@ SULTANC__TYPE_CONTEXTUAL__(OPTION, Option, "اختياري", "option", "اختي
 SULTANC__TYPE_CONTEXTUAL__(RESULT, Result, "نتيجة", "result", "نتيجة")
 SULTANC__TYPE_CONTEXTUAL__(VECTOR, Vector, "متجه", "vector", "متجه")
 
-/* Deprecated Arabic contextual Type spellings, kept for one release:
- *   SULTANC__TYPE_CONTEXTUAL_DEPRECATED__(Identity, "old spelling")
- * The old spelling names the same Type. The self-hosted compiler warns once per
- * use (SULTANC-SYNTAX-DEPRECATED-SPELLING); Stage0 accepts it silently. The
- * Option constructor spellings (موجود, deprecated بعض; لا_شيء) are matched in
- * compiler/frontend/types/type_semantic_shape_queries.sn and
- * bootstrap/src/kernel/type/type_tagged.c.
+/* Renamed Arabic contextual Type spellings, no longer accepted:
+ *   SULTANC__TYPE_CONTEXTUAL_RENAMED__(Identity, "old spelling")
+ * The Name pass still binds the old spelling to its Type, and rejects each use
+ * (SULTANC-SYNTAX-RENAMED-SPELLING) with a fix-it to the canonical spelling. The Option
+ * constructor spellings (موجود, renamed بعض; لا_شيء) and result's (نجح;
+ * فشل, renamed خطأ) are matched in
+ * compiler/frontend/types/type_semantic_shape_queries.sn.
  */
-SULTANC__TYPE_CONTEXTUAL_DEPRECATED__(OPTION, "اختيار")
+SULTANC__TYPE_CONTEXTUAL_RENAMED__(OPTION, "اختيار")

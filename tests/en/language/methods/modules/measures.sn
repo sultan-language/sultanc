@@ -1,0 +1,16 @@
+// A module of module_and_type_qualifiers.sn: a trait, a type that implements
+// it and a function, imported by path, so their names are in scope.
+public trait Extent {
+    def extent(self: &Self): int;
+}
+
+public struct meter { count: int }
+
+impl Extent for meter {
+    def extent(self: &Self): int { return self.count; }
+}
+
+public def make_meter(count: int): meter {
+    let m: meter = { count: count };
+    return m;
+}

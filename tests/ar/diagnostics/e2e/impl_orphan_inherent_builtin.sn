@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-ORPHAN-INHERENT
+// نظير: tests/en/diagnostics/e2e/impl_orphan_inherent_builtin.sn
+// خرج-تشخيص-عربي: impl_orphan_inherent_builtin.ar.stderr
+// خرج-تشخيص-إنجليزي: impl_orphan_inherent_builtin.en.stderr
+نفذ متجه عدد {
+    عرف المجموع(هذا: &الذات): عدد { أرجع 0; }
+}
+عرف الرئيسية(): عدد { أرجع 0; }

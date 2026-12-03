@@ -1,0 +1,19 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=ar
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: int128_overflow_ar.stderr
+// نظير: tests/en/runtime/failure/int128_overflow_ar.sn
+// A 128-bit multiply whose product does not fit stops the program through
+// the panic path (docs/en/reference/errors.md, "Runtime checks"): the frame
+// "the program stopped", then the kind and the place, exit status 1.
+عرف ربع(القيمة: ط128): ط128 {
+    أرجع القيمة * القيمة;
+}
+
+عرف الرئيسية(): عدد {
+    ليكن الكبير: ط128 = 18446744073709551616;
+    أرجع ربع(الكبير) مثل عدد;
+}

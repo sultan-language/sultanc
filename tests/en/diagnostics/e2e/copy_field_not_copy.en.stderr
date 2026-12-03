@@ -1,0 +1,6 @@
+error[SULTANC-COPY-FIELD-NOT-COPY]: `rod` cannot be `Copy`: field `start` of type `knob` is not `Copy`
+  --> tests/en/diagnostics/e2e/copy_field_not_copy.sn:13:6..13:10
+    |
+ 13 | impl Copy for rod { }
+    |      ^^^^
+    |

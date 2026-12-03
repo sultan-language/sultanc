@@ -1,0 +1,48 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/calls/trait_method_defaults.sn
+// A trait's method declares names and defaults, and every impl's method takes
+// them: an impl writes the parameters with no default, under names of its
+// own, and a call, through a dot, the trait's name or a bound, names and
+// leaves out the trait's parameters. A default body's parameters have
+// defaults too, and the body calls the trait's method with them.
+trait Greeter {
+    def greet(self: &Self, times: int = 1, loud: bool = false): int;
+    def twice(self: &Self, extra: int = 0): int { return self.greet(times: 2) + extra; }
+}
+
+struct quiet_one { base: int }
+
+struct loud_one { base: int }
+
+impl Greeter for quiet_one {
+    def greet(self: &Self, times: int, loud: bool): int {
+        if (loud) { return 100; };
+        return self.base * times;
+    }
+}
+
+impl Greeter for loud_one {
+    def greet(self: &Self, count: int, shout: bool): int {
+        if (shout) { return self.base * 2 * count; };
+        return self.base * count;
+    }
+}
+
+def greet_all<T: Greeter>(value: &T): int {
+    return value.greet() + Greeter.greet(value, times: 1, loud: false);
+}
+
+def main(): int {
+    let q: quiet_one = { base: 3 };
+    let l: loud_one = { base: 5 };
+    let a: int = q.greet();
+    let b: int = q.greet(times: 2);
+    let c: int = l.greet(loud: true);
+    let d: int = l.twice();
+    let e: int = q.twice(extra: 1);
+    let f: int = greet_all(&q);
+    // 3 + 6 + 10 + 10 + 7 + 6
+    return a + b + c + d + e + f;
+}

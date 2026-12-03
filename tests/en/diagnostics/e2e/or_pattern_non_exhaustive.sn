@@ -4,7 +4,7 @@
 // خرج-تشخيص-عربي: or_pattern_non_exhaustive.ar.stderr
 // خرج-تشخيص-إنجليزي: or_pattern_non_exhaustive.en.stderr
 // The alternatives cover two of the three cases.
-type Hand = | Rock | Paper | Scissors;
+enum Hand { Rock, Paper, Scissors }
 def soft(h: Hand): int {
     match h with
     | Hand.Rock | Hand.Paper -> { return 1; };

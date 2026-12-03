@@ -1,0 +1,23 @@
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `عرض` is reserved for a core trait; choose another type name
+  --> tests/ar/diagnostics/renamed/reserved_type_names.sn:9:6..9:9
+   |
+ 9 | بنية عرض { العرض: عدد }
+   |      ^^^
+   |
+  = help: give the type another name; a value, a function or a field may keep this one
+
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `ترتيب` is reserved for a core trait; choose another type name
+  --> tests/ar/diagnostics/renamed/reserved_type_names.sn:10:7..10:12
+    |
+ 10 | تعداد ترتيب { أصغر_منه، مساو، أكبر_منه }
+    |       ^^^^^
+    |
+  = help: give the type another name; a value, a function or a field may keep this one
+
+error[SULTANC-NAME-RESERVED-TYPE-NAME]: `نسخ` is reserved for a core trait; choose another type name
+  --> tests/ar/diagnostics/renamed/reserved_type_names.sn:11:5..11:8
+    |
+ 11 | نوع نسخ = عدد;
+    |     ^^^
+    |
+  = help: give the type another name; a value, a function or a field may keep this one

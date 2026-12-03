@@ -51,6 +51,8 @@ Environment variables:
 | `SULTANC_TEST_TIMEOUT` | time limit of each command the runner starts, in seconds (default 300; 0: none). A command past it is killed, its check fails, and `TIMEOUT` with its name is printed at once; the convergence self-builds get six times the limit. Windows waits without a limit |
 | `SULTANC_CACHE` | the compilation cache of the runner's builds ([The compilation cache](../internals/compile-cache.md)); `off` runs every build uncached. The fixpoint, the RSS measurements and the determinism check pass `--no-cache` themselves |
 | `SULTANC_TEST_JOBS` | workers for the discovered tests (default: the available processors) |
+| `SULTANC_TEST_PART` | `1`, `2` or `3`: run one part of the suite ([Parts](#parts)); unset or empty runs all of it. Another value is an error |
+| `SULTANC_TEST_ISPEAK` | `skip` leaves the iSpeak suite out (`tools/tests/ci_run.sh`; a pull request whose changes reach no iSpeak area); unset or empty runs it. Another value is an error |
 | `SULTANC_TEST_STAGE2_BACKEND` | the backend that generated the compiler under test (`native` or `llvm`); the fixpoint check builds S3 with it (always at `-O2`, as every build of the compiler) |
 | `SULTANC_C_SYSROOT` | C headers for the targets the runner builds C-importing tests for; on a Windows host without it those builds (Linux and macOS targets) are skipped, as Windows has no headers of those targets |
 
@@ -110,6 +112,8 @@ or modules of other tests.
 | `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted; several are separated by spaces (`NAME=value OTHER=value`) |
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
+| `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example |
+| `// مهلة: N` | the test's own limit in seconds for its program's run and its interpretations, when longer than `SULTANC_TEST_TIMEOUT` (300 by default): for a test slow by design, such as one that runs the compiler's analysis many times in the interpreter |
 | `// تفاضلي: نعم` | on a differential test, also compare standard error between native and interpreted runs |
 | `// نظير: tests/ar/…` | the Arabic or English counterpart of the test |
 | `// مرحلة0: نعم` | the C Stage0 must agree with the compiler under test |
@@ -200,6 +204,40 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 - ELF and Mach-O structural checks, relocations, determinism and Darwin code-signature verification;
 - network and TLS qualification programs, and a live HTTP/2 check;
 - resident-set-size regression checks and optional self-host convergence.
+
+## Parts
+
+The suite has three parts, split by test area: the folder after `tests/en/` or `tests/ar/`, so a test and
+its twin are always in the same part. CI runs them as three parallel jobs on one compiler: the job that
+builds a compiler uploads it, and `build-tests`,
+`seed-tests` or `llvm-tests` run one part each per host. A pull request and a push to `main` run only the
+parts their changes reach (`.github/ci/plan.py`, `TEST_RULES`: for example `library/` reaches part 2, `compiler/frontend/` parts 1
+and 2, a test file its own area's part), and the iSpeak suite only when a change reaches it; an unknown change
+list, a path no rule names, or shared infrastructure (the runner, the build driver, `bootstrap-wasm/`, MSIR,
+the interpreter, `library/core/`) runs the whole suite; a change of CI definitions (`.github/`) or
+documentation alone runs no part. Every full-tier run (nightly, promotion) runs the whole suite.
+
+| Part | Runs |
+|---|---|
+| 1 | the language: `language`, `codegen`, `msir`, `frontend`, `format`, `generated`, `abi` |
+| 2 | the compiler and the library: `diagnostics`, `compiler`, `stdlib`, `debugger`, and the iSpeak suite |
+| 3 | programs that run: `runtime`, `torture`, `stress`, `programs`, `target`, `object`, any other area, and the runner's own suites (pair targets, structure, library layers, CLI, packages, `sultanc test`, robustness, objects, system) |
+
+`SULTANC_TEST_PART=2 bash tools/tests/ci_run.sh` runs part 2 locally; without the variable everything
+runs. The part is in `build/tests-result.json` (`part`). A new area goes to part 3 until it is listed in
+`جزء_المسار` (`tests/runner/discovery.sn`).
+
+## Timings
+
+The runner measures the wall time of every discovered test, of each of its own suites and of its two
+phases (the tests run among the workers, then those that share system resources, one at a time). It writes
+them to `build/tests-sultanc/timings.tsv`, slowest first, one `ms<TAB>kind<TAB>name` a line, where kind is
+`test-parallel`, `test-serial`, `suite` or `phase`, and prints the 20 slowest tests and every suite and phase
+as `TIME` lines before its summary. `tools/tests/ci_run.sh` adds the wall time of its stages (`seconds` in
+`build/tests-result.json`: the runner's build, the runner, the iSpeak suite), keeps the file as
+`build/tests-ci/timings.tsv` (uploaded with the test logs) and puts the stages, suites, phases and the 25
+slowest tests in the CI job summary. A test run in parallel overlaps others, so its time is its own, not
+the time it adds to the run; the serial ones add theirs.
 
 ## Optional expensive checks
 

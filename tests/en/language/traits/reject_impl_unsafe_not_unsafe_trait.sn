@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-UNSAFE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_unsafe_not_unsafe_trait.sn
+// `unsafe impl` implements an `unsafe trait` (or adds an auto trait); `Show`
+// is an ordinary trait, implemented with `impl` alone.
+trait Show {
+    def code(self: &Self): int;
+}
+struct point { x: int }
+unsafe impl Show for point {
+    def code(self: &Self): int { return self.x; }
+}
+
+def main(): int { return 0; }

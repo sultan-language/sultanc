@@ -25,7 +25,7 @@ def sum_range(first: u64, last: u64): u64 {
     return total;
 }
 
-def produce(tx: &sender<i64>, first: i64): void {
+def produce(tx: &sender<i64>, first: i64): unit {
     let i: mutable i64 = first;
     while (i < first + 25) {
         match send(tx, i) with | result.ok(_) -> { } | result.err(_) -> { };
@@ -34,21 +34,21 @@ def produce(tx: &sender<i64>, first: i64): void {
 }
 
 def start_producer(tx: sender<i64>, first: i64): option join_handle {
-    match spawn(fn(): void -> produce(&tx, first)) with
+    match spawn(fn(): unit -> produce(&tx, first)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }
 
 def add_one(value: &mutable u64): u64 { *value := *value + 1; return *value; }
 
-def bump(counter: &arc<mutex<u64>>): void {
+def bump(counter: &arc<mutex<u64>>): unit {
     let m: &mutex<u64> = arc_get(counter);
     let ignored: u64 = with_lock(m, add_one);
 }
 
 def start_bumper(counter: &arc<mutex<u64>>): option join_handle {
     let mine: arc<mutex<u64>> = arc_clone(counter);
-    match spawn(fn(): void -> bump(&mine)) with
+    match spawn(fn(): unit -> bump(&mine)) with
     | result.ok(h) -> { return option.some(h); }
     | result.err(_) -> { return option.none(); };
 }

@@ -182,7 +182,10 @@ Native backends for x86_64 and arm64; every other target goes through LLVM. See 
 | [The compilation cache](internals/compile-cache.md) | What `sultanc` caches and how |
 | [Safety flow](internals/safety-flow.md) | Ownership and borrow checking |
 | [Ownership analysis](internals/ownership-analysis.md) | Ownership in initial MSIR and drop elaboration |
+| [Language wave design](internals/language-wave-design.md) | The 0.1.2 language wave: traits, Copy, methods, iterators, format strings, simd |
 | [Type system](reference/type-system.md) | Types, inference, generics, casts |
+| [Traits](reference/traits.md) | Traits, impls, methods |
+| [Functions and calls](reference/functions-and-calls.md) | Named and default arguments, parameter aliases |
 | [Ownership and destruction](reference/ownership.md) | Moves, drops, temporaries, capacity |
 | [Errors](reference/errors.md) | Results, `?`, panics, localized messages |
 | [Concurrency](reference/concurrency.md) | Threads, atomics, synchronization |
@@ -194,7 +197,7 @@ Native backends for x86_64 and arm64; every other target goes through LLVM. See 
 
 ## Status
 
-Self-hosting on `x86_64-linux` and `arm64-darwin`, verified by a byte-identical self-host fixpoint from the WebAssembly seed, and by the frozen C Stage0's chain building the same compiler. CI builds on Linux, macOS and Windows (x64 and arm64).
+Self-hosting on `x86_64-linux` and `arm64-darwin`, verified daily by a byte-identical self-host fixpoint from the WebAssembly seed. CI builds on Linux, macOS and Windows (x64 and arm64).
 
 ## License
 

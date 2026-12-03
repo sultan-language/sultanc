@@ -61,7 +61,7 @@ def code_only(source: str) -> str:
 
 def definitions(paths: list[Path], name: str) -> list[Path]:
     pattern = re.compile(
-        rf"(?<!\w)(?:عام\s+)?(?:نوع|عرف)\s+{re.escape(name)}(?=\s*(?:=|\())"
+        rf"(?<!\w)(?:عام\s+)?(?:نوع|عرف|بنية|تعداد|مرادف)\s+{re.escape(name)}(?=\s*(?:=|\(|\{{|<))"
     )
     found: list[Path] = []
     for path in paths:
@@ -244,7 +244,7 @@ def main() -> int:
     # Do not invent literal Pattern syntax/semantics when the current AST has none.
     ast_code = code_only(read(AST_PATTERNS))
     ast_has_literal = bool(re.search(r"(?<!\w)حرفي(?!\w)", ast_code))
-    semantic_has_literal = bool(re.search(r"\|\s*حرفي\b", model_code))
+    semantic_has_literal = bool(re.search(r"(?:\||^)\s*حرفي\s+(?:بنوع|من)\b", model_code, re.M))
     if ast_has_literal != semantic_has_literal:
         problems.append(
             "compiler/frontend/pattern: literal semantic support must exactly follow current AST support"

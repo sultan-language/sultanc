@@ -1,0 +1,6 @@
+خطأ[SULTANC-BOUND-NOT-SATISFIED]: لا ينفذ ⁨`point`⁩ السمة ⁨`Shape`⁩ التي تتطلبها ⁨`total`⁩ من ⁨`T`⁩
+  --> tests/en/diagnostics/e2e/bound_not_satisfied_parameter.sn:15:18..15:20
+    |
+ 15 |     return total(&p);
+    |                  ^^
+    |

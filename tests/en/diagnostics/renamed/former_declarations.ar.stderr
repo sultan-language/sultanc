@@ -1,0 +1,31 @@
+خطأ[SULTANC-PARSE-FORMER-DECLARATION]: لم تعد ⁨`type`⁩ تصرح بسجل أو تعداد؛ صرّح به بـ ⁨`struct`⁩
+  --> tests/en/diagnostics/renamed/former_declarations.sn:10:1..10:13
+    |
+ 10 | type Point = { x: int, y: int };
+    | ^^^^^^^^^^^^
+    |
+  = مساعدة: صرّح بالسجل بـ ⁨`بنية الاسم { ... }`⁩ وبالتعداد بـ ⁨`تعداد الاسم { أ، ب }`⁩، بلا ⁨`=`⁩ ولا ⁨`;`⁩
+
+خطأ[SULTANC-PARSE-FORMER-DECLARATION]: لم تعد ⁨`type`⁩ تصرح بسجل أو تعداد؛ صرّح به بـ ⁨`struct`⁩
+  --> tests/en/diagnostics/renamed/former_declarations.sn:11:1..11:15
+    |
+ 11 | type Pair<T> = { first: T, second: T };
+    | ^^^^^^^^^^^^^^
+    |
+  = مساعدة: صرّح بالسجل بـ ⁨`بنية الاسم { ... }`⁩ وبالتعداد بـ ⁨`تعداد الاسم { أ، ب }`⁩، بلا ⁨`=`⁩ ولا ⁨`;`⁩
+
+خطأ[SULTANC-PARSE-FORMER-DECLARATION]: لم تعد ⁨`type`⁩ تصرح بسجل أو تعداد؛ صرّح به بـ ⁨`enum`⁩
+  --> tests/en/diagnostics/renamed/former_declarations.sn:12:1..12:13
+    |
+ 12 | type Shape = | Circle of int | Square of int;
+    | ^^^^^^^^^^^^
+    |
+  = مساعدة: صرّح بالسجل بـ ⁨`بنية الاسم { ... }`⁩ وبالتعداد بـ ⁨`تعداد الاسم { أ، ب }`⁩، بلا ⁨`=`⁩ ولا ⁨`;`⁩
+
+خطأ[SULTANC-PARSE-FORMER-DECLARATION]: لم تعد ⁨`type`⁩ تصرح بسجل أو تعداد؛ صرّح به بـ ⁨`enum`⁩
+  --> tests/en/diagnostics/renamed/former_declarations.sn:13:1..13:16
+    |
+ 13 | type Event<T> =
+    | ^^^^^^^^^^^^^^^
+    |
+  = مساعدة: صرّح بالسجل بـ ⁨`بنية الاسم { ... }`⁩ وبالتعداد بـ ⁨`تعداد الاسم { أ، ب }`⁩، بلا ⁨`=`⁩ ولا ⁨`;`⁩

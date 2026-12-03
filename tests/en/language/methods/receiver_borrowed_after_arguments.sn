@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 2
+// نظير: tests/ar/language/methods/receiver_borrowed_after_arguments.sn
+// The receiver's exclusive borrow starts once the arguments are evaluated:
+// `c.add(c.get())` reads c first, then borrows it for `add`, so it is
+// accepted and adds the value c had (1) to it.
+struct Counter { value: int }
+
+impl Counter {
+    def add(self: &mutable Self, by: int): unit { self.value := self.value + by; }
+    def get(self: &Self): int { return self.value; }
+}
+
+def main(): int {
+    let c: mutable Counter = { value: 1 };
+    c.add(c.get());
+    return c.value;
+}

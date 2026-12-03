@@ -46,7 +46,7 @@
 // The pass runs once on lowered MSIR, before the one canonical verification
 // (driver/compiler_driver.sn), so the verifier checks its result.
 
-نوع مرشح_ترقية_مسير = {
+بنية مرشح_ترقية_مسير {
     المكان: معرف_قيمة_مسير,
     النوع: معرف_نوع,
     // 0 trunc integer signed, 1 unsigned, 2 float, 3 bool; صنف_تخزين_مفرد
@@ -58,7 +58,7 @@
     التخزينات: طبيعي,
     كتلة_التخزين: طبيعي,
     موضع_التخزين: طبيعي
-};
+}
 
 // The class of a local promoted only through its single store.
 عرف صنف_تخزين_مفرد(): طبيعي { أرجع 4; }
@@ -162,7 +162,7 @@
 }
 
 // State of one function's promotion.
-نوع حالة_ترقية_مسير = {
+بنية حالة_ترقية_مسير {
     // Candidate index + 1 of each place value (0 when not a candidate).
     مرشح_القيمة: متجه طبيعي,
     المرشحون: متجه مرشح_ترقية_مسير,
@@ -177,7 +177,7 @@
     سجل_القديم: متجه معرف_قيمة_مسير,
     // Dense replacement map: the value each load becomes.
     الاستبدال: متجه إعادة_ترقيم_قيمة_مسير
-};
+}
 
 عرف اربط_متغيرات_مكان_بقيمة(
     التصحيح: &متغير بيانات_تصحيح_مسير,

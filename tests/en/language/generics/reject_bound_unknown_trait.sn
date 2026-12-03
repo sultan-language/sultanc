@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/ar/language/generics/reject_bound_unknown_trait.sn
+// A bound names a trait; Shaped names nothing.
+trait Shape {
+    def area(self: &Self): int;
+}
+
+def total<T: Shaped>(x: &T): int {
+    return 0;
+}
+
+def main(): int { return 0; }

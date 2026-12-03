@@ -1,5 +1,5 @@
-type Node = { a: int, b: int, c: int, d: int, e: int, f: int };
-type Holder = { items: vector int };
+struct Node { a: int, b: int, c: int, d: int, e: int, f: int }
+struct Holder { items: vector int }
 
 def node(value: int): Node {
     let n: Node = { a: value, b: 1, c: 2, d: 3, e: 4, f: 5 };

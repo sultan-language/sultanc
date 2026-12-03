@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/diagnostics/e2e/bound_not_satisfied.sn
+// خرج-تشخيص-عربي: bound_not_satisfied.ar.stderr
+// خرج-تشخيص-إنجليزي: bound_not_satisfied.en.stderr
+trait Shape {
+    def area(self: &Self): int;
+}
+def main(): int {
+    let n: int = 5;
+    return Shape.area(&n);
+}

@@ -24,7 +24,7 @@ def add_one(v: &mutable int): int {
     return *v;
 }
 
-def count_to_1000(counter: arc<mutex<int>>): void {
+def count_to_1000(counter: arc<mutex<int>>): unit {
     for (let i: mutable int = 0; i < 1000; i := i + 1) {
         let now: int = with_lock(arc_get(&counter), fn(v: &mutable int): int -> add_one(v));
     }
@@ -35,7 +35,7 @@ def main(): int {
     let handles: mutable vector join_handle = [];
     for (let t: mutable int = 0; t < 4; t := t + 1) {
         let mine: arc<mutex<int>> = arc_clone(&counter);
-        match spawn(fn(): void -> count_to_1000(mine)) with
+        match spawn(fn(): unit -> count_to_1000(mine)) with
         | result.ok(h) -> { append(handles, h); }
         | result.err(_) -> { return 1; };
     }

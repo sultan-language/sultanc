@@ -1,0 +1,7 @@
+error[SULTANC-BOUND-MISSING]: `<` is not available for `ق`: add the bound `ق: Ord`
+  --> tests/ar/diagnostics/e2e/bound_missing_operator.sn:10:10..10:15
+    |
+ 10 |     أرجع أ < ب;
+    |          ^^^^^
+    |
+  = help: add the bound to the type parameter's declaration

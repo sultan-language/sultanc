@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.debug.assert;
 
-def check_positive(n: int): void { assert(n > 0); }
+def check_positive(n: int): unit { assert(n > 0); }
 def main(): int {
     check_positive(1);
     check_positive(10);

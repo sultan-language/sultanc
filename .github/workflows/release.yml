@@ -3,27 +3,36 @@
 # presses Publish. Nothing here publishes a release, pushes or moves a tag.
 # The steps for the owner are in docs/en/contributing/releases.md.
 #
-#   push of a tag v*          the release of that tag
+#   push of a tag X.Y.Z       the release of that tag (X.Y.Z or X.Y.Z-rc.N,
+#                             no v; the release is named "SultanC X.Y.Z")
 #   manual dispatch           the same, run from the tag ("Use workflow from":
 #                             Tags), with the tag as input; a re-run after a
 #                             failed or deleted draft
 #
-# guard     the tag is vX.Y.Z or vX.Y.Z-rc.N; its commit is on master (an
+# guard     the tag is X.Y.Z or X.Y.Z-rc.N; its commit is on master (an
 #           ancestor of origin/master) and qualified (the check master.yml runs,
 #           ci/evidence.sh); Supax.toml and compiler/Supax.toml say X.Y.Z;
 #           .github/ci/components.toml pins real commits that exist
-# llvm-sdk  the pinned LLVM SDK of the hosts without a Native backend, unless
-#           cached (as chain.yml)
+# llvm-sdk  the pinned LLVM SDK of linux-x86_64, unless cached (as ci.yml)
+# cross     on linux-x86_64, from the tagged commit: an LLVM-enabled compiler
+#           from the seed builds the release compilers of the hosts without a
+#           Native backend, each Native-only and with the version the release
+#           reports (ci/linux.sh `release-cross`); no C Stage0 is involved
 # build     per host, from the tagged commit, the compiler with the version the
-#           release reports (ci/linux.sh, macos.sh, windows.ps1 `release`):
-#             linux-x86_64, macos-arm64   Native: from the seed, S2 == S3
-#             linux-arm64, macos-x86_64,  LLVM: the C Stage0 chain (`chain`,
-#             windows-x86_64              as chain.yml), whose LLVM-enabled
-#                                         compiler builds the sources once more
+#           release reports:
+#             linux-x86_64, macos-arm64   Native: one build from the seed's
+#                                         Stage1 (ci/linux.sh, macos.sh `release`)
+#             linux-arm64, macos-x86_64,  the compiler `cross` built for it,
+#             windows-x86_64              which builds and runs here
 #           then Supax and sultanc-analyzer at their pinned commits with that
-#           compiler, by their own build commands; the archive
-#           sultanc-VERSION-TARGET.tar.gz (.zip for Windows) and its .sha256,
-#           unpacked again and run (ci/release.py smoke); uploaded as an artifact
+#           compiler on that host, by their own build commands; the archive
+#           sultanc-VERSION-TARGET.tar.gz (.zip for Windows), its .sha256 and
+#           .requires (what it needs from the system); uploaded as an artifact
+# install-check  per system, on a fresh runner: the build job's exact archive,
+#           checked against its .sha256, then release.py smoke (unpacked into
+#           a new directory, run with no SultanC or LLVM variables: sultanc
+#           version, check, run and a native build, supax, the language
+#           server's initialize); nothing comes from /releases/latest
 # publish   in the environment `release` (the owner approves the run there):
 #           SHA256SUMS.txt, a build-provenance attestation of every archive, and
 #           a draft release for the tag (a pre-release for -rc. tags) whose notes
@@ -37,11 +46,11 @@ name: SultanC Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
     inputs:
       tag:
-        description: The release tag (vX.Y.Z or vX.Y.Z-rc.N); run the workflow from that tag
+        description: The release tag (X.Y.Z or X.Y.Z-rc.N); run the workflow from that tag
         type: string
         required: true
 
@@ -74,7 +83,7 @@ jobs:
       analyzer_commit: ${{ steps.components.outputs.analyzer_commit }}
     steps:
       - name: The run is on the tag
-        # The environment `release` admits only v* tags, so a dispatched run
+        # The environment `release` admits only release tags, so a dispatched run
         # must start from the tag too.
         id: ref
         env:
@@ -175,18 +184,10 @@ jobs:
           fi
 
   llvm-sdk:
-    name: LLVM SDK / ${{ matrix.host }}
+    name: LLVM SDK / linux-x86_64
     needs: guard
-    runs-on: ${{ matrix.runner }}
-    # macOS x86_64 and Windows build LLVM from source when the cache is cold.
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux}
-          - {host: macos-x86_64, runner: macos-15-intel, script: macos}
-          - {host: windows-x86_64, runner: windows-2025, script: windows}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -196,34 +197,75 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
           lookup-only: true
       - name: Build the LLVM SDK
-        if: steps.cache.outputs.cache-hit != 'true' && matrix.script != 'windows'
-        timeout-minutes: 340
-        run: sh .github/ci/${{ matrix.script }}.sh llvm-sdk
-      - name: Build the LLVM SDK
-        if: steps.cache.outputs.cache-hit != 'true' && matrix.script == 'windows'
-        timeout-minutes: 340
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 llvm-sdk
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 50
+        run: sh .github/ci/linux.sh llvm-sdk
+
+  cross:
+    name: Cross-built compilers / linux-x86_64
+    needs: [guard, llvm-sdk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      SULTANC_RELEASE_VERSION: ${{ needs.guard.outputs.stamp }}
+      SULTANC_CI_COMPILE_TIMEOUT_SECONDS: '10800'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+      - name: LLVM SDK
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: Release compilers of the hosts without a Native backend
+        timeout-minutes: 170
+        run: sh .github/ci/linux.sh release-cross
+      - name: Upload aarch64-linux-gnu
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cross-aarch64-linux-gnu
+          path: build/cross/aarch64-linux-gnu/sultanc
+          retention-days: 3
+          if-no-files-found: error
+      - name: Upload x86_64-darwin
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cross-x86_64-darwin
+          path: build/cross/x86_64-darwin/sultanc
+          retention-days: 3
+          if-no-files-found: error
+      - name: Upload x86_64-windows-msvc
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cross-x86_64-windows-msvc
+          path: build/cross/x86_64-windows-msvc/sultanc.exe
+          retention-days: 3
+          if-no-files-found: error
 
   build:
     name: Build / ${{ matrix.host }}
-    needs: [guard, llvm-sdk]
+    needs: [guard, cross]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 420
     strategy:
       fail-fast: false
       matrix:
-        # The hosts CI builds the compiler on (plan.py HOSTS), each the way CI
-        # builds it there. windows-arm64 is not released yet.
+        # The hosts CI builds the compiler on (plan.py HOSTS). cross: the
+        # compiler comes from the cross job (Native-only, generated by LLVM),
+        # else it is built here from the seed. llvm: the compiler links
+        # libLLVM, shipped beside it (none in this release). windows-arm64 is
+        # not released yet.
         include:
-          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux, target: x86_64-linux, llvm: false, exe: '', archive: tar.gz}
-          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux, target: aarch64-linux-gnu, llvm: true, exe: '', archive: tar.gz}
-          - {host: macos-arm64, runner: macos-15, script: macos, target: arm64-darwin, llvm: false, exe: '', archive: tar.gz}
-          - {host: macos-x86_64, runner: macos-15-intel, script: macos, target: x86_64-darwin, llvm: true, exe: '', archive: tar.gz}
-          - {host: windows-x86_64, runner: windows-2025, script: windows, target: x86_64-windows-msvc, llvm: true, exe: .exe, archive: zip}
+          - {host: linux-x86_64, runner: ubuntu-24.04, script: linux, target: x86_64-linux, cross: false, llvm: false, exe: '', archive: tar.gz}
+          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux, target: aarch64-linux-gnu, cross: true, llvm: false, exe: '', archive: tar.gz}
+          - {host: macos-arm64, runner: macos-15, script: macos, target: arm64-darwin, cross: false, llvm: false, exe: '', archive: tar.gz}
+          - {host: macos-x86_64, runner: macos-15-intel, script: macos, target: x86_64-darwin, cross: true, llvm: false, exe: '', archive: tar.gz}
+          - {host: windows-x86_64, runner: windows-2025, script: windows, target: x86_64-windows-msvc, cross: true, llvm: false, exe: .exe, archive: zip}
     env:
       SULTANC_RELEASE_VERSION: ${{ needs.guard.outputs.stamp }}
       # One LLVM compile of the compiler runs longer on the slower hosts than
@@ -236,33 +278,28 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.guard.outputs.sha }}
-          # The commits bootstrap/FROZEN pins come from the history (chain).
-          fetch-depth: 0
-      - name: LLVM SDK
-        if: matrix.llvm
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: C Stage0 chain, equal to the seed route
-        if: matrix.llvm && matrix.script != 'windows'
-        timeout-minutes: 240
-        run: sh .github/ci/${{ matrix.script }}.sh chain
-      - name: C Stage0 chain, equal to the seed route
-        if: matrix.llvm && matrix.script == 'windows'
-        timeout-minutes: 240
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 chain
       - name: Release compiler
-        if: matrix.script != 'windows'
+        if: ${{ !matrix.cross }}
         timeout-minutes: 180
         run: sh .github/ci/${{ matrix.script }}.sh release
-      - name: Release compiler
-        if: matrix.script == 'windows'
-        timeout-minutes: 180
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 release
+      - name: Release compiler (cross-built)
+        if: matrix.cross
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cross-${{ matrix.target }}
+          path: build
+      - name: The cross-built compiler runs here
+        # An artifact keeps no file modes. The version the release reports,
+        # and the backends: the same check as release.py smoke, before Supax.
+        if: matrix.cross
+        shell: bash
+        env:
+          EXE: ${{ matrix.exe }}
+        run: |
+          chmod +x "build/sultanc$EXE" 2> /dev/null || true
+          "build/sultanc$EXE" --version
+          "build/sultanc$EXE" --version | grep -F "$SULTANC_RELEASE_VERSION"
+          "build/sultanc$EXE" run examples/en/basics/hello.sn
       - name: Supax source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -319,18 +356,6 @@ jobs:
           "$PY" .github/ci/release.py package --version "$VERSION" --target "$TARGET" --commit "$SHA" \
             --compiler "build/sultanc$EXE" --supax "build/release/src/supax/build/bin/supax$EXE" \
             --analyzer build/sultanc-analyzer --out build/release/dist $LLVM
-      - name: The archive runs on its own
-        shell: bash
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-          BASE: ${{ needs.guard.outputs.base }}
-          TARGET: ${{ matrix.target }}
-          ARCHIVE: ${{ matrix.archive }}
-          LLVM: ${{ matrix.llvm && '--llvm' || '' }}
-        run: |
-          # shellcheck disable=SC2086 # LLVM is one flag or none
-          "$PY" .github/ci/release.py smoke "build/release/dist/sultanc-$VERSION-$TARGET.$ARCHIVE" \
-            --stamp "$SULTANC_RELEASE_VERSION" --base "$BASE" $LLVM
       - name: Upload the archive
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -338,12 +363,68 @@ jobs:
           path: |
             build/release/dist/*.${{ matrix.archive }}
             build/release/dist/*.sha256
+            build/release/dist/*.requires
           retention-days: 14
           if-no-files-found: error
 
+  install-check:
+    # The exact archives of this release (the build job's artifacts, which the
+    # draft will hold), on fresh runners that never built anything: checked
+    # against their .sha256, then release.py smoke unpacks each into a new
+    # directory and runs it with no SultanC or LLVM variables, from another
+    # directory. Nothing comes from /releases/latest, so a release is checked
+    # before it exists. The one check of each archive.
+    name: Install check / ${{ matrix.target }}
+    needs: [guard, build]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: x86_64-linux, archive: tar.gz}
+          - {runner: ubuntu-24.04-arm, target: aarch64-linux-gnu, archive: tar.gz}
+          - {runner: macos-15, target: arm64-darwin, archive: tar.gz}
+          - {runner: macos-15-intel, target: x86_64-darwin, archive: tar.gz}
+          - {runner: windows-2025, target: x86_64-windows-msvc, archive: zip}
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+      NAME: sultanc-${{ needs.guard.outputs.version }}-${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          # release.py and the program it runs; no compiler sources.
+          sparse-checkout: |
+            .github/ci
+            examples
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-${{ matrix.target }}
+          path: dist
+      - name: The archive matches its .sha256
+        shell: bash
+        run: |
+          cd dist
+          read -r want file < "$NAME.${{ matrix.archive }}.sha256"
+          got=$(python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$file" 2>/dev/null \
+            || python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$file")
+          [ "$got" = "$want" ] || { echo "::error::$file: SHA-256 $got, .sha256 says $want"; exit 1; }
+      - name: The archive, installed and run
+        # release.py smoke: the stamped version and backends, check, run and a
+        # native build of a program, supax --version, and the language
+        # server's answer to initialize.
+        shell: bash
+        env:
+          BASE: ${{ needs.guard.outputs.base }}
+          STAMP: ${{ needs.guard.outputs.stamp }}
+          PY: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+        run: |
+          "$PY" .github/ci/release.py smoke "dist/$NAME.${{ matrix.archive }}" --stamp "$STAMP" --base "$BASE"
+
   publish:
     name: Draft release
-    needs: [guard, build]
+    needs: [guard, build, install-check]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # The owner makes this environment require their approval (docs/en/contributing/releases.md);
@@ -408,5 +489,5 @@ jobs:
           [ "$PRERELEASE" != true ] || pre=--prerelease
           # shellcheck disable=SC2086 # pre is one flag or none
           url=$(gh release create "$TAG" --draft --verify-tag $pre --repo "$REPO" --title "SultanC $VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes dist/*.tar.gz dist/*.zip dist/*.sha256 dist/SHA256SUMS.txt)
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes dist/*.tar.gz dist/*.zip dist/*.sha256 dist/*.requires dist/SHA256SUMS.txt)
           echo "Draft release of $TAG: $url (check it, then Publish)" >> "$GITHUB_STEP_SUMMARY"

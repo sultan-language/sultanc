@@ -1,0 +1,6 @@
+خطأ[SULTANC-METHOD-NOT-CALLED]: ⁨`area`⁩ دالة: استدعها ⁨`c.area()`⁩ أو سمّها ⁨`Shape.area`⁩
+  --> tests/en/diagnostics/e2e/method_not_called.sn:11:20..11:24
+    |
+ 11 |     let n: int = c.area;
+    |                    ^^^^
+    |

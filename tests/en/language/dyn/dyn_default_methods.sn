@@ -1,0 +1,41 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_default_methods.sn
+// A default body the impl keeps is in the table, made for the value's type,
+// and the methods of a supertrait are called through the table too. A
+// method stated `where Self: Sized` is left out of the table: it is still
+// called on a value of a type with a size.
+trait Named {
+    def code(self: &Self): int;
+}
+
+trait Badge: Named {
+    def level(self: &Self): int;
+    def score(self: &Self): int { return Named.code(self) + Badge.level(self) * 10; }
+    def promoted(self: &Self): Self where Self: Sized;
+}
+
+struct guard { id: int, rank: int }
+
+impl Named for guard {
+    def code(self: &Self): int { return self.id; }
+}
+
+impl Badge for guard {
+    def level(self: &Self): int { return self.rank; }
+    def promoted(self: &Self): guard {
+        let next: guard = { id: self.id, rank: self.rank + 1 };
+        return next;
+    }
+}
+
+def badge_total(b: &dyn Badge): int { return b.score() + b.code(); }
+
+def main(): int {
+    let g: guard = { id: 2, rank: 1 };
+    let up: guard = g.promoted();
+    // (2 + 20 + 2) + 18
+    return badge_total(&up) + 18;
+}

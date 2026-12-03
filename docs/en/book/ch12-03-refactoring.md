@@ -26,7 +26,7 @@ goes in the library, in the file `src/search.sn`, which makes it the module `fin
 <sub>Listing 12-4: the settings and their checks. Filename: src/search.sn</sub>
 
 ```sultan ignore
-public type Config = { query: string, file_path: string };
+public struct Config { query: string, file_path: string }
 
 public def build_config(args: &vector string): result Config, string {
     if (length(*args) < 3) {

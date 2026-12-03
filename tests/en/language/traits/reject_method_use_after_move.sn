@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/traits/reject_method_use_after_move.sn
+// A method whose receiver is `self: Self` takes the value: a second call uses a moved value.
+trait Consume {
+    def take(self: Self): int;
+}
+
+struct Token { id: int, name: string }
+
+impl Consume for Token {
+    def take(self: Self): int { return self.id; }
+}
+
+def main(): int {
+    let t: Token = { id: 1, name: "a" };
+    let a: int = Consume.take(t);
+    let b: int = Consume.take(t);
+    return a + b;
+}

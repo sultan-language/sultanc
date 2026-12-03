@@ -13,6 +13,6 @@ def main(): int {
     let values: vector int = [10, 20, 30];
     let start: int = 2;
     let last: int = 0;
-    let part: [] int = values[start..last];
+    let part: [] int = values[start..=last];
     return length(part) as int;
 }

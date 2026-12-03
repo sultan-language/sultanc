@@ -37,16 +37,16 @@
 // constructor with a payload, a member of that constructor's name whose type
 // holds the payload's fields at their offsets in the whole value.
 
-عام نوع إزاحة_كود_فيو = {
+عام بنية إزاحة_كود_فيو {
     // Byte offset in the .debug$S section.
     الموضع: طبيعي,
     // COFF symbol table index of the target.
     الرمز: طبيعي,
     // IMAGE_REL_AMD64_SECREL (0x0B) or IMAGE_REL_AMD64_SECTION (0x0A).
     النوع: طبيعي
-};
+}
 
-عام نوع دالة_كود_فيو = {
+عام بنية دالة_كود_فيو {
     الدالة: معرف_دالة_منتقاة,
     حجم_بايت: طبيعي,
     // COFF symbol table index of the function's symbol.
@@ -55,18 +55,18 @@
     // the return address. A frame offset from the CFA becomes an offset from
     // that RSP, CodeView's frame pointer for x64 code without one.
     بعد_الإطار: طبيعي
-};
+}
 
-عام نوع عام_كود_فيو = {
+عام بنية عام_كود_فيو {
     العام: معرف_عام_مسير,
     الرمز: طبيعي
-};
+}
 
-عام نوع ناتج_كود_فيو = {
+عام بنية ناتج_كود_فيو {
     الرموز: متجه ط8,
     إزاحات_الرموز: متجه إزاحة_كود_فيو,
     الأنواع: متجه ط8
-};
+}
 
 عرف ط8_كف(ب: &متغير متجه ط8, ق: طبيعي): فراغ { ألحق(*ب, (ق % 256) مثل ط8); }
 
@@ -126,7 +126,7 @@
 
 // ---- Type records (.debug$T) ------------------------------------------------
 
-نوع حالة_أنواع_كف = {
+بنية حالة_أنواع_كف {
     البيانات: متجه ط8,
     التالي: طبيعي,
     // DWARF type identity -> CodeView type index (0: not made yet).
@@ -135,7 +135,7 @@
     الأمامية: متجه طبيعي,
     // Identity -> 1 + its position in the descriptions (0: none).
     المواضع: متجه طبيعي
-};
+}
 
 // A type record: the length (patched by اختم_سجل_نوع_كف) and the kind.
 عرف ابدأ_سجل_نوع_كف(ب: &متغير متجه ط8, النوع: طبيعي): طبيعي {
@@ -493,14 +493,14 @@
 
 // ---- Symbols and lines (.debug$S) -------------------------------------------
 
-نوع حالة_رموز_كف = {
+بنية حالة_رموز_كف {
     البيانات: متجه ط8,
     الإزاحات: متجه إزاحة_كود_فيو,
     // File checksum entries: source identity -> offset (+1; 0 none).
     الملفات: متجه طبيعي,
     المجاميع: متجه ط8,
     السلاسل: متجه ط8
-};
+}
 
 عرف ابدأ_قسم_فرعي_كف(ب: &متغير متجه ط8, النوع: طبيعي): طبيعي {
     ط32_كف(ب, النوع);
@@ -683,12 +683,12 @@
 }
 
 // A line of the line subsection.
-نوع سطر_كف = {
+بنية سطر_كف {
     الإزاحة: طبيعي,
     الملف: طبيعي,
     السطر: طبيعي,
     عبارة: منطقي
-};
+}
 
 // The source line of a debug location: (file entry, line, statement).
 عرف موقع_سطر_كف(

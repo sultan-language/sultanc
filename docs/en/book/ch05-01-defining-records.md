@@ -6,12 +6,12 @@
 type:
 
 ```sultan ignore
-type User = {
+struct User {
     name: string,
     email: string,
     sign_in_count: int,
     active: bool
-};
+}
 ```
 
 A record value is written the same way, with a value for each field. A field is read with a dot:
@@ -20,12 +20,12 @@ A record value is written the same way, with a value for each field. A field is 
 import std.io.println;
 import std.text.number;
 
-type User = {
+struct User {
     name: string,
     email: string,
     sign_in_count: int,
     active: bool
-};
+}
 
 def main(): int {
     let user: User = {
@@ -49,7 +49,7 @@ The fields of a value may be given in any order; the names say which value goes 
 must be given. A record is never half filled:
 
 ```sultan fail
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 def main(): int {
     let p: Point = { x: 1 };
@@ -75,7 +75,7 @@ not; there are no separately mutable fields:
 import std.io.println;
 import std.text.number;
 
-type Counter = { label: string, count: int };
+struct Counter { label: string, count: int }
 
 def main(): int {
     let visits: mutable Counter = { label: "visits", count: 0 };
@@ -100,8 +100,8 @@ A field can have any type: a number, a string, a vector, or another record:
 import std.io.println;
 import std.text.number;
 
-type Point = { x: int, y: int };
-type Line = { start: Point, end: Point, labels: vector string };
+struct Point { x: int, y: int }
+struct Line { start: Point, end: Point, labels: vector string }
 
 def main(): int {
     let line: Line = {
@@ -162,7 +162,7 @@ def main(): int {
 
 Because `Celsius` is only another name for `int`, a `Celsius` and an `int` mix freely. A name like this
 documents; it does not protect. To make a type that cannot be mixed up with another, wrap it in a
-record: `type Celsius = { degrees: int };`.
+record: `struct Celsius { degrees: int }`.
 
 ## Naming
 

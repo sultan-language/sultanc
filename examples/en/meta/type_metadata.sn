@@ -3,7 +3,7 @@ import std.io.println;
 import std.text.number;
 import std.meta.reflect;
 
-type Packet = { code: u8, size: u64 };
+struct Packet { code: u8, size: u64 }
 def main(): int {
     let sample: Packet = { code: 1 as u8, size: 6 as u64 };
     println(uint_to_text(size_of(&sample) as uint));

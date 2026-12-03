@@ -3,8 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 
-type Holder<T> = { value: T };
-type Maybe<T> = | None | Some of T;
+struct Holder<T> { value: T }
+enum Maybe<T> { None, Some of T }
 
 def identity<T>(value: T): T { return value; }
 

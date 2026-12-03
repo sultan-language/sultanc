@@ -1,0 +1,27 @@
+// اختبار: رفض
+// تشخيص: SULTANC-METHOD-AMBIGUOUS
+// نظير: tests/ar/language/methods/reject_method_ambiguous.sn
+// Two traits in scope give the type a method of one name: the call names the
+// trait, `Shape.name(&c)` or `Named.name(&c)`.
+trait Shape {
+    def name(self: &Self): int;
+}
+
+trait Named {
+    def name(self: &Self): int;
+}
+
+struct Circle { radius: int }
+
+impl Shape for Circle {
+    def name(self: &Self): int { return 1; }
+}
+
+impl Named for Circle {
+    def name(self: &Self): int { return 2; }
+}
+
+def main(): int {
+    let c: Circle = { radius: 1 };
+    return c.name();
+}

@@ -10,8 +10,8 @@
 // temporaries apply: the rest of the temporary is destroyed.
 import std.text.number;
 
-type Inner = { name: string, n: int };
-type Rec = { name: string, id: int, callback: fn(int): int, inner: Inner, items: vector string };
+struct Inner { name: string, n: int }
+struct Rec { name: string, id: int, callback: fn(int): int, inner: Inner, items: vector string }
 
 def adder(k: int): fn(int): int { return fn(x: int): int -> x + k; }
 

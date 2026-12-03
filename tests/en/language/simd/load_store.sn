@@ -1,0 +1,35 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/load_store.sn
+// `load` reads N lanes from a slice (a vector is viewed as one) from a
+// start on, and `store` writes them into a `mutable [] T` (`&mutable v` of a
+// vector); a slice shorter than the lanes is the slice-bounds failure
+// (docs/en/reference/simd.md). The loop adds a vector four lanes at a time.
+import std.simd;
+
+def add_rows(a: [] f32, b: [] f32, out: mutable [] f32): unit {
+    let i: mutable uint = 0;
+    while (i + 4 <= length(a) as uint) {
+        let x: simd<f32, 4> = load(a, i);
+        let y: simd<f32, 4> = load(b, i);
+        store(x + y, out, i);
+        i := i + 4;
+    }
+}
+
+def main(): int {
+    let a: vector f32 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let b: vector f32 = [0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0];
+    let out: mutable vector f32 = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    add_rows(a, b, &mutable out);
+    let words: mutable vector u16 = [0, 0, 0, 0, 0, 0, 0, 0, 9];
+    let w: simd<u16, 8> = splat(3);
+    store(w, &mutable words, 1);
+    let back: simd<u16, 8> = load(words, 1);
+    // (4.5 + 9.0) * 2 = 27, eight lanes of 3 = 24, and words[8], which the
+    // store wrote, 3
+    let total: int = ((out[3] + out[7]) * 2.0) as int + (sum(back) as int) + (words[8] as int);
+    return total - 12;
+}

@@ -7,7 +7,7 @@
 // moves one payload destroys the payloads no binding names (C2); a call
 // result read by length is destroyed after the read (C5). Every value is
 // still readable where the arm uses it.
-type Pair = | both of (string, string) | none_pair;
+enum Pair { both of (string, string), none_pair }
 
 def make(text: string): option string { return option.some(text); }
 def pair(): Pair { return Pair.both("abcd", "efghij"); }

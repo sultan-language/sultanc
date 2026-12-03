@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-ARGUMENT-TYPE-MISMATCH
+// نظير: tests/ar/stdlib/intrinsics/reject_rotate_amount_type.sn
+// A rotation's amount is a u32: a signed `int` amount is rejected rather
+// than converted (a negative amount has no rotation).
+import std.intrinsics.intrinsics;
+
+def main(): int {
+    let amount: int = 3;
+    let rotated: u32 = rotate_left_u32(1, amount);
+    return rotated as int;
+}

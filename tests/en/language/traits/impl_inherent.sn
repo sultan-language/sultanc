@@ -1,0 +1,50 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_inherent.sn
+// `impl TYPE { ... }` declares a struct's or an enum's own methods, called
+// through the type: an associated function (no `self`), `Counter.new(10)`, and
+// methods whose receiver is `&Self` or `&mutable Self`. Inside the impl
+// `Self` is the type, in a type and as a qualifier (`Self.new(start)`).
+struct Counter { value: int }
+
+impl Counter {
+    public def new(start: int): Counter {
+        let c: Counter = { value: start };
+        return c;
+    }
+    def add(self: &mutable Self, by: int): unit {
+        (*self).value := (*self).value + by;
+    }
+    def get(self: &Self): int { return self.value; }
+    def doubled(start: int): Self {
+        let c: mutable Self = Self.new(start);
+        Counter.add(&mutable c, start);
+        return c;
+    }
+}
+
+enum Light { Red, Green }
+
+impl Light {
+    def next(self: &Self): Light {
+        match *self with
+        | Light.Red -> { return Light.Green(); }
+        | Light.Green -> { return Light.Red(); };
+    }
+    def code(self: &Self): int {
+        match *self with
+        | Light.Red -> { return 1; }
+        | Light.Green -> { return 2; };
+    }
+}
+
+def main(): int {
+    let c: mutable Counter = Counter.new(10);
+    Counter.add(&mutable c, 5);
+    let d: Counter = Counter.doubled(13);
+    let l: Light = Light.Red();
+    let n: Light = Light.next(&l);
+    // 15 + 26 + 2 - 1
+    return Counter.get(&c) + Counter.get(&d) + Light.code(&n) - 1;
+}

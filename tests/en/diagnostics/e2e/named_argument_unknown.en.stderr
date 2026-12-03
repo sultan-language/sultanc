@@ -1,0 +1,6 @@
+error[SULTANC-CALL-UNKNOWN-ARGUMENT-NAME]: `area_of` has no parameter `hieght`; did you mean `height`?
+  --> tests/en/diagnostics/e2e/named_argument_unknown.sn:8:23..8:29
+   |
+ 8 |     return area_of(2, hieght: 3);
+   |                       ^^^^^^
+   |

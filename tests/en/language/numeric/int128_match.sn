@@ -1,0 +1,77 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/numeric/int128_match.sn
+// A match over i128 or u128 is checked for exhaustiveness as at every width
+// (docs/en/reference/type-system.md, "128-bit integers"): literals and ranges
+// that together cover every value need no wildcard. The bounds sit at the
+// ends of the types (-2^127, 2^127 - 1, 2^128 - 1) and at 2^64, where the
+// high word of a value changes; half-open ends of 128 bits stop one before.
+// Each match sits in a function of its own, so the matched value is not a
+// constant where it runs. Expected values computed independently.
+
+// Every u128: 0, then up to 2^64 - 1, then up to 2^128 - 2, then 2^128 - 1.
+def unsigned_class(v: u128): int {
+    match v with
+    | 0 -> { return 1; }
+    | 1..=18446744073709551615 -> { return 2; }
+    | 18446744073709551616..340282366920938463463374607431768211455 -> { return 3; }
+    | 340282366920938463463374607431768211455 -> { return 4; };
+}
+
+// Every i128, with negative ranges: -2^127, up to -2^64 - 1, up to -1, 0, up
+// to 2^64 - 1, up to 2^127 - 2, then 2^127 - 1.
+def signed_class(v: i128): int {
+    match v with
+    | -170141183460469231731687303715884105728 -> { return 1; }
+    | -170141183460469231731687303715884105727..-18446744073709551616 -> { return 2; }
+    | -18446744073709551616..=-1 -> { return 3; }
+    | 0 -> { return 4; }
+    | 1..18446744073709551616 -> { return 5; }
+    | 18446744073709551616..170141183460469231731687303715884105727 -> { return 6; }
+    | 170141183460469231731687303715884105727 -> { return 7; };
+}
+
+// Open ends reach the ends of the type.
+def sign(v: i128): int {
+    return match v with
+    | ..=-1 -> 1
+    | 0 -> 2
+    | 1.. -> 3;
+}
+
+def half(v: u128): int {
+    match v with
+    | ..170141183460469231731687303715884105728 -> { return 1; }
+    | 170141183460469231731687303715884105728.. -> { return 2; };
+}
+
+// A 128-bit column inside a tuple.
+def pair_class(p: (u128, bool)): int {
+    match p with
+    | (0, _) -> { return 1; }
+    | (1.., true) -> { return 2; }
+    | (1.., false) -> { return 3; };
+}
+
+def main(): int {
+    if (unsigned_class(0) != 1 || unsigned_class(1) != 2 || unsigned_class(18446744073709551615) != 2) { return 1; };
+    if (unsigned_class(18446744073709551616) != 3 || unsigned_class(340282366920938463463374607431768211454) != 3) { return 2; };
+    if (unsigned_class(340282366920938463463374607431768211455) != 4) { return 3; };
+    if (signed_class((-170141183460469231731687303715884105727 - 1)) != 1) { return 4; };
+    if (signed_class((-170141183460469231731687303715884105727)) != 2 || signed_class((-18446744073709551617)) != 2) { return 5; };
+    if (signed_class((-18446744073709551616)) != 3 || signed_class((-1)) != 3) { return 6; };
+    if (signed_class(0) != 4 || signed_class(1) != 5 || signed_class(18446744073709551615) != 5) { return 7; };
+    if (signed_class(18446744073709551616) != 6 || signed_class(170141183460469231731687303715884105726) != 6) { return 8; };
+    if (signed_class(170141183460469231731687303715884105727) != 7) { return 9; };
+    if (sign((-170141183460469231731687303715884105727 - 1)) != 1 || sign((-1)) != 1 || sign(0) != 2) { return 10; };
+    if (sign(1) != 3 || sign(170141183460469231731687303715884105727) != 3) { return 11; };
+    if (half(0) != 1 || half(170141183460469231731687303715884105727) != 1) { return 12; };
+    if (half(170141183460469231731687303715884105728) != 2 || half(340282366920938463463374607431768211455) != 2) { return 13; };
+    let zero: (u128, bool) = (0, true);
+    let top: (u128, bool) = (340282366920938463463374607431768211455, true);
+    let middle: (u128, bool) = (18446744073709551616, false);
+    if (pair_class(zero) != 1 || pair_class(top) != 2 || pair_class(middle) != 3) { return 14; };
+    return 42;
+}

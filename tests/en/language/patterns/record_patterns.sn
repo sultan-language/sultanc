@@ -6,8 +6,9 @@
 // Record patterns: only the fields written are matched, field punning
 // (`{ width }` binds the field to a name spelled as it is), and both mixed,
 // inside payloads, alternatives and guarded arms.
-type Size = { width: int, height: int, depth: int };
-type Box = | Flat of Size | Empty;
+@@derive(Copy, Clone)
+struct Size { width: int, height: int, depth: int }
+enum Box { Flat of Size, Empty }
 
 def area(s: Size): int {
     match s with

@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TRAIT-ARGUMENT-COUNT
+// نظير: tests/ar/language/dyn/reject_dyn_default_names_self.sn
+// A default that names `Self` gives a `dyn` type nothing: a `dyn` value's
+// type is not known, so `dyn Pick` writes the argument (`dyn Pick<cell>`).
+trait Pick<T = Self> {
+    def pick(self: &Self): int;
+}
+
+struct cell { v: int }
+
+impl Pick for cell {
+    def pick(self: &Self): int { return self.v; }
+}
+
+def main(): int {
+    let c: cell = { v: 1 };
+    let p: &dyn Pick = &c;
+    return p.pick();
+}

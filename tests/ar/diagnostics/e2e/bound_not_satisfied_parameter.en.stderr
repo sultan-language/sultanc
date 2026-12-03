@@ -1,0 +1,6 @@
+error[SULTANC-BOUND-NOT-SATISFIED]: `نقطة` does not implement `شكل`, which `المجموع` requires of `ق`
+  --> tests/ar/diagnostics/e2e/bound_not_satisfied_parameter.sn:15:18..15:20
+    |
+ 15 |     أرجع المجموع(&ن);
+    |                  ^^
+    |

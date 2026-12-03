@@ -1,4 +1,5 @@
-type Mark = | A | B | C;
+@@derive(Eq)
+enum Mark { A, B, C }
 
 def main(): i32 {
     let x: Mark = Mark.B();

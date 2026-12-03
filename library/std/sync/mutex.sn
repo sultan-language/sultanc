@@ -22,19 +22,26 @@
 //
 // A mutex is shared between threads through an Arc (`مشترك<قفل<ق>>`). It
 // is not copyable: copying it would make two locks guard one value.
-استورد تزامن.ذري;
-استورد تزامن.مشترك;
+استورد مزامنة.ذري;
+استورد مزامنة.مشترك;
 استورد نظام_التشغيل.انتظار_العنوان;
 
-عام نوع قفل<ق> = {
+عام بنية قفل<ق> {
     الحالة: ذرة_ط32,
     // The value, in a box the handle owns (its address never changes, and
     // the lock hands it out as a mutable reference under the lock).
     القيمة: مشترك<ق>,
     // An owned, never-allocated marker: a mutex moves, it is never copied.
     منع_النسخ: متجه ط8
-};
+}
 عام مرادف mutex = قفل;
+
+// A mutex hands its value to one thread at a time: it moves to another
+// thread, and is shared by several, when the value may move (docs/en/
+// reference/concurrency.md, "Send, Sync and Detached").
+خطر نفذ<ق: إرسال> إرسال لكل قفل<ق> { }
+خطر نفذ<ق: إرسال> تزامن لكل قفل<ق> { }
+خطر نفذ<ق: مستقل> مستقل لكل قفل<ق> { }
 
 // A new mutex guarding القيمة.
 عام عرف أنشئ_قفل<ق>(القيمة: ق): قفل<ق> {
@@ -107,7 +114,7 @@
 
 // The value behind the lock, lent to العمل (the caller holds the lock).
 عرف شغل_على_القيمة<ق, ن>(المؤشر: *متغير ق, العمل: دالة(&متغير ق): ن): ن {
-    غير_آمن { أرجع العمل(&متغير (*المؤشر)); }
+    خطر { أرجع العمل(&متغير (*المؤشر)); }
 }
 
 // Run العمل with the lock held and the value mutably borrowed; answer what

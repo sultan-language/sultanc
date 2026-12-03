@@ -3,10 +3,10 @@
 // نظير: tests/ar/diagnostics/semantic/unreachable_literal_arms.sn
 // A literal inside an earlier range, a repeated text literal, and a tuple
 // row every earlier row together covers never run.
-type light = | red | green;
+enum light { red, green }
 def score(level: u8, word: string, pair: (light, bool)): i32 {
     match level with
-    | range 0..100 -> { return 1; }
+    | 0..=100 -> { return 1; }
     | 50 -> { return 2; }
     | _ -> { };
     match word with

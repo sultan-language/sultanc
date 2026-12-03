@@ -1,18 +1,18 @@
 استورد compiler.msir.identifiers;
 استورد compiler.msir.msir_model;
 // علاقة المقارنة المطلوبة من الاختيار مشتركة دلاليا، ثم تحولها كل معمارية إلى شرط ISA خاص بها.
-عام نوع محمول_مقارنة_منتقى =
-    | يساوي
-    | لا_يساوي
-    | أصغر_موقع
-    | أصغر_أو_يساوي_موقع
-    | أكبر_موقع
-    | أكبر_أو_يساوي_موقع
-    | أصغر_طبيعي
-    | أصغر_أو_يساوي_طبيعي
-    | أكبر_طبيعي
-    | أكبر_أو_يساوي_طبيعي
-;
+عام تعداد محمول_مقارنة_منتقى {
+    يساوي,
+    لا_يساوي,
+    أصغر_موقع,
+    أصغر_أو_يساوي_موقع,
+    أكبر_موقع,
+    أكبر_أو_يساوي_موقع,
+    أصغر_طبيعي,
+    أصغر_أو_يساوي_طبيعي,
+    أكبر_طبيعي,
+    أكبر_أو_يساوي_طبيعي,
+}
 
 // Jump-table policy for an MSIR multiway branch, shared by the native
 // selectors; each architecture only encodes the plan. It follows LLVM's
@@ -25,11 +25,11 @@
 // switch keeps the ordered comparisons. Previously each selector required
 // tags dense from zero (more than half of 0..max present), and ARM64 also
 // rejected tags above 4095.
-عام نوع خطة_جدول_قفز_منتقاة = {
+عام بنية خطة_جدول_قفز_منتقاة {
     الأدنى: طبيعي,
     // Target of every tag الأدنى + i; tags without a case take the default.
     الأهداف: متجه معرف_كتلة_مسير
-};
+}
 
 عام عرف خطط_جدول_قفز_لفرع_متعدد(
     الفرع: &فرع_متعدد_مسير,

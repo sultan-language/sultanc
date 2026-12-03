@@ -1,0 +1,7 @@
+خطأ[SULTANC-BOUND-MISSING]: العامل ⁨`<`⁩ غير متاح لـ⁨`T`⁩: أضف القيد ⁨`T: ترتيب`⁩
+  --> tests/en/diagnostics/e2e/operator_bound_missing.sn:9:43..9:48
+   |
+ 9 | def smaller<T>(a: T, b: T): bool { return a < b; }
+   |                                           ^^^^^
+   |
+  = مساعدة: أضف القيد إلى تصريح معامل النوع

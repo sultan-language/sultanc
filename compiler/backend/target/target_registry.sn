@@ -322,11 +322,11 @@
 //   psABI's default for Linux).
 // Previously no baseline was set, so LLVM used its generic RV64I/lp64
 // soft-float defaults, which disagree with the C ABI of those platforms.
-عام نوع أساس_توليد_هدف = {
+عام بنية أساس_توليد_هدف {
     المعالج: نص,
     الميزات: نص,
     الواجهة: نص
-};
+}
 
 عام عرف أساس_توليد_شفرة_للهدف(الهدف: &واصف_هدف): أساس_توليد_هدف {
     ليكن القيمة: واصف_هدف = *الهدف;

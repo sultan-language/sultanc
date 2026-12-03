@@ -1,0 +1,41 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/for_in/for_in.sn
+// `for p in e` (docs/en/reference/statements.md, "for … in"): over a range
+// `a..b` (b excluded) or `a..=b`, a vector through `&v` (each item a
+// reference), `&mutable v` (each item written in place) or by value (the
+// vector is consumed), and any type implementing Iterator or IntoIterator.
+import std.ops.range;
+
+struct countdown { left: int }
+
+impl Iterator for countdown {
+    type Item = int;
+    def next(self: &mutable Self): option int {
+        if (self.left == 0) { return option.none(); };
+        self.left := self.left - 1;
+        return option.some(self.left + 1);
+    }
+}
+
+def main(): int {
+    let total: mutable int = 0;
+    // 0 + 1 + 2 + 3 = 6
+    for i in 0..4 { total := total + i; }
+    // 1 + 2 + 3 = 6
+    for i in 1..=3 { total := total + i; }
+    let values: mutable vector int = [1, 2, 3];
+    for value in &mutable values { *value := *value * 2; }
+    // 2 + 4 + 6 = 12
+    for value in &values { total := total + *value; }
+    // 2 + 4 + 6 = 12, and values is consumed
+    for value in values { total := total + value; }
+    // 3 + 2 + 1 = 6
+    let counter: countdown = { left: 3 };
+    for step in counter { total := total + step; }
+    let span: range<int> = 0..0;
+    for never in span { total := total + 100; }
+    return total;
+}

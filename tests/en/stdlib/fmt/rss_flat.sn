@@ -10,7 +10,7 @@
 import std.fmt.fmt;
 import std.os.allocation;
 
-type Point = { x: int, y: int };
+struct Point { x: int, y: int }
 
 def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
     return format_into(f, "({}, {})", [fmt_arg.int((*p).x), fmt_arg.int((*p).y)]);

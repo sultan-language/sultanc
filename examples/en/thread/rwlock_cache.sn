@@ -8,14 +8,14 @@ def read(v: &i64): i64 {
     return *v;
 }
 
-def add(v: &mutable i64): void {
+def add(v: &mutable i64): unit {
     *v := *v + 5;
 }
 
 def main(): int {
     let lock: rwlock<i64> = rwlock_new(10 as i64);
     let before: i64 = with_read(&lock, fn(v: &i64): i64 -> read(v));
-    with_write(&lock, fn(v: &mutable i64): void -> add(v));
+    with_write(&lock, fn(v: &mutable i64): unit -> add(v));
     let after: i64 = with_read(&lock, fn(v: &i64): i64 -> read(v));
     if (before != 10 as i64 || after != 15 as i64) { return 1; };
     println(int_to_text(after as int));

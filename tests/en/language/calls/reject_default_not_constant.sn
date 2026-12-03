@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CALL-DEFAULT-NOT-CONSTANT
+// نظير: tests/ar/language/calls/reject_default_not_constant.sn
+// A default is a constant: a call of a function is not one.
+def next_id(): int { return 1; }
+
+def tagged_value(id: int = next_id()): int { return id; }
+
+def main(): int {
+    return tagged_value();
+}
