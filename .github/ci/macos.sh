@@ -246,7 +246,7 @@ seed_check() {
     fi
     echo "seed check: the seed was last changed by $commit; its sources must rebuild it"
     tree=build/seed-commit
-    git worktree remove --force "$tree" 2>/dev/null || true
+    rm -rf "$tree"
     git worktree prune
     git worktree add --detach "$tree" "$commit"
     (cd "$tree" && env -u SULTANC_STD ./build.sh seed-check)

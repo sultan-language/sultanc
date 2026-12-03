@@ -100,7 +100,7 @@ if ($Job -eq 'seed') {
     if ($seedCommit -and $seedCommit -ne $head) {
         Write-Host "seed check: the seed was last changed by $seedCommit; its sources must rebuild it"
         $tree = 'build\seed-commit'
-        if (Test-Path $tree) { git worktree remove --force $tree }
+        if (Test-Path $tree) { Remove-Item -Recurse -Force $tree }
         git worktree prune; Check 'worktree prune'
         git worktree add --detach $tree $seedCommit; Check 'worktree add'
         Invoke-SeedStage1 'cl' $out
