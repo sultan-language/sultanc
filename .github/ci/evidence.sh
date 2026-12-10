@@ -17,8 +17,13 @@
 # branch's previous commit, its first parent, when the files it changes from
 # it are only ones a qualification does not test (exempt_paths below): the
 # pinned components (.github/ci/components.toml), the documentation (docs/),
-# the top-level Markdown files, LICENSE and .gitignore. Its compiler,
-# standard library, tests, bootstraps, tools, examples and CI definitions
+# the top-level Markdown files, LICENSE and .gitignore, and the files that
+# only gate or package a release, which the full tier never runs: this
+# script, release.py, and the workflows release, promote, beta, stable and
+# security (every run, a push to main included, lints them with actionlint,
+# the shell checker and a Python compile). Its compiler, standard library, tests,
+# bootstraps, tools, examples and the CI that builds and tests them (ci.yml,
+# plan.py, the host scripts, llvm.lock, the nightly and verify schedules)
 # are then byte for byte that commit's, which its full tier tested. Only the
 # first parent: a merge into stable (by promote.yml or a pull request) has
 # the previous stable commit first, so a stable commit inherits along
@@ -52,14 +57,18 @@ own() {
 
 # Succeeds when the file $1 lists at least one path and every path in it is
 # one a qualification does not test. Anything else (a path under compiler/,
-# library/, tests/, bootstrap/, bootstrap-wasm/, tools/, examples/, .github/
-# other than components.toml, build.sh, Supax.toml, .gitattributes, or a
-# path this list does not name yet) needs the full tier.
+# library/, tests/, bootstrap/, bootstrap-wasm/, tools/, examples/, a CI
+# file that builds or tests the compiler, build.sh, Supax.toml,
+# .gitattributes, or a path this list does not name yet) needs the full tier.
 exempt_paths() {
     [ -s "$1" ] || return 1
     while IFS= read -r path; do
         case $path in
             .github/ci/components.toml | docs/* | LICENSE | .gitignore) ;;
+            .github/ci/evidence.sh | .github/ci/release.py) ;;
+            .github/workflows/release.yml | .github/workflows/promote.yml) ;;
+            .github/workflows/beta.yml | .github/workflows/stable.yml) ;;
+            .github/workflows/security.yml) ;;
             */*) return 1 ;;
             *.md) ;;
             *) return 1 ;;
