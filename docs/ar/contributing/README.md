@@ -166,7 +166,7 @@ bash tools/tests/ispeak_test.sh          # مجموعة iSpeak وحدها (TARGE
   (`طالما`، `اختياري` / `موجود` / `لا_شيء`، `طبيعي`، `ط8` إلى `ط64`، `الرئيسية`، `إنهيار`، `؟`). وتستخدم
   الإنجليزية `main` و`uint` و`option` / `some` / `none`.
 - الروابط بين الصفحات نسبية. والإشارات إلى المصادر تُكتب شيفرةً مضمّنة، مثل
-  `compiler/msir/msir_model.sn`.
+  `compiler/msir/intermediate_representation/module.sn`.
 
 ## انظر أيضًا
 

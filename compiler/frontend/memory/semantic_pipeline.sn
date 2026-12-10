@@ -88,7 +88,7 @@
 }
 
 // Makes a generic Type parameter plain because a `Copy` bound covers it
-// (msir/ssf/template_legality.sn; docs/en/reference/ownership.md). Inside its
+// (ssf/template_legality.sn; docs/en/reference/ownership.md). Inside its
 // template the parameter is then copied by reading it. Returns whether it was
 // not plain before.
 عام عرف قيد_معامل_نوع_عاديا(

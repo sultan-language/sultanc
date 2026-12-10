@@ -1,0 +1,156 @@
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.transformations.utilities.value_mapper;
+استورد compiler.msir.transformations.utilities.cloning;
+استورد compiler.msir.transformations.utilities.promote_memory_to_register;
+استورد compiler.msir.transformations.utilities.memory_to_register;
+استورد compiler.msir.transformations.utilities.inline_function;
+استورد compiler.msir.transformations.interprocedural.inliner;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.analysis.memory_dependence_analysis;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.msir.transformations.utilities.local;
+
+// The bool constant each value is (by value index): 0 unknown, 1 false,
+// 2 true.
+عام عرف ثوابت_منطقية_دالة(الدالة: &دالة_مسير): متجه طبيعي {
+    ليكن الثوابت: متغير متجه طبيعي = [];
+    ليكن ف: متغير طبيعي = 0;
+    احجز_سعة(الثوابت, (*الدالة).القيمة_التالية);
+    طالما (ف < (*الدالة).القيمة_التالية) { ألحق(الثوابت, 0); ف := ف + 1; }
+    ف := 0;
+    طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
+        ليكن ق: طبيعي = (*الدالة).الثوابت[ف].القيمة مثل طبيعي;
+        طابق (*الدالة).الثوابت[ف].الثابت مع
+        | ثابت_مسير.منطق(ح) -> {
+            إذا (ق < (الطول(الثوابت) مثل طبيعي)) { إذا (ح) { الثوابت[ق] := 2; } وإلا { الثوابت[ق] := 1; }; };
+        }
+        | _ -> { };
+        ف := ف + 1;
+    }
+    أرجع الثوابت;
+}
+
+// The kind of an integer constant (1 signed, 2 unsigned; 0 for any other
+// constant) and its bit pattern.
+عام عرف صنف_ثابت_صحيح_تدفق(الثابت: &ثابت_مسير): طبيعي {
+    طابق *الثابت مع
+    | ثابت_مسير.صحيح_موقع(_) -> { أرجع 1; }
+    | ثابت_مسير.صحيح_طبيعي(_) -> { أرجع 2; }
+    | _ -> { أرجع 0; };
+}
+
+عام عرف بتات_ثابت_صحيح_تدفق(الثابت: &ثابت_مسير): طبيعي {
+    طابق *الثابت مع
+    | ثابت_مسير.صحيح_موقع(ع) -> { أرجع ع مثل طبيعي; }
+    | ثابت_مسير.صحيح_طبيعي(ط) -> { أرجع ط; }
+    | _ -> { أرجع 0; };
+}
+
+// The value of a compare of two integer constants of one kind (الصنف 1:
+// signed, held sign-extended; otherwise unsigned, held zero-extended). An
+// ordering reads them as its predicate says; one that reads a constant
+// other than as it is held (slt on zero-extended bits) is not folded.
+عام عرف قارن_ثابتين_تدفق(العملية: عملية_مقارنة_صحيح, الصنف: طبيعي, أ: طبيعي, ب: طبيعي): اختياري منطقي {
+    ليكن موقعة: منطقي = مقارنة_صحيح_موقعة(العملية);
+    ليكن أصغر: متغير منطقي = أ < ب;
+    إذا (موقعة) { أصغر := (أ مثل عدد) < (ب مثل عدد); };
+    ليكن مساواة: منطقي = العملية == عملية_مقارنة_صحيح.يساوي() || العملية == عملية_مقارنة_صحيح.لا_يساوي();
+    إذا (!مساواة && موقعة != (الصنف == 1)) { أرجع اختياري.لا_شيء(); };
+    طابق مقارنة_صحيح_بإشارة(العملية, خطأ) مع
+    | عملية_مقارنة_صحيح.يساوي -> { أرجع اختياري.موجود(أ == ب); }
+    | عملية_مقارنة_صحيح.لا_يساوي -> { أرجع اختياري.موجود(أ != ب); }
+    | عملية_مقارنة_صحيح.أصغر_طبيعي -> { أرجع اختياري.موجود(أصغر); }
+    | عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي -> { أرجع اختياري.موجود(أصغر || أ == ب); }
+    | عملية_مقارنة_صحيح.أكبر_طبيعي -> { أرجع اختياري.موجود(!أصغر && أ != ب); }
+    | _ -> { أرجع اختياري.موجود(!أصغر); };
+}
+
+// Replaces each compare of two integer constants by its bool constant (an
+// inlined callee's test of a parameter its caller passes a constant for), so
+// jump threading takes the branch it feeds. True when one changed.
+عام عرف اطو_مقارنات_ثابتة_مسير(الدالة: &متغير دالة_مسير): منطقي {
+    ليكن العدد: طبيعي = (*الدالة).القيمة_التالية;
+    ليكن الأصناف: متغير متجه طبيعي = [];
+    ليكن البتات: متغير متجه طبيعي = [];
+    ليكن ف: متغير طبيعي = 0;
+    احجز_سعة(الأصناف, العدد);
+    احجز_سعة(البتات, العدد);
+    طالما (ف < العدد) { ألحق(الأصناف, 0); ألحق(البتات, 0); ف := ف + 1; }
+    ف := 0;
+    طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
+        ليكن ق: طبيعي = (*الدالة).الثوابت[ف].القيمة مثل طبيعي;
+        إذا (ق < العدد) {
+            الأصناف[ق] := صنف_ثابت_صحيح_تدفق(&(*الدالة).الثوابت[ف].الثابت);
+            البتات[ق] := بتات_ثابت_صحيح_تدفق(&(*الدالة).الثوابت[ف].الثابت);
+        };
+        ف := ف + 1;
+    }
+    ليكن تغير: متغير منطقي = خطأ;
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+        // A folded compare becomes a constant of the function: its value
+        // keeps its identity and its instruction goes.
+        ليكن المحذوفة: متغير متجه منطقي = [];
+        ليكن حذف_شيء: متغير منطقي = خطأ;
+        ليكن ت: متغير طبيعي = 0;
+        طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+            ألحق(المحذوفة, خطأ);
+            ت := ت + 1;
+        }
+        ت := 0;
+        طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+            ليكن الناتج: متغير طبيعي = العدد;
+            طابق قيمة_ناتج_تعليمة_مسير(&(*الدالة), &(*الدالة).الكتل[ك].التعليمات[ت]) مع
+            | اختياري.موجود(ن) -> { الناتج := ن.المعرف.القيمة; }
+            | اختياري.لا_شيء -> { };
+            ليكن المطوية: متغير اختياري منطقي = اختياري.لا_شيء();
+            طابق (*الدالة).الكتل[ك].التعليمات[ت].العملية مع
+            | عملية_مسير.مقارنة_صحيح(م) -> {
+                ليكن ي: طبيعي = م.اليسار.القيمة;
+                ليكن ر: طبيعي = م.اليمين.القيمة;
+                إذا (ي < العدد && ر < العدد && الأصناف[ي] != 0 && الأصناف[ي] == الأصناف[ر]) {
+                    المطوية := قارن_ثابتين_تدفق(م.العملية, الأصناف[ي], البتات[ي], البتات[ر]);
+                };
+            }
+            | _ -> { };
+            طابق المطوية مع
+            | اختياري.موجود(ق) -> {
+                إذا (الناتج < العدد) {
+                    ليكن المدخل: ثابت_دالة_مسير = { القيمة: الناتج مثل ط32, الثابت: ثابت_مسير.منطق(ق) };
+                    ألحق((*الدالة).الثوابت, المدخل);
+                    المحذوفة[ت] := صواب;
+                    حذف_شيء := صواب;
+                    تغير := صواب;
+                };
+            }
+            | اختياري.لا_شيء -> { };
+            ت := ت + 1;
+        }
+        إذا (حذف_شيء) {
+            ليكن الباقية: متغير متجه تعليمة_مسير = [];
+            ت := 0;
+            طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+                إذا (!المحذوفة[ت]) { ألحق(الباقية, انسخ_مملوكا_تعليمة_مسير(&(*الدالة).الكتل[ك].التعليمات[ت])); };
+                ت := ت + 1;
+            }
+            (*الدالة).الكتل[ك].التعليمات := الباقية;
+        };
+        ك := ك + 1;
+    }
+    أرجع تغير;
+}

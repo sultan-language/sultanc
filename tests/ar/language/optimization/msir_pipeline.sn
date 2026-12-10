@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/msir_pipeline.sn
-// ما يعيد خط تحسين MSIR (compiler/msir/msir_optimization_pipeline.sn) كتابته
+// ما يعيد خط تحسين MSIR (compiler/msir/passes/pass_builder_pipelines.sn) كتابته
 // يحتفظ بمعناه تحت `run` وفي الملفات التنفيذية سواء: دالة صغيرة تُضمَّن مع
 // ثابت للمعامل الذي تختبره، ومتغير محلي مملوك يُنقل على بعض المسارات فقط
 // (علم إسقاطه معامل كتلة تمرر له المسارات الأخرى كلها خطأ)، وحساب بتي غير

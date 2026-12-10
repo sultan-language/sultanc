@@ -860,7 +860,7 @@
 // A call of Clone's method (`Clone.clone(&x)`, `x.clone()`, or the
 // primitive `clone(&x)` the Type pass made one, types/semantic_pipeline.sn)
 // whose `Self` is a built-in type: no impl defines it, and it is the clone
-// primitive of that type (msir/lowering/ownership_glue.sn: the type's clone
+// primitive of that type (msir/codegen/ownership_glue.sn: the type's clone
 // glue, a load for a Copy type). Reads the registry only.
 عام عرف استدعاء_استنساخ_مدمج(
     سجل_الأنواع: &سجل_أنواع,

@@ -5,7 +5,7 @@
 // نظير: tests/ar/language/surface/mutable_float_globals.sn
 // A mutable global of a float Type keeps its initial value's IEEE-754 bits
 // as its static initial bytes, as an integer global does
-// (compiler/msir/semantic_lowering.sn, هل_ثابت_تهيئة_عام_مدعوم_للخفض); Jisr
+// (compiler/msir/codegen/module_builder.sn, هل_ثابت_تهيئة_عام_مدعوم_للخفض); Jisr
 // writes a C file's `static double` this way.
 let ratio: mutable f64 = 1.5;
 let small: mutable f32 = 0.25;

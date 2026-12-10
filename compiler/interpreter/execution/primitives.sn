@@ -5,9 +5,19 @@
 استورد compiler.interpreter.values.runtime_values;
 استورد compiler.interpreter.memory.memory;
 استورد compiler.interpreter.runtime_failures;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.runtime.vector_memory_policy;
 استورد compiler.runtime.primitive_semantic_contract;
@@ -1893,6 +1903,15 @@
     // raw kernel call (std's allocation provider), read and written on the
     // host as the native program would (host_calls.sn).
     | هوية_بدائي_مترجم.قراءة_ذاكرة_آلة -> {
+        طابق قيم_الحجج[0] مع
+        | قيمة_تشغيل.بتات_عدد(العنوان) -> {
+            طابق عدد_مراجع_عنوان_إغلاق_مفسر(&(*الحالة).الذاكرة, العنوان) مع
+            | اختياري.موجود(العدد) -> {
+                أرجع نتيجة_تنفيذ_بدائي_مفسر.عاد(اختياري.موجود(قيمة_تشغيل.بتات_عدد(العدد)));
+            }
+            | اختياري.لا_شيء -> { };
+        }
+        | _ -> { };
         إذا (ذاكرة_آلة_مضيف_متاحة()) {
             طابق قيم_الحجج[0] مع
             | قيمة_تشغيل.بتات_عدد(العنوان) -> {
@@ -2038,7 +2057,7 @@
     | هوية_بدائي_مترجم.مدخل_سي_لدالة -> {
         أرجع نتيجة_تنفيذ_بدائي_مفسر.عاد(اختياري.موجود(قيمة_تشغيل.بتات_عدد(0)));
     }
-    // Lowered to the function constant (msir/lowering/expressions.sn,
+    // Lowered to the function constant (msir/codegen/expression.sn,
     // اخفض_عنوان_دالة_سي_مسير): never executed as a primitive call.
     | هوية_بدائي_مترجم.عنوان_دالة_سي -> {
         أرجع نتيجة_تنفيذ_بدائي_مفسر.أخفق(

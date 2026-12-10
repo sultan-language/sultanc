@@ -2,16 +2,26 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/en/msir/drop_elaboration.sn
-// تفصيل الإسقاط (compiler/msir/drop_elaboration.sn) على MSIR أولي يبنيه الباني:
+// تفصيل الإسقاط (compiler/ssf/drop_elaboration.sn) على MSIR أولي يبنيه الباني:
 // مالكان نصيان، يُسلَّم أحدهما على فرع واحد فقط. يقبل متحقق MSIR الأولي عمليات
 // الملكية ويرفضها المتحقق المعتمد؛ وبعد التفصيل لا يبقى منها شيء، ويقبل المتحقق
 // المعتمد البرنامج، وللمالك المحمول على بعض المسارات فقط العلم الوحيد، ويُحرر
 // المالك المحمول على كل المسارات دون شرط، والتزامه الثاني الذي يلي الأول ميت ويُزال.
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_builder;
-استورد compiler.msir.msir_verifier;
-استورد compiler.msir.drop_elaboration;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.instruction_builder;
+استورد compiler.msir.intermediate_representation.verifier;
+استورد compiler.ssf.drop_elaboration;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;

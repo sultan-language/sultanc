@@ -8,12 +8,12 @@
 استورد compiler.diagnostics.schema;
 استورد compiler.diagnostics.output.render;
 استورد compiler.interpreter.runtime_failures;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.source.source_map;
 استورد compiler.source.span;
 استورد compiler.source.provenance;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
 استورد compiler.interpreter.execution.load_libraries;

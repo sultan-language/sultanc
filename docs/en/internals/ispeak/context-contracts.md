@@ -27,7 +27,7 @@ identities, and the acceptance is the same in both languages. Any other speciali
 | `اسم_غير_معروف` | `اسم_غير_معروف`: referenced name (text) | `compiler/frontend/semantic_pipeline.sn` emits this diagnostic with a name-stage reason. A source name string is not always available, so the producer supplies the actual name or selects the generic context. |
 | `منشئ_غير_مستدعى` | `منشئ_غير_مستدعى`: the constructor as written (text) and its payload count (unsigned) | `compiler/frontend/semantic_pipeline.sn` (`ابن_تشخيص_منشئ_غير_مستدعى`) emits the constructor as `القيمة` and the count as `المتوقع`; `compiler/diagnostics/message.sn` words both, or the fixed headline when either is missing. |
 | `نوعان_غير_متوافقين` | `نوعان_غير_متوافقين`: expected and actual type text | The compiler's spelling is `نوعين_غير_متوافقين`, and some producers supply type IDs, not display text. No canonical adapter from a type ID to localized text exists yet. |
-| `عدد_حجج_غير_مطابق` | `عدد_حجج_غير_مطابق`: unsigned expected and actual counts | `compiler/frontend/semantic_pipeline.sn` emits both counts. `compiler/msir/lowering/diagnostics.sn` emits this identity with a reason but without counts, and counts are never fabricated. |
+| `عدد_حجج_غير_مطابق` | `عدد_حجج_غير_مطابق`: unsigned expected and actual counts | `compiler/frontend/semantic_pipeline.sn` emits both counts. `compiler/msir/codegen/diagnostics.sn` emits this identity with a reason but without counts, and counts are never fabricated. |
 | `خيار_مترجم_غير_معروف`, `قيمة_خيار_مترجم_مفقودة`, `لغة_تشخيص_مترجم_غير_صالحة`, `صيغة_تشخيص_مترجم_غير_صالحة`, `لون_تشخيص_مترجم_غير_صالح`, `معامل_موضعي_غير_متوقع`, `مصدر_رئيسي_متعدد`, `هدف_مترجم_غير_معروف` | `نص_محدد`: one text value | `compiler/diagnostics/message.sn` reads `القيمة` for most of them and `الهدف` for an unknown target. The adapter preserves that distinction; the existence of a text value is not evidence of its meaning. |
 | `مكتبة_إل_إل_في_إم_للهدف_مفقودة`, `رمز_إل_إل_في_إم_غير_محلول` | `ربط_إل_إل_في_إم`: target and symbol text | Adapter in `compiler/diagnostics/message.sn`; producer in `compiler/link/diagnostic_translation.sn`. The specialized shape requires both values. |
 | `فشل_وقت_الترجمة_مطلوب` | `فشل_وقت_الترجمة`: text reason | `compiler/driver/compiler_driver.sn` stores the failure's text as `القيمة`; it is not an iSpeak identity. |
@@ -59,9 +59,9 @@ fields, not the semantic validity of each identity and field pair.
 
 The producers narrow the generic contract in practice:
 
-- `compiler/msir/diagnostic_translation.sn`: `المرحلة` and `السبب` are text; `الدالة`, `الكتلة`, `الفهرس`
+- `compiler/msir/intermediate_representation/diagnostic_information.sn`: `المرحلة` and `السبب` are text; `الدالة`, `الكتلة`, `الفهرس`
   and `القيمة` can be unsigned IDs; comparisons use two unsigned type or value identifiers.
-- `compiler/msir/lowering/diagnostics.sn`: a contextual `السبب` and `المرحلة` plus optional numeric
+- `compiler/msir/codegen/diagnostics.sn`: a contextual `السبب` and `المرحلة` plus optional numeric
   symbol, function, value and block facts. Not every call-site error has counts.
 - `compiler/frontend/semantic_pipeline.sn`: the count error of the `type` phase has unsigned `المتوقع`
   and `الموجود`, and the type error has an additional argument index, so the two contracts differ.

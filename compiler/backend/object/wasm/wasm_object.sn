@@ -2,8 +2,8 @@
 استورد compiler.backend.architectures.wasm32.encoded_code;
 استورد compiler.backend.object.object_reference_model;
 استورد compiler.backend.codegen.selected_code_core;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.backend.object.dwarf.dwarf_writer;
 استورد compiler.backend.object.dwarf.dwarf_model;
 استورد compiler.backend.object.dwarf.dwarf_policy;

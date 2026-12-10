@@ -11,8 +11,8 @@ import compiler.diagnostics.schema;
 import compiler.diagnostics.message;
 import compiler.interpreter.runtime_failures;
 import compiler.interpreter.diagnostic_translation;
-import compiler.msir.identifiers;
-import compiler.msir.debug_contract;
+import compiler.msir.intermediate_representation.value;
+import compiler.msir.intermediate_representation.debug_information_metadata;
 import compiler.source.source_map;
 import compiler.source.provenance;
 

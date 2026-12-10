@@ -8,7 +8,7 @@ complements [Safety Flow](safety-flow.md), which describes the rules the analysi
 [Ownership and Destruction](../reference/ownership.md), which describes the language semantics.
 
 One ownership analyzer operates on MSIR, in three parts over one shared dataflow engine
-(`احسب_حالات_دخول_شبكة_مسير`, `compiler/msir/drop_elaboration.sn`):
+(`احسب_حالات_دخول_شبكة_مسير`, `compiler/ssf/drop_elaboration.sn`):
 
 - **Lifetime analysis** decides where each borrow ends: at the last use of the local that holds it,
   computed backward on MSIR ([Borrow regions](#borrow-regions)).
@@ -30,10 +30,10 @@ Before this change, ownership was decided and applied in three places:
    borrows and their holders, and rejected illegal programs. It also recorded ownership facts for
    lowering (`ownership_facts.sn`): the source position of every local-name use that moves the
    local out, and which locals are borrowed views.
-2. **MSIR lowering** (`compiler/msir/lowering/drops.sn`) read those facts while it lowered each
+2. **MSIR lowering** (`compiler/msir/codegen/cleanup.sn`) read those facts while it lowered each
    function and inserted destruction directly: a boolean drop flag place for every owner, stores
    that set and cleared the flags, and a conditional branch around every scope-exit destruction.
-3. **Ownership glue** (`compiler/msir/lowering/ownership_glue.sn`) rewrote every release primitive
+3. **Ownership glue** (`compiler/msir/codegen/ownership_glue.sn`) rewrote every release primitive
    into the drop glue of the value's type, inside lowering, before the program was first verified.
 
 Destruction policy was therefore fixed while the source was lowered, from facts keyed by source
@@ -82,9 +82,9 @@ Native (x86_64, ARM64, wasm32), LLVM, interpreter
 
 The driver (`compiler/driver/compiler_driver.sn`, `نفذ_سياق_تجميع`) owns the sequence. Lowering
 returns initial MSIR; the driver verifies it, runs the ownership legality analysis
-(`حلل_شرعية_ملكية_برنامج_مسير`, `compiler/msir/ssf/ownership_legality.sn`), which rejects the program
+(`حلل_شرعية_ملكية_برنامج_مسير`, `compiler/ssf/ownership_legality.sn`), which rejects the program
 with its diagnostics if any use is illegal, then calls `أتمم_ملكية_مسير_مخفض`
-(`compiler/msir/semantic_lowering.sn`), which runs drop elaboration and then ownership glue, and
+(`compiler/msir/codegen/module_builder.sn`), which runs drop elaboration and then ownership glue, and
 verifies the finalized program with the canonical verifier before compile-time evaluation reads it.
 Initial MSIR and finalized MSIR are two stages of the same representation: the same program value,
 the same places, values, blocks and block arguments. Nothing between the two verifications other
@@ -97,30 +97,32 @@ an ownership operation.
 |---|---|
 | Name resolution, type identity, type checking, pattern semantics | frontend |
 | Ownership class of a type (owning, plain, counted, borrowed) | memory classification (`compiler/frontend/memory`), cached per type for lowering and glue (`املأ_تصنيفات_ملكية_مسير`) |
-| Plain generic type parameters | a `Copy` bound, recorded by the analysis of generic templates (`compiler/msir/ssf/template_legality.sn`) in lowering's copy of the memory facts (`قيد_معامل_نوع_عاديا`); an instantiation proves the bound at the call |
-| Where each borrow ends | the lifetime analysis on initial MSIR (`compiler/msir/ssf/borrow_liveness.sn`), from the liveness of the local that holds it |
-| Legality of moves, initialization, borrows, lifetimes, escapes | the ownership legality analysis on initial MSIR (`compiler/msir/ssf/ownership_legality.sn`), for functions, closures, compile-time blocks and generic templates |
-| Which locals are borrowed views | lowering, from the MSIR that computes the value a local is given (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/lowering/borrow_events.sn`) |
+| Plain generic type parameters | a `Copy` bound, recorded by the analysis of generic templates (`compiler/ssf/template_legality.sn`) in lowering's copy of the memory facts (`قيد_معامل_نوع_عاديا`); an instantiation proves the bound at the call |
+| Where each borrow ends | the lifetime analysis on initial MSIR (`compiler/ssf/borrow_liveness.sn`), from the liveness of the local that holds it |
+| Legality of moves, initialization, borrows, lifetimes, escapes | the ownership legality analysis on initial MSIR (`compiler/ssf/ownership_legality.sn`), for functions, closures, compile-time blocks and generic templates |
+| Which locals are borrowed views | lowering, from the MSIR that computes the value a local is given (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/codegen/ownership_markers.sn`) |
 | How an ownership error is stated | the frontend's diagnostics builder (`تشخيصات_خطأ_تدفق_سلامة_بالرموز`, `compiler/frontend/semantic_pipeline.sn`); the error type is `compiler/frontend/ownership_errors.sn` |
 | The identity of a source local in MSIR | its place, which names the local's symbol (`مكان_محلي_مسير.المحلي`), declared by `تصريح` |
-| What the language does with each owner (initialize, give up, scope exit) | lowering, as MSIR ownership operations (`compiler/msir/lowering/drops.sn`) |
-| Where each owner holds a value, and the destruction that follows | drop elaboration (`compiler/msir/drop_elaboration.sn`) |
-| How a value of a given type is destroyed or copied | ownership glue (`compiler/msir/lowering/ownership_glue.sn`) |
-| That finalized MSIR holds no ownership operation | the canonical verifier (`compiler/msir/msir_verifier.sn`) |
+| What the language does with each owner (initialize, give up, scope exit) | lowering, as MSIR ownership operations (`compiler/msir/codegen/cleanup.sn`) |
+| Where each owner holds a value, and the destruction that follows | drop elaboration (`compiler/ssf/drop_elaboration.sn`) |
+| How a value of a given type is destroyed or copied | ownership glue (`compiler/msir/codegen/ownership_glue.sn`) |
+| That finalized MSIR holds no ownership operation | the canonical verifier (`compiler/msir/intermediate_representation/verifier.sn`) |
 
 ## Source locals in initial MSIR
 
 Every source local is an MSIR place: a `let` (the variables of a `for` header included), a
 parameter, a match binding, a closure parameter and a closure capture. Lowering gives each one its
-place where it is bound (`compiler/msir/lowering/drops.sn`, `ثبّت_محلي_خفض`):
+place where it is bound (`compiler/msir/codegen/cleanup.sn`, `ثبّت_محلي_خفض`):
 
 - **Identity.** The place instruction (`مكان_محلي_مسير`) names the local's symbol in `المحلي`, and
   the text form shows it (`place.local mutable symbol N`). The symbol is the local's identity, not
   a source span. A place lowering makes for itself (a temporary owner, a drop flag) names none.
-- **Where the place is.** An owner's place is in the function's entry block (the prologue), as
-  before. Every other local's place is in the block the prologue enters (the drop frame's
-  `الخانات`). Each place is therefore allocated once per call and dominates every use. Code
-  without a drop frame (a compile-time block) puts the place in the current block.
+- **Where the place is.** Every local's place is in the function's entry block (the prologue), as
+  LLVM keeps every `alloca` there. Which places own is stated, not read from where they are: the
+  frame's close drops the places an ownership operation other than a declaration names (an
+  initialization, a move out, a destruction obligation). Each place is therefore allocated once
+  per call and dominates every use. Code without a drop frame (a compile-time block) puts the
+  place in the current block.
 - **Declaration.** Where the declaration executes, lowering states `تصريح` (`local.declare`) on the
   place: from there the place holds no value. This is the explicit uninitialized state, and a loop
   that declares a local restates it on every iteration. Its debug location is the declaration's:
@@ -139,16 +141,16 @@ place where it is bound (`compiler/msir/lowering/drops.sn`, `ثبّت_محلي_�
   included). The slot of a local that is not an owner is bound to its debug variable; an owner's
   slot is recorded but not bound, since it holds a value only while the owner does. At -O0 the
   slot of a scalar local is its variable's only location (`اجعل_الخانات_مواقع_المحليات_تصحيح_مسير`,
-  `msir_promotion.sn`): a value an assignment also bound to the variable would go stale once the
+  `msir/transformations/utilities/promote_memory_to_register.sn`): a value an assignment also bound to the variable would go stale once the
   slot is written through a reference.
-- **Code shape.** Above -O0, promotion (`compiler/msir/msir_promotion.sn`) turns these places back
+- **Code shape.** Above -O0, promotion (`compiler/msir/transformations/utilities/promote_memory_to_register.sn`) turns these places back
   into values: a scalar whatever its stores, any other Type when it is stored once before its loads.
   A member read projects a local's place only once the local lives in storage anyway: an owner, a
   local whose address or member was taken, or a local alive across control flow
   (`ربط_محلي_خفض.مخزن`). A local read only whole keeps the whole load that promotion replaces by
   its stored value. At -O0, where no pass runs, every local stays in its frame slot.
 
-Lowering still rejects programs it cannot represent (`خطأ_خفض_مسير`, `compiler/msir/lowering/model.sn`):
+Lowering still rejects programs it cannot represent (`خطأ_خفض_مسير`, `compiler/msir/codegen/value.sn`):
 an unresolved Type or name binding, a missing semantic fact, an unsupported statement, expression
 or external function, inconsistent external or allocator or panic-handler declarations, a
 compile-time evaluation that is not constant or traps, an opaque Type argument a generic instance
@@ -160,12 +162,12 @@ errors, if any, are the ones reported.
 
 The kernel-call memory proof of the verifier accepts a typed reference read from a source local's
 place, as it accepts one from a parameter or a block parameter (`هل_مرجع_نطاق_نداء_موثوق`,
-`compiler/msir/msir_verifier.sn`): a reference parameter now reaches a call through its place.
+`compiler/msir/intermediate_representation/verifier.sn`): a reference parameter now reaches a call through its place.
 
 ## Ownership in initial MSIR
 
 Initial MSIR keeps the distinctions destruction needs in the canonical model, extended by one
-operation (`compiler/msir/msir_model.sn`, `ملكية_مكان_مسير`):
+operation (`compiler/msir/intermediate_representation/instructions.sn`, `ملكية_مكان_مسير`):
 
 - **Owner storage** is an ordinary function-local place (`مكان_محلي`). Every owner — a local, a
   parameter, a match binding or a temporary that owns its value — has one, allocated in the
@@ -269,7 +271,7 @@ is not a move, and the owner destroys the box at its scope exit
 
 ## Legality
 
-The ownership legality analysis (`compiler/msir/ssf/ownership_legality.sn`,
+The ownership legality analysis (`compiler/ssf/ownership_legality.sn`,
 `حلل_شرعية_ملكية_برنامج_مسير`) decides the legality of moves and initialization on verified initial
 MSIR, before drop elaboration, for every function declared without type parameters, with its
 closures and compile-time blocks, and for every generic template ([Generic templates](#generic-templates)).
@@ -324,7 +326,7 @@ block are checked where they are constructed or called.
 
 **Borrows.** The same walk decides borrows, lifetimes and escapes. Lowering records, where each
 statement ends, what it does to borrows in the order the source states it
-(`compiler/msir/lowering/borrow_events.sn`, `برنامج_مسير.أحداث_الاستعارة`, `حدث_استعارة_مسير`):
+(`compiler/msir/codegen/ownership_markers.sn`, `برنامج_مسير.أحداث_الاستعارة`, `حدث_استعارة_مسير`):
 a write to a local's storage or through a reference, a change in place (append, pop, truncate,
 swap, an assignment to a member), a value passed on by value, the borrows a call takes while it
 runs (with whether two of them conflict), the origins an assignment or a binding gives a local (as
@@ -340,7 +342,7 @@ instruction destroys goes out of scope. Lowering names only what the source says
 declaration for that, and it finds the body's borrowed views itself before lowering it (a local
 declared without `mutable` first given an owning value from borrowed storage, a match binding of an
 owning Type taken from a borrowed scrutinee). The borrow state of the locals
-(`compiler/msir/ssf/borrow_flow.sn`) holds, for each local an event names, where a write ended it (or
+(`compiler/ssf/borrow_flow.sn`) holds, for each local an event names, where a write ended it (or
 an exclusive reference moved out), whether it is a borrowed view, its origins as an ordered list
 (joined as the source joins them: the first edge's list, then what only the next one holds), and,
 for every local that can be borrowed, the borrow each holder holds on it (shared or exclusive). It
@@ -359,7 +361,7 @@ holders live where the edges join, is rejected.
 
 A borrow lasts while the local that holds it (a holder: a local an assignment gives a value that
 carries a borrow, or a borrowed view) may still be used, not to the end of the holder's block. The
-lifetime analysis (`compiler/msir/ssf/borrow_liveness.sn`, `أضف_نهايات_حياة_استعارات_مسير`) runs on
+lifetime analysis (`compiler/ssf/borrow_liveness.sn`, `أضف_نهايات_حياة_استعارات_مسير`) runs on
 initial MSIR for every function with a holder, after the borrow events are decoded and before the
 legality walk, and adds one event where each holder's borrows end.
 
@@ -384,6 +386,11 @@ legality walk, and adds one event where each holder's borrows end.
   until it is destroyed or moved. Its borrows end right after the destruction.
 
 A store of a whole value into the holder's place and its declaration (`تصريح`) end its liveness.
+
+**A holder with two places.** A guard's binding has two places with one symbol: the guard's view of
+the scrutinee's part and the arm's owner of it. The view holds the borrows, so the analysis follows
+the place that owns nothing; the owner's is taken only for a local with no other place (every
+place being in the entry block, their order there cannot tell them apart).
 
 **Match bindings.** A match's bindings are declared with the origins of the scrutinee, through a
 stand-in (`سجل_مميز_استعارة_خفض`); a binding holds nothing itself. When the scrutinee is a place, the
@@ -465,8 +472,8 @@ the MSIR that computes the value, as lowering emits it (`قيمة_مستعارة
 place reached through a reference or a box anywhere on the way to its root (members and elements,
 as projected places or extracted parts, lead to their root), or rooted at another view; for a
 scrutinee also a member or an element, and an immutable module value. Lowering places every such
-local as an owner at its declaration; the store that makes it a view moves its place to the frame's
-slots block and removes the owner's declaration use (`اجعل_المحلي_عرضا_خفض`), before anything
+local as an owner at its declaration; the store that makes it a view moves its place to the end of
+the prologue and removes the owner's declaration use (`اجعل_المحلي_عرضا_خفض`), before anything
 reads it. Closure bodies and a `for`'s own locals have no views.
 
 **Order of the errors.** The driver states one error per rejected function, in the order of the
@@ -480,7 +487,7 @@ registers with it (`سجل_محلل_ملكية_أدوات`). Warnings are shown 
 
 A generic template is checked before substitution: an instance with a plain type argument accepts
 what the template rejects, and a template nobody instantiates is checked too
-(`compiler/msir/ssf/template_legality.sn`, `حلل_قوالب_دوال_للخفض`). After the program is lowered, each
+(`compiler/ssf/template_legality.sn`, `حلل_قوالب_دوال_للخفض`). After the program is lowered, each
 template is lowered once more for the analysis only: each type parameter is itself, an owning type
 for ownership glue's classification unless a `Copy` bound makes it plain; every call to a generic
 function with a type parameter among its arguments is bound to a declaration of that function
@@ -504,7 +511,7 @@ A tooling request runs the same analysis. Its program is lowered for the analysi
 program cannot lower left out, a conversion lowering cannot represent kept as its operand, and no
 instance, initializer, entry binding or panic handler made; then its generic templates. The
 frontend's result is left as it was, its type registry included
-(`حلل_ملكية_واجهة_للأدوات_مسير`, `compiler/msir/semantic_lowering.sn`). The errors join the
+(`حلل_ملكية_واجهة_للأدوات_مسير`, `compiler/msir/codegen/module_builder.sn`). The errors join the
 request's diagnostics, before the tests' own, and the uses of a local's name whose value the
 analysis moves out (`اجمع_نقول_أسماء_شرعية`) are the result's moved names
 (`الأسماء_المنقولة`, read by `compiler/frontend/tooling_queries.sn`). Every function the
@@ -530,7 +537,7 @@ module only. An edit that changes the body of a generic function, or of one with
 parameters, is analysed in full stages instead. The result is that of analysing every module.
 
 The frontend does not import MSIR. It holds one registered analyzer (`سجل_محلل_ملكية_أدوات`):
-the driver registers it before a compilation, and `compiler/msir/ssf/ownership_tooling.sn` registers
+the driver registers it before a compilation, and `compiler/ssf/ownership_tooling.sn` registers
 it with a definition-time decorator in every program that loads it, as `tooling_queries.sn` does.
 The same analysis-only lowering states the ownership errors of a compilation whose frontend
 gathered errors, and of a program whose lowering to run fails (`مرفوض_للملكية`): its ownership
@@ -546,7 +553,7 @@ copy a call of its clone glue. Closure constructions receive their environment d
 The drop glue of a tagged Type whose constructor holds a box of the same Type (an expression's left
 operand, a list's tail) does not call itself for that box. It drops the constructor's other payloads,
 reads the boxed value out, releases the box and runs its dispatch again on that value
-(`compiler/msir/lowering/ownership_glue.sn`, `حمولة_ذاتية_أولى_للغراء`). Destroying a chain of a
+(`compiler/msir/codegen/ownership_glue.sn`, `حمولة_ذاتية_أولى_للغراء`). Destroying a chain of a
 million links therefore needs no stack per link. The first such box is the one looped on; any other
 box of the same Type is still destroyed by a call.
 

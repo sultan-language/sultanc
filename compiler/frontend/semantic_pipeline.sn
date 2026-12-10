@@ -217,7 +217,7 @@
 // process exit اخرج_من_البرنامج (process/exit.sn), std's runtime-check report
 // (process/runtime_check.sn), and the panic handlers: std's
 // (process/panic_handler.sn) and every function marked `@@panic_handler`,
-// whose own body is checked to end on no path (msir/semantic_lowering.sn).
+// whose own body is checked to end on no path (msir/codegen/module_builder.sn).
 // The library's are identified like the kernel contract below by
 // RootID+ModuleKey, never by a spelling a user module can copy.
 عرف استخلص_رموز_لا_تعود_واجهة(
@@ -500,7 +500,7 @@
     // (استخلص_رموز_تنسيق_واجهة); empty without std.fmt.
     رموز_التنسيق: متجه معرف_رمز,
     // The target's pointer width in bits (64 without a target): the width of
-    // the global allocator's address words (msir/semantic_lowering.sn).
+    // the global allocator's address words (msir/codegen/module_builder.sn).
     عرض_مؤشر_الهدف: طبيعي,
     الوحدات_الدلالية: متجه وحدة_دلالية,
     خريطة_المصادر: خريطة_مصادر,
@@ -517,7 +517,7 @@
     تشخيصات_الأدوات: مجموعة_تشخيصات,
     // A tooling request's moved names: where the use of a local's name moves
     // its value out (by span start, اسم_منقول_واجهة), which its ownership
-    // analysis on MSIR finds (msir/ssf/ownership_tooling.sn). Empty for a
+    // analysis on MSIR finds (ssf/ownership_tooling.sn). Empty for a
     // compilation.
     الأسماء_المنقولة: متجه طبيعي,
     // Whether that analysis ran on this result, and the functions (by
@@ -5447,7 +5447,7 @@
             | نتيجة_ذاكرة_وحدة.مكتملة(سياق_الذاكرة_المبني) -> {
                 إذا (هل_واجهة_ملغاة(الإلغاء)) { أرجع ناتج_مراحل_لاحقة.ملغاة(); };
                 // The legality of ownership is the ownership analysis's on
-                // MSIR (msir/ssf/ownership_legality.sn), after the Frontend.
+                // MSIR (ssf/ownership_legality.sn), after the Frontend.
                 ليكن سياقات_الأنواع: سياقات_أنواع_وحدة = {
                     الأنواع: الأنواع,
                     أنواع_التعبيرات: أنواع_التعبيرات,
@@ -6484,7 +6484,7 @@
     }
     // std's runtime-check report (library/std/process/runtime_check.sn)
     // joins every program on a target std serves: each integer operation and
-    // bounds check that fails calls it (msir/runtime_checks.sn). It panics,
+    // bounds check that fails calls it (msir/codegen/runtime_checks.sn). It panics,
     // so core's process.panic and the handler below come with it.
     إذا (تخدم) {
         ليكن مسار_الفحص: متجه ط8 = بايتات_من_نص(«process/runtime_check.sn»);
@@ -6518,7 +6518,7 @@
 
     // std's stack-overflow report (library/std/os/stack_overflow.sn) joins
     // every program on a target std serves: an executable's entry installs it
-    // (msir/runtime_checks.sn). Its body is guarded by target, so on a target
+    // (msir/codegen/runtime_checks.sn). Its body is guarded by target, so on a target
     // without the report it is an empty module.
     إذا (تخدم) {
         ليكن مسار_الفيض: متجه ط8 = بايتات_من_نص(«os/stack_overflow.sn»);
@@ -8413,7 +8413,7 @@
 
 // The ownership legality analysis runs on MSIR, which the Frontend does not
 // import. The driver registers it before a compilation, and
-// compiler/msir/ssf/ownership_tooling.sn (a definition-time decorator) in every
+// compiler/ssf/ownership_tooling.sn (a definition-time decorator) in every
 // program that loads it, as tooling_queries.sn does: one analysis, the last
 // registered. Given a Frontend's result, it states the ownership errors of
 // its program and records its moved names (الأسماء_المنقولة). A tooling
@@ -8432,7 +8432,7 @@
 }
 
 // The same analysis for chosen modules only (all when the vector is empty),
-// registered beside it (msir/ssf/ownership_tooling.sn): a tooling session
+// registered beside it (ssf/ownership_tooling.sn): a tooling session
 // analyses its kept state's modules once and each request's own modules
 // apart (أنه_واجهة_مرحلية_بملكية).
 عام ليكن محللات_ملكية_أدوات_مختارة: متغير متجه دالة(&متغير نتيجة_واجهة_وحدة, &متجه منطقي): مجموعة_تشخيصات = [];
@@ -8512,7 +8512,7 @@
 // A request's ownership analysis: the kept state's modules from the cache
 // (or analysed now and cached), then the request's own modules. The result
 // is that of analysing every module: each module's is independent of the
-// others selected (semantic_lowering.sn, حلل_ملكية_وحدات_مختارة_للأدوات_مسير),
+// others selected (module_builder.sn, حلل_ملكية_وحدات_مختارة_للأدوات_مسير),
 // and the kept state's modules come first in the order diagnostics follow.
 عرف حلل_ملكية_مرحلية_واجهة(الناتج: &متغير نتيجة_واجهة_وحدة, الملكية: &متغير ملكية_مرحلية_واجهة): مجموعة_تشخيصات {
     ليكن الكلي: طبيعي = الطول((*الناتج).الوحدات) مثل طبيعي;

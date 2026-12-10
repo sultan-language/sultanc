@@ -1,6 +1,16 @@
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.msir_consumer;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+
 استورد compiler.interpreter.values.runtime_values;
 استورد compiler.interpreter.execution.frame;
 استورد compiler.interpreter.memory.memory;
@@ -68,7 +78,11 @@
     // std.intrinsics' cycle counter: the interpreter has no hardware tick
     // counter, so each read gives the count of reads so far (1, 2, ...),
     // strictly increasing and the same on every run.
-    قراءات_عداد_الدورات: طبيعي
+    قراءات_عداد_الدورات: طبيعي,
+    // The constants each block uses, as positions in its function's
+    // الثوابت, by function and block (filled on a function's first run;
+    // empty: not yet). A block evaluates them when it is entered.
+    ثوابت_الكتل: متجه متجه متجه طبيعي
 }
 
 // The first address of a place read as an integer: nonzero, 16-byte aligned,
@@ -116,7 +130,11 @@
     عدد_الخانات: طبيعي,
     المدخل: معرف_كتلة_مسير,
     المعاملات: متجه طبيعي,
-    الأوصاف: متجه طبيعي
+    الأوصاف: متجه طبيعي,
+    // The slots of the function's constants: a reused frame clears them
+    // when it is activated (a scalar constant's slot, once written, is not
+    // written again in that activation; interpreter.sn).
+    خانات_الثوابت: متجه طبيعي
 }
 
 // The numeric descriptor of a Type: width * 8 + signed * 4 + kind for a
@@ -173,18 +191,21 @@
     طالما ((الطول((*الحالة).واصفات_الدوال) مثل طبيعي) <= الموضع) {
         ليكن بلا_معاملات: متجه طبيعي = [];
         ليكن بلا_أوصاف: متجه طبيعي = [];
+        ليكن بلا_ثوابت: متجه طبيعي = [];
         ليكن الفارغ: واصف_دالة_مفسر = {
             مهيأ: خطأ,
             صالح: خطأ,
             عدد_الخانات: 0,
             المدخل: معرف_كتلة_مسير_من(الدالة, 0),
             المعاملات: بلا_معاملات,
-            الأوصاف: بلا_أوصاف
+            الأوصاف: بلا_أوصاف,
+            خانات_الثوابت: بلا_ثوابت
         };
         ألحق((*الحالة).واصفات_الدوال, الفارغ);
     }
     ليكن المعاملات: متغير متجه طبيعي = [];
     ليكن الأوصاف: متغير متجه طبيعي = [];
+    ليكن خانات_الثوابت: متغير متجه طبيعي = [];
     ليكن صالح: متغير منطقي = خطأ;
     ليكن المدخل: متغير معرف_كتلة_مسير = معرف_كتلة_مسير_من(الدالة, 0);
     ليكن الدوال: &متجه دالة_مسير = &(*المسير).المسير.الدوال;
@@ -205,8 +226,13 @@
             ف := ف + 1;
         }
         ف := 0;
+        طالما (ف < (الطول((*مرجع_الدالة).الثوابت) مثل طبيعي)) {
+            ألحق(خانات_الثوابت, (*مرجع_الدالة).الثوابت[ف].القيمة مثل طبيعي);
+            ف := ف + 1;
+        }
+        ف := 0;
         طالما (ف < (الطول((*مرجع_الدالة).القيم) مثل طبيعي)) {
-            ليكن النوع: معرف_نوع = (*مرجع_الدالة).القيم[ف].النوع;
+            ليكن النوع: معرف_نوع = (*مرجع_الدالة).القيم[ف].المصدر;
             ألحق(الأوصاف, وصف_رقمي_لنوع_مفسر(الأنواع, النوع));
             ف := ف + 1;
         }
@@ -223,7 +249,8 @@
         عدد_الخانات: عدد_الخانات,
         المدخل: المدخل,
         المعاملات: المعاملات,
-        الأوصاف: الأوصاف
+        الأوصاف: الأوصاف,
+        خانات_الثوابت: خانات_الثوابت
     };
     (*الحالة).واصفات_الدوال[الموضع] := الواصف;
     أرجع صالح;
@@ -415,7 +442,8 @@
         عناوين_الخارجيات: عناوين_الخارجيات,
         عناوين_الأماكن: [],
         مقابض_المكتبات: [],
-        قراءات_عداد_الدورات: 0
+        قراءات_عداد_الدورات: 0,
+        ثوابت_الكتل: []
     };
     أرجع الحالة;
 }
@@ -793,6 +821,15 @@
     (*الإطار).الاستمرار := الاستمرار;
     طالما ((الطول((*الإطار).الخانات) مثل طبيعي) < عدد_الخانات) {
         ألحق((*الإطار).الخانات, خانة_تنفيذ_مسير.غير_مهيأة());
+    }
+    // The constants' slots of a reused frame (see واصف_دالة_مفسر).
+    ليكن ث: متغير طبيعي = 0;
+    طالما (ث < (الطول((*الحالة).واصفات_الدوال[الدالة.القيمة].خانات_الثوابت) مثل طبيعي)) {
+        ليكن الخانة: طبيعي = (*الحالة).واصفات_الدوال[الدالة.القيمة].خانات_الثوابت[ث];
+        إذا (الخانة < (الطول((*الحالة).المكدس[الموضع].الخانات) مثل طبيعي)) {
+            (*الحالة).المكدس[الموضع].الخانات[الخانة] := خانة_تنفيذ_مسير.غير_مهيأة();
+        };
+        ث := ث + 1;
     }
     أرجع الموضع;
 }

@@ -2,7 +2,7 @@
 استورد compiler.source.provenance;
 استورد compiler.source.span;
 
-// Debug facts of one inlined call. The inliner (msir_inlining.sn) copies a
+// Debug facts of one inlined call. The inliner (msir/transformations/interprocedural/inliner.sn) copies a
 // callee's body into its caller; this owner gives the copy its own scope tree
 // and variables, so the debugger still sees the callee: an inlined-call scope
 // (its function is the caller, its inlined function the callee, its

@@ -29,6 +29,12 @@ initial MSIR  -->  structural verification
 drop elaboration + ownership glue   (ownership-analysis.md)
   |
   v
+compile-time evaluation, runtime checks
+  |
+  v
+LLVM form: getelementptr, load, store, insertvalue, extractvalue
+  |
+  v
 finalized MSIR  -->  scalar promotion
   |
   v
@@ -61,7 +67,7 @@ consumer.
 
 ### Optimization levels
 
-One MSIR optimization pipeline (`compiler/msir/msir_optimization_pipeline.sn`) runs on lowered MSIR
+One MSIR optimization pipeline (`compiler/msir/passes/pass_builder_pipelines.sn`) runs on lowered MSIR
 before the canonical verification, for every request: `check` (for compile-time evaluation), `run`,
 and Native and LLVM code generation. Its level is the command's `-O` (`مستوى_تحسين_مسير_من_طلب`,
 `compiler/driver/compiler_driver.sn`); a command without `-O` is `-O0`, so nothing is optimized by
@@ -80,6 +86,256 @@ Native backend keeps every source variable readable at `-O0` (`متغيرات_ك
 compiler builds itself at an explicit `-O2`, so its bytes, the seed and the self-host fixpoint do
 not depend on the default.
 
+## MSIR text form
+
+`sultanc --emit=msir foo.sn` writes the optimized program to `foo.msir` (`-o` names another file,
+`-o -` writes to stdout). The text follows LLVM IR:
+
+- **Two spellings, one IR.** `--msir-lang=en` (the default) writes the text in English,
+  `--msir-lang=ar` in Arabic: `%2 = add i64 %0, 1` is `%2 = جمع ص64 %0, 1`, `define` is `عرف`,
+  `!msir.local` is `!مسير.محلي`. The words are one table, both ways
+  (`compiler/msir/intermediate_representation/assembly_vocabulary.sn`), translated by their
+  dot-separated segments: `iN` is `صN` (SultanC's own name for the type), `tN` is `نN` (a named
+  type), numbers stay, strings are data and are never translated, and `llvm`
+  keeps its spelling. The writer writes English and the driver respells it; the lexer reads every
+  word as its English spelling, so the parser, and everything after it, sees one language. A file
+  read and written again in its language gives the same bytes.
+
+- **Types** are MSIR's own (`compiler/msir/intermediate_representation/type.sn`), each held once in
+  the module's type context (`برنامج_مسير.الأنواع`, filled by
+  `compiler/msir/codegen/code_generation_types.sn`): `iN` (signless), `float`, `double`, `ptr`, a
+  record as an identified structure `%t17 = type { i64, ptr }` (a record of core.simd as a vector
+  `<4 x float>`), a tuple as a literal structure `{ i64, i1 }`, text, a vector, a slice and
+  `&string` as their header `{ ptr, i64, i64 }`, a `dyn` reference as `{ ptr, ptr }`, and an enum,
+  an option or a result as its bytes, an array of integers as wide as its alignment (`[2 x i64]`).
+  Only a type without a layout (a type parameter, a `dyn` type) is `%t20 = type opaque ; dyn`.
+- **DataLayout.** The module starts with `target datalayout = "e-p:64:64-..."` and
+  `target triple = "..."` (`compiler/msir/intermediate_representation/data_layout.sn`, from the
+  target). The DataLayout gives each type's size, alignment and member offsets
+  (`حجم_نوع_مسير`, `محاذاة_نوع_مسير`, `تخطيط_بنية_نوع_مسير`, as LLVM's `getTypeAllocSize`,
+  `getABITypeAlign` and `StructLayout`), and they are the ones `compiler/backend/layout` gives: every
+  scalar aligned to its size, members in order, an enum's tag at 0 and its payload after it. The
+  type context keeps each type's size and alignment once its types are known
+  (`احفظ_أحجام_أنواع_مسير`).
+- **The consumers read MSIR's layout.** The native selectors (x86-64, AArch64, wasm32), native
+  data output, the LLVM provider and the machine interpreter (which selects through the native
+  selectors) get every size, alignment and offset from the module's type context and DataLayout
+  (`compiler/msir/codegen/code_generation_layout.sn`: `تخطيط_نوع_مصدر_مسير`,
+  `تخطيط_منشئ_نوع_مصدر_مسير`), through the backend query context, which carries them
+  (`سياق_استعلام_اختيار_خلفية`). The kind of layout (a record, a tuple, an enum, a pointer) is the
+  Type's; its numbers are MSIR's. Before the switch, the two layouts were compared for every Type of
+  the compiler on x86_64-linux, arm64-darwin, aarch64-linux-gnu and wasm32-wasi (23,117 Types on
+  x86-64, 9,255 constructor layouts): 0 differences. The LLVM provider builds its LLVM types from
+  the MSIR types: `%tN` identified structures for records, literal structures for tuples and
+  headers, `[N x iA]` for enums, `<N x T>` for records of core.simd, keeping the layout's bytes
+  should LLVM ever lay one out otherwise. `compiler/backend/layout` stays for the ABI classifiers,
+  object and debug output and compile-time evaluation.
+- **Signedness lives in operations**, never in types: `icmp slt`/`icmp ult` (the predicates are
+  `عملية_مقارنة_صحيح`, with `مقارنة_صحيح_موقعة`, `مقارنة_صحيح_بإشارة`, `عكس_مقارنة_صحيح`,
+  `تبديل_مقارنة_صحيح` as LLVM's `CmpInst` helpers), `sdiv`/`udiv`, `sext`/`zext`, `fptosi`/`fptoui`.
+- **Values and blocks are numbered as LLVM's slot tracker numbers them**: inside each function, in
+  order, the parameters (`%0`, `%1`), then each block and its phis and results; the entry block takes
+  its number without a label (`define i64 @1() {` then `%1 = call i64 @0(i64 20)`), every
+  other block is written `3:` after an empty line and named `label %3`. The writer numbers them as
+  it writes (`هيئ_كاتب_دالة_نص_مسير`); the numbers are the text's, not the IR's value positions. A
+  function is named by its identity, `@N`, which is its symbol, as LLVM names a function by its
+  symbol; its source name is debug metadata, as LLVM keeps it in a `DISubprogram`. An external
+  function and an external global are written by their symbols too (`declare i64 @"write"(...)`,
+  `@"environ" = external global ptr`), quoted so that both spellings keep a symbol as written; a
+  symbol written again (another call shape of a variadic function) takes `.1`, `.2`, as LLVM makes a
+  clashing name unique, with the symbol itself in `!msir.name`. A global the module defines stays
+  `@global.N`. A `define` line
+  carries no metadata: each function's source facts are debug metadata at the end of the module
+  (below).
+- **Constants are operands** (`دالة_مسير.الثوابت`): a value is a parameter, a block parameter, an
+  instruction result or a constant. A constant has no number: it is written where it is used, its
+  type before it (`add i64 %4, 7`), and the reader keeps one constant per literal and source type in
+  a function, as LLVM uniques its constants. A call through a constant says so
+  (`call i64 ptr @4(...)`). The interpreter gives
+  a block's constants their values when the block is first entered in an activation (a scalar
+  constant keeps its slot for the rest of it; text is made again on each entry, since the program
+  may move it), and the native selectors materialize them at the start of each block that uses
+  them, wasm32 into one local per constant (its blocks are emitted as a tree, so a terminator may
+  follow another block's code); the object writers keep one read-only object per (function,
+  constant) (`أضف_بيانات_ثابتة_كائن`).
+- **Places are addresses**: `alloca`, `getelementptr`, `load`, `store`; a place operand is `ptr`.
+  Every program a consumer sees is in the LLVM form (below).
+- **Block parameters are written as phis** (`%2 = phi i64 [ %9, %4 ], [ 0, %1 ]`) and edges as
+  `br label %2`; the entry block comes first. As in LLVM, a phi has one value per predecessor: a
+  conditional branch never enters one block twice with different arguments. The builder
+  (`اختم_بفرع_شرطي_مسير`) routes such edges through a block of their own each, jump threading keeps an edge unthreaded rather than make such a pair (SimplifyCFG's
+  `CanPropagatePredecessorsForPHIs`), and the verifier rejects one.
+- **Tuples are literal structures** (`{ i64, i1 }`), written where they are used; records are
+  identified structures (`%t17 = type { i64, ptr }`).
+- **Checked add, subtract and multiply of 64 bits or fewer are LLVM's overflow intrinsics**
+  (`%p = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %a, i64 %b)`, `extractvalue` and a branch
+  on the bit; below).
+- **MSIR operations LLVM has no instruction for** are intrinsic calls: checked arithmetic that traps
+  (division, shifts, 128-bit arithmetic: `call i64 @msir.ushl.checked(i64 %a, i64 %b)`),
+  `@msir.closure`, `@msir.box`, `@msir.primitive.*` (the runtime primitives), and the ownership
+  markers `@msir.storage.live`, `@msir.initialize`, `@msir.move`, `@msir.drop`, which drop
+  elaboration replaces before any consumer other than the ownership check sees the program.
+- **Facts LLVM keeps as metadata** are metadata attachments: `!msir.local` (a local's symbol),
+  `!msir.mutable`, `!msir.comptime`, `!msir.library`, `!msir.name`.
+- **Checked arithmetic says its signedness**: `@msir.sadd.checked` / `@msir.uadd.checked` (and
+  `sub`, `mul`, and `shl`: `@msir.sshl.checked` / `@msir.ushl.checked`, LLVM's `shl nsw` / `shl nuw`
+  with a trap), as LLVM's `sadd.with.overflow` / `uadd.with.overflow`; codegen chooses from the
+  source type, and before the LLVM form the verifier rejects a mismatch.
+- **Values are typed by MSIR types.** Each value (`قيمة_مسير`) has its MSIR type, `النوع`, a
+  position in the module's type context, signless (u64 and i64 are both `i64`), as LLVM's
+  `Value::getType()`; its source Type, `المصدر`, is debug metadata only, for the debug
+  information and the source-level facts that need it (ownership and drop glue before the LLVM
+  form, a runtime primitive's element type, a declared external function's ABI). The LLVM form's
+  pass lays every value out (`أعد_أنواع_قيم_مسير`), and each later pass that adds values types them
+  (`ضع_أنواع_قيم_مسير`: after each pipeline pass, the 128-bit legalization, the longhand overflow
+  tests and the reader). The verifier holds each value to the MSIR type of its source Type, checks
+  operand and result types by MSIR type, and no longer checks an operation's signedness against
+  its operands' in the LLVM form: signedness lives in the operations only (sdiv/udiv, slt/ult,
+  sext/zext, fptosi/fptoui, the signed and unsigned checks, `حساب_صحيح_يقرأ_بإشارة`). The text
+  writes each value's MSIR type. The consumers read a value's MSIR type (`نوع_مسير_لقيمة_مسير`,
+  `بتات_صحيح_قيمة_مسير`, `بتات_عائم_قيمة_مسير`, `قيمة_مؤشر_مسير`) and its source Type only through
+  `نوع_مصدر_قيمة_مسير`. The consumers legalize narrow integers as LLVM's backends do
+  (SIGN_EXTEND_INREG, ZERO_EXTEND_INREG): a register's or a local's bits above a narrow value's
+  width carry nothing, a narrow integer is loaded zero-extended, and each operation whose result
+  depends on those bits extends its operands as it reads them, signed or not as the operation
+  says. On x86-64 the operations do it at their width (division, the checks); on AArch64 the
+  selector extends the operand into a new register first (`وسع_معامل_ضيق_ذراع`: checked
+  arithmetic, division and division by a constant, shifts, compares, the bit primitives,
+  integer-to-float, a switch's discriminant with its tags as the width's patterns); on wasm32 the
+  operand's i32 local is extended in place (`نسق_محلي_ضيق_ويب_أسمبلي`), and the classifier holds
+  values by their MSIR types. The LLVM provider builds its scalar types from MSIR types too,
+  and a 32-bit switch takes a jump table whatever its signedness (the table reads the low 32
+  bits).
+
+### The LLVM form
+
+Lowering writes memory and aggregates as structured operations (a field's or an element's place, a
+record built from its members, an enum built from a constructor and read by tag and payload, a
+vector literal, and the conversions between a reference, a place and a pointer), because the
+ownership check (`compiler/ssf/`), drop elaboration and compile-time evaluation name which field
+or payload of which local is moved, borrowed or read. Once they ran, the first step of the MSIR
+pipeline, at every level (`compiler/msir/codegen/llvm_form.sn`,
+`حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير`), rewrites them into the instructions LLVM has, laid out
+by the module's DataLayout (`data_layout.sn`), as an LLVM front end's code generation ends in
+LLVM IR:
+
+| Structured operation | LLVM form |
+|---|---|
+| a field's place | `getelementptr %T, ptr %p, i64 0, i32 K` |
+| an element of a vector, a slice or text | the data pointer (`getelementptr { ptr, i64, i64 }, ptr %h, i64 0, i32 0`, `load ptr`), then `getelementptr E, ptr %data, i64 %i` |
+| an element a raw pointer addresses | `getelementptr E, ptr %p, i64 %i` |
+| an element of a header value | `extractvalue` of its data pointer, the element's `getelementptr`, `load` |
+| a record or a tuple from its members | `insertvalue %T poison, ...`, then `insertvalue %T %agg, ...` per member |
+| a record of core.simd from its lanes | `insertelement <4 x float> poison, ...`, then one per lane |
+| a lane of a record of core.simd | `extractelement <4 x float> %v, i32 K`; its place `getelementptr float, ptr %v, i64 K` |
+| an enum value | an `alloca` slot of the enum, its tag stored at offset 0 (`store i8 2, ptr %e`), each payload at its offset (`getelementptr i8, ptr %e, i64 8`), then `load` |
+| an enum's tag (a u32) | `load iN` at offset 0 (N from the constructor count: 8, 16, 32 or 64), then `zext`/`trunc` to `i32` |
+| an enum's payload | `load` at the payload's offset |
+| a vector literal | its header slot zeroed, one exact `@msir.primitive.reserve`, one `@msir.primitive.append` per element, `load` |
+| a reference, a place, a box and a pointer converted | nothing: each use of the converted value uses the address |
+| a raw pointer's address as an integer, and back | `ptrtoint ptr %p to i64`, `inttoptr i64 %a to ptr`; a reference or a box taken as a raw pointer and then as its address is `ptrtoint` of the reference itself, which the verifier accepts in this form, as `ptrtoint` reads any `ptr` |
+
+An enum's tag and payloads are read from the place the value was loaded from in the same block when
+nothing was written since. A value another block reads (a match reads its scrutinee in each arm's
+block) is stored once, right after its definition, to a slot of its own that every such read
+reads, as LLVM's `DemoteRegToStack` puts a value in memory: the definition dominates each use and
+nothing else writes the slot (`قيم_تعداد_بين_الكتل_صورة`, `خزن_قيمة_تعداد_صورة`). Any other read
+stores the value to a slot first. An enum the very next instruction stores to a local's slot is
+built in that slot, as an aggregate is built in its destination place, and that store is gone
+(`وجهة_بناء_تعداد_صورة`). An enum block parameter other blocks read, every use of which reads its
+tag or payload, is demoted as LLVM's `DemotePHIToStack` demotes a PHI: each predecessor stores its
+incoming value to one slot right before its terminator, the edge argument and the parameter go, and
+the reads read the slot, so an incoming enum built right before the terminator is built in the slot
+itself (`اخفض_معاملات_تعداد_إلى_خانات_صورة`; not a parameter a source variable is bound to, nor a
+block a predecessor reaches by more than one edge). An enum loaded through a shared-reference
+parameter (`&T`, also when read back from the parameter's own slot, which nothing else uses and one
+store writes) is read where it is in every block, a match on the place `*s` copying nothing: the
+caller holds the borrow for the whole call, so nothing writes the referent (in LLVM's terms, the
+parameter is `noalias readonly`; `معاملات_مراجع_مشتركة_صورة`). An enum is laid out as
+`compiler/backend/layout` lays it out: the tag at 0, as wide as the constructor count needs, the
+payload area at the next offset the payloads' alignment allows, each constructor's payloads laid
+out as a structure's members there (`تخطيط_تعداد_مسير`, `إزاحة_حمولة_تعداد_مسير`). Every offset
+a `getelementptr` names comes from the DataLayout (`إزاحة_عنوان_عنصر_في_نوع_مسير`: a structure's
+index must be a constant in range, an array's or a vector's a constant or a value). A
+same-width reinterpretation of a 64-bit integer (an `int` as a `nat`) is `bitcast i64 %x to i64`,
+which LLVM's IRBuilder never builds (CreateCast returns the value itself when the types match): the
+value itself, its uses and debug variables moved to it, after the optimization pipeline (whose
+folds take an operation's Type from its operands'; `أزل_تحويلات_بالعرض_نفسه_مسير`, which the
+driver runs right after it). It stays where its readers hold their
+operands to the source Types (a primitive's typing, a kernel call's memory contract and everything
+its proof is computed from, arithmetic, a terminator), for a constant, and below 64 bits, where the native targets keep a
+narrow value normalized by its sign (`تحويلات_مزالة_صورة`).
+
+A value keeps a source Type until values are typed by MSIR types, and every address is a pointer
+(`compiler/msir/intermediate_representation/address_type.sn`): an `alloca`, a global's address and a
+`getelementptr` have the Type `*T` of the T they address (MSIR types it `ptr`), and a reference, a
+box or a raw pointer used as an address keeps its own. So a conversion between them has nothing
+left to do and is gone: the pass replaces each use of the converted value with the address, and
+renumbers the function's values densely (debug bindings follow). What an address holds is its
+pointer's pointee (`نوع_مشار_مسير`): the `alloca`'s slot, the vector a primitive appends to. A
+load or a store names the type it reads or writes. In the LLVM form two pointers to one Type are one
+value type for the verifier (`نوعا_قيمة_صورة_متكافئان`), as LLVM types both `ptr`.
+
+The module records that it is in this form (`برنامج_مسير.صورة_إل_إل_في_إم`), and the verifier then
+rejects every structured operation (`عملية_مهيكلة_مسير`, reason
+`msir.structured-operation-in-llvm-form`), checks each `getelementptr`'s indices against its
+type's layout and each `insertvalue`/`extractvalue` index against the structure's members, and
+takes any value as an address (LLVM has no read-only places and no place/value split). Its proofs
+of a call's memory ranges and of a kernel call's operation read the LLVM form too (an address as the
+reference and the pointer, an enum without payloads as a slot whose one store is its tag). The
+ownership markers, closures, boxes, `dyn` references and the runtime primitives stay.
+
+The driver runs the pass right before the pipeline (it registers the pointer Types), and every pass
+of the pipeline, the text form and every consumer see only this form, except the checked
+interpreter: a program `run` gives it (`SULTANC_INTERPRETER=checked`, or a host with no machine
+interpreter, `يشغل_المفسر_المتحقق_البرنامج`) runs as compile-time evaluation runs it, before the
+pass and with the pipeline at no optimization, so each of its checks reads the program's own
+operations. Otherwise: the x86-64, AArch64 and
+wasm32 selectors and the LLVM provider select `getelementptr` as the base plus the DataLayout's
+offsets and `insertvalue` as the aggregate's bytes plus the member's store, and size an `alloca`
+and a primitive's vector place by what the address holds; on x86-64
+(and so in the machine interpreter, which runs its selected code) an `insertvalue` whose aggregate
+is another `insertvalue` nothing else uses builds in that aggregate's storage (copy code 6,
+`compiler/msir/transformations/scalar/memory_copy_optimizer.sn`). The 128-bit expansion joins a
+value's words with two `insertvalue`s, and `extractvalue` reads its words.
+
+### Reading MSIR text
+
+`sultanc foo.msir` (and `sultanc run foo.msir`, `--emit=msir foo.msir`) reads a file `--emit=msir`
+wrote (`compiler/msir/assembly_parser/msir_lexer.sn`, `msir_parser.sn`, as LLVM's LLLexer and
+LLParser), verifies it as lowering's program is verified, and gives it to the interpreter or to
+code generation. A malformed file stops at `FILE:LINE:COLUMN: error: ...`. What the reader needs
+besides the code is written as metadata:
+
+- the source types (`!msir.type.N`, `!msir.named.S`, `!msir.instance.N`,
+  `!msir.type_parameter.S`), as LLVM's debug-info metadata keeps source types beside the IR's, and
+  each function's source facts, `!msir.function.N = !{!"name", i64 R, !{captures}, !{values},
+  !{constants}}` (`ألحق_بيانات_دالة_وصفية`): its source name (empty: none), its result's source
+  type + 1 (0: none), its capture types, the source
+  type of each numbered value in the order of its number, and for each constant in the order it is
+  written its source type + 1, or 0 for a `getelementptr`'s constant index into an array (`i64 8`:
+  MSIR tells a constant index from an index that is a value, which its proofs rely on, and LLVM's
+  text does not; a constant index into a structure is `i32`). They come after the functions, as
+  LLVM's metadata does; the reader takes them in a first pass (`عقد_الدوال_الوصفية`);
+- the program facts: trait tables, static environments, upcasts, kernel sources, runtime check
+  sites, allocation counters, calling conventions, and the method count of each `dyn` trait
+  (`!msir.dynamic_interfaces`, an IR fact the verifier checks table entries against).
+
+The reader numbers each function's values and blocks as the writer did, in a first pass over its
+body (`رقم_جسم_دالة`), and works out every value's MSIR type from the instruction text, as LLParser
+does (`أجل_نوع_ناتج`, `حل_أنواع_القيم`): a parameter's, a phi's, a load's or a call's written type,
+an operation's operand type, the type after `to`, `ptr` for an address, `i1` for a comparison, a
+member of the aggregate's type for `extractvalue`, and a constant's type written before it. A
+constant's kind comes from its literal and its source type (signed, unsigned or 128-bit for an
+integer, `حل_الثوابت`). The verifier then holds each value's MSIR type to its source type's.
+Reading a file and writing it again gives the same text (the CLI suite checks it); a function's
+source name comes back from its debug metadata into the debug data. The text is the LLVM form only:
+the reader marks the module so, and reads each `getelementptr`'s source element type into the
+module's types once they are read (`حل_أنواع_العناوين`). `alloca T` writes what the slot holds;
+a lane of a record of core.simd is written `extractelement`/`insertelement`. The structured
+operations have no text: the writer never sees one, and the reader takes no `@msir.*` call for a
+place, a conversion, an enum or an aggregate.
+
 ## Verification boundary
 
 The driver applies the boundary once (`compiler/driver/compiler_driver.sn`, `تحقق_برنامج_مسير`
@@ -90,20 +346,20 @@ that the canonical verifier accepted. There is no backend-specific verifier.
 Several rules follow from sharing one verifier between consumers.
 
 - A constructor pattern of a single-constructor type emits no tag test
-  (`compiler/msir/lowering/patterns.sn`). The test would be always true, and its failure edge
+  (`compiler/msir/codegen/pattern.sn`). The test would be always true, and its failure edge
   targets the arm body itself for an irrefutable arm, so payload bindings would not dominate
   their uses.
 - A raw kernel call without an attested operation contract is valid but untrusted MSIR. Compiled
   code executes it as written and the interpreter refuses it at the call. Only a contracted call
   must carry exactly one proven memory descriptor per pointer operand
-  (`compiler/msir/msir_verifier.sn`), so programs that build `execve` argv and envp arrays verify.
+  (`compiler/msir/intermediate_representation/verifier.sn`), so programs that build `execve` argv and envp arrays verify.
 - No compiler primitive exposes facts of the compiling toolchain. The libLLVM that the running
   compiler uses is discovered by the LLVM provider (`compiler/backend/provider/llvm/toolchain.sn`)
   and recorded by the driver in the link plan together with the compiler's registered host
   target. The link applies it only to outputs for that host target
   (`compiler/link/dependency/llvm.sn`).
 - Which functions an output defines is one MSIR policy shared by both backends
-  (`compiler/msir/msir_consumer.sn`, `دوال_مسير_مطلوبة_لمخرج`). An executable keeps only what its
+  (`compiler/msir/intermediate_representation/module.sn`, `دوال_مسير_مطلوبة_لمخرج`). An executable keeps only what its
   entry and startup roots reach; objects, shared libraries, relocatable objects and target modules
   keep every function.
 
@@ -135,11 +391,11 @@ identity is represented in Mach-O, ELF or WebAssembly.
 An immutable top-level value built by an enum constructor (`let c: Color = Color.Red();`,
 `let s: Shape = Shape.Circle(2);`, `let o: option int = option.some(3);`) has no MSIR constant, since
 MSIR has no tagged constant. Lowering evaluates it once into a tagged value of constants
-(`ثابت_موسوم_خفض`, `compiler/msir/lowering/constant_evaluation.sn`: the constructor's ordinal, the
+(`ثابت_موسوم_خفض`, `compiler/msir/codegen/expression_constant.sn`: the constructor's ordinal, the
 value's Type, and each payload as a number, boolean, character, text, null pointer or nested
 constructor value), and every read builds the value where it is read with the instructions of the
 constructor call itself: its payload constants, then the tagged construction
-(`compiler/msir/lowering/expressions.sn`, `اخفض_ثابتا_موسوما_إلى_مسير`). A read used as a place gets
+(`compiler/msir/codegen/expression.sn`, `اخفض_ثابتا_موسوما_إلى_مسير`). A read used as a place gets
 a temporary place, as a scalar constant does. Finalized MSIR thus holds only ordinary instructions,
 which the native backends, the LLVM provider, the wasm backend and the interpreter already handle;
 no consumer reads a tagged global. A value that names another such value declared before it copies
@@ -152,10 +408,10 @@ argument is no such constant (a call, a vector) are `SULTANC-COMPTIME-NON-CONSTA
 A `dyn` value (`&dyn Tr`, `&mutable dyn Tr`, `box dyn Tr`; [Traits](../reference/traits.md#dynamic-dispatch))
 is two pointer words: word 0 is the address of the value (for a box, the box), word 1 the address of the
 table of the value's type for the trait reference. The program keeps its tables
-(`برنامج_مسير.جداول_السمات`, `جدول_سمة_مسير` in `compiler/msir/msir_model.sn`), one per trait reference
+(`برنامج_مسير.جداول_السمات`, `جدول_سمة_مسير` in `compiler/msir/intermediate_representation/module.sn`), one per trait reference
 (the trait, its type arguments, then the associated types the `dyn` type gives) and concrete type, each
 made the first time lowering converts a value to such a `dyn` type (`جدول_سمة_للخفض`,
-`compiler/msir/lowering/expressions.sn`). A table is read-only data of pointer-sized words:
+`compiler/msir/codegen/expression.sn`). A table is read-only data of pointer-sized words:
 
 | Word | Holds |
 |---|---|
@@ -167,8 +423,8 @@ made the first time lowering converts a value to such a `dyn` type (`جدول_س
 Each method word holds the function a call of the method at `Self` := `C` stands for: the impl's method,
 or the trait's default body instantiated at `C`. The type checker records those calls where the value is
 made, so the instantiation of templates makes each one, and lowering fills the words once every instance
-is lowered (`املأ_جداول_السمات_مسير`, `compiler/msir/semantic_lowering.sn`); the ownership glue fills word 0
-(`compiler/msir/lowering/ownership_glue.sn`). The tables are data objects named as globals after the static
+is lowered (`املأ_جداول_السمات_مسير`, `compiler/msir/codegen/module_builder.sn`); the ownership glue fills word 0
+(`compiler/msir/codegen/ownership_glue.sn`). The tables are data objects named as globals after the static
 closure environments (`معرف_عام_جدول_سمة_مسير`), and the consumer keeps every function a table holds.
 
 Two MSIR forms use them. `بناء_مرجع_ديناميكي` (`dyn %data, table N` in MSIR text) builds a `dyn` value from
@@ -187,8 +443,7 @@ environment would, whose first word is the code address, and the callee ignores 
 register. wasm32 does the same with the table index the entry holds (`call_indirect`); the LLVM provider
 loads the function pointer from the table and calls it with a null environment. Native output emits each
 table after the static environments, with relocations for its functions (table indices on wasm); the LLVM
-provider emits `sultanc_dyn_table_N` globals. The machine interpreter runs the x86-64 selected code and
-places the tables with the other data objects. The checked interpreter keeps a `dyn` value as the pair
+provider emits `sultanc_dyn_table_N` globals. The interpreter keeps a `dyn` value as the pair
 (data, table position) and calls the function the program's table holds, giving a box's data to a method
 as a reference to its contents. DWARF and LLVM debug information describe a `dyn` value as its two words.
 
@@ -198,7 +453,7 @@ An upcast (`&dyn Sub` as `&dyn Super`, [Traits](../reference/traits.md#upcasting
 `Super` for the value's type, which only the value's table knows. The program records each upcast it
 makes (`برنامج_مسير.طلبات_الرفع_الديناميكي`, `طلب_رفع_ديناميكي_مسير`): the source's trait reference as a
 table keys it and the target type. Each table of that reference holds, after its methods, one function per
-such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `compiler/msir/lowering/expressions.sn`). The
+such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `compiler/msir/codegen/expression.sn`). The
 function takes the data as `&T`, `&mutable T` or `box T` and returns `dyn %0, table N` with the target's
 table for `T` (`ابن_دالة_رفع_ديناميكي_مسير`), so the conversion is `call table %v[E] (%data)` and every backend
 and interpreter runs it as a method call; the tables of `Super` it names are made while the tables are
@@ -211,7 +466,7 @@ trait reference.
 
 A `match` whose arms are constructor patterns of the scrutinee's type, with or without payload
 patterns and optionally ending in one irrefutable arm, lowers to one multiway branch on the
-constructor tag (`compiler/msir/lowering/statements.sn`), before any sub-pattern is
+constructor tag (`compiler/msir/codegen/statement.sn`), before any sub-pattern is
 tested. The branch enters the first arm of each tag. A failing payload test
 continues with the next arm of the same tag and then with the final irrefutable arm or a trap.
 Other matches keep ordered tests, and so does any match with a guarded arm (a guard can fail
@@ -219,11 +474,11 @@ after its pattern matched).
 
 An or-pattern whose alternatives bind names lowers each alternative's test in turn; the matched
 alternative branches to one join block with the values it bound, its position, and the positions
-of the or-patterns inside it, as block arguments (`compiler/msir/lowering/patterns.sn`,
+of the or-patterns inside it, as block arguments (`compiler/msir/codegen/pattern.sn`,
 `اخفض_بدائل_رابطة_إلى_مسير`). The arm's drops branch on a position to destroy the unbound parts of
 the alternative that matched. A vector or slice pattern is one length test, then one indexed read
 per element, with no bounds check (the length test proves it). Its `rest name` is one subslice
-operation (as is a slice expression `v[a..b]`, after its bounds checks), `مقطع_تسلسل(source, start, length)` (`compiler/msir/msir_model.sn`): a slice of the
+operation (as is a slice expression `v[a..b]`, after its bounds checks), `مقطع_تسلسل(source, start, length)` (`compiler/msir/intermediate_representation/module.sn`): a slice of the
 source's elements from `start` on, with the slice representation and no copy. The native selectors
 and the LLVM and wasm32 providers build a new header in a frame slot of the result (data = the
 address of element `start`, length = capacity = `length`); the verifier requires a vector or slice
@@ -254,13 +509,13 @@ Each consumer handles the multiway branch its own way.
 ### Member reads through places
 
 A read of a member of storage is lowered through its place. Such storage is an owner local or
-parameter (owners live in storage, `drops.sn`), a local whose address or member was taken, a local
+parameter (owners live in storage, `cleanup.sn`), a local whose address or member was taken, a local
 alive across control flow, a global, a dereference or a raw-pointer element. Every local has a
 place ([Ownership Analysis](ownership-analysis.md), "Source locals in initial MSIR"), but one read
 only whole so far is not such storage. The read goes through any chain of record
 field and vector element projections (`x.a.b`, `v[i].f`, `(*r).f`) as `مكان_حقل` or `مكان_فهرس`
 followed by one `تحميل` of the member (`جذر_مكان_قراءة_للخفض`,
-`compiler/msir/lowering/expressions.sn`), a read through a place projection. Loading the
+`compiler/msir/codegen/expression.sn`), a read through a place projection. Loading the
 whole root and extracting the member would make every backend copy the whole aggregate and the
 interpreter copy its member list. A local read only whole keeps the whole load and the extraction:
 promotion replaces the load by the stored value, and the extraction addresses the member in the
@@ -269,8 +524,8 @@ the owner's value.
 
 ### Scalar promotion
 
-Lowering keeps every local in a place (`drops.sn`, `ثبّت_محلي_خفض`), so each use of a local is a
-load and each assignment a store. One pass, `compiler/msir/msir_promotion.sn`
+Lowering keeps every local in a place (`cleanup.sn`, `ثبّت_محلي_خفض`), so each use of a local is a
+load and each assignment a store. One pass, `compiler/msir/transformations/utilities/promote_memory_to_register.sn`
 (`رقّ_محليات_برنامج_مسير`), the first of the optimization pipeline, promotes those places to SSA
 values (Cytron et al., TOPLAS 1991). At -O0 no pass runs and every local stays in its frame slot.
 A local of any other Type is promoted when it is stored once, before every load of it: each load
@@ -288,7 +543,7 @@ are bound to the stored values and the added parameters, so both backends still 
 A place whose address is taken, a member place, an aggregate stored more than once, or a place in
 a function whose entry block has predecessors keeps its storage. The verifier then checks the promoted program like any
 other. Renumbering lookups answer a dense map (entry i maps value i) by index
-(`msir_renumbering.sn`), so the pass stays linear per function.
+(`msir/transformations/utilities/value_mapper.sn`), so the pass stays linear per function.
 
 ### Float primitives
 
@@ -330,7 +585,7 @@ sequences copy the value to an encoder scratch register first (R11, X16) and wri
 ### Division and remainder by a constant
 
 When the divisor of a division or remainder is an MSIR integer constant (`ثابت_صحيح_لقيمة_مسير`,
-`msir_consumer.sn`), the x86-64 and ARM64 selectors emit a multiply instead of DIV, UDIV or SDIV.
+`msir/intermediate_representation/module.sn`), the x86-64 and ARM64 selectors emit a multiply instead of DIV, UDIV or SDIV.
 The plans follow LLVM's `UnsignedDivisionByConstantInfo` and `SignedDivisionByConstantInfo`
 (Hacker's Delight, 2nd ed., chapter 10; Granlund and Montgomery, PLDI 1994) and are computed in
 `compiler/backend/codegen/division_by_constant.sn`:
@@ -350,11 +605,32 @@ u16 and i16 divisors over every dividend, and 32- and 64-bit edges plus pseudo-r
 
 ### Checked arithmetic with an overflow exit
 
+An add, subtract or multiply of 64 bits or fewer is checked with LLVM's overflow intrinsic:
+
+```llvm
+3:
+  %5 = call { i64, i1 } @llvm.smul.with.overflow.i64(i64 %2, i64 31)
+  %6 = extractvalue { i64, i1 } %5, 1
+  br i1 %6, label %36, label %7      ; %36 calls std's report, then traps
+
+7:
+  %8 = extractvalue { i64, i1 } %5, 0
+```
+
+The intrinsic never traps; the branch on its bit does (`حساب_بتجاوز_مسير`). The interpreter
+executes it (the pair stays unboxed in its slot, `خانة_تنفيذ_مسير.ناتج_بتجاوز`), and the LLVM
+provider emits it as it is. The native backends and wasm32, whose selectors have no overflow
+intrinsic, get the longhand test below back before selection (`وسع_حسابات_بتجاوز_مسير`), as an
+LLVM target expands what it has no instruction for; the recognizer and the fused forms below then
+apply unchanged. The verifier checks the intrinsic's signature (two operands of one integer Type,
+signedness agreeing with the operation, a `{ T, i1 }` result) and reads its result as the checked
+operation in its memory-range proofs. 128-bit operations keep the longhand test.
+
 `runtime_checks.sn` makes a checked add, subtract or multiply report its overflow: it splits the
 block before the operation, ends the first half (K) in a test of the operands and a branch to a
 cold block that calls std's report and traps, and leaves the checked operation itself at the head
 of the continuation (C). The test is exact, so it is the same fact the machine computes with the
-operation itself: `compiler/msir/checked_arithmetic.sn` (`حسابات_بمخرج_تجاوز_مسير_في`) recognizes
+operation itself: `compiler/msir/intermediate_representation/intrinsics.sn` (`حسابات_بمخرج_تجاوز_مسير_في`) recognizes
 it, once for every consumer, and names K, C, the report block, the blocks only the test runs (a
 multiply's slow path) and the values only it reads.
 
@@ -374,25 +650,29 @@ Each consumer then lowers the operation once, with its overflow branching to the
 | LLVM (`lowering.sn`) | `llvm.{s,u}{add,sub,mul}.with.overflow` and a conditional branch on its overflow bit |
 
 The test's instructions and blocks are not emitted, and C's checked operation is not emitted again:
-the fused operation defines its value. The report block is unchanged, so the message, the place and
+the fused operation defines its value. A constant operand is materialized right before C's
+operation (a selector materializes a constant right before its first reader); it moves to K with
+the fused operation, and a register every definition of which materializes the same constant (a
+constant is materialized in each block that reads it, as LLVM's selection makes a constant node in
+each block) is that constant, so the later step gives the operation its immediate. The report block is unchanged, so the message, the place and
 the exit status are the same. On x86-64 a multiply IMUL's flags do not decide (unsigned, or narrower
 than 64 bits) keeps its test; LLVM targets that spell overflow arithmetic out by hand keep theirs.
-The machine interpreter translates the selectors' own code, before these native simplifications,
-and fuses 64-bit add and subtract itself (`machine_optimizer.sn`). Fusing is a lowering of one
+The interpreter executes the intrinsic form itself (see above). Fusing is a lowering of one
 operation, so it is done at every optimization level. The tests are
 `tests/*/runtime/overflow_bounds/` (every width and signedness at its bounds, trapping and not) and
 the object checks in `tests/runner/suites/objects.sn` (`تحقق_أنماط_التحسين`).
 
 ### Integer strength reduction
 
-`compiler/msir/msir_strength.sn` runs in the optimization pipeline (every level but -O0), so the
-native backends, LLVM and both interpreters receive its forms:
+`compiler/msir/transformations/instruction_combining/instruction_combining_multiply_divide_remainder.sn` runs in the optimization pipeline (every level but -O0), so the
+native backends, LLVM and the interpreter receive its forms:
 
 - `x %u 2^k` is `x & (2^k - 1)`;
 - `x %s 2^k` whose every use compares it with 0 for equality is `x & (2^k - 1)` (a remainder is 0
   exactly when the low k bits are, at either sign): `n % 2 == 0` is a bit test, TBZ/TBNZ or TST on
   AArch64 and AND then JE on x86-64 (`selected_simplification.sn` drops the compare of an AND, OR or
-  XOR result with 0 before JE or JNE, since the operation set ZF);
+  XOR result with 0 before JE or JNE, since the operation set ZF, also past the immediate moves
+  between them, which leave the flags);
 - a remainder `x % c` after the quotient `x / c` of the same operands in the same block, `c` a
   constant other than 0 and -1, is `x -% (x / c) *% c`: one division by `c` instead of two.
 
@@ -405,26 +685,105 @@ AArch64 bit test).
 
 ### Range-based check removal
 
-`compiler/msir/msir_check_ranges.sn` runs right after strength reduction (every level but -O0). It
-proves, from the ranges of its operands, that a checked add or subtract with an overflow exit
-(above) cannot overflow, and then makes K branch to C and C's operation the wrapping one; flow
-simplification then drops the test and the report block. An operand's range is its Type's,
-narrowed by its definition (a constant; `x & m` for a non-negative constant `m`: `[0, m]`;
-`x %u c`: `[0, c - 1]`; `x >>u c`; a zero extension) and by every compare that holds where the
+`compiler/msir/transformations/scalar/correlated_value_propagation.sn` runs right after strength reduction (every level but -O0). It
+proves, from the ranges of its operands, that a checked add, subtract or multiply with an overflow
+exit (above, in either form) cannot overflow, and then makes K branch to C and C's operation the
+wrapping one (the intrinsic and its bit go); flow simplification then drops the test and the report
+block. An operand's range is its Type's, narrowed by its definition (a constant; `x & m` for a
+non-negative constant `m`: `[0, m]`; `x %u c`: `[0, c - 1]`; `x %s c`: `[-(c - 1), c - 1]`;
+`x >>u c`; a zero extension; an intrinsic's result: the exact result of its operands' ranges; a
+block parameter: the union of what its edges pass, and a parameter that only grows by a positive
+checked step from the other edges' values, an induction variable, is at least their minimum) and
+by every compare that holds where the
 check runs: the condition of a block D that dominates K along an edge into a block entered only
 from D (the true edge: the compare; the false edge: its negation). So `while (i < n) { i + 1 }`
 (`i <= MAX - 1`), `if (n < 2) { ... } else { n - 1 }` (`n >= 2`) and `if (d > 0) { d - 1 }` lose
-their checks. The sum or difference of the two ranges must fit the Type; anything else keeps the
-check, and so do multiplies and an operation whose value a call or a multiply reads (a memory
+their checks, and `while (i < 1000000) { s := (s * 31 + i) % 1000003; i := i + 1; }` loses all
+three. The sum, difference or product of the two ranges must fit the Type; anything else keeps the
+check, and so does an operation whose value a call or a multiply reads (a memory
 range's length the verifier proves from the checked operation). It benefits every consumer,
-the interpreters included. The tests are `tests/*/object/source/proven_checks.sn` (read through
+the interpreter included. The tests are `tests/*/object/source/proven_checks.sn` (read through
 `--emit=msir` by `تحقق_الفحوص_المثبتة`), `tests/*/language/optimization/strength_reduction.sn` and
 `tests/*/runtime/overflow_bounds/loop_le_bound.sn` (`i <= n` proves nothing: the check stays and
 reports).
 
+### Loop rotation
+
+`compiler/msir/transformations/scalar/loop_rotation.sn` runs after range-based check removal (every
+level but -O0), as LLVM's LoopRotate: a loop whose header H tests and leaves, re-entered from one
+latch that only jumps back, gets H's instructions copied into its preheader, which then branches as
+H does (a loop entered by more than one edge, or by a branch, first gets a preheader of its own, as
+LoopSimplify inserts one). The block H enters inside the loop, and the block it leaves to when only
+H enters it, take the values of H read beyond it as new block parameters (LLVM: the PHIs SSAUpdater
+places), and H, entered from the latch alone then, merges into the latch (flow simplification).
+Each iteration then ends in one conditional branch back: `while (m <= limit) { flags[m] := false;
+m := m + p; }` ends in `add; jo; cmp; jle` instead of `add; jo; jmp` to the test and its branch. A
+header is copied only when it has at most 16 instructions (LLVM's rotation-max-header-size), none
+with an identity of its own (a frame slot, a call or a store), and no checked operation: the native
+backends expand an overflow intrinsic back into the longhand test, with its (T, bool) pair read
+where it is made (above), so a header that makes such a pair or reads one (it continues a check's
+branch) keeps its loop as it is. Running after check removal keeps that pass reading a loop's test
+where the test dominates the body. The test is `tests/*/language/optimization/loop_rotation.sn`.
+
+### Scalar replacement of aggregates and what follows it
+
+`compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn` runs after flow
+simplification and before the second promotion (every level but -O0), as LLVM's SROA splits an
+alloca into one alloca per slice so that mem2reg makes each slice a value. A frame slot no source
+variable names (an expression's temporary, the slot `pop` writes its optional into) is split when
+every use of it is a load or a store of a scalar at a constant offset, directly or through a
+getelementptr with constant indices that only loads and stores use; the accesses at one offset
+have one type, no two slices overlap, every slice holds an integer, a float or a bool, and a
+pointer type to it already exists. The promotion then makes the slices values. A slot loaded or
+stored whole, whose address escapes or that a debug variable is bound to keeps its storage.
+
+What the promotion made values is then cleaned up in `compiler/msir/transformations/scalar/block_threading.sn`, for
+the functions the split or the promotion changed:
+
+- repeated expressions go (EarlyCSE);
+- in the blocks that a block entered only through the case K of a switch on S dominates,
+  `icmp P S, C` for an integer constant C becomes the bool K P C (LLVM's CorrelatedValuePropagation
+  with LazyValueInfo's edge values, and GVN's propagateEquality on a unique case edge;
+  `correlated_value_propagation.sn`, `اطو_مقارنات_حواف_التفرع_مسير`): an enum matched by a switch
+  and tested again before its payload is read loses the second test;
+- an entering jump whose constant arguments decide the branch of a block of at most 6 integer
+  conversions and compares (LLVM's jump-threading-threshold) goes straight to the block the branch
+  would take: the instructions are copied to the end of the entering block, and the block's values
+  read in the part the target dominates become new parameters of the target, as loop rotation adds
+  them (LLVM's JumpThreading, with SSAUpdater). A target that dominates the block (a loop header) and
+  a value of the block read where the new entry would reach it without passing the block keep the
+  edge.
+
+In `match pop(v) with | option.some(x) -> ... | option.none -> ...` the optional's slot, its tag
+test and the switch on it are gone: each entry goes to its arm with the payload as a value. The
+test is `tests/*/language/optimization/enum_slots.sn`.
+
+### Stack coloring for Native frames
+
+Frame slots of the entry block (static slots) whose lifetimes never meet share one slot
+(`msir/transformations/scalar/stack_coloring.sn`, `لون_مواضع_برنامج_مسير`), as LLVM's
+StackColoring merges allocas whose live ranges do not overlap. The driver runs it after the whole
+pipeline and only for the Native backend (LLVM colors its own frames). LLVM takes a slot's lifetime
+from its lifetime markers; MSIR has none, so a slot qualifies only when every use of its address is
+visible:
+
+- it is an expression's temporary: no source variable, and no debug variable bound to it or to an
+  address into it;
+- its address is only loaded or stored through (a stored address leaves it out), offset by a
+  getelementptr whose result is only loaded or stored through, or named as the place an append
+  changes. Any other use (a call argument, a terminator, a reference made of it) leaves it out.
+
+The first and last accesses then stand for the markers: the slot is live at a point that some access
+precedes and some access follows on a path through it (forward reach and backward liveness over the
+blocks, with no kills, so the range can only be too large). Two slots of the same source Type
+(backends lay a place out from it: append takes the element size from it) whose ranges never meet
+share the first one's slot, and the second's slot instruction goes. A function with a kernel call
+that declares memory ranges keeps its slots apart: the verifier proves such a buffer from where its
+origin was stored and loaded.
+
 ### 128-bit integers on words
 
-`compiler/msir/wide_integers.sn` runs on the verified program the driver hands to a consumer
+`compiler/msir/transformations/scalar/expand_wide_integers.sn` runs on the verified program the driver hands to a consumer
 (`مدى_تفكيك_عريض_لطلب`, `compiler/driver/compiler_driver.sn`), whose changed functions are verified again. For
 the native backends and `sultanc run` it expands every 128-bit operation into operations on 64-bit words. A
 128-bit value is the aggregate of its two words (`تجميع`, the low word first, read back with `استخراج_حقل`),
@@ -441,8 +800,7 @@ values directly (`compiler/interpreter/operations/operations.sn`).
 
 ### AArch64 selected-code simplification and branch layout
 
-Before register allocation (native objects only; the machine interpreter translates the selector's
-own code), `arm64/selected_simplification.sn` rewrites a selected function, as the x86-64
+Before register allocation, `arm64/selected_simplification.sn` rewrites a selected function, as the x86-64
 `selected_simplification.sn` does:
 
 - the checked operations with an overflow exit (above);
@@ -456,6 +814,11 @@ own code), `arm64/selected_simplification.sn` rewrites a selected function, as t
 - a wrapping add or subtract of a constant 0..4095 or its negation takes it as an immediate, and so
   do AND, ORR and EOR of a logical immediate, and a checked add or subtract with an overflow exit
   (`adds x0, x0, #1; b.vs`; a negative signed constant is the other operation's immediate);
+- an address computed in a block is the operand of the block's loads and stores, as LLVM's
+  selection forms its addressing modes: a slot's as the frame index (`ldr x0, [sp, #16]`), a base
+  plus an element index times the access's own size as the register offset (`ldr x0, [x1, x2,
+  lsl #3]`, `strb w0, [x1, x2]`; SelectAddrModeXRO), and a stored register that holds zero is the
+  zero register (`str xzr, [sp]`, `strb wzr, [x1, x2]`);
 - constant materializations nothing reads any more are dropped.
 
 The encoder then lays branches out (`شفّر_فرع_مخطط_ذراع`): a jump to the block laid out next is left
@@ -481,8 +844,7 @@ MOVZ, MOVN and ORR and for the absence of a MOVK of 0.
 ### AArch64 stack offsets, copies and saves
 
 The ARM64 encoder forms an offset from a register (above all from SP) as LLVM
-(`emitFrameOffset`, `rewriteAArch64FrameIndex`) and GCC (`aarch64_add_offset_1`,
-`aarch64_legitimize_address_displacement`) do, within the A64 encodings (`ألحق_جمع_إزاحة_ذراع`,
+(`emitFrameOffset`, `rewriteAArch64FrameIndex`) does, within the A64 encodings (`ألحق_جمع_إزاحة_ذراع`,
 `ألحق_ذاكرة_بإزاحة_ذراع`, `arm64/encoder.sn`):
 
 - an address below 16 MiB is `add xd, sp, #hi, lsl #12` then `add xd, xd, #lo` (one instruction
@@ -516,6 +878,61 @@ When no register is free, the linear-scan allocator (`compiler/backend/codegen/r
 intervals it could take over ends last (Poletto and Sarkar, TOPLAS 1999). A short-lived value
 therefore does not go to the stack while a long-lived one holds the register.
 
+A local slot's address (an `alloca`, all of which are in the entry block) is a frame offset, not a
+value: the x86-64 and AArch64 selectors materialize it right before each block's first reader of it
+(LEA from the frame, ADD from SP), as they do a constant and as LLVM folds a static alloca's frame
+index into each use (`جدول_مواضع_دالة_مسير`). No slot address lives in a register, or in a spill
+slot, from the entry block on.
+
+The simplification then folds such an address into the memory operands that read it in the same
+block, as LLVM's instruction selection matches an addressing mode (`X86DAGToDAGISel::matchAddress`,
+AArch64's `SelectAddrModeIndexed`). A load, a store or a LEA whose base holds a slot's address takes
+the slot itself, the frame index (`%stack.N` in LLVM's machine code), which the x86-64 encoder or the
+AArch64 allocated code (`تحميل_ذراع_موضع`, `تخزين_ذراع_موضع`) makes the stack pointer plus the slot's
+offset once the frame is laid out, as LLVM's `eliminateFrameIndex` does. One whose base holds a LEA's
+or an ADD's address takes its base, index and offset, and a copy of such a register holds the same
+address (`اطو_عناوين_كتلة_إكس`, `اطو_عناوين_كتلة_ذراع`). It folds only while nothing redefines the
+register or the parts of its address, so a block parameter folds as well. An address, a copy or a
+parameter's capture that nothing then reads goes, as LLVM erases a dead COPY, one from a live-in
+argument register included (so a capture's register never takes another argument's register before
+that one is captured). The frame still reserves the slot (AArch64: `المواضع_المطوية`), the debug
+frame-address table still lists the slot's register, and a variable at the slot keeps the slot as
+its location for its whole scope, as LLVM describes a variable declared at an alloca
+(`dbg.declare`).
+
+On x86-64, three more forms follow LLVM's:
+
+- a store of a register every definition of which materializes one constant takes it as MOV r/m,
+  imm (LLVM's `MOV8mi` to `MOV64mi32`; 8 bytes only for a sign-extended 32-bit immediate,
+  `خزن_ثوابت_فورية_إكس`), and so does the selector's own constant store;
+- a zero extension from N bits of a value already zero-extended from at most N bits (a narrow load,
+  another zero extension, or a copy of either, earlier in the block) is a copy, as LLVM folds
+  `zext (load iK)` into one MOVZX (`أزل_توسيعات_صفرية_مكررة_إكس`), and a zero extension leaves the
+  value as its MOVZX left it;
+- the encoder writes a REX prefix only when it carries a bit or names SPL, BPL, SIL or DIL as a byte
+  register, and zero-extends a narrow load into the 32-bit register (`movzbl`), as LLVM's encoder
+  does.
+- `append` forms the new element's address as one LEA, data + length × size, for an element of 1,
+  2, 4 or 8 bytes: the length is below the capacity, whose bytes are allocated, so the product
+  cannot overflow (an in-bounds `getelementptr`: no multiply, no check), and its vector and element
+  prefer the first two integer argument registers, which the sequence reads them from.
+
+Since a constant is materialized in each block that reads it, two consequences follow, both as in
+LLVM:
+
+- an edge that leaves a loop and passes a constant to the block after it (`let count = 0;` after a
+  `while`, promoted to a block parameter) gets a block of its own, which only branches on with the
+  same arguments, so the constant is materialized once on the way out and not on every iteration
+  (`compiler/msir/transformations/utilities/break_critical_edges.sn`, after the longhand overflow
+  checks, for the consumers that select natively; LLVM's PHI elimination splits such an edge
+  itself, `SplitPHIEdges`);
+- on x86-64 and AArch64 a constant materialization that nothing later in its block reads, before
+  the register is defined again, goes (`احذف_ثوابت_ميتة_محليا_كتلة_إكس`,
+  `احذف_ثوابت_ميتة_محليا_كتلة_ذراع`): its reader there took the constant as an immediate, or (a
+  fused check's constant, moved into K) a second materialization of it comes first. A register
+  qualifies only when every read of it, in every block, follows a definition in that block, so it
+  is never live into a block.
+
 Both native targets allocate with lifetime holes (`بالمقاطع`): two values whose live positions only
 interleave may share a register, so a value read at the top of a loop and again in one arm leaves
 its register free elsewhere. Copies are coalesced by hints (`ابن_تلميحات_نقل_تخصيص`), never by
@@ -531,7 +948,18 @@ still names one place per value):
   value it replaces whenever their lives do not meet, and the back edge's move becomes a self-move,
   which emits nothing;
 - a register a call would rather read an argument from is carried back along the moves that build
-  that argument, so the value is computed in the argument register instead of being copied there.
+  that argument, so the value is computed in the argument register instead of being copied there;
+- when that preferred register is held over the value's segments by one other value that is neither
+  fixed nor bound, does not prefer it itself, costs no more and has every segment after the last
+  pruning of the reservation lists, and, when it holds that register by its own move hint, breaks
+  a copy that weighs less than the reads it saves (by the loop depth of their positions; a block
+  without successors, a report's trap or a return, earns nothing), as LLVM's tryHintRecoloring
+  recolors only when the frequency of broken copies goes down, that value moves to another register free over all its segments
+  and the preferred one is taken (`أعد_تلوين_شاغل_مفضل_مقاطع`), as LLVM's greedy allocator evicts a
+  cheaper interval from a hinted register and recolors it. A slot's address, rematerialized in every
+  block that reads it, is one virtual register: without this the register it lost at the function's
+  first copy was lost at every reader, and the sieve's append loop swapped its two arguments through
+  a third register on every iteration.
 
 A checked multiply, a division, a remainder and a shift read their operands again after writing
 the destination on AArch64, so they take no hint. Block layout (fall-through, inverted conditional
@@ -541,7 +969,7 @@ followed by a jump to the block laid out next. Coalesced edge moves make more ed
 
 A bounds check loads the whole vector to take its length. When that load has no other use and the
 length call follows it, the native selectors read the length through the place
-(`تحميلات_للطول_فقط_مسير`, `compiler/msir/msir_analysis.sn`) instead of copying the whole header to
+(`تحميلات_للطول_فقط_مسير`, `compiler/msir/intermediate_representation/user.sn`) instead of copying the whole header to
 the stack first.
 
 ## Target boundary
@@ -642,7 +1070,7 @@ Release (`release`) of an affine box lowers in every backend to an ordinary call
 provider bound by MSIR (`مزودات_تخصيص_الذاكرة.التحرير`), shared through `نداء_تحرير_مكيف_للهدف` in
 `compiler/backend/target/runtime_primitive_query_context.sn`. Releases of other owned values, that
 is the drops MSIR lowering schedules and explicit `release`, never reach the backends as such. The
-ownership-glue pass (`compiler/msir/lowering/ownership_glue.sn`) rewrites each into the type's drop
+ownership-glue pass (`compiler/msir/codegen/ownership_glue.sn`) rewrites each into the type's drop
 glue, whose storage releases are calls of the same provider. See [Safety Flow](safety-flow.md).
 
 ### LLVM aggregate copies
@@ -668,6 +1096,23 @@ location, because LLVM keeps the callee's locations when a call site has none. C
 instructions therefore take an artificial line-0 location in the function's subprogram
 (`debuginfo.sn`, `ابدأ_دالة_تصحيح_إل_إل_في_إم`).
 
+A variable bound to the address of its own storage (a `*T` value, an alloca or a getelementptr of
+the LLVM form, for a variable of T) is declared there (`#dbg_declare`), as an LLVM front end
+declares a variable at its alloca; a variable of a pointer Type bound to a pointer is that value
+(`سجل_قيمة_تصحيح_إل_إل_في_إم`). A value's record goes right after its definition (a phi's after
+the phis of its block, an argument's first in its block), as an LLVM front end emits a `dbg.value`
+right after the instruction it describes, so the variable has its value from its own line on; at
+the end of the block it was missing at a breakpoint on the next line (`موضع_بعد_تعريف_تصحيح_إل_إل_في_إم`).
+An inlined call's copy of a parameter is the callee's parameter itself
+(`معامل_أصلي_تصحيح_إل_إل_في_إم`), as LLVM's inliner keeps the callee's `DILocalVariable` and tells
+the instance apart by `inlinedAt`: a local of the caller's numbering would be no formal parameter of
+the inlined call. A raw kernel call passes an address argument as `ptrtoint`, chosen
+by the LLVM value's type: in the LLVM form a reference or a box is a `ptr` too.
+
+A variable whose only value in the function is a function constant is recorded once, in the entry
+block (a text constant is built there for it), as LLVM describes a variable with one constant
+location by `DW_AT_const_value` (`ثوابت_تصحيح_وحيدة_إل_إل_في_إم`).
+
 At O2 the loop idiom recognizer turns copy and fill loops into `llvm.memcpy` and `llvm.memset`,
 which become calls of libc `memcpy` and `memset`, and SultanC executables link no C library. Before
 the passes, every defined function gets the `"no-builtins"` attribute (`optimization.sn`,
@@ -685,7 +1130,7 @@ The compiler releases its working data as it goes (see "Storage reclamation" in
 [Safety Flow](safety-flow.md)), but allocation volume is still CPU time and peak memory, so
 per-function working data is sized and reused deliberately.
 
-- MSIR verification (`compiler/msir/msir_verifier.sn`) owns one value-definition index for the whole
+- MSIR verification (`compiler/msir/intermediate_representation/verifier.sn`) owns one value-definition index for the whole
   program, rebuilt in place per function with a logical length (`فهرس_تعريفات_قيم_مسير.العدد`).
 - The x86-64 allocation problem (`compiler/backend/architectures/x86_64/allocation_constraints.sn`)
   builds the target's caller-saved register list once per function. Every call fact shares that
@@ -696,7 +1141,7 @@ per-function working data is sized and reused deliberately.
   compressed arrays (offset plus flat) filled by a stable counting sort, the layout LLVM's
   linear-scan allocators use for start-ordered interval lists. Iteration order is the order of the
   start positions.
-- MSIR lowering scope exits (`اقصر_محليات_حالة_خفض`, `compiler/msir/lowering/msir_context.sn`) make
+- MSIR lowering scope exits (`اقصر_محليات_حالة_خفض`, `compiler/msir/codegen/code_generation_module.sn`) make
   one private prefix copy of the locals table, and none when the table is already private and no
   longer than the prefix.
 

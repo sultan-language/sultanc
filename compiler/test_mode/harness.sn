@@ -1,9 +1,19 @@
 استورد compiler.source.span;
 استورد compiler.source.provenance;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_builder;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.instruction_builder;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.test_mode.discovery;
 استورد compiler.test_mode.validation;
@@ -93,7 +103,7 @@
 // The registration functions of definition-time decorators
 // (frontend/annotations/definition_decorators.sn بادئة_مسجل_تعريف), in the
 // order lowering emitted them: the order a build's entry calls them in
-// (msir/semantic_lowering.sn مسجلات_التعريف_مسير, module then declaration
+// (msir/codegen/module_builder.sn مسجلات_التعريف_مسير, module then declaration
 // order).
 عرف مسجلات_تعريف_البرنامج(البرنامج: &برنامج_مسير, التصحيح: &بيانات_تصحيح_مسير): متجه معرف_دالة_مسير {
     ليكن الناتج: متغير متجه معرف_دالة_مسير = [];
@@ -183,8 +193,8 @@
         || (الطول((*البرنامج).الدوال[دالة_النهاية.القيمة].المعاملات) مثل طبيعي) != 1) {
         أرجع نتيجة_تجهيز_اختبارات.بلا_مكتبة();
     };
-    ليكن نوع_الفهرس: معرف_نوع = (*البرنامج).الدوال[دالة_المطلوب.القيمة].المعاملات[0].النوع;
-    ليكن نوع_النتيجة: معرف_نوع = (*البرنامج).الدوال[دالة_النهاية.القيمة].المعاملات[0].النوع;
+    ليكن نوع_الفهرس: معرف_نوع = (*البرنامج).الدوال[دالة_المطلوب.القيمة].المعاملات[0].المصدر;
+    ليكن نوع_النتيجة: معرف_نوع = (*البرنامج).الدوال[دالة_النهاية.القيمة].المعاملات[0].المصدر;
     ليكن ناتج_المطلوب: اختياري معرف_نوع = (*البرنامج).الدوال[دالة_المطلوب.القيمة].الناتج;
     ليكن ناتج_النهاية: اختياري معرف_نوع = (*البرنامج).الدوال[دالة_النهاية.القيمة].الناتج;
     ليكن ناتج_الفراغ: اختياري معرف_نوع = (*البرنامج).الدوال[دالة_الفراغ.القيمة].الناتج;

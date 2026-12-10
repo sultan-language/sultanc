@@ -9,8 +9,18 @@
 استورد compiler.diagnostics.localization;
 استورد compiler.diagnostics.schema;
 استورد compiler.diagnostics.output.render;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.interpreter.interpreter;
 استورد compiler.interpreter.values.runtime_values;
 استورد compiler.interpreter.runtime_failures;
@@ -41,7 +51,7 @@
     نص_تجميع,
     // The optimized LLVM IR of the module (--emit=llvm-ir).
     نص_وحدة_إل_إل_في_إم,
-    // The optimized MSIR program as text (--emit=msir, msir/msir_text.sn),
+    // The optimized MSIR program as text (--emit=msir, msir/intermediate_representation/assembly_writer.sn),
     // written to stdout unless -o names a file.
     نص_مسير,
 }
@@ -84,7 +94,11 @@
     // --no-cache: the compilation neither reads nor writes the compilation
     // cache (compile_cache.sn); SULTANC_CACHE=off does the same for every
     // compilation.
-    بلا_خزن: منطقي
+    بلا_خزن: منطقي,
+    // --msir-lang=ar: --emit=msir writes the program's text in Arabic
+    // (msir/intermediate_representation/assembly_vocabulary.sn); English
+    // otherwise. A .msir file is read in either.
+    مسير_بالعربية: منطقي
 }
 
 عام عرف إعداد_عرض_عملية_افتراضي(): إعداد_عرض_عملية {
@@ -97,7 +111,8 @@
         اللون: اللون,
         ميزانية_وقت_الترجمة: 0,
         رسم_الحزم: «»,
-        بلا_خزن: خطأ
+        بلا_خزن: خطأ,
+        مسير_بالعربية: خطأ
     };
     أرجع الناتج;
 }
@@ -122,7 +137,8 @@
         اللون: (*الإعداد).اللون,
         ميزانية_وقت_الترجمة: (*الإعداد).ميزانية_وقت_الترجمة,
         رسم_الحزم: انسخ_نص(&(*الإعداد).رسم_الحزم),
-        بلا_خزن: (*الإعداد).بلا_خزن
+        بلا_خزن: (*الإعداد).بلا_خزن,
+        مسير_بالعربية: (*الإعداد).مسير_بالعربية
     };
     أرجع الناتج;
 }
@@ -185,8 +201,9 @@
     وحدة_هدف,
 }
 
-// The output path that stands for stdout for --emit=msir: its default, and
-// `-o -`, as for other tools' text output.
+// The output path that stands for stdout for --emit=msir: `-o -`, as for
+// other tools' text output. Without -o the text goes to FILE.msir beside
+// the source (cli.sn, ابن_مسار_إخراج_افتراضي).
 عام عرف مسار_الخرج_القياسي_لمسير(): نص {
     أرجع «-»;
 }

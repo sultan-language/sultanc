@@ -496,7 +496,7 @@ character at …` (`إزاحة البايت 1 داخل حرف عند …`, `إز
 index, the length and the place (for a shift, its amount, the width and the place).
 
 MSIR's checked integer operations and lowering's bounds checks trap. After compile-time work is discharged and before
-the optimization pipeline, the pass `compiler/msir/runtime_checks.sn` gives each check a branch to one cold block of
+the optimization pipeline, the pass `compiler/msir/codegen/runtime_checks.sn` gives each check a branch to one cold block of
 its own, which calls `فشل_فحص_تشغيل` (`std.process.runtime_check`) with the kind, the file (one text global per
 file), the line and the column, and for an index the index and the length; nothing is formatted at the check. That
 function writes the words in the program's language and panics with them. Every consumer of MSIR (x86_64, arm64,
@@ -522,7 +522,7 @@ These still trap: conversions that do not fit, a check in a function that
 holds compile-time work, in the module initializer, in std's task switch or in the report itself, and every check of
 a program without std (bare metal), which has no report to call. The compiler loads `std.process.runtime_check` for
 every program on a target std serves (`compiler/frontend/semantic_pipeline.sn`); a cold block is not counted in the
-size the inliner limits (`compiler/msir/msir_inlining.sn`).
+size the inliner limits (`compiler/msir/transformations/interprocedural/inliner.sn`).
 
 A call stack that runs past its end stops the program the same way, with the words
 `stack overflow: the call stack ran out of space` (`فيض المكدس: نفدت مساحة مكدس الاستدعاءات`, the identity
@@ -535,7 +535,7 @@ stack overflow: the call stack ran out of space
 
 An executable's entry first calls `ثبت_تقرير_فيض_المكدس` (`library/std/os/stack_overflow.sn`, which the compiler
 loads for every program on a target std serves; the call is added by `ثبت_تقرير_فيض_المكدس_مسير` in
-`compiler/msir/runtime_checks.sn`). It writes the message once, in the program's language, into a page of its own,
+`compiler/msir/codegen/runtime_checks.sn`). It writes the message once, in the program's language, into a page of its own,
 maps an alternate signal stack for the main thread (`std.os.signal_stack`; `std.thread` maps one on each thread it
 starts) and installs a SIGSEGV handler on it. The handler is async-signal-safe: it allocates nothing and runs no
 runtime check. When the kernel reports a fault in the guard of a std thread stack, or below the main thread's stack

@@ -416,28 +416,36 @@ def main() -> int:
     # Semantic-to-MSIR lowering remains one MSIR-owned translation mechanism even
     # though its physical implementation is split for cohesion under msir/lowering/.
     # The public boundary and private whole-unit assembly stay together in
-    # semantic_lowering.sn. lowering/functions.sn owns function-level lowering only.
-    semantic_lowering = COMPILER / "msir/semantic_lowering.sn"
-    lowering_root = COMPILER / "msir/lowering"
-    lowering_functions = lowering_root / "functions.sn"
+    # module_builder.sn. lowering/functions.sn owns function-level lowering only.
+    semantic_lowering = COMPILER / "msir/codegen/module_builder.sn"
+    lowering_root = COMPILER / "msir/codegen"
+    lowering_functions = lowering_root / "code_generation_function.sn"
     expected_lowering_parts = {
-        "model.sn",
-        "msir_context.sn",
-        "expressions.sn",
-        "places.sn",
+        "call.sn",
+        "caller_location.sn",
+        "cleanup.sn",
+        "code_generation_function.sn",
+        "code_generation_module.sn",
         "control_flow.sn",
-        "aggregates.sn",
-        "patterns.sn",
-        "statements.sn",
-        "functions.sn",
-        "monomorphization.sn",
         "diagnostics.sn",
+        "expression.sn",
+        "expression_aggregate.sn",
+        "expression_constant.sn",
+        "module_builder.sn",
+        "monomorphization.sn",
+        "ownership_glue.sn",
+        "ownership_markers.sn",
+        "pattern.sn",
+        "place.sn",
+        "runtime_checks.sn",
+        "statement.sn",
+        "value.sn",
     }
     if lowering_root.is_dir():
         actual_parts = {path.name for path in lowering_root.glob("*.sn")}
         if actual_parts != expected_lowering_parts:
             problems.append(
-                "CANONICAL OWNERSHIP FAIL: msir/lowering cohesion set drifted; "
+                "CANONICAL OWNERSHIP FAIL: msir/codegen cohesion set drifted; "
                 f"expected {sorted(expected_lowering_parts)!r}, found {sorted(actual_parts)!r}"
             )
 
@@ -488,7 +496,7 @@ def main() -> int:
     if semantic_lowering.is_file():
         semantic_text = text(semantic_lowering)
         semantic_code = code_only(semantic_text)
-        for required in ('"msir_builder.sn"', '"msir_verifier.sn"'):
+        for required in ('"instruction_builder.sn"', '"verifier.sn"'):
             if required not in semantic_text:
                 problems.append(
                     "CANONICAL OWNERSHIP FAIL: MSIR whole-unit lowering must consume canonical "
@@ -501,7 +509,7 @@ def main() -> int:
 
     if (COMPILER / "lowering").exists():
         problems.append(
-            "CANONICAL OWNERSHIP FAIL: parallel top-level lowering owner exists outside compiler/msir"
+            "CANONICAL OWNERSHIP FAIL: parallel top-level lowering owner exists outside compiler/msir/codegen"
         )
 
     # Parser consumes token semantics, never spelling banks or scanner implementation.

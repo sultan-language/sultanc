@@ -16,7 +16,7 @@
 // which the Type pass tells a scope call (a call passing a closure that
 // takes the scope handle first: `scope`) and its escape check, and the
 // ownership analysis the closures it holds to the end of the function
-// (msir/lowering/borrow_events.sn).
+// (msir/codegen/ownership_markers.sn).
 
 // Records the marked function الرمز of Type نوع_الدالة.
 عام عرف سجل_دالة_إطلاق_محدود(

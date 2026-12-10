@@ -3,7 +3,7 @@
 // Memory owns static semantic ownership classification only. The flow of
 // ownership (moves, initialization, borrows and where they end) is the
 // ownership analysis on MSIR (compiler/msir/ssf); destruction is drop
-// elaboration's (compiler/msir/drop_elaboration.sn), and its execution the
+// elaboration's (compiler/ssf/drop_elaboration.sn), and its execution the
 // runtime's.
 @@اشتق(نسخ، استنساخ)
 عام تعداد صنف_ذاكرة {

@@ -2,16 +2,26 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/en/msir/pipeline_level.sn
-// مستوى خط التحسين (msir_optimization_pipeline.sn، مستوى_تحسين_مسير): في
+// مستوى خط التحسين (pass_builder_pipelines.sn، مستوى_تحسين_مسير): في
 // بلا (‎-O0) لا يجري أي تمرير ويبقى النداء إلى الدالة الصغيرة؛ وفي منخفض
 // (‎-O1) يبقى النداء كذلك (لا تضمين)؛ وفي افتراضي (‎-O2)
 // تُضمَّن المستدعاة وتُعدّ المستدعية متغيرة ويجتاز الناتج التحقق.
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_builder;
-استورد compiler.msir.msir_verifier;
-استورد compiler.msir.msir_optimization_pipeline;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.instruction_builder;
+استورد compiler.msir.intermediate_representation.verifier;
+استورد compiler.msir.passes.pass_builder_pipelines;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_registry;

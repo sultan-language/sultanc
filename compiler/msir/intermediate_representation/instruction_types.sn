@@ -1,0 +1,371 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.primitive_semantic_contract;
+استورد compiler.source.provenance;
+استورد compiler.source.span;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد المكتبة.عمليات.انهيار;
+استورد compiler.runtime.wide_integer;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+
+@@اشتق(نسخ، استنساخ، تساوي)
+// The checked add, subtract and multiply trap on overflow, as LLVM's
+// `uadd.with.overflow` / `sadd.with.overflow` followed by a branch to a trap:
+// جمع, طرح and ضرب read their operands as unsigned, the _موقع forms as
+// signed. Integer types are signless; the operation says which.
+عام تعداد عملية_حساب_صحيح {
+    جمع,
+    طرح,
+    ضرب,
+    جمع_موقع,
+    طرح_موقع,
+    ضرب_موقع,
+    قسمة_موقعة,
+    قسمة_طبيعية,
+    باقي_موقع,
+    باقي_طبيعي,
+    أو_بتي,
+    أو_حصري,
+    و_بتي,
+    إزاحة_يسرى,
+    إزاحة_يمنى,
+    إزاحة_حسابية_يمنى,
+    // A checked shift left of a signed operand: it traps when a bit that
+    // differs from the result's sign is shifted out (LLVM's `shl nsw`, its
+    // poison a trap); إزاحة_يسرى reads its operand unsigned (`shl nuw`).
+    إزاحة_يسرى_موقعة,
+    // Wrapping (modular) arithmetic: the result modulo 2^N of the operand
+    // type, never a trap.
+    // The shift amount of إزاحة_يسرى_ملتفة is already below N (lowering
+    // masks it, as wrapping_shl does).
+    جمع_ملتف,
+    طرح_ملتف,
+    ضرب_ملتف,
+    إزاحة_يسرى_ملتفة,
+}
+
+// Whether a checked operation reads its operands as signed.
+عام عرف حساب_صحيح_موقع(العملية: عملية_حساب_صحيح): منطقي {
+    طابق العملية مع
+    | عملية_حساب_صحيح.جمع_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.طرح_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.ضرب_موقع -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// The operation with a checked add, subtract or multiply in its unsigned
+// form (the others as they are), for a consumer that takes the signedness
+// from حساب_صحيح_موقع.
+عام عرف حساب_صحيح_بلا_إشارة(العملية: عملية_حساب_صحيح): عملية_حساب_صحيح {
+    طابق العملية مع
+    | عملية_حساب_صحيح.جمع_موقع -> { أرجع عملية_حساب_صحيح.جمع(); }
+    | عملية_حساب_صحيح.طرح_موقع -> { أرجع عملية_حساب_صحيح.طرح(); }
+    | عملية_حساب_صحيح.ضرب_موقع -> { أرجع عملية_حساب_صحيح.ضرب(); }
+    | عملية_حساب_صحيح.إزاحة_يسرى_موقعة -> { أرجع عملية_حساب_صحيح.إزاحة_يسرى(); }
+    | _ -> { أرجع العملية; };
+}
+
+// A checked add, subtract or multiply read as signed (موقعة) or unsigned.
+عام عرف حساب_صحيح_بإشارة(العملية: عملية_حساب_صحيح, موقعة: منطقي): عملية_حساب_صحيح {
+    ليكن الأساس: عملية_حساب_صحيح = حساب_صحيح_بلا_إشارة(العملية);
+    إذا (!موقعة) { أرجع الأساس; };
+    طابق الأساس مع
+    | عملية_حساب_صحيح.جمع -> { أرجع عملية_حساب_صحيح.جمع_موقع(); }
+    | عملية_حساب_صحيح.طرح -> { أرجع عملية_حساب_صحيح.طرح_موقع(); }
+    | عملية_حساب_صحيح.ضرب -> { أرجع عملية_حساب_صحيح.ضرب_موقع(); }
+    | عملية_حساب_صحيح.إزاحة_يسرى -> { أرجع عملية_حساب_صحيح.إزاحة_يسرى_موقعة(); }
+    | _ -> { أرجع الأساس; };
+}
+
+// Whether the operation reads its operands as signed: the signedness of an
+// integer operation is the operation's, never its operands' types', which
+// are signless (sdiv/udiv, ashr/lshr, the signed and unsigned checks).
+عام عرف حساب_صحيح_يقرأ_بإشارة(العملية: عملية_حساب_صحيح): منطقي {
+    طابق العملية مع
+    | عملية_حساب_صحيح.جمع_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.طرح_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.ضرب_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.قسمة_موقعة -> { أرجع صواب; }
+    | عملية_حساب_صحيح.باقي_موقع -> { أرجع صواب; }
+    | عملية_حساب_صحيح.إزاحة_حسابية_يمنى -> { أرجع صواب; }
+    | عملية_حساب_صحيح.إزاحة_يسرى_موقعة -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// عقد دلالة الأعداد الصحيحة المقنن في MSIR مستقل عن الهدف والمضيف.
+// لا تحمل العمليات أعلام التفاف أو تشبع محلية؛ كل فشل عددي أدناه ينتهي بفخ.
+@@اشتق(نسخ، استنساخ)
+عام تعداد سلوك_فشل_حساب_صحيح_مسير {
+    فخ,
+}
+
+عام بنية عقد_دلالة_حساب_صحيح_مسير {
+    تجاوز_العرض_الافتراضي: سلوك_فشل_حساب_صحيح_مسير,
+    قسمة_على_صفر: سلوك_فشل_حساب_صحيح_مسير,
+    باقي_على_صفر: سلوك_فشل_حساب_صحيح_مسير,
+    قسمة_أدنى_موقع_على_سالب_واحد: سلوك_فشل_حساب_صحيح_مسير,
+    باقي_أدنى_موقع_على_سالب_واحد: سلوك_فشل_حساب_صحيح_مسير
+}
+
+عام عرف عقد_دلالة_حساب_صحيح_مسير_المقنن(): عقد_دلالة_حساب_صحيح_مسير {
+    ليكن الفخ: سلوك_فشل_حساب_صحيح_مسير = سلوك_فشل_حساب_صحيح_مسير.فخ();
+    ليكن العقد: عقد_دلالة_حساب_صحيح_مسير = {
+        تجاوز_العرض_الافتراضي: الفخ,
+        قسمة_على_صفر: الفخ,
+        باقي_على_صفر: الفخ,
+        قسمة_أدنى_موقع_على_سالب_واحد: الفخ,
+        باقي_أدنى_موقع_على_سالب_واحد: الفخ
+    };
+    أرجع العقد;
+}
+
+// The integer comparison predicates, as LLVM's `icmp` has them: integer
+// types are signless, so an ordering says whether it reads its operands as
+// unsigned (ugt uge ult ule) or signed (sgt sge slt sle).
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد عملية_مقارنة_صحيح {
+    يساوي,
+    لا_يساوي,
+    أكبر_طبيعي,
+    أكبر_أو_يساوي_طبيعي,
+    أصغر_طبيعي,
+    أصغر_أو_يساوي_طبيعي,
+    أكبر_موقع,
+    أكبر_أو_يساوي_موقع,
+    أصغر_موقع,
+    أصغر_أو_يساوي_موقع,
+}
+
+// Whether the predicate reads its operands as signed (CmpInst::isSigned).
+عام عرف مقارنة_صحيح_موقعة(العملية: عملية_مقارنة_صحيح): منطقي {
+    طابق العملية مع
+    | عملية_مقارنة_صحيح.أكبر_موقع -> { أرجع صواب; }
+    | عملية_مقارنة_صحيح.أكبر_أو_يساوي_موقع -> { أرجع صواب; }
+    | عملية_مقارنة_صحيح.أصغر_موقع -> { أرجع صواب; }
+    | عملية_مقارنة_صحيح.أصغر_أو_يساوي_موقع -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// The same ordering read as signed (موقعة) or unsigned; equality stays
+// (CmpInst::getSignedPredicate / getUnsignedPredicate).
+عام عرف مقارنة_صحيح_بإشارة(العملية: عملية_مقارنة_صحيح, موقعة: منطقي): عملية_مقارنة_صحيح {
+    طابق العملية مع
+    | عملية_مقارنة_صحيح.يساوي -> { أرجع عملية_مقارنة_صحيح.يساوي(); }
+    | عملية_مقارنة_صحيح.لا_يساوي -> { أرجع عملية_مقارنة_صحيح.لا_يساوي(); }
+    | عملية_مقارنة_صحيح.أكبر_طبيعي -> { إذا (موقعة) { أرجع عملية_مقارنة_صحيح.أكبر_موقع(); }; أرجع العملية; }
+    | عملية_مقارنة_صحيح.أكبر_موقع -> { إذا (موقعة) { أرجع العملية; }; أرجع عملية_مقارنة_صحيح.أكبر_طبيعي(); }
+    | عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي -> {
+        إذا (موقعة) { أرجع عملية_مقارنة_صحيح.أكبر_أو_يساوي_موقع(); }; أرجع العملية;
+    }
+    | عملية_مقارنة_صحيح.أكبر_أو_يساوي_موقع -> {
+        إذا (موقعة) { أرجع العملية; }; أرجع عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي();
+    }
+    | عملية_مقارنة_صحيح.أصغر_طبيعي -> { إذا (موقعة) { أرجع عملية_مقارنة_صحيح.أصغر_موقع(); }; أرجع العملية; }
+    | عملية_مقارنة_صحيح.أصغر_موقع -> { إذا (موقعة) { أرجع العملية; }; أرجع عملية_مقارنة_صحيح.أصغر_طبيعي(); }
+    | عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي -> {
+        إذا (موقعة) { أرجع عملية_مقارنة_صحيح.أصغر_أو_يساوي_موقع(); }; أرجع العملية;
+    }
+    | عملية_مقارنة_صحيح.أصغر_أو_يساوي_موقع -> {
+        إذا (موقعة) { أرجع العملية; }; أرجع عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي();
+    };
+}
+
+// The predicate that holds exactly when this one does not
+// (CmpInst::getInversePredicate).
+عام عرف عكس_مقارنة_صحيح(العملية: عملية_مقارنة_صحيح): عملية_مقارنة_صحيح {
+    ليكن موقعة: منطقي = مقارنة_صحيح_موقعة(العملية);
+    طابق مقارنة_صحيح_بإشارة(العملية, خطأ) مع
+    | عملية_مقارنة_صحيح.يساوي -> { أرجع عملية_مقارنة_صحيح.لا_يساوي(); }
+    | عملية_مقارنة_صحيح.لا_يساوي -> { أرجع عملية_مقارنة_صحيح.يساوي(); }
+    | عملية_مقارنة_صحيح.أكبر_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي(), موقعة); }
+    | عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أصغر_طبيعي(), موقعة); }
+    | عملية_مقارنة_صحيح.أصغر_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي(), موقعة); }
+    | _ -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أكبر_طبيعي(), موقعة); };
+}
+
+// The predicate with its operands swapped (CmpInst::getSwappedPredicate).
+عام عرف تبديل_مقارنة_صحيح(العملية: عملية_مقارنة_صحيح): عملية_مقارنة_صحيح {
+    ليكن موقعة: منطقي = مقارنة_صحيح_موقعة(العملية);
+    طابق مقارنة_صحيح_بإشارة(العملية, خطأ) مع
+    | عملية_مقارنة_صحيح.أكبر_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أصغر_طبيعي(), موقعة); }
+    | عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي(), موقعة); }
+    | عملية_مقارنة_صحيح.أصغر_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أكبر_طبيعي(), موقعة); }
+    | عملية_مقارنة_صحيح.أصغر_أو_يساوي_طبيعي -> { أرجع مقارنة_صحيح_بإشارة(عملية_مقارنة_صحيح.أكبر_أو_يساوي_طبيعي(), موقعة); }
+    | _ -> { أرجع العملية; };
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد عملية_حساب_عشري {
+    جمع,
+    طرح,
+    ضرب,
+    قسمة,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد عملية_مقارنة_عشري {
+    يساوي,
+    لا_يساوي,
+    أصغر,
+    أصغر_أو_يساوي,
+    أكبر,
+    أكبر_أو_يساوي,
+}
+
+// هذه تحويلات أعداد صحيحة ذات معنى مستقل عن حجم المؤشر أو ABI أو Layout.
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد عملية_تحويل_صحيح {
+    توسيع_بإشارة,
+    توسيع_صفري,
+    اقتطاع,
+    إعادة_تفسير,
+}
+
+// Conversions between a float and an integer, or between the two float
+// widths (docs/en/reference/type-system.md, "Numeric casts"):
+// - float -> integer truncates toward zero and saturates: a value below the
+//   integer type's range gives its minimum, above it its maximum, NaN gives 0;
+// - integer -> float rounds to nearest, ties to even (IEEE 754
+//   roundTiesToEven);
+// - f32 -> f64 is exact; f64 -> f32 rounds to nearest, ties to even
+//   (overflow gives an infinity, a NaN stays a NaN).
+// The integer side's width comes from its value's Type; its signedness is
+// part of the operation so no consumer re-derives it.
+@@اشتق(نسخ، استنساخ)
+عام تعداد عملية_تحويل_عائم {
+    عائم_إلى_موقع,
+    عائم_إلى_طبيعي,
+    موقع_إلى_عائم,
+    طبيعي_إلى_عائم,
+    عائم_إلى_عائم,
+}
+
+// هوية هدف النداء المقننة في MSIR تحفظ الفرق الدلالي بين دالة سلطانC
+// وبدائي المترجم. البدائي هنا ليس خدمة Runtime منخفضة المستوى.
+@@اشتق(نسخ، استنساخ)
+عام تعداد هدف_نداء_مسير {
+    دالة_سلطان بنوع معرف_دالة_مسير,
+    دالة_خارجية بنوع معرف_دالة_خارجية_مسير,
+    بدائي_مترجم بنوع هوية_بدائي_مترجم,
+    قيمة_دالة بنوع معرف_قيمة_مسير,
+    // A call through entry (the second field, 3 or more) of the table of a
+    // `dyn` value (the first field): the method that entry holds for the
+    // value's concrete type. The call's first argument is the value's data
+    // address (its word 0, استخراج_حقل 0), the others the method's
+    // (docs/en/internals/msir-and-codegen.md, "Dynamic dispatch").
+    مدخل_جدول بنوع (معرف_قيمة_مسير, طبيعي),
+}
+
+// A machine call keeps its ABI arguments unchanged. Memory access is a separate,
+// verified semantic fact; a word does not become a pointer by numeric coincidence.
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد إذن_ذاكرة_نداء_مسير {
+    قراءة,
+    كتابة,
+    قراءة_وكتابة,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية نطاق_ذاكرة_نداء_مسير {
+    فهرس_الحجة: طبيعي,
+    // The actual machine argument and its semantic storage origin remain distinct.
+    المؤشر: معرف_قيمة_مسير,
+    الأصل: معرف_قيمة_مسير,
+    // Verified byte capacity of the live source allocation.
+    الطول: معرف_قيمة_مسير,
+    // Explicit maximum byte extent that the target OS call may access.
+    // Absent until the source/OS contract supplies this independent witness.
+    // This is NOT inferred from the allocation's capacity or syscall arguments.
+    المطلوب: اختياري معرف_قيمة_مسير,
+    الإذن: إذن_ذاكرة_نداء_مسير
+}
+
+// This is not an eighth machine argument. Only the frontend can produce the
+// witness from resolved canonical selector + enum constructor identities.
+@@اشتق(نسخ، استنساخ)
+عام بنية عقد_نواة_مسير {
+    المنشئ: معرف_رمز,
+    الترتيب: طبيعي,
+    المنتقي: معرف_دالة_مسير,
+    الرقم: معرف_قيمة_مسير
+}
+
+// Attestation is minted from Frontend-resolved RootID+ModuleKey+SymbolIDs,
+// never from the call's requested operation or a source-authored mask.
+عام بنية مصدر_عقد_نواة_مسير {
+    المنشئ: معرف_رمز,
+    الترتيب: طبيعي,
+    المنتقي: معرف_دالة_مسير,
+    التوقيع: توقيع_نداء_بدائي
+}
+
+// The table of a `dyn` value: one of the program's (its position in
+// برنامج_مسير.جداول_السمات), or the table of another `dyn` value (a
+// reborrow `&*b` of a `box dyn T`, which keeps b's table).
+@@اشتق(نسخ، استنساخ)
+عام تعداد جدول_مرجع_ديناميكي_مسير {
+    ثابت بنوع طبيعي,
+    من_قيمة بنوع معرف_قيمة_مسير,
+}
+
+// Ownership operations of initial MSIR (docs/en/internals/ownership-analysis.md).
+// They name a function-local place (مكان_محلي). The last three name an owner
+// place: one that owns the value stored in it and must destroy it. Lowering
+// states what the language does with the owner; it inserts no drop flag and
+// no conditional drop.
+//   تصريح   the declaration of a source local, at the point it executes: the
+//           local's place (owner or not) holds no value from here on. Its
+//           debug location is the declaration's.
+//   تهيئة   the place now holds a value its owner must destroy (after the
+//           store that initialized or assigned it)
+//   تسليم   the value left the owner: it was moved out or released
+//   إسقاط   a potential destruction obligation (a scope exit, an exit block,
+//           the old value before an assignment): destroy the value if the
+//           owner still holds it, after which it holds none
+// Drop elaboration (compiler/ssf/drop_elaboration.sn) replaces every one of
+// them, so finalized MSIR, the only MSIR a backend, the interpreter or
+// compile-time evaluation receives, holds none (verifier.sn).
+@@اشتق(نسخ، استنساخ)
+عام تعداد حدث_ملكية_مسير {
+    تصريح,
+    تهيئة,
+    تسليم,
+    إسقاط,
+}
+
+عام عرف انسخ_مملوكا_متجه_نطاق_ذاكرة_نداء_مسير(القيمة: &متجه نطاق_ذاكرة_نداء_مسير): متجه نطاق_ذاكرة_نداء_مسير {
+    ليكن الناتج: متغير متجه نطاق_ذاكرة_نداء_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, (*القيمة)[ف]);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_متجه_مصدر_عقد_نواة_مسير(القيمة: &متجه مصدر_عقد_نواة_مسير): متجه مصدر_عقد_نواة_مسير {
+    ليكن الناتج: متغير متجه مصدر_عقد_نواة_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_مصدر_عقد_نواة_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_مصدر_عقد_نواة_مسير(القيمة: &مصدر_عقد_نواة_مسير): مصدر_عقد_نواة_مسير {
+    ليكن الناتج: مصدر_عقد_نواة_مسير = {
+        المنشئ: (*القيمة).المنشئ,
+        الترتيب: (*القيمة).الترتيب,
+        المنتقي: (*القيمة).المنتقي,
+        التوقيع: انسخ_مملوكا_توقيع_نداء_بدائي(&(*القيمة).التوقيع)
+    };
+    أرجع الناتج;
+}

@@ -93,7 +93,7 @@
 // The canonical allocator interface (library/core/memory/allocator.sn) has
 // no names here: its three entry points are the functions marked
 // `@@global_alloc`, `@@global_realloc` and `@@global_dealloc`, which MSIR
-// lowering binds as a program fact (compiler/msir/semantic_lowering.sn,
+// lowering binds as a program fact (compiler/msir/codegen/module_builder.sn,
 // اربط_المخصص_العام_مسير); the backends then call those definitions for the
 // compiler's storage services. The operands and result are pointer-width
 // unsigned integers (linear-memory offsets on wasm32); 0 means allocation

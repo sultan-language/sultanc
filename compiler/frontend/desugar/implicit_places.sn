@@ -80,7 +80,7 @@
 // each made span starts two bytes into it, one byte longer than the one
 // before. Facts about the copy then belong to the calling function wherever
 // they are looked up by span, as those of a generic function's instances
-// are (msir/lowering/monomorphization.sn), and two calls that take the
+// are (msir/codegen/monomorphization.sn), and two calls that take the
 // same default have copies apart.
 عام بنية حالة_كتابة_ضمنية {
     المكتوبة: طبيعي,

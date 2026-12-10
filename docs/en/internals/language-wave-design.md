@@ -290,7 +290,7 @@ positions (`compiler/frontend/parser/types.sn`). A module qualifier is still not
 
 A receiver is an ordinary parameter: `&Self` borrows, `&mutable Self` borrows exclusively, `Self`
 consumes. A default body is a generic template that the template legality analysis
-(`compiler/msir/ssf/template_legality.sn`) checks before substitution, with `Self` and every type
+(`compiler/ssf/template_legality.sn`) checks before substitution, with `Self` and every type
 parameter neither `Copy` nor plain unless a bound says so ([6](#6-copy-and-clone)). No borrow rule is new.
 
 ### Diagnostics
@@ -315,7 +315,7 @@ parameter neither `Copy` nor plain unless a bound says so ([6](#6-copy-and-clone
 | Parser | `compiler/frontend/parser/declarations.sn`, `types.sn` | the trait item; projections; `?Sized` |
 | Names | `compiler/frontend/names/symbols.sn`, `declaration_collection.sn`, `name_context.sn` | Symbol kinds `سمة`, `نوع_مرتبط`; per-trait member tables |
 | Types | `compiler/frontend/types/type_model.sn`, `type_registry.sn`, `type_resolution.sn`, new `compiler/frontend/types/traits.sn` | trait references with arguments; projections and their normalization; defaults |
-| Templates | `compiler/msir/lowering/monomorphization.sn` | default bodies instantiated per implementing type |
+| Templates | `compiler/msir/codegen/monomorphization.sn` | default bodies instantiated per implementing type |
 | Tooling | `compiler/frontend/names/tooling_queries.sn`, `compiler/frontend/tooling_completion.sn` | traits in hover, outline, completion |
 | Formatter | `compiler/format/format.sn` | trait items, bounds, `where` |
 
@@ -486,7 +486,7 @@ that written form does.
 | AST, parser | `compiler/frontend/ast/declarations.sn`, `unit.sn`, `compiler/frontend/parser/declarations.sn` | `تصريح_تنفيذ`, `عنصر_وحدة.تنفيذ`, the owner field of `تصريح_دالة`; methods emitted as function items |
 | Names | `compiler/frontend/names/declaration_collection.sn`, `name_context.sn`, new `compiler/frontend/names/impl_table.sn` | the impl table per trait, the member table per type, `Self` in impl scopes |
 | Types | `compiler/frontend/types/semantic_pipeline.sn`, `call_signature.sn`, `traits.sn` | conformance, associated-type definitions, `Self` substitution |
-| Lowering | `compiler/msir/lowering/monomorphization.sn`, `functions.sn` | methods of generic impls as templates |
+| Lowering | `compiler/msir/codegen/monomorphization.sn`, `functions.sn` | methods of generic impls as templates |
 | Debug data | `compiler/debuginfo/function.sn`, `type_names.sn` | `Circle.area`, `Shape for Circle.area` |
 | Incremental | `compiler/frontend/incremental_analysis.sn` | an impl header is outside the bodies |
 | Formatter | `compiler/format/format.sn` | impl items |
@@ -688,7 +688,7 @@ A new solver (`compiler/frontend/types/trait_solver.sn`) proves obligations `X: 
   proved by the solver; a failure is `SULTANC-BOUND-NOT-SATISFIED` at the argument that fixed the type
   parameter, with the bound as a related span and, where the trait is derivable and the type is the
   program's own, a machine-applicable fix that adds `@@derive(…)`.
-- **At instantiation.** Monomorphization (`compiler/msir/lowering/monomorphization.sn`) substitutes the
+- **At instantiation.** Monomorphization (`compiler/msir/codegen/monomorphization.sn`) substitutes the
   type arguments and resolves each trait method call to the impl selected for the concrete types (static
   dispatch). For a built-in operand type and an operator trait it emits the machine operation
   ([10](#10-operator-traits)).
@@ -704,7 +704,7 @@ instantiates it ([Type system](../reference/type-system.md#comparison-operators)
    parameter, with a machine-applicable fix that adds the bound; the repository's std, alloc, core,
    tools, tests and examples apply the fixes, and then the compiler's sources.
 3. The warning becomes `SULTANC-BOUND-MISSING`, and the instantiation-time check (`عامل_غير_معرف_لنوع` in
-   `compiler/msir/lowering/model.sn`, reported by `compiler/msir/semantic_lowering.sn`) is removed.
+   `compiler/msir/codegen/value.sn`, reported by `compiler/msir/codegen/module_builder.sn`) is removed.
 
 ### Typing rules
 
@@ -741,8 +741,8 @@ inferred plain bound of today is replaced by the written `T: Copy` ([6](#6-copy-
 | AST, parser | `compiler/frontend/ast/declarations.sn`, `compiler/frontend/parser/declarations.sn` (`حلل_معاملات_نوع_تصريح`) | `قيود_النوع`, `where` clauses, associated-type arguments, `?` |
 | Names | `compiler/frontend/names/semantic_pipeline.sn` | bound names resolved to traits |
 | Types | new `compiler/frontend/types/trait_solver.sn`, `call_signature.sn`, `semantic_pipeline.sn`, `traits.sn` | the solver; bound checks at calls and definitions; deferred obligations; the legacy path, then its removal |
-| Lowering | `compiler/msir/lowering/monomorphization.sn` | impl selection per instance; built-in operators |
-| Lowering, removal | `compiler/msir/lowering/model.sn`, `expressions.sn`, `diagnostics.sn`, `compiler/msir/semantic_lowering.sn` | `عامل_غير_معرف_لنوع` removed in the last step |
+| Lowering | `compiler/msir/codegen/monomorphization.sn` | impl selection per instance; built-in operators |
+| Lowering, removal | `compiler/msir/codegen/value.sn`, `expressions.sn`, `diagnostics.sn`, `compiler/msir/codegen/module_builder.sn` | `عامل_غير_معرف_لنوع` removed in the last step |
 | Tooling | `compiler/frontend/tooling_completion.sn` | methods of bounds after `x.` |
 
 ### MSIR and backends
@@ -905,7 +905,7 @@ def main(): int {
   count's atomic increment, which lowering already emits when it duplicates one.
 - **`Clone`** produces an independent value. The compiler implements it for the built-in owning types
   (`string`, `vector T` with `T: Clone`, `box T`, tuples, `option`, `result`) with today's per-type clone
-  glue (`compiler/msir/lowering/ownership_glue.sn`); a struct or enum is `Clone` through
+  glue (`compiler/msir/codegen/ownership_glue.sn`); a struct or enum is `Clone` through
   `@@derive(Clone)` (member-wise) or a written impl. `clone(&x)` (`compiler/frontend/names/primitive_registry.sn`)
   becomes `clone<T: Clone>(value: &T): T`, which calls `Clone.clone`: calling it for a type that is not
   `Clone` is `SULTANC-BOUND-NOT-SATISFIED`.
@@ -913,7 +913,7 @@ def main(): int {
   of borrowed storage states `T: Copy` or clones. The inferred plain bound
   ([Ownership](../reference/ownership.md#generic-templates-inferred-plain-bounds)) is removed with its
   machinery (`قيد_معامل_نوع_عاديا`, `انشر_قيود_عادية_لتدفق`, `تحقق_قيود_عادية_لتدفق` in
-  `compiler/msir/ssf/template_legality.sn`). std's lookups that copy values (`map_get`,
+  `compiler/ssf/template_legality.sn`). std's lookups that copy values (`map_get`,
   `btree_map_keys`) gain `V: Copy` or `K: Copy`, and their `_cloned` variants `K: Clone`.
 - **Drop.** Whether a type has drop glue is unchanged: memory classification
   (`compiler/frontend/memory/memory_classification.sn`) still decides it. It gains a third class beside
@@ -959,10 +959,10 @@ introduced in three steps, each of which builds and self-hosts:
 
 `library/core/marker.sn`, `library/core/clone.sn` (new); `compiler/frontend/types/language_traits.sn`
 (built-in `Copy` and `Clone`); `compiler/frontend/memory/memory_classification.sn`, `memory_model.sn` (the
-move-only class, the `Copy` query); `compiler/msir/lowering/places.sn`, `expressions.sn`, `drops.sn` (copy
-or move decided by `Copy`); `compiler/msir/ssf/ownership_legality.sn` (moves of move-only values);
-`compiler/msir/ssf/template_legality.sn` (the inferred bound removed); `compiler/frontend/types/semantic_pipeline.sn`
-(the migration warning); `compiler/msir/lowering/ownership_glue.sn` (`Clone.clone` of built-ins mapped to
+move-only class, the `Copy` query); `compiler/msir/codegen/place.sn`, `expressions.sn`, `cleanup.sn` (copy
+or move decided by `Copy`); `compiler/ssf/ownership_legality.sn` (moves of move-only values);
+`compiler/ssf/template_legality.sn` (the inferred bound removed); `compiler/frontend/types/semantic_pipeline.sn`
+(the migration warning); `compiler/msir/codegen/ownership_glue.sn` (`Clone.clone` of built-ins mapped to
 clone glue, of `Copy` types to a load).
 
 ### MSIR and backends
@@ -1116,7 +1116,7 @@ trait table of (Shape, Circle)                       read-only data, one per (tr
   | drop glue or zero | size | align | Shape.area for Circle | Shape.describe (default, for Circle) |
 ```
 
-- Entry 0 is the concrete type's drop glue (`compiler/msir/lowering/ownership_glue.sn`), zero when it has
+- Entry 0 is the concrete type's drop glue (`compiler/msir/codegen/ownership_glue.sn`), zero when it has
   none; entries 1 and 2 are its size and alignment on the target (`compiler/backend/layout/layout_resolution.sn`).
 - Then one entry per method in the dynamic interface, in declaration order, supertraits first.
 - A table is keyed by the full trait reference (`Iterator<Item = int>`) and the concrete type.
@@ -1127,17 +1127,17 @@ trait table of (Shape, Circle)                       read-only data, one per (tr
 
 | Addition | Shape | Meaning |
 |---|---|---|
-| `برنامج_مسير.جداول_السمات` | `متجه جدول_سمة_مسير { السمة, المعاملات, النوع, المدمر, الدوال }` | the tables the program needs, built by monomorphization; each is a data object, as static environments are (`البيئات_الساكنة`, `compiler/msir/static_environments.sn`) |
+| `برنامج_مسير.جداول_السمات` | `متجه جدول_سمة_مسير { السمة, المعاملات, النوع, المدمر, الدوال }` | the tables the program needs, built by monomorphization; each is a data object, as static environments are (`البيئات_الساكنة`, `compiler/msir/transformations/interprocedural/static_closure_environments.sn`) |
 | `عملية_مسير.بناء_مرجع_ديناميكي` | `{ البيانات: value, الجدول: table index }` | the two-word value |
 | `هدف_نداء_مسير.مدخل_جدول` | `(value, entry index)` | a call through an entry; the first argument is the data address |
 | canonical type | `نوع_مقنن.ديناميكي (trait reference, auto traits)` | wrapped by `مرجع` and `صندوق` as any type |
 
-The data address is read with `استخراج_حقل` at index 0. Drop elaboration (`compiler/msir/drop_elaboration.sn`)
+The data address is read with `استخراج_حقل` at index 0. Drop elaboration (`compiler/ssf/drop_elaboration.sn`)
 destroys a `box dyn T` by calling entry 0, then freeing the storage with the size and alignment where the
-allocator takes them. The verifier (`compiler/msir/msir_verifier.sn`) checks table and entry indices, the
-trait of the value and the call's signature; the output policy (`compiler/msir/msir_consumer.sn`,
+allocator takes them. The verifier (`compiler/msir/intermediate_representation/verifier.sn`) checks table and entry indices, the
+trait of the value and the call's signature; the output policy (`compiler/msir/intermediate_representation/module.sn`,
 `دوال_مسير_مطلوبة_لمخرج`) treats functions named by a reachable table as reachable;
-`compiler/msir/msir_text.sn` prints both additions; the inliner may turn a call through a known table into
+`compiler/msir/intermediate_representation/assembly_writer.sn` prints both additions; the inliner may turn a call through a known table into
 a direct call.
 
 ### Backends
@@ -1149,7 +1149,6 @@ a direct call.
 | wasm32 native | a data segment of function table indices placed by element segments | `i32.load`, `call_indirect` with the method's type index |
 | LLVM | a constant global `{ ptr, iN, iN, ptr, … }` | load the entry, call with the method's function type |
 | checked interpreter | a vector of function IDs, no memory | the function ID looked up directly |
-| machine interpreter | data in its program image, as static environments (`compiler/interpreter/machine/machine_program.sn`) | as native code |
 
 The two-word value is laid out, passed and returned as a record of two pointers
 (`compiler/backend/layout/layout_resolution.sn`, `compiler/backend/abi/portable_abi.sn`,
@@ -1157,7 +1156,7 @@ The two-word value is laid out, passed and returned as a record of two pointers
 `compiler/backend/architectures/{x86_64,arm64,wasm32}/selector.sn`, the object writers under
 `compiler/backend/object/`, `compiler/backend/provider/llvm/{types,values,functions,module}.sn`,
 `compiler/interpreter/values/runtime_values.sn`, `execution/calls.sn`, `memory/memory.sn`,
-`machine/machine_program.sn`, `compiler/debuginfo/types.sn`.
+`compiler/debuginfo/types.sn`.
 
 ### Ownership and borrowing
 
@@ -1296,9 +1295,9 @@ while (true) {
 }
 ```
 
-with `continue` going to the next `next`. MSIR lowering (`compiler/msir/lowering/statements.sn`, a new
+with `continue` going to the next `next`. MSIR lowering (`compiler/msir/codegen/statement.sn`, a new
 `اخفض_لكل_في_إلى_مسير`) emits exactly that through the loop machinery of `while` (`اخفض_بينما_إلى_مسير`)
-and the arm binding of `match` (`compiler/msir/lowering/patterns.sn`). For the built-in collections and
+and the arm binding of `match` (`compiler/msir/codegen/pattern.sn`). For the built-in collections and
 ranges of built-in types the Type pass classifies the loop (`حقيقة_لكل_في`,
 `compiler/frontend/types/expression_types.sn`) and lowering emits a direct form instead, which behaves
 exactly as the std impl it stands for:
@@ -1323,7 +1322,7 @@ through a generic function over `IntoIterator`, and requires identical output.
 ### Borrows across the loop
 
 The iterator (or, in a direct form, the view) is a local live from the loop's entry to its exit, so the
-ownership analysis (`compiler/msir/ssf/borrow_flow.sn`, `borrow_liveness.sn`) sees its borrow across the
+ownership analysis (`compiler/ssf/borrow_flow.sn`, `borrow_liveness.sn`) sees its borrow across the
 whole body:
 
 - `for x in &v`: writing, appending to, moving or taking `&mutable` of `v` in the body is
@@ -1360,7 +1359,7 @@ statement.
 | Names | `compiler/frontend/names/semantic_pipeline.sn`, `extract_queries.sn`, `reference_queries.sn` | pattern names in the body's scope |
 | Types | `compiler/frontend/types/semantic_pipeline.sn`, `expression_types.sn`, `language_traits.sn` | range types, `IntoIterator` resolution, `حقيقة_لكل_في` |
 | Desugar, patterns | `compiler/frontend/desugar/implicit_places.sn`, `propagation.sn`, `compiler/frontend/pattern/semantic_pipeline.sn` | walks of the statement; the pattern checked irrefutable |
-| Lowering | `compiler/msir/lowering/statements.sn`, `places.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `borrow_events.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
+| Lowering | `compiler/msir/codegen/statement.sn`, `place.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `ownership_markers.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
 | Primitive | `compiler/frontend/names/primitive_registry.sn`, `compiler/interpreter/execution/primitives.sn` | the character decoder |
 | std | new `library/core/ops/range.sn`, `library/core/iter/iterator.sn`; impls in alloc and std | the types, traits, adapters and impls |
 
@@ -1465,7 +1464,7 @@ overlap. A user `Index` is safe code: a wrong index can trap, never produce a ba
 
 `compiler/frontend/types/semantic_pipeline.sn` (resolution order, literal typing),
 `compiler/frontend/types/language_traits.sn`, `compiler/frontend/types/expression_types.sn` and
-`compiler/frontend/desugar/implicit_places.sn` (the operator-call kind), `compiler/msir/lowering/monomorphization.sn`
+`compiler/frontend/desugar/implicit_places.sn` (the operator-call kind), `compiler/msir/codegen/monomorphization.sn`
 (built-in instances to operations), new `library/core/ops/arithmetic.sn`, `bits.sn`, `compare.sn`,
 `index.sn`.
 
@@ -1704,7 +1703,7 @@ traits, trapping `+ - * <<` on overflow, wrapping and checked forms in `core/mat
 **Diagnostics.** None new.
 
 **Compiler and backends.** The lexer's literal payload (`compiler/frontend/lexer/numbers.sn`, `values.sn`)
-and MSIR's integer constants (`ثابت_مسير`, `compiler/msir/msir_model.sn`) widen to 128 bits (two 64-bit
+and MSIR's integer constants (`ثابت_مسير`, `compiler/msir/intermediate_representation/module.sn`) widen to 128 bits (two 64-bit
 halves). Size 16 and alignment 16 on every target, as the platforms' C ABIs give their 128-bit integer
 (`compiler/backend/layout/layout_resolution.sn`); passed in a register pair or memory
 (`compiler/backend/abi/`, `architectures/*/systems/*/abi_rules.sn`). Native x86_64 and arm64 lower add and
@@ -1736,7 +1735,7 @@ fill 128 bits `` / `` `حزمة<ع32، 3>` ليس شكلا مدعوما: يجب 
 existing slice-bounds failure at run time.
 
 **Compiler and backends.** `نوع_مقنن.حزمة (lane type, count)` (`type_model.sn`); MSIR operations
-`حساب_حزمة`, `مقارنة_حزمة`, `استخراج_مسار`, `إدراج_مسار`, `تعميم_مسار` (`msir_model.sn`, verifier, text).
+`حساب_حزمة`, `مقارنة_حزمة`, `استخراج_مسار`, `إدراج_مسار`, `تعميم_مسار` (`msir/intermediate_representation/module.sn`, verifier, text).
 x86_64 lowers to SSE2 (the baseline; `i32` lane multiply, SSE4.1's `PMULLD`, is expanded), arm64 to NEON,
 LLVM to `<N x T>`, wasm32 to SIMD128 when the target enables it and to lane loops otherwise; both
 interpreters loop over the lanes. Size and alignment 16; passed in a vector register where the platform does.
@@ -1841,7 +1840,7 @@ let p: result string, fmt_error = format("{v:?}");     // v: version, which deri
   literal.
 - **Files.** `compiler/frontend/names/semantic_pipeline.sn` (placeholder names),
   `compiler/frontend/types/semantic_pipeline.sn` and `compiler/frontend/desugar/implicit_places.sn` (the
-  format-capture kind), `compiler/msir/lowering/expressions.sn` (`أصدر_تحقق_تنسيق_خفض`, unchanged in role),
+  format-capture kind), `compiler/msir/codegen/expression.sn` (`أصدر_تحقق_تنسيق_خفض`, unchanged in role),
   `library/alloc/fmt/fmt.sn`.
 - **Tests.** `tests/{ar,en}/stdlib/fmt/named_arguments.sn`, `captured_arguments.sn` (locals, parameters,
   constants, Arabic names, `Display` and `Debug` types), `reject_format_unknown_name.sn`,

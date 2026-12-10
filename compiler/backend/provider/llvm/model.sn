@@ -1,8 +1,18 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.backend.provider.llvm.ffi.types;
 استورد compiler.frontend.types.type_identity;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_model;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.backend.target.runtime_service_model;
 استورد compiler.backend.target.target_model;
@@ -53,7 +63,7 @@
     فاي_الكتل: متجه متجه اختياري مرجع_قيمة_إل_إل_في_إم,
     بيئة_الإغلاق: اختياري مرجع_قيمة_إل_إل_في_إم,
     عنوان_الناتج_غير_المباشر: اختياري مرجع_قيمة_إل_إل_في_إم,
-    // مخازن_ثابتة_للنداء_مسير (compiler/msir/msir_copies.sn): the values a
+    // مخازن_ثابتة_للنداء_مسير (compiler/msir/transformations/scalar/memory_copy_optimizer.sn): the values a
     // hidden reference may pass by the address of their own storage.
     الثابتة: متجه منطقي
 }
@@ -74,6 +84,9 @@
     آلة_الهدف: مرجع_آلة_هدف_إل_إل_في_إم,
     بيانات_الهدف: مرجع_بيانات_هدف_إل_إل_في_إم,
     الأنواع: متجه اختياري قيد_نوع_إل_إل_في_إم,
+    // The LLVM type of each MSIR type, by its position in the module's type
+    // context (types.sn), built once.
+    أنواع_مسير: متجه اختياري مرجع_نوع_إل_إل_في_إم,
     الدوال: متجه اختياري قيد_دالة_إل_إل_في_إم,
     الدوال_الخارجية: متجه اختياري قيد_دالة_خارجية_إل_إل_في_إم,
     العوام: متجه اختياري قيد_عام_إل_إل_في_إم,
@@ -156,7 +169,7 @@
     الموقع: اختياري نطاق_مصدر_تشخيص
 }
 
-// Selection vector from compiler/msir/msir_consumer.sn
+// Selection vector from compiler/msir/intermediate_representation/module.sn
 // (كل_دوال_مسير_مطلوبة / دوال_مسير_تنفيذية_مطلوبة), indexed by MSIR function id.
 عام عرف دالة_إل_إل_في_إم_مطلوبة(
     المطلوبة: &متجه منطقي,

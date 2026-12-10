@@ -11,7 +11,7 @@
 استورد compiler.backend.object.debug_payload;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.backend.codegen.debug.model;
 استورد compiler.backend.codegen.call_frame_information;
 استورد compiler.frontend.types.type_registry;
@@ -21,7 +21,7 @@
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.target.target_model;
 استورد compiler.runtime.primitive_runtime_abi;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.frontend.types.type_context;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.مجموعات.خريطة;

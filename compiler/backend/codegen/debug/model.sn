@@ -29,6 +29,9 @@
     // (index). With the flag set the local holds the address of the value's
     // storage in linear memory (an aggregate); otherwise it is the value.
     محلي_ويب_أسمبلي بنوع (طبيعي, منطقي),
+    // A value known at compile time (an MSIR constant the variable is bound
+    // to): no storage holds it, the debugger shows the value itself.
+    ثابت بنوع عدد,
 }
 
 // A source variable is independent from storage. Transitions are keyed by the

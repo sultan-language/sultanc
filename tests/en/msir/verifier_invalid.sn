@@ -2,14 +2,24 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/msir/verifier_invalid.sn
-// The canonical verifier (msir_verifier.sn, تحقق_برنامج_مسير) rejects corrupted
+// The canonical verifier (verifier.sn, تحقق_برنامج_مسير) rejects corrupted
 // MSIR programs: a missing value or block, a duplicate value, mismatched Types,
 // wrong branch arguments, a missing terminator, a malformed aggregate, a use
 // before its definition and invalid dominance.
-import compiler.msir.msir_model;
-import compiler.msir.identifiers;
-import compiler.msir.msir_builder;
-import compiler.msir.msir_verifier;
+import compiler.msir.intermediate_representation.constants;
+import compiler.msir.intermediate_representation.global_variable;
+import compiler.msir.intermediate_representation.instruction_types;
+import compiler.msir.intermediate_representation.debug_location;
+import compiler.msir.intermediate_representation.instructions;
+import compiler.msir.intermediate_representation.instruction;
+import compiler.msir.intermediate_representation.basic_block;
+import compiler.msir.intermediate_representation.function;
+import compiler.msir.intermediate_representation.attributes;
+import compiler.msir.intermediate_representation.metadata;
+import compiler.msir.intermediate_representation.module;
+import compiler.msir.intermediate_representation.value;
+import compiler.msir.intermediate_representation.instruction_builder;
+import compiler.msir.intermediate_representation.verifier;
 import compiler.frontend.types.type_identity;
 import compiler.frontend.types.type_context;
 import compiler.frontend.types.type_registry;
@@ -80,7 +90,7 @@ def test_result_type_mismatch(): bool {
     let bool_type: معرف_نوع = قنن_نوعا_بدائيا(&mutable types, نوع_بدائي_مقنن.منطقي());
     let program: mutable برنامج_مسير = basic_program(&mutable types);
     // The result's Type lives in the function's value table (C1).
-    program.الدوال[0].القيم[0].النوع := bool_type;
+    program.الدوال[0].القيم[0].المصدر := bool_type;
     return is_rejected(&program, &types);
 }
 
@@ -191,13 +201,20 @@ def test_use_before_definition(): bool {
             &mutable program, &build, function, block, عملية_حساب_صحيح.جمع(), left, right, int_type
         )
     );
-    اختم_بإرجاع_مسير(&mutable program, &build, function, block, option.some(result));
+    // A second instruction reads the first; constants are operands, not
+    // instructions, so the two instructions are what can be reordered.
+    let second: معرف_قيمة_مسير = test_value(
+        أصدر_حسابا_صحيحا_مسير(
+            &mutable program, &build, function, block, عملية_حساب_صحيح.جمع(), result, left, int_type
+        )
+    );
+    اختم_بإرجاع_مسير(&mutable program, &build, function, block, option.some(second));
     عين_دالة_بدء_برنامج_مسير(&mutable program, function);
 
-    let right_constant_instruction: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&program.الدوال[0].الكتل[0].التعليمات[1]);
-    let add_instruction: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&program.الدوال[0].الكتل[0].التعليمات[2]);
-    program.الدوال[0].الكتل[0].التعليمات[1] := add_instruction;
-    program.الدوال[0].الكتل[0].التعليمات[2] := right_constant_instruction;
+    let first_instruction: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&program.الدوال[0].الكتل[0].التعليمات[0]);
+    let second_instruction: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&program.الدوال[0].الكتل[0].التعليمات[1]);
+    program.الدوال[0].الكتل[0].التعليمات[0] := second_instruction;
+    program.الدوال[0].الكتل[0].التعليمات[1] := first_instruction;
 
     return is_rejected(&program, &types);
 }
@@ -219,8 +236,15 @@ def test_invalid_dominance(): bool {
     let left_edge: حافة_مسير = { الهدف: left_block, الحجج: [] };
     let right_edge: حافة_مسير = { الهدف: right_block, الحجج: [] };
     اختم_بفرع_شرطي_مسير(&mutable program, &build, function, entry, condition, left_edge, right_edge);
-    let left_value: معرف_قيمة_مسير = test_value(
+    // An instruction of the left block (a constant has no block: it is an
+    // operand that dominates every use).
+    let left_constant: معرف_قيمة_مسير = test_value(
         أصدر_ثابتا_مسير(&mutable program, &build, function, left_block, ثابت_مسير.صحيح_موقع(42), int_type)
+    );
+    let left_value: معرف_قيمة_مسير = test_value(
+        أصدر_حسابا_صحيحا_مسير(
+            &mutable program, &build, function, left_block, عملية_حساب_صحيح.جمع(), left_constant, left_constant, int_type
+        )
     );
     اختم_بإرجاع_مسير(&mutable program, &build, function, left_block, option.some(left_value));
     اختم_بإرجاع_مسير(&mutable program, &build, function, right_block, option.some(left_value));

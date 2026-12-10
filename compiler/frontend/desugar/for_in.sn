@@ -520,7 +520,7 @@
     // The loop spans every node made here ([for + 1, for + 1 + k], k below
     // حد_نطاقات_لكل_في): where that runs past the function's own span, the
     // instances of a generic function find those nodes' facts through it
-    // (msir/lowering/monomorphization.sn, أضف_نطاقات_مولدة_عبارة_خفض).
+    // (msir/codegen/monomorphization.sn, أضف_نطاقات_مولدة_عبارة_خفض).
     ليكن الحلقة: عبارة = عبارة.طالما(نطاق_لكل_في(النطاق, حد_نطاقات_لكل_في()), الشرط, كتلة_الحلقة);
     ألحق(الخارجية, صندوق_عبارة_لكل_في(الحلقة));
     ليكن كتلة_الخارجية: كتلة_عبارات = كتلة_لكل_في(نطاق_تال_لكل_في(&متغير الباني), الخارجية);

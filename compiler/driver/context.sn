@@ -2,12 +2,12 @@
 استورد compiler.driver.source_inputs;
 استورد compiler.frontend.cancellation;
 استورد compiler.frontend.semantic_pipeline;
-استورد compiler.msir.semantic_lowering;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_consumer;
+استورد compiler.msir.codegen.module_builder;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.layout.layout_model;
@@ -166,6 +166,24 @@
                 الإلغاء, حالة_المسير
             );
             أرجع اختياري.موجود(التالي);
+        }
+        | _ -> { أرجع اختياري.لا_شيء(); };
+    };
+}
+
+// A program read from MSIR text (`sultanc foo.msir`) has no frontend: its
+// MSIR is ready straight after the setup, as LLVM's reader gives a module
+// without a front end.
+عام عرف ثبت_مسير_مقروء_التجميع(
+    السياق: سياق_التجميع,
+    الحمولة: حمولة_مسير_مخفضة
+): اختياري سياق_التجميع {
+    طابق السياق مع
+    | { الإلغاء: الإلغاء, الحالة: الحالة } -> {
+        طابق الحالة مع
+        | حالة_سياق_التجميع.نقل_إعداد -> {
+            ليكن حالة_المسير: حالة_سياق_التجميع = حالة_سياق_التجميع.مسير_جاهز(الحمولة);
+            أرجع اختياري.موجود(ابن_سياق_تجميع_بحالة(الإلغاء, حالة_المسير));
         }
         | _ -> { أرجع اختياري.لا_شيء(); };
     };

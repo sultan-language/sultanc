@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/ar/language/surface/hidden_reference_drops.sn
 // An owning record larger than 16 bytes passed as a hidden reference
-// (compiler/msir/msir_copies.sn) is still dropped exactly once, where it was
+// (compiler/msir/transformations/scalar/memory_copy_optimizer.sn) is still dropped exactly once, where it was
 // before: a moved argument by its new owner, the callee (on every return
 // path, and in the arm of a match on the parameter); a cloned argument's
 // copy by the callee and the original by the caller; a parameter the callee

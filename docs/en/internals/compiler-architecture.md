@@ -17,8 +17,10 @@ source
   -> modules and names           compiler/frontend/module_loading, names
   -> types and patterns          compiler/frontend/types, pattern
   -> memory classification       compiler/frontend/memory
-  -> semantic lowering           compiler/msir/lowering
-  -> MSIR + verifier, ownership   compiler/msir (ssf/, drop_elaboration)
+  -> MSIR generation             compiler/msir/codegen
+  -> MSIR + verifier              compiler/msir/intermediate_representation
+  -> ownership, drop elaboration  compiler/ssf (on MSIR, first)
+  -> optimization pipeline        compiler/msir/passes, analysis, transformations
   -> code generation             compiler/backend (Native or LLVM provider), or the interpreter
   -> object files                compiler/backend/object
   -> linker                      compiler/link
@@ -48,9 +50,12 @@ identities and have no language-specific semantic paths.
 | `compiler/frontend/pattern` | Pattern semantics, exhaustiveness and reachability |
 | `compiler/frontend/memory` | Memory classification and ownership properties |
 | `compiler/frontend/semantic_pipeline.sn` | Runs the frontend stages in order and collects their diagnostics |
-| `compiler/msir` | The verified, target-neutral execution representation, its lowering, optimizer, promotion and verifier |
-| `compiler/backend/target` | Target identity, registry and platform/backend composition, runtime query contexts |
-| `compiler/backend/layout`, `abi` | Physical type layout; calling conventions and ABI classification |
+| `compiler/msir` | The verified, target-neutral IR, laid out as LLVM lays out its own: `intermediate_representation/` (the IR: values, constants, instructions, blocks, functions, the module, the builder, the verifier, the text writer; llvm/IR), `analysis/` (llvm/Analysis), `transformations/` with `utilities/`, `scalar/`, `instruction_combining/` and `interprocedural/` (llvm/Transforms), `passes/` (the -O0 to -O3 pipelines; llvm/Passes) |
+| `compiler/msir/codegen` | SultanC to MSIR (a frontend's code generation into LLVM IR): module and function generation, expressions, statements, places, patterns, cleanups, ownership glue and markers, runtime checks, monomorphization |
+| `compiler/ssf` | The ownership and borrow checks and drop elaboration, run on MSIR before any optimization |
+| `compiler/runtime/wide_integer.sn`, `compiler/interpreter/operations/float_software.sn` | Arbitrary-precision integers and software floats for the compiler's own use |
+| `compiler/target` | Target identity, registry and platform/backend composition, runtime query contexts (shared by the frontend, MSIR, the interpreter and the backends, as llvm/Target) |
+| `compiler/backend/layout`, `compiler/backend/abi` | Physical type layout (as LLVM's DataLayout); calling conventions and ABI classification |
 | `compiler/backend/codegen` | Architecture-neutral selection, allocation and liveness machinery |
 | `compiler/backend/architectures` | Instruction selection and machine encoding per architecture |
 | `compiler/backend/provider` | The `native` and `llvm` code-generation providers |

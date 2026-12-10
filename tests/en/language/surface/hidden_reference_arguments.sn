@@ -5,7 +5,7 @@
 // A record larger than the hidden-reference threshold (8 bytes on x86-64,
 // 16 on AArch64) is passed between SultanC functions as a hidden reference
 // (the address of storage the caller keeps unchanged for
-// the call; compiler/msir/msir_copies.sn, مخازن_ثابتة_للنداء_مسير), yet an
+// the call; compiler/msir/transformations/scalar/memory_copy_optimizer.sn, مخازن_ثابتة_للنداء_مسير), yet an
 // argument keeps value semantics: a callee that changes its parameter
 // changes its own copy; the same record passed twice is two equal values;
 // a record also changed through a reference, a global, or a box during the

@@ -109,8 +109,7 @@ The fallbacks keep every result defined where an instruction alone would not:
 - On ARMv6-M (Cortex-M0, LLVM only), which has no `CLZ` and no 64-bit shift instruction, the counts are
   population counts of masked values and the rotations explicit shifts, so no run-time routine is called.
 
-The interpreters compute every operation on the value's bits (`compiler/interpreter/execution/primitives.sn`,
-the machine interpreter's op 4 codes 17 to 22 and op 122 in `compiler/interpreter/machine/`).
+The interpreter computes every operation on the value's bits (`compiler/interpreter/execution/primitives.sn`).
 
 ## Compile-time evaluation
 

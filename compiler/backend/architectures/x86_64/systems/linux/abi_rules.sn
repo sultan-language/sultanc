@@ -426,7 +426,7 @@
 }
 
 // SultanC's internal convention on x86-64 (see حل_خطة_واجهة_دالة_بمستوى_للهدف
-// in target/target_abi_resolution.sn): the SysV placement, except that an
+// in backend/target/target_abi_resolution.sn): the SysV placement, except that an
 // aggregate argument larger than الحد bytes travels as a hidden reference,
 // the address of storage the caller keeps unchanged for the call, in the
 // next INTEGER register or an 8-byte stack slot (as AAPCS64 passes a

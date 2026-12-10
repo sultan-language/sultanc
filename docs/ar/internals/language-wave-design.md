@@ -426,7 +426,7 @@
 
 شجرة النحو والمحلل (`قيود_النوع`، `حيث`، `؟`)، والأسماء، والجديد `trait_solver.sn` و`call_signature.sn`
 و`semantic_pipeline.sn` و`traits.sn`، و`monomorphization.sn`، ثم الإزالة من `model.sn` و`expressions.sn`
-و`diagnostics.sn` و`semantic_lowering.sn`.
+و`diagnostics.sn` و`module_builder.sn`.
 
 ### MSIR والخلفيات
 
@@ -546,7 +546,7 @@
 ### تغييرات المترجم
 
 `library/core/marker.sn` و`clone.sn` (جديدان)، و`language_traits.sn`، و`memory_classification.sn` و`memory_model.sn`،
-و`places.sn` و`expressions.sn` و`drops.sn`، و`ownership_legality.sn`، و`template_legality.sn`، و`ownership_glue.sn`.
+و`place.sn` و`expressions.sn` و`cleanup.sn`، و`ownership_legality.sn`، و`template_legality.sn`، و`ownership_glue.sn`.
 
 ### MSIR والخلفيات
 
@@ -673,7 +673,7 @@
 ### تغييرات المترجم
 
 `parser/types.sn`، و`type_model.sn` و`type_registry.sn`، والتحويل في `compatibility.sn`، وأمان الكائن في `traits.sn`،
-وتصنيف الذاكرة؛ والخفض (`expressions.sn`، `monomorphization.sn`، `drops.sn`، `ownership_glue.sn`)؛ وMSIR (النموذج
+وتصنيف الذاكرة؛ والخفض (`expressions.sn`، `monomorphization.sn`، `cleanup.sn`، `ownership_glue.sn`)؛ وMSIR (النموذج
 والباني والمتحقق والنص والمستهلك وتفصيل الإسقاط).
 
 ### MSIR والخلفيات
@@ -761,7 +761,7 @@
 ### تغييرات المترجم
 
 شجرة النحو والمحلل (`عبارة.لكل_في`، المديات قيمًا)، والأسماء، والأنواع (`حقيقة_لكل_في`)، والتحليل والأنماط،
-والخفض (`statements.sn`، `places.sn`، `functions.sn`، `patterns.sn`، `ownership_glue.sn`، `borrow_events.sn`،
+والخفض (`statements.sn`، `place.sn`، `functions.sn`، `patterns.sn`، `ownership_glue.sn`، `ownership_markers.sn`،
 `monomorphization.sn`)، والبدائي، و`library/core/ops/range.sn` و`library/core/iter/iterator.sn`.
 
 ### MSIR والخلفيات

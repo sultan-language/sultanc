@@ -415,7 +415,7 @@
 // (x86-64, arm64, wasm32) lower only element sizes 1, 2, 4 and 8, so the
 // contract stays at those integers; a record of numbers (any size) and the
 // 128-bit integers are not admitted here. Copy glue
-// (msir/lowering/ownership_glue.sn) asks this same predicate before it copies
+// (msir/codegen/ownership_glue.sn) asks this same predicate before it copies
 // a vector with one extend, so the code it generates always satisfies this
 // rule and the MSIR verifier, which checks it again.
 عام عرف هل_عنصر_صالح_لإلحاق_نطاق_متجه(الأنواع: &سجل_أنواع, نوع_العنصر: معرف_نوع): منطقي {

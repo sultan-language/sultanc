@@ -1,0 +1,88 @@
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.transformations.utilities.value_mapper;
+استورد compiler.msir.transformations.utilities.cloning;
+استورد compiler.msir.transformations.utilities.promote_memory_to_register;
+استورد compiler.msir.transformations.utilities.memory_to_register;
+استورد compiler.msir.transformations.utilities.inline_function;
+استورد compiler.msir.transformations.interprocedural.inliner;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.analysis.memory_dependence_analysis;
+استورد compiler.frontend.types.type_identity;
+
+// Control-flow simplification, after inlining in the optimization pipeline
+// (pass_builder_pipelines.sn):
+// - jump threading: an edge into a block that only branches (it may also
+//   define constants) goes straight to where that block would go when the
+//   block jumps unconditionally, or branches on a parameter the edge passes
+//   a constant for. `&&`, `||` and `!` lower to such blocks with a bool
+//   parameter, so a known operand no longer travels through a parameter and
+//   a test;
+// - a compare of two integer constants becomes its bool, and a conditional
+//   branch on a constant becomes a jump;
+// - a jump to a block that only returns returns itself;
+// - a block entered from only one other block's jump is merged into it (an
+//   inlined callee's entry and return, the join of a `&&` whose other side
+//   was threaded away), so a compare that ends it feeds its branch directly;
+// - unreachable blocks are dropped;
+// - block parameters that are copies of one value, duplicates of another
+//   parameter or read by nothing are removed (below);
+// - repeated pure expressions are computed once (below).
+// A merged block's parameters become the values passed to it; the function
+// is renumbered densely at the end. The verifier checks the result.
+
+// Adds (or removes) one use of value ق to الاستخدامات.
+عام عرف عدل_استخدام_تدفق(الاستخدامات: &متغير متجه طبيعي, ق: طبيعي, زيادة: منطقي): فراغ {
+    إذا (ق >= (الطول(*الاستخدامات) مثل طبيعي)) { أرجع; };
+    إذا (زيادة) { (*الاستخدامات)[ق] := (*الاستخدامات)[ق] + 1; }
+    وإلا إذا ((*الاستخدامات)[ق] > 0) { (*الاستخدامات)[ق] := (*الاستخدامات)[ق] - 1; };
+}
+
+عام عرف عدل_استخدامات_حافة_تدفق(الاستخدامات: &متغير متجه طبيعي, الحافة: &حافة_مسير, زيادة: منطقي): فراغ {
+    ليكن ج: متغير طبيعي = 0;
+    طالما (ج < (الطول((*الحافة).الحجج) مثل طبيعي)) {
+        عدل_استخدام_تدفق(الاستخدامات, (*الحافة).الحجج[ج].القيمة, زيادة);
+        ج := ج + 1;
+    }
+}
+
+// Adds (or removes) a terminator's uses to الاستخدامات (its condition and
+// edge arguments, read in place).
+عام عرف عدل_استخدامات_منهي_تدفق(الاستخدامات: &متغير متجه طبيعي, المنهي: &اختياري منهي_مسير, زيادة: منطقي): فراغ {
+    طابق *المنهي مع
+    | اختياري.موجود(م) -> {
+        طابق م مع
+        | منهي_مسير.فرع(الحافة) -> { عدل_استخدامات_حافة_تدفق(الاستخدامات, &الحافة, زيادة); }
+        | منهي_مسير.فرع_شرطي(الشرط, الصواب, الخطأ) -> {
+            عدل_استخدام_تدفق(الاستخدامات, الشرط.القيمة, زيادة);
+            عدل_استخدامات_حافة_تدفق(الاستخدامات, &الصواب, زيادة);
+            عدل_استخدامات_حافة_تدفق(الاستخدامات, &الخطأ, زيادة);
+        }
+        | منهي_مسير.فرع_متعدد(الفرع) -> {
+            عدل_استخدام_تدفق(الاستخدامات, الفرع.المميز.القيمة, زيادة);
+            عدل_استخدامات_حافة_تدفق(الاستخدامات, &الفرع.الافتراضي, زيادة);
+            ليكن ف: متغير طبيعي = 0;
+            طالما (ف < (الطول(الفرع.الحالات) مثل طبيعي)) {
+                عدل_استخدامات_حافة_تدفق(الاستخدامات, &الفرع.الحالات[ف].الحافة, زيادة);
+                ف := ف + 1;
+            }
+        }
+        | _ -> { };
+    }
+    | اختياري.لا_شيء -> { };
+}
+

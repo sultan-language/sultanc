@@ -2,17 +2,27 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/msir/pipeline_level.sn
-// The optimization pipeline's level (msir_optimization_pipeline.sn,
+// The optimization pipeline's level (pass_builder_pipelines.sn,
 // مستوى_تحسين_مسير): at بلا (-O0) no pass runs and the call to a small
 // callee stays; at منخفض (-O1) the call stays too (no inlining); at افتراضي
 // (-O2) the callee is inlined, the caller is reported changed, and the
 // result verifies.
-import compiler.msir.msir_model;
-import compiler.msir.identifiers;
-import compiler.msir.msir_builder;
-import compiler.msir.msir_verifier;
-import compiler.msir.msir_optimization_pipeline;
-import compiler.msir.debug_contract;
+import compiler.msir.intermediate_representation.constants;
+import compiler.msir.intermediate_representation.global_variable;
+import compiler.msir.intermediate_representation.instruction_types;
+import compiler.msir.intermediate_representation.debug_location;
+import compiler.msir.intermediate_representation.instructions;
+import compiler.msir.intermediate_representation.instruction;
+import compiler.msir.intermediate_representation.basic_block;
+import compiler.msir.intermediate_representation.function;
+import compiler.msir.intermediate_representation.attributes;
+import compiler.msir.intermediate_representation.metadata;
+import compiler.msir.intermediate_representation.module;
+import compiler.msir.intermediate_representation.value;
+import compiler.msir.intermediate_representation.instruction_builder;
+import compiler.msir.intermediate_representation.verifier;
+import compiler.msir.passes.pass_builder_pipelines;
+import compiler.msir.intermediate_representation.debug_information_metadata;
 import compiler.frontend.types.type_identity;
 import compiler.frontend.types.type_context;
 import compiler.frontend.types.type_registry;

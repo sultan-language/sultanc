@@ -3,7 +3,7 @@
 استورد compiler.backend.codegen.selection_contract;
 استورد compiler.backend.abi.abi_model;
 استورد compiler.runtime.primitive_identity;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // أساس x86_64 يبقى ISA مستقلا. ستضاف قيود two-address وFLAGS وModRM/SIB عند تنفيذ منتقيه.
 @@اشتق(نسخ، استنساخ)
@@ -29,7 +29,11 @@
     الأساس: اختياري معرف_سجل_افتراضي,
     الفهرس: اختياري معرف_سجل_افتراضي,
     المقياس: طبيعي,
-    الإزاحة: عدد
+    الإزاحة: عدد,
+    // A local slot (its MSIR identity) the address is relative to, in place
+    // of a base register, as LLVM's frame index: the encoder makes it the
+    // stack pointer plus the slot's offset (eliminateFrameIndex).
+    الموضع: اختياري طبيعي
 }
 
 عام بنية قيمة_واجهة_إكس_ستة_وثمانون_أربعة_وستون_منتقاة {
@@ -257,6 +261,11 @@
     تخصيص_صندوق_إكس بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي),
     تحميل_إكس بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون, طبيعي, منطقي),
     تخزين_إكس بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون, طبيعي),
+    // A store of a constant (address, the value's bit pattern, size 1/2/4/8),
+    // MOV r/m, imm (LLVM's MOV8mi..MOV64mi32): 8 bytes only when the value
+    // is a sign-extended 32-bit immediate. Only the native allocation path's
+    // simplification makes it.
+    تخزين_فوري_إكس بنوع (عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون, طبيعي, طبيعي),
     // A load or store of a word of a defined global, addressed from RIP
     // (register, global, byte offset, size 1/2/4/8[, signed]): the global's
     // address needs no register of its own. Only the native allocation

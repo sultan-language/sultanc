@@ -4,7 +4,7 @@
 // نظير: tests/ar/language/closures/static_environment_no_allocation.sn
 // A function value that captures nothing (a named function used as a value,
 // or a closure with no captures) is its function's one static environment
-// (compiler/msir/static_environments.sn): building, copying, passing,
+// (compiler/msir/transformations/interprocedural/static_closure_environments.sn): building, copying, passing,
 // returning and calling it allocates nothing. 10^5 rounds leave this
 // thread's allocation count where it was.
 import std.os.allocation;

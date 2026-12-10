@@ -55,7 +55,7 @@ then uses them as follows.
 
 | Target format | Behavior |
 |---|---|
-| WebAssembly | Both the native wasm writer and the LLVM provider (`wasm-import-module` and `wasm-import-name`) import the function from the declared module, with an explicit import name. A declaration with no module imports from `env`, the default of wasm-ld and clang. The wasm linker imports undefined functions from the module their object names; wasm objects carry their modules themselves. |
+| WebAssembly | Both the native wasm writer and the LLVM provider (`wasm-import-module` and `wasm-import-name`) import the function from the declared module, with an explicit import name. A declaration with no module imports from `env`, the default of wasm-ld and of the C toolchains for wasm. The wasm linker imports undefined functions from the module their object names; wasm objects carry their modules themselves. |
 | PE/COFF | The driver records each declared (symbol, DLL) pair in the link plan (`compiler/link/model.sn`, `استيراد_مكتبة_مصرح_ربط`). The COFF linker turns every undefined symbol with a declared DLL into an import of that DLL (`استورد_رموز_مصرحة_كوف_في_السياق`, `compiler/link/coff/directives.sn`). This needs no import library. |
 | Mach-O | An undefined symbol binds to the ordinal of the dylib its declaration names (`ترتيب_مكتبة_رمز_ماتشو`, `compiler/link/macho/final_image.sn`). A declared dylib is loaded only when one of its functions is imported. Without a declared library a symbol binds to libSystem, always ordinal 1, which is sound because libSystem is the macOS system interface. |
 | ELF | The declared library has no effect. Externals resolve against the link inputs (`-l c` and so on). std declares no extern on Linux, Android or FreeBSD. |

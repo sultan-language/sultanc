@@ -20,8 +20,10 @@ source
   -> modules and names           compiler/frontend/module_loading, names
   -> types and patterns          compiler/frontend/types, pattern
   -> memory classification       compiler/frontend/memory
-  -> semantic lowering           compiler/msir/lowering
-  -> MSIR + verifier, ownership   compiler/msir (ssf/, drop_elaboration)
+  -> MSIR generation             compiler/msir/codegen
+  -> MSIR + verifier              compiler/msir/intermediate_representation
+  -> ownership, drop elaboration  compiler/ssf (on MSIR, first)
+  -> optimization pipeline        compiler/msir/passes, analysis, transformations
   -> code generation             compiler/backend (Native or LLVM provider), or the interpreter
   -> object files                compiler/backend/object
   -> linker                      compiler/link
@@ -53,9 +55,12 @@ source
 | `compiler/frontend/pattern` | دلالة الأنماط، والشمول، وقابلية الوصول |
 | `compiler/frontend/memory` | تصنيف الذاكرة وخصائص الملكية |
 | `compiler/frontend/semantic_pipeline.sn` | يشغّل مراحل الواجهة الأمامية بالترتيب ويجمع رسائل التشخيص الصادرة عنها |
-| `compiler/msir` | تمثيل التنفيذ المتحقَّق منه والمحايد تجاه الهدف، وخفضه، ومحسِّنه، والترقية، ومتحقِّقه |
-| `compiler/backend/target` | هوية الهدف، وسجل الأهداف، وتركيب المنصة والخلفية، وسياقات استعلام وقت التشغيل |
-| `compiler/backend/layout`, `abi` | التخطيط الفعلي للأنواع؛ واصطلاحات النداء وتصنيف الواجهة الثنائية (ABI) |
+| `compiler/msir` | التمثيل الوسيط المتحقَّق منه والمحايد تجاه الهدف، مرتبًا كما يرتّب LLVM تمثيله: `intermediate_representation/` (التمثيل نفسه: القيم والثوابت والتعليمات والكتل والدوال والوحدة والباني والمتحقِّق وكاتب النص؛ llvm/IR)، و`analysis/` (llvm/Analysis)، و`transformations/` بمجلداتها `utilities/` و`scalar/` و`instruction_combining/` و`interprocedural/` (llvm/Transforms)، و`passes/` (خطوط -O0 إلى -O3؛ llvm/Passes) |
+| `compiler/msir/codegen` | من السلطان إلى MSIR (مثل توليد الشيفرة في واجهة أمامية إلى LLVM IR): توليد الوحدة والدوال، والتعابير، والعبارات، والأماكن، والأنماط، والتنظيف، وغراء الملكية وعلاماتها، وفحوص التشغيل، والتخصيص الأحادي |
+| `compiler/ssf` | فحوص الملكية والاستعارة وتفصيل الإسقاط، تجري على MSIR قبل أي تحسين |
+| `compiler/runtime/wide_integer.sn`، `compiler/interpreter/operations/float_software.sn` | أعداد صحيحة بدقة اعتباطية وعائم برمجي لاستعمال المترجم نفسه |
+| `compiler/target` | هوية الهدف، وسجل الأهداف، وتركيب المنصة والخلفية، وسياقات استعلام وقت التشغيل |
+| `compiler/backend/layout`, `compiler/backend/abi` | التخطيط الفعلي للأنواع؛ واصطلاحات النداء وتصنيف الواجهة الثنائية (ABI) |
 | `compiler/backend/codegen` | آليات الاختيار والتخصيص والحيوية المحايدة تجاه المعمارية |
 | `compiler/backend/architectures` | اختيار التعليمات وترميز الآلة لكل معمارية |
 | `compiler/backend/provider` | مزوّدا توليد الشيفرة `native` و`llvm` |

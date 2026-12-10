@@ -54,7 +54,7 @@
     ميزانية_وقت_الترجمة,
     // Explicit deep copy of the value a reference argument refers to. MSIR
     // lowering replaces every call with a call of the Type's clone glue
-    // (compiler/msir/lowering/ownership_glue.sn), so no backend sees it.
+    // (compiler/msir/codegen/ownership_glue.sn), so no backend sees it.
     استنساخ,
     // Closure environments are reference counted (OWNERSHIP_AND_DESTRUCTION.md,
     // "Closure environments"). None of these has a source name: MSIR lowering
@@ -74,7 +74,7 @@
     // Vector pop and truncate (أزل_الأخير, اقتطع). Lowering
     // passes a mutable reference to the vector; the ownership-glue pass
     // replaces every call with a call of the vector Type's pop or truncate
-    // glue (compiler/msir/lowering/ownership_glue.sn), which moves, drops and
+    // glue (compiler/msir/codegen/ownership_glue.sn), which moves, drops and
     // releases with ordinary MSIR, so no backend sees them.
     إزالة_الأخير,
     اقتطاع_متجه,

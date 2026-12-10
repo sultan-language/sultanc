@@ -157,7 +157,7 @@ step   <commit>                                     optional: built by the compi
 
 `./build.sh chain` (the build driver, `tools/build/chain.sn`, on a host with a Native backend),
 `bootstrap/chain.sh` (any POSIX host: before the chain a host without a Native backend has only Stage1,
-which cannot build the driver) and `bootstrap/chain.ps1` (Windows, from an MSVC developer environment with
+which cannot build the driver) and `bootstrap/chain.ps1` (Windows, from a C compiler's developer environment with
 `LLVM_SDK`) run the release check, the same steps in each:
 
 1. build the C Stage0 against the LLVM SDK;
@@ -199,8 +199,8 @@ translation ignores).
 
 ### Standalone driver
 
-From the repository root, `bootstrap.c` needs only a C compiler, with gcc-style options or MSVC-style
-ones (`cl`, `clang-cl`, chosen by the compiler's name or `--msvc`):
+From the repository root, `bootstrap.c` needs only a C compiler, with Unix-style options (`cc`) or
+Windows-style ones (`cl` or a compatible driver, chosen by the compiler's name or `--msvc`):
 
 ```sh
 cc -o build-bootstrap bootstrap-wasm/bootstrap.c
@@ -228,8 +228,8 @@ arm64-darwin, wasm32-wasi)`.
 
 | Option | Meaning |
 |---|---|
-| `--cc=CC`, `--cflags=FLAGS` | C compiler and flags (default `$CC` or `cc`, `$CFLAGS` or `-std=c99 -O2`; `/nologo /O2` for an MSVC-style compiler) |
-| `--msvc` | the C compiler takes MSVC-style options |
+| `--cc=CC`, `--cflags=FLAGS` | C compiler and flags (default `$CC` or `cc`, `$CFLAGS` or `-std=c99 -O2`; `/nologo /O2` for a compiler with Windows-style options) |
+| `--msvc` | the C compiler takes Windows-style options (`/Fe`, `/O2`) |
 | `--jobs=N` | parallel C compilations (default 4) |
 | `--output=PATH` | where the compiler goes (default `build/sultanc`; `build/cross/TRIPLE/sultanc` for another `--target`) |
 | `--out=DIR` | directory of the intermediates (default `build/bootstrap/seed`, the one `build.sh` uses) |
@@ -335,7 +335,7 @@ Preview 1 cannot set the executable bit, so the driver runs `chmod 0755` on its 
 |---|---|---|
 | Linux x86_64 | yes | S2 from the seed; `verify` and the seed check run here |
 | macOS arm64 | yes | S2 from the seed; `verify` and the seed check run here |
-| Linux aarch64, macOS x86_64, Windows x64 and arm64 | yes (Windows: MSVC, clang-cl, MinGW) | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`; the release archives of these hosts are built this way) |
+| Linux aarch64, macOS x86_64, Windows x64 and arm64 | yes (Windows: compilers with Windows-style or Unix-style options) | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`; the release archives of these hosts are built this way) |
 | Linux i686, s390x, riscv64 and others; FreeBSD, NetBSD, OpenBSD, illumos | yes | as the row above: cross-built, or an LLVM-enabled compiler with `--backend=llvm --with=PATH` |
 
 On hosts without a Native backend the seed check rebuilds the seed with Stage1. Stage1 on any host can
@@ -370,8 +370,9 @@ against reference implementations.
 - The zstd decoder matches the `zstd` tool across level and option combinations, piped input with no
   content size, multiple and skippable frames and empty input, and survives corrupted inputs without a
   crash.
-- The sources compile warning-free with `-Wall -Wextra -pedantic` on gcc, clang and MinGW, and the
-  generated code carries an `inline` fallback for older MSVC, for which `bootstrap.c --msvc` compiles the
+- The sources compile warning-free with `-Wall -Wextra -pedantic` on the Unix C compilers and on Windows with
+  Unix-style options, and the generated code carries an `inline` fallback for older compilers with Windows-style
+  options, for which `bootstrap.c --msvc` compiles the
   generated sources with `/w /bigobj`.
 
 ## Limitations

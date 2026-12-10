@@ -173,7 +173,7 @@ module thread { ar: خيط };
 // that the closure did not join. A thread spawned in a scope may therefore
 // borrow what lives outside the scope call: its closure is `Send` and need not
 // be `Detached`, and the ownership analysis holds every borrow it captures to
-// the end of the scope call (msir/lowering/borrow_events.sn). Neither the
+// the end of the scope call (msir/codegen/ownership_markers.sn). Neither the
 // scope handle nor a scoped handle leaves the call
 // (SULTANC-THREAD-SCOPE-ESCAPE). Without threads (WASI, the interpreter) a
 // spawn runs its closure at once.

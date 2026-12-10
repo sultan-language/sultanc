@@ -146,7 +146,7 @@
     // for the call. False for SultanC's internal convention: the callee only
     // reads its parameter there, and the caller may point at the argument's
     // own storage instead of copying it when that storage cannot change
-    // during the call (حجج_بلا_نسخ_مسير, compiler/msir/msir_copies.sn), and
+    // during the call (حجج_بلا_نسخ_مسير, compiler/msir/transformations/scalar/memory_copy_optimizer.sn), and
     // passes a copy made for the call otherwise.
     نسخة_للمستدعى: منطقي,
     // The register parts share doubleword argument slots: a 32-bit part

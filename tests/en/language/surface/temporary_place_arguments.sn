@@ -5,7 +5,7 @@
 // نظير: tests/ar/language/surface/temporary_place_arguments.sn
 // `&` of an element or field of a temporary as a call argument (`&f()[i]`,
 // `&f().a`): the temporary is stored in a slot the block owns, and the call
-// borrows its element or field (compiler/msir/lowering/expressions.sn,
+// borrows its element or field (compiler/msir/codegen/expression.sn,
 // خفض_مكان_إلى_مسير).
 struct Pair { a: int, b: int }
 

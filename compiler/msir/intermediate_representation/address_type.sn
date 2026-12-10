@@ -1,0 +1,74 @@
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.types.type_registry;
+استورد compiler.frontend.types.type_context;
+استورد compiler.frontend.types.type_model;
+استورد compiler.frontend.types.compatibility;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.module;
+
+// Addresses in the LLVM form (codegen/llvm_form.sn). Every address is a
+// pointer: an `alloca`, a global's address and a getelementptr have the
+// Type `*T` of the T they address, and a reference, a box or a raw pointer
+// used as an address has its own Type. LLVM types each of them `ptr`; until
+// values are typed by MSIR types, what an address holds is its pointer's
+// pointee, and two pointers to one Type are one LLVM value type.
+
+// What an address of the source Type النوع holds: the pointee of a raw
+// pointer (an `alloca`, a global's address, a getelementptr), a reference
+// or a box; none for any other Type.
+عام عرف نوع_مشار_مسير(الأنواع: &سجل_أنواع, النوع: معرف_نوع): اختياري معرف_نوع {
+    ليكن الحالي: متغير معرف_نوع = النوع;
+    ليكن الخطوات: متغير طبيعي = 0;
+    طالما (الخطوات < 8) {
+        الخطوات := الخطوات + 1;
+        ليكن ق: طبيعي;
+        طابق معرف_نوع_أساس_عند(الأنواع, الحالي) مع
+        | اختياري.موجود(الأساس) -> { ق := الأساس.القيمة مثل طبيعي; }
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
+        طابق (*الأنواع).الأنواع[ق] مع
+        | نوع_مقنن.مؤشر(الداخل) -> { أرجع اختياري.موجود(الداخل); }
+        | نوع_مقنن.مرجع(الداخل, _) -> { أرجع اختياري.موجود(الداخل); }
+        | نوع_مقنن.صندوق(الداخل) -> { أرجع اختياري.موجود(الداخل); }
+        | نوع_مقنن.متغير(الداخل) -> { الحالي := الداخل; }
+        | _ -> { أرجع اختياري.لا_شيء(); };
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// Whether two source Types are one LLVM type for a value: equal, or both a
+// pointer (a raw pointer, a reference or a box) to one Type, which the LLVM
+// form uses interchangeably (each is one `ptr`).
+عام عرف نوعا_قيمة_صورة_متكافئان(الأنواع: &سجل_أنواع, أ: معرف_نوع, ب: معرف_نوع): منطقي {
+    إذا (معرفا_نوع_متساويان(أ, ب)) { أرجع صواب; };
+    طابق نوع_مشار_مسير(الأنواع, أ) مع
+    | اختياري.موجود(مشار_أ) -> {
+        طابق نوع_مشار_مسير(الأنواع, ب) مع
+        | اختياري.موجود(مشار_ب) -> {
+            إذا (معرفا_نوع_متساويان(مشار_أ, مشار_ب)) { أرجع صواب; };
+            // A pointer to a mutable wrapper of the same Type.
+            طابق أزل_غلاف_متغير(الأنواع, مشار_أ) مع
+            | اختياري.موجود(د_أ) -> {
+                طابق أزل_غلاف_متغير(الأنواع, مشار_ب) مع
+                | اختياري.موجود(د_ب) -> { أرجع معرفا_نوع_متساويان(د_أ, د_ب); }
+                | اختياري.لا_شيء -> { أرجع خطأ; };
+            }
+            | اختياري.لا_شيء -> { أرجع خطأ; };
+        }
+        | اختياري.لا_شيء -> { أرجع خطأ; };
+    }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+
+// The Type of what the address القيمة holds (its pointer's pointee), or its
+// own Type when it is not a pointer: the vector a primitive appends to, the
+// slot an `alloca` makes.
+عام عرف نوع_مكان_مسير(المسير: &سياق_مستهلك_مسير, الأنواع: &سجل_أنواع, القيمة: معرف_قيمة_مسير): اختياري معرف_نوع {
+    طابق نوع_مصدر_قيمة_مسير(المسير, القيمة) مع
+    | اختياري.موجود(النوع) -> {
+        طابق نوع_مشار_مسير(الأنواع, النوع) مع
+        | اختياري.موجود(المشار) -> { أرجع اختياري.موجود(المشار); }
+        | اختياري.لا_شيء -> { أرجع اختياري.موجود(النوع); };
+    }
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
+}

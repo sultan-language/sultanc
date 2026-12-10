@@ -1,7 +1,7 @@
 // std's global allocator (library/core/memory/allocator.sn): the entry
 // points marked `@@تخصيص_عام`, `@@إعادة_تخصيص_عام` and `@@تحرير_عام`, which
 // MSIR lowering binds when the program marks none of its own
-// (compiler/msir/semantic_lowering.sn, اربط_المخصص_العام_مسير):
+// (compiler/msir/codegen/module_builder.sn, اربط_المخصص_العام_مسير):
 // os/allocation.sn's allocator with the running thread's cache (Nahr item 2; see "Per-thread caches" there). The thread is
 // named by the address of a local variable, which falls in its stack slot;
 // this module holds the one conversion of an address to an integer, so

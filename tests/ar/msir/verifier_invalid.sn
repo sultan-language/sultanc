@@ -2,13 +2,23 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/en/msir/verifier_invalid.sn
-// يرفض المتحقق القانوني (msir_verifier.sn، تحقق_برنامج_مسير) برامج MSIR مفسدة: قيمة أو كتلة غير
+// يرفض المتحقق القانوني (verifier.sn، تحقق_برنامج_مسير) برامج MSIR مفسدة: قيمة أو كتلة غير
 // موجودة، وقيمة مكررة، وأنواع غير مطابقة، وحجج فرع خاطئة، ومنهٍ مفقود، وتجميع مشوه، واستخدام قبل
 // التعريف، وهيمنة غير صالحة.
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_builder;
-استورد compiler.msir.msir_verifier;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.instruction_builder;
+استورد compiler.msir.intermediate_representation.verifier;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_registry;
@@ -79,7 +89,7 @@
     ليكن منطقي_نوع: معرف_نوع = قنن_نوعا_بدائيا(&متغير الأنواع, نوع_بدائي_مقنن.منطقي());
     ليكن البرنامج: متغير برنامج_مسير = برنامج_أساسي(&متغير الأنواع);
     // The result's Type lives in the function's value table (C1).
-    البرنامج.الدوال[0].القيم[0].النوع := منطقي_نوع;
+    البرنامج.الدوال[0].القيم[0].المصدر := منطقي_نوع;
     أرجع هل_مرفوض(&البرنامج, &الأنواع);
 }
 
@@ -190,13 +200,20 @@
             &متغير البرنامج, &البناء, الدالة, الكتلة, عملية_حساب_صحيح.جمع(), اليسار, اليمين, نوع_العدد
         )
     );
-    اختم_بإرجاع_مسير(&متغير البرنامج, &البناء, الدالة, الكتلة, اختياري.موجود(الناتج));
+    // A second instruction reads the first; constants are operands, not
+    // instructions, so the two instructions are what can be reordered.
+    ليكن الثاني: معرف_قيمة_مسير = خذ_قيمة_اختبار(
+        أصدر_حسابا_صحيحا_مسير(
+            &متغير البرنامج, &البناء, الدالة, الكتلة, عملية_حساب_صحيح.جمع(), الناتج, اليسار, نوع_العدد
+        )
+    );
+    اختم_بإرجاع_مسير(&متغير البرنامج, &البناء, الدالة, الكتلة, اختياري.موجود(الثاني));
     عين_دالة_بدء_برنامج_مسير(&متغير البرنامج, الدالة);
 
-    ليكن تعليمة_ثابت_يمين: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&البرنامج.الدوال[0].الكتل[0].التعليمات[1]);
-    ليكن تعليمة_الحساب: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&البرنامج.الدوال[0].الكتل[0].التعليمات[2]);
-    البرنامج.الدوال[0].الكتل[0].التعليمات[1] := تعليمة_الحساب;
-    البرنامج.الدوال[0].الكتل[0].التعليمات[2] := تعليمة_ثابت_يمين;
+    ليكن تعليمة_الأول: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&البرنامج.الدوال[0].الكتل[0].التعليمات[0]);
+    ليكن تعليمة_الثاني: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&البرنامج.الدوال[0].الكتل[0].التعليمات[1]);
+    البرنامج.الدوال[0].الكتل[0].التعليمات[0] := تعليمة_الثاني;
+    البرنامج.الدوال[0].الكتل[0].التعليمات[1] := تعليمة_الأول;
 
     أرجع هل_مرفوض(&البرنامج, &الأنواع);
 }
@@ -218,8 +235,15 @@
     ليكن حافة_يسار: حافة_مسير = { الهدف: يسار, الحجج: [] };
     ليكن حافة_يمين: حافة_مسير = { الهدف: يمين, الحجج: [] };
     اختم_بفرع_شرطي_مسير(&متغير البرنامج, &البناء, الدالة, المدخل, الشرط, حافة_يسار, حافة_يمين);
-    ليكن قيمة_يسار: معرف_قيمة_مسير = خذ_قيمة_اختبار(
+    // An instruction of the left block (a constant has no block: it is an
+    // operand that dominates every use).
+    ليكن ثابت_يسار: معرف_قيمة_مسير = خذ_قيمة_اختبار(
         أصدر_ثابتا_مسير(&متغير البرنامج, &البناء, الدالة, يسار, ثابت_مسير.صحيح_موقع(42), نوع_العدد)
+    );
+    ليكن قيمة_يسار: معرف_قيمة_مسير = خذ_قيمة_اختبار(
+        أصدر_حسابا_صحيحا_مسير(
+            &متغير البرنامج, &البناء, الدالة, يسار, عملية_حساب_صحيح.جمع(), ثابت_يسار, ثابت_يسار, نوع_العدد
+        )
     );
     اختم_بإرجاع_مسير(&متغير البرنامج, &البناء, الدالة, يسار, اختياري.موجود(قيمة_يسار));
     اختم_بإرجاع_مسير(&متغير البرنامج, &البناء, الدالة, يمين, اختياري.موجود(قيمة_يسار));

@@ -27,7 +27,7 @@ x86_64 وماك Apple silicon. وعلى كل نظام آخر ينتج المتر
 
 ```console
 $ sudo apt install git build-essential     # Debian و Ubuntu
-$ sudo dnf install git gcc make            # Fedora
+$ sudo dnf install git make @c-development # Fedora
 $ sudo pacman -S git base-devel            # Arch
 ```
 

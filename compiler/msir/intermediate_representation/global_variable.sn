@@ -1,0 +1,59 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.primitive_semantic_contract;
+استورد compiler.source.provenance;
+استورد compiler.source.span;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد المكتبة.عمليات.انهيار;
+استورد compiler.runtime.wide_integer;
+استورد compiler.msir.intermediate_representation.constants;
+
+// Module-level scalar constants may be substituted by lowering. Aggregate
+// constants retain canonical global storage and their source mutability.
+// One linker-owned storage identity must have one canonical MSIR global.
+// Repeated equivalent declarations across imported modules reuse that identity;
+// distinct types must remain distinguishable for verification to reject them.
+عام عرف اسما_عام_خارجي_متساويان_لمسير(الأول: &متجه ط8, الثاني: &متجه ط8): منطقي {
+    إذا ((الطول(*الأول) مثل طبيعي) != (الطول(*الثاني) مثل طبيعي)) { أرجع خطأ; };
+    ليكن الموضع: متغير طبيعي = 0;
+    طالما (الموضع < (الطول(*الأول) مثل طبيعي)) {
+        إذا ((*الأول)[الموضع] != (*الثاني)[الموضع]) { أرجع خطأ; };
+        الموضع := الموضع + 1;
+    }
+    أرجع صواب;
+}
+
+عام بنية عام_مسير {
+    المعرف: معرف_عام_مسير,
+    النوع: معرف_نوع,
+    التهيئة: ثابت_مسير,
+    قابل_للكتابة: منطقي,
+    // Nonempty only for imported linker storage. No initializer is emitted.
+    الاسم_الخارجي: اختياري متجه ط8
+}
+
+عام عرف انسخ_مملوكا_عام_مسير(القيمة: &عام_مسير): عام_مسير {
+    ليكن الناتج: عام_مسير = {
+        المعرف: (*القيمة).المعرف,
+        النوع: (*القيمة).النوع,
+        التهيئة: انسخ_مملوكا_ثابت_مسير(&(*القيمة).التهيئة),
+        قابل_للكتابة: (*القيمة).قابل_للكتابة,
+        الاسم_الخارجي: انسخ_اختيار_بايتات(&(*القيمة).الاسم_الخارجي)
+    };
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_متجه_عام_مسير(القيمة: &متجه عام_مسير): متجه عام_مسير {
+    ليكن الناتج: متغير متجه عام_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_عام_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}

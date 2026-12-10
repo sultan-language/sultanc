@@ -4,7 +4,7 @@
 // Parsing is exact: the decimal D * 10^E is turned into a 64-bit binary
 // quotient with a remainder bit using big integers, then rounded half to
 // even (the results of the compiler's float-literal algorithm,
-// compiler/msir/decimal_float_bits.sn, which std cannot import).
+// compiler/interpreter/operations/float_software.sn, which std cannot import).
 //
 // Formatting finds the shortest round-trip digits exactly, as the
 // Steele & White / Burger & Dybvig free-format algorithm ("Printing

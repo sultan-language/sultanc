@@ -5,7 +5,7 @@
 // نظير: tests/en/language/surface/temporary_place_arguments.sn
 // `&` عنصر أو حقل قيمة مؤقتة حجةً لنداء (`&د()[ف]`، `&د().أ`): تُخزن القيمة
 // المؤقتة في خانة تملكها الكتلة، ويستعير النداء عنصرها أو حقلها
-// (compiler/msir/lowering/expressions.sn، خفض_مكان_إلى_مسير).
+// (compiler/msir/codegen/expression.sn، خفض_مكان_إلى_مسير).
 بنية زوج { أ: عدد, ب: عدد }
 
 عرف أسماء(): متجه نص { أرجع [«صفر», «واحد», «three»]; }

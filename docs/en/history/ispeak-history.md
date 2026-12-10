@@ -583,8 +583,8 @@ freezes the proposed codes and classes.
 
 Classes: `مستخدم` (user), `بيئة` (environment), `داخلي` (internal) as in the
 compiler, plus the proposed `غير_منفذ` (unimplemented): a compiler limitation
-that is neither the user's mistake nor an internal failure, the same split GCC
-makes with its "sorry, unimplemented" diagnostics. It shows the full message
+that is neither the user's mistake nor an internal failure, the same split
+established compilers make with their "sorry, unimplemented" diagnostics. It shows the full message
 and its own explanation.
 
 Naming follows the compiler's `SULTANC-<DOMAIN>-<MEANING>` form; the domain is

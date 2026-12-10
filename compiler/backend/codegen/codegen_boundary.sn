@@ -1,8 +1,8 @@
 استورد compiler.backend.provider.native.native_codegen;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.target.target_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.backend.layout.layout_model;
 
 // حد Codegen لدالة واحدة. يسمح للمخرج الأصلي بإكمال select→allocate→encode

@@ -23,7 +23,7 @@ memory classification alone, as before.
 
 ## The ownership rule
 
-The ownership legality analysis on MSIR (`compiler/msir/ssf/ownership_legality.sn`) enforces single ownership of owning values. Using an owning value moves it, and the old name cannot be used again. A function that takes its
+The ownership legality analysis on MSIR (`compiler/ssf/ownership_legality.sn`) enforces single ownership of owning values. Using an owning value moves it, and the old name cannot be used again. A function that takes its
 parameter by value consumes the argument; a function that takes `&T` or `&mutable T` only
 borrows it. Operands are evaluated left to right, and a move takes effect where its operand is
 evaluated: a later operand of the same statement cannot use the moved value
@@ -170,7 +170,7 @@ a type parameter out of borrowed storage without that bound is rejected at the c
 
 - with no bound on the parameter, `SULTANC-DERIVE-MISSING` (reason `derive.inferred-plain-bound`), with a
   machine-applicable fix that writes `T: Copy` (`ق: نسخ` in an Arabic source,
-  `compiler/msir/ssf/template_legality.sn`);
+  `compiler/ssf/template_legality.sn`);
 - with other bounds, `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`, fixed by adding `Copy` to them or by `clone`.
 
 std's lookups that copy values state the bound: `map_get` takes `V: Copy` and `btree_map_keys` `K: Copy`. For keys
@@ -182,7 +182,7 @@ function it is given (`copy_text` for text keys).
 
 `clone(&x)` is a compiler primitive (`هوية_بدائي_مترجم.استنساخ`). Its result is an independent deep
 copy of the referenced type (`فئة_ناتج_بدائي.قيمة_المرجع`). Expression lowering emits the primitive, and
-`اخفض_غراء_الملكية_مسير` (`compiler/msir/lowering/ownership_glue.sn`) rewrites it into per-type clone glue:
+`اخفض_غراء_الملكية_مسير` (`compiler/msir/codegen/ownership_glue.sn`) rewrites it into per-type clone glue:
 ordinary MSIR functions generated once per concrete type. Native, LLVM and the
 interpreter run the same glue.
 
@@ -226,7 +226,7 @@ implements `Clone`, derived or written, the type checker records the call (`مو
 `compiler/frontend/types/expression_types.sn`) and the frontend binds its callee to `Clone.clone`
 (`compiler/frontend/desugar/implicit_places.sn`), so the call is a call of the impl's function; `x.clone()` is
 the same call. A call of the trait's method whose `Self` is a built-in type is lowered to the primitive
-(`رمز_استنساخ_مدمج_للخفض`, `compiler/msir/lowering/expressions.sn`). The glue of a vector, a tuple, an option or a
+(`رمز_استنساخ_مدمج_للخفض`, `compiler/msir/codegen/expression.sn`). The glue of a vector, a tuple, an option or a
 box copies each element by its structure; it calls no element's written `clone`.
 
 ### Copy and move
@@ -264,7 +264,7 @@ program's, its dependencies, the standard library and the compiler's own sources
 
 ## Destruction
 
-One target-neutral MSIR implementation (`compiler/msir/lowering/drops.sn`, `compiler/msir/drop_elaboration.sn`,
+One target-neutral MSIR implementation (`compiler/msir/codegen/cleanup.sn`, `compiler/ssf/drop_elaboration.sn`,
 `ownership_glue.sn`) is consumed uniformly by the Native backends (x86_64, ARM64, wasm32), by LLVM and by the
 interpreter. All three receive the same finalized MSIR, with the same `تحرير` primitive rewritten into the same
 per-type drop-glue MSIR functions; none has its own notion of when to destroy a value. The stages are described
@@ -274,10 +274,10 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    MSIR by drop elaboration, from the uses of each load of the owner's place (a call argument, a store, a return,
    an aggregate member and the other uses that take ownership; [Ownership Analysis](../internals/ownership-analysis.md)).
    Lowering decides which locals are borrowed views, on the MSIR that reads the value each is given
-   (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/lowering/borrow_events.sn`), and makes no owner of them. A `match` arm that binds an
+   (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/codegen/ownership_markers.sn`), and makes no owner of them. A `match` arm that binds an
    owning value by move out of an owned, non-reference scrutinee also moves the scrutinee's root local, so the
    scrutinee cannot be read again afterward.
-2. **A drop frame per function** (`drops.sn`). Lowering gives every function a prologue block that allocates a
+2. **A drop frame per function** (`cleanup.sn`). Lowering gives every function a prologue block that allocates a
    place for each owner local in declaration order, and states each owner's ownership on that place in initial
    MSIR: its initialization on declaration, parameter binding or match-arm binding, its give-up on a recorded move,
    an explicit release or a closure capture, and a destruction obligation where it leaves scope. Every `return`,
@@ -309,7 +309,7 @@ A loop that allocates and drops an owning record 10^5 times, discarding the resu
 resident set of about 300 KB regardless of the iteration count: heap blocks are released and reused rather than
 accumulated. This holds with and without an explicit `release` beside the automatic drop, which does not double-free.
 
-The ownership analysis's per-function facts (`compiler/msir/ssf/ownership_legality.sn`) are flat vectors indexed by
+The ownership analysis's per-function facts (`compiler/ssf/ownership_legality.sn`) are flat vectors indexed by
 value and slot, each built once per function, because under single ownership two aliasing owners would be a double free.
 
 ### Memory use of the compiler
@@ -353,7 +353,7 @@ checks an append: it conflicts with a live borrow of the vector (`SULTANC-BORROW
 through the same reference, so a later use is `SULTANC-OWNERSHIP-USE-AFTER-MOVE`. The result of pop is a fresh owned
 value.
 
-**Lowering** (`اخفض_إزالة_أو_اقتطاع_مسير`, `compiler/msir/lowering/expressions.sn`) emits ordinary MSIR on the vector's
+**Lowering** (`اخفض_إزالة_أو_اقتطاع_مسير`, `compiler/msir/codegen/expression.sn`) emits ordinary MSIR on the vector's
 place. Pop loads the header, reads the length, branches, reads the last element by index extraction and builds the
 option in a join block. Truncate loops from `n` to the length, emitting the release primitive on each owning element,
 which the ownership-glue pass turns into the element type's drop glue, so text, nested vectors, records, boxes and
@@ -418,7 +418,7 @@ one and stores the destructor. Every function value is an environment, a named f
 values, and of aggregates and vectors holding them, are dropped like any other owner. A type that holds closure
 references and nothing else (`هل_نوع_معدود_عادي_مسير`: a function type, or an aggregate of plain members and
 function values) is plain for the frontend, so no read of it moves it. Lowering therefore keeps one reference per
-owner (`drops.sn`, "Counted values"):
+owner (`cleanup.sn`, "Counted values"):
 
 - Every place that takes ownership receives its own reference. These places are a store into a local or place, an
   argument (parameters own their value), a return, an aggregate member or constructor payload, an appended element,
@@ -446,10 +446,10 @@ a few instructions on the header. The interpreter implements the same three prim
 does.
 
 **Closure bodies.** A closure body is checked and lowered as its own function body. The ownership analysis checks it where it is constructed, as its own function with the parent's
-locals it captures (`compiler/msir/ssf/ownership_legality.sn`). Its parameters are owned locals, its captures (plain values the
+locals it captures (`compiler/ssf/ownership_legality.sn`). Its parameters are owned locals, its captures (plain values the
 environment holds) are initialized locals, and the body's value is returned. A body that uses a moved parameter is
 therefore rejected (`SULTANC-OWNERSHIP-USE-AFTER-MOVE`), and the moves it makes are recorded. Lowering gives the body
-the same drop frame as a function (`اخفض_إغلاق_إلى_مسير`, `compiler/msir/lowering/expressions.sn`): the parameters it
+the same drop frame as a function (`اخفض_إغلاق_إلى_مسير`, `compiler/msir/codegen/expression.sn`): the parameters it
 does not consume, function values included, are dropped when it returns, and captures are not, because the
 environment's destructor owns them. `tests/*/language/surface/closure_drop_rss_flat.sn` keeps the allocator's live
 bytes flat over 10^5 rounds.
@@ -465,7 +465,7 @@ A call result is a temporary that no local owns, and so is a vector literal used
 `length([a, b])`; see [Type system](type-system.md#vector-literal-expressions)). Field, tuple, index and call
 suffixes apply to it (`make().name`, `make().inner.n`, `words()[1]`, `make().callback(3)`, `adder(1)(2)`), and
 lowering destroys temporaries by these rules (`هل_أصل_مؤقت_للخفض`, `أسقط_بقية_مؤقت_خفض`,
-`compiler/msir/lowering/drops.sn`):
+`compiler/msir/codegen/cleanup.sn`):
 
 - An owning member read from a temporary is moved out, and the temporary's other owning members are destroyed right
   after the read: nothing can name the temporary after it.
@@ -495,7 +495,7 @@ the statement (a `let` binding or initializer, an assignment, a returned value) 
 
 `&` of another value that has no place (a vector or record literal, a call result) is accepted as a call argument
 when the call's result holds no reference, so the borrow cannot leave the call. MSIR lowering stores the value in a
-slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_مسير`, `compiler/msir/lowering/expressions.sn`).
+slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_مسير`, `compiler/msir/codegen/expression.sn`).
 `tests/{ar,en}/language/surface/literal_address_temporaries.sn`, `temporary_address_arguments.sn`,
 `reject_literal_address_kept.sn`, `reject_literal_address_returned.sn` and `reject_temporary_address_escape.sn`
 cover it.

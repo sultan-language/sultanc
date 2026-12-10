@@ -1,0 +1,50 @@
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.analysis.memory_dependence_analysis;
+استورد compiler.msir.transformations.utilities.value_mapper;
+استورد compiler.msir.transformations.utilities.cloning;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.debuginfo.model;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.types.type_context;
+استورد compiler.frontend.types.type_semantic_shape;
+استورد compiler.frontend.types.type_semantic_shape_queries;
+استورد compiler.frontend.types.builtins_generated;
+استورد compiler.frontend.types.compatibility;
+استورد compiler.frontend.types.type_registry;
+استورد compiler.frontend.types.type_model;
+استورد compiler.msir.transformations.utilities.promote_memory_to_register;
+
+// Promotes the scalar local places of every function المحسنة marks (by
+// position; see the header). Returns, by position, the functions it changed.
+عام عرف رقّ_محليات_برنامج_مسير(
+    البرنامج: &متغير برنامج_مسير,
+    الأنواع: &سجل_أنواع,
+    التصحيح: &متغير بيانات_تصحيح_مسير,
+    المحسنة: &متجه منطقي
+): متجه منطقي {
+    ليكن المرقاة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ليكن رقيت: متغير منطقي = خطأ;
+        إذا (د < (الطول(*المحسنة) مثل طبيعي) && (*المحسنة)[د]) {
+            رقيت := رقّ_محليات_دالة_مسير(&متغير (*البرنامج).الدوال[د], الأنواع, التصحيح);
+        };
+        ألحق(المرقاة, رقيت);
+        د := د + 1;
+    }
+    أرجع المرقاة;
+}

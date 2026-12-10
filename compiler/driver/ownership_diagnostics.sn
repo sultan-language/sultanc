@@ -5,10 +5,10 @@
 استورد compiler.frontend.names.name_context;
 استورد compiler.frontend.types.type_context;
 استورد compiler.source.source_map;
-استورد compiler.msir.ssf.ownership_legality;
-استورد compiler.msir.ssf.template_legality;
+استورد compiler.ssf.ownership_legality;
+استورد compiler.ssf.template_legality;
 استورد compiler.frontend.ownership_errors;
-استورد compiler.msir.semantic_lowering;
+استورد compiler.msir.codegen.module_builder;
 استورد compiler.diagnostics.identity;
 استورد compiler.diagnostics.reason;
 استورد compiler.diagnostics.schema;
@@ -19,10 +19,10 @@
 استورد compiler.frontend.types.diagnostic_types;
 استورد compiler.frontend.suggestion_edits;
 
-// The diagnostics of a compilation's ownership (msir/ssf/ownership_legality.sn,
-// msir/ssf/template_legality.sn): one error per rejected function, the
+// The diagnostics of a compilation's ownership (ssf/ownership_legality.sn,
+// ssf/template_legality.sn): one error per rejected function, the
 // analysis's or its generic template's, in the order of the modules and their
-// declarations (semantic_lowering.sn, رتب_أخطاء_ملكية_مسير).
+// declarations (module_builder.sn, رتب_أخطاء_ملكية_مسير).
 
 // Whether the analysis rejects the program.
 عام عرف ملكية_مرفوضة_مترجم(
@@ -47,7 +47,7 @@
 }
 
 // The ownership diagnostics of a completed Frontend's result (one whose
-// program the analysis-only lowering analyzes, semantic_lowering.sn).
+// program the analysis-only lowering analyzes, module_builder.sn).
 عام عرف تشخيصات_ملكية_واجهة_مكتملة(الواجهة: &متغير نتيجة_واجهة_وحدة): مجموعة_تشخيصات {
     أرجع تشخيصات_ملكية_واجهة_مسير(الواجهة);
 }

@@ -1,0 +1,263 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.primitive_semantic_contract;
+استورد compiler.source.provenance;
+استورد compiler.source.span;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد المكتبة.عمليات.انهيار;
+استورد compiler.runtime.wide_integer;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+
+// The value (ID and Type) an instruction of الدالة defines.
+عام عرف قيمة_ناتج_تعليمة_مسير(
+    الدالة: &دالة_مسير,
+    التعليمة: &تعليمة_مسير
+): اختياري قيمة_مسير {
+    إذا (!للتعليمة_ناتج_مسير(التعليمة)) { أرجع اختياري.لا_شيء(); };
+    ليكن الموضع: طبيعي = (*التعليمة).الناتج.القيمة مثل طبيعي;
+    // Outside the values only in a malformed program, which the verifier
+    // rejects (verifier.sn, قيمة_غير_موجودة).
+    إذا (الموضع >= (الطول((*الدالة).القيم) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود((*الدالة).القيم[الموضع]);
+}
+
+عام بنية دالة_مسير {
+    المعرف: معرف_دالة_مسير,
+    المعاملات: متجه قيمة_مسير,
+    // Compile-time parameters remain attached to the canonical function
+    // identity; callers must discharge these arguments before codegen.
+    معاملات_وقت_الترجمة: متجه منطقي,
+    // Capture Types form the lexical environment interface for closure-created functions.
+    // They are not source parameters and therefore never enter the ordinary call ABI.
+    الالتقاطات: متجه معرف_نوع,
+    الناتج: اختياري معرف_نوع,
+    المدخل: اختياري معرف_كتلة_مسير,
+    الكتل: متجه كتلة_مسير,
+    // Values are owned once by the function in dense ValueID order.
+    // Parameters/instructions keep their structural placement, while all
+    // type queries consume this canonical value sequence directly.
+    القيم: متجه قيمة_مسير,
+    القيمة_التالية: طبيعي,
+    // The function's constants (LLVM: a Constant is a Value an operand
+    // refers to, not an instruction). A value is defined by exactly one of: a
+    // parameter, a block parameter, an instruction's result, or one entry
+    // here. A constant is available everywhere in the function: it has no
+    // block and dominates every use.
+    الثوابت: متجه ثابت_دالة_مسير
+}
+
+// One constant of a function: the value (its position among القيم) and
+// what it is.
+عام بنية ثابت_دالة_مسير {
+    القيمة: ط32,
+    الثابت: ثابت_مسير
+}
+
+// The position in الثوابت of the constant that defines the value at
+// position القيمة, if a constant does.
+عام عرف فهرس_ثابت_قيمة_مسير(الدالة: &دالة_مسير, القيمة: طبيعي): اختياري طبيعي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
+        إذا (((*الدالة).الثوابت[ف].القيمة مثل طبيعي) == القيمة) { أرجع اختياري.موجود(ف); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// For every value position: 1 + the position in الثوابت of the constant
+// that defines it, 0 when no constant does (one pass, for callers that ask
+// about many values).
+عام عرف جدول_ثوابت_دالة_مسير(الدالة: &دالة_مسير): متجه ط32 {
+    ليكن الجدول: متغير متجه ط32 = [];
+    ليكن العدد: طبيعي = الطول((*الدالة).القيم) مثل طبيعي;
+    احجز_سعة(الجدول, العدد);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) { ألحق(الجدول, 0 مثل ط32); ف := ف + 1; }
+    ف := 0;
+    طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
+        ليكن ق: طبيعي = (*الدالة).الثوابت[ف].القيمة مثل طبيعي;
+        إذا (ق < العدد) { الجدول[ق] := (ف + 1) مثل ط32; };
+        ف := ف + 1;
+    }
+    أرجع الجدول;
+}
+
+// The function's local slots (each value an alloca defines, in any block):
+// non-zero for each. A native selector materializes a slot's address right
+// before each block's first reader of it, as LLVM folds a static alloca's
+// frame index into each use: the address is a frame offset, not a value
+// that lives in a register from the entry block on.
+عام عرف جدول_مواضع_دالة_مسير(الدالة: &دالة_مسير): متجه ط32 {
+    ليكن الجدول: متغير متجه ط32 = [];
+    ليكن العدد: طبيعي = الطول((*الدالة).القيم) مثل طبيعي;
+    احجز_سعة(الجدول, العدد);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) { ألحق(الجدول, 0 مثل ط32); ف := ف + 1; }
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+        ليكن ت: متغير طبيعي = 0;
+        طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+            طابق (*الدالة).الكتل[ك].التعليمات[ت].العملية مع
+            | عملية_مسير.مكان_محلي(_) -> {
+                طابق موضع_ناتج_تعليمة_مسير(&(*الدالة).الكتل[ك].التعليمات[ت]) مع
+                | اختياري.موجود(ق) -> { إذا (ق < العدد) { الجدول[ق] := 1 مثل ط32; }; }
+                | اختياري.لا_شيء -> { };
+            }
+            | _ -> { };
+            ت := ت + 1;
+        }
+        ك := ك + 1;
+    }
+    أرجع الجدول;
+}
+
+// Adds a constant to a function: a new value of النوع that الثوابت defines.
+// Passes that make a constant (promotion's zero, strength reduction, the
+// split of a 128-bit constant) use it too.
+عام عرف أضف_ثابتا_لدالة_مسير(الدالة: &متغير دالة_مسير, الثابت: ثابت_مسير, النوع: معرف_نوع): معرف_قيمة_مسير {
+    ليكن المعرف: معرف_قيمة_مسير = معرف_قيمة_مسير_من((*الدالة).المعرف, (*الدالة).القيمة_التالية);
+    (*الدالة).القيمة_التالية := (*الدالة).القيمة_التالية + 1;
+    ليكن القيمة: قيمة_مسير = { المعرف: المعرف, النوع: نوع_مسير_بلا_موضع(), المصدر: النوع };
+    ألحق((*الدالة).القيم, القيمة);
+    ليكن المدخل: ثابت_دالة_مسير = { القيمة: المعرف.القيمة, الثابت: الثابت };
+    ألحق((*الدالة).الثوابت, المدخل);
+    أرجع المعرف;
+}
+
+// Whether a constant defines the value at position القيمة.
+عام عرف قيمة_ثابتة_مسير(الدالة: &دالة_مسير, القيمة: طبيعي): منطقي {
+    طابق فهرس_ثابت_قيمة_مسير(الدالة, القيمة) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+عام عرف انسخ_مملوكا_متجه_ثابت_دالة_مسير(القيمة: &متجه ثابت_دالة_مسير): متجه ثابت_دالة_مسير {
+    ليكن الناتج: متغير متجه ثابت_دالة_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ليكن الثابت: ثابت_دالة_مسير = { القيمة: (*القيمة)[ف].القيمة, الثابت: انسخ_مملوكا_ثابت_مسير(&(*القيمة)[ف].الثابت) };
+        ألحق(الناتج, الثابت);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+// External declarations are MSIR call-interface facts. They carry no body or blocks.
+// الاسم is the exact linker symbol. المكتبة is the library the declaration
+// names (a PE DLL, a Mach-O install name, a WebAssembly import module); none
+// leaves the symbol to the target's default (see link/model.sn
+// استيراد_مكتبة_مصرح_ربط and the object writers).
+عام بنية دالة_خارجية_مسير {
+    المعرف: معرف_دالة_خارجية_مسير,
+    الاسم: متجه ط8,
+    المكتبة: اختياري متجه ط8,
+    المعاملات: متجه معرف_نوع,
+    الناتج: اختياري معرف_نوع,
+    // A C variadic function (`printf`): the number of its fixed parameters.
+    // المعاملات then lists one call shape, the fixed parameters followed by
+    // the (already promoted) variadic arguments of the calls through this
+    // declaration; each backend passes the arguments after the fixed ones
+    // as the platform's variadic convention requires (System V x86-64 sets
+    // AL, Apple arm64 puts them on the stack, Win64 copies a float in a
+    // register slot to that slot's integer register, Windows on Arm passes
+    // them all in x registers and then the stack). One symbol may have
+    // several shapes.
+    المعاملات_الثابتة: اختياري طبيعي,
+    // A call shape at an address (link name `*`, or `*...N` for a variadic
+    // shape): no symbol. The first parameter is the machine address of a C
+    // function, and the others and the result are that function's C
+    // signature, records by value included; each backend calls the address
+    // with the target's C convention (the plan of an external call), as C
+    // calls through a function pointer. Jisr (compiler/jisr/lower.sn) writes
+    // these for its calls through C function pointers.
+    عند_عنوان: منطقي
+}
+
+عام عرف عدد_التقاطات_دالة_مسير(الدالة: &دالة_مسير): طبيعي {
+    ليكن الحالة: دالة_مسير = *الدالة;
+    أرجع الطول(الحالة.الالتقاطات) مثل طبيعي;
+}
+
+عام عرف نوع_التقاط_دالة_مسير_عند(
+    الدالة: &دالة_مسير,
+    الفهرس: طبيعي
+): اختياري معرف_نوع {
+    ليكن الحالة: دالة_مسير = *الدالة;
+    إذا (الفهرس >= (الطول(الحالة.الالتقاطات) مثل طبيعي)) {
+        أرجع اختياري.لا_شيء();
+    };
+    أرجع اختياري.موجود(الحالة.الالتقاطات[الفهرس]);
+}
+
+عام عرف انسخ_مملوكا_متجه_دالة_مسير(القيمة: &متجه دالة_مسير): متجه دالة_مسير {
+    ليكن الناتج: متغير متجه دالة_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_دالة_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_دالة_مسير(القيمة: &دالة_مسير): دالة_مسير {
+    ليكن الناتج: دالة_مسير = {
+        المعرف: (*القيمة).المعرف,
+        المعاملات: انسخ_مملوكا_متجه_قيمة_مسير(&(*القيمة).المعاملات),
+        معاملات_وقت_الترجمة: انسخ_مملوكا__متجه_منطقي(&(*القيمة).معاملات_وقت_الترجمة),
+        الالتقاطات: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).الالتقاطات),
+        الناتج: (*القيمة).الناتج,
+        المدخل: (*القيمة).المدخل,
+        الكتل: انسخ_مملوكا_متجه_كتلة_مسير(&(*القيمة).الكتل),
+        القيم: انسخ_مملوكا_متجه_قيمة_مسير(&(*القيمة).القيم),
+        القيمة_التالية: (*القيمة).القيمة_التالية,
+        الثوابت: انسخ_مملوكا_متجه_ثابت_دالة_مسير(&(*القيمة).الثوابت)
+    };
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا__متجه_منطقي(القيمة: &متجه منطقي): متجه منطقي {
+    ليكن الناتج: متغير متجه منطقي = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, (*القيمة)[ف]);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_متجه_دالة_خارجية_مسير(القيمة: &متجه دالة_خارجية_مسير): متجه دالة_خارجية_مسير {
+    ليكن الناتج: متغير متجه دالة_خارجية_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_دالة_خارجية_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_دالة_خارجية_مسير(القيمة: &دالة_خارجية_مسير): دالة_خارجية_مسير {
+    ليكن الناتج: دالة_خارجية_مسير = {
+        المعرف: (*القيمة).المعرف,
+        الاسم: انسخ_بايتات(&(*القيمة).الاسم),
+        المكتبة: انسخ_اختيار_بايتات(&(*القيمة).المكتبة),
+        المعاملات: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).المعاملات),
+        الناتج: (*القيمة).الناتج,
+        المعاملات_الثابتة: (*القيمة).المعاملات_الثابتة,
+        عند_عنوان: (*القيمة).عند_عنوان
+    };
+    أرجع الناتج;
+}

@@ -1,0 +1,66 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.primitive_semantic_contract;
+استورد compiler.source.provenance;
+استورد compiler.source.span;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد المكتبة.عمليات.انهيار;
+استورد compiler.runtime.wide_integer;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+
+// The debug location and the debug scope an instruction refers to, in 32
+// bits each: the ID, or 0xFFFFFFFF for none (the compact form of an
+// optional معرف_موقع_تصحيح / معرف_نطاق_تصحيح, which takes 16 bytes). Made
+// only through the two constructors below, which check the ID.
+@@اشتق(نسخ، استنساخ)
+عام بنية مرجع_موقع_تصحيح_مسير {
+    القيمة: ط32
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية مرجع_نطاق_تصحيح_مسير {
+    القيمة: ط32
+}
+
+عام عرف بلا_مرجع_مضغوط_مسير(): ط32 { أرجع 0xFFFFFFFF; }
+
+عام عرف مرجع_مضغوط_متحقق_مسير(القيمة: طبيعي): ط32 {
+    إذا (القيمة >= 0xFFFFFFFF) {
+        إنهيار(«SultanC: an MSIR debug location, debug scope or value position exceeds 2^32 - 2»);
+    };
+    أرجع القيمة مثل ط32;
+}
+
+عام عرف مرجع_موقع_تصحيح_مسير_من(الموقع: اختياري معرف_موقع_تصحيح): مرجع_موقع_تصحيح_مسير {
+    ليكن القيمة: متغير ط32 = بلا_مرجع_مضغوط_مسير();
+    طابق الموقع مع
+    | اختياري.موجود(م) -> { القيمة := مرجع_مضغوط_متحقق_مسير(م.القيمة); }
+    | اختياري.لا_شيء -> { };
+    ليكن المرجع: مرجع_موقع_تصحيح_مسير = { القيمة: القيمة };
+    أرجع المرجع;
+}
+
+عام عرف مرجع_نطاق_تصحيح_مسير_من(النطاق: اختياري معرف_نطاق_تصحيح): مرجع_نطاق_تصحيح_مسير {
+    ليكن القيمة: متغير ط32 = بلا_مرجع_مضغوط_مسير();
+    طابق النطاق مع
+    | اختياري.موجود(ن) -> { القيمة := مرجع_مضغوط_متحقق_مسير(ن.القيمة); }
+    | اختياري.لا_شيء -> { };
+    ليكن المرجع: مرجع_نطاق_تصحيح_مسير = { القيمة: القيمة };
+    أرجع المرجع;
+}
+
+عام عرف موقع_تصحيح_من_مرجع_مسير(المرجع: مرجع_موقع_تصحيح_مسير): اختياري معرف_موقع_تصحيح {
+    إذا (المرجع.القيمة == بلا_مرجع_مضغوط_مسير()) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود(معرف_موقع_تصحيح_من(المرجع.القيمة مثل طبيعي));
+}
+
+عام عرف نطاق_تصحيح_من_مرجع_مسير(المرجع: مرجع_نطاق_تصحيح_مسير): اختياري معرف_نطاق_تصحيح {
+    إذا (المرجع.القيمة == بلا_مرجع_مضغوط_مسير()) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود(معرف_نطاق_تصحيح_من(المرجع.القيمة مثل طبيعي));
+}

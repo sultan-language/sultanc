@@ -16,15 +16,39 @@ import sys
 MARKER = "@@STEP {}@@"
 
 
+def built_for(tokens):
+    """Whether the build (DEBUGGER_BUILD: backend and optimization level, set
+    by debugger_tests.sh) is one an `only` block names: of each kind the block
+    names (levels -O0/-O2/default, backends native/llvm), the build's is one."""
+    build = os.environ.get("DEBUGGER_BUILD", "").split()
+    levels = [t for t in tokens if t.startswith("-O") or t == "default"]
+    backends = [t for t in tokens if t not in levels]
+    for wanted in (levels, backends):
+        if wanted and not any(t in wanted for t in build):
+            return False
+    return True
+
+
 def parse(spec_path):
-    """The commands of a session: (line number, command, [(debugger, regex)])."""
+    """The commands of a session: (line number, command, [(debugger, regex)]).
+    Commands between `only TOKEN...` and `end` belong to the builds it names
+    only (built_for); for the others they are not run and not checked."""
     commands = []
+    keep = True
     with open(spec_path, encoding="utf-8") as spec:
         for number, raw in enumerate(spec, 1):
             line = raw.strip()
             if not line or line.startswith("#"):
                 continue
             word, _, rest = line.partition(" ")
+            if word == "only":
+                keep = built_for(rest.split())
+                continue
+            if word == "end":
+                keep = True
+                continue
+            if not keep:
+                continue
             if word in ("expect", "expect-gdb", "expect-lldb"):
                 if not commands:
                     raise SystemExit(f"{spec_path}:{number}: expectation before any command")

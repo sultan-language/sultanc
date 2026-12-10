@@ -1,0 +1,104 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/enum_slots.sn
+// An optional that `pop` builds in a slot and a match reads right away: the
+// slot is split into its tag and payload
+// (compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn),
+// the arm's second test of the tag folds on the switch's case edge, and the
+// entry that builds a known tag is threaded straight to its arm
+// (compiler/msir/transformations/scalar/block_threading.sn). Vectors of
+// 64-bit and 8-bit elements drained to the end, an empty one, and enums an
+// inlined function returns whole (not split), matched in a loop and twice,
+// give the same results as without these passes, compiled and interpreted.
+
+def drain_sum(n: int): int {
+    let v: mutable vector int = [];
+    let i: mutable int = 0;
+    while (i < n) { append(v, i * 3); i := i + 1; }
+    let total: mutable int = 0;
+    while (true) {
+        match pop(v) with
+        | option.some(x) -> { total := total + x; }
+        | option.none -> { break; };
+    }
+    return total;
+}
+
+def drain_bytes(n: int): int {
+    let v: mutable vector u8 = [];
+    let i: mutable int = 0;
+    while (i < n) { append(v, (i % 200) as u8); i := i + 1; }
+    let total: mutable int = 0;
+    while (true) {
+        match pop(v) with
+        | option.some(b) -> { total := total + (b as int); }
+        | option.none -> { break; };
+    }
+    return total;
+}
+
+enum Maybe { Some of int, None }
+enum Op { Add of int, Mul of int, Stop }
+
+def pick(i: int): Maybe {
+    if (i % 3 == 0) { return Maybe.None(); };
+    return Maybe.Some(i * 2);
+}
+
+def sum_picked(n: int): int {
+    let i: mutable int = 0;
+    let total: mutable int = 0;
+    while (i < n) {
+        match pick(i) with
+        | Maybe.Some(x) -> { total := total + x; }
+        | Maybe.None -> { total := total + 1; };
+        i := i + 1;
+    }
+    return total;
+}
+
+def op_of(i: int): Op {
+    if (i % 4 == 0) { return Op.Stop(); };
+    if (i % 2 == 0) { return Op.Mul(2); };
+    return Op.Add(i);
+}
+
+def run(n: int): int {
+    let acc: mutable int = 1;
+    let i: mutable int = 1;
+    while (i < n) {
+        match op_of(i) with
+        | Op.Add(k) -> { acc := acc + k; }
+        | Op.Mul(k) -> { acc := acc * k % 1000003; }
+        | Op.Stop -> { acc := acc - 1; };
+        i := i + 1;
+    }
+    return acc;
+}
+
+def twice(i: int): int {
+    let m: Maybe = pick(i);
+    let a: mutable int = 0;
+    match m with
+    | Maybe.Some(x) -> { a := x; }
+    | Maybe.None -> { a := 100; };
+    match m with
+    | Maybe.Some(y) -> { return a + y; }
+    | Maybe.None -> { return a; };
+}
+
+def main(): int {
+    if (drain_sum(10) != 135) { return 7; };
+    if (drain_sum(0) != 0) { return 8; };
+    if (drain_bytes(300) != 24850) { return 9; };
+    if (sum_picked(10) != 58) { return 1; };
+    if (sum_picked(0) != 0) { return 2; };
+    if (run(10) != 37) { return 3; };
+    if (run(1) != 1) { return 4; };
+    if (twice(1) != 4) { return 5; };
+    if (twice(3) != 100) { return 6; };
+    return 42;
+}

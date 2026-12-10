@@ -44,14 +44,23 @@
 استورد compiler.backend.architectures.wasm32.encoded_code;
 استورد compiler.backend.architectures.wasm32.selector;
 استورد compiler.backend.target.runtime_symbol_query_context;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.identifiers;
+
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.backend.layout.layout_resolution;
-استورد compiler.msir.msir_model;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.runtime.wide_integer;
-استورد compiler.msir.checked_arithmetic;
+استورد compiler.msir.intermediate_representation.intrinsics;
 استورد compiler.msir.decimal_float_bits;
 استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.type_context;
@@ -61,7 +70,7 @@
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
 استورد compiler.diagnostics.output.writer;
 استورد المكتبة.نصوص.من_بايتات;
@@ -257,7 +266,7 @@
     | اختياري.لا_شيء -> { أرجع خطأ; }
     | اختياري.موجود(القيمة) -> { نوع_العنصر := القيمة; };
     ليكن تخطيط_العنصر: واصف_تخطيط;
-    طابق حل_تخطيط_نوع(&(*الحقائق).الأنواع, الهدف, سجل_التخطيط, نوع_العنصر) مع
+    طابق حل_تخطيط_نوع_للاختيار(الحقائق, الهدف, سجل_التخطيط, نوع_العنصر) مع
     | نتيجة_تخطيط.مكتمل(القيمة) -> { تخطيط_العنصر := القيمة; }
     | _ -> { أرجع خطأ; };
     إذا (تخطيط_العنصر.الحجم == 0 || تخطيط_العنصر.المحاذاة == 0) { أرجع خطأ; };
@@ -394,7 +403,7 @@
         | اختياري.لا_شيء -> { };
         إذا (!مستورد) {
             ليكن التخطيط: واصف_تخطيط;
-            طابق حل_تخطيط_نوع(&(*حقائق_الخلفية).الأنواع, الهدف, سجل_التخطيط, (*العام).النوع) مع
+            طابق حل_تخطيط_نوع_للاختيار(حقائق_الخلفية, الهدف, سجل_التخطيط, (*العام).النوع) مع
             | نتيجة_تخطيط.مكتمل(الوصف) -> { التخطيط := الوصف; }
             | نتيجة_تخطيط.مؤجل(_) -> {
                 أرجع نتيجة_مادة_عوام_أصلية.أخفقت(
@@ -572,7 +581,7 @@
         };
         ف := ف + 1;
     }
-    // The static closure environments (compiler/msir/static_environments.sn):
+    // The static closure environments (compiler/msir/transformations/interprocedural/static_closure_environments.sn):
     // writable 24-byte headers, after the program's globals and named as
     // globals past them (معرف_عام_بيئة_إغلاق_ساكنة_مسير). Word 0 relocates
     // to the function, word 8 holds the static count, word 16 relocates to
@@ -619,7 +628,7 @@
         ألحق((*المرفقات).البيانات_العامة, مادة_البيئة);
         ف := ف + 1;
     }
-    // The tables of `dyn` values (msir_model.sn, جدول_سمة_مسير): read-only
+    // The tables of `dyn` values (msir/intermediate_representation/module.sn, جدول_سمة_مسير): read-only
     // pointer-sized words after the static environments, named as globals
     // past them (معرف_عام_جدول_سمة_مسير). Word 0 relocates to the drop
     // function, words 1 and 2 hold the concrete Type's size and alignment,
@@ -635,7 +644,7 @@
         };
         ليكن حجم_الكلمة: طبيعي = (*الهدف).نموذج_البيانات.عرض_المؤشر / 8;
         ليكن تخطيط_النوع: واصف_تخطيط;
-        طابق حل_تخطيط_نوع(&(*حقائق_الخلفية).الأنواع, الهدف, سجل_التخطيط, (*الجدول).النوع) مع
+        طابق حل_تخطيط_نوع_للاختيار(حقائق_الخلفية, الهدف, سجل_التخطيط, (*الجدول).النوع) مع
         | نتيجة_تخطيط.مكتمل(الوصف) -> { تخطيط_النوع := الوصف; }
         | _ -> {
             أرجع نتيجة_مادة_عوام_أصلية.أخفقت(فشل_مخرج_أصلي.تخطيط_عام_غير_مكتمل(معرف_الجدول));
@@ -752,7 +761,7 @@
 }
 
 // At -O0 (متغيرات_كاملة), per source variable of MSIR function الدالة, the
-// values bound to it (debug_contract.sn, متغيرات_القيم): value N is
+// values bound to it (debug_information_metadata.sn, متغيرات_القيم): value N is
 // virtual register N. The allocator keeps each value live wherever it is
 // its variables' current value, so a debugger reads every variable from its
 // definition on, not only up to its last use. Otherwise none.
@@ -894,7 +903,7 @@
                         );
                         سجل_مديات_قيم_ذراع_في_تصحيح_آلة(
                             &متغير تصحيح_الآلة, التصحيح, &قيمة_المخصصة, &المشفرة.مواضع_التعليمات,
-                            (الطول(المشفرة.الكلمات) مثل طبيعي) * 4,
+                            (الطول(المشفرة.الكلمات) مثل طبيعي) * 4, &(*المسير).المسير.الدوال[ف],
                             الهدف, &(*حقائق_الخلفية).الأنواع, سجل_التخطيط
                         );
                         سجل_أحداث_معلومات_إطار_النداء(
@@ -1026,10 +1035,32 @@
     السجلات_المكتوبة: &متجه متجه معرف_سجل_فعلي,
     إزاحة_الإطار: طبيعي,
     حجم_الدالة: طبيعي,
+    دالة_المسير: &دالة_مسير,
     الهدف: &واصف_هدف,
     الأنواع: &سجل_أنواع,
     سجل_التخطيط: &متغير سجل_تخطيط
 ): فراغ {
+    // The values an integer or bool constant defines (a variable bound to
+    // one has no register).
+    ليكن قيم_الثوابت: متغير متجه طبيعي = [];
+    ليكن ثوابت_القيم: متغير متجه عدد = [];
+    ليكن ث: متغير طبيعي = 0;
+    طالما (ث < (الطول((*دالة_المسير).الثوابت) مثل طبيعي)) {
+        طابق (*دالة_المسير).الثوابت[ث].الثابت مع
+        | ثابت_مسير.صحيح_موقع(القيمة) -> {
+            ألحق(قيم_الثوابت, (*دالة_المسير).الثوابت[ث].القيمة مثل طبيعي); ألحق(ثوابت_القيم, القيمة);
+        }
+        | ثابت_مسير.صحيح_طبيعي(القيمة) -> {
+            ألحق(قيم_الثوابت, (*دالة_المسير).الثوابت[ث].القيمة مثل طبيعي); ألحق(ثوابت_القيم, القيمة مثل عدد);
+        }
+        | ثابت_مسير.منطق(القيمة) -> {
+            ليكن البت: متغير عدد = 0;
+            إذا (القيمة) { البت := 1; };
+            ألحق(قيم_الثوابت, (*دالة_المسير).الثوابت[ث].القيمة مثل طبيعي); ألحق(ثوابت_القيم, البت);
+        }
+        | _ -> { };
+        ث := ث + 1;
+    }
     ليكن بدايات_المواضع: متغير متجه طبيعي = [];
     ليكن نهايات_المواضع: متغير متجه طبيعي = [];
     مواضع_بايتات_من_كتل_تصحيح(
@@ -1087,7 +1118,7 @@
         مقاطع_الحياة: المقاطع, التخزين: التخزين,
         قيم_المواضع_المحلية: قيم_المواضع, إزاحات_المواضع_المحلية: إزاحات_المواضع,
         عناوين_الإطار: انسخ_عناوين_إطار_تصحيح(عناوين_الإطار), إزاحة_الإطار: إزاحة_الإطار,
-        نهاية_الدالة: حجم_الدالة
+        نهاية_الدالة: حجم_الدالة, قيم_الثوابت: قيم_الثوابت, ثوابت_القيم: ثوابت_القيم
     };
     سجل_مديات_قيم_تصحيح_آلة(
         تصحيح_الآلة, التصحيح, المعرف, &الحقائق, الأنواع, الهدف, سجل_التخطيط
@@ -1100,6 +1131,7 @@
     الدالة: &دالة_إكس_ستة_وثمانون_أربعة_وستون_مخصصة,
     مواضع_التعليمات: &متجه متجه طبيعي,
     حجم_الدالة: طبيعي,
+    دالة_المسير: &دالة_مسير,
     الهدف: &واصف_هدف,
     الأنواع: &سجل_أنواع,
     سجل_التخطيط: &متغير سجل_تخطيط
@@ -1138,7 +1170,7 @@
         قيم_المواضع, إزاحات_المواضع, &(*الدالة).عناوين_الإطار, &(*الدالة).السجلات_المكتوبة,
         // The CFA is above the frame and the return address.
         (*الدالة).إطار_الانسكاب.الحجم_بايت + 8,
-        حجم_الدالة, الهدف, الأنواع, سجل_التخطيط
+        حجم_الدالة, دالة_المسير, الهدف, الأنواع, سجل_التخطيط
     );
 }
 
@@ -1148,6 +1180,7 @@
     الدالة: &دالة_ذراع_أربعة_وستون_مخصصة,
     مواضع_التعليمات: &متجه متجه طبيعي,
     حجم_الدالة: طبيعي,
+    دالة_المسير: &دالة_مسير,
     الهدف: &واصف_هدف,
     الأنواع: &سجل_أنواع,
     سجل_التخطيط: &متغير سجل_تخطيط
@@ -1186,12 +1219,12 @@
         قيم_المواضع, إزاحات_المواضع, &(*الدالة).عناوين_الإطار, &(*الدالة).السجلات_المكتوبة,
         // The CFA is the stack pointer before the frame was allocated.
         (*الدالة).إطار_الانسكاب.الحجم_بايت,
-        حجم_الدالة, الهدف, الأنواع, سجل_التخطيط
+        حجم_الدالة, دالة_المسير, الهدف, الأنواع, سجل_التخطيط
     );
 }
 
 // The checks with an overflow exit of the program's function at position
-// ف (msir/checked_arithmetic.sn), which the native simplifications fuse.
+// ف (msir/intermediate_representation/intrinsics.sn), which the native simplifications fuse.
 عرف حسابات_بمخرج_دالة_أصلية(المسير: &سياق_مستهلك_مسير, ف: طبيعي): حسابات_بمخرج_تجاوز_مسير {
     إذا (ف >= (الطول((*المسير).المسير.الدوال) مثل طبيعي)) { أرجع حسابات_بمخرج_تجاوز_فارغة_مسير(); };
     أرجع حسابات_بمخرج_تجاوز_مسير_في(&(*المسير).المسير, &(*المسير).المسير.الدوال[ف]);
@@ -1309,7 +1342,7 @@
                         إذا ((الطول(الدوال) مثل طبيعي) > 0) { حجم_المشفرة := الدوال[(الطول(الدوال) مثل طبيعي) - 1].حجم_بايت; };
                         سجل_مديات_قيم_إكس_في_تصحيح_آلة(
                             &متغير تصحيح_الآلة, التصحيح, قيمة_المخصصة, &مواضع_التعليمات, حجم_المشفرة,
-                            الهدف, &(*حقائق_الخلفية).الأنواع, سجل_التخطيط
+                            &(*المسير).المسير.الدوال[ف], الهدف, &(*حقائق_الخلفية).الأنواع, سجل_التخطيط
                         );
                         // ELF's DWARF writer consumes the derived machine debug
                         // ranges, not these per-instruction encoded origins. Clear

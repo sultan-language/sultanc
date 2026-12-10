@@ -3,7 +3,7 @@
 استورد compiler.backend.codegen.selection_contract;
 استورد compiler.backend.abi.abi_model;
 استورد compiler.runtime.primitive_identity;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // شروط AArch64 الحقيقية الناتجة من NZCV. هذه هوية ISA وليست محمول المقارنة المشترك.
 @@اشتق(نسخ، استنساخ)
@@ -289,7 +289,7 @@
     // block (a report) instead of trapping: the same code, each overflow
     // test's B.cond over BRK becoming one B.cond to the block. Only the
     // native allocation path's simplification makes it
-    // (selected_simplification.sn, from msir/checked_arithmetic.sn).
+    // (selected_simplification.sn, from msir/intermediate_representation/intrinsics.sn).
     حساب_صحيح_بمخرج_ذراع بنوع (حساب_صحيح_ذراع_أربعة_وستون, معرف_كتلة_منتقاة),
     // The wrapping add or subtract, or the bitwise AND, ORR or EOR, of a
     // register and an immediate (the constant's 64-bit pattern: 0..4095 for
@@ -374,6 +374,21 @@
     عودة_ذراع_بقيمة بنوع ناتج_عودة_ذراع_أربعة_وستون_منتقى,
     تحميل_ذراع_أساس_إزاحة بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_ذراع_أربعة_وستون, طبيعي, منطقي),
     تخزين_ذراع_أساس_إزاحة بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_ذراع_أربعة_وستون, طبيعي),
+    // A load or store at a local slot (its MSIR identity) plus a byte offset,
+    // the slot as LLVM's frame index (LDRXui %stack.N): the allocated code
+    // makes it SP plus the slot's offset (eliminateFrameIndex). (register,
+    // slot, offset, size[, signed]). Only the native allocation path's
+    // simplification makes these. A store without a register stores zero
+    // from the zero register (STRXui $xzr: XZR/WZR as the data register).
+    تحميل_ذراع_موضع بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي, طبيعي, منطقي),
+    تخزين_ذراع_موضع بنوع (اختياري معرف_سجل_افتراضي, طبيعي, طبيعي, طبيعي),
+    // A load or store at a base plus an index register, the index scaled by
+    // the access's size or not (LLVM's register-offset form, LDRXroX
+    // [Xn, Xm, lsl #3] or LDRBBroX [Xn, Xm]): (register, base, index, size,
+    // signed, scaled) and (register or none for zero, base, index, size,
+    // scaled). Only the native allocation path's simplification makes these.
+    تحميل_ذراع_فهرس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, منطقي),
+    تخزين_ذراع_فهرس بنوع (اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي),
 }
 
 عام عرف شرط_ذراع_من_محمول(المحمول: محمول_مقارنة_منتقى): شرط_ذراع_أربعة_وستون {

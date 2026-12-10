@@ -4,8 +4,8 @@
 
 Sultan Safety Flow (SSF) names the rules of value state, moves, borrows, lifetime provenance and
 escapes. They are decided by the ownership legality analysis on initial MSIR, after lowering and
-before drop elaboration (`compiler/msir/ssf/ownership_legality.sn`, `compiler/msir/ssf/borrow_flow.sn`,
-`compiler/msir/ssf/template_legality.sn`; [Ownership Analysis](ownership-analysis.md) describes how).
+before drop elaboration (`compiler/ssf/ownership_legality.sn`, `compiler/ssf/borrow_flow.sn`,
+`compiler/ssf/template_legality.sn`; [Ownership Analysis](ownership-analysis.md) describes how).
 The frontend analysis that once decided them, on the syntax tree (`compiler/frontend/ssf`), is
 gone; below, "SSF" is those rules as the analysis enforces them. This page describes what they
 decide, how their results reach destruction, and where `unsafe` is required. It is written for
@@ -87,17 +87,17 @@ lowering states about each owner ([Ownership Analysis](ownership-analysis.md)).
 1. Lowering decides which locals are borrowed views, on the MSIR that reads their values
    (`قيمة_مستعارة_عروض_خفض`), and makes no owner of them. Which reads of an owner move its value out is derived on MSIR
    by drop elaboration, from the uses of each load of the owner's place.
-2. Every function has a drop frame (`compiler/msir/lowering/drops.sn`): each owner has a place in
+2. Every function has a drop frame (`compiler/msir/codegen/cleanup.sn`): each owner has a place in
    the function's entry block, and lowering states its initialization, every move or release, and
    a destruction obligation at every scope exit (returns through the drop chain to one exit block, `break`,
    `continue`, block ends) in reverse declaration order. Temporary match scrutinees and arm-local
    values are owners too.
-3. Drop elaboration (`compiler/msir/drop_elaboration.sn`) runs on verified initial MSIR. An
+3. Drop elaboration (`compiler/ssf/drop_elaboration.sn`) runs on verified initial MSIR. An
    initialization dataflow over the control-flow graph decides at each obligation whether the owner
    holds its value on every path (an unconditional destruction), on none (the obligation is
    removed) or on some (a drop flag, the only kind left).
 4. A destruction is the `تحرير` primitive, rewritten into per-type drop glue
-   (`compiler/msir/lowering/ownership_glue.sn`). Vectors drop their elements and release the buffer,
+   (`compiler/msir/codegen/ownership_glue.sn`). Vectors drop their elements and release the buffer,
    tagged values drop the payload of their constructor, and boxes drop the payload and release the
    cell. Native, LLVM and the interpreter run the same glue, on finalized MSIR only.
 5. The std allocator (`library/std/os/allocation.sn`) reuses released blocks, merges free neighbours

@@ -5,8 +5,8 @@
 
 // The one way a set of diagnostics is written to stderr: the driver's
 // rendering of every failure it reports, and the interpreter's rendering of
-// a failure on a thread of the program (compiler/interpreter/machine/
-// thread_failure.sn), which cannot return to the driver.
+// a failure on a thread of the program (compiler/interpreter/
+// diagnostic_translation.sn), which cannot return to the driver.
 
 // --diagnostic-format: the full terminal frame (with the source excerpt),
 // one line per diagnostic, or JSON.

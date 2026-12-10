@@ -1,5 +1,5 @@
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // Runtime payloads are semantic interpreter values. They do not own Type identity or target layout.
 @@اشتق(نسخ، استنساخ)
@@ -100,6 +100,10 @@
     غير_مهيأة,
     قيمة بنوع قيمة_تشغيل,
     مكان بنوع مكان_تشغيل,
+    // The `{T, i1}` result of an `llvm.*.with.overflow` add, subtract or
+    // multiply, held unboxed (the bits and the overflow flag): reading it
+    // as a value gives the pair, and extracting a member reads it in place.
+    ناتج_بتجاوز بنوع (طبيعي, منطقي),
 }
 
 عام عرف معرف_تفعيل_مفسر_من(القيمة: طبيعي): معرف_تفعيل_مفسر {
@@ -335,6 +339,9 @@
     | خانة_تنفيذ_مسير.قيمة(القيمة) -> {
         ليكن النسخة: قيمة_تشغيل = انسخ_قيمة_تشغيل(&القيمة);
         أرجع خانة_تنفيذ_مسير.قيمة(النسخة);
+    }
+    | خانة_تنفيذ_مسير.ناتج_بتجاوز(البتات, التجاوز) -> {
+        أرجع خانة_تنفيذ_مسير.ناتج_بتجاوز(البتات, التجاوز);
     }
     | خانة_تنفيذ_مسير.مكان(المكان) -> {
         ليكن النسخة: مكان_تشغيل = انسخ_مكان_تشغيل(&المكان);

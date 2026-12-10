@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/ar/language/closures/static_environment_retain_release.sn
 // Retain and release on static closure environments
-// (compiler/msir/static_environments.sn) in a loop: capture-free function
+// (compiler/msir/transformations/interprocedural/static_closure_environments.sn) in a loop: capture-free function
 // values copied, returned, kept in records, vectors and options, reassigned
 // and dropped, 10^5 times. Each copy retains and each drop releases the one
 // shared count, which never reaches zero, so the environment is never

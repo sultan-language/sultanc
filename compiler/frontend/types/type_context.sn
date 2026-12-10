@@ -97,7 +97,7 @@
     رموز_أنواع_الحزم: متجه معرف_رمز,
     // The sources whose migration warnings are reported (names/name_context.sn,
     // مصادر_الترحيل), for the analysis of generic templates on MSIR, which
-    // reads the registry only (msir/ssf/template_legality.sn).
+    // reads the registry only (ssf/template_legality.sn).
     مصادر_الترحيل: متجه طبيعي,
     // The `dyn` types written Types name (نوع_ديناميكي_مكتوب), the trait
     // methods stated `where Self: Sized` (left out of every table), and the

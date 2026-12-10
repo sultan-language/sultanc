@@ -1,0 +1,53 @@
+استورد compiler.frontend.types.type_identity;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.analysis.memory_dependence_analysis;
+استورد compiler.msir.transformations.instruction_combining.instruction_combining_multiply_divide_remainder;
+
+// Whether a function is one the pass leaves alone: compile-time work.
+عام عرف دالة_بعمل_وقت_ترجمة_تخفيف(الدالة: &دالة_مسير): منطقي {
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+        ليكن ت: متغير طبيعي = 0;
+        طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+            إذا ((*الدالة).الكتل[ك].التعليمات[ت].تقييم_وقت_الترجمة) { أرجع صواب; };
+            ت := ت + 1;
+        }
+        ك := ك + 1;
+    }
+    أرجع خطأ;
+}
+
+// Reduces every function المحسنة marks but the module initializer; the
+// functions it changed, by position.
+عام عرف خفف_عمليات_برنامج_مسير(البرنامج: &متغير برنامج_مسير, المحسنة: &متجه منطقي): متجه منطقي {
+    ليكن المتغيرة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    احجز_سعة(المتغيرة, (الطول((*البرنامج).الدوال) مثل طبيعي));
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) { ألحق(المتغيرة, خطأ); د := د + 1; }
+    د := 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي) && د < (الطول(*المحسنة) مثل طبيعي)) {
+        ليكن مستثناة: متغير منطقي = !(*المحسنة)[د];
+        طابق (*البرنامج).دالة_تهيئة_الوحدة مع
+        | اختياري.موجود(م) -> { إذا ((م.القيمة مثل طبيعي) == د) { مستثناة := صواب; }; }
+        | اختياري.لا_شيء -> { };
+        إذا (!مستثناة && !دالة_بعمل_وقت_ترجمة_تخفيف(&(*البرنامج).الدوال[د])) {
+            إذا (خفف_عمليات_دالة_مسير(&متغير (*البرنامج).الدوال[د])) { المتغيرة[د] := صواب; };
+        };
+        د := د + 1;
+    }
+    أرجع المتغيرة;
+}

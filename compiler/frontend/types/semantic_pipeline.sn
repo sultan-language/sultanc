@@ -568,7 +568,7 @@
 // Type without it (نوع_رمز_لتعبير_داخلي): a direct call gets the place of the
 // call, or inside another marked function the location that function
 // received; a function value gets its definition's place (MSIR lowering,
-// msir/lowering/caller_location.sn). Its own Symbol keeps the full Type.
+// msir/codegen/caller_location.sn). Its own Symbol keeps the full Type.
 // Whether C has a form for a parameter (or, with ناتج, a result) of the
 // Type: an integer, floating point or boolean scalar, or a raw pointer; void
 // as a result. Text, vectors, records, references and function values have
@@ -1099,7 +1099,7 @@
 // vector or slice the program may write, and only a named rest is writable
 // (اجعل_بقايا_نمط_قابلة_للكتابة); elements bound out of it stay read-only
 // values. The scrutinee is typed as v (its span records v's Type), and
-// lowering reads v in place (msir/lowering/statements.sn). Any other
+// lowering reads v in place (msir/codegen/statement.sn). Any other
 // scrutinee is typed as it is.
 عرف ابن_نوع_مميز_داخلي(
     المميز: &تعبير,
@@ -1869,7 +1869,7 @@
 // signature must pass and return the type only behind pointers, or the
 // caller would hold a value of it. The related location is the generic's
 // declaration. Its body is checked per instance by monomorphization
-// (أول_استعمال_معتم_في_مثيل, compiler/msir/lowering/monomorphization.sn).
+// (أول_استعمال_معتم_في_مثيل, compiler/msir/codegen/monomorphization.sn).
 عرف خطأ_معتم_في_توقيع_مثيل(
     الأنواع: &متغير سجل_أنواع,
     سياق_الأسماء: &سياق_أسماء,
@@ -2866,7 +2866,7 @@
 // (خطأ_قيود_مستدعى, SULTANC-BOUND-NOT-SATISFIED at the value), and the
 // instance is recorded as a call with no arguments at the value's span, so
 // that monomorphization makes it and MSIR lowering takes its address
-// (msir/lowering/expressions.sn). لا_شيء when the callee is no generic
+// (msir/codegen/expression.sn). لا_شيء when the callee is no generic
 // function: it is typed as written.
 عرف ابن_نوع_قيمة_دالة_بحجج_نوع_داخلي(
     التعبير: &تعبير,
@@ -7842,7 +7842,7 @@
 // the bytes a through b of s, both included, with no copy; `&s[a..]`,
 // `&s[..b]` and `&s[..]` as for a vector. The bounds are integers, byte
 // offsets each on a character's boundary, checked when the program runs
-// (msir/lowering/places.sn); a constant end past a text local of known
+// (msir/codegen/place.sn); a constant end past a text local of known
 // length is reported here, as for an index. A base reached through a
 // reference is read through it (`&r[a..b]` is `&(*r)[a..b]`, written out by
 // frontend/desugar/implicit_places.sn). A slice of text is read-only:
@@ -8985,7 +8985,7 @@
 // apart and do not conflict with each other. The split index is an integer
 // with 0 <= i <= length, checked when the program runs (a vector the program
 // may write has no length known here). Lowering builds the two halves with
-// the checked subslice (msir/lowering/places.sn).
+// the checked subslice (msir/codegen/place.sn).
 عرف ابن_نوع_قسمة_قابلة_للتعديل_داخلي(
     التعبير: &تعبير,
     الحجج: &متجه تعبير,
@@ -9062,7 +9062,7 @@
 // names the method, which MSIR lowering resolves to the impl's function, or,
 // for a built-in type, to the primitive. A built-in type the compiler
 // implements Clone for keeps the primitive: its clone glue
-// (msir/lowering/ownership_glue.sn). Until the migration to explicit Clone
+// (msir/codegen/ownership_glue.sn). Until the migration to explicit Clone
 // ends, a type that does not implement Clone keeps the clone glue too, and
 // the clone is recorded for SULTANC-DERIVE-MISSING (derive.implicit-clone)
 // with the declarations a derive of Clone needs; a type parameter with no

@@ -2,7 +2,10 @@
 # and lldb. Commands: break @MARKER | break fn NAME | clear @MARKER | global NAME | run | continue | next |
 # step | finish | up | bt | locals | args | print EXPR. Each `expect` (both
 # debuggers), `expect-gdb` or `expect-lldb` line is an extended regular
-# expression that the output of the command before it must match.
+# expression that the output of the command before it must match. The
+# commands between `only TOKEN...` and `end` run for the builds it names
+# only: of each kind named (levels -O0/-O2, backends native/llvm), the
+# build's must be one.
 
 # A line inside a called function stops in that function (not at the call
 # in the caller, as an inlined copy without inlined-call debug facts did),
@@ -30,25 +33,45 @@ print p
 expect x = 3.*y = 4
 print big
 expect a = 1.*b = 2.*c = 3
+# The label's text: LLVM -O2 splits `big` into constants (SROA), and the
+# text's address, a constant global's, gets no DWARF location there.
+only native
+print big
 expect hello
+end
+only llvm -O0
+print big
+expect hello
+end
 print s
 expect Rect
 expect-gdb x = 3.*y = 4
 print values
 expect length = 3
+# `name` is never read: at -O2 it has no value left (LLVM -O2 the same).
+only -O0
 print name
 expect world
-# 6 before the call. LLVM -O2 inlines bump and folds total + 1 into the
-# store of 7, and no code of this line's call is left: as with clang -O2
-# for the same shape (a breakpoint on `bump(&total);` shows the value after
-# the folded call), the line's breakpoint reads 7 there.
+end
+# 6 before the call. At -O2 bump is inlined and its add folded, and no code
+# of this line's call is left: the line's breakpoint is the next line's,
+# where the native code reads 7 and LLVM -O2 has no value left for it.
+only native
 print total
 expect = [67]\b
+end
+only llvm -O0
+print total
+expect = [67]\b
+end
 global counter_global
 expect = 7
 
 # A breakpoint by function name inside the called function, the reference
-# parameter it writes through, and the caller's frame after the call.
+# parameter it writes through, and the caller's frame after the call. At
+# -O2 bump is inlined and folded, and the line's breakpoint is past its
+# code: LLVM -O2 leaves no bump to break in.
+only -O0
 break fn bump
 continue
 expect bump
@@ -63,8 +86,13 @@ finish
 expect total := total \+ area
 print total
 expect = 7
+end
 
 # Stepping through a loop stays on the loop's lines, with the loop variable.
+# At LLVM -O2 count_up(4) is evaluated at compile time: no code of the
+# loop's lines is left to stop in (LLVM -O2 folds the same loop from any
+# front end).
+only native
 break @loop
 continue
 expect count_up
@@ -77,10 +105,26 @@ print total
 expect = 0
 next
 expect total := total \+ index|index := index \+ 1
+clear @loop
+end
+only llvm -O0
+break @loop
+continue
+expect count_up
+print index
+expect = 0
+continue
+print index
+expect = 1
+print total
+expect = 0
+next
+expect total := total \+ index|index := index \+ 1
+clear @loop
+end
 
 # A function in another module, by name, with its parameters and a
 # backtrace through both modules.
-clear @loop
 break fn scaled_sum
 continue
 expect scaled_sum

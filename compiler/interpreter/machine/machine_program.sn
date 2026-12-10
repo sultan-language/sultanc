@@ -41,9 +41,21 @@
 استورد compiler.backend.target.target_abi_resolution;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.diagnostics.primitive_names;
 استورد compiler.frontend.types.type_context;
@@ -1143,6 +1155,9 @@
     }
     | تعليمة_إكس_ستة_وثمانون_أربعة_وستون.تخزين_عام_إكس(_, _, _, _) -> {
         (*م).السبب := رفض_آلة(«simplified global access»); أرجع خطأ;
+    }
+    | تعليمة_إكس_ستة_وثمانون_أربعة_وستون.تخزين_فوري_إكس(_, _, _) -> {
+        (*م).السبب := رفض_آلة(«simplified constant store»); أرجع خطأ;
     }
     | تعليمة_إكس_ستة_وثمانون_أربعة_وستون.قفز_جدولي_إكس(السجل, الأهداف, الافتراضي, الأدنى) -> {
         أصدر(م, 28); أصدر(م, سجل_آلة(السجل));
@@ -2425,6 +2440,20 @@
     }
     | تعليمة_ذراع_أربعة_وستون.تخزين_ذراع_أساس_إزاحة(المصدر, العنوان, الحجم) -> {
         أصدر(م, 26); أصدر(م, سجل_آلة(المصدر)); أصدر_عنوان_ذراع_آلة(م, &العنوان); أصدر(م, الحجم مثل ط64);
+    }
+    // The native allocation path's simplification makes these after
+    // selection; the selector's own code, which this translates, has none.
+    | تعليمة_ذراع_أربعة_وستون.تحميل_ذراع_موضع(_, _, _, _, _) -> {
+        (*م).السبب := رفض_آلة(«simplified slot access»); أرجع خطأ;
+    }
+    | تعليمة_ذراع_أربعة_وستون.تخزين_ذراع_موضع(_, _, _, _) -> {
+        (*م).السبب := رفض_آلة(«simplified slot access»); أرجع خطأ;
+    }
+    | تعليمة_ذراع_أربعة_وستون.تحميل_ذراع_فهرس(_, _, _, _, _, _) -> {
+        (*م).السبب := رفض_آلة(«simplified indexed access»); أرجع خطأ;
+    }
+    | تعليمة_ذراع_أربعة_وستون.تخزين_ذراع_فهرس(_, _, _, _, _) -> {
+        (*م).السبب := رفض_آلة(«simplified indexed access»); أرجع خطأ;
     };
     أرجع صواب;
 }

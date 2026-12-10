@@ -6,9 +6,9 @@
 استورد compiler.backend.provider.llvm.ffi.target_machine;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.msir.msir_consumer;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.frontend.types.type_identity;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.backend.target.target_model;
 استورد المكتبة.نصوص.من_بايتات;
 
@@ -78,7 +78,9 @@
     | نتيجة_قيمة_إل_إل_في_إم.نجح(ق) -> {
         طابق ق مع
         | تمثيل_قيمة_إل_إل_في_إم.عنوان(ع) -> { أرجع نتيجة.نجح(ع); }
-        | تمثيل_قيمة_إل_إل_في_إم.سلمية(_) -> { أرجع نتيجة.فشل(فشل_مزود_إل_إل_في_إم.مكان_متوقع(المعرف)); };
+        // An address (an `alloca`, a global's address, a getelementptr, a
+        // reference or a pointer) is a pointer value in the LLVM form.
+        | تمثيل_قيمة_إل_إل_في_إم.سلمية(س) -> { أرجع نتيجة.نجح(س); };
     };
 }
 

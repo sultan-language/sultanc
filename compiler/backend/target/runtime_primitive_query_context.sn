@@ -8,9 +8,20 @@
 استورد compiler.backend.target.runtime_primitive_symbol_query_context;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.frontend.types.type_semantic_shape_queries;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.address_type;
+استورد compiler.msir.intermediate_representation.value;
 
 // Runtime owns the semantic primitive relation. This file only projects the
 // dependencies still required by genuine compiler primitives onto a Target.
@@ -289,7 +300,7 @@
 // The argument is a storage address: a box, a closure environment, or a
 // reference to the first element of a sequence buffer. Releases of owned values reach the backends
 // only in this form: the ownership-glue pass rewrites every release of an
-// owning value into its drop glue (msir/lowering/ownership_glue.sn), whose
+// owning value into its drop glue (msir/codegen/ownership_glue.sn), whose
 // storage releases are these. Any other argument fails closed.
 عام عرف نداء_تحرير_مكيف_للهدف(
     الهدف: &واصف_هدف,
@@ -302,7 +313,7 @@
     | اختياري.موجود(_) -> { };
     إذا ((الطول((*النداء).الحجج) مثل طبيعي) != 1) { أرجع اختياري.لا_شيء(); };
     ليكن الحجة: معرف_قيمة_مسير = (*النداء).الحجج[0];
-    طابق نوع_قيمة_مسير(المسير, الحجة) مع
+    طابق نوع_مصدر_قيمة_مسير(المسير, الحجة) مع
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
     | اختياري.موجود(النوع) -> {
         ليكن عنوان_تخزين: متغير منطقي = خطأ;
@@ -310,6 +321,11 @@
         | اختياري.موجود(_) -> { عنوان_تخزين := صواب; }
         | اختياري.لا_شيء -> { };
         طابق نوع_داخل_مرجع_دلالي(&(*الحقائق).الأنواع, النوع) مع
+        | اختياري.موجود(_) -> { عنوان_تخزين := صواب; }
+        | اختياري.لا_شيء -> { };
+        // In MSIR's LLVM form the address released is a pointer
+        // (msir address_type.sn).
+        طابق نوع_مشار_مسير(&(*الحقائق).الأنواع, النوع) مع
         | اختياري.موجود(_) -> { عنوان_تخزين := صواب; }
         | اختياري.لا_شيء -> { };
         // A closure value is the address of its heap environment; the drop

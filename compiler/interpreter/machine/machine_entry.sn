@@ -25,9 +25,21 @@
 استورد compiler.backend.target.target_spelling;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.dominators;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.source.provenance;
 استورد compiler.runtime.primitive_runtime_abi;
 استورد compiler.frontend.types.type_context;
@@ -292,6 +304,33 @@
 ): اختياري تشغيل_آلة_محضر {
     ليكن بلا_مكتبات: متجه ط64 = [];
     أرجع حضر_برنامج_بالآلة_بمكتبات(المسير, الحقائق, الهدف, دالة_الدخول, وسائط_البرنامج, &بلا_مكتبات);
+}
+
+// Whether `sultanc run` gives the program to the checked interpreter, known
+// before the program is compiled: SULTANC_INTERPRETER=checked, or a host
+// architecture with no machine interpreter. The checked interpreter runs the
+// program as compile-time evaluation does, before the LLVM form and the
+// optimization pipeline (at no optimization), never its LLVM form, so each
+// check reads the program's own operations; the machine interpreter runs
+// selection's code of the LLVM form. A target this host cannot run is answered later, as before.
+عام عرف يشغل_المفسر_المتحقق_البرنامج(الهدف: معرف_هدف): منطقي {
+    إذا (متغير_يساوي_آلة(«SULTANC_INTERPRETER», «checked»)) { أرجع صواب; };
+    ليكن الواصف: متغير واصف_هدف;
+    طابق حل_هدف_تفسير_متوافق(الهدف) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(و) -> { الواصف := و; };
+    ليكن اسم_المنتقي: نص = «SULTANC_INTERPRETER_SELECTOR»;
+    طابق متغير_بيئة_النظام(&اسم_المنتقي) مع
+    | نتيجة.نجح(اختياري.موجود(التهجئة)) -> {
+        طابق حل_تهجئة_هدف_مسجل(&التهجئة) مع
+        | نتيجة_تهجئة_هدف.معروفة(البديل) -> { الواصف := البديل; }
+        | نتيجة_تهجئة_هدف.غير_معروفة -> { };
+    }
+    | _ -> { };
+    طابق الواصف.المعمارية.الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> { أرجع خطأ; }
+    | هوية_معمارية.ذراع_أربعة_وستون -> { أرجع خطأ; }
+    | _ -> { أرجع صواب; };
 }
 
 // The same with the handles of the libraries the driver loaded for the run

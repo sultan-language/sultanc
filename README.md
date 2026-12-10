@@ -117,7 +117,7 @@ cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap
 
 </div>
 
-وعلى Windows: ‏`cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c` (أو `gcc -o build-bootstrap.exe bootstrap-wasm/bootstrap.c`) ثم `build-bootstrap.exe`.
+وعلى Windows: ‏`cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c` (أو، بمترجم يأخذ الخيارات على طريقة يونكس، `cc -o build-bootstrap.exe bootstrap-wasm/bootstrap.c`) ثم `build-bootstrap.exe`.
 
 وينتهي كلاهما بالمترجم في `build/sultanc` (و`build\sultanc.exe` على Windows)، ويطبعانه في السطر الأخير: `build: compiler: build/sultanc`.
 

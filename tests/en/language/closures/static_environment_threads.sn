@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/ar/language/closures/static_environment_threads.sn
 // Static closure environments are shared across threads
-// (compiler/msir/static_environments.sn): four threads, started from the
+// (compiler/msir/transformations/interprocedural/static_closure_environments.sn): four threads, started from the
 // same capture-free function value, copy, pass, call and drop the same
 // capture-free function values at once, so their retains and releases race
 // on one count. The count stays atomic and never reaches zero, so the values

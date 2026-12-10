@@ -35,7 +35,7 @@
 }
 
 // Symbol IDs from 0xF0000000 up name locals that MSIR lowering makes for
-// itself (msir/lowering/drops.sn); Name allocates its Symbols below them
+// itself (msir/codegen/cleanup.sn); Name allocates its Symbols below them
 // (معرف_رمز_مسمى_من), so the two never meet.
 عرف بداية_رموز_مركبة(): طبيعي { أرجع 0xF0000000; }
 

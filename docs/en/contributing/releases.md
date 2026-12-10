@@ -60,8 +60,12 @@ line, for a script to check before it downloads:
 | --- | --- | --- |
 | `glibc` | Linux | the newest `GLIBC_` symbol version a program or library in it needs: the oldest glibc it runs on |
 | `glibcxx` | Linux with libLLVM | the newest `GLIBCXX_` version the shipped libLLVM needs from libstdc++ |
+| `libc` | Linux, static | `none`: no program in it needs glibc (SultanC's own linker builds them static), so any Linux of the architecture runs it; a key of its own, so a script that compares `glibc` versions finds none |
 | `macos` | macOS | the newest `minos` of its Mach-O files: the oldest macOS it runs on |
 | `msvc-runtime` | Windows | always `none`: the package step fails if a program or DLL imports the MSVC C runtime |
+
+The file is never empty: GitHub refuses to upload an empty asset, so the package step fails instead when it finds
+nothing an archive needs.
 
 SultanC links no C runtime of its own on Windows, so the archive needs no Visual C++ Redistributable: its
 programs import only Windows' own DLLs. (An archive that ships `LLVM-C.dll` builds it with the static runtime,
@@ -107,6 +111,27 @@ release.
    **draft** release (a draft pre-release for `-rc.` tags). Its notes are the install steps followed by the
    notes GitHub generates from the changes since the last release; the owner edits them in the draft.
 3. The owner checks the draft and publishes it. CI never publishes a release, pushes or moves a tag.
+
+### A commit the full tier would not test again
+
+A qualification tests one tree. A commit that changes nothing a qualification tests inherits the qualification of
+the commit before it instead of running the full tier again (`.github/ci/evidence.sh`), so pinning a fixed Supax or
+sultanc-analyzer commit, or changing how a release is gated, needs no new matrix before it is promoted and tagged.
+The files it may change are `.github/ci/components.toml`, `docs/`, the top-level Markdown files, `LICENSE`,
+`.gitignore`, and the files that only gate or package a release, which the full tier never runs:
+`.github/ci/evidence.sh`, `.github/ci/release.py` and the workflows `release`, `promote`, `beta`, `stable` and
+`security` (every run, a push to `main` included, lints them). The compiler, the standard library, the tests, both
+bootstraps, `tools/`, `examples/`, `build.sh`, `Supax.toml` and the CI that builds and tests them (`ci.yml`,
+`plan.py`, the host scripts, `llvm.lock`, the `nightly` and `verify` schedules) are then the earlier commit's own,
+which its full tier tested.
+
+Changed files are followed only to the first parent, the branch's own previous commit: a merge into `stable` (by
+`promote.yml` or a pull request) has the previous `stable` commit first, so a release commit inherits along
+`stable`'s own line and never from a `beta` or `main` commit that differs from it. A parent with exactly the same
+files passes its qualification on from either side, as a promotion merge does. The walk never reads a branch head;
+it goes up to eight commits back to the nearest qualified one, and any other changed file, including a rename out
+of one of those paths, needs the full tier as before. Only the qualification is inherited: the release still builds
+Supax and sultanc-analyzer at the commits the tag pins, and `install-check` installs and runs every archive.
 
 ## See also
 

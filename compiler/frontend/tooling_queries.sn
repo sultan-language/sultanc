@@ -14,7 +14,7 @@
 استورد compiler.frontend.types.compatibility;
 استورد compiler.frontend.types.expression_types;
 // The ownership legality of tooling requests (moved names, ownership errors).
-استورد compiler.msir.ssf.ownership_tooling;
+استورد compiler.ssf.ownership_tooling;
 استورد compiler.frontend.ast.unit;
 استورد compiler.source.span;
 استورد compiler.source.source_file;
@@ -25,7 +25,7 @@
 // with احتفظ_بحقائق_الأدوات). This module only composes facts the canonical
 // layers already own: Name (Symbols, scopes, resolved occurrences), the AST
 // trees, Type (Symbol and expression Types), the ownership analysis on MSIR
-// (moves, msir/ssf/ownership_tooling.sn) and the SourceMap (positions). It holds no state, copies no owner and is imported by no
+// (moves, ssf/ownership_tooling.sn) and the SourceMap (positions). It holds no state, copies no owner and is imported by no
 // compiler phase, so a compilation that does not call it pays nothing.
 
 // ---- Positions ------------------------------------------------------------------
@@ -147,7 +147,7 @@
 // ---- References -----------------------------------------------------------------
 
 // Every reference of الرمز with its role. Moves are the ownership analysis's
-// (msir/ssf/ownership_tooling.sn): a read that moves the local's value out is
+// (ssf/ownership_tooling.sn): a read that moves the local's value out is
 // reported as نقل. In a function the analysis left out
 // (ملكية_دالة_محققة_واجهة is false) no read is known to move.
 عام عرف مراجع_رمز_واجهة(

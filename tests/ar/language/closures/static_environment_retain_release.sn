@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/en/language/closures/static_environment_retain_release.sn
 // زيادة المراجع وإنقاصها على البيئات الساكنة للدوال المغلقة
-// (compiler/msir/static_environments.sn) في حلقة: قيم دوال لا تلتقط شيئًا
+// (compiler/msir/transformations/interprocedural/static_closure_environments.sn) في حلقة: قيم دوال لا تلتقط شيئًا
 // تُنسخ وتُرجع وتُحفظ في سجلات ومتجهات وقيم اختيارية ويُعاد إسنادها وتُسقط،
 // 10^5 مرة. كل نسخة تزيد العدد المشترك الواحد وكل إسقاط ينقصه، ولا يبلغ الصفر
 // أبدًا، فلا تُتلف البيئة وتظل كل قيمة تستدعي دالتها.

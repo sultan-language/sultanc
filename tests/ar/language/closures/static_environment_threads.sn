@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/en/language/closures/static_environment_threads.sn
 // البيئات الساكنة للدوال المغلقة مشتركة بين الخيوط
-// (compiler/msir/static_environments.sn): أربعة خيوط، تبدأ من قيمة الدالة
+// (compiler/msir/transformations/interprocedural/static_closure_environments.sn): أربعة خيوط، تبدأ من قيمة الدالة
 // نفسها التي لا تلتقط شيئًا، تنسخ قيم الدوال نفسها التي لا تلتقط شيئًا
 // وتمررها وتستدعيها وتسقطها معًا، فتتسابق زيادات مراجعها وإنقاصاتها على عدد
 // واحد. ويبقى العدد ذريًا ولا يبلغ الصفر أبدًا، فتظل القيم تستدعي دوالها بعد

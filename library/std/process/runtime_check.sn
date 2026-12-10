@@ -3,7 +3,7 @@
 // does not fit its type, an index past the end of a vector or a text, a
 // division or a remainder by zero, a shift by the width of its type or more.
 // The compiler ends each check that fails in one cold call of this function
-// (compiler/msir/runtime_checks.sn), with the kind, the place in the source
+// (compiler/msir/codegen/runtime_checks.sn), with the kind, the place in the source
 // and, for an index, the index and the length (for a shift, its amount and
 // the width); nothing is formatted at the check itself. It writes the iSpeak
 // words of the failure (process.failure_text, نص_فحص_تشغيل) in the

@@ -163,7 +163,7 @@ Pages follow these conventions.
   (`طالما`, `اختياري` / `موجود` / `لا_شيء`, `طبيعي`, `ط8` to `ط64`, `الرئيسية`, `إنهيار`, `؟`). English
   uses `main`, `uint`, and `option` / `some` / `none`.
 - Links between pages are relative. Source references are code spans such as
-  `compiler/msir/msir_model.sn`.
+  `compiler/msir/intermediate_representation/module.sn`.
 
 ## See also
 

@@ -2,7 +2,7 @@
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.target.runtime_service_model;
 استورد compiler.runtime.primitive_identity;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // هوية ثابتة داخل مخرج كائني واحد. نطاق FunctionID يمنع تصادم
 // المعرفات المحلية للثوابت بين دوال المترجم المختلفة.
@@ -104,6 +104,25 @@
     البيانات_الخارجية: متجه بيانات_خارجية_كائن,
     إزاحات_النص: متجه طلب_إزاحة_نص_كائن,
     منشئ_الوحدة: اختياري معرف_دالة_منتقاة
+}
+
+// Adds a function's read-only object once: a constant is an operand of its
+// function, materialized in every block that uses it (as LLVM's instruction
+// selection does), while its object, like LLVM's `@.str`, exists once per
+// (function, value). The objects of one function are appended together, so
+// only its own trailing run is searched.
+عام عرف أضف_بيانات_ثابتة_كائن(
+    المرفقات: &متغير مرفقات_كائن_مشفرة,
+    البيانات: بيانات_ثابتة_كائن
+): فراغ {
+    ليكن ف: متغير طبيعي = الطول((*المرفقات).البيانات_الثابتة) مثل طبيعي;
+    طالما (ف > 0) {
+        ف := ف - 1;
+        ليكن الموجود: معرف_بيانات_ثابتة_كائن = (*المرفقات).البيانات_الثابتة[ف].المعرف;
+        إذا (الموجود.الدالة.القيمة != البيانات.المعرف.الدالة.القيمة) { ف := 0; }
+        وإلا إذا (الموجود.القيمة == البيانات.المعرف.القيمة) { أرجع; };
+    }
+    ألحق((*المرفقات).البيانات_الثابتة, البيانات);
 }
 
 عام عرف مرفقات_كائن_مشفرة_فارغة(): مرفقات_كائن_مشفرة {

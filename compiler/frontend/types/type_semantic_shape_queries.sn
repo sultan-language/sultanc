@@ -689,7 +689,7 @@
 
 // Whether the Type is a 128-bit integer (i128 / ص128, u128 / ط128). Code that
 // computes on 64-bit words asks this first: those Types take their own path
-// (compiler/runtime/wide_integer.sn, compiler/msir/wide_integers.sn).
+// (compiler/runtime/wide_integer.sn, compiler/msir/transformations/scalar/expand_wide_integers.sn).
 عام عرف هل_نوع_صحيح_128(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
     طابق وصف_شكل_نوع_دلالي_عند(الأنواع, النوع) مع
     | اختياري.موجود(الوصف) -> {

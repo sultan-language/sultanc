@@ -5,7 +5,7 @@
 // service_identity.sn). Generated code calls them through three entry
 // points: the functions marked with the allocator annotations below, which
 // MSIR lowering binds once as a program fact (compiler/msir/
-// semantic_lowering.sn, اربط_المخصص_العام_مسير); no module imports them and
+// module_builder.sn, اربط_المخصص_العام_مسير); no module imports them and
 // no name is special. The split: core states the interface
 // (the layout and the global allocator), alloc calls it through the compiler-resolved
 // __rust_alloc symbols, and #[global_allocator] names the implementation,

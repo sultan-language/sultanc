@@ -6,9 +6,9 @@
 //
 // The compiler loads this module for every program on a target std serves
 // (frontend/semantic_pipeline.sn) and binds ثبت_تقرير_فيض_المكدس and
-// معالج_فيض_المكدس by this file and their names (msir/semantic_lowering.sn).
+// معالج_فيض_المكدس by this file and their names (msir/codegen/module_builder.sn).
 // An executable's entry calls ثبت_تقرير_فيض_المكدس first, before its own
-// body (msir/runtime_checks.sn, ثبت_تقرير_فيض_المكدس_مسير); an interpreted
+// body (msir/codegen/runtime_checks.sn, ثبت_تقرير_فيض_المكدس_مسير); an interpreted
 // program does not, and stops at the interpreters' call-depth limit with the
 // same words (interpreter/diagnostic_translation.sn). No source module
 // imports this one: its handler is a `@@اصطلاح_سي` function.
@@ -23,7 +23,7 @@
 // the address with the stacks' ends, and writes the page with write(2) and
 // ends the process with exit_group(2), or raises the signal again with
 // kill(2), which now takes its default action. It allocates nothing and calls
-// no runtime check (msir/runtime_checks.sn leaves this file out).
+// no runtime check (msir/codegen/runtime_checks.sn leaves this file out).
 //
 // A fault is a stack overflow when the kernel raised it (si_code
 // SEGV_MAPERR or SEGV_ACCERR) at an address that is

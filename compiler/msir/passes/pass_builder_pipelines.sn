@@ -1,0 +1,295 @@
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+
+استورد compiler.msir.transformations.utilities.promote_memory_to_register;
+استورد compiler.msir.transformations.utilities.memory_to_register;
+استورد compiler.msir.transformations.utilities.inline_function;
+استورد compiler.msir.transformations.interprocedural.inliner;
+استورد compiler.msir.transformations.utilities.local;
+استورد compiler.msir.transformations.utilities.unique_constants;
+استورد compiler.msir.analysis.constant_folding;
+استورد compiler.msir.transformations.scalar.dead_code_elimination;
+استورد compiler.msir.transformations.scalar.early_common_subexpression_elimination;
+استورد compiler.msir.transformations.scalar.jump_threading;
+استورد compiler.msir.transformations.scalar.loop_rotation;
+استورد compiler.msir.transformations.scalar.scalar_replacement_of_aggregates;
+استورد compiler.msir.transformations.scalar.block_threading;
+استورد compiler.msir.transformations.utilities.simplify_control_flow_graph;
+استورد compiler.msir.transformations.interprocedural.static_closure_environments;
+استورد compiler.msir.transformations.instruction_combining.instruction_combining_multiply_divide_remainder;
+استورد compiler.msir.transformations.instruction_combining.instruction_combining;
+استورد compiler.msir.analysis.lazy_value_information;
+استورد compiler.msir.transformations.scalar.correlated_value_propagation;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.frontend.types.type_context;
+
+// The one MSIR optimization pipeline. The driver runs it once on lowered
+// MSIR, right before the canonical verification (driver/compiler_driver.sn),
+// for every request: `check`, `run` (the machine interpreter and the checked
+// interpreter), and Native and LLVM code generation for every output. Every
+// consumer therefore receives the same optimized, verified program; only what
+// consumes it differs (and which functions it keeps, below). The passes, in order:
+//
+// 1. scalar promotion (msir/transformations/utilities/promote_memory_to_register.sn): scalar local places become SSA
+//    values, single-store locals of any Type become their stored value;
+// 2. inlining of small functions (msir/transformations/interprocedural/inliner.sn), a few rounds;
+// 3. control-flow simplification (msir/transformations/utilities/simplify_control_flow_graph.sn): constant compares and
+//    branches fold, jumps thread, single-predecessor blocks merge,
+//    unreachable blocks go, trivial and dead block parameters go, repeated
+//    pure expressions are computed once;
+// 4. integer strength reduction (msir/transformations/instruction_combining/instruction_combining_multiply_divide_remainder.sn) and range-based overflow
+//    check removal (msir/transformations/scalar/correlated_value_propagation.sn), then flow simplification again of
+//    the functions they changed;
+// 5. static environments (static_closure_environments.sn): a closure construction
+//    that captures nothing uses its function's one static environment
+//    instead of allocating. This pass runs at every level, بلا included,
+//    since it changes what a construction costs, not what code does.
+// 6. constants (msir/transformations/utilities/unique_constants.sn): each
+//    scalar constant of a function once, and none nothing reads (what
+//    inlining copied and the deleted blocks left), on the functions the
+//    pipeline optimized.
+//
+// LLVM receives the same program, inlined, although its -O1 and above inline
+// on their own: leaving inlining to LLVM made executables larger (functions
+// only inlined calls reached stay defined) and programs no faster, for a few
+// percent less compile time on the largest program
+// (docs/en/internals/msir-and-codegen.md, "Optimization pipeline").
+//
+// Inlining needs promoted callees (the copy is promoted code) and flow
+// simplification is what folds a callee's tests of the constants its caller
+// passes, so the order is fixed. Each pass keeps the semantics MSIR states:
+// checked arithmetic and conversions still trap (no pass folds or drops an
+// operation that may trap), functions holding compile-time work are left as
+// lowered for the compile-time evaluator, a kernel call's selector,
+// the allocation providers, std's allocation counters (the machine
+// interpreter answers calls to them) and the program-fact functions are never inlined,
+// the module initializer is neither inlined into nor simplified, and debug
+// variables follow the values they are bound to.
+//
+// Only the functions that will run are optimized: those the consumer keeps
+// and those compile-time evaluation runs. An executable and `run` keep the
+// closure msir/intermediate_representation/module.sn computes for executables (the entry, the
+// process-exit and allocation providers, function-valued globals and
+// everything they call); objects and libraries keep every function; `check`
+// keeps none. The functions compile-time instructions call, and everything
+// those reach, are added for every request, so compile-time evaluation runs
+// the same optimized functions under `check`, `run` and code generation. The
+// rest of the program (most of std for a small program) stays as lowered and
+// still verifies.
+
+// The functions a request's consumer keeps.
+@@اشتق(نسخ، استنساخ)
+عام تعداد نطاق_تحسين_مسير {
+    // `check`: compile-time evaluation is all that runs.
+    وقت_الترجمة_فقط,
+    // `run` and executables.
+    ما_يبلغه_البدء,
+    // Objects, shared libraries, relocatable objects and target modules.
+    كل_الدوال,
+}
+
+// How much the pipeline does, one level per -O of the command line (the
+// same for the Native backend, LLVM, `run` and `check`; no -O is -O0):
+//   بلا      -O0  no pass: every consumer handles MSIR as lowered (the locals
+//                 whose address is taken stay places at every level), named
+//                 locals stay in their frame slots for a debugger, and each
+//                 call stays a call. Only the static environments of
+//                 capture-free closures (pass 4) are given.
+//   منخفض    -O1  passes 1, 3 and 4 and the second promotion: locals become
+//                 values and control flow is simplified, but no call is
+//                 inlined.
+//   افتراضي  -O2  every pass above: what the compiler builds itself with.
+//   عال      -O3  as -O2, with more inlining rounds (عدد_جولات_تضمين_عال), so
+//                 deeper chains of small calls are inlined.
+عام تعداد مستوى_تحسين_مسير {
+    بلا,
+    منخفض,
+    افتراضي,
+    عال,
+}
+
+// The inlining rounds of each level (msir/transformations/interprocedural/inliner.sn): -O2 keeps the
+// pass's own count, -O3 doubles it, -O1 inlines nothing.
+عرف جولات_تضمين_لمستوى_مسير(المستوى: مستوى_تحسين_مسير): طبيعي {
+    طابق المستوى مع
+    | مستوى_تحسين_مسير.عال -> { أرجع عدد_جولات_تضمين_عال(); }
+    | مستوى_تحسين_مسير.افتراضي -> { أرجع عدد_جولات_تضمين_افتراضي(); }
+    | _ -> { أرجع 0; };
+}
+
+// Which functions (by position) the pipeline optimizes (and the runtime
+// checks, runtime_checks.sn, are added to).
+عام عرف دوال_محسنة_مسير(البرنامج: &برنامج_مسير, النطاق: نطاق_تحسين_مسير): متجه منطقي {
+    ليكن العدد: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
+    ليكن الناتج: متغير متجه منطقي = [];
+    طابق النطاق مع
+    | نطاق_تحسين_مسير.ما_يبلغه_البدء -> {
+        الناتج := دوال_برنامج_مسير_تنفيذية_مطلوبة(البرنامج, معرف_دالة_بدء_برنامج_مسير(البرنامج));
+    }
+    | نطاق_تحسين_مسير.كل_الدوال -> {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < العدد) { ألحق(الناتج, صواب); ف := ف + 1; }
+        أرجع الناتج;
+    }
+    | نطاق_تحسين_مسير.وقت_الترجمة_فقط -> {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < العدد) { ألحق(الناتج, خطأ); ف := ف + 1; }
+    };
+    // Compile-time evaluation's roots: the functions its calls name.
+    ليكن أي_جذر: متغير منطقي = خطأ;
+    ليكن د: متغير طبيعي = 0;
+    طالما (د < العدد) {
+        ليكن ك: متغير طبيعي = 0;
+        طالما (ك < (الطول((*البرنامج).الدوال[د].الكتل) مثل طبيعي)) {
+            ليكن ت: متغير طبيعي = 0;
+            طالما (ت < (الطول((*البرنامج).الدوال[د].الكتل[ك].التعليمات) مثل طبيعي)) {
+                إذا ((*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت].تقييم_وقت_الترجمة) {
+                    طابق (*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت].العملية مع
+                    | عملية_مسير.نداء(النداء) -> {
+                        طابق النداء.الهدف مع
+                        | هدف_نداء_مسير.دالة_سلطان(الهدف) -> {
+                            إذا ((الهدف.القيمة مثل طبيعي) < العدد && !الناتج[الهدف.القيمة]) {
+                                الناتج[الهدف.القيمة] := صواب;
+                                أي_جذر := صواب;
+                            };
+                        }
+                        | _ -> { };
+                    }
+                    | _ -> { };
+                };
+                ت := ت + 1;
+            }
+            ك := ك + 1;
+        }
+        د := د + 1;
+    }
+    إذا (أي_جذر) { أغلق_دوال_مسير_مطلوبة(البرنامج, &متغير الناتج); };
+    أرجع الناتج;
+}
+
+// Runs the pipeline at المستوى and returns, by position, the functions it
+// changed: a program the verifier accepted before still verifies outside
+// them, so the verification after it need check only those
+// (verifier.sn, تحقق_دوال_برنامج_مسير). No pass changes a function's
+// declaration or a global; the only program fact a pass adds is the static
+// environment list (static_closure_environments.sn), which that verification checks.
+عام عرف حسن_برنامج_مسير(
+    البرنامج: &متغير برنامج_مسير,
+    الأنواع: &سجل_أنواع,
+    التصحيح: &متغير بيانات_تصحيح_مسير,
+    النطاق: نطاق_تحسين_مسير,
+    المستوى: مستوى_تحسين_مسير
+): متجه منطقي {
+    // The program is in the LLVM form already (msir/codegen/llvm_form.sn,
+    // run by the driver right before this pipeline): every pass below and
+    // every consumer after it see getelementptr, load, store, insertvalue
+    // and extractvalue, not the structured operations.
+    طابق المستوى مع
+    | مستوى_تحسين_مسير.بلا -> {
+        // Locals kept in frame slots are read from them, and only from them
+        // (debug_information_metadata.sn).
+        اربط_أماكن_محليات_تصحيح_مسير(التصحيح);
+        اجعل_الخانات_مواقع_المحليات_تصحيح_مسير(البرنامج, الأنواع, التصحيح);
+        // No optimization, but capture-free closures still get static
+        // environments (a function without an allocator relies on it).
+        ليكن المبقاة: متجه منطقي = دوال_محسنة_مسير(البرنامج, النطاق);
+        ليكن الساكنة_فقط: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المبقاة);
+        ضع_أنواع_قيم_مسير(البرنامج);
+        أرجع الساكنة_فقط;
+    }
+    | _ -> { };
+    // The same binding before promotion: a slot it turns back into values
+    // passes its variables to the values stored in it and to the block
+    // parameters it adds (a loop-carried local's value in the loop), and a
+    // slot it keeps (an address taken) stays the variable's memory.
+    اربط_أماكن_محليات_تصحيح_مسير(التصحيح);
+    // A parameter kept in a frame slot is the slot where its incoming value
+    // is gone (debug_information_metadata.sn, مكان_معامل_تصحيح_مسير).
+    اربط_أماكن_معاملات_تصحيح_مسير(التصحيح);
+    ليكن المحسنة: متجه منطقي = دوال_محسنة_مسير(البرنامج, النطاق);
+    ليكن المرقاة: متجه منطقي = رقّ_محليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن المضمن_فيها: متجه منطقي = ضمّن_الدوال_الصغيرة_مسير_بجولات(
+        البرنامج, &المحسنة, التصحيح, جولات_تضمين_لمستوى_مسير(المستوى)
+    );
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن المبسطة: متجه منطقي = بسط_تدفق_برنامج_مسير(البرنامج, التصحيح, &المحسنة, &المضمن_فيها);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // Unnamed slots read and written field by field (an inlined call's
+    // optional, an expression's record) are split into one slot per field
+    // (msir/transformations/scalar/scalar_replacement_of_aggregates.sn,
+    // LLVM's SROA), for the promotion below.
+    ليكن المجزأة: متجه منطقي = جزئ_المجمعات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن للترقية: متغير متجه منطقي = [];
+    ليكن ج: متغير طبيعي = 0;
+    طالما (ج < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ألحق(للترقية, (ج < (الطول(المبسطة) مثل طبيعي) && المبسطة[ج]) || (ج < (الطول(المجزأة) مثل طبيعي) && المجزأة[ج]));
+        ج := ج + 1;
+    }
+    // Flow simplification can leave a local stored once before its loads
+    // (a drop flag's test or a dead path gone): promote those too, and the
+    // slices of the split slots.
+    ليكن المرقاة_ثانية: متجه منطقي = رقّ_محليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &للترقية);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // What the promotion made values: repeated expressions, the compares a
+    // switch-case edge decides, and the entries a block's constants decide
+    // (msir/transformations/scalar/block_threading.sn, LLVM's EarlyCSE,
+    // CorrelatedValuePropagation and JumpThreading).
+    ليكن للتمرير: متغير متجه منطقي = [];
+    ج := 0;
+    طالما (ج < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ألحق(للتمرير, (ج < (الطول(المجزأة) مثل طبيعي) && المجزأة[ج]) || (ج < (الطول(المرقاة_ثانية) مثل طبيعي) && المرقاة_ثانية[ج]));
+        ج := ج + 1;
+    }
+    ليكن الممررة: متجه منطقي = مرر_بعد_التجزئة_برنامج_مسير(البرنامج, التصحيح, &للتمرير);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // ---- Integer strength reduction and range-based check removal ----------------
+    // (msir/transformations/instruction_combining/instruction_combining_multiply_divide_remainder.sn: x % 2^k as a mask, a remainder after its quotient;
+    // msir/transformations/scalar/correlated_value_propagation.sn: checked add and subtract proven not to overflow
+    // from dominating compares and operand ranges), then flow simplification
+    // of the functions they changed drops the dead tests and report blocks.
+    // One place, so the optimization levels can gate it as a whole.
+    ليكن المخففة: متجه منطقي = خفف_عمليات_برنامج_مسير(البرنامج, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن المثبتة: متجه منطقي = احذف_فحوصا_مثبتة_برنامج_مسير(البرنامج, الأنواع, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن بالحساب: متغير متجه منطقي = [];
+    ليكن ح: متغير طبيعي = 0;
+    طالما (ح < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ألحق(بالحساب, (ح < (الطول(المخففة) مثل طبيعي) && المخففة[ح]) || (ح < (الطول(المثبتة) مثل طبيعي) && المثبتة[ح]));
+        ح := ح + 1;
+    }
+    ليكن المنظفة: متجه منطقي = بسط_تدفق_برنامج_مسير(البرنامج, التصحيح, &بالحساب, &بالحساب);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // ---- end of strength reduction and check removal ------------------------------
+    // Loops test at the bottom (msir/transformations/scalar/loop_rotation.sn,
+    // LLVM's LoopRotate): after the passes that read a loop's test where it
+    // dominates the body.
+    ليكن المدورة: متجه منطقي = دوّر_حلقات_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن الساكنة: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // Last, each scalar constant once and no constant nothing reads
+    // (unique_constants.sn): what inlining copied and the deleted blocks left.
+    ليكن الموحدة: متجه منطقي = وحد_ثوابت_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن المتغيرة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ألحق(المتغيرة, المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
+            || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د]);
+        د := د + 1;
+    }
+    أرجع المتغيرة;
+}

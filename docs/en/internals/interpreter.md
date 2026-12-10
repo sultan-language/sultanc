@@ -21,7 +21,7 @@ interpreter bridges it itself, as mature interpreters do. The sources are in
 | `operations/operations.sn` | one handler per MSIR operation |
 | `operations/fast_paths.sn` | specialized handlers for the most executed instructions |
 | `execution/primitives.sn` | compiler primitives, kernel and foreign-call bridges |
-| `operations/float_software.sn` | the float primitives (sqrt, abs, floor, ceil, trunc, round-even, minimum, maximum, copysign, fma), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations") |
+| `compiler/interpreter/operations/float_software.sn` | the float primitives (sqrt, abs, floor, ceil, trunc, round-even, minimum, maximum, copysign, fma), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations") |
 | `memory/memory.sn` | the interpreter heap, places, byte views |
 | `execution/host_calls.sn`, `host_kernel_generated.sn`, `host_externs_generated.sn`, `host_environment.sn` | the host side of the bridges |
 | `execution/foreign_calls.sn`, `host_memory.sn`, `host_dynamic.sn` | the foreign-call bridge: marshalling, host memory, a program's own C functions found at run time |
@@ -74,7 +74,7 @@ host runs out of memory. A native program overflows its 8 MiB stack at a compara
 interpreted program stops as that executable does (docs/en/reference/errors.md, "Runtime checks"):
 the frame "the program stopped", then `stack overflow: the call stack ran out of space` in the
 program's language, and status 1 (`اكتب_فيض_مكدس_مفسر`, on the main thread from the driver and on a
-thread from `machine/thread_failure.sn`). Compile-time work that runs out of depth keeps its
+thread from `diagnostic_translation.sn`). Compile-time work that runs out of depth keeps its
 compile-time diagnostic (reason `comptime.call-depth-exceeded`).
 
 ### Memory
@@ -225,7 +225,7 @@ an extern for macOS, Windows or WASI that the interpreter cannot call:
 ### `run` under WASI
 
 A wasm32-wasi compiler (`sultanc` under a WASI runtime or a browser shim) runs `sultanc run` in the
-checked interpreter. The machine interpreter needs an x86-64 or AArch64 host. On WASI, std's I/O is
+interpreter, as on every host. On WASI, std's I/O is
 `wasi_snapshot_preview1` imports, and the generated table re-declares each of them with the same
 import module and name. The wasm32-wasi compiler is also the bootstrap seed, so the table imports only
 what the seed's WASI host implements (`bootstrap-wasm/runtime/wasi.c`, signatures checked in `bootstrap-wasm/wasm2c/module.c`). std's other
@@ -332,20 +332,11 @@ seconds of the current dispatch loop. They show the order of magnitude, not a gu
 | parse and re-stringify 1 000 JSON objects | 11.2 s |
 | `examples/en/crypto/signatures.sn` (Ed25519; native: 1 s) | 283 s |
 
-Measured on the machine engine of this release (`sultanc run`, x86_64-linux): `fib(30)` and a sieve
-of Eratosthenes over a 3·10^6-element `bool` vector take 0.34 s (native: 0.02 s). The engine's raw memory
-(`machine/raw_memory.sn`) reads and writes 1, 2, 4 and 8 bytes with one host load or store of that width,
-as native code does, instead of a read-modify-write of the enclosing aligned words; that took the same
-program from 0.40 s to 0.34 s.
-
-The machine engine runs a runtime-checked 64-bit add or subtract as one instruction with an
-overflow exit, as LLVM's `sadd.with.overflow` followed by a branch does. The runtime-checks pass
-keeps each checked operation, which traps, and puts before it a wrapping copy of it and a test that
-branches to a cold block calling the overflow report. The word-code optimizer
-(`machine/machine_optimizer.sn`) removes the copy, the test and the branch when nothing else reads
-their registers, and turns the operation into a checked add or subtract that jumps to that block
-on overflow instead of trapping (ops 114 to 121 of `machine/machine_engine.sn`): one dispatch instead
-of six. Multiplication and narrower widths keep the separate test.
+`sultanc run` executes the program's MSIR in this loop and nothing else: the word-code
+machine engine that earlier releases tried first was removed, because it ran the Native backend's
+instruction selection, and the interpreter never asks a backend for code. Constants are operands of
+their function (msir-and-codegen.md, "MSIR text form"): a block's constants take their values when
+the block is entered, before its first instruction.
 
 A tight loop costs roughly 0.3 to 0.5 microseconds per MSIR instruction. Programs that loop 10^5
 times through the std allocator counters (`tests/*/language/propagation/drops.sn`,

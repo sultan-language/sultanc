@@ -175,7 +175,7 @@ the same way, records by value included:
 
 Apple arm64 also has its own rules here, applied the same way: the caller extends narrow integers, stack arguments are
 packed at their natural alignment, and variadic arguments always go on the stack. So
-`((id (*)(id, SEL))objc_msgSend)(object, selector)` is the call Clang emits on Apple arm64 and x86-64: the method's own
+`((id (*)(id, SEL))objc_msgSend)(object, selector)` is the call a C compiler emits on Apple arm64 and x86-64: the method's own
 non-variadic signature, with `x0`/`x1` (`rdi`/`rsi`) and `d0` for a `double`. A record-returning method uses
 `objc_msgSend` with `x8` on arm64 and `objc_msgSend_stret` on x86-64, as in C: the source names the entry it calls.
 
@@ -194,7 +194,7 @@ file might be the one called, that call still traps.
   a C module takes from another C module part of its own (`compiler/frontend/names/modules.sn`), so every importer sees
   one symbol and one type.
 - **Linkage between imports**: a C extern whose symbol names exactly one public function compiled from a `.c` import,
-  with the same parameter and result types, is bound to it by MSIR (`compiler/msir/lowering/functions.sn`), so separately
+  with the same parameter and result types, is bound to it by MSIR (`compiler/msir/codegen/code_generation_function.sn`), so separately
   imported `.c` files call each other.
 - **Units** (`units.sn`): `import "a.c+b.c"` compiles each unit on its own, numbers private names per unit, writes
   identical declarations once, and forwards variadic calls between units through an 8-byte-slot entry.

@@ -9,12 +9,22 @@
 استورد compiler.backend.abi.abi_model;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.runtime_symbol_query_context;
-استورد compiler.msir.msir_consumer;
+
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
 استورد المكتبة.نصوص.من_بايتات;
 
 عام بنية وصف_توقيع_إل_إل_في_إم {
@@ -732,7 +742,7 @@
     أرجع اختياري.لا_شيء();
 }
 
-// C variadic functions (msir_model.sn, دالة_خارجية_مسير.المعاملات_الثابتة).
+// C variadic functions (msir/intermediate_representation/function.sn, دالة_خارجية_مسير.المعاملات_الثابتة).
 // Each MSIR declaration is one call shape: the fixed parameters, then the
 // promoted variadic arguments. LLVM declares the symbol once, with its fixed
 // parameters and `...`, as Clang does; a call through that function type

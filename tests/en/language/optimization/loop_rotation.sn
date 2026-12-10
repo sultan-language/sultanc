@@ -1,0 +1,78 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/loop_rotation.sn
+// Loop rotation (compiler/msir/transformations/scalar/loop_rotation.sn): a
+// loop whose header tests and leaves is turned to test at its bottom. A
+// counter read after the loop (through its dedicated exit), a loop entered
+// from two places (it gets a preheader of its own), nested loops, a break, a
+// header whose test multiplies with an overflow check (not rotated), a loop
+// right after a checked addition, and loops that never run each give the
+// same results rotated as not, compiled and interpreted.
+
+def sum_below(n: int): int {
+    let i: mutable int = 0;
+    let s: mutable int = 0;
+    while (i < n) { s := s + i; i := i + 1; }
+    return s + i;
+}
+
+def from_either(flag: bool, n: int): int {
+    let i: mutable int = 0;
+    if (flag) { i := 3; } else { i := 5; };
+    let c: mutable int = 0;
+    while (i < n) { c := c + 1; i := i + 2; }
+    return c * 10 + i;
+}
+
+def nested(n: int): int {
+    let a: mutable int = 0;
+    let t: mutable int = 0;
+    while (a < n) {
+        let b: mutable int = a;
+        while (b < n) { t := t + 1; b := b + 1; }
+        a := a + 1;
+    }
+    return t;
+}
+
+def first_square_over(n: int): int {
+    let i: mutable int = 1;
+    while (i < 1000) {
+        if (i * i > n) { break; };
+        i := i + 1;
+    }
+    return i;
+}
+
+def checked_header(n: int): int {
+    let i: mutable int = 1;
+    let c: mutable int = 0;
+    while (i * 3 < n) { c := c + 1; i := i + 1; }
+    return c;
+}
+
+def after_add(start: int, n: int): int {
+    let i: mutable int = start + 1;
+    let c: mutable int = 0;
+    while (i < n) { c := c + i; i := i + 1; }
+    return c;
+}
+
+def main(): int {
+    if (sum_below(10) != 55) { return 1; };
+    if (sum_below(0) != 0) { return 2; };
+    if (from_either(true, 10) != 51) { return 3; };
+    if (from_either(false, 10) != 41) { return 4; };
+    if (from_either(true, 2) != 3) { return 5; };
+    if (nested(4) != 10) { return 6; };
+    if (nested(0) != 0) { return 7; };
+    if (first_square_over(50) != 8) { return 8; };
+    if (checked_header(30) != 9) { return 9; };
+    if (checked_header(1) != 0) { return 10; };
+    if (after_add(2, 7) != 18) { return 11; };
+    if (after_add(9, 7) != 0) { return 12; };
+    return 42;
+}

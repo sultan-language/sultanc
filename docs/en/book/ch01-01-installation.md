@@ -27,7 +27,7 @@ Install the tools with your distribution's package manager:
 
 ```console
 $ sudo apt install git build-essential     # Debian, Ubuntu
-$ sudo dnf install git gcc make            # Fedora
+$ sudo dnf install git make @c-development # Fedora
 $ sudo pacman -S git base-devel            # Arch
 ```
 

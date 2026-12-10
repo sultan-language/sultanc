@@ -101,7 +101,7 @@
     استخدام_قبل_التهيئة,
     استخدام_بعد_النقل,
     // A local whose ownership state differs between the paths that join
-    // (msir/ssf/ownership_legality.sn): a user error, not an ICE.
+    // (ssf/ownership_legality.sn): a user error, not an ICE.
     تعارض_ملكية_عند_الدمج,
     // `asm` (تجميع), at module level or in a function: no backend compiles it
     // yet (msir lowering). Previously dropped silently or an ICE.

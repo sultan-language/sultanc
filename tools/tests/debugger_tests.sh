@@ -44,6 +44,8 @@ export LC_ALL=C.UTF-8
 run_session() {
   local spec=$1 dir=$2 bin=$3 dbg=$4 mode=$5 label=$6
   local base="$OUT/$(basename "$bin").$dbg"
+  # The build a session's `only` blocks are matched against.
+  export DEBUGGER_BUILD="$backend $opt"
   python3 -I "$HERE/debugger_session.py" translate "$spec" "$dir" "$dbg" "$mode" > "$base.cmd" || {
     bad "$label: cannot translate $spec"; return; }
   if [ "$dbg" = gdb ]; then

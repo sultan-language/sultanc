@@ -1,3 +1,4 @@
+استورد compiler.frontend.types.type_identity;
 استورد compiler.driver.driver_model;
 استورد compiler.driver.source_inputs;
 استورد compiler.driver.context;
@@ -16,27 +17,40 @@
 استورد compiler.frontend.module_loading.import_resolution;
 استورد compiler.runtime.primitive_runtime_abi;
 استورد compiler.frontend.types.type_context;
-استورد compiler.msir.semantic_lowering;
+استورد compiler.msir.codegen.module_builder;
 استورد compiler.source.source_map;
 استورد compiler.source.source_file;
 استورد compiler.source.span;
 استورد compiler.source.provenance;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.wide_integers;
-استورد compiler.msir.debug_contract;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_verifier;
-استورد compiler.msir.msir_optimization_pipeline;
-استورد compiler.msir.runtime_checks;
-استورد compiler.msir.msir_text;
-استورد compiler.msir.ssf.ownership_legality;
-استورد compiler.msir.ssf.template_legality;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.transformations.scalar.expand_wide_integers;
+استورد compiler.msir.transformations.scalar.stack_coloring;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+
+استورد compiler.msir.intermediate_representation.verifier;
+استورد compiler.msir.passes.pass_builder_pipelines;
+استورد compiler.msir.codegen.runtime_checks;
+استورد compiler.msir.transformations.utilities.break_critical_edges;
+استورد compiler.msir.codegen.llvm_form;
+استورد compiler.msir.intermediate_representation.assembly_writer;
+استورد compiler.ssf.ownership_legality;
+استورد compiler.ssf.template_legality;
 استورد compiler.driver.ownership_diagnostics;
 استورد compiler.frontend.later_phase_facts;
 استورد compiler.backend.native_output;
 استورد compiler.backend.diagnostic_translation;
-استورد compiler.msir.diagnostic_translation;
+استورد compiler.msir.intermediate_representation.diagnostic_information;
 استورد compiler.diagnostics.reason;
 استورد compiler.diagnostics.identity;
 استورد compiler.diagnostics.record;
@@ -74,6 +88,7 @@
 استورد compiler.link.elf.linker_script;
 استورد compiler.link.diagnostic_translation;
 استورد compiler.backend.layout.layout_model;
+استورد compiler.interpreter.execution.host_requirements;
 استورد compiler.interpreter.machine.machine_entry;
 استورد المكتبة.نظام_التشغيل.تخصيص;
 استورد compiler.interpreter.interpreter;
@@ -89,6 +104,14 @@
 استورد compiler.test_mode.harness;
 استورد compiler.test_mode.validation;
 استورد compiler.test_mode.selection;
+استورد std.io.println;
+استورد std.fs.read_file;
+استورد compiler.msir.assembly_parser.msir_lexer;
+استورد compiler.msir.assembly_parser.msir_parser;
+استورد compiler.frontend.types.type_registry;
+استورد compiler.msir.intermediate_representation.instruction_builder;
+استورد compiler.msir.codegen.code_generation_types;
+استورد compiler.msir.intermediate_representation.data_layout;
 
 // A diagnostic of the C sources a link compiles (c_sources.sn): the .c file
 // (المسار) and the target (الهدف) when it names them, and its help.
@@ -555,7 +578,7 @@
 
 // Only an executable may drop functions its entry does not reach; libraries,
 // relocatable objects and target modules keep every definition
-// (msir_consumer.sn, دوال_مسير_مطلوبة_لمخرج). Both backends receive this.
+// (msir/intermediate_representation/module.sn, دوال_مسير_مطلوبة_لمخرج). Both backends receive this.
 // The program declares no entry function (`الرئيسية` or `main`): a user error,
 // for `run` and for an executable alike.
 عام عرف تشخيصات_نقطة_دخول_مفقودة(): مجموعة_تشخيصات {
@@ -643,8 +666,7 @@
     طابق *الطلب مع
     | طلب_تجميع_مترجم.ربط(_, _, _, _, _, _, _) -> { يولد_شفرة := صواب; }
     | طلب_تجميع_مترجم.كائن(_, _, _) -> { يولد_شفرة := صواب; }
-    // The machine interpreter (interpreter/machine/) runs selection's code,
-    // which releases storage through the bound providers.
+    // The interpreter releases storage through the bound providers too.
     | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { يولد_شفرة := صواب; }
     | _ -> { };
     إذا (يولد_شفرة && خدمات_الذاكرة_من_المكتبة_القياسية(الهدف)) {
@@ -896,9 +918,26 @@
 
 // Whether the request generates code with the native backend.
 // The functions the request's consumer keeps, which the MSIR optimization
-// pipeline optimizes (msir_consumer.sn, دوال_مسير_مطلوبة_لمخرج): `check`
+// pipeline optimizes (msir/intermediate_representation/module.sn, دوال_مسير_مطلوبة_لمخرج): `check`
 // none (only compile-time evaluation runs), `run` and an executable what the
 // program entry reaches, objects and libraries every function.
+// Whether the request is for the Native backend (an object or a link): its
+// frame slots are colored (stack_coloring.sn); LLVM colors its own frames.
+عرف مستوى_مسير_بلا_تحسين(المستوى: &مستوى_تحسين_مسير): منطقي {
+    طابق *المستوى مع | مستوى_تحسين_مسير.بلا -> { أرجع صواب; } | _ -> { أرجع خطأ; };
+}
+
+عرف طلب_بالخلفية_الأصلية(الطلب: &طلب_تجميع_مترجم): منطقي {
+    طابق *الطلب مع
+    | طلب_تجميع_مترجم.كائن(_, المزود, _) -> {
+        طابق المزود مع | هوية_مزود_خلفية.أصلي -> { أرجع صواب; } | _ -> { أرجع خطأ; };
+    }
+    | طلب_تجميع_مترجم.ربط(_, المزود, _, _, _, _, _) -> {
+        طابق المزود مع | هوية_مزود_خلفية.أصلي -> { أرجع صواب; } | _ -> { أرجع خطأ; };
+    }
+    | _ -> { أرجع خطأ; };
+}
+
 عرف نطاق_تحسين_طلب(الطلب: &طلب_تجميع_مترجم): نطاق_تحسين_مسير {
     طابق *الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { أرجع نطاق_تحسين_مسير.وقت_الترجمة_فقط(); }
@@ -1055,7 +1094,7 @@
     أرجع اختياري.موجود(ف);
 }
 
-// The canonical MSIR verifier (msir_verifier.sn): its rejection as the
+// The canonical MSIR verifier (verifier.sn): its rejection as the
 // internal-failure diagnostics, لا_شيء for a valid program. Every consumer
 // receives only a program it accepted.
 عرف تحقق_مسير_التجميع(البرنامج: &برنامج_مسير, الأنواع: &سجل_أنواع): اختياري مجموعة_تشخيصات {
@@ -1068,7 +1107,7 @@
 
 // The canonical verifier over the functions the optimization pipeline
 // changed (القناع, by position), with every program-level fact and the
-// unchanged callers of changed functions (msir_verifier.sn
+// unchanged callers of changed functions (verifier.sn
 // تحقق_دوال_برنامج_مسير): the rest was verified before the pipeline ran.
 عرف تحقق_دوال_مسير_التجميع(
     البرنامج: &برنامج_مسير, الأنواع: &سجل_أنواع, القناع: &متجه منطقي
@@ -1092,7 +1131,7 @@
 // consumer (Native, LLVM, `run`, `check`'s compile-time evaluation): -O0 (and
 // no -O at all) runs no pass, so each call stays a call; -O1 promotes locals
 // and simplifies control flow without inlining; -O2 adds the inlining of
-// small functions; -O3 inlines more rounds (msir_optimization_pipeline.sn).
+// small functions; -O3 inlines more rounds (pass_builder_pipelines.sn).
 // LLVM's own pipeline and code generator take the same level
 // (backend/provider/llvm/optimization.sn and target.sn).
 عرف مستوى_تحسين_مسير_من_طلب(المستوى: مستوى_تحسين_مزود_إل_إل_في_إم): مستوى_تحسين_مسير {
@@ -1104,9 +1143,9 @@
 }
 
 // Which 128-bit operations the request's consumer computes on 64-bit words
-// (msir/wide_integers.sn): every one for the native backends and `run`
-// (the machine interpreter runs the native selection; the checked one runs
-// the same program), what LLVM would call compiler-rt for, nothing for
+// (msir/transformations/scalar/expand_wide_integers.sn): every one for the native backends and `run`
+// (the interpreter runs the program as the native backends receive it),
+// what LLVM would call compiler-rt for, nothing for
 // `check` or an MSIR listing.
 عرف مدى_تفكيك_عريض_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف): اختياري مدى_تفكيك_عريض_مسير {
     طابق *الطلب مع
@@ -1145,7 +1184,7 @@
 ): نتيجة_تفسير_مسير {
     ليكن سياق_التشغيل: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
     ليكن حقائق_التشغيل: سياق_استعلام_اختيار_خلفية =
-        أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع);
+        أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &سياق_التشغيل.المسير);
     ليكن المحضر: متغير تشغيل_آلة_محضر;
     طابق حضر_برنامج_بالآلة_بمكتبات(
         &سياق_التشغيل, &حقائق_التشغيل, الهدف, دالة_الدخول, &وسائط_البرنامج, مقابض_المكتبات
@@ -1491,7 +1530,7 @@
     //   3. a program that evaluation changed is verified again, whole:
     //      evaluation reports only whether it changed the program, not which
     //      functions;
-    //   4. the one optimization pipeline (msir/msir_optimization_pipeline.sn)
+    //   4. the one optimization pipeline (msir/passes/pass_builder_pipelines.sn)
     //      runs at the request's level (-O0: no pass), now also over the
     //      functions that held compile-time work, which evaluation turned
     //      into constants, and never over work still to evaluate (none
@@ -1508,7 +1547,7 @@
     }
     | نتيجة_تحقق_مسير.صالح -> { };
     // The ownership legality analysis: moves and initialization
-    // (msir/ssf/ownership_legality.sn), before drop elaboration.
+    // (ssf/ownership_legality.sn), before drop elaboration.
     ليكن أخطاء_الشرعية: متجه خطأ_ملكية_دالة_مسير = حلل_شرعية_ملكية_برنامج_مسير(
         &متغير الحمولة_المخفضة.المسير, &الحمولة_المخفضة.الأنواع
     );
@@ -1536,7 +1575,7 @@
     | اختياري.لا_شيء -> { };
 
     ليكن مسير_وقت_الترجمة: متغير برنامج_مسير;
-    ليكن أنواع_وقت_الترجمة: سجل_أنواع;
+    ليكن أنواع_وقت_الترجمة: متغير سجل_أنواع;
     ليكن مصادر_وقت_الترجمة: خريطة_مصادر;
     ليكن أصول_وقت_الترجمة: سجل_أصول_مصدر;
     ليكن تصحيح_وقت_الترجمة: متغير بيانات_تصحيح_مسير;
@@ -1639,16 +1678,28 @@
     طابق الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { }
     | _ -> {
-        // The runtime checks report where they fail (msir/runtime_checks.sn),
+        // The runtime checks report where they fail (msir/codegen/runtime_checks.sn),
         // before the pipeline, at every level: what they change is verified
         // with what the pipeline changes. A program built to run as an
         // executable also reports a stack overflow: its entry installs std's
         // report first; an interpreted one has the interpreters' call-depth
         // limit.
         ليكن للتنفيذي: متغير منطقي = صواب;
+        // `run` on the checked interpreter (machine_entry.sn,
+        // يشغل_المفسر_المتحقق_البرنامج): the program as compile-time
+        // evaluation runs it, without the LLVM form and with the pipeline at
+        // no optimization, so every check it makes reads the program's own
+        // operations.
+        ليكن للمفسر_المتحقق: متغير منطقي = خطأ;
         طابق الطلب مع
-        | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { للتنفيذي := خطأ; }
+        | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
+            للتنفيذي := خطأ;
+            للمفسر_المتحقق := يشغل_المفسر_المتحقق_البرنامج(الهدف_المحدد.المعرف);
+        }
         | _ -> { };
+        // The checks of 64-bit and narrower arithmetic return (T, bool)
+        // pairs (LLVM's overflow intrinsics): their Types first.
+        سجل_أزواج_التجاوز_مسير(&متغير أنواع_وقت_الترجمة);
         ليكن المفحوصة: متجه منطقي;
         طابق أضف_فحوص_التشغيل_مسير(
             &متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &مصادر_وقت_الترجمة, &أصول_وقت_الترجمة,
@@ -1656,16 +1707,54 @@
         ) مع
         | نتيجة_فحوص_تشغيل_مسير.أضيفت(المتغيرة_بالفحوص) -> { المفحوصة := المتغيرة_بالفحوص; }
         | نتيجة_فحوص_تشغيل_مسير.أخفقت -> { أرجع نتيجة_خطأ_سياق_تجميع(); };
+        // The LLVM form (msir/codegen/llvm_form.sn) right before the
+        // pipeline: laid out by the target's DataLayout, and its addresses
+        // typed as pointers (new Types).
+        مسير_وقت_الترجمة.تخطيط_البيانات := تخطيط_بيانات_مسير_للهدف(&الهدف_المحدد);
+        ليكن بالصورة: متغير متجه منطقي = [];
+        ليكن مستوى_المسار: متغير مستوى_تحسين_مسير = مستوى_تحسين_مسير_من_طلب(مستوى_التحسين);
+        إذا (للمفسر_المتحقق) { مستوى_المسار := مستوى_تحسين_مسير.بلا(); }
+        وإلا {
+            بالصورة := حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير(
+                &متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+            );
+        };
         // The pipeline answers which functions it changed: only those (and
         // the program-level facts) are verified again.
+        ليكن يلون_الإطارات: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && طلب_بالخلفية_الأصلية(&الطلب);
         ليكن المتغيرة: متغير متجه منطقي = حسن_برنامج_مسير(
             &متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة,
-            نطاق_تحسين_طلب(&الطلب), مستوى_تحسين_مسير_من_طلب(مستوى_التحسين)
+            نطاق_تحسين_طلب(&الطلب), مستوى_المسار
         );
+        // Native frames: slots whose lifetimes never meet share one
+        // (msir/transformations/scalar/stack_coloring.sn), after every pass
+        // that reads slots.
+        إذا (يلون_الإطارات) {
+            ليكن المحسنة_للتلوين: متجه منطقي = دوال_محسنة_مسير(&مسير_وقت_الترجمة, نطاق_تحسين_طلب(&الطلب));
+            ليكن الملونة: متجه منطقي = لون_مواضع_برنامج_مسير(
+                &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة, &المحسنة_للتلوين
+            );
+            ليكن م_لون: متغير طبيعي = 0;
+            طالما (م_لون < (الطول(الملونة) مثل طبيعي) && م_لون < (الطول(المتغيرة) مثل طبيعي)) {
+                إذا (الملونة[م_لون]) { المتغيرة[م_لون] := صواب; };
+                م_لون := م_لون + 1;
+            }
+        };
+        // The same-width 64-bit reinterpretations gone after the pipeline
+        // (msir/codegen/llvm_form.sn): the functions they left changed.
+        ليكن بلا_تحويل: متجه منطقي = أزل_تحويلات_بالعرض_نفسه_مسير(
+            &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+        );
+        ليكن م_تحويل: متغير طبيعي = 0;
+        طالما (م_تحويل < (الطول(بلا_تحويل) مثل طبيعي) && م_تحويل < (الطول(المتغيرة) مثل طبيعي)) {
+            إذا (بلا_تحويل[م_تحويل]) { المتغيرة[م_تحويل] := صواب; };
+            م_تحويل := م_تحويل + 1;
+        }
         ليكن م_فحص: متغير طبيعي = 0;
-        طالما (م_فحص < (الطول(المفحوصة) مثل طبيعي)) {
-            إذا (المفحوصة[م_فحص]) {
-                إذا (م_فحص < (الطول(المتغيرة) مثل طبيعي)) { المتغيرة[م_فحص] := صواب; };
+        طالما (م_فحص < (الطول(المتغيرة) مثل طبيعي)) {
+            إذا ((م_فحص < (الطول(المفحوصة) مثل طبيعي) && المفحوصة[م_فحص])
+                || (م_فحص < (الطول(بالصورة) مثل طبيعي) && بالصورة[م_فحص])) {
+                المتغيرة[م_فحص] := صواب;
             };
             م_فحص := م_فحص + 1;
         }
@@ -1677,7 +1766,7 @@
     };
 
     // The 128-bit integers on 64-bit words for the consumers that need it
-    // (msir/wide_integers.sn), and what that changed verified again.
+    // (msir/transformations/scalar/expand_wide_integers.sn), and what that changed verified again.
     طابق مدى_تفكيك_عريض_لطلب(&الطلب, &الهدف_المحدد) مع
     | اختياري.موجود(مدى_العريض) -> {
         ليكن المفككة: متجه منطقي = فكك_الأعداد_العريضة_مسير(
@@ -1700,6 +1789,68 @@
         الأسماء: اختياري.لا_شيء(),
         القوالب: ناتج_شرعية_قوالب_مسير_فارغ(),
         رتب_الدوال: []
+    };
+
+    أرجع استهلك_حمولة_جاهزة_مسير(
+        السياق, الطلب, الحمولة_الجاهزة, وسائط_البرنامج, التحذيرات, مستوى_التحسين, الهدف_المحدد,
+        أسماء_الاختبارات, مواقع_الاختبارات, مستبعدة_الاختبارات
+    );
+}
+
+// Whether the request's consumer is a native backend (wasm32 included),
+// whose selectors have no overflow intrinsic, or `run`: the machine
+// interpreter runs the native selection, and the checked interpreter, its
+// fallback, runs the longhand form as well.
+عرف يختار_بلا_جواهر_تجاوز_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
+    طابق *الطلب مع
+    | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { أرجع صواب; }
+    | طلب_تجميع_مترجم.كائن(_, المزود, الصيغة) -> {
+        إذا (الصيغة == نص_مخرج_كائن_مترجم.مسير()) { أرجع خطأ; };
+        أرجع المزود == هوية_مزود_خلفية.أصلي();
+    }
+    | طلب_تجميع_مترجم.ربط(_, المزود, _, _, _, _, _) -> { أرجع المزود == هوية_مزود_خلفية.أصلي(); }
+    | _ -> { أرجع خطأ; };
+}
+
+// What a request does with the program once it is ready for its consumer:
+// `check` stops; `run` interprets it; an object or a link generates code.
+// A program read from a .msir file comes here directly (اقرأ_وحدة_مسير).
+عرف استهلك_حمولة_جاهزة_مسير(
+    السياق_المدخل: سياق_التجميع,
+    الطلب: طلب_تجميع_مترجم,
+    الحمولة_المدخلة: حمولة_مسير_مخفضة,
+    وسائط_البرنامج: متجه متجه ط8,
+    التحذيرات: &متغير مجموعة_تشخيصات,
+    مستوى_التحسين: مستوى_تحسين_مزود_إل_إل_في_إم,
+    الهدف_المدخل: واصف_هدف,
+    أسماء_الاختبارات: متجه نص,
+    مواقع_الاختبارات: متجه نص,
+    مستبعدة_الاختبارات: طبيعي
+): نتيجة_تجميع_مترجم {
+    ليكن السياق: متغير سياق_التجميع = السياق_المدخل;
+    ليكن الهدف_المحدد: متغير واصف_هدف = الهدف_المدخل;
+    // MSIR's own type table over every source type the program now has
+    // (passes after codegen register more), as its consumers and the text
+    // form read it.
+    ليكن الحمولة_الجاهزة: متغير حمولة_مسير_مخفضة = الحمولة_المدخلة;
+    // The target's DataLayout and triple (data_layout.sn) lay the types out.
+    الحمولة_الجاهزة.المسير.تخطيط_البيانات := تخطيط_بيانات_مسير_للهدف(&الهدف_المحدد);
+    الحمولة_الجاهزة.المسير.الثلاثي := بايتات_من_نص(انسخ_نص(&الهدف_المحدد.الثلاثي_المقنن));
+    الحمولة_الجاهزة.المسير.الأنواع := جدول_أنواع_مسير(&الحمولة_الجاهزة.الأنواع, &الحمولة_الجاهزة.المسير.تخطيط_البيانات);
+    // The native backends and wasm32 select no overflow intrinsic: they get
+    // the longhand test back first (runtime_checks.sn), as an LLVM target
+    // expands what it has no instruction for.
+    // (A program the checked interpreter runs is not in the LLVM form: it
+    // takes the intrinsic as it is.)
+    إذا (يختار_بلا_جواهر_تجاوز_لطلب(&الطلب) && الحمولة_الجاهزة.المسير.صورة_إل_إل_في_إم) {
+        طابق وسع_حسابات_بتجاوز_مسير(&متغير الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.الأنواع) مع
+        | نتيجة.نجح(_) -> { }
+        // A shape the checks never build (an internal error).
+        | نتيجة.فشل(_) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_خطأ_سياق_تجميع()); };
+        // A loop-exit edge that passes constants gets a block of its own,
+        // so they are not materialized on every iteration
+        // (break_critical_edges.sn), as LLVM's PHI elimination splits it.
+        ليكن تجاهل_المقسومة: متجه منطقي = اقسم_حواف_خروج_الحلقات_مسير(&متغير الحمولة_الجاهزة.المسير);
     };
 
     طابق الطلب مع
@@ -1737,7 +1888,7 @@
             // start a process (WASI) reports what needs one instead.
             ليكن مصادر_سي_للتشغيل: متجه نص = مسارات_مصادر_سي(&المصادر);
             إذا ((الطول(مصادر_سي_للتشغيل) مثل طبيعي) > 0) {
-                إذا (مضيف_بلا_عمليات_آلة()) {
+                إذا (مضيف_بلا_عمليات_مفسر()) {
                     أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_تفسير(
                         تشخيصات_تشغيل_يلزمه_عملية(اختياري.لا_شيء(), اختياري.موجود(انسخ_نص(&مصادر_سي_للتشغيل[0])))
                     ));
@@ -1746,10 +1897,10 @@
             };
             // So are its own C functions when the interpreter cannot call
             // them (machine_entry.sn).
-            إذا (يلزم_تنفيذي_لخارجيات_آلة(&البرنامج)) {
-                إذا (مضيف_بلا_عمليات_آلة()) {
+            إذا (يلزم_تنفيذي_لخارجيات_مفسر(&البرنامج)) {
+                إذا (مضيف_بلا_عمليات_مفسر()) {
                     ليكن الخارجية_المانعة: متغير متجه ط8 = [];
-                    طابق خارجية_تلزم_تنفيذيا_آلة(&البرنامج) مع
+                    طابق خارجية_تلزم_تنفيذيا_مفسر(&البرنامج) مع
                     | اختياري.موجود(الاسم) -> { الخارجية_المانعة := الاسم; }
                     | اختياري.لا_شيء -> { };
                     أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_تفسير(
@@ -1759,8 +1910,8 @@
                 أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.تفسير_بتنفيذي());
             };
             // So are -l libraries this compiler cannot load itself.
-            إذا (يلزم_تنفيذي_لمكتبات_آلة(الطول(مكتبات_الطلب) مثل طبيعي)) {
-                إذا (مضيف_بلا_عمليات_آلة()) {
+            إذا (يلزم_تنفيذي_لمكتبات_مفسر(الطول(مكتبات_الطلب) مثل طبيعي)) {
+                إذا (مضيف_بلا_عمليات_مفسر()) {
                     ليكن خيار_المكتبة: متغير متجه ط8 = بايتات_من_نص(«-l»);
                     ليكن ب_المكتبة: متغير طبيعي = 0;
                     طالما (ب_المكتبة < (الطول(مكتبات_الطلب[0].الاسم) مثل طبيعي)) {
@@ -1877,10 +2028,10 @@
         ليكن نص_التجميع: منطقي = صيغة_النص == نص_مخرج_كائن_مترجم.تجميع();
         ليكن نص_الوحدة_مطلوب: منطقي = صيغة_النص == نص_مخرج_كائن_مترجم.وحدة_إل_إل_في_إم();
         // --emit=msir: the program as the optimization pipeline left it, as
-        // text (msir/msir_text.sn); no backend runs.
+        // text (msir/intermediate_representation/assembly_writer.sn); no backend runs.
         إذا (صيغة_النص == نص_مخرج_كائن_مترجم.مسير()) {
             ليكن نص_البرنامج: متجه ط8 = نص_برنامج_مسير(
-                &الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.التصحيح
+                &الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.التصحيح, &الحمولة_الجاهزة.الأنواع
             );
             أرجع اختم_سياق_التجميع(
                 السياق, نتيجة_تجميع_مترجم.كائن_مكتمل(نص_البرنامج)
@@ -1915,7 +2066,7 @@
                 معرف_دالة_بدء_برنامج_مسير(&البرنامج);
             ليكن المسير: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
             ليكن حقائق_الخلفية: سياق_استعلام_اختيار_خلفية =
-                أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع);
+                أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &المسير.المسير);
             ليكن التخطيط: سجل_تخطيط = سجل_تخطيط_جديد();
             ليكن حمولة_الخلفية: حمولة_خلفية_تجميع = {
                 المسير: المسير,
@@ -2095,7 +2246,7 @@
             };
             ليكن المسير: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
             ليكن حقائق_الخلفية: سياق_استعلام_اختيار_خلفية =
-                أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع);
+                أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &المسير.المسير);
             ليكن التخطيط: سجل_تخطيط = سجل_تخطيط_جديد();
             ليكن حمولة_الخلفية: حمولة_خلفية_تجميع = {
                 المسير: المسير,
@@ -2519,9 +2670,144 @@
                 المفاتيح_المباشرة: المفاتيح_المباشرة
             };
             ليكن السياق: سياق_التجميع = أنشئ_سياق_التجميع(الإعداد);
+            // A .msir file is a program as `--emit=msir` wrote it: read,
+            // verified, then handed to the request's consumer.
+            إذا (ملف_مسير(&مسار_ملف_الدخول)) {
+                أرجع نفذ_ملف_مسير(السياق, &مسار_ملف_الدخول, الطلب, وسائط_البرنامج, التحذيرات, مستوى_التحسين);
+            };
             أرجع نفذ_سياق_تجميع(السياق, الطلب, وسائط_البرنامج, التحذيرات, مستوى_التحسين, ميزانية_وقت_الترجمة);
         };
     };
+}
+
+// Whether المسار names a .msir file.
+عرف ملف_مسير(المسار: &نص): منطقي {
+    ليكن البايتات: متجه ط8 = بايتات_من_نص(انسخ_نص(المسار));
+    ليكن اللاحقة: متجه ط8 = بايتات_من_نص(«.msir»);
+    ليكن ع: طبيعي = الطول(البايتات) مثل طبيعي;
+    ليكن ل: طبيعي = الطول(اللاحقة) مثل طبيعي;
+    إذا (ع < ل) { أرجع خطأ; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ل) { إذا (البايتات[ع - ل + ف] != اللاحقة[ف]) { أرجع خطأ; }; ف := ف + 1; }
+    أرجع صواب;
+}
+
+// `sultanc foo.msir`, `sultanc run foo.msir`: the program in the file
+// (msir/assembly_parser/msir_parser.sn), verified as lowering's is, then
+// what the request asks of it. A file it cannot read stops at
+// `FILE:LINE:COLUMN: error: ...`.
+عرف نفذ_ملف_مسير(
+    السياق_المدخل: سياق_التجميع,
+    المسار: &نص,
+    الطلب: طلب_تجميع_مترجم,
+    وسائط_البرنامج: متجه متجه ط8,
+    التحذيرات: &متغير مجموعة_تشخيصات,
+    مستوى_التحسين: مستوى_تحسين_مزود_إل_إل_في_إم
+): نتيجة_تجميع_مترجم {
+    // The context goes through its setup as a source compilation's does.
+    ليكن السياق: متغير سياق_التجميع;
+    طابق خذ_إعداد_التجميع(السياق_المدخل) مع
+    | نتيجة_خذ_إعداد_التجميع.غير_صالح -> { أرجع نتيجة_خطأ_سياق_تجميع(); }
+    | نتيجة_خذ_إعداد_التجميع.ناجح(التالي, _) -> { السياق := التالي; };
+    ليكن البايتات: متجه ط8;
+    طابق اقرأ_بايتات_ملف(المسار) مع
+    | نتيجة.نجح(ب) -> { البايتات := ب; }
+    | نتيجة.فشل(_) -> {
+        ليكن الرسالة: متغير متجه ط8 = بايتات_من_نص(انسخ_نص(المسار));
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, «: error: cannot read the file»);
+        ليكن النص: نص = من_بايتات(&الرسالة);
+        ليكن _م: نتيجة عدد, عدد = اطبع_سطر_خطأ(&النص);
+        أرجع نتيجة_تجميع_مترجم.فشل_إعداد(مجموعة_تشخيصات_جديدة());
+    };
+    ليكن الوحدة: متغير وحدة_مقروءة_مسير;
+    طابق اقرأ_وحدة_مسير(&البايتات) مع
+    | نتيجة.نجح(و) -> { الوحدة := و; }
+    | نتيجة.فشل(الخطأ) -> {
+        ليكن الرسالة: متغير متجه ط8 = بايتات_من_نص(انسخ_نص(المسار));
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, «:»);
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, طبيعي_إلى_نص(الخطأ.السطر));
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, «:»);
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, طبيعي_إلى_نص(الخطأ.العمود));
+        ألحق_بايتات_من_نص_مسير(&متغير الرسالة, «: error: »);
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(الخطأ.الرسالة) مثل طبيعي)) { ألحق(الرسالة, الخطأ.الرسالة[ف]); ف := ف + 1; }
+        ليكن النص: نص = من_بايتات(&الرسالة);
+        ليكن _م: نتيجة عدد, عدد = اطبع_سطر_خطأ(&النص);
+        أرجع نتيجة_تجميع_مترجم.فشل_إعداد(مجموعة_تشخيصات_جديدة());
+    };
+    ليكن الهدف: متغير واصف_هدف;
+    طابق حل_هدف_طلب_تجميع_مترجم(&الطلب) مع
+    | نتيجة_حل_هدف.محلول(الوصف) -> { الهدف := الوصف; }
+    | نتيجة_حل_هدف.غير_مسجل -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.هدف_غير_مسجل()); };
+    طابق تحقق_مسير_التجميع(&الوحدة.البرنامج, &الوحدة.الأنواع) مع
+    | اختياري.موجود(التشخيصات) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات)); }
+    | اختياري.لا_شيء -> { };
+    ليكن البرنامج_المقروء: متغير برنامج_مسير = برنامج_مسير_جديد();
+    ليكن الأنواع_المقروءة: متغير سجل_أنواع = سجل_أنواع_جديد();
+    بدّل(البرنامج_المقروء, الوحدة.البرنامج);
+    بدّل(الأنواع_المقروءة, الوحدة.الأنواع);
+    // The functions' source names, as debug functions (where the writer and
+    // the backends find them); the file has no source positions.
+    ليكن التصحيح_المقروء: متغير بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
+    ليكن الأصول_المقروءة: متغير سجل_أصول_مصدر = سجل_أصول_مصدر_جديد();
+    ليكن بلا_أسماء_معاملات: متجه متجه ط8 = [];
+    ليكن بلا_نطاقات: متجه نطاق = [];
+    ليكن بلا_أنواع: متجه معرف_نوع = [];
+    ليكن م_اسم: متغير طبيعي = 0;
+    طالما (م_اسم < (الطول(الوحدة.أسماء_الدوال) مثل طبيعي)) {
+        ليكن الاسم_المقروء: متغير متجه ط8 = [];
+        بدّل(الوحدة.أسماء_الدوال[م_اسم], الاسم_المقروء);
+        إذا ((الطول(الاسم_المقروء) مثل طبيعي) > 0) {
+            سجل_تصحيح_دالة_مسير(
+                &متغير التصحيح_المقروء, &متغير الأصول_المقروءة, معرف_دالة_مسير_من(م_اسم),
+                الاسم_المقروء, نطاق_فارغ(),
+                &بلا_أسماء_معاملات, &بلا_نطاقات, &بلا_أنواع, اختياري.لا_شيء(), خطأ
+            );
+        };
+        م_اسم := م_اسم + 1;
+    }
+    // The 128-bit integers on 64-bit words for the consumers that need it,
+    // as a source compilation does after its pipeline (the text is the
+    // program before it, as LLVM IR keeps i128 for the target's type
+    // legalizer), and what that changed verified again.
+    طابق مدى_تفكيك_عريض_لطلب(&الطلب, &الهدف) مع
+    | اختياري.موجود(مدى_العريض) -> {
+        ليكن المفككة: متجه منطقي = فكك_الأعداد_العريضة_مسير(
+            &متغير البرنامج_المقروء, &الأنواع_المقروءة, &متغير التصحيح_المقروء, &مدى_العريض
+        );
+        طابق تحقق_دوال_مسير_التجميع(&البرنامج_المقروء, &الأنواع_المقروءة, &المفككة) مع
+        | اختياري.موجود(التشخيصات) -> {
+            أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
+        }
+        | اختياري.لا_شيء -> { };
+    }
+    | اختياري.لا_شيء -> { };
+    ليكن الحمولة: حمولة_مسير_مخفضة = {
+        المسير: البرنامج_المقروء,
+        الأنواع: الأنواع_المقروءة,
+        المصادر: خريطة_مصادر_جديدة(),
+        الأصول: الأصول_المقروءة,
+        التصحيح: التصحيح_المقروء,
+        الأسماء: اختياري.لا_شيء(),
+        القوالب: ناتج_شرعية_قوالب_مسير_فارغ(),
+        رتب_الدوال: []
+    };
+    طابق ثبت_مسير_مقروء_التجميع(السياق, الحمولة) مع
+    | اختياري.لا_شيء -> { أرجع نتيجة_خطأ_سياق_تجميع(); }
+    | اختياري.موجود(التالي) -> { السياق := التالي; };
+    ليكن الجاهزة: متغير حمولة_مسير_مخفضة;
+    طابق خذ_مسير_التجميع(السياق) مع
+    | نتيجة_خذ_مسير_التجميع.غير_صالح -> { أرجع نتيجة_خطأ_سياق_تجميع(); }
+    | نتيجة_خذ_مسير_التجميع.ناجح(التالي, الحمولة_المأخوذة) -> { السياق := التالي; الجاهزة := الحمولة_المأخوذة; };
+    ليكن بلا_أسماء: متجه نص = [];
+    ليكن بلا_مواقع: متجه نص = [];
+    أرجع استهلك_حمولة_جاهزة_مسير(السياق, الطلب, الجاهزة, وسائط_البرنامج, التحذيرات, مستوى_التحسين, الهدف, بلا_أسماء, بلا_مواقع, 0);
+}
+
+عرف ألحق_بايتات_من_نص_مسير(الناتج: &متغير متجه ط8, النص: نص): فراغ {
+    ليكن البايتات: متجه ط8 = بايتات_من_نص(النص);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(البايتات) مثل طبيعي)) { ألحق(*الناتج, البايتات[ف]); ف := ف + 1; }
 }
 
 عام عرف نفذ_طلب_تجميع_مترجم(

@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/msir_pipeline.sn
-// What the MSIR optimization pipeline (compiler/msir/msir_optimization_pipeline.sn)
+// What the MSIR optimization pipeline (compiler/msir/passes/pass_builder_pipelines.sn)
 // rewrites keeps its meaning under `run` and in executables alike: a small
 // callee inlined with a constant for the parameter it tests, an owned local
 // moved on some paths only (its drop flag is a block parameter every other

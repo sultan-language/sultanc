@@ -49,9 +49,9 @@ def main(): int {
     if (!check_reason(سبب_تشخيص.سبب_وقت_الترجمة_تجاوز_عمق_الاستدعاء(), "Compile-time call depth limit was exceeded", "تجاوز التقييم وقت الترجمة حد عمق الاستدعاءات")) { return 15; };
     // comptime.compile-error, compiler/interpreter/diagnostic_translation.sn:249
     if (!check_reason(سبب_تشخيص.سبب_وقت_الترجمة_فشل_مطلوب(), "Compile-time code explicitly requested an error", "طلبت الشفرة المنفذة وقت الترجمة خطأ صريحا")) { return 16; };
-    // msir.switch-selector-not-integer, compiler/msir/diagnostic_translation.sn:192
+    // msir.switch-selector-not-integer, compiler/msir/intermediate_representation/diagnostic_information.sn:192
     if (!check_reason(سبب_تشخيص.سبب_مسير_مميز_فرع_متعدد_غير_صحيح(), "MSIR switch selector is not an integer", "مميز الفرع المتعدد في MSIR ليس عددا صحيحا")) { return 17; };
-    // msir.duplicate-switch-case, compiler/msir/diagnostic_translation.sn:198
+    // msir.duplicate-switch-case, compiler/msir/intermediate_representation/diagnostic_information.sn:198
     if (!check_reason(سبب_تشخيص.سبب_مسير_وسم_حالة_مكرر(), "MSIR switch contains duplicate case tags", "الفرع المتعدد في MSIR يحتوي أوسمة حالات مكررة")) { return 18; };
     // comptime.argument-count-mismatch, compiler/driver/compile_time.sn:985
     if (!check_reason(سبب_تشخيص.سبب_وقت_الترجمة_عدد_حجج_غير_مطابق(), "The call passes a different number of arguments than the function's compile-time parameters", "عدد الحجج في النداء لا يطابق معاملات وقت الترجمة في الدالة")) { return 19; };
@@ -113,9 +113,9 @@ def main(): int {
     if (!check_reason(سبب_تشخيص.سبب_تنسيق_نوع_غير_مناسب(), "The placeholder's format type does not apply to the argument it formats", "نوع التنسيق في الموضع لا يناسب الوسيط الذي ينسقه")) { return 47; };
     // format.invalid-count, compiler/driver/compiler_driver.sn
     if (!check_reason(سبب_تشخيص.سبب_تنسيق_عدد_غير_صالح(), "A width or precision taken from an argument needs an integer argument", "العرض أو الدقة المأخوذان من وسيط يتطلبان وسيطا صحيحا")) { return 48; };
-    // comptime.module-constructor-not-constant, compiler/msir/lowering/diagnostics.sn
+    // comptime.module-constructor-not-constant, compiler/msir/codegen/diagnostics.sn
     if (!check_reason(سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_منشئ_غير_ثابتة(), "A module-level value built by a constructor is immutable, and its arguments are numbers, booleans, characters, text or such constructors", "القيمة على مستوى الوحدة التي يبنيها منشئ غير قابلة للتغيير، وحججها أعداد أو قيم منطقية أو محارف أو نصوص أو منشئات مثلها")) { return 49; };
-    // comptime.module-value-not-constant, compiler/msir/lowering/diagnostics.sn
+    // comptime.module-value-not-constant, compiler/msir/codegen/diagnostics.sn
     if (!check_reason(سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_غير_ثابتة(), "A module-level value is computed while compiling, so it is initialized only from literals and other constant values, without a cycle", "تُحسب القيمة على مستوى الوحدة أثناء الترجمة، فلا تُهيَّأ إلا بحرفيات وقيم ثابتة أخرى، دون دوران")) { return 49; };
     return 0;
 }

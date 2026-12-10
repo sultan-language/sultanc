@@ -3,7 +3,7 @@
 استورد compiler.source.span;
 
 // The errors the ownership legality analysis on MSIR states
-// (compiler/msir/ssf/ownership_legality.sn, docs/en/internals/ownership-analysis.md),
+// (compiler/ssf/ownership_legality.sn, docs/en/internals/ownership-analysis.md),
 // one per rejected function, and the Frontend turns into diagnostics
 // (semantic_pipeline.sn, تشخيصات_خطأ_تدفق_سلامة_بالرموز): the Frontend owns
 // how they are stated, the analysis what they are.

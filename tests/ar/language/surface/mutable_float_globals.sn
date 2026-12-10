@@ -5,7 +5,7 @@
 // نظير: tests/en/language/surface/mutable_float_globals.sn
 // العام القابل للتغيير من نوع عائم يحفظ بتات IEEE-754 لقيمته الأولى بايتاتٍ
 // أولى ساكنة، كما يفعل العام الصحيح
-// (compiler/msir/semantic_lowering.sn، هل_ثابت_تهيئة_عام_مدعوم_للخفض)؛ وبهذا
+// (compiler/msir/codegen/module_builder.sn، هل_ثابت_تهيئة_عام_مدعوم_للخفض)؛ وبهذا
 // يكتب جسر `static double` في ملف سي.
 ليكن النسبة: متغير ع64 = 1.5;
 ليكن الصغير: متغير ع32 = 0.25;

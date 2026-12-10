@@ -1,0 +1,139 @@
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.user;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.msir.transformations.utilities.value_mapper;
+استورد compiler.msir.transformations.utilities.local;
+استورد compiler.msir.transformations.utilities.promote_memory_to_register;
+استورد compiler.frontend.types.type_identity;
+
+// The constants of a function, as LLVM keeps them: each scalar constant once
+// (an `i64 1` is one value, so two operands that are the same constant are
+// the same value, which value numbering and pattern matching rely on), and
+// no constant nothing reads (inlining copies all of a callee's constants
+// into its caller, and the blocks the pipeline deletes leave theirs). A text
+// or aggregate constant is an owned value a program may move out of its
+// slot: each use keeps its own. Runs after the pipeline on the functions it
+// optimized (pass_builder_pipelines.sn).
+
+// Whether a constant may stand for every equal one: a scalar.
+عرف ثابت_يوحد_مسير(الثابت: &ثابت_مسير): منطقي {
+    طابق *الثابت مع
+    | ثابت_مسير.منطق(_) -> { أرجع صواب; }
+    | ثابت_مسير.صحيح_موقع(_) -> { أرجع صواب; }
+    | ثابت_مسير.صحيح_طبيعي(_) -> { أرجع صواب; }
+    | ثابت_مسير.صحيح_عريض(_) -> { أرجع صواب; }
+    | ثابت_مسير.مؤشر_فارغ -> { أرجع صواب; }
+    | ثابت_مسير.عشري(_) -> { أرجع صواب; }
+    | ثابت_مسير.دالة(_) -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// Unique and prune the constants of الدالة; true when it changed.
+عام عرف وحد_ثوابت_دالة_مسير(
+    الدالة: &متغير دالة_مسير,
+    التصحيح: &متغير بيانات_تصحيح_مسير
+): منطقي {
+    ليكن العدد: طبيعي = الطول((*الدالة).الثوابت) مثل طبيعي;
+    إذا (العدد == 0) { أرجع خطأ; };
+    ليكن عدد_القيم: طبيعي = الطول((*الدالة).القيم) مثل طبيعي;
+    // 1. Uniquing: a scalar constant equal to an earlier one (same Type,
+    // same value) becomes that one. The earlier ones are kept by Type, so a
+    // constant is compared with those of its own Type only.
+    ليكن الاستبدال: متغير متجه إعادة_ترقيم_قيمة_مسير = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < عدد_القيم) {
+        ليكن الربط: إعادة_ترقيم_قيمة_مسير = {
+            القديم: معرف_قيمة_مسير_من((*الدالة).المعرف, ف), الجديد: معرف_قيمة_مسير_من((*الدالة).المعرف, ف)
+        };
+        ألحق(الاستبدال, الربط);
+        ف := ف + 1;
+    }
+    ليكن المدموج: متغير متجه منطقي = [];
+    ليكن الأوائل: متغير متجه طبيعي = [];
+    ليكن أي_دمج: متغير منطقي = خطأ;
+    ف := 0;
+    طالما (ف < العدد) {
+        ألحق(المدموج, خطأ);
+        ليكن ق: طبيعي = (*الدالة).الثوابت[ف].القيمة مثل طبيعي;
+        إذا (ق < عدد_القيم && ثابت_يوحد_مسير(&(*الدالة).الثوابت[ف].الثابت)) {
+            ليكن النوع: معرف_نوع = (*الدالة).القيم[ق].المصدر;
+            ليكن وجد: متغير منطقي = خطأ;
+            ليكن ج: متغير طبيعي = 0;
+            طالما (!وجد && ج < (الطول(الأوائل) مثل طبيعي)) {
+                ليكن أ: طبيعي = الأوائل[ج];
+                ليكن ق_أ: طبيعي = (*الدالة).الثوابت[أ].القيمة مثل طبيعي;
+                إذا (معرفا_نوع_متساويان((*الدالة).القيم[ق_أ].المصدر, النوع)
+                    && ثابتا_مسير_متساويان(&(*الدالة).الثوابت[أ].الثابت, &(*الدالة).الثوابت[ف].الثابت)) {
+                    الاستبدال[ق].الجديد := معرف_قيمة_مسير_من((*الدالة).المعرف, ق_أ);
+                    المدموج[ف] := صواب;
+                    أي_دمج := صواب;
+                    وجد := صواب;
+                };
+                ج := ج + 1;
+            }
+            إذا (!وجد) { ألحق(الأوائل, ف); };
+        };
+        ف := ف + 1;
+    }
+    إذا (أي_دمج) {
+        ليكن ك: متغير طبيعي = 0;
+        طالما (ك < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+            ليكن ت: متغير طبيعي = 0;
+            طالما (ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+                (*الدالة).الكتل[ك].التعليمات[ت] := أعد_كتابة_تعليمة_قيم(&(*الدالة), &(*الدالة).الكتل[ك].التعليمات[ت], &الاستبدال);
+                ت := ت + 1;
+            }
+            (*الدالة).الكتل[ك].المنهي := أعد_كتابة_منهي_اختياري_قيم(&(*الدالة).الكتل[ك].المنهي, &الاستبدال);
+            ك := ك + 1;
+        }
+        انقل_ربط_المستبدلة_تدفق(التصحيح, &الاستبدال);
+    };
+    // 2. The constants nothing reads go, the merged ones with them.
+    ليكن الاستخدامات: متجه طبيعي = جدول_استخدامات_قيم_مسير_بحجم(&(*الدالة), (*الدالة).القيمة_التالية);
+    ليكن الباقية: متغير متجه ثابت_دالة_مسير = [];
+    ليكن أي_حذف: متغير منطقي = خطأ;
+    ف := 0;
+    طالما (ف < العدد) {
+        ليكن ق: طبيعي = (*الدالة).الثوابت[ف].القيمة مثل طبيعي;
+        ليكن مقروء: منطقي = ق < (الطول(الاستخدامات) مثل طبيعي) && الاستخدامات[ق] > 0;
+        إذا (المدموج[ف] || !مقروء) {
+            أي_حذف := صواب;
+        } وإلا {
+            ليكن الباقي: ثابت_دالة_مسير = {
+                القيمة: (*الدالة).الثوابت[ف].القيمة, الثابت: انسخ_مملوكا_ثابت_مسير(&(*الدالة).الثوابت[ف].الثابت)
+            };
+            ألحق(الباقية, الباقي);
+        };
+        ف := ف + 1;
+    }
+    إذا (!أي_حذف) { أرجع أي_دمج; };
+    (*الدالة).الثوابت := الباقية;
+    // 3. Dense value identities again: the removed constants' values go.
+    أعد_تقنين_دالة_مرقاة(الدالة, التصحيح);
+    أرجع صواب;
+}
+
+// Every function the pipeline optimized (المحسنة, by position); by position,
+// the ones whose constants changed.
+عام عرف وحد_ثوابت_برنامج_مسير(
+    البرنامج: &متغير برنامج_مسير,
+    التصحيح: &متغير بيانات_تصحيح_مسير,
+    المحسنة: &متجه منطقي
+): متجه منطقي {
+    ليكن المتغيرة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ليكن تغير: متغير منطقي = خطأ;
+        إذا (د < (الطول(*المحسنة) مثل طبيعي) && (*المحسنة)[د]) {
+            تغير := وحد_ثوابت_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح);
+        };
+        ألحق(المتغيرة, تغير);
+        د := د + 1;
+    }
+    أرجع المتغيرة;
+}

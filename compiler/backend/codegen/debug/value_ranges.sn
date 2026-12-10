@@ -1,7 +1,7 @@
 استورد compiler.backend.codegen.debug.model;
 استورد compiler.debuginfo.model;
-استورد compiler.msir.debug_contract;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.backend.layout.layout_resolution;
@@ -11,7 +11,7 @@
 
 // Source-variable locations of a register-allocated function (x86-64, ARM64).
 //
-// A source variable is bound to MSIR values (debug_contract.sn); value N is
+// A source variable is bound to MSIR values (debug_information_metadata.sn); value N is
 // virtual register N. A value is in its register or spill slot exactly at the
 // positions where liveness says it is live (خطة_تخصيص_مع_انسكاب.مقاطع_الحياة):
 // the allocator gives no other value that register there, so the debugger
@@ -59,7 +59,11 @@
     // Each block's first position, in order.
     بدايات_الكتل: متجه طبيعي,
     // Per position: the DWARF registers it writes.
-    المكتوبة: متجه متجه طبيعي
+    المكتوبة: متجه متجه طبيعي,
+    // The MSIR values an integer or bool constant defines, with the value
+    // (an unsigned constant as its bits).
+    قيم_الثوابت: متجه طبيعي,
+    ثوابت_القيم: متجه عدد
 }
 
 // Positions of one function from its blocks: each block's first position,
@@ -164,15 +168,32 @@
 // The bytes where a live segment [الأول, الأخير] holds its value: every
 // position strictly inside it, plus the first byte of its last position (the
 // instruction that reads it last, before it executes). The defining position
-// itself is excluded: its value exists only once that code has run.
+// itself is excluded: its value exists only once that code has run. A
+// segment that starts at a block's first position in a register holds a
+// value the block receives (a block parameter, moved in on the edges, or a
+// value live into it): it is there from the block's first instruction on,
+// as LLVM locates a PHI's value from its block's start. مدى_الأول says how
+// much of that first position it covers: 2 all of it (the position does not
+// write the register), 1 its first byte (the position reads it and writes
+// the register: before it executes), 0 none.
 عرف ألحق_مقطع_قيمة_تصحيح(
     الحقائق: &حقائق_قيم_دالة_آلة_تصحيح,
     الأول: طبيعي,
     الأخير: طبيعي,
     الموقع: موقع_آلة_تصحيح,
+    مدى_الأول: طبيعي,
     المديات: &متغير متجه مدى_قيمة_متغير_تصحيح
 ): فراغ {
     ليكن العدد: طبيعي = الطول((*الحقائق).بدايات_المواضع) مثل طبيعي;
+    إذا (مدى_الأول > 0 && الأول < العدد
+        && (*الحقائق).نهايات_المواضع[الأول] > (*الحقائق).بدايات_المواضع[الأول]) {
+        ليكن البداية: طبيعي = (*الحقائق).بدايات_المواضع[الأول];
+        إذا (مدى_الأول == 2 && الأول < الأخير) {
+            ألحق_مدى_قيمة_تصحيح(المديات, البداية, (*الحقائق).نهايات_المواضع[الأول], الموقع);
+        } وإلا {
+            ألحق_مدى_قيمة_تصحيح(المديات, البداية, البداية + 1, الموقع);
+        };
+    };
     ليكن م: متغير طبيعي = الأول + 1;
     طالما (م < الأخير && م < العدد) {
         ألحق_مدى_قيمة_تصحيح(المديات, (*الحقائق).بدايات_المواضع[م], (*الحقائق).نهايات_المواضع[م], الموقع);
@@ -279,13 +300,18 @@
     إذا (القيمة >= (الطول((*الحقائق).مقاطع_الحياة) مثل طبيعي)) { أرجع; };
     ليكن المقاطع: &متجه طبيعي = &(*الحقائق).مقاطع_الحياة[القيمة];
     ليكن عدد_المقاطع: طبيعي = الطول(*المقاطع) مثل طبيعي;
-    إذا (عدد_المقاطع < 2) { أرجع; };
     // A value owning a frame slot (an aggregate, or a local whose address is
-    // taken): that memory, from its definition on.
+    // taken): that memory, from its definition on, or from the function's
+    // start when no instruction defines its register any more (every use of
+    // the slot's address folded into a memory operand), as LLVM describes a
+    // variable declared at an alloca (dbg.declare) by the slot for its whole
+    // scope.
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*الحقائق).قيم_المواضع_المحلية) مثل طبيعي)) {
         إذا ((*الحقائق).قيم_المواضع_المحلية[ف] == القيمة) {
-            طابق أول_بايت_بعد_موضع_تصحيح(الحقائق, (*المقاطع)[0]) مع
+            ليكن الأول: متغير طبيعي = 0;
+            إذا (عدد_المقاطع >= 2) { الأول := (*المقاطع)[0]; };
+            طابق أول_بايت_بعد_موضع_تصحيح(الحقائق, الأول) مع
             | اختياري.موجود(البداية) -> {
                 ليكن الموقع: موقع_آلة_تصحيح = موقع_آلة_تصحيح.إطار(
                     إزاحة_إطار_تصحيح(الحقائق, (*الحقائق).إزاحات_المواضع_المحلية[ف])
@@ -297,6 +323,7 @@
         };
         ف := ف + 1;
     }
+    إذا (عدد_المقاطع < 2) { أرجع; };
     // An aggregate built in another value's slot: that memory, from the
     // definition of its address on.
     إذا (بعنوان && القيمة < (الطول((*الحقائق).عناوين_الإطار) مثل طبيعي) && (*الحقائق).عناوين_الإطار[القيمة] != 0) {
@@ -324,7 +351,18 @@
     };
     ليكن م: متغير طبيعي = 0;
     طالما (م + 1 < عدد_المقاطع) {
-        ألحق_مقطع_قيمة_تصحيح(الحقائق, (*المقاطع)[م], (*المقاطع)[م + 1], الموقع, المديات);
+        // In a register the block's first position does not write: the
+        // value the block received is there from its start.
+        ليكن مدى_الأول: متغير طبيعي = 0;
+        طابق (*الحقائق).التخزين[القيمة] مع
+        | تخزين_قيمة_آلة_تصحيح.سجل(الرقم) -> {
+            إذا (!بعنوان && موضع_بداية_كتلة_تصحيح(الحقائق, (*المقاطع)[م])) {
+                مدى_الأول := 2;
+                إذا (موضع_يكتب_سجلا_تصحيح(الحقائق, (*المقاطع)[م], الرقم)) { مدى_الأول := 1; };
+            };
+        }
+        | _ -> { };
+        ألحق_مقطع_قيمة_تصحيح(الحقائق, (*المقاطع)[م], (*المقاطع)[م + 1], الموقع, مدى_الأول, المديات);
         // A value in a register is still there after its last use, until
         // that register is written, as gcc and clang describe it.
         طابق (*الحقائق).التخزين[القيمة] مع
@@ -336,6 +374,16 @@
         | _ -> { };
         م := م + 2;
     }
+}
+
+// Whether position الموضع is a block's first.
+عرف موضع_بداية_كتلة_تصحيح(الحقائق: &حقائق_قيم_دالة_آلة_تصحيح, الموضع: طبيعي): منطقي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*الحقائق).بدايات_الكتل) مثل طبيعي)) {
+        إذا ((*الحقائق).بدايات_الكتل[ف] == الموضع) { أرجع صواب; };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
 }
 
 // The first position of the block after the one holding position الموضع.
@@ -453,6 +501,9 @@
     ليكن المتغيرات: متغير متجه طبيعي = [];
     ليكن المديات: متغير متجه متجه مدى_قيمة_متغير_تصحيح = [];
     ليكن مديات_الذاكرة: متغير متجه متجه مدى_قيمة_متغير_تصحيح = [];
+    // Per variable: whether it is bound to a constant, and which.
+    ليكن له_ثابت: متغير متجه منطقي = [];
+    ليكن ثابت_المتغير: متغير متجه عدد = [];
     ليكن ق: متغير طبيعي = 0;
     طالما (ق < (الطول(*جدول) مثل طبيعي)) {
         ليكن المرتبطة: &متجه معرف_متغير_تصحيح = &(*جدول)[ق];
@@ -475,9 +526,19 @@
                     ألحق(المديات, فارغة);
                     ليكن فارغة_الذاكرة: متجه مدى_قيمة_متغير_تصحيح = [];
                     ألحق(مديات_الذاكرة, فارغة_الذاكرة);
+                    ألحق(له_ثابت, خطأ);
+                    ألحق(ثابت_المتغير, 0);
                 };
                 ليكن النوع: معرف_نوع = (*التصحيح).الدلالي.المتغيرات[المتغير].النوع;
                 ليكن بعنوان: منطقي = نوع_بعنوان_تصحيح(الأنواع, الهدف, سجل_التخطيط, النوع);
+                ليكن ث: متغير طبيعي = 0;
+                طالما (!بعنوان && ث < (الطول((*الحقائق).قيم_الثوابت) مثل طبيعي)) {
+                    إذا ((*الحقائق).قيم_الثوابت[ث] == ق) {
+                        له_ثابت[موضع_المتغير] := صواب;
+                        ثابت_المتغير[موضع_المتغير] := (*الحقائق).ثوابت_القيم[ث];
+                    };
+                    ث := ث + 1;
+                }
                 إذا (قيمة_تملك_موضعا_تصحيح(الحقائق, ق)) {
                     مديات_قيمة_لمتغير_تصحيح(الحقائق, ق, بعنوان, &متغير مديات_الذاكرة[موضع_المتغير]);
                 } وإلا {
@@ -493,6 +554,13 @@
         رتب_مديات_متغير_تصحيح(&متغير المديات[م]);
         إذا ((الطول(مديات_الذاكرة[م]) مثل طبيعي) > 0) {
             املأ_فجوات_بالذاكرة_تصحيح(&متغير المديات[م], &مديات_الذاكرة[م]);
+        };
+        // A variable bound to a constant and to no stored value (a
+        // parameter whose argument was a constant, once inlined) is that
+        // value over the whole function, as LLVM describes a variable whose
+        // only dbg.value is a constant (DW_OP_consts; DW_OP_stack_value).
+        إذا (له_ثابت[م] && (الطول(المديات[م]) مثل طبيعي) == 0) {
+            ألحق_مدى_قيمة_تصحيح(&متغير المديات[م], 0, (*الحقائق).نهاية_الدالة, موقع_آلة_تصحيح.ثابت(ثابت_المتغير[م]));
         };
         ليكن ر: متغير طبيعي = 0;
         طالما (ر < (الطول(المديات[م]) مثل طبيعي)) {

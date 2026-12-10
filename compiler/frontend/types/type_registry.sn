@@ -310,7 +310,7 @@
 }
 
 // Forgets every Type registered from TypeID العدد on (what an analysis-only
-// lowering registered, msir/ssf/template_legality.sn), so the Types registered
+// lowering registered, ssf/template_legality.sn), so the Types registered
 // after it get the identities they would have had without it.
 عام عرف أعد_سجل_أنواع_إلى_عدد(سجل_الأنواع: &متغير سجل_أنواع, العدد: طبيعي): فراغ {
     إذا (العدد >= (الطول((*سجل_الأنواع).الأنواع) مثل طبيعي)) { أرجع; };
@@ -728,6 +728,11 @@
         المفحوص := المفحوص + 1;
     }
     أرجع اختياري.لا_شيء();
+}
+
+// The Type ID of النوع when it is interned (nothing is added).
+عام عرف معرف_نوع_مقنن_موجود(سجل_الأنواع: &سجل_أنواع, النوع: &نوع_مقنن): اختياري معرف_نوع {
+    أرجع ابحث_عن_نوع_مقنن(سجل_الأنواع, النوع, هاش_نوع_مقنن(النوع));
 }
 
 عام عرف قنن_نوعا(سجل_الأنواع: &متغير سجل_أنواع, النوع: نوع_مقنن): معرف_نوع {

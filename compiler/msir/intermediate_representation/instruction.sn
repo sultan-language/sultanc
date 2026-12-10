@@ -1,0 +1,104 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.value;
+استورد compiler.frontend.types.type_identity;
+استورد compiler.frontend.names.identifiers;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.primitive_semantic_contract;
+استورد compiler.source.provenance;
+استورد compiler.source.span;
+استورد compiler.debuginfo.model;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
+استورد المكتبة.عمليات.انهيار;
+استورد compiler.runtime.wide_integer;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+
+// The value an instruction defines, by its position in the function's
+// values (دالة_مسير.القيم, which holds its Type: the القيمة of its Value
+// ID), or 0xFFFFFFFF when it defines none. 4 bytes instead of a 16-byte
+// optional value; made through ناتج_تعليمة_مسير_من, read through
+// قيمة_ناتج_تعليمة_مسير and معرف_ناتج_تعليمة_في_مسير.
+@@اشتق(نسخ، استنساخ)
+عام بنية ناتج_تعليمة_مسير {
+    القيمة: ط32
+}
+
+عام عرف ناتج_تعليمة_مسير_من(الناتج: اختياري قيمة_مسير): ناتج_تعليمة_مسير {
+    ليكن القيمة: متغير ط32 = بلا_مرجع_مضغوط_مسير();
+    طابق الناتج مع
+    | اختياري.موجود(ق) -> { القيمة := مرجع_مضغوط_متحقق_مسير(ق.المعرف.القيمة مثل طبيعي); }
+    | اختياري.لا_شيء -> { };
+    ليكن المرجع: ناتج_تعليمة_مسير = { القيمة: القيمة };
+    أرجع المرجع;
+}
+
+// Whether the instruction defines a value.
+عام عرف للتعليمة_ناتج_مسير(التعليمة: &تعليمة_مسير): منطقي {
+    أرجع (*التعليمة).الناتج.القيمة != بلا_مرجع_مضغوط_مسير();
+}
+
+// The position of the value an instruction defines among its function's
+// values (the القيمة of its Value ID).
+عام عرف موضع_ناتج_تعليمة_مسير(التعليمة: &تعليمة_مسير): اختياري طبيعي {
+    إذا (!للتعليمة_ناتج_مسير(التعليمة)) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود((*التعليمة).الناتج.القيمة مثل طبيعي);
+}
+
+// The Value ID an instruction of the function الدالة defines.
+عام عرف معرف_ناتج_تعليمة_في_مسير(
+    الدالة: معرف_دالة_مسير,
+    التعليمة: &تعليمة_مسير
+): اختياري معرف_قيمة_مسير {
+    إذا (!للتعليمة_ناتج_مسير(التعليمة)) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود(معرف_قيمة_مسير_من(الدالة, (*التعليمة).الناتج.القيمة مثل طبيعي));
+}
+
+// نتيجة التعليمة مملوكة للتعليمة نفسها. التعليمات عديمة الناتج لا تنشئ Value ID.
+// An instruction's source origin is the origin of its debug location
+// (برنامج_مسير.أصول_مواقع_التصحيح, أصل_تعليمة_مسير); it is not stored a second time here.
+عام بنية تعليمة_مسير {
+    الناتج: ناتج_تعليمة_مسير,
+    موقع_التصحيح: مرجع_موقع_تصحيح_مسير,
+    العملية: عملية_مسير,
+    نطاق_التصحيح: مرجع_نطاق_تصحيح_مسير,
+    // Explicit frontend comptime obligation, discharged after complete MSIR lowering.
+    // Never reaches a backend while still marked.
+    تقييم_وقت_الترجمة: منطقي
+}
+
+// An instruction without debug location or scope (compiler-made code).
+عام عرف تعليمة_مسير_بلا_تصحيح(الناتج: اختياري قيمة_مسير, العملية: عملية_مسير): تعليمة_مسير {
+    ليكن التعليمة: تعليمة_مسير = {
+        الناتج: ناتج_تعليمة_مسير_من(الناتج),
+        موقع_التصحيح: مرجع_موقع_تصحيح_مسير_من(اختياري.لا_شيء()),
+        العملية: العملية,
+        نطاق_التصحيح: مرجع_نطاق_تصحيح_مسير_من(اختياري.لا_شيء()),
+        تقييم_وقت_الترجمة: خطأ
+    };
+    أرجع التعليمة;
+}
+
+عام عرف انسخ_مملوكا_متجه_تعليمة_مسير(القيمة: &متجه تعليمة_مسير): متجه تعليمة_مسير {
+    ليكن الناتج: متغير متجه تعليمة_مسير = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, انسخ_مملوكا_تعليمة_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_تعليمة_مسير(القيمة: &تعليمة_مسير): تعليمة_مسير {
+    ليكن الناتج: تعليمة_مسير = {
+        الناتج: (*القيمة).الناتج,
+        موقع_التصحيح: (*القيمة).موقع_التصحيح,
+        العملية: انسخ_مملوكا_عملية_مسير(&(*القيمة).العملية),
+        نطاق_التصحيح: (*القيمة).نطاق_التصحيح,
+        تقييم_وقت_الترجمة: (*القيمة).تقييم_وقت_الترجمة
+    };
+    أرجع الناتج;
+}

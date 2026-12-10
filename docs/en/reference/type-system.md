@@ -172,7 +172,7 @@ which a tuple `let` names (`let (left, right): (mutable [] T, mutable [] T) = sp
 "Tuple `let`") or a match takes apart (`match split_mutable(&mutable v, i) with | (left, right) -> { … }`, whose two
 names are `mutable [] T`). The pair holds the exclusive borrow of v, and so does every name bound out of it, for as
 long as any of them is in use; the halves do not overlap and do not conflict with each other. `0 <= i <= length` is checked when the program runs (`split at 4 out of range for length 3 at …`, kind 8).
-Lowering builds the two halves with `مقطع_تسلسل` (`أصدر_قسمة_مفحوصة_للخفض`, `compiler/msir/lowering/places.sn`).
+Lowering builds the two halves with `مقطع_تسلسل` (`أصدر_قسمة_مفحوصة_للخفض`, `compiler/msir/codegen/place.sn`).
 
 A slice declaration initialized from a slice literal (`let s: [] T = [...]`) or from a call result builds or
 receives a vector, which an anonymous owner in the enclosing block destroys at the block's end, extending the
@@ -244,11 +244,11 @@ def main(): int {
 (`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
 `compiler/backend/layout/layout_resolution.sn`), not the address of one. `&string` is the address of a `string`, as
 every other reference. A `&string` used as a `&str` borrows the `string`'s place as a view (`مرجع_إلى_مكان`, then
-`مكان_إلى_مرجع` with the `&str` type; `compiler/msir/lowering/expressions.sn`), and `*w` of a `&str` is the storage of
+`مكان_إلى_مرجع` with the `&str` type; `compiler/msir/codegen/expression.sn`), and `*w` of a `&str` is the storage of
 w's header, a `string` place (`مكان_خلف_مرجع_دلالي`). The native backends and LLVM hold every aggregate by the address
 of its storage, and the header is copied where a value is stored, passed, returned or put in an aggregate.
 `&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&str` result (capacity = length), built in a
-frame slot as a vector slice is (`compiler/msir/lowering/places.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
+frame slot as a vector slice is (`compiler/msir/codegen/place.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
 describes a `&str` as it describes text. The checked interpreter keeps a borrowed text as a reference to a place; a
 slice is a read-only place whose value is the view (`جذر_مكان_تشغيل.مقطع`,
 `compiler/interpreter/values/runtime_values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
@@ -348,13 +348,13 @@ patterns, their names and exhaustiveness are the statement's.
   lowering (`SULTANC-FLOW-MATCH-ARM-WITHOUT-VALUE`), as a path that misses its return is.
 - **Ownership and lowering.** The match is evaluated where it stands: lowering ends the current block's code at the
   match and goes on in a new block whose parameter is the match's value (`خفض_مطابقة_تعبيرية_إلى_مسير`,
-  `compiler/msir/lowering/expressions.sn`). Once the statement that holds it is lowered, the scrutinee and the arms are
+  `compiler/msir/codegen/expression.sn`). Once the statement that holds it is lowered, the scrutinee and the arms are
   lowered as the match statement's, from the state saved at the match, in that block
-  (`اخفض_أعمال_مؤجلة_إلى_مسير`, `compiler/msir/lowering/statements.sn`): an arm that runs to its end lowers its value
+  (`اخفض_أعمال_مؤجلة_إلى_مسير`, `compiler/msir/codegen/statement.sn`): an arm that runs to its end lowers its value
   as its owned result, destroys its block's locals and its bindings, and passes the value to the block. The value is a
-  fresh temporary like a call result (drops.sn): a binding moves out of the scrutinee into it, a value moved in one
+  fresh temporary like a call result (cleanup.sn): a binding moves out of the scrutinee into it, a value moved in one
   arm only is a move on that path only (drop elaboration), and its origins are those of the arms' values and of the
-  scrutinee (borrow_events.sn). A closure whose body holds a match closes its drop frame after the match's arms.
+  scrutinee (ownership_markers.sn). A closure whose body holds a match closes its drop frame after the match's arms.
   `tests/{ar,en}/language/surface/match_expressions.sn` and `tests/{ar,en}/language/ownership/match_expression_moves.sn`
   cover it.
 
@@ -378,7 +378,7 @@ operation is the error `SULTANC-BOUND-MISSING`, which names the bound to add
 ([Traits](traits.md#bounds-and-where-clauses)), and an instance is never checked again
 (`هل_عامل_ثنائي_معرف_للنوع`,
 `compiler/frontend/types/semantic_pipeline.sn`; the text loop is `اخفض_مساواة_نصين_إلى_مسير`,
-`compiler/msir/lowering/expressions.sn`). `tests/{ar,en}/language/surface/text_equality.sn`,
+`compiler/msir/codegen/expression.sn`). `tests/{ar,en}/language/surface/text_equality.sn`,
 `reject_generic_operator_not_defined.sn` and `tests/{ar,en}/diagnostics/e2e/operator_not_defined.sn` cover it.
 
 ## Opaque types
@@ -459,7 +459,7 @@ def main(): int {
 }
 ```
 
-All float conversions are one MSIR operation, `تحويل_عائم` (`compiler/msir/msir_model.sn`), which carries the
+All float conversions are one MSIR operation, `تحويل_عائم` (`compiler/msir/intermediate_representation/module.sn`), which carries the
 integer side's signedness. Each backend lowers it as follows:
 
 - x86_64 Native uses `CVTTSD2SI` / `CVTTSS2SI` after comparing with the bounds as floats (exact powers of two), so

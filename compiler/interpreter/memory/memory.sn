@@ -1,9 +1,19 @@
 استورد compiler.interpreter.values.runtime_values;
 استورد compiler.interpreter.execution.frame;
 استورد compiler.interpreter.runtime_failures;
-استورد compiler.msir.identifiers;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
+استورد compiler.msir.intermediate_representation.value;
+
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;
@@ -140,7 +150,7 @@
     // layout.
     عدادات_التخزين: متجه طبيعي,
     // The static environments of capture-free closures
-    // (compiler/msir/static_environments.sn): one shared environment per
+    // (compiler/msir/transformations/interprocedural/static_closure_environments.sn): one shared environment per
     // function, made by its first static construction.
     البيئات_الساكنة: متجه بيئة_إغلاق_ساكنة_مفسر
 }
@@ -1532,7 +1542,7 @@
     إذا ((المعرف.الدالة.القيمة مثل طبيعي) >= (الطول(*الدوال) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
     ليكن القيم: &متجه قيمة_مسير = &(*الدوال)[المعرف.الدالة.القيمة].القيم;
     إذا ((المعرف.القيمة مثل طبيعي) >= (الطول(*القيم) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
-    ليكن النوع: &معرف_نوع = &(*القيم)[المعرف.القيمة].النوع;
+    ليكن النوع: &معرف_نوع = &(*القيم)[المعرف.القيمة].المصدر;
     أرجع اختياري.موجود(*النوع);
 }
 

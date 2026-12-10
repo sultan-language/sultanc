@@ -371,6 +371,7 @@
     | سبب_تشخيص.سبب_مسير_إرجاع_نوع_عدم_تطابق -> { أرجع «An MSIR return value has a different type than the function returns»; }
     | سبب_تشخيص.سبب_مسير_ملكية_موضع_ليس_محليا -> { أرجع «An MSIR ownership operation names a value that is not a function-local place»; }
     | سبب_تشخيص.سبب_مسير_ملكية_عملية_بعد_التفصيل -> { أرجع «An MSIR ownership operation remains after drop elaboration»; }
+    | سبب_تشخيص.سبب_مسير_مهيكلة_عملية_في_صورة_إل_إل_في_إم -> { أرجع «A structured MSIR operation remains in the LLVM form»; }
     | سبب_تشخيص.سبب_مسير_وسم_نتيجة_ليس_ط32 -> { أرجع «The MSIR tag extraction result does not have type u32»; }
     | سبب_تشخيص.سبب_مسير_غير_متوقع_استدعاء_تعديل_موضع -> { أرجع «An MSIR call provides an unexpected mutation destination»; }
     | سبب_تشخيص.سبب_مسير_غير_متوقع_تعليمة_نتيجة -> { أرجع «An MSIR instruction produces a result although it must not»; }

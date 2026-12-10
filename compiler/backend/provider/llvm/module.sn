@@ -7,11 +7,21 @@
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.target.target_abi_resolution;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
+
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
 استورد compiler.runtime.wide_integer;
 استورد compiler.msir.decimal_float_bits;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.backend.target.target_model;
@@ -387,7 +397,7 @@
     };
 }
 
-// The static closure environments (compiler/msir/static_environments.sn):
+// The static closure environments (compiler/msir/transformations/interprocedural/static_closure_environments.sn):
 // one writable global per function, named by اسم_بيئة_إغلاق_ساكنة_إل_إل_في_إم,
 // laid out as the 24-byte environment header whatever the pointer width
 // (selection_query_context.sn): the function at 0, the static count
@@ -444,7 +454,7 @@
     أرجع اختياري.لا_شيء();
 }
 
-// The tables of `dyn` values (msir_model.sn, جدول_سمة_مسير): one read-only
+// The tables of `dyn` values (msir/intermediate_representation/module.sn, جدول_سمة_مسير): one read-only
 // global each, named by اسم_جدول_سمة_إل_إل_في_إم, of pointer-sized words:
 // the drop function (null when none), the concrete Type's size and
 // alignment, then each method in entry order.

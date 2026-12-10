@@ -1,13 +1,23 @@
 استورد compiler.backend.provider.llvm.model;
 استورد compiler.backend.provider.llvm.ffi.core;
 استورد compiler.backend.provider.llvm.ffi.types;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.provider.llvm.diagnostics;
 استورد compiler.backend.provider.llvm.cortex_m_entry;
 استورد compiler.runtime.primitive_runtime_abi;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
+
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
 استورد المكتبة.نصوص.من_بايتات;
 
 // The source may already have declared the executable's startup symbols as

@@ -4,9 +4,19 @@
 استورد compiler.interpreter.values.runtime_values;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.interpreter.memory.memory;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.identifiers;
+
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.frontend.types.type_context;
 استورد compiler.backend.target.target_model;
 
@@ -44,9 +54,9 @@
 عام عرف عنوان_قيمة_دالة_مفسر(الحالة: &متغير حالة_تنفيذ_مفسر, القيمة: &قيمة_تشغيل): اختياري طبيعي {
     طابق *القيمة مع
     | قيمة_تشغيل.إغلاق(المعرف) -> {
-        إذا (المعرف.القيمة >= 0x100000000 || المعرف.الجيل >= 0x10000) { أرجع اختياري.لا_شيء(); };
+        إذا (المعرف.القيمة >= 0x100000000 || المعرف.الجيل >= 0x1000) { أرجع اختياري.لا_شيء(); };
         إذا (!زد_مراجع_إغلاق_مفسر(&متغير (*الحالة).الذاكرة, المعرف)) { أرجع اختياري.لا_شيء(); };
-        أرجع اختياري.موجود(وسم_إغلاق_عنوان_مفسر() | (المعرف.الجيل << 32) | المعرف.القيمة);
+        أرجع اختياري.موجود(وسم_إغلاق_عنوان_مفسر() | (المعرف.الجيل << 36) | (المعرف.القيمة << 4));
     }
     | قيمة_تشغيل.دالة(الدالة) -> {
         أرجع اختياري.موجود(وسم_دالة_عنوان_مفسر() | (الدالة.القيمة مثل طبيعي));
@@ -57,10 +67,10 @@
 // The function value at an address word (it takes over the address's
 // reference).
 عام عرف قيمة_دالة_من_عنوان_مفسر(العنوان: طبيعي): اختياري قيمة_تشغيل {
-    إذا ((العنوان & قناع_وسم_مفسر()) == وسم_إغلاق_عنوان_مفسر()) {
+    إذا ((العنوان & قناع_وسم_مفسر()) == وسم_إغلاق_عنوان_مفسر() && (العنوان & 0xF) == 0) {
         ليكن المعرف: معرف_إغلاق_مفسر = {
-            القيمة: العنوان & 0xFFFFFFFF,
-            الجيل: (العنوان >> 32) & 0xFFFF
+            القيمة: (العنوان >> 4) & 0xFFFFFFFF,
+            الجيل: (العنوان >> 36) & 0xFFF
         };
         أرجع اختياري.موجود(قيمة_تشغيل.إغلاق(المعرف));
     };
@@ -68,6 +78,20 @@
         أرجع اختياري.موجود(قيمة_تشغيل.دالة(معرف_دالة_مسير_من(العنوان & 0xFFFFFFFFFFFF)));
     };
     أرجع اختياري.لا_شيء();
+}
+
+// The word at a closure address + 8 is its environment's reference count
+// (docs/en/reference/ownership.md, "Closure environments"; std.sync.arc
+// reads it): closure handles are 16-byte steps, so the count's word is
+// the handle + 8.
+عام عرف عدد_مراجع_عنوان_إغلاق_مفسر(الذاكرة: &ذاكرة_مفسر, العنوان: طبيعي): اختياري طبيعي {
+    إذا ((العنوان & قناع_وسم_مفسر()) != وسم_إغلاق_عنوان_مفسر() || (العنوان & 0xF) != 8) { أرجع اختياري.لا_شيء(); };
+    ليكن المعرف: معرف_إغلاق_مفسر = {
+        القيمة: (العنوان >> 4) & 0xFFFFFFFF,
+        الجيل: (العنوان >> 36) & 0xFFF
+    };
+    إذا (!هوية_إغلاق_مفسر_صالحة(الذاكرة, المعرف)) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود((*الذاكرة).الإغلاقات[المعرف.القيمة].المراجع);
 }
 
 عرف إذا_متاحة_مهام_مفسر(): طبيعي {
@@ -182,8 +206,21 @@
         | نتيجة_كتابة_ذاكرة_مفسر.أخفق(الخطأ) -> { أرجع اختياري.موجود(الخطأ); };
     }
     | قيمة_تشغيل.بتات_عدد(العنوان) -> {
-        إذا (!ذاكرة_آلة_مضيف_متاحة() || العنوان < 4096 || (العنوان >> 47) != 0) { أرجع اختياري.موجود(فشل_تبديل_مهام_مفسر()); };
-        اكتب_ذاكرة_آلة_مضيف(العنوان مثل ط64, الرمز مثل ط64);
+        // A place's address (`&متغير x as u64`, the scheduler's word) names
+        // that place again; any other is a task stack in machine memory.
+        طابق مكان_عنوان_مفسر(الحالة, العنوان) مع
+        | اختياري.موجود(المكان) -> {
+            طابق اكتب_مكان_مفسر(
+                &متغير (*الحالة).المكدس, عمق_مكدس_مفسر(الحالة), &متغير (*الحالة).الذاكرة,
+                &المكان, قيمة_تشغيل.بتات_عدد(الرمز)
+            ) مع
+            | نتيجة_كتابة_ذاكرة_مفسر.نجحت -> { }
+            | نتيجة_كتابة_ذاكرة_مفسر.أخفق(الخطأ) -> { أرجع اختياري.موجود(الخطأ); };
+        }
+        | اختياري.لا_شيء -> {
+            إذا (!ذاكرة_آلة_مضيف_متاحة() || العنوان < 4096 || (العنوان >> 47) != 0) { أرجع اختياري.موجود(فشل_تبديل_مهام_مفسر()); };
+            اكتب_ذاكرة_آلة_مضيف(العنوان مثل ط64, الرمز مثل ط64);
+        };
     }
     | _ -> { أرجع اختياري.موجود(فشل_تبديل_مهام_مفسر()); };
     ليكن المأخوذ: متغير متجه إطار_تفسير_مسير = [];

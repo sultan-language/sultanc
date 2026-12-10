@@ -1,11 +1,11 @@
 استورد compiler.backend.object.dwarf.dwarf_model;
 استورد compiler.backend.codegen.debug.model;
-استورد compiler.msir.debug_contract;
+استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
 استورد compiler.debuginfo.builder;
 استورد compiler.source.provenance;
 استورد compiler.backend.codegen.selected_code_core;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // Serialization adapter only. Rich function/scope/variable facts remain owned by
 // compiler/debuginfo; machine locations remain owned by compiler/backend/codegen/debug.
@@ -17,7 +17,8 @@
     | موقع_آلة_تصحيح.مكدس_غير_مباشر(السجل, الإزاحة) -> { أرجع موقع_قيمة_دوارف.مكدس_غير_مباشر(السجل, الإزاحة); }
     | موقع_آلة_تصحيح.إطار(الإزاحة) -> { أرجع موقع_قيمة_دوارف.إطار(الإزاحة); }
     | موقع_آلة_تصحيح.إطار_غير_مباشر(الإزاحة) -> { أرجع موقع_قيمة_دوارف.إطار_غير_مباشر(الإزاحة); }
-    | موقع_آلة_تصحيح.محلي_ويب_أسمبلي(المحلي, عنوان) -> { أرجع موقع_قيمة_دوارف.محلي_ويب_أسمبلي(المحلي, عنوان); };
+    | موقع_آلة_تصحيح.محلي_ويب_أسمبلي(المحلي, عنوان) -> { أرجع موقع_قيمة_دوارف.محلي_ويب_أسمبلي(المحلي, عنوان); }
+    | موقع_آلة_تصحيح.ثابت(القيمة) -> { أرجع موقع_قيمة_دوارف.ثابت(القيمة); };
 }
 
 عرف ابن_فهرس_مسير_لدوال_تصحيح(

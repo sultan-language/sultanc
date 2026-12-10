@@ -7,11 +7,21 @@
 استورد compiler.interpreter.operations.operations;
 استورد compiler.interpreter.operations.fast_paths;
 استورد compiler.interpreter.execution.control_flow;
-استورد compiler.msir.msir_model;
-استورد compiler.msir.msir_consumer;
-استورد compiler.msir.msir_verifier;
+استورد compiler.msir.intermediate_representation.constants;
+استورد compiler.msir.intermediate_representation.global_variable;
+استورد compiler.msir.intermediate_representation.instruction_types;
+استورد compiler.msir.intermediate_representation.debug_location;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.attributes;
+استورد compiler.msir.intermediate_representation.metadata;
+استورد compiler.msir.intermediate_representation.module;
+
+استورد compiler.msir.intermediate_representation.verifier;
 استورد compiler.frontend.types.type_context;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 استورد compiler.interpreter.execution.frame;
 استورد compiler.interpreter.memory.memory;
 استورد compiler.backend.target.target_model;
@@ -19,6 +29,32 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.type_identity;
 استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.user;
+
+// Fills the constants each block of الدالة uses, once per run.
+عرف هيئ_ثوابت_كتل_مفسر(الحالة: &متغير حالة_تنفيذ_مفسر, الدالة: &دالة_مسير): فراغ {
+    ليكن د: طبيعي = (*الدالة).المعرف.القيمة مثل طبيعي;
+    طالما ((الطول((*الحالة).ثوابت_الكتل) مثل طبيعي) <= د) {
+        ليكن فارغ: متجه متجه طبيعي = [];
+        ألحق((*الحالة).ثوابت_الكتل, فارغ);
+    }
+    إذا ((الطول((*الحالة).ثوابت_الكتل[د]) مثل طبيعي) == (الطول((*الدالة).الكتل) مثل طبيعي)) { أرجع; };
+    ليكن الجدول: متجه ط32 = جدول_ثوابت_دالة_مسير(الدالة);
+    ليكن الكتل: متغير متجه متجه طبيعي = [];
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+        ليكن القيم: متجه طبيعي = ثوابت_كتلة_مسير(الدالة, ك, &الجدول);
+        ليكن المواضع: متغير متجه طبيعي = [];
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(القيم) مثل طبيعي)) {
+            ألحق(المواضع, (الجدول[القيم[ف]] مثل طبيعي) - 1);
+            ف := ف + 1;
+        }
+        ألحق(الكتل, المواضع);
+        ك := ك + 1;
+    }
+    (*الحالة).ثوابت_الكتل[د] := الكتل;
+}
 
 عرف فشل_تفسير_موضعي_بلا_موقع(الفشل: فشل_تفسير_مسير): فشل_تفسير_موضعي {
     ليكن بلا_موقع: اختياري موقع_فشل_تفسير_مسير = اختياري.لا_شيء();
@@ -356,6 +392,47 @@
         ليكن الكتلة: &كتلة_مسير = &(*الكتل)[الكتلة_النشطة.القيمة];
         ليكن التعليمات: &متجه تعليمة_مسير = &(*الكتلة).التعليمات;
         ليكن عدد_التعليمات: طبيعي = الطول(*التعليمات) مثل طبيعي;
+        // Entering a block: its constants take their values first (a
+        // constant belongs to the function and has no instruction).
+        إذا (مؤشر_البداية == 0) {
+            ليكن الدالة_النشطة: &دالة_مسير = &(*الدوال)[الكتلة_النشطة.الدالة.القيمة];
+            إذا ((الطول((*الدالة_النشطة).الثوابت) مثل طبيعي) > 0) {
+                هيئ_ثوابت_كتل_مفسر(الحالة, الدالة_النشطة);
+                ليكن د_: طبيعي = الكتلة_النشطة.الدالة.القيمة مثل طبيعي;
+                ليكن ك_: طبيعي = الكتلة_النشطة.القيمة مثل طبيعي;
+                ليكن ث_: متغير طبيعي = 0;
+                طالما (ث_ < (الطول((*الحالة).ثوابت_الكتل[د_][ك_]) مثل طبيعي)) {
+                    ليكن الموضع_في_الثوابت: طبيعي = (*الحالة).ثوابت_الكتل[د_][ك_][ث_];
+                    // A scalar constant this activation already holds keeps
+                    // its value (it is never written again): a loop's blocks
+                    // do not evaluate their constants on every entry. Text
+                    // and other owned constants, which the program may move
+                    // out of their slot, are made again.
+                    ليكن خانة_الثابت: طبيعي = (*الدالة_النشطة).الثوابت[الموضع_في_الثوابت].القيمة مثل طبيعي;
+                    ليكن محفوظ: متغير منطقي = خطأ;
+                    إذا (خانة_الثابت < (الطول((*الحالة).المكدس[موضع_الإطار].الخانات) مثل طبيعي)) {
+                        طابق (*الحالة).المكدس[موضع_الإطار].الخانات[خانة_الثابت] مع
+                        | خانة_تنفيذ_مسير.قيمة(قيمة_تشغيل.بتات_عدد(_)) -> { محفوظ := صواب; }
+                        | خانة_تنفيذ_مسير.قيمة(قيمة_تشغيل.منطق(_)) -> { محفوظ := صواب; }
+                        | _ -> { };
+                    };
+                    إذا (محفوظ) { ث_ := ث_ + 1; استمر; };
+                    ليكن ناتج_الثابت: ناتج_تعليمة_مفسر = {
+                        الناتج: اختياري.موجود(معرف_قيمة_مسير_من(الكتلة_النشطة.الدالة, (*الدالة_النشطة).الثوابت[الموضع_في_الثوابت].القيمة مثل طبيعي))
+                    };
+                    طابق نفذ_ثابت_مفسر(الحالة, الأنواع, المسير, &ناتج_الثابت, &(*الدالة_النشطة).الثوابت[الموضع_في_الثوابت].الثابت) مع
+                    | نتيجة_تعليمة_مفسر.أخفق(الفشل) -> {
+                        أرجع نتيجة_تفسير_مسير.أخفق(فشل_تفسير_موضعي_عند_كتلة(الفشل, الكتلة_النشطة));
+                    }
+                    | _ -> { };
+                    ث_ := ث_ + 1;
+                }
+                // Writing a result moves the frame to the next instruction;
+                // a constant is not an instruction, so the block still starts
+                // at its first one.
+                (*الحالة).المكدس[موضع_الإطار].مؤشر_التعليمة := مؤشر_البداية;
+            };
+        };
         // The instructions of the block that the fast paths cover
         // (fast_paths.sn) run in this inner loop without re-deriving the
         // frame and the block for each one; the first one they do not cover
@@ -552,21 +629,6 @@
     | _ -> { أرجع النتيجة; };
 }
 
-// Existing runtime entry retains unrestricted interpreter semantics.
-عام عرف فسر_سياق_مسير(
-    المسير: &سياق_مستهلك_مسير,
-    الأنواع: &سجل_أنواع,
-    الهدف: معرف_هدف,
-    دالة_الدخول: معرف_دالة_مسير,
-    الحجج: متجه قيمة_تشغيل,
-    وسائط_البرنامج: متجه متجه ط8
-): نتيجة_تفسير_مسير {
-    ليكن بلا_مكتبات: متجه ط64 = [];
-    أرجع فسر_سياق_مسير_بمكتبات(
-        المسير, الأنواع, الهدف, دالة_الدخول, الحجج, وسائط_البرنامج, &بلا_مكتبات
-    );
-}
-
 // The same with the handles of the libraries the driver loaded for the run
 // (load_libraries.sn حمل_مكتبات_مفسر), searched for its externs.
 عام عرف فسر_سياق_مسير_بمكتبات(
@@ -697,18 +759,3 @@
     | _ -> { أرجع خطأ; };
 }
 
-// Raw canonical MSIR convenience boundary. The caller must provide verified MSIR;
-// the Driver verifies before interpretation and lower layers do not import Driver.
-عام عرف فسر_برنامج_مسير(
-    البرنامج: برنامج_مسير,
-    الأنواع: &سجل_أنواع,
-    الهدف: معرف_هدف,
-    دالة_الدخول: معرف_دالة_مسير,
-    الحجج: متجه قيمة_تشغيل,
-    وسائط_البرنامج: متجه متجه ط8
-): نتيجة_تفسير_مسير {
-    ليكن المسير: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
-    أرجع فسر_سياق_مسير(
-        &المسير, الأنواع, الهدف, دالة_الدخول, الحجج, وسائط_البرنامج
-    );
-}

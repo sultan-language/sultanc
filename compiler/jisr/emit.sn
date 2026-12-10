@@ -709,7 +709,7 @@
     إذا (ن.متغير_المعاملات) {
         // Declared as the call shape with no variadic argument: the link
         // name `SYMBOL...N` (N fixed parameters) makes every backend call it
-        // with the C variadic convention (msir/lowering/variadic_link_name.sn).
+        // with the C variadic convention (msir/codegen/call.sn).
         ملاحظة := «  // variadic: SYMBOL...N call shapes»;
     };
     ليكن الاسم_س: نص = اسم_سلطان_جسر(&الاسم_ج);

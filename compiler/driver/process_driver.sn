@@ -48,6 +48,7 @@
 استورد المكتبة.ملفات.تعديل;
 استورد compiler.jisr.translate;
 استورد compiler.driver.compile_cache;
+استورد compiler.msir.intermediate_representation.assembly_vocabulary;
 استورد std.env.environment;
 استورد std.text.transform;
 
@@ -540,8 +541,11 @@
         ليكن الحذف: نتيجة عدد, عدد = أزل_ملفا(&التنفيذي);
         أرجع البناء;
     };
+    // The program's arguments after its own path: the spawned executable
+    // gets its path as its first argument from the process it starts as
+    // (شغل_عملية), as a command takes a program and then its arguments.
     ليكن الوسائط: متغير متجه نص = [];
-    ليكن ف: متغير طبيعي = 0;
+    ليكن ف: متغير طبيعي = 1;
     طالما (ف < (الطول(*وسائط_البرنامج) مثل طبيعي)) {
         ألحق(الوسائط, انسخ_بايتات(&(*وسائط_البرنامج)[ف]) مثل نص);
         ف := ف + 1;
@@ -1501,7 +1505,10 @@
                     مستوى_التحسين
                 );
                 طابق النتيجة مع
-                | نتيجة_تجميع_مترجم.كائن_مكتمل(البايتات) -> {
+                | نتيجة_تجميع_مترجم.كائن_مكتمل(بايتات_الإنجليزية) -> {
+                    // The writer writes English; --msir-lang=ar respells it.
+                    ليكن البايتات: متغير متجه ط8 = بايتات_الإنجليزية;
+                    إذا (الإعداد.مسير_بالعربية) { البايتات := ترجم_نص_مسير_إلى_العربية(&البايتات); };
                     ليكن الخرج_القياسي: نص = مسار_الخرج_القياسي_لمسير();
                     إذا (نصان_متساويان(&مسار_الإخراج, &الخرج_القياسي)) {
                         ليكن المكتوب_المهمل: نتيجة عدد, عدد = اكتب_بايتات_خرج(&البايتات);
@@ -1718,7 +1725,7 @@
 
 // The status of an interpretation that failed: 101 when the program trapped
 // (the status a trap on one of its threads ends the process with,
-// compiler/interpreter/machine/thread_failure.sn), so a trap reads the same
+// compiler/interpreter/diagnostic_translation.sn), so a trap reads the same
 // on the main thread and on a spawned one; otherwise as for diagnostics.
 عرف رمز_فشل_تفسير(التشخيصات: &مجموعة_تشخيصات): عدد {
     ليكن ف: متغير طبيعي = 0;

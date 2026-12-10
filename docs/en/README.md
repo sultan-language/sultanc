@@ -101,8 +101,8 @@ Without a shell, the same build needs only the C compiler:
 cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap
 ```
 
-On Windows: `cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c` (or `gcc -o build-bootstrap.exe
-bootstrap-wasm/bootstrap.c`), then `build-bootstrap.exe`.
+On Windows: `cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c` (or, with a compiler that takes
+Unix-style options, `cc -o build-bootstrap.exe bootstrap-wasm/bootstrap.c`), then `build-bootstrap.exe`.
 
 Both end with the compiler at `build/sultanc` (`build\sultanc.exe` on Windows) and print it as their last
 line: `build: compiler: build/sultanc`.

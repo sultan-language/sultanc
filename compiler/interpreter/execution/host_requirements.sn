@@ -1,0 +1,94 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.interpreter.execution.host_externs_generated;
+استورد compiler.interpreter.execution.host_dynamic;
+
+// What `sultanc run` cannot do in the interpreter, so that the driver builds
+// and runs the program as an executable instead (or, on a host that cannot
+// start a process, says so).
+
+// A FreeBSD host has no kernel bridge for the interpreters (its system call
+// numbers and thread start are not the ones they speak): `sultanc run`
+// builds and runs every program as an executable there.
+إذا (الهدف.المنصة == «freebsd») {
+    عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع صواب; }
+}
+إذا (الهدف.المنصة != «freebsd») {
+    عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع خطأ; }
+}
+
+// A WASI host (the wasm32-wasi compiler under a WASI runtime or a browser
+// shim) can neither build nor start a process: `sultanc run` never takes the
+// executable route there; the driver reports SULTANC-RUN-NEEDS-PROCESS for
+// a program only an executable runs.
+إذا (الهدف.المنصة == «wasi») {
+    عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع صواب; }
+}
+إذا (الهدف.المنصة != «wasi») {
+    عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع خطأ; }
+}
+
+// The first of the program's C functions (its externs) that only an
+// executable can call, by link name: a variadic one (the interpreter's call
+// bridge passes fixed arguments only), a call at a machine address, or one
+// neither the host table answers (host_externs_generated.sn: std's own
+// externs on Windows, macOS and WASI, called without a dynamic loader) nor
+// a dynamic loader can find (a static compiler has none: host_dynamic.sn).
+// A function defined `@@c_abi` is called by C at its machine address (a
+// callback): «@@c_abi» stands for it. لا_شيء when the interpreter calls
+// them all.
+عام عرف خارجية_تلزم_تنفيذيا_مفسر(البرنامج: &برنامج_مسير): اختياري متجه ط8 {
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)) {
+        إذا ((*البرنامج).دوال_اتفاقية_سي[ك]) { أرجع اختياري.موجود(بايتات_من_نص(«@@c_abi»)); };
+        ك := ك + 1;
+    }
+    ليكن العدد: طبيعي = الطول((*البرنامج).الدوال_الخارجية) مثل طبيعي;
+    // The dynamic loader is tried once, for the first extern the table does
+    // not answer.
+    ليكن المحمل_مجرب: متغير منطقي = خطأ;
+    ليكن المحمل_متاح: متغير منطقي = خطأ;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) {
+        ليكن الخارجية: &دالة_خارجية_مسير = &(*البرنامج).الدوال_الخارجية[ف];
+        طابق (*الخارجية).المعاملات_الثابتة مع
+        | اختياري.موجود(_) -> { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); }
+        | اختياري.لا_شيء -> { };
+        // A call at a machine address (Jisr's call through a C function
+        // pointer) runs in an executable, as imported .c code does.
+        إذا ((*الخارجية).عند_عنوان) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
+        إذا (!دالة_خارجية_مضيف_معروفة(&(*الخارجية).الاسم)) {
+            إذا (!المحمل_مجرب) {
+                ليكن المحمل: متغير محمل_ديناميكي_مضيف = محمل_ديناميكي_مضيف_جديد();
+                المحمل_متاح := هيئ_محمل_ديناميكي_مضيف(&متغير المحمل);
+                المحمل_مجرب := صواب;
+            };
+            إذا (!المحمل_متاح) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
+        };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// Whether the program's own C functions are callable only from an
+// executable (خارجية_تلزم_تنفيذيا_مفسر). `sultanc run` then builds and runs
+// the program as an executable, as it does for imported .c files. So is
+// every program on a host without a kernel bridge (مضيف_بتنفيذي_فقط_مفسر).
+عام عرف يلزم_تنفيذي_لخارجيات_مفسر(البرنامج: &برنامج_مسير): منطقي {
+    إذا (مضيف_بتنفيذي_فقط_مفسر()) { أرجع صواب; };
+    طابق خارجية_تلزم_تنفيذيا_مفسر(البرنامج) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+// Whether libraries `run` is asked to load (-l) can be loaded only by an
+// executable: on a host without a kernel bridge, or when this compiler has
+// no dynamic loader (a static compiler). The driver then builds and runs the
+// program as an executable that links them.
+عام عرف يلزم_تنفيذي_لمكتبات_مفسر(عدد_المكتبات: طبيعي): منطقي {
+    إذا (عدد_المكتبات == 0) { أرجع خطأ; };
+    إذا (مضيف_بتنفيذي_فقط_مفسر()) { أرجع صواب; };
+    ليكن المحمل: متغير محمل_ديناميكي_مضيف = محمل_ديناميكي_مضيف_جديد();
+    أرجع !هيئ_محمل_ديناميكي_مضيف(&متغير المحمل);
+}

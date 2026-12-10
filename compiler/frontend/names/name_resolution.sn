@@ -48,7 +48,7 @@
 // ambiguous. One C function that one C import declares (an extern) and
 // another compiles (a .c import) is one function, the compiled one: the
 // definition is kept, and MSIR binds the extern to it too
-// (msir/lowering/functions.sn).
+// (msir/codegen/code_generation_function.sn).
 بنية مطابقة_عامة { الرمز: اختياري معرف_رمز, سي: منطقي }
 
 عرف مطابقة_عامة_فارغة(): مطابقة_عامة {

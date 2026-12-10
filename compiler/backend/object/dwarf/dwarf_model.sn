@@ -2,7 +2,7 @@
 استورد compiler.source.provenance;
 استورد compiler.debuginfo.model;
 استورد compiler.backend.object.dwarf.dwarf_constants;
-استورد compiler.msir.identifiers;
+استورد compiler.msir.intermediate_representation.value;
 
 // Target-independent placement facts consumed by DWARF. Object-format writers
 // decide how these section-relative addresses are embedded in Mach-O or ELF.
@@ -41,6 +41,8 @@
     إطار_غير_مباشر بنوع عدد,
     // A WebAssembly local (index); true when it holds the value's address.
     محلي_ويب_أسمبلي بنوع (طبيعي, منطقي),
+    // A value known at compile time: no storage holds it.
+    ثابت بنوع عدد,
 }
 
 عام بنية وصف_معامل_دوارف {

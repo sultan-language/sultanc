@@ -22,7 +22,7 @@
 //
 // and the program's entry calls every such function once, before its own
 // body, in the order the modules were loaded and the declarations appear
-// (msir/semantic_lowering.sn, شغل_مسجلات_التعريف_مسير). The decorator is any
+// (msir/codegen/module_builder.sn, شغل_مسجلات_التعريف_مسير). The decorator is any
 // function taking the arguments and the function value and returning
 // nothing: a library's route table, a test registry, a command list
 // (`@@get("/users")` adds the handler to a router's global table). Call-time
@@ -88,7 +88,7 @@
 // with its own place: one built-in attribute,
 // no arguments. It leaves the declaration here and sets يتتبع_المستدعي; the
 // Type pass checks the signature and the calls (types/semantic_pipeline.sn)
-// and lowering passes the location (msir/lowering/caller_location.sn).
+// and lowering passes the location (msir/codegen/caller_location.sn).
 عام عرف سمة_يتتبع_المستدعي(الأصل: &متجه ط8, السمة: &سمة_تصريح): منطقي {
     إذا (!(*السمة).عند_التعريف || (الطول((*السمة).المسار) مثل طبيعي) != 1
         || (الطول((*السمة).الحجج) مثل طبيعي) != 0) { أرجع خطأ; };
@@ -100,7 +100,7 @@
 // `@@panic_handler` / `@@معالج_الانهيار` marks the program's panic handler,
 // one built-in attribute, no arguments. The
 // function takes the message (نص) and never returns; core's إنهيار calls it
-// (msir/semantic_lowering.sn, اربط_معالج_الانهيار_مسير). std's,
+// (msir/codegen/module_builder.sn, اربط_معالج_الانهيار_مسير). std's,
 // std.process.panic_handler, is bound by name; a program's own replaces it.
 عام عرف سمة_معالج_الانهيار(الأصل: &متجه ط8, السمة: &سمة_تصريح): منطقي {
     إذا (!(*السمة).عند_التعريف || (الطول((*السمة).المسار) مثل طبيعي) != 1
@@ -147,7 +147,7 @@
 // declaration here and sets إطلاق_محدود: the function-typed parameters are
 // the threads' closures, which may borrow, and the ownership analysis holds
 // each borrow such a closure captures to the end of the function that owns
-// the scope handle (msir/ssf/ownership_legality.sn). A parameter takes no
+// the scope handle (ssf/ownership_legality.sn). A parameter takes no
 // attribute in the language, so the function carries it for them.
 عام عرف سمة_إطلاق_محدود(الأصل: &متجه ط8, السمة: &سمة_تصريح): منطقي {
     إذا (!(*السمة).عند_التعريف || (الطول((*السمة).المسار) مثل طبيعي) != 1
@@ -176,7 +176,7 @@
             *محدود := صواب;
         } وإلا إذا (دور_سمة_المخصص(الأصل, &(*السمات)[س]) != 0) {
             // Two entry points on one function: 255, which binds none
-            // and is reported (msir/semantic_lowering.sn).
+            // and is reported (msir/codegen/module_builder.sn).
             إذا (*دور != 0) { *دور := 255; } وإلا { *دور := دور_سمة_المخصص(الأصل, &(*السمات)[س]); };
         } وإلا {
             ألحق(الباقية, انسخ_مملوكا_سمة_تصريح(&(*السمات)[س]));
