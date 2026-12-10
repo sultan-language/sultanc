@@ -706,6 +706,12 @@ def cmd_sums(args):
 
 
 def main():
+    # What the tools print (the compiler's Arabic --version, the language
+    # server's log) is UTF-8, and so is a job log; a Windows runner's console
+    # code page (cp1252) cannot encode Arabic, so print failed after the
+    # compiler had run correctly.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     p = commands.add_parser("version")
