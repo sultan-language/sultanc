@@ -20,7 +20,8 @@
       INSTALL.txt), packs it as DIR/sultanc-V-T.tar.gz (.zip for Windows)
       and writes DIR/<archive>.sha256 and DIR/<archive>.requires (what the
       archive needs from the system, read from its binaries: the newest glibc
-      symbol version on Linux, the newest minos on macOS; on Windows the
+      symbol version on Linux, or libc=none when its programs are static, the
+      newest minos on macOS; never empty; on Windows the
       package fails if a program or DLL imports the MSVC C runtime, which a
       machine without the Visual C++ Redistributable lacks). With --llvm the compiler links libLLVM:
       the library is shipped with it (lib/ on Linux and macOS, bin/ on
@@ -383,7 +384,18 @@ def requirements(directory, windows):
                           + ", ".join(runtime) + "), which a machine without the Visual C++ "
                           "Redistributable lacks: link it statically (/MT)")
         return {"msvc-runtime": "none"}
-    return {**elf_needs(paths), **macho_minos(paths)}
+    needs = {**elf_needs(paths), **macho_minos(paths)}
+    if "glibc" not in needs and any(is_elf(path) for path in paths):
+        # Static programs (SultanC's own ELF linker) name no glibc version:
+        # any Linux of the architecture runs them. A key of its own, so a
+        # script that compares glibc versions still finds none to compare.
+        needs["libc"] = "none"
+    return needs
+
+
+def is_elf(path):
+    with open(path, "rb") as f:
+        return f.read(4) == b"\x7fELF"
 
 
 def requirements_text(needs):
@@ -393,6 +405,8 @@ def requirements_text(needs):
         lines.append(f"Linux with glibc {needs['glibc']} or newer")
     if "glibcxx" in needs:
         lines.append(f"libstdc++ with GLIBCXX {needs['glibcxx']} or newer")
+    if needs.get("libc") == "none":
+        lines.append("any Linux of this architecture (the programs are static: no glibc)")
     if "macos" in needs:
         lines.append(f"macOS {needs['macos']} or newer")
     if needs.get("msvc-runtime") == "none":
@@ -535,6 +549,10 @@ def cmd_package(args):
         f.write(f"{sha256(archive)}  {archive_name}\n")
     # Beside the archive, for the install scripts to check before they
     # download it (docs/en/contributing/releases.md, "What an archive needs").
+    # Never empty: GitHub refuses to upload an empty asset (HTTP 400, Bad
+    # Content-Length), so the release would fail at its last step.
+    if not needs:
+        raise Failure(f"nothing found that {archive_name} needs from the system: its .requires would be empty")
     with open(archive + ".requires", "w", encoding="utf-8", newline="\n") as f:
         f.writelines(f"{key}={value}\n" for key, value in needs.items())
     summary(f"- `{archive_name}` needs: " + (", ".join(requirements_text(needs)) or "nothing listed"))
