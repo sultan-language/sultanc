@@ -48,7 +48,7 @@
 
 // Opens each library in order; their handles in the same order, or why the
 // first that could not be loaded failed. The caller has checked that the host
-// has a dynamic loader (machine_entry.sn يلزم_تنفيذي_لمكتبات_آلة).
+// has a dynamic loader (host_requirements.sn يلزم_تنفيذي_لمكتبات_مفسر).
 عام عرف حمل_مكتبات_مفسر(المكتبات: &متجه مكتبة_تحميل_مفسر): نتيجة متجه ط64, تعذر_تحميل_مكتبة_مفسر {
     ليكن المقابض: متغير متجه ط64 = [];
     ليكن العدد: طبيعي = الطول(*المكتبات) مثل طبيعي;

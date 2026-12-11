@@ -9,9 +9,7 @@
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.intrinsics;
 
-// Simplifies a selected x86-64 function before register allocation (native
-// object path only; the machine interpreter translates the selector's code
-// as it is):
+// Simplifies a selected x86-64 function before register allocation:
 // - a compare whose boolean only feeds the conditional branch right after it
 //   sets the flags for that branch (CMP + Jcc instead of CMP, SETcc, MOVZX,
 //   TEST, Jcc), so the boolean needs no register;

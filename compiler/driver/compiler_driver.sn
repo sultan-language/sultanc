@@ -89,7 +89,6 @@
 استورد compiler.link.diagnostic_translation;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.interpreter.execution.host_requirements;
-استورد compiler.interpreter.machine.machine_entry;
 استورد المكتبة.نظام_التشغيل.تخصيص;
 استورد compiler.interpreter.interpreter;
 استورد compiler.interpreter.values.runtime_values;
@@ -1168,100 +1167,31 @@
     };
 }
 
-// `sultanc run`: the machine interpreter first (interpreter/machine/); the
-// checked interpreter when it does not run this program.
+// `sultanc run`: the interpreter (interpreter/interpreter.sn) runs the
+// program's MSIR, with the handles of the libraries the driver loaded for
+// it (load_libraries.sn).
 عرف فسر_برنامج_مسير_مملوك(
     البرنامج: برنامج_مسير,
     الأنواع: سجل_أنواع,
     الهدف: معرف_هدف,
     دالة_الدخول: معرف_دالة_مسير,
     وسائط_البرنامج: متجه متجه ط8,
-    مقابض_المكتبات: &متجه ط64,
-    // How a failure on any of the program's threads is written, with the
-    // run's sources, origins and debug data: kept alive by the caller for the
-    // whole run (interpreter/diagnostic_translation.sn).
-    سياق_المبلغ: &متغير سياق_مبلغ_فشل_خيط
+    مقابض_المكتبات: &متجه ط64
 ): نتيجة_تفسير_مسير {
     ليكن سياق_التشغيل: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
     ليكن حقائق_التشغيل: سياق_استعلام_اختيار_خلفية =
         أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &سياق_التشغيل.المسير);
-    ليكن المحضر: متغير تشغيل_آلة_محضر;
-    طابق حضر_برنامج_بالآلة_بمكتبات(
-        &سياق_التشغيل, &حقائق_التشغيل, الهدف, دالة_الدخول, &وسائط_البرنامج, مقابض_المكتبات
-    ) مع
-    | اختياري.موجود(م) -> { المحضر := م; }
-    | اختياري.لا_شيء -> {
-        ليكن حجج_الدخول: متجه قيمة_تشغيل = [];
-        أرجع فسر_سياق_مسير_بمكتبات(
-            &سياق_التشغيل,
-            &حقائق_التشغيل.الأنواع,
-            الهدف,
-            دالة_الدخول,
-            حجج_الدخول,
-            وسائط_البرنامج,
-            مقابض_المكتبات
-        );
-    };
-    // A small compilation's memory is not worth the time its release takes:
-    // the program runs beside it (and the process exits with it).
-    إذا ((الطول(سياق_التشغيل.المسير.الدوال) مثل طبيعي) < دوال_إسقاط_المسير_قبل_التشغيل()) {
-        ليكن بلا_أصول: متجه اختياري معرف_أصل_مصدر = [];
-        أرجع شغل_برنامجا_محضرا_بالآلة_بمبلغ(&متغير المحضر, &بلا_أصول, &(*سياق_المبلغ));
-    };
-    أرجع شغل_بعد_إسقاط_المسير(سياق_التشغيل, حقائق_التشغيل, المحضر, سياق_المبلغ);
+    ليكن حجج_الدخول: متجه قيمة_تشغيل = [];
+    أرجع فسر_سياق_مسير_بمكتبات(
+        &سياق_التشغيل,
+        &حقائق_التشغيل.الأنواع,
+        الهدف,
+        دالة_الدخول,
+        حجج_الدخول,
+        وسائط_البرنامج,
+        مقابض_المكتبات
+    );
 }
-
-// MSIR functions from which `sultanc run` drops the compilation before the
-// program starts. A program using std's printing has about 300 and keeps a
-// few MiB; Nahr's HTTP server has about 3000 and kept some 200 MiB resident
-// while serving (210 of its 238 MiB RSS; 45 MiB once dropped).
-عرف دوال_إسقاط_المسير_قبل_التشغيل(): طبيعي { أرجع 1024; }
-
-// Once the machine program is translated nothing of the MSIR and the type
-// facts is needed, nor of the debug data but the origin of each function (a
-// trap names its MSIR function; the diagnostic's source is that function's
-// origin). They are dropped here and the allocator gives the freed pages
-// back to the system before the program starts, so a long-running program
-// (a server) keeps the machine program resident, not the compiler's working
-// memory.
-عرف شغل_بعد_إسقاط_المسير(
-    سياق_التشغيل: سياق_مستهلك_مسير,
-    حقائق_التشغيل: سياق_استعلام_اختيار_خلفية,
-    المحضر: متغير تشغيل_آلة_محضر,
-    سياق_المبلغ: &متغير سياق_مبلغ_فشل_خيط
-): نتيجة_تفسير_مسير {
-    ليكن أصول_الدوال: متغير متجه اختياري معرف_أصل_مصدر = [];
-    ليكن عدد_الدوال: طبيعي = الطول(سياق_التشغيل.المسير.الدوال) مثل طبيعي;
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < عدد_الدوال) {
-        ألحق(أصول_الدوال, أصل_دالة_مسير_للتشغيل(&(*سياق_المبلغ).التصحيح, معرف_دالة_مسير_من(ف)));
-        ف := ف + 1;
-    }
-    (*سياق_المبلغ).التصحيح := بيانات_تصحيح_مسير_جديدة();
-    أسقط_سياق_تشغيل_مسير(سياق_التشغيل);
-    أسقط_حقائق_تشغيل(حقائق_التشغيل);
-    أعد_الذاكرة_الحرة_للنظام();
-    أرجع شغل_برنامجا_محضرا_بالآلة_بمبلغ(&متغير المحضر, &أصول_الدوال, &(*سياق_المبلغ));
-}
-
-// The source origin of an MSIR function, from the debug data.
-عرف أصل_دالة_مسير_للتشغيل(
-    التصحيح: &بيانات_تصحيح_مسير,
-    الدالة: معرف_دالة_مسير
-): اختياري معرف_أصل_مصدر {
-    طابق دالة_تصحيح_لمسير(&(*التصحيح).العقد, الدالة) مع
-    | اختياري.موجود(معرف_التصحيح) -> {
-        إذا (معرف_التصحيح.القيمة < (الطول((*التصحيح).الدلالي.الدوال) مثل طبيعي)) {
-            أرجع اختياري.موجود((*التصحيح).الدلالي.الدوال[معرف_التصحيح.القيمة].الأصل);
-        };
-    }
-    | اختياري.لا_شيء -> { };
-    أرجع اختياري.لا_شيء();
-}
-
-// Take ownership and end it here (the value drops at the end of the call).
-عرف أسقط_سياق_تشغيل_مسير(_السياق: سياق_مستهلك_مسير): فراغ { }
-عرف أسقط_حقائق_تشغيل(_الحقائق: سياق_استعلام_اختيار_خلفية): فراغ { }
 
 عرف نفذ_سياق_تجميع(
     السياق_المدخل: سياق_التجميع,
@@ -1685,16 +1615,15 @@
         // report first; an interpreted one has the interpreters' call-depth
         // limit.
         ليكن للتنفيذي: متغير منطقي = صواب;
-        // `run` on the checked interpreter (machine_entry.sn,
-        // يشغل_المفسر_المتحقق_البرنامج): the program as compile-time
+        // `run`: the interpreter takes the program as compile-time
         // evaluation runs it, without the LLVM form and with the pipeline at
         // no optimization, so every check it makes reads the program's own
         // operations.
-        ليكن للمفسر_المتحقق: متغير منطقي = خطأ;
+        ليكن للمفسر: متغير منطقي = خطأ;
         طابق الطلب مع
         | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
             للتنفيذي := خطأ;
-            للمفسر_المتحقق := يشغل_المفسر_المتحقق_البرنامج(الهدف_المحدد.المعرف);
+            للمفسر := صواب;
         }
         | _ -> { };
         // The checks of 64-bit and narrower arithmetic return (T, bool)
@@ -1713,7 +1642,7 @@
         مسير_وقت_الترجمة.تخطيط_البيانات := تخطيط_بيانات_مسير_للهدف(&الهدف_المحدد);
         ليكن بالصورة: متغير متجه منطقي = [];
         ليكن مستوى_المسار: متغير مستوى_تحسين_مسير = مستوى_تحسين_مسير_من_طلب(مستوى_التحسين);
-        إذا (للمفسر_المتحقق) { مستوى_المسار := مستوى_تحسين_مسير.بلا(); }
+        إذا (للمفسر) { مستوى_المسار := مستوى_تحسين_مسير.بلا(); }
         وإلا {
             بالصورة := حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير(
                 &متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
@@ -1798,12 +1727,10 @@
 }
 
 // Whether the request's consumer is a native backend (wasm32 included),
-// whose selectors have no overflow intrinsic, or `run`: the machine
-// interpreter runs the native selection, and the checked interpreter, its
-// fallback, runs the longhand form as well.
+// whose selectors have no overflow intrinsic. `run` is not: the interpreter
+// takes the intrinsic as it is.
 عرف يختار_بلا_جواهر_تجاوز_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
     طابق *الطلب مع
-    | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { أرجع صواب; }
     | طلب_تجميع_مترجم.كائن(_, المزود, الصيغة) -> {
         إذا (الصيغة == نص_مخرج_كائن_مترجم.مسير()) { أرجع خطأ; };
         أرجع المزود == هوية_مزود_خلفية.أصلي();
@@ -1840,8 +1767,8 @@
     // The native backends and wasm32 select no overflow intrinsic: they get
     // the longhand test back first (runtime_checks.sn), as an LLVM target
     // expands what it has no instruction for.
-    // (A program the checked interpreter runs is not in the LLVM form: it
-    // takes the intrinsic as it is.)
+    // (A program the interpreter runs is not in the LLVM form: it takes the
+    // intrinsic as it is.)
     إذا (يختار_بلا_جواهر_تجاوز_لطلب(&الطلب) && الحمولة_الجاهزة.المسير.صورة_إل_إل_في_إم) {
         طابق وسع_حسابات_بتجاوز_مسير(&متغير الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.الأنواع) مع
         | نتيجة.نجح(_) -> { }
@@ -1896,7 +1823,7 @@
                 أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.تفسير_بتنفيذي());
             };
             // So are its own C functions when the interpreter cannot call
-            // them (machine_entry.sn).
+            // them.
             إذا (يلزم_تنفيذي_لخارجيات_مفسر(&البرنامج)) {
                 إذا (مضيف_بلا_عمليات_مفسر()) {
                     ليكن الخارجية_المانعة: متغير متجه ط8 = [];
@@ -1978,21 +1905,9 @@
                 );
             }
             | اختياري.موجود(دالة_الدخول) -> {
-                // What a failure is written with, on whichever thread: the
-                // sources, origins and debug data, owned by this context for
-                // the whole run (the run empties the debug data once the MSIR
-                // is dropped), and the run's language, format and colour.
-                ليكن سياق_المبلغ: متغير سياق_مبلغ_فشل_خيط = {
-                    المصادر: المصادر,
-                    الأصول: الأصول,
-                    التصحيح: التصحيح,
-                    اللغة: عرض_الفشل.اللغة,
-                    الصيغة: عرض_الفشل.الصيغة,
-                    أنسي: عرض_الفشل.أنسي
-                };
                 ليكن نتيجة_المفسر: نتيجة_تفسير_مسير = فسر_برنامج_مسير_مملوك(
                     البرنامج, الأنواع,
-                    الهدف_المحدد.المعرف, دالة_الدخول, وسائط_البرنامج, &مقابض_المكتبات, &متغير سياق_المبلغ
+                    الهدف_المحدد.المعرف, دالة_الدخول, وسائط_البرنامج, &مقابض_المكتبات
                 );
                 طابق نتيجة_المفسر مع
                 | نتيجة_تفسير_مسير.هدف_غير_متوافق -> {
@@ -2004,13 +1919,13 @@
                     // Out of call depth: the program's stack overflow, as an
                     // executable reports it (status 1).
                     إذا (فشل_تفسير_فيض_مكدس(&الفشل.الفشل)) {
-                        اكتب_فيض_مكدس_مفسر(سياق_المبلغ.اللغة);
+                        اكتب_فيض_مكدس_مفسر(عرض_الفشل.اللغة);
                         أرجع اختم_سياق_التجميع(
                             السياق, نتيجة_تجميع_مترجم.نتيجة_تفسير(نتيجة_تفسير_مسير.خرج(1))
                         );
                     };
                     ليكن التشخيصات: مجموعة_تشخيصات = حول_فشل_تفسير_مسير_إلى_تشخيصات(
-                        &الفشل, &سياق_المبلغ.المصادر, &سياق_المبلغ.الأصول, &سياق_المبلغ.التصحيح
+                        &الفشل, &المصادر, &الأصول, &التصحيح
                     );
                     أرجع اختم_سياق_التجميع(
                         السياق, نتيجة_تجميع_مترجم.فشل_تفسير(التشخيصات)

@@ -9,9 +9,8 @@
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.intrinsics;
 
-// Simplifies a selected AArch64 function before register allocation (native
-// object path only; the machine interpreter translates the selector's code
-// as it is, as on x86-64, whose selected_simplification.sn this mirrors):
+// Simplifies a selected AArch64 function before register allocation (as on
+// x86-64, whose selected_simplification.sn this mirrors):
 // - a checked add, subtract or multiply that reports its overflow
 //   (msir/intermediate_representation/intrinsics.sn) is one operation whose overflow test
 //   branches to the report block (ادمج_حسابات_بمخرج_ذراع);

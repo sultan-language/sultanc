@@ -3,12 +3,12 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/language/numeric/narrow_signed_registers.sn
-// Narrow signed integers in the machine interpreter on AArch64 hosts. AArch64 code keeps
-// an i8/i16/i32 sign-extended in its 64-bit register and compares whole registers; the
-// interpreter's AArch64 translation left narrow arithmetic, division by a constant,
-// integer and float-to-integer conversions zero-extended, so a local i32 equal to
-// -2147483647 - 1 compared unequal to a module constant of the same value (loaded
-// sign-extended), and normalize(255) below was not -1.
+// Narrow signed integers: AArch64 code keeps an i8/i16/i32 sign-extended in its 64-bit
+// register and compares whole registers, so narrow arithmetic, division by a constant,
+// integer and float-to-integer conversions must leave them sign-extended. A local i32
+// equal to -2147483647 - 1 must compare equal to a module constant of the same value
+// (loaded sign-extended), and normalize(255) below must be -1, in the executable and
+// under `run` alike.
 public let NEG: i32 = -2147483647 - 1;
 
 def sub32(a: i32, b: i32): i32 { return a - b; }

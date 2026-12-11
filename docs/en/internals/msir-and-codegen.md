@@ -118,8 +118,7 @@ not depend on the default.
   type context keeps each type's size and alignment once its types are known
   (`احفظ_أحجام_أنواع_مسير`).
 - **The consumers read MSIR's layout.** The native selectors (x86-64, AArch64, wasm32), native
-  data output, the LLVM provider and the machine interpreter (which selects through the native
-  selectors) get every size, alignment and offset from the module's type context and DataLayout
+  data output and the LLVM provider get every size, alignment and offset from the module's type context and DataLayout
   (`compiler/msir/codegen/code_generation_layout.sn`: `تخطيط_نوع_مصدر_مسير`,
   `تخطيط_منشئ_نوع_مصدر_مسير`), through the backend query context, which carries them
   (`سياق_استعلام_اختيار_خلفية`). The kind of layout (a record, a tuple, an enum, a pointer) is the
@@ -286,15 +285,12 @@ reference and the pointer, an enum without payloads as a slot whose one store is
 ownership markers, closures, boxes, `dyn` references and the runtime primitives stay.
 
 The driver runs the pass right before the pipeline (it registers the pointer Types), and every pass
-of the pipeline, the text form and every consumer see only this form, except the checked
-interpreter: a program `run` gives it (`SULTANC_INTERPRETER=checked`, or a host with no machine
-interpreter, `يشغل_المفسر_المتحقق_البرنامج`) runs as compile-time evaluation runs it, before the
-pass and with the pipeline at no optimization, so each of its checks reads the program's own
-operations. Otherwise: the x86-64, AArch64 and
+of the pipeline, the text form and every consumer see only this form, except the interpreter: a
+program `run` gives it runs as compile-time evaluation runs it, before the pass and with the
+pipeline at no optimization, so each of its checks reads the program's own operations. Otherwise: the x86-64, AArch64 and
 wasm32 selectors and the LLVM provider select `getelementptr` as the base plus the DataLayout's
 offsets and `insertvalue` as the aggregate's bytes plus the member's store, and size an `alloca`
-and a primitive's vector place by what the address holds; on x86-64
-(and so in the machine interpreter, which runs its selected code) an `insertvalue` whose aggregate
+and a primitive's vector place by what the address holds; on x86-64 an `insertvalue` whose aggregate
 is another `insertvalue` nothing else uses builds in that aggregate's storage (copy code 6,
 `compiler/msir/transformations/scalar/memory_copy_optimizer.sn`). The 128-bit expansion joins a
 value's words with two `insertvalue`s, and `extractvalue` reads its words.

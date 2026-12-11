@@ -446,38 +446,9 @@
     أرجع المجموعة;
 }
 
-// ---- A failure on a thread of the program -----------------------------------
-//
-// A thread of the program that traps or fails ends the process, as a native
-// thread's trap does, so its failure cannot return to the driver. The driver
-// gives the interpreter, before the program starts, what its own failure path
-// renders a failure with; the failing thread translates the failure as the
-// driver does (حول_فشل_تفسير_مسير_إلى_تشخيصات) and writes it with the shared
-// renderer (compiler/diagnostics/output/render.sn). The context owns the
-// run's data (the driver moves it in and keeps the context alive for the
-// whole run), so it holds no raw pointer.
-عام بنية سياق_مبلغ_فشل_خيط {
-    المصادر: خريطة_مصادر,
-    الأصول: سجل_أصول_مصدر,
-    // The run's debug data while the program runs (emptied once the MSIR is
-    // dropped; failures then name the origin of their function).
-    التصحيح: بيانات_تصحيح_مسير,
-    اللغة: لغة_تشخيص,
-    الصيغة: صيغة_عرض_تشخيص,
-    أنسي: منطقي
-}
-
-// Translates الفشل and writes it to stderr with السياق's settings.
-عام عرف اعرض_فشل_تفسير_بسياق(الفشل: &فشل_تفسير_موضعي, السياق: &سياق_مبلغ_فشل_خيط): فراغ {
-    ليكن التشخيصات: مجموعة_تشخيصات = حول_فشل_تفسير_مسير_إلى_تشخيصات(
-        الفشل, &(*السياق).المصادر, &(*السياق).الأصول, &(*السياق).التصحيح
-    );
-    اعرض_مجموعة_تشخيصات_بصيغة(&التشخيصات, (*السياق).اللغة, (*السياق).الصيغة, (*السياق).أنسي);
-}
-
 // ---- A stack overflow -----------------------------------------------------
 //
-// A program that runs out of the interpreters' call depth at run time stops
+// A program that runs out of the interpreter's call depth at run time stops
 // as an executable whose stack overflows does (std/os/stack_overflow.sn):
 // the frame "the program stopped" and the words of a stack overflow, each on
 // its line, on standard error, in the language the program's own failure path

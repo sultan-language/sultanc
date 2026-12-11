@@ -1,14 +1,13 @@
 // اختبار: تفاضلي
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
-// بيئة: SULTANC_INTERPRETER=checked
 // نظير: tests/ar/stdlib/behavior/allocation_counters_checked.sn
-// std's allocation counters under the checked interpreter (SULTANC_INTERPRETER=checked),
-// the same program as allocation_counters_run.sn: the checked interpreter serves the
-// program's storage itself and answers a call to one of std's counters from its own counts
-// (compiler/interpreter/memory/memory.sn عدادات_التخزين), as the machine interpreter does,
-// so the answers agree with the executable. Before, std's own counters, which that storage
-// never updates, were read (and an address-of-local comparison stopped the interpreter).
+// std's allocation counters under the interpreter, the same program as
+// allocation_counters_run.sn without its -O2: the interpreter serves the program's storage
+// itself and answers a call to one of std's counters from its own counts
+// (compiler/interpreter/memory/memory.sn عدادات_التخزين), so the answers agree with the
+// executable. Before, std's own counters, which that storage never updates, were read (and
+// an address-of-local comparison stopped the interpreter).
 import std.os.allocation;
 import std.os.allocation_cache;
 import std.text.number;

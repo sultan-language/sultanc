@@ -15,8 +15,7 @@
 # (build/wine/prefix): a large inherited
 # environment can make Wine abort at start ("free(): invalid pointer"), and
 # its crash debugger is turned off, so a crash ends the program at once.
-# Only TARGET and the variables named SULTANC_* pass through (SULTANC_INTERPRETER=checked,
-# SULTANC_INTERPRETER_SELECTOR=..., SULTANC_LANG).
+# Only TARGET and the variables named SULTANC_* pass through (SULTANC_LANG, for one).
 #
 # tests: SULTANC builds tests/runner/main.sn for Windows and the runner checks
 # build\sultanc.exe as the Windows CI does (shell-free, about 20 minutes);

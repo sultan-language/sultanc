@@ -3,9 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // تحسين: -O2
-// نظير: tests/ar/language/optimization/machine_jump_through_folded_branch.sn
-// The machine interpreter's optimizer (compiler/interpreter/machine/machine_optimizer.sn)
-// keeps a jump that other code reaches through a branch on a constant it removed. With
+// نظير: tests/ar/language/optimization/jump_through_folded_branch.sn
+// A jump that other code reaches through a branch on a constant that is removed stays. With
 // keep_or_take inlined for a constant true, the vector's drop flag is a constant false:
 // the block that frees the vector's buffer jumps to the test of that flag, which never
 // jumps and goes, so the jump after it is that block's way to the return. Inverting the

@@ -2,10 +2,9 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
-// بيئة: SULTANC_INTERPRETER=checked
 // نظير: tests/ar/language/safety/raw_pointer_addresses.sn
 // A raw pointer read as its address (`p as u64`) and an address taken back as a pointer
-// (`a as *T`), in the checked interpreter (SULTANC_INTERPRETER=checked), whose storage has
+// (`a as *T`), in the interpreter, whose storage has
 // no addresses: each local gets a stable, distinct, nonzero one that names it again. The
 // interpreter stopped with an internal error (SULTANC-ICE-INTERPRETER-UNEXPECTED-VALUE-KIND)
 // at the first use of such an address, e.g. std's allocator comparing the address of a local

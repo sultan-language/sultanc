@@ -30,8 +30,8 @@
 
 // The 128-bit integers (i128 / ص128, u128 / ط128) on 64-bit words, for the
 // code generators whose machines compute on 64 bits at most: the native
-// backends (x86-64, AArch64, wasm32), the machine interpreter that runs their
-// selection, and the LLVM provider for what LLVM would hand to compiler-rt
+// backends (x86-64, AArch64, wasm32), the interpreter `run` uses (which runs
+// the program as they receive it), and the LLVM provider for what LLVM would hand to compiler-rt
 // (which no SultanC link provides). LLVM's type legalization does the same
 // (ExpandIntegerResult); here it is one MSIR rewrite that every such consumer
 // shares, after the canonical verification, and its output is verified again.

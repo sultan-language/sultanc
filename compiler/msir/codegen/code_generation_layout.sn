@@ -9,7 +9,7 @@
 استورد compiler.msir.intermediate_representation.data_layout;
 
 // The layout of a source Type as the consumers (the native selectors, the
-// LLVM provider, the machine interpreter) read it: every size, alignment
+// LLVM provider) read it: every size, alignment
 // and offset is the module's DataLayout's over the Type's MSIR type
 // (code_generation_types.sn), and what kind of layout it is (a record, a
 // tuple, an enum, a pointer) is the Type's. A record's fields are its

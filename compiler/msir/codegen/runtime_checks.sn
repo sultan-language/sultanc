@@ -1769,7 +1769,7 @@
         // Interpreted: the report's handler is never called, so it keeps
         // SultanC's own convention, and nothing in std makes the program
         // one only an executable runs (interpreter/execution/host_requirements.sn,
-        // خارجية_تلزم_تنفيذيا_آلة).
+        // خارجية_تلزم_تنفيذيا_مفسر).
         طابق (*البرنامج).دالة_معالج_فيض_المكدس مع
         | اختياري.موجود(المعالج) -> {
             ليكن م_معالج: طبيعي = المعالج.القيمة مثل طبيعي;

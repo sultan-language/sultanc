@@ -144,10 +144,9 @@
     // (allocations, frees, reallocations, requested bytes): a buffer's first
     // storage, its growth and its release, a box, a closure environment with
     // captures. A call to one of std's counter functions answers these
-    // (execution/calls.sn), as the machine interpreter answers its own (op
-    // 57). Bytes are counted at 8 per value element and per box or capture
-    // (1 per byte element): the checked interpreter keeps values, not their
-    // layout.
+    // (execution/calls.sn). Bytes are counted at 8 per value element and per
+    // box or capture (1 per byte element): the interpreter keeps values, not
+    // their layout.
     عدادات_التخزين: متجه طبيعي,
     // The static environments of capture-free closures
     // (compiler/msir/transformations/interprocedural/static_closure_environments.sn): one shared environment per

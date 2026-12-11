@@ -4,9 +4,8 @@
 // تفاضلي: نعم
 // نظير: tests/ar/language/numeric/packed_stack_arguments.sn
 // Narrow integers passed on the stack, past the eight integer registers. Apple's AArch64
-// ABI packs them by size (an i8 at offset 0, an i16 at 2, an i32 at 4, the next i8 at 8);
-// the machine interpreter gave every stack argument the word at offset / 8, so on an
-// Apple Silicon host the first three shared one word and their values were lost.
+// ABI packs them by size (an i8 at offset 0, an i16 at 2, an i32 at 4, the next i8 at 8),
+// and each must keep its value, in the executable and under `run` alike.
 def tail(
     a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64,
     s0: i8, s1: i16, s2: i32, s3: i8, s4: u8, s5: u16, s6: i64

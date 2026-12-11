@@ -522,7 +522,7 @@ integer and float type by the table above. A module constant is evaluated on 128
   and reads their decimal text (`i128_to_text`, `u128_to_text`, `parse_i128`, `parse_u128`), and
   `std.math.wrapping` has their wrapping, checked and saturating forms.
 
-The native backends and the machine interpreter compute them on 64-bit words; the LLVM backend gives LLVM its
+The native backends and the interpreter compute them on 64-bit words; the LLVM backend gives LLVM its
 `i128` and computes on words only what would need a compiler runtime library
 ([MSIR and code generation](../internals/msir-and-codegen.md#128-bit-integers-on-words)).
 

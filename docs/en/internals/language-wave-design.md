@@ -322,8 +322,8 @@ parameter neither `Copy` nor plain unless a bound says so ([6](#6-copy-and-clone
 ### MSIR and backends
 
 None. A trait has no runtime representation; only the instances of default bodies a program calls reach
-MSIR, as ordinary functions. Native x86_64 and arm64, LLVM, wasm32, the checked interpreter and the
-machine interpreter are unchanged.
+MSIR, as ordinary functions. Native x86_64 and arm64, LLVM, wasm32 and the interpreter are
+unchanged.
 
 ### Tests
 
@@ -1634,7 +1634,7 @@ conversion, with the captured name and its type in the message.
 module level) is an unsafe operation everywhere (`SULTANC-SAFETY-UNSAFE-OPERATION`, reason
 `unsafe.mutable-global`), since any thread may reach it through any call; an immutable module value must
 have a `Sync` type. The repository's 79 writable module variables (in `library/std/os`, `std/async`,
-`compiler/driver`, `compiler/interpreter/machine` and others) are migrated: each use is wrapped in an
+`compiler/driver` and others) are migrated: each use is wrapped in an
 `unsafe` block with a comment that says why it is single-threaded, or the variable becomes an atomic.
 
 **The closure-address intrinsics** (`بدائي_عنوان_دالة`, `بدائي_مدخل_سي_لدالة`, `بدائي_دالة_من_عنوان`),
@@ -1712,7 +1712,7 @@ and division and remainder to a 128-bit routine written in SultanC in core and i
 link provides a compiler runtime library, the reason `compiler/backend/provider/llvm/wide_division.sn`
 exists). LLVM uses `i128` and the same division routine; wasm32 lowers to `i64` pairs; the checked
 interpreter's slots (`compiler/interpreter/values/runtime_values.sn`) and handlers (`operations/operations.sn`)
-gain a 128-bit integer; the machine interpreter runs the native selection.
+gain a 128-bit integer.
 
 **Tests.** `tests/{ar,en}/language/numeric/int128_arithmetic.sn` (every operation at the boundaries,
 differential on every backend and both interpreters), `int128_casts.sn`, `int128_format.sn`,

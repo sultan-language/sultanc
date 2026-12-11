@@ -4,7 +4,7 @@
 // نظير: tests/ar/stdlib/behavior/vector_extend_allocations.sn
 // #40, Nahr's GET /large: repeat_text builds a 64 KiB body by appending a
 // 16-byte unit 4,096 times with extend_from. std's allocation counters
-// (process-wide; the machine interpreter answers them under `run`) check that
+// (process-wide; the interpreter answers them under `run`) check that
 // the buffer grows by the amortized rule (سعة_نمو_المتجه in
 // compiler/runtime/vector_memory_policy.sn), not by exactly length + count.
 //

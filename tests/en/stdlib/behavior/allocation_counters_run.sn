@@ -4,8 +4,8 @@
 // نظير: tests/ar/stdlib/behavior/allocation_counters_run.sn
 // تحسين: -O2
 // std's allocation counters, process-wide and per thread, give the same
-// answers in an executable and under `run`, where the machine interpreter
-// serves storage itself and answers a call to a counter from its own counts.
+// answers in an executable and under `run`, where the interpreter serves
+// storage itself and answers a call to a counter from its own counts.
 // MSIR's optimization pipeline runs for both, and must leave those calls in
 // place: an inlined counter reads std's counts, which the interpreter's
 // storage never updates, so every counter read 0 under `run`.

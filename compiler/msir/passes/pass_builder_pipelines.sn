@@ -35,8 +35,8 @@
 
 // The one MSIR optimization pipeline. The driver runs it once on lowered
 // MSIR, right before the canonical verification (driver/compiler_driver.sn),
-// for every request: `check`, `run` (the machine interpreter and the checked
-// interpreter), and Native and LLVM code generation for every output. Every
+// for every request: `check`, `run` (the interpreter), and Native and LLVM
+// code generation for every output. Every
 // consumer therefore receives the same optimized, verified program; only what
 // consumes it differs (and which functions it keeps, below). The passes, in order:
 //
