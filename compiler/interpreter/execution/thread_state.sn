@@ -1,0 +1,146 @@
+// Per-thread state of the loop (eval.sn), as established interpreters keep
+// one per thread: the current frame, the thread's stack of frames, its
+// limit.
+//
+// A context is one stack of frames with the memory its frames live in: a
+// region whose first part holds the frames' registers (words) and whose
+// second part their local memory (allocas and aggregate slots), each frame
+// on top of its caller's, in one contiguous stack per thread. A program
+// thread's local memory is on its own host stack instead, as compiled code's
+// frames are: the stack the program gave the thread (std's thread-stack
+// slot), so the address of a local names the running thread as it does in
+// an executable (std's per-thread allocation caches, os/allocation.sn
+// مخبأ_من_عنوان_مكدس_مخصص). A thread runs one
+// context; std.async's tasks are contexts of their own that the thread
+// switches between (a coroutine with a stack of its own), so a task switch
+// changes contexts, never the host stack.
+
+استورد compiler.interpreter.memory.host;
+استورد compiler.interpreter.execution.host_dynamic;
+
+// One frame: its function, its code position (the return position while a
+// callee runs), where its registers and local memory start, and where its
+// result goes in its caller (register الناتج, or slot الخانة of
+// حجم_الناتج bytes for an aggregate).
+@@اشتق(نسخ، استنساخ)
+عام بنية إطار_مضيف {
+    الدالة: ط64,
+    pc: ط64,
+    القاعدة: ط64,
+    المحلية: ط64,
+    الناتج: ط64,
+    الخانة: ط64,
+    حجم_الناتج: ط64
+}
+
+عام بنية سياق_مضيف {
+    الأطر: متجه إطار_مضيف,
+    // The region: registers from المنطقة for كلمات_السجلات words, then local
+    // memory to the region's end.
+    المنطقة: ط64,
+    كلمات_السجلات: ط64,
+    حجم_المنطقة: ط64,
+    // The frames' local memory: from بداية_المحلية up to نهاية_المحلية.
+    بداية_المحلية: ط64,
+    نهاية_المحلية: ط64,
+    // A suspended task's switch call: the register its 0 goes to on resume.
+    وجهة_التبديل: ط64,
+    // std's word the context's token was saved in (0 for none).
+    عنوان_الحفظ: ط64
+}
+
+// Region sizes: the main thread, a program thread, a task. Reserved, not
+// committed (memory/host.sn), so the frames' depth limit is the region's.
+عام عرف كلمات_سجلات_رئيسي_مضيف(): ط64 { أرجع 4194304; }
+عام عرف محلية_رئيسي_مضيف(): ط64 { أرجع 67108864; }
+عام عرف كلمات_سجلات_خيط_مضيف(): ط64 { أرجع 1048576; }
+// A program thread's local memory on its host stack, and the host stack
+// left above it for the loop's own host frames and the C functions it calls.
+// std gives every thread a 2 MiB stack (a 2 MiB slot less its 64 KiB guard
+// and its cache on Linux and macOS, CreateThread's 2 MiB on Windows), which
+// holds both.
+عام عرف محلية_خيط_مضيف(): ط64 { أرجع 1048576; }
+عام عرف احتياطي_مكدس_خيط_مضيف(): ط64 { أرجع 524288; }
+عام عرف كلمات_سجلات_مهمة_مضيف(): ط64 { أرجع 131072; }
+عام عرف محلية_مهمة_مضيف(): ط64 { أرجع 2097152; }
+
+// A context with a fresh region; its region is 0 when the host gives none.
+عام عرف سياق_مضيف_جديد(كلمات_السجلات: ط64, المحلية: ط64): سياق_مضيف {
+    ليكن الحجم: ط64 = كلمات_السجلات * 8 + المحلية;
+    ليكن المنطقة: ط64 = منطقة_مضيف(الحجم);
+    ليكن الناتج: سياق_مضيف = {
+        الأطر: [], المنطقة: المنطقة, كلمات_السجلات: كلمات_السجلات, حجم_المنطقة: الحجم,
+        بداية_المحلية: المنطقة + كلمات_السجلات * 8, نهاية_المحلية: المنطقة + الحجم,
+        وجهة_التبديل: 0xFFFFFFFF, عنوان_الحفظ: 0
+    };
+    أرجع الناتج;
+}
+
+// A program thread's context: its registers in a region, its local memory on
+// the host stack below الأعلى (an address in the thread's entry frame).
+عام عرف سياق_خيط_على_مكدسه_مضيف(الأعلى: ط64): سياق_مضيف {
+    ليكن الناتج: متغير سياق_مضيف = سياق_مضيف_جديد(كلمات_سجلات_خيط_مضيف(), 0);
+    ليكن النهاية: ط64 = (الأعلى - احتياطي_مكدس_خيط_مضيف()) & ~(15 مثل ط64);
+    الناتج.بداية_المحلية := النهاية - محلية_خيط_مضيف();
+    الناتج.نهاية_المحلية := النهاية;
+    أرجع الناتج;
+}
+
+// The address of a local of the calling host frame: a point on the running
+// host thread's stack.
+عام عرف عنوان_في_مكدس_المضيف(): ط64 {
+    ليكن المحلي: متغير ط64 = 0;
+    ليكن العنوان: ط64;
+    خطر { العنوان := ((&متغير المحلي) مثل *متغير ط64) مثل ط64; }
+    أرجع العنوان;
+}
+
+عام عرف حرر_سياق_مضيف(السياق: &متغير سياق_مضيف): فراغ {
+    حرر_منطقة_مضيف((*السياق).المنطقة, (*السياق).حجم_المنطقة);
+    (*السياق).المنطقة := 0;
+}
+
+// The per-thread state.
+عام بنية حالة_خيط_مضيف {
+    // The running context.
+    السياق: سياق_مضيف,
+    // Suspended task contexts by token (their slot), and whether a slot holds one.
+    المهام: متجه سياق_مضيف,
+    المشغولة: متجه منطقي,
+    // Task contexts whose task finished, kept for the next task (std pools
+    // task stacks the same way).
+    الحرة: متجه سياق_مضيف,
+    // The cycle counter's reads on this thread (the interpreters count them).
+    قراءات_العداد: ط64,
+    // A thread the program started (not the main one).
+    خيط_فرعي: منطقي,
+    // The host's dynamic loader, for the C functions this thread calls.
+    المحمل: محمل_ديناميكي_مضيف
+}
+
+عام عرف حالة_خيط_مضيف_جديدة(السياق: سياق_مضيف, خيط_فرعي: منطقي): حالة_خيط_مضيف {
+    ليكن الناتج: حالة_خيط_مضيف = {
+        السياق: السياق, المهام: [], المشغولة: [], الحرة: [], قراءات_العداد: 0,
+        خيط_فرعي: خيط_فرعي, المحمل: محمل_ديناميكي_مضيف_جديد()
+    };
+    أرجع الناتج;
+}
+
+// A context for a new task: a pooled one, else a fresh region.
+عام عرف سياق_مهمة_مضيف(ح: &متغير حالة_خيط_مضيف): سياق_مضيف {
+    طابق أزل_الأخير((*ح).الحرة) مع
+    | اختياري.موجود(السياق) -> { أرجع السياق; }
+    | اختياري.لا_شيء -> { أرجع سياق_مضيف_جديد(كلمات_سجلات_مهمة_مضيف(), محلية_مهمة_مضيف()); };
+}
+
+// Releases the thread's regions (its contexts and pooled ones).
+عام عرف حرر_حالة_خيط_مضيف(ح: &متغير حالة_خيط_مضيف): فراغ {
+    حرر_سياق_مضيف(&متغير (*ح).السياق);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*ح).المهام) مثل طبيعي)) {
+        إذا ((*ح).المشغولة[ف]) { حرر_سياق_مضيف(&متغير (*ح).المهام[ف]); };
+        ف := ف + 1;
+    }
+    ف := 0;
+    طالما (ف < (الطول((*ح).الحرة) مثل طبيعي)) { حرر_سياق_مضيف(&متغير (*ح).الحرة[ف]); ف := ف + 1; }
+}

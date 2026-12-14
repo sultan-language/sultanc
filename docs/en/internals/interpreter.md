@@ -3,30 +3,138 @@
 # The SultanC Interpreter
 
 `sultanc run file.sn [-- args]` (also `interpret`) runs a program without producing an executable.
-The interpreter executes the same verified MSIR that the Native and LLVM backends compile,
-including the same std sources: there is no interpreter-only std and no forked std path. Bounded
-compile-time evaluation (CTFE) is the same loop with an instruction budget, a frame budget and no
-host effects (`compiler/interpreter/interpreter.sn`). This page explains the interpreter's design,
-its memory model and its bridges to the host, and is written for compiler contributors.
+The interpreter executes the same verified MSIR that the Native and LLVM backends compile, including
+the same std sources: there is no interpreter-only std and no forked std path. This page explains the
+interpreter's design, its memory model and its bridges to the host, and is written for compiler
+contributors. The sources are in `compiler/interpreter/`.
 
-Where a program meets the host (system calls, C functions, startup data, raw machine memory), the
-interpreter bridges it itself, as mature interpreters do. The sources are in
-`compiler/interpreter/`.
+The interpreter has one entry, one memory interface with two sides, and two loops over it, as
+established interpreters keep the run of a program apart from the loop that executes it:
+
+- **`run` executes the program's LLVM form on the process's memory.** The program reaches the
+  interpreter as it reaches the native backends: in the LLVM form, after the optimization pipeline at
+  the requested level, with its 128-bit integers on 64-bit words. An assembler turns each function into
+  a code object of register instructions, and the register loop runs them on the host's own memory with
+  the layouts the compiled program has, as LLVM's interpreter runs LLVM IR
+  (`llvm/lib/ExecutionEngine/Interpreter/Execution.cpp`).
+- **Compile-time evaluation (CTFE) runs on the checked heap.** It runs MSIR before the LLVM form in the
+  checked loop, with an instruction budget, a frame budget and no host effects: evaluation can never
+  reach the compiler's own memory. The same checked loop runs `run` on a host whose memory a program
+  cannot run on (WASI, where the compiler is a WebAssembly module).
 
 | File | Role |
 |---|---|
-| `interpreter.sn` | the dispatch loop, CTFE boundary |
-| `execution/execution_state.sn` | state, frame stack, startup data |
-| `execution/calls.sn`, `control_flow.sn` | calls, returns, edges, switches |
-| `operations/operations.sn` | one handler per MSIR operation |
-| `operations/fast_paths.sn` | specialized handlers for the most executed instructions |
-| `execution/primitives.sn` | compiler primitives, kernel and foreign-call bridges |
-| `compiler/interpreter/operations/float_software.sn` | the float primitives (sqrt, abs, floor, ceil, trunc, round-even, minimum, maximum, copysign, fma), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations") |
-| `memory/memory.sn` | the interpreter heap, places, byte views |
+| `interpreter.sn` | the entry: a run's preparation (assembly, startup data), the CTFE boundary |
+| `eval.sn` | the loops: the register loop (`شغل_مضيف`) and the checked loop (`شغل_حلقة_مفسر`) |
+| `code/code_object.sn` | code objects, the assembled program, the line information |
+| `code/assembler.sn` | MSIR's LLVM form to code objects; the program's static data |
+| `instructions/definitions.sn` | the register instructions, defined once: number and operands |
+| `instructions/integer.sn`, `float.sn`, `calls.sn` | the register instructions' integer, float and outgoing-call work |
+| `instructions/checked.sn`, `checked_fast_paths.sn` | the checked loop's handlers and fast paths |
+| `instructions/float_software.sn` | the one float implementation both loops use (sqrt, abs, floor, ceil, trunc, round-even, minimum, maximum, copysign, fma, the arithmetic and the conversions), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations") |
+| `memory/memory.sn` | the memory interface: which side a run takes |
+| `memory/host.sn` | process memory: width-exact loads and stores, atomics, regions, static data |
+| `memory/checked.sn` | the checked heap, places, byte views |
+| `execution/thread_state.sn` | per-thread state: frames, contexts (a thread's, a task's) and their regions |
+| `execution/threads.sn` | the program's threads on host threads, and failures on them |
+| `execution/execution_state.sn`, `calls.sn`, `control_flow.sn`, `primitives.sn` | the checked loop's state, calls, edges and primitives |
 | `execution/host_calls.sn`, `host_kernel_generated.sn`, `host_externs_generated.sn`, `host_environment.sn` | the host side of the bridges |
-| `execution/foreign_calls.sn`, `host_memory.sn`, `host_dynamic.sn` | the foreign-call bridge: marshalling, host memory, a program's own C functions found at run time |
+| `execution/foreign_calls.sn`, `host_memory.sn`, `host_dynamic.sn` | the foreign-call bridge: the checked side's marshalling, host memory, C functions found at run time |
+| `values.sn` | the checked loop's values |
 
-## Design
+## Running a program (`run`)
+
+### Code objects
+
+The assembler (`code/assembler.sn`) builds one code object per function the program needs, as an
+established interpreter's assembler builds a function's code object from its instruction sequence: its
+code, the registers a frame of it needs, the bytes of local memory its frames take, its parameters'
+registers, and one line-information record per MSIR instruction (its function, block, instruction,
+debug location and source origin), which a failure is reported at. What each operation and primitive
+computes is the LLVM provider's lowering of it (`backend/provider/llvm/lowering.sn`), which the
+assembler follows operation by operation.
+
+**Register form.** An instruction names its operands as registers of the frame (`ADD A B C` is
+`R[A] := R[B] + R[C]`), never an implicit stack slot. MSIR is in SSA form
+(each value is assigned once per execution of its definition), so each value is the register of its
+number and nothing is moved to be computed on. A register holds a scalar (an integer of up to 64 bits,
+zero-extended; a float's bits; an address) or, for a structure, an array, a vector type or a 128-bit
+integer, the address of its bytes in a slot of the frame's local memory, as the LLVM provider holds
+such a value by address with an alloca of its own. The instructions are defined once
+(`instructions/definitions.sn`: number, operands, meaning), as established interpreters define theirs
+in one table.
+
+**Constants and control.** A scalar constant is set once at the function's entry (the provider makes it
+its LLVM constant there); a text constant is built at the start of each block that reads it, as the
+provider does. A block's code follows its terminator's branches by code position, and the arguments a
+branch gives its target's parameters are a parallel copy on that edge (the provider's PHIs, one per
+predecessor edge). A compare whose only use is the block's conditional branch is fused with it.
+
+**Static data.** The program's globals, static closure environments and trait tables are laid out in
+the process's memory before it starts, as the provider declares them (a scalar its initializer, a text
+its header over static bytes, a vector its header over a static array; an environment's function,
+count 2^62 and destructor; a table's destructor, size, alignment and methods). A function value is a
+closure environment whose word 0 holds its function's handle (a tagged function number) where native
+code holds a code address. External data the program declares is the host's, found by its loader; the
+startup globals (`sultanc.bootstrap.argc/argv/envp`) are set as the native entry sets them
+(`backend/provider/llvm/entry.sn`), and on Windows the command line std reads through
+`GetCommandLineW` and `CommandLineToArgvW` is the program's own.
+
+### The loop
+
+The register loop (`eval.sn`, `شغل_مضيف`) reads an instruction's number and dispatches with one switch,
+as established interpreters do. A call pushes a frame on the thread's stack of frames and continues in
+the callee; a return pops it and copies an aggregate result to the caller's slot. The host stack does
+not grow with the program's calls. A frame's registers and local memory are one region's, each frame
+on top of its caller's, in one contiguous stack per thread. A region is reserved, not committed; a call past its end is the program's stack overflow,
+reported as an executable reports it (status 1).
+
+Allocation, growth and release call the program's own allocation providers (std `os/allocation.sn`) as
+ordinary calls of the program, where the provider emits them: std's allocator and its counters run as
+they do compiled. A trap ends the run with a failure at the instruction's site.
+
+### Memory
+
+The program runs on the process's memory (`memory/host.sn`): a load and a store are one host access
+of the exact width, a getelementptr is the base plus the DataLayout's offsets, an alloca is the
+frame's local memory, as in LLVM's interpreter (`visitAllocaInst`, `executeGEPOperation`,
+`LoadValueFromMemory`, `StoreValueToMemory`). Atomic operations are host atomic operations,
+sequentially consistent as the LLVM provider lowers every ordering. Raw kernel calls are the host's,
+except `exit_group` on the main thread, which ends the run with its status.
+
+### Threads and tasks
+
+Each thread has a state of its own (`execution/thread_state.sn`), as established interpreters keep one
+per thread: its running context (a stack of frames and its region), its suspended task contexts
+and its loader. A thread of the program runs on a host thread of its own, in parallel, with no lock
+around the loop: what the threads share is the program's own memory, which they synchronize as the
+compiled program does. A thread's frames keep their local memory on its own host stack, which is
+the stack the program gave it (std's thread-stack slot), as compiled frames do: the address of a
+local names the running thread as in an executable, which std's per-thread allocation caches rely
+on (`os/allocation.sn`, `مخبأ_من_عنوان_مكدس_مخصص`). The state is made before the host thread starts
+and the host thread's entry binds it and runs the loop:
+
+- on Linux and Android, the host thread is the program's own `clone` (its flags, its stack and its tid
+  cells, so the kernel writes and clears the program's tid cell and join works unchanged), whose child
+  runs the loop;
+- on macOS and Windows, libpthread or kernel32 start it from the C entry the program made of a closure:
+  the foreign call that passes that entry gets a host C entry in its place.
+
+A trap on a program thread ends the process with status 101, writing the failure as the driver writes
+a main-thread one. std.async's tasks are contexts of the thread: the context switch sets the running
+context aside under a token and continues in another, as a coroutine has a stack of frames of its own.
+
+### C functions
+
+An extern call passes its arguments as the words they are (a pointer is the address the program
+holds) to the host function: one of the generated table's (below) on Windows, macOS and WASI, else one
+the host's dynamic loader finds (see "Dynamic C functions"). A narrower integer is extended as C
+passes it, and a narrower result is masked.
+
+## Compile-time evaluation and the checked loop
+
+The sections below describe the checked loop: compile-time evaluation, and `run` on WASI.
+
 
 ### Dispatch
 
@@ -57,7 +165,7 @@ operations (`ضرب_خام_مفسر`, `اقسم_خام_طبيعي`, `ازح_يس
 instead of one shift-and-add or restoring-division step per bit of the width.
 
 **Fast paths.** The dispatch loop runs the instructions that a program executes most through
-specialized handlers (`operations/fast_paths.sn`). They cover integer constants, arithmetic, comparison and conversion, loads
+specialized handlers (`instructions/checked_fast_paths.sn`). They cover integer constants, arithmetic, comparison and conversion, loads
 and stores through the common places, element-place formation, index extraction, the length and
 append primitives, reference and place conversions, and branches. Each runs in one step: operands
 are read in place, width and sign come from the descriptor table, the result is written straight
@@ -126,6 +234,9 @@ before its own arguments, on every host.
 
 ### The kernel bridge (Linux)
 
+On process memory a raw system call is the host's own, with the program's words (see "Memory" under
+"Running a program"). On the checked heap, below, the bridge stages what the kernel reads and writes.
+
 std's Linux code issues raw system calls. A call that std's contract table
 (`std/os/platform/unix/linux/syscalls/operations.sn`) describes keeps its authenticated path: every
 buffer is checked against the attested signature, staged, and only the transfer the contract allows
@@ -161,7 +272,8 @@ import once, and the LLVM backend rejects a second declaration of a different ty
 is spelled `*u8`, which is the same C type. The host loader binds the functions as for any
 executable: the C functions are registered statically, in a host-function table.
 
-The marshalling (`execution/foreign_calls.sn`) follows libffi. Each argument becomes one word.
+On process memory each argument is the word it is. On the checked heap the marshalling
+(`execution/foreign_calls.sn`) follows libffi. Each argument becomes one word.
 
 - An integer passes as is (a boolean as 0 or 1), and a null pointer as 0.
 - A pointer into a host region passes the region's host address.
@@ -177,7 +289,7 @@ Host addresses and pointers are converted with `memmove` and `memcpy` and a zero
 their first argument. Host copies live in host memory (`execution/host_memory.sn`: `HeapAlloc` on
 Windows, `calloc` on macOS).
 
-**Host regions** (`memory.sn`, `منطقة_مضيف_مفسر`) are memory that the host returned to the program,
+**Host regions** (`memory/checked.sn`, `منطقة_مضيف_مفسر`) are memory that the host returned to the program,
 each a provenance-tracked place. The bytes are mirrored in one
 interpreter buffer of fixed length (`u8` elements as bytes, wider integers as values, one record per
 element for a record pointee), so every read and write through a pointer into the region is
@@ -320,7 +432,9 @@ only under `build/tmp/`.
 ## Performance reference
 
 The figures below were measured with `/usr/bin/time` on x86_64-linux on an idle host, as wall-clock
-seconds of the current dispatch loop. They show the order of magnitude, not a guarantee.
+seconds of the checked loop (compile-time evaluation's), which ran `run` before the register loop.
+They show the order of magnitude, not a guarantee; the register loop executes the program's
+assembled LLVM form instead.
 
 | Program | Time |
 |---|---|
@@ -332,15 +446,9 @@ seconds of the current dispatch loop. They show the order of magnitude, not a gu
 | parse and re-stringify 1 000 JSON objects | 11.2 s |
 | `examples/en/crypto/signatures.sn` (Ed25519; native: 1 s) | 283 s |
 
-`sultanc run` executes the program's MSIR in this loop and nothing else: the word-code
-machine engine that earlier releases tried first was removed, because it ran the Native backend's
-instruction selection, and the interpreter never asks a backend for code. Constants are operands of
-their function (msir-and-codegen.md, "MSIR text form"): a block's constants take their values when
-the block is entered, before its first instruction.
-
-A tight loop costs roughly 0.3 to 0.5 microseconds per MSIR instruction. Programs that loop 10^5
-times through the std allocator counters (`tests/*/language/propagation/drops.sn`,
-`tests/*/stdlib/error/*rss_flat.sn`) take minutes when interpreted.
+The interpreter never asks a backend for code: the word-code machine engine that earlier releases tried
+first ran the Native backend's instruction selection, and it was removed. Constants are operands of
+their function (msir-and-codegen.md, "MSIR text form").
 
 ## Checking the interpreter against native code
 
@@ -366,10 +474,13 @@ std names and does not build for Windows.
 
 ## Limitations
 
-- Speed. The dispatch loop runs the common instructions through the fast paths, but each fast-path
-  handler is still a function call that re-reads its operands' descriptors and re-matches the
-  operation. A pre-decoded instruction stream (one record per instruction, operands resolved to slot
-  indices once) or threaded dispatch would remove that cost; the interpreter has neither.
+- Speed. The register loop calls a function for the integer and float work of most instructions and
+  reads each operand through the code word that names it; it dispatches with one switch, not
+  threaded code. The checked loop is slower again: each fast-path handler re-reads its operands'
+  descriptors and re-matches the operation.
+- Callbacks. A C function may receive a program closure only as a thread's entry (pthread_create,
+  CreateThread); a program with a `@@c_abi` function, a variadic C function or a call at a C address
+  runs as an executable.
 - macOS. The foreign-call bridge, including dynamic C functions, is built and import-audited for
   `arm64-darwin` and `x86_64-darwin`. The import audit does not run the bridge; Windows under wine
   exercises the same marshalling, host regions and dynamic calls on Linux.

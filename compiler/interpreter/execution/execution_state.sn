@@ -11,9 +11,9 @@
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 
-استورد compiler.interpreter.values.runtime_values;
+استورد compiler.interpreter.values;
 استورد compiler.interpreter.execution.frame;
-استورد compiler.interpreter.memory.memory;
+استورد compiler.interpreter.memory.checked;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.backend.target.target_model;
 استورد compiler.runtime.primitive_runtime_abi;

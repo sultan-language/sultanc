@@ -1,7 +1,7 @@
 استورد compiler.interpreter.execution.execution_state;
 استورد compiler.interpreter.execution.calls;
 استورد compiler.interpreter.execution.frame;
-استورد compiler.interpreter.values.runtime_values;
+استورد compiler.interpreter.values;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
@@ -16,7 +16,7 @@
 استورد compiler.msir.intermediate_representation.module;
 
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.interpreter.memory.memory;
+استورد compiler.interpreter.memory.checked;
 
 عام تعداد نتيجة_منهي_مفسر {
     يواصل,

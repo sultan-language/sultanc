@@ -496,7 +496,12 @@ Each consumer handles the multiway branch its own way.
   and a table indexed by `selector - lowest case` with an unsigned bounds check. Each architecture
   only encodes the plan; ARM64 compares through W17 when the last index exceeds the 12-bit CMP
   immediate. A switch the policy rejects keeps ordered comparisons, so dispatch is O(1) only for
-  accepted switches. Tags need not be dense from zero.
+  accepted switches. Tags need not be dense from zero. Before selection, an edge of a switch whose
+  tags make a table (`وسوم_تصنع_جدول_قفز`) that carries block arguments gets a block of its own,
+  which only branches to the old target with those arguments
+  (`break_critical_edges.sn`, `اقسم_حواف_فروع_الجداول_مسير`), as LLVM splits a switch's critical
+  edges for their PHI copies. An arm the optimizer folds into the join, whose edge then passes
+  the arm's values, no longer leaves the whole switch to comparisons.
 - LLVM receives an LLVM `switch` and applies its own target lowering.
 - The interpreter derives, once per switch block, a table (same density rule, offset by the lowest
   tag) or a sorted tag array. Selection is O(1) or O(log n) independent of arm order
@@ -528,7 +533,8 @@ A local of any other Type is promoted when it is stored once, before every load 
 becomes the stored value. A promoted place's debug variables move to its stored values and added
 parameters; a value an assignment already bound to the variable keeps that binding.
 
-A local place is promoted when its type is an integer, a float or a bool, every use is a whole
+A local place is promoted when its type is an integer, a float, a bool or a raw pointer (as
+LLVM's mem2reg promotes a pointer alloca; a path with no store passes the null pointer), every use is a whole
 load or store, and its loads, its stored values and the place have one exact type. Block
 parameters are added at the iterated dominance frontier (Cooper-Harvey-Kennedy frontiers over
 `حلل_هيمنة_مسير`) of the blocks that store it. One walk of the dominator tree replaces every load
@@ -563,7 +569,7 @@ WebAssembly), and fused multiply-add on AArch64, RISC-V, POWER, z/Architecture a
 (`يدعم_عملية_عائمة_للهدف`, `runtime_primitive_query_context.sn`). On the other targets std.math
 uses exact bit-level forms, so LLVM never emits a libm call such as `floor` or `fma` that SultanC
 executables do not link. The interpreter computes every operation on the raw bits
-(`compiler/interpreter/operations/float_software.sn`): fdlibm's bit-by-bit square root, integral
+(`compiler/interpreter/instructions/float_software.sn`): fdlibm's bit-by-bit square root, integral
 rounding by masking the fraction, IEEE minimum and maximum, and SoftFloat's mulAdd for fma, which
 give the hardware's bits. The verifier checks a float primitive's result against its first
 argument's type.
@@ -792,7 +798,7 @@ conversions go through `f64` with explicit rounding. For the LLVM backend the pa
 lower to compiler-rt calls, which no SultanC link provides (the reason `compiler/backend/provider/llvm/wide_division.sn`
 exists): the multiply on 32-bit targets, the checked multiply, division and remainder, and float conversions; LLVM
 keeps `i128` for the rest. `check` and `--emit=msir` expand nothing, and compile-time evaluation computes on 128-bit
-values directly (`compiler/interpreter/operations/operations.sn`).
+values directly (`compiler/interpreter/instructions/checked.sn`).
 
 ### AArch64 selected-code simplification and branch layout
 

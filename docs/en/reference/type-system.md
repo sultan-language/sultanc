@@ -251,7 +251,7 @@ of its storage, and the header is copied where a value is stored, passed, return
 frame slot as a vector slice is (`compiler/msir/codegen/place.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
 describes a `&str` as it describes text. The checked interpreter keeps a borrowed text as a reference to a place; a
 slice is a read-only place whose value is the view (`جذر_مكان_تشغيل.مقطع`,
-`compiler/interpreter/values/runtime_values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
+`compiler/interpreter/values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
 `tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
 `tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
 `tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
@@ -478,7 +478,7 @@ integer side's signedness. Each backend lowers it as follows:
   call the usual soft-float routines for every float operation, conversions included, and the toolchain that links
   them supplies those.
 - The interpreter and compile-time evaluation use IEEE 754 software arithmetic
-  (`compiler/interpreter/operations/float_software.sn`). A module constant such as `let k: int = 2.5 as int;` is
+  (`compiler/interpreter/instructions/float_software.sn`). A module constant such as `let k: int = 2.5 as int;` is
   folded with the same code, and a float result is kept as its exact decimal text
   (`نص_عشري_دقيق_من_بتات`, `compiler/msir/decimal_float_bits.sn`).
 

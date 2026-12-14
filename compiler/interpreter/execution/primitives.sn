@@ -2,8 +2,8 @@
 استورد compiler.interpreter.execution.execution_state;
 استورد compiler.interpreter.execution.task_switch;
 استورد compiler.interpreter.execution.frame;
-استورد compiler.interpreter.values.runtime_values;
-استورد compiler.interpreter.memory.memory;
+استورد compiler.interpreter.values;
+استورد compiler.interpreter.memory.checked;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
@@ -33,7 +33,7 @@
 استورد compiler.interpreter.execution.host_kernel_generated;
 استورد compiler.interpreter.execution.host_calls;
 استورد compiler.interpreter.execution.host_memory;
-استورد compiler.interpreter.operations.float_software;
+استورد compiler.interpreter.instructions.float_software;
 استورد المكتبة.ترميز.يوتيف16;
 
 // This is the single Interpreter-owned boundary from canonical primitive identity

@@ -28,7 +28,7 @@
 
 // The exact integer form of fused multiply-add on float bits (F fraction
 // bits, the exponent bias, the sign bit), as Berkeley SoftFloat's mulAdd and
-// the interpreter's (compiler/interpreter/operations/float_software.sn): the
+// the interpreter's (compiler/interpreter/instructions/float_software.sn): the
 // exact product of the significands (up to 2F + 2 bits) and the addend are
 // placed with their top bit at bit 125 of a 128-bit integer, the one with the
 // smaller exponent is shifted right keeping a sticky bit, the two are added

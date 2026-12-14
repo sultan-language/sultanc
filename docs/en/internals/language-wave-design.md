@@ -1155,7 +1155,7 @@ The two-word value is laid out, passed and returned as a record of two pointers
 `aggregate_leaves.sn`). Files: `compiler/backend/native_output.sn`,
 `compiler/backend/architectures/{x86_64,arm64,wasm32}/selector.sn`, the object writers under
 `compiler/backend/object/`, `compiler/backend/provider/llvm/{types,values,functions,module}.sn`,
-`compiler/interpreter/values/runtime_values.sn`, `execution/calls.sn`, `memory/memory.sn`,
+`compiler/interpreter/values.sn`, `execution/calls.sn`, `memory/checked.sn`,
 `compiler/debuginfo/types.sn`.
 
 ### Ownership and borrowing
@@ -1711,7 +1711,7 @@ subtract to carry pairs, multiply to `MUL`/`UMULH` sequences, shifts and compari
 and division and remainder to a 128-bit routine written in SultanC in core and inlined by MSIR (no SultanC
 link provides a compiler runtime library, the reason `compiler/backend/provider/llvm/wide_division.sn`
 exists). LLVM uses `i128` and the same division routine; wasm32 lowers to `i64` pairs; the checked
-interpreter's slots (`compiler/interpreter/values/runtime_values.sn`) and handlers (`operations/operations.sn`)
+interpreter's slots (`compiler/interpreter/values.sn`) and handlers (`instructions/checked.sn`)
 gain a 128-bit integer.
 
 **Tests.** `tests/{ar,en}/language/numeric/int128_arithmetic.sn` (every operation at the boundaries,

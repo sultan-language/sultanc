@@ -50,6 +50,7 @@
 استورد compiler.frontend.later_phase_facts;
 استورد compiler.backend.native_output;
 استورد compiler.backend.diagnostic_translation;
+استورد compiler.backend.codegen.selection_contract;
 استورد compiler.msir.intermediate_representation.diagnostic_information;
 استورد compiler.diagnostics.reason;
 استورد compiler.diagnostics.identity;
@@ -91,9 +92,11 @@
 استورد compiler.interpreter.execution.host_requirements;
 استورد المكتبة.نظام_التشغيل.تخصيص;
 استورد compiler.interpreter.interpreter;
-استورد compiler.interpreter.values.runtime_values;
+استورد compiler.interpreter.values;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.interpreter.diagnostic_translation;
+استورد compiler.interpreter.memory.memory;
+استورد compiler.interpreter.code.code_object;
 استورد compiler.diagnostics.output.render;
 استورد compiler.interpreter.execution.load_libraries;
 استورد compiler.driver.compile_time;
@@ -1142,14 +1145,18 @@
 }
 
 // Which 128-bit operations the request's consumer computes on 64-bit words
-// (msir/transformations/scalar/expand_wide_integers.sn): every one for the native backends and `run`
-// (the interpreter runs the program as the native backends receive it),
-// what LLVM would call compiler-rt for, nothing for
-// `check` or an MSIR listing.
+// (msir/transformations/scalar/expand_wide_integers.sn): every one for the
+// native backends and `run` on the process's memory (the interpreter runs
+// the program as the native backends receive it), what LLVM would call
+// compiler-rt for, nothing for `check`, an MSIR listing or `run` on the
+// checked heap (as compile-time evaluation, which computes them whole).
 عرف مدى_تفكيك_عريض_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف): اختياري مدى_تفكيك_عريض_مسير {
     طابق *الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { أرجع اختياري.لا_شيء(); }
-    | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { أرجع اختياري.موجود(مدى_تفكيك_عريض_أصلي_مسير()); }
+    | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
+        إذا (!التشغيل_على_ذاكرة_المضيف()) { أرجع اختياري.لا_شيء(); };
+        أرجع اختياري.موجود(مدى_تفكيك_عريض_أصلي_مسير());
+    }
     | طلب_تجميع_مترجم.كائن(_, المزود, الصيغة) -> {
         إذا (الصيغة == نص_مخرج_كائن_مترجم.مسير()) { أرجع اختياري.لا_شيء(); };
         أرجع اختياري.موجود(مدى_تفكيك_عريض_لمزود(المزود, الهدف));
@@ -1168,30 +1175,64 @@
 }
 
 // `sultanc run`: the interpreter (interpreter/interpreter.sn) runs the
-// program's MSIR, with the handles of the libraries the driver loaded for
-// it (load_libraries.sn).
+// program, with the handles of the libraries the driver loaded for it
+// (load_libraries.sn). On the process's memory the program is assembled
+// first (interpreter/code/assembler.sn); the assembled program refers to
+// nothing of the MSIR, so a large compilation's MSIR and type facts are
+// dropped before it runs, and the allocator gives their pages back (a
+// server under `sultanc run` then does not keep the compiler's memory
+// resident). Elsewhere the checked loop runs the MSIR.
 عرف فسر_برنامج_مسير_مملوك(
     البرنامج: برنامج_مسير,
     الأنواع: سجل_أنواع,
     الهدف: معرف_هدف,
     دالة_الدخول: معرف_دالة_مسير,
     وسائط_البرنامج: متجه متجه ط8,
-    مقابض_المكتبات: &متجه ط64
+    مقابض_المكتبات: &متجه ط64,
+    // How a failure on any of the program's threads is written, with the
+    // run's sources, origins and debug data: kept alive by the caller for the
+    // whole run (interpreter/diagnostic_translation.sn).
+    سياق_المبلغ: &سياق_مبلغ_فشل_خيط
 ): نتيجة_تفسير_مسير {
     ليكن سياق_التشغيل: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
     ليكن حقائق_التشغيل: سياق_استعلام_اختيار_خلفية =
         أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &سياق_التشغيل.المسير);
-    ليكن حجج_الدخول: متجه قيمة_تشغيل = [];
-    أرجع فسر_سياق_مسير_بمكتبات(
-        &سياق_التشغيل,
-        &حقائق_التشغيل.الأنواع,
-        الهدف,
-        دالة_الدخول,
-        حجج_الدخول,
-        وسائط_البرنامج,
-        مقابض_المكتبات
-    );
+    إذا (!التشغيل_على_ذاكرة_المضيف()) {
+        ليكن حجج_الدخول: متجه قيمة_تشغيل = [];
+        أرجع فسر_سياق_مسير_بمكتبات(
+            &سياق_التشغيل,
+            &حقائق_التشغيل.الأنواع,
+            الهدف,
+            دالة_الدخول,
+            حجج_الدخول,
+            وسائط_البرنامج,
+            مقابض_المكتبات
+        );
+    };
+    ليكن المحضر: متغير برنامج_مضيف;
+    طابق حضر_برنامج_مضيف(
+        &سياق_التشغيل, &حقائق_التشغيل, الهدف, دالة_الدخول, &وسائط_البرنامج, مقابض_المكتبات
+    ) مع
+    | تحضير_مضيف.جاهز(ب) -> { المحضر := ب; }
+    | تحضير_مضيف.أخفق(النتيجة) -> { أرجع النتيجة; };
+    // A small compilation's memory is not worth the time its release takes:
+    // the program runs beside it (and the process exits with it).
+    إذا ((الطول(سياق_التشغيل.المسير.الدوال) مثل طبيعي) >= دوال_إسقاط_المسير_قبل_التشغيل()) {
+        أسقط_سياق_تشغيل_مسير(سياق_التشغيل);
+        أسقط_حقائق_تشغيل(حقائق_التشغيل);
+        أعد_الذاكرة_الحرة_للنظام();
+    };
+    أرجع شغل_برنامجا_مضيفا(&متغير المحضر, سياق_المبلغ);
 }
+
+// MSIR functions from which `sultanc run` drops the compilation before the
+// program starts. A program using std's printing has about 300 and keeps a
+// few MiB; Nahr's HTTP server has about 3000.
+عرف دوال_إسقاط_المسير_قبل_التشغيل(): طبيعي { أرجع 1024; }
+
+// Take ownership and end it here (the value drops at the end of the call).
+عرف أسقط_سياق_تشغيل_مسير(_السياق: سياق_مستهلك_مسير): فراغ { }
+عرف أسقط_حقائق_تشغيل(_الحقائق: سياق_استعلام_اختيار_خلفية): فراغ { }
 
 عرف نفذ_سياق_تجميع(
     السياق_المدخل: سياق_التجميع,
@@ -1615,15 +1656,17 @@
         // report first; an interpreted one has the interpreters' call-depth
         // limit.
         ليكن للتنفيذي: متغير منطقي = صواب;
-        // `run`: the interpreter takes the program as compile-time
-        // evaluation runs it, without the LLVM form and with the pipeline at
-        // no optimization, so every check it makes reads the program's own
-        // operations.
+        // `run` on the process's memory: the interpreter takes the program
+        // as the native backends do, in the LLVM form after the pipeline at
+        // the requested level (interpreter/code/assembler.sn). On a host
+        // whose memory a program cannot run on (WASI) it takes it as
+        // compile-time evaluation does, without the LLVM form and with the
+        // pipeline at no optimization.
         ليكن للمفسر: متغير منطقي = خطأ;
         طابق الطلب مع
         | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
             للتنفيذي := خطأ;
-            للمفسر := صواب;
+            للمفسر := !التشغيل_على_ذاكرة_المضيف();
         }
         | _ -> { };
         // The checks of 64-bit and narrower arithmetic return (T, bool)
@@ -1728,7 +1771,7 @@
 
 // Whether the request's consumer is a native backend (wasm32 included),
 // whose selectors have no overflow intrinsic. `run` is not: the interpreter
-// takes the intrinsic as it is.
+// computes the intrinsic as it is (instructions/definitions.sn تع_حساب_بتجاوز).
 عرف يختار_بلا_جواهر_تجاوز_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
     طابق *الطلب مع
     | طلب_تجميع_مترجم.كائن(_, المزود, الصيغة) -> {
@@ -1767,8 +1810,7 @@
     // The native backends and wasm32 select no overflow intrinsic: they get
     // the longhand test back first (runtime_checks.sn), as an LLVM target
     // expands what it has no instruction for.
-    // (A program the interpreter runs is not in the LLVM form: it takes the
-    // intrinsic as it is.)
+    // (The interpreter takes the intrinsic as it is.)
     إذا (يختار_بلا_جواهر_تجاوز_لطلب(&الطلب) && الحمولة_الجاهزة.المسير.صورة_إل_إل_في_إم) {
         طابق وسع_حسابات_بتجاوز_مسير(&متغير الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.الأنواع) مع
         | نتيجة.نجح(_) -> { }
@@ -1778,6 +1820,10 @@
         // so they are not materialized on every iteration
         // (break_critical_edges.sn), as LLVM's PHI elimination splits it.
         ليكن تجاهل_المقسومة: متجه منطقي = اقسم_حواف_خروج_الحلقات_مسير(&متغير الحمولة_الجاهزة.المسير);
+        // A switch a jump table serves: its edges with arguments get blocks
+        // of their own, so the table can take it (break_critical_edges.sn).
+        ليكن تجاهل_الجداول: متجه منطقي =
+            اقسم_حواف_فروع_الجداول_مسير(&متغير الحمولة_الجاهزة.المسير, وسوم_تصنع_جدول_قفز);
     };
 
     طابق الطلب مع
@@ -1905,9 +1951,20 @@
                 );
             }
             | اختياري.موجود(دالة_الدخول) -> {
+                // What a failure is written with, on whichever thread: the
+                // sources, origins and debug data, owned by this context for
+                // the whole run, and the run's language, format and colour.
+                ليكن سياق_المبلغ: سياق_مبلغ_فشل_خيط = {
+                    المصادر: المصادر,
+                    الأصول: الأصول,
+                    التصحيح: التصحيح,
+                    اللغة: عرض_الفشل.اللغة,
+                    الصيغة: عرض_الفشل.الصيغة,
+                    أنسي: عرض_الفشل.أنسي
+                };
                 ليكن نتيجة_المفسر: نتيجة_تفسير_مسير = فسر_برنامج_مسير_مملوك(
                     البرنامج, الأنواع,
-                    الهدف_المحدد.المعرف, دالة_الدخول, وسائط_البرنامج, &مقابض_المكتبات
+                    الهدف_المحدد.المعرف, دالة_الدخول, وسائط_البرنامج, &مقابض_المكتبات, &سياق_المبلغ
                 );
                 طابق نتيجة_المفسر مع
                 | نتيجة_تفسير_مسير.هدف_غير_متوافق -> {
@@ -1925,7 +1982,7 @@
                         );
                     };
                     ليكن التشخيصات: مجموعة_تشخيصات = حول_فشل_تفسير_مسير_إلى_تشخيصات(
-                        &الفشل, &المصادر, &الأصول, &التصحيح
+                        &الفشل, &سياق_المبلغ.المصادر, &سياق_المبلغ.الأصول, &سياق_المبلغ.التصحيح
                     );
                     أرجع اختم_سياق_التجميع(
                         السياق, نتيجة_تجميع_مترجم.فشل_تفسير(التشخيصات)

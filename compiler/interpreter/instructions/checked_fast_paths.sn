@@ -1,8 +1,8 @@
 استورد compiler.interpreter.execution.execution_state;
-استورد compiler.interpreter.values.runtime_values;
+استورد compiler.interpreter.values;
 استورد compiler.interpreter.execution.frame;
-استورد compiler.interpreter.memory.memory;
-استورد compiler.interpreter.operations.operations;
+استورد compiler.interpreter.memory.checked;
+استورد compiler.interpreter.instructions.checked;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;

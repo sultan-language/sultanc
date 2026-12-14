@@ -1,0 +1,260 @@
+// The interpreter's instructions, defined once: each one's number and the
+// operands that follow it in a code object (code/code_object.sn). The
+// assembler (code/assembler.sn) emits them; the loop (eval.sn) dispatches on
+// the number with one switch, as established interpreters define their
+// instructions in one table and dispatch on them in one switch.
+//
+// The form is the register form (`ADD A B C` is `R[A] := R[B] + R[C]`): an
+// operand names a register of the frame, an immediate
+// word or a code position, never an implicit stack slot. A register is an
+// MSIR value (SSA: each is written once per execution of its definition),
+// so the assembler gives each value its own register and no value is moved
+// to be computed on. Each instruction is its number followed by its
+// operands, one 64-bit word each:
+//
+//   ر  a register (an index into the frame's registers)
+//   ث  an immediate word
+//   م  a code position (an index into the program's code)
+//   ل  the "no register" word (لا_سجل_مضيف): an absent result
+//
+// A register holds a scalar (an integer of up to 64 bits, zero-extended; a
+// float's bits; an address) or, for an aggregate (a structure, an array, a
+// 128-bit integer), the address of its bytes in the frame's local memory,
+// as the LLVM provider holds a value of a structure, array or vector type
+// by address (lowering.sn حمّل_من_مكان_إل_إل_في_إم: each load and each
+// built aggregate gets an alloca of its own; here a slot, at "خانة", a
+// byte offset into the frame's local memory).
+
+// A register operand that names no register.
+عام عرف لا_سجل_مضيف(): ط64 { أرجع 0xFFFFFFFF; }
+
+// ---- Frame and constants -------------------------------------------------------
+
+// [0]: llvm.trap. The program stops with a trap at this instruction.
+عام عرف تع_فخ(): ط64 { أرجع 0; }
+// [1, ر الوجهة, ر المصدر]: the register's word copied.
+عام عرف تع_نسخ(): ط64 { أرجع 1; }
+// [2, ر الوجهة, ث القيمة].
+عام عرف تع_ثابت(): ط64 { أرجع 2; }
+// [3, ث العدد, (ر, ث)...]: the function's scalar constants, at its entry
+// (a load of the code object's constant): an MSIR constant is an operand, not
+// an instruction, and dominates every use.
+عام عرف تع_ثوابت(): ط64 { أرجع 3; }
+// [4, ر الوجهة]: the frame's closure environment (the callee's hidden
+// first parameter in the LLVM form).
+عام عرف تع_بيئة(): ط64 { أرجع 4; }
+
+// ---- Integers (canonical: an N-bit value zero-extended in its word) ------------
+
+// [10, ر, ر أ, ر ب, ث العرض]: wrapping add, subtract, multiply mod 2^N.
+عام عرف تع_جمع_ملتف(): ط64 { أرجع 10; }
+عام عرف تع_طرح_ملتف(): ط64 { أرجع 11; }
+عام عرف تع_ضرب_ملتف(): ط64 { أرجع 12; }
+// [13, ر, ر أ, ر ب, ث العرض, ث موقع]: checked add, subtract, multiply
+// (LLVM's *.with.overflow followed by a branch to a trap); موقع is 1 when
+// the operands are read as signed.
+عام عرف تع_جمع_مفحوص(): ط64 { أرجع 13; }
+عام عرف تع_طرح_مفحوص(): ط64 { أرجع 14; }
+عام عرف تع_ضرب_مفحوص(): ط64 { أرجع 15; }
+// [16, ر, ر أ, ر ب, ث العرض, ث موقع]: division and remainder; a zero
+// divisor and the signed minimum divided by -1 trap.
+عام عرف تع_قسمة(): ط64 { أرجع 16; }
+عام عرف تع_باقي(): ط64 { أرجع 17; }
+// [18, ر, ر أ, ر ب]: and, or, xor.
+عام عرف تع_و(): ط64 { أرجع 18; }
+عام عرف تع_أو(): ط64 { أرجع 19; }
+عام عرف تع_أو_حصري(): ط64 { أرجع 20; }
+// [21, ر, ر أ, ر ب, ث العرض, ث الصنف]: shift left. الصنف: 0 wrapping (the
+// amount is below the width), 1 checked unsigned (`shl nuw`), 2 checked
+// signed (`shl nsw`); a checked shift by the width or more traps.
+عام عرف تع_إزاحة_يسرى(): ط64 { أرجع 21; }
+// [22, ر, ر أ, ر ب, ث العرض]: logical and arithmetic shift right; a shift
+// by the width or more traps.
+عام عرف تع_إزاحة_يمنى(): ط64 { أرجع 22; }
+عام عرف تع_إزاحة_حسابية(): ط64 { أرجع 23; }
+// [24, ر, ر أ, ر ب, ث العرض, ث العملية, ث موقع, ث الخانة, ث إزاحة_العلم]:
+// `{T, i1} @llvm.[su](add|sub|mul).with.overflow`: the pair at slot الخانة
+// (the result at 0, of the width's bytes, the flag byte at إزاحة_العلم).
+// العملية: 0 add, 1 subtract, 2 multiply.
+عام عرف تع_حساب_بتجاوز(): ط64 { أرجع 24; }
+// [25, ر, ر أ, ر ب]: 64-bit wrapping add (the most frequent arithmetic).
+عام عرف تع_جمع64(): ط64 { أرجع 25; }
+// [26, ر, ر أ, ر ب]: 64-bit checked add and subtract, unsigned and signed.
+عام عرف تع_جمع_مفحوص_طبيعي64(): ط64 { أرجع 26; }
+عام عرف تع_جمع_مفحوص_موقع64(): ط64 { أرجع 27; }
+عام عرف تع_طرح_مفحوص_طبيعي64(): ط64 { أرجع 28; }
+عام عرف تع_طرح_مفحوص_موقع64(): ط64 { أرجع 29; }
+
+// [30, ر, ر أ, ر ب, ث العرض, ث المحمول]: icmp; المحمول is
+// عملية_مقارنة_صحيح's position (0 eq, 1 ne, 2 ugt, 3 uge, 4 ult, 5 ule,
+// 6 sgt, 7 sge, 8 slt, 9 sle). The result is 0 or 1.
+عام عرف تع_قارن(): ط64 { أرجع 30; }
+// [31, ر أ, ر ب, ث العرض, ث المحمول, م صواب, م خطأ]: icmp whose only use
+// is the block's conditional branch, fused with it (the edges carry no
+// arguments).
+عام عرف تع_قارن_وفرع(): ط64 { أرجع 31; }
+
+// [35, ر, ر, ث من, ث إلى]: sext from من bits, the result masked to إلى.
+عام عرف تع_توسيع_بإشارة(): ط64 { أرجع 35; }
+// [36, ر, ر, ث إلى]: trunc (the word masked to إلى bits).
+عام عرف تع_اقتطاع(): ط64 { أرجع 36; }
+
+// ---- Floats (a float register holds its bits: f32 in the low half) ---------------
+
+// [40, ر, ر أ, ر ب, ث العملية, ث العرض]: fadd, fsub, fmul, fdiv (عملية_حساب_عشري).
+عام عرف تع_حساب_عشري(): ط64 { أرجع 40; }
+// [41, ر, ر أ, ر ب, ث المحمول, ث العرض]: fcmp (عملية_مقارنة_عشري): 0 or 1.
+عام عرف تع_قارن_عشري(): ط64 { أرجع 41; }
+// [42, ر, ر, ث العملية, ث عرض_المصدر, ث عرض_الناتج]: the conversions of
+// عملية_تحويل_عائم (float -> integer saturating, integer -> float, f32 <-> f64).
+عام عرف تع_تحويل_عائم(): ط64 { أرجع 42; }
+
+// ---- Memory ------------------------------------------------------------------------
+
+// [50, ر, ر العنوان, ث الإزاحة, ث الحجم]: a scalar load of الحجم bytes.
+عام عرف تع_حمل(): ط64 { أرجع 50; }
+// [51, ر العنوان, ث الإزاحة, ر القيمة, ث الحجم]: a scalar store.
+عام عرف تع_خزن(): ط64 { أرجع 51; }
+// [52, ر, ر العنوان, ث الخانة, ث الحجم]: an aggregate load: its bytes copied
+// to slot الخانة, whose address the result is.
+عام عرف تع_حمل_تجميع(): ط64 { أرجع 52; }
+// [53, ر العنوان, ر القيمة, ث الحجم]: an aggregate store (memmove).
+عام عرف تع_خزن_تجميع(): ط64 { أرجع 53; }
+// [54, ر, ث الإزاحة]: alloca: the address of the frame's local memory + الإزاحة.
+عام عرف تع_مكان_محلي(): ط64 { أرجع 54; }
+// [56, ر, ر الأساس, ث الثابتة, ث العدد, (ر الفهرس, ث الخطوة, ث العرض)...]:
+// getelementptr: the base + الثابتة + each index (sign-extended from its
+// width) times its step.
+عام عرف تع_عنوان_عنصر(): ط64 { أرجع 56; }
+// [57, ر, ر المجمع_أو_ل, ر القيمة, ث الخانة, ث الحجم, ث الإزاحة, ث حجم_العضو,
+// ث تجميعي]: insertvalue: slot الخانة gets the aggregate's bytes (none from
+// poison), then the member at الإزاحة; the result is the slot's address.
+عام عرف تع_إدراج(): ط64 { أرجع 57; }
+// [58, ر, ر المصدر, ث الإزاحة, ث الحجم, ث الخانة_أو_ل]: extractvalue: a scalar
+// member loaded, or an aggregate member copied to slot الخانة.
+عام عرف تع_استخراج(): ط64 { أرجع 58; }
+
+// ---- Calls -------------------------------------------------------------------------
+//
+// A call pushes a frame on the thread's stack of frames and continues in the
+// callee: no host recursion, as established interpreters keep the
+// program's calls off the host stack. The result goes to
+// the caller's register ر (ل for none); an aggregate result is copied to the
+// caller's slot الخانة (حجم_الناتج > 0) before the callee's frame goes.
+
+// [60, ث الدالة, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: a SultanC function
+// (a null environment).
+عام عرف تع_نداء(): ط64 { أرجع 60; }
+// [61, ر الإغلاق, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: a function value:
+// the function is the handle in the closure's word 0, the environment the
+// closure.
+عام عرف تع_نداء_قيمة(): ط64 { أرجع 61; }
+// [62, ر القيمة, ث المدخل, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: entry
+// المدخل of a `dyn` value's table (the table at word 1 of the value).
+عام عرف تع_نداء_جدول(): ط64 { أرجع 62; }
+// [63, ث الخارجية, ر, ث العدد, ر...]: a C function (foreign_calls bridge).
+عام عرف تع_نداء_خارجي(): ط64 { أرجع 63; }
+// [65, ر القيمة]: return the register's word (or the aggregate it addresses).
+عام عرف تع_أرجع(): ط64 { أرجع 65; }
+// [66]: return nothing.
+عام عرف تع_أرجع_فراغ(): ط64 { أرجع 66; }
+
+// ---- Control -------------------------------------------------------------------------
+
+// [70, م]: jump.
+عام عرف تع_قفز(): ط64 { أرجع 70; }
+// [71, ر الشرط, م صواب, م خطأ]: branch on the low bit.
+عام عرف تع_فرع_شرطي(): ط64 { أرجع 71; }
+// [72, ر المميز, ث العدد, (ث المفتاح, م)..., م الافتراضي]: switch.
+عام عرف تع_فرع_متعدد(): ط64 { أرجع 72; }
+
+// ---- Runtime operations of the LLVM form ---------------------------------------------
+//
+// The operations and primitives the LLVM provider lowers inline
+// (backend/provider/llvm/lowering.sn), each as that lowering computes it.
+// What calls the program's allocation providers (std os/allocation.sn) is
+// assembled as an ordinary call around them, as the lowering emits one.
+
+// [80, ر, ث الخانة, ث البيانات, ث الطول, ث إ_البيانات, ث إ_الطول, ث إ_السعة]:
+// a text constant: its header (data, length, capacity) in its slot
+// (ابن_ثابت_إل_إل_في_إم), the bytes static.
+عام عرف تع_نص_ثابت(): ط64 { أرجع 80; }
+// [81, ر, ر المخزن, ر القيمة, ث الحجم, ث تجميعي]: a box's storage (an
+// allocation call's result, null traps) gets the value.
+عام عرف تع_تهيئة_صندوق(): ط64 { أرجع 81; }
+// [82, ر, ر المخزن, ث الدالة, ث المدمر, ث العدد, (ر, ث الإزاحة, ث الحجم,
+// ث تجميعي)...]: a closure environment (ابن_بناء_إغلاق_إل_إل_في_إم): the
+// function's handle at 0, one reference at 8, the destructor's handle at 16,
+// the captures at their offsets.
+عام عرف تع_تهيئة_إغلاق(): ط64 { أرجع 82; }
+// [83, ر, ث الإزاحة, ث الحجم, ث الخانة_أو_ل]: a capture read from the
+// frame's environment.
+عام عرف تع_التقاط(): ط64 { أرجع 83; }
+// [84, ر, ث الخانة, ر البيانات, ث صنف_الجدول, ث الجدول]: a `dyn` value: the data
+// address at 0 and the table's at 8. صنف_الجدول 0: الجدول is the table's
+// address; 1: الجدول is a register holding another `dyn` value, whose table
+// is taken.
+عام عرف تع_مرجع_ديناميكي(): ط64 { أرجع 84; }
+// [85, ر, ر المصدر, ث الإزاحة, ث عرض_الناتج]: a sequence header's
+// pointer-sized length (or capacity) field, at the result's width.
+عام عرف تع_طول(): ط64 { أرجع 85; }
+// [86, ر المتجه, ث إ_الطول, ر الطول]: the vector's length field set.
+عام عرف تع_ضبط_طول(): ط64 { أرجع 86; }
+// [87, ر المتجه, ر العنصر, ث إ_البيانات, ث إ_الطول, ث إ_السعة, ث حجم_العنصر,
+// ث تجميعي, ث الدنيا, ث النمو, ر ق_القديمة, ر ق_البايتات, ر ق_السعة, م بعد]:
+// append (اخفض_إلحاق_متجه_إل_إل_في_إم). With room, the element is stored,
+// the length grows and the loop continues at بعد; without, the new capacity
+// and its bytes are computed into the temporaries and the next instructions
+// (the reallocation call, تع_تعيين_مخزن, a jump back here) grow the vector.
+عام عرف تع_إلحاق(): ط64 { أرجع 87; }
+// [88, ر المتجه, ر الجديدة, ر السعة, ث إ_البيانات, ث إ_السعة]: after a
+// reallocation: a null result traps; else the data pointer and capacity set.
+عام عرف تع_تعيين_مخزن(): ط64 { أرجع 88; }
+// [89, ر المتجه, ر الإضافي, ث إ_البيانات, ث إ_الطول, ث إ_السعة, ث حجم_العنصر,
+// ث مطفأ, ث الدنيا, ث النمو, ر ق_القديمة, ر ق_البايتات, ر ق_السعة, م بعد]:
+// reserve (اخفض_حجز_سعة_متجه_بنمو_إل_إل_في_إم): length + الإضافي beyond the
+// capacity computes the new capacity (exact, or amortized when مطفأ) and
+// continues with the reallocation; else it continues at بعد.
+عام عرف تع_حجز(): ط64 { أرجع 89; }
+// [90, ر المصدر, ر البداية, ر العدد, ث إ_الطول]: extend's source range
+// check: start + count (no wrap) within the source's length, else a trap.
+عام عرف تع_تحقق_نطاق(): ط64 { أرجع 90; }
+// [91, ر المتجه, ر المصدر, ر البداية, ر العدد, ث إ_البيانات, ث إ_الطول,
+// ث حجم_العنصر]: extend's copy after its reserve, and the length.
+عام عرف تع_نسخ_نطاق(): ط64 { أرجع 91; }
+// [92, ر, ر البيئة, ث العملية]: closure environment reference counting
+// (اخفض_بدائي_بيئة_إغلاق_إل_إل_في_إم): 0 one more (atomic), 1 one fewer,
+// answering whether it was the last, 2 word 0 set to the destructor,
+// answering the environment.
+عام عرف تع_عداد_إغلاق(): ط64 { أرجع 92; }
+// [93, ر, ث العدد, ر...]: a raw kernel call (Linux): number and up to six words.
+عام عرف تع_نواة(): ط64 { أرجع 93; }
+// [94, ر, ر المكان, ر القيمة, ر المتوقع, ث الرمز, ث العرض]: an atomic access
+// (memory/host.sn ذري_مضيف's codes); a fence is الرمز 10.
+عام عرف تع_ذري(): ط64 { أرجع 94; }
+// [95, ر, ر أ, ر ب, ر ج, ث العملية, ث العرض]: a float primitive
+// (عملية_عائمة_بدائية's position).
+عام عرف تع_عملية_عائمة(): ط64 { أرجع 95; }
+// [96, ر, ر أ, ر ب, ث العملية, ث العرض]: a bit primitive (عملية_بتية_بدائية).
+عام عرف تع_عملية_بتية(): ط64 { أرجع 96; }
+// [97, ر, ر البيئة]: a closure's C entry: its word 0 (a handle the foreign
+// call bridge turns into a host entry).
+عام عرف تع_مدخل_سي(): ط64 { أرجع 97; }
+// [98, ر, ر×7]: Linux thread clone (number, flags, stack, parent tid, child
+// tid, TLS, closure): the child runs the closure on an engine of its own.
+عام عرف تع_استنساخ_خيط(): ط64 { أرجع 98; }
+// [99, ر, ث عائمي, ر العنوان, ر×16]: a C call at an address with eight
+// integer and eight float words; عائمي 1 when the result is a float.
+عام عرف تع_نداء_عنوان_سي(): ط64 { أرجع 99; }
+// [100, ر]: the cycle counter: the reads so far, 1, 2, ... (each interpreter
+// counts its reads).
+عام عرف تع_عداد_الدورات(): ط64 { أرجع 100; }
+// [101, ر, ر العنوان] / [102, ر العنوان, ر القيمة]: a machine word at an address.
+عام عرف تع_قراءة_آلة(): ط64 { أرجع 101; }
+عام عرف تع_كتابة_آلة(): ط64 { أرجع 102; }
+// [104, ر, ر الحفظ, ر الجديد]: std.async's context switch
+// (برنامج_مسير.دالة_تبديل_سياق_المهام), as a switch of stacks of frames.
+عام عرف تع_تبديل_مهام(): ط64 { أرجع 104; }
+// [105, ر, ث الخانة, ر المصدر, ر البداية, ر الطول, ث إ_البيانات, ث إ_الطول,
+// ث إ_السعة, ث حجم_العنصر]: a subslice header over the source's buffer.
+عام عرف تع_مقطع(): ط64 { أرجع 105; }

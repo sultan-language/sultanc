@@ -230,7 +230,7 @@
 قيمة مركبة. و`&ن[أ..ب]` هي المقطع المفحوص `مقطع_تسلسل` لترويسة ن بناتج من النوع `&نصي` (السعة = الطول)، يُبنى في خانة من
 الإطار كما تُبنى شريحة المتجه (`compiler/msir/codegen/place.sn`، `أصدر_مقطعا_مفحوصا_للخفض`). ومعلومات التنقيح تصف `&نصي`
 كما تصف النص. والمفسر المفحوص يحفظ النص المستعار مرجعا إلى موضع؛ والشريحة موضع للقراءة فقط قيمته العرض (`جذر_مكان_تشغيل.مقطع`،
-`compiler/interpreter/values/runtime_values.sn`). وليس أي منهما نوعا في C: دالة C تأخذ البايتات `*ط8`.
+`compiler/interpreter/values.sn`). وليس أي منهما نوعا في C: دالة C تأخذ البايتات `*ط8`.
 وتغطيها `tests/{ar,en}/language/surface/text_slices.sn` و`tests/{ar,en}/language/surface/text_str.sn`
 و`tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn` و`tests/{ar,en}/runtime/failure/text_slice_*.sn`
 و`tests/{ar,en}/diagnostics/e2e/text_slice_*.sn`.
@@ -440,7 +440,7 @@ roundTiesToEven في IEEE 754.
   عائمة دقيقة، كما يفعل `wide_division.sn` للقسمة بعرض 64 بتًا. ولا تملك AVR وMSP430 وحدة فاصلة عائمة (FPU)، فتستدعي
   ملفات الكائن الخاصة بهما إجراءات الفاصلة العائمة البرمجية (soft-float) المعتادة لكل عملية عائمة، ومنها التحويلات، وتوفر هذه الإجراءات سلسلةُ الأدوات التي تربط تلك الملفات.
 - يستعمل المفسر والتقييم في وقت الترجمة حساب IEEE 754 البرمجي
-  (`compiler/interpreter/operations/float_software.sn`). فثابت الوحدة مثل `ليكن ك: عدد = 2.5 مثل عدد;` يُطوى بالشيفرة
+  (`compiler/interpreter/instructions/float_software.sn`). فثابت الوحدة مثل `ليكن ك: عدد = 2.5 مثل عدد;` يُطوى بالشيفرة
   نفسها، والنتيجة العائمة تُحفظ بنصها العشري الدقيق (`نص_عشري_دقيق_من_بتات`، `compiler/msir/decimal_float_bits.sn`).
 
 أنماط بتات الأعداد العائمة متاحة عبر `بتات_ع64` و`ع64_من_بتات` وصيغ `ع32` المقابلة لهما في

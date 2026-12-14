@@ -3,7 +3,7 @@
 استورد compiler.interpreter.execution.foreign_calls;
 استورد compiler.interpreter.execution.primitives;
 استورد compiler.interpreter.execution.task_switch;
-استورد compiler.interpreter.values.runtime_values;
+استورد compiler.interpreter.values;
 استورد compiler.interpreter.runtime_failures;
 
 استورد compiler.msir.intermediate_representation.constants;
@@ -22,7 +22,7 @@
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.type_registry;
-استورد compiler.interpreter.memory.memory;
+استورد compiler.interpreter.memory.checked;
 استورد compiler.runtime.primitive_semantic_contract;
 استورد compiler.runtime.primitive_identity;
 
@@ -531,7 +531,7 @@
         };
     }
     // A call through entry المدخل of a `dyn` value's table: the value is
-    // its data and its table's position (operations.sn,
+    // its data and its table's position (instructions/checked.sn,
     // نفذ_بناء_مرجع_ديناميكي_مفسر). Entry 0 is the drop function, which takes
     // the box; a method takes a reference, so a box's data is given as a
     // reference to its contents.
