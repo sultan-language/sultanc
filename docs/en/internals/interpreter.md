@@ -31,7 +31,7 @@ established interpreters keep the run of a program apart from the loop that exec
 | `instructions/definitions.sn` | the register instructions, defined once: number and operands |
 | `instructions/integer.sn`, `float.sn`, `calls.sn` | the register instructions' integer, float and outgoing-call work |
 | `instructions/checked.sn`, `checked_fast_paths.sn` | the checked loop's handlers and fast paths |
-| `instructions/float_software.sn` | the one float implementation both loops use (sqrt, abs, floor, ceil, trunc, round-even, minimum, maximum, copysign, fma, the arithmetic and the conversions), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations") |
+| `instructions/float_software.sn` | the float implementation compile-time evaluation uses, and the register loop for what IEEE 754 does not make one instruction (the saturating conversions at any width, minimum, maximum, fma, the rounding modes), computed on the raw bits and bit-identical to the hardware instructions ([Type System](../reference/type-system.md), "Float operations"); the register loop adds, subtracts, multiplies, divides, compares and takes f64 square roots with the host's own instructions, which IEEE 754 makes correctly rounded on every host |
 | `memory/memory.sn` | the memory interface: which side a run takes |
 | `memory/host.sn` | process memory: width-exact loads and stores, atomics, regions, static data |
 | `memory/checked.sn` | the checked heap, places, byte views |
@@ -64,11 +64,25 @@ such a value by address with an alloca of its own. The instructions are defined 
 (`instructions/definitions.sn`: number, operands, meaning), as established interpreters define theirs
 in one table.
 
-**Constants and control.** A scalar constant is set once at the function's entry (the provider makes it
-its LLVM constant there); a text constant is built at the start of each block that reads it, as the
-provider does. A block's code follows its terminator's branches by code position, and the arguments a
+**Constants and control.** A scalar constant is set once per call, at the start of the block that
+covers its uses: the nearest common dominator of the blocks that read it, moved up the dominator tree
+out of loops, as global code motion places an instruction (Click, PLDI 1995). A call therefore sets
+only the constants of the blocks it reaches, never a function's whole table. A text constant is built
+at the start of each block that reads it, as the provider does. A switch whose tags are dense (at
+least 4 cases, `cases * 100 >= range * 10`, the native backend's jump-table policy) goes through a
+table indexed by the tag; any other switch compares its cases in order. A block's code follows its terminator's branches by code position, and the arguments a
 branch gives its target's parameters are a parallel copy on that edge (the provider's PHIs, one per
 predecessor edge). A compare whose only use is the block's conditional branch is fused with it.
+
+**One instruction per operation.** The assembler chooses the instruction an operation needs once, so
+the loop never decides it again: a 64-bit compare is one instruction per predicate (eq, ne, ult,
+ule, slt, sle; ugt, uge, sgt and sge swap the operands), and a 64-bit division or remainder one per
+kind, as a code generator emits a separate opcode per operation and LLVM's interpreter splits
+`icmp` by predicate (`executeICMP_EQ`, `executeICMP_ULT`, ...). Other widths take the general
+instruction, which reads the width and the predicate. An overflow intrinsic's `{T, i1}` pair whose
+every use reads a member is held in two registers, the result and the flag, and each
+`extractvalue` is a copy of one of them, as LLVM's interpreter holds an aggregate as a value
+(`GenericValue::AggregateVal`); a pair used whole stays in memory.
 
 **Static data.** The program's globals, static closure environments and trait tables are laid out in
 the process's memory before it starts, as the provider declares them (a scalar its initializer, a text
@@ -84,7 +98,9 @@ startup globals (`sultanc.bootstrap.argc/argv/envp`) are set as the native entry
 
 The register loop (`eval.sn`, `شغل_مضيف`) reads an instruction's number and dispatches with one switch,
 as established interpreters do. A call pushes a frame on the thread's stack of frames and continues in
-the callee; a return pops it and copies an aggregate result to the caller's slot. The host stack does
+the callee; a return pops it and copies an aggregate result to the caller's slot. The stack of frames
+keeps its slots once grown: a call takes the slot at the current depth and a return gives it back, as
+an interpreter keeps its call records in one stack of slots rather than allocating one per call. The host stack does
 not grow with the program's calls. A frame's registers and local memory are one region's, each frame
 on top of its caller's, in one contiguous stack per thread. A region is reserved, not committed; a call past its end is the program's stack overflow,
 reported as an executable reports it (status 1).
@@ -129,7 +145,28 @@ context aside under a token and continues in another, as a coroutine has a stack
 An extern call passes its arguments as the words they are (a pointer is the address the program
 holds) to the host function: one of the generated table's (below) on Windows, macOS and WASI, else one
 the host's dynamic loader finds (see "Dynamic C functions"). A narrower integer is extended as C
-passes it, and a narrower result is masked.
+passes it, and a narrower result is masked. A call shape at an address takes the C function's address
+from its first argument, as C calls through a function pointer. A variadic call passes its arguments
+after the fixed ones as the host's convention does where the register image can: as prototyped ones
+on Linux AArch64 and Windows x64, in x registers on Windows on Arm. Apple arm64 puts variadic arguments
+on the stack and System V x86-64 counts a variadic float in AL, so those calls run in an executable.
+
+**Calls between program functions.** An argument of a direct call that nothing else reads, defined
+in the call's block with no call or allocation in between, is computed in place: in the callee's
+parameter register above the caller's frame, as a register machine's code generator computes
+arguments into the registers the callee takes them in, so the call copies none of them. The assembler
+assembles such a function twice, the first time to learn its frame's size, where the callee's frame
+begins. A reserve of registers past each context's limit keeps those writes inside the region until
+the call checks the callee's frame fits.
+
+**Callbacks.** C calls a `@@c_abi` function at the address `c_function_address` gives it: one of a
+fixed pool of host C entries (16 that return an integer, 16 that return a float), bound at run time
+to that function, as an interpreter that writes no code at run time gives C static trampolines (the
+closure trampolines libffi keeps where code cannot be written at run time). An entry takes the C
+argument registers, finds the calling thread's state from an address on its own stack (each thread
+records its state with the top of its host stack while its loop runs), runs the function in the loop
+and returns its result. On Windows x64, where C passes arguments by position, a callback takes
+integer and pointer arguments only.
 
 ## Compile-time evaluation and the checked loop
 
@@ -478,9 +515,10 @@ std names and does not build for Windows.
   reads each operand through the code word that names it; it dispatches with one switch, not
   threaded code. The checked loop is slower again: each fast-path handler re-reads its operands'
   descriptors and re-matches the operation.
-- Callbacks. A C function may receive a program closure only as a thread's entry (pthread_create,
-  CreateThread); a program with a `@@c_abi` function, a variadic C function or a call at a C address
-  runs as an executable.
+- Callbacks. A callback takes at most six integer and eight float arguments and no record, and the
+  pool binds at most 16 functions per result register; C may call it only on a thread the program
+  started (C's own threads have no thread state). Variadic calls on Apple arm64, and with float
+  variadic arguments on System V x86-64, run as an executable.
 - macOS. The foreign-call bridge, including dynamic C functions, is built and import-audited for
   `arm64-darwin` and `x86_64-darwin`. The import audit does not run the bridge; Windows under wine
   exercises the same marshalling, host regions and dynamic calls on Linux.

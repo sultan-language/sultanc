@@ -38,6 +38,14 @@
     المحلية: ط64,
     // The registers of its parameters, in order.
     المعاملات: متجه ط64,
+    // Its C signature, for a C caller (a callback through
+    // بدائي_عنوان_دالة_سي): each parameter's class (0 an integer or a
+    // pointer, 1 f32, 2 f64, 3 a record, which a callback cannot take) and
+    // width in bits, and its result's class (0 an integer, a pointer or
+    // none, 1 f32, 2 f64, 3 a record).
+    أصناف_سي: متجه ط64,
+    عروض_سي: متجه ط64,
+    ناتج_سي: ط64,
     // The register its closure environment arrives in.
     سجل_البيئة: ط64,
     // Whether the program needs it (دوال_مسير_تنفيذية_مطلوبة) and it was
@@ -62,6 +70,13 @@
     عرض_الناتج: ط64,
     // A signature of scalars only: the bridge's register image takes it.
     مقبولة: منطقي,
+    // A call shape at an address: the first argument is the C function's
+    // address, the others its arguments (msir function.sn عند_عنوان).
+    عند_عنوان: منطقي,
+    // A variadic shape: its fixed parameters' count (لا_سجل_مضيف for a
+    // prototyped one); the arguments after them follow the platform's
+    // variadic convention.
+    الثابتة: ط64,
     // 0 until resolved; 1 for the host's generated table
     // (host_externs_generated.sn); else the C function's address.
     العنوان: ط64

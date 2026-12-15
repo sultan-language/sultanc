@@ -34,7 +34,11 @@
 }
 
 عام بنية سياق_مضيف {
+    // The stack of frames: slots kept once grown, as an interpreter keeps
+    // its frames in a stack of slots (a call takes the slot at the depth, a
+    // return gives it back) instead of allocating each; عدد_الأطر is the depth.
     الأطر: متجه إطار_مضيف,
+    عدد_الأطر: ط64,
     // The region: registers from المنطقة for كلمات_السجلات words, then local
     // memory to the region's end.
     المنطقة: ط64,
@@ -64,13 +68,19 @@
 عام عرف كلمات_سجلات_مهمة_مضيف(): ط64 { أرجع 131072; }
 عام عرف محلية_مهمة_مضيف(): ط64 { أرجع 2097152; }
 
+// Registers past a context's limit that a caller may write a callee's
+// arguments into before the call checks the callee's frame fits
+// (code/assembler.sn حجج_في_مكانها_مضيف: parameter registers below 1024).
+عام عرف احتياطي_سجلات_مضيف(): ط64 { أرجع 1024; }
+
 // A context with a fresh region; its region is 0 when the host gives none.
 عام عرف سياق_مضيف_جديد(كلمات_السجلات: ط64, المحلية: ط64): سياق_مضيف {
-    ليكن الحجم: ط64 = كلمات_السجلات * 8 + المحلية;
+    ليكن كلمات_المنطقة: ط64 = كلمات_السجلات + احتياطي_سجلات_مضيف();
+    ليكن الحجم: ط64 = كلمات_المنطقة * 8 + المحلية;
     ليكن المنطقة: ط64 = منطقة_مضيف(الحجم);
     ليكن الناتج: سياق_مضيف = {
-        الأطر: [], المنطقة: المنطقة, كلمات_السجلات: كلمات_السجلات, حجم_المنطقة: الحجم,
-        بداية_المحلية: المنطقة + كلمات_السجلات * 8, نهاية_المحلية: المنطقة + الحجم,
+        الأطر: [], عدد_الأطر: 0, المنطقة: المنطقة, كلمات_السجلات: كلمات_السجلات, حجم_المنطقة: الحجم,
+        بداية_المحلية: المنطقة + كلمات_المنطقة * 8, نهاية_المحلية: المنطقة + الحجم,
         وجهة_التبديل: 0xFFFFFFFF, عنوان_الحفظ: 0
     };
     أرجع الناتج;

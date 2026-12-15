@@ -3,6 +3,8 @@
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.interpreter.execution.host_externs_generated;
 استورد compiler.interpreter.execution.host_dynamic;
+استورد compiler.interpreter.memory.host;
+استورد compiler.msir.intermediate_representation.type;
 
 // What `sultanc run` cannot do in the interpreter, so that the driver builds
 // and runs the program as an executable instead (or, on a host that cannot
@@ -38,9 +40,14 @@
 // A function defined `@@c_abi` is called by C at its machine address (a
 // callback): «@@c_abi» stands for it. لا_شيء when the interpreter calls
 // them all.
+// On a host whose memory programs run on (memory/host.sn), the register
+// loop takes callbacks (C calls a `@@c_abi` function through a pool of host
+// C entries, eval.sn), calls at addresses, and the variadic calls its host's
+// convention passes as prototyped ones (متغيرة_مقبولة_مفسر).
 عام عرف خارجية_تلزم_تنفيذيا_مفسر(البرنامج: &برنامج_مسير): اختياري متجه ط8 {
+    ليكن المحرك: منطقي = محرك_المضيف_متاح();
     ليكن ك: متغير طبيعي = 0;
-    طالما (ك < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)) {
+    طالما (!المحرك && ك < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)) {
         إذا ((*البرنامج).دوال_اتفاقية_سي[ك]) { أرجع اختياري.موجود(بايتات_من_نص(«@@c_abi»)); };
         ك := ك + 1;
     }
@@ -53,12 +60,17 @@
     طالما (ف < العدد) {
         ليكن الخارجية: &دالة_خارجية_مسير = &(*البرنامج).الدوال_الخارجية[ف];
         طابق (*الخارجية).المعاملات_الثابتة مع
-        | اختياري.موجود(_) -> { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); }
+        | اختياري.موجود(الثابتة) -> {
+            إذا (!المحرك || !متغيرة_مقبولة_مفسر(البرنامج, الخارجية, الثابتة)) {
+                أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم));
+            };
+        }
         | اختياري.لا_شيء -> { };
         // A call at a machine address (Jisr's call through a C function
-        // pointer) runs in an executable, as imported .c code does.
-        إذا ((*الخارجية).عند_عنوان) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
-        إذا (!دالة_خارجية_مضيف_معروفة(&(*الخارجية).الاسم)) {
+        // pointer): the register loop calls it; the checked loop cannot.
+        إذا ((*الخارجية).عند_عنوان) {
+            إذا (!المحرك) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
+        } وإلا إذا (!دالة_خارجية_مضيف_معروفة(&(*الخارجية).الاسم)) {
             إذا (!المحمل_مجرب) {
                 ليكن المحمل: متغير محمل_ديناميكي_مضيف = محمل_ديناميكي_مضيف_جديد();
                 المحمل_متاح := هيئ_محمل_ديناميكي_مضيف(&متغير المحمل);
@@ -69,6 +81,47 @@
         ف := ف + 1;
     }
     أرجع اختياري.لا_شيء();
+}
+
+// Whether one of the shape's parameters after its fixed ones is a float.
+عرف متغيرة_عائمة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
+    ليكن ف: متغير طبيعي = الثابتة;
+    طالما (ف < (الطول((*الخارجية).المعاملات) مثل طبيعي)) {
+        طابق موضع_نوع_مسير_للواجهة(&(*البرنامج).الأنواع, (*الخارجية).المعاملات[ف].القيمة مثل طبيعي) مع
+        | اختياري.موجود(م) -> {
+            إذا (م < (الطول((*البرنامج).الأنواع.الأنواع) مثل طبيعي)) {
+                طابق (*البرنامج).الأنواع.الأنواع[م] مع
+                | نوع_مسير.عائم(_) -> { أرجع صواب; }
+                | _ -> { };
+            };
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
+// Whether the register loop's call bridge passes a variadic shape's
+// arguments as the host's convention wants them. Apple arm64 puts variadic
+// arguments on the stack, and System V x86-64 a variadic float in a vector
+// register counted in AL; the bridge's register image does neither, so
+// those calls run in an executable. Windows x64 (positional, a float copied
+// to its integer register by the call primitive), Windows on Arm (x
+// registers, calls.sn أصناف_متغيرة_مضيف) and Linux AArch64 (AAPCS64: as
+// prototyped) are passed as they are.
+إذا (الهدف.المنصة == «macos» && الهدف.المعمارية == «aarch64») {
+    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
+        أرجع (الطول((*الخارجية).المعاملات) مثل طبيعي) <= الثابتة;
+    }
+}
+إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «macos») && الهدف.المعمارية == «x86_64») {
+    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
+        أرجع !متغيرة_عائمة_مفسر(البرنامج, الخارجية, الثابتة);
+    }
+}
+إذا (!(الهدف.المنصة == «macos» && الهدف.المعمارية == «aarch64»)
+    && !((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «macos») && الهدف.المعمارية == «x86_64»)) {
+    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي { أرجع صواب; }
 }
 
 // Whether the program's own C functions are callable only from an

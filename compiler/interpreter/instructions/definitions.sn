@@ -60,6 +60,15 @@
 // divisor and the signed minimum divided by -1 trap.
 عام عرف تع_قسمة(): ط64 { أرجع 16; }
 عام عرف تع_باقي(): ط64 { أرجع 17; }
+// [37, ر, ر أ, ر ب]: 64-bit division and remainder, one instruction per
+// kind (the assembler chooses it, as a code generator picks a separate
+// opcode per operation): unsigned divide (37) and remainder (38), signed
+// divide (39) and remainder (33). A zero divisor traps, and a signed one
+// also traps on the minimum divided by -1.
+عام عرف تع_قسمة_طبيعية64(): ط64 { أرجع 37; }
+عام عرف تع_باقي_طبيعي64(): ط64 { أرجع 38; }
+عام عرف تع_قسمة_موقعة64(): ط64 { أرجع 39; }
+عام عرف تع_باقي_موقع64(): ط64 { أرجع 33; }
 // [18, ر, ر أ, ر ب]: and, or, xor.
 عام عرف تع_و(): ط64 { أرجع 18; }
 عام عرف تع_أو(): ط64 { أرجع 19; }
@@ -77,6 +86,12 @@
 // (the result at 0, of the width's bytes, the flag byte at إزاحة_العلم).
 // العملية: 0 add, 1 subtract, 2 multiply.
 عام عرف تع_حساب_بتجاوز(): ط64 { أرجع 24; }
+// [34, ر, ر العلم, ر أ, ر ب, ث العرض, ث العملية, ث موقع]: the same pair
+// held in two registers, the result in ر and the flag (0 or 1) in ر العلم,
+// when every use of the pair reads one of its members: an aggregate held as
+// values, as LLVM's interpreter holds one (GenericValue::AggregateVal), and
+// its extractvalue a copy of the member's register.
+عام عرف تع_حساب_بتجاوز_سجلين(): ط64 { أرجع 34; }
 // [25, ر, ر أ, ر ب]: 64-bit wrapping add (the most frequent arithmetic).
 عام عرف تع_جمع64(): ط64 { أرجع 25; }
 // [26, ر, ر أ, ر ب]: 64-bit checked add and subtract, unsigned and signed.
@@ -93,6 +108,25 @@
 // is the block's conditional branch, fused with it (the edges carry no
 // arguments).
 عام عرف تع_قارن_وفرع(): ط64 { أرجع 31; }
+// [5, ر, ر أ, ر ب]: a 64-bit icmp, one instruction per predicate: eq (5),
+// ne (6), ult (7), ule (8), slt (9), sle (32); ugt, uge, sgt and sge are
+// ult, ule, slt and sle with the operands swapped (the assembler swaps
+// them, as a code generator compiles a > b as b < a). The result is 0 or 1.
+عام عرف تع_يساوي64(): ط64 { أرجع 5; }
+عام عرف تع_لا_يساوي64(): ط64 { أرجع 6; }
+عام عرف تع_أصغر_طبيعي64(): ط64 { أرجع 7; }
+عام عرف تع_أصغر_أو_يساوي_طبيعي64(): ط64 { أرجع 8; }
+عام عرف تع_أصغر_موقع64(): ط64 { أرجع 9; }
+عام عرف تع_أصغر_أو_يساوي_موقع64(): ط64 { أرجع 32; }
+// [43, ر أ, ر ب, م صواب, م خطأ]: the same, fused with the block's
+// conditional branch: eq (43), ne (44), ult (45), ule (46), slt (47),
+// sle (48).
+عام عرف تع_فرع_يساوي64(): ط64 { أرجع 43; }
+عام عرف تع_فرع_لا_يساوي64(): ط64 { أرجع 44; }
+عام عرف تع_فرع_أصغر_طبيعي64(): ط64 { أرجع 45; }
+عام عرف تع_فرع_أصغر_أو_يساوي_طبيعي64(): ط64 { أرجع 46; }
+عام عرف تع_فرع_أصغر_موقع64(): ط64 { أرجع 47; }
+عام عرف تع_فرع_أصغر_أو_يساوي_موقع64(): ط64 { أرجع 48; }
 
 // [35, ر, ر, ث من, ث إلى]: sext from من bits, the result masked to إلى.
 عام عرف تع_توسيع_بإشارة(): ط64 { أرجع 35; }
@@ -167,6 +201,12 @@
 عام عرف تع_فرع_شرطي(): ط64 { أرجع 71; }
 // [72, ر المميز, ث العدد, (ث المفتاح, م)..., م الافتراضي]: switch.
 عام عرف تع_فرع_متعدد(): ط64 { أرجع 72; }
+// [49, ر المميز, ث الأدنى, ث المدى, م الافتراضي, م...]: a switch whose
+// tags are dense, through a table of المدى targets indexed by the tag less
+// الأدنى (لا_سجل_مضيف where no case has that tag: the default), as a jump
+// table serves a dense switch (backend/codegen/selection_contract.sn: at
+// least 4 cases, cases * 100 >= range * 10).
+عام عرف تع_فرع_جدولي(): ط64 { أرجع 49; }
 
 // ---- Runtime operations of the LLVM form ---------------------------------------------
 //
@@ -240,6 +280,10 @@
 // [97, ر, ر البيئة]: a closure's C entry: its word 0 (a handle the foreign
 // call bridge turns into a host entry).
 عام عرف تع_مدخل_سي(): ط64 { أرجع 97; }
+// [55, ر, ر الدالة]: a `@@c_abi` function's C address
+// (بدائي_عنوان_دالة_سي): the entry of the callback pool bound to it
+// (eval.sn مدخل_رجوع_مضيف), which C calls.
+عام عرف تع_مدخل_رجوع(): ط64 { أرجع 55; }
 // [98, ر, ر×7]: Linux thread clone (number, flags, stack, parent tid, child
 // tid, TLS, closure): the child runs the closure on an engine of its own.
 عام عرف تع_استنساخ_خيط(): ط64 { أرجع 98; }
