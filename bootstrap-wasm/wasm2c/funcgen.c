@@ -1341,14 +1341,18 @@ static void instruction(unsigned op, size_t at) {
         op_int_binary(op <= 0x78 ? T_I32 : T_I64, op <= 0x78 ? op - 0x6a : op - 0x7c);
         return;
     }
-    /* Float unary and binary: f32 0x8b-0x98, f64 0x99-0xa6. Only operations
-     * whose IEEE semantics C gives exactly (no libm) are accepted. */
+    /* Float unary and binary: f32 0x8b-0x98, f64 0x99-0xa6, each exact as
+     * IEEE 754 defines it, without libm (runtime/w2c.h). */
     if (op >= 0x8b && op <= 0xa6) {
         unsigned t = op <= 0x98 ? T_F32 : T_F64, which = op <= 0x98 ? op - 0x8b : op - 0x99;
         if (which <= 6) { /* abs neg ceil floor trunc nearest sqrt */
-            if (which >= 2) die("float operation 0x%02x needs libm; not supported", op);
-            op_unary(t, t, t == T_F32 ? (which == 0 ? "w2c_f32_abs(%s)" : "w2c_f32_neg(%s)")
-                                      : (which == 0 ? "w2c_f64_abs(%s)" : "w2c_f64_neg(%s)"), 0, 1);
+            static const char *const f32[7] = {"w2c_f32_abs(%s)", "w2c_f32_neg(%s)", "w2c_f32_ceil(%s)",
+                                               "w2c_f32_floor(%s)", "w2c_f32_trunc(%s)", "w2c_f32_nearest(%s)",
+                                               "w2c_f32_sqrt(%s)"};
+            static const char *const f64[7] = {"w2c_f64_abs(%s)", "w2c_f64_neg(%s)", "w2c_f64_ceil(%s)",
+                                               "w2c_f64_floor(%s)", "w2c_f64_trunc(%s)", "w2c_f64_nearest(%s)",
+                                               "w2c_f64_sqrt(%s)"};
+            op_unary(t, t, t == T_F32 ? f32[which] : f64[which], 0, 1);
         } else if (which <= 10 || which == 13) {
             static const char *const ops[4] = {"+", "-", "*", "/"};
             Val b = pop_val(t), a;

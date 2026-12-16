@@ -198,6 +198,74 @@ static inline double w2c_f64_copysign(double x, double y) {
     return w2c_f64_from_bits((w2c_f64_bits(x) & UINT64_C(0x7fffffffffffffff)) | (w2c_f64_bits(y) & UINT64_C(0x8000000000000000)));
 }
 
+/* The square root and the roundings to an integral value, exact as IEEE 754
+ * defines them and wasm requires, still without libm: the square root bit by
+ * bit (the restoring method of fdlibm's e_sqrt.c, on one 64-bit word), the
+ * roundings by the bits. A NaN operand gives a quiet NaN. The f32 forms go
+ * through f64, which is exact: every float is a double, an integral float
+ * result is the double one, and a correctly rounded double square root
+ * rounds correctly to float (53 >= 2 * 24 + 2). */
+static inline double w2c_f64_sqrt(double x) {
+    uint64_t b = w2c_f64_bits(x), m, q = 0, s = 0, r, t;
+    int e;
+    if (x != x) return x + x;
+    if ((b & UINT64_C(0x7fffffffffffffff)) == 0) return x; /* +0, -0 */
+    if (b >> 63) return w2c_f64_from_bits(UINT64_C(0x7ff8000000000000)); /* negative: NaN */
+    e = (int)((b >> 52) & 0x7ff);
+    if (e == 0x7ff) return x; /* +inf */
+    m = b & UINT64_C(0x000fffffffffffff);
+    if (e == 0) { /* subnormal: normalize */
+        e = 1;
+        while (!(m & (UINT64_C(1) << 52))) { m <<= 1; e--; }
+    } else {
+        m |= UINT64_C(1) << 52;
+    }
+    e -= 1023;
+    if (e & 1) { m <<= 1; e--; } /* an even exponent: sqrt(m * 2^e) = sqrt(m) * 2^(e/2) */
+    m <<= 1;
+    /* 54 result bits: the 53 of the result, then the rounding bit. */
+    for (r = UINT64_C(1) << 53; r != 0; r >>= 1) {
+        t = s + r;
+        if (t <= m) { s = t + r; m -= t; q += r; }
+        m <<= 1;
+    }
+    /* No square root of a double lies exactly halfway between two doubles,
+     * so to nearest is the rounding bit added; a carry moves the exponent. */
+    return w2c_f64_from_bits(((uint64_t)(e / 2 + 1022) << 52) + (q >> 1) + (q & 1));
+}
+static inline double w2c_f64_trunc(double x) {
+    uint64_t b = w2c_f64_bits(x);
+    int e = (int)((b >> 52) & 0x7ff) - 1023;
+    if (e == 1024) return x + x;  /* inf, NaN */
+    if (e >= 52) return x;        /* already integral */
+    if (e < 0) return w2c_f64_from_bits(b & UINT64_C(0x8000000000000000)); /* |x| < 1: a zero of x's sign */
+    return w2c_f64_from_bits(b & ~(UINT64_C(0x000fffffffffffff) >> e));
+}
+static inline double w2c_f64_floor(double x) {
+    double t = w2c_f64_trunc(x);
+    return (t != x && x < 0) ? t - 1.0 : t;
+}
+static inline double w2c_f64_ceil(double x) {
+    double t = w2c_f64_trunc(x);
+    return (t != x && x > 0) ? t + 1.0 : t;
+}
+static inline double w2c_f64_nearest(double x) {
+    uint64_t b = w2c_f64_bits(x);
+    int e = (int)((b >> 52) & 0x7ff) - 1023;
+    double r;
+    if (e == 1024) return x + x;
+    if (e >= 52) return x;
+    /* |x| < 2^52: adding 2^52 rounds to an integer, ties to even (the default
+     * rounding; strict IEEE arithmetic: the C flags never allow reassociation). */
+    r = (w2c_f64_abs(x) + 4503599627370496.0) - 4503599627370496.0;
+    return w2c_f64_copysign(r, x);
+}
+static inline float w2c_f32_sqrt(float x) { return (float)w2c_f64_sqrt((double)x); }
+static inline float w2c_f32_trunc(float x) { return (float)w2c_f64_trunc((double)x); }
+static inline float w2c_f32_floor(float x) { return (float)w2c_f64_floor((double)x); }
+static inline float w2c_f32_ceil(float x) { return (float)w2c_f64_ceil((double)x); }
+static inline float w2c_f32_nearest(float x) { return (float)w2c_f64_nearest((double)x); }
+
 /* ---- the module --------------------------------------------------------- */
 
 /* Initializes memory, globals and data, then runs the start function and
