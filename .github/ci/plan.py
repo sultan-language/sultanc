@@ -52,7 +52,8 @@ Environment:
 
 Outputs (strings; matrices are JSON {"include": [...]}):
   tier, docs, native, native_matrix, llvm, llvm_matrix,
-  expected (JSON list of the jobs that must succeed)
+  expected (JSON list of the jobs that must succeed),
+  expected_tests (JSON list of the test results the test jobs must upload)
 
 Each matrix entry is one host's pipeline: the host's fields, the build mode
 (build: from the previous compiler; seed: from the seed), its test modules
@@ -348,6 +349,12 @@ def main():
     native = {"include": [pipeline("native", h, mode, modules, full) for h in HOSTS if h in native_hosts]}
     llvm = {"include": [pipeline("llvm", h, mode, modules, full) for h in HOSTS if h in llvm_hosts]}
 
+    # The result every planned test job uploads (host.yml): the gate fails
+    # when one is missing, so a test job that did not run never reads as a
+    # pass.
+    expected_tests = [f"tests-{e['route']}-{e['host']}-{t['module']}"
+                      for m in (native, llvm) for e in m["include"] for t in json.loads(e["tests"])]
+
     run_docs = tier in ("docs", "full") or docs_changed
     expected = ["plan", "lint"]
     if run_docs:
@@ -365,6 +372,7 @@ def main():
         "llvm": json.dumps(bool(llvm["include"])),
         "llvm_matrix": json.dumps(llvm),
         "expected": json.dumps(expected),
+        "expected_tests": json.dumps(expected_tests),
     }
     write("GITHUB_OUTPUT", "".join(f"{k}={v}\n" for k, v in outputs.items()))
 

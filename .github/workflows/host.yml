@@ -143,7 +143,9 @@ jobs:
   tests:
     name: Tests / ${{ matrix.module }}
     needs: build
-    if: inputs.tests != '[]'
+    # Explicit: the default success() also skips a job when a job earlier in
+    # the chain was skipped (sdk, outside the llvm route).
+    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests != '[]' }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 200 || 140 }}
     strategy:
@@ -207,7 +209,7 @@ jobs:
     # that last changed it build). No test runs here.
     name: Fixpoint
     needs: build
-    if: inputs.fixpoint
+    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.fixpoint }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 180
     env:
@@ -243,7 +245,7 @@ jobs:
     # LLVM-enabled compiler (its artifact; no rebuild of it).
     name: Cross-target compilers
     needs: build
-    if: inputs.cross
+    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.cross }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 150
     steps:
@@ -277,7 +279,7 @@ jobs:
   cross-run:
     name: Cross run / ${{ matrix.host }}
     needs: cross
-    if: inputs.cross
+    if: ${{ !cancelled() && needs.cross.result == 'success' && inputs.cross }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:

@@ -139,6 +139,7 @@ jobs:
       llvm: ${{ steps.plan.outputs.llvm }}
       llvm_matrix: ${{ steps.plan.outputs.llvm_matrix }}
       expected: ${{ steps.plan.outputs.expected }}
+      expected_tests: ${{ steps.plan.outputs.expected_tests }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -308,10 +309,13 @@ jobs:
         run: python3 .github/ci/summary.py results
       - name: Gate
         # Every planned job must succeed; a job the plan left out must be
-        # skipped. Without a plan nothing is known, so the gate fails.
+        # skipped; every planned test module must have left its result (a
+        # pipeline whose test jobs were skipped still reads as a success).
+        # Without a plan nothing is known, so the gate fails.
         env:
           RESULTS: ${{ toJSON(needs) }}
           EXPECTED: ${{ needs.plan.outputs.expected }}
+          EXPECTED_TESTS: ${{ needs.plan.outputs.expected_tests }}
         run: |
           python3 - <<'EOF'
           import json, os, sys
@@ -327,10 +331,15 @@ jobs:
                   bad[job] = f"{result} (planned)"
               elif job not in expected and result != "skipped":
                   bad[job] = f"{result} (not planned)"
+          tests = json.loads(os.environ.get("EXPECTED_TESTS") or "[]")
+          missing = [t for t in tests if not os.path.isfile(os.path.join("results", t, "tests-result.json"))]
+          if missing:
+              bad["test modules without a result"] = missing
           if bad:
               print("failed jobs:", bad)
               sys.exit(1)
           print("planned jobs passed:", sorted(expected))
+          print("planned test modules with a result:", len(tests))
           print("not planned (skipped):", sorted(set(needs) - expected))
           EOF
 
