@@ -1,8 +1,9 @@
 # One host's pipeline in one root (native or llvm), called by ci.yml as a job
-# of its own per host: the host's compiler, then at once its two test
-# branches (compiled: the tests built as executables and run, with the
-# runner's suites and iSpeak; interp: the run and differential tests under
-# `sultanc run`), each split into the test modules, and its fixpoint. Every
+# of its own per host: the host's compiler, then at once its fixpoint and its
+# two roots, each with its test modules under it: Compiler (a program built
+# and run, then each module's tests built as executables and run, with the
+# runner's suites and iSpeak) and Interpreter (a program under `sultanc run`,
+# then each module's run and differential tests under it). Every
 # job here waits only for this host's compiler, so a host's tests start as
 # soon as it exists, whatever the other hosts are doing.
 #
@@ -127,30 +128,12 @@ jobs:
         env:
           TARGET: ${{ inputs.cross_target }}
         run: Copy-Item "build\cross\$env:TARGET\sultanc.exe" build\sultanc.exe
-      - name: Smoke
-        # The compiler checks, interprets and builds a program before any test
-        # job starts. An artifact keeps no file modes.
-        if: inputs.script != 'windows'
-        run: |
-          chmod +x build/sultanc
-          build/sultanc version
-          build/sultanc check examples/en/basics/hello.sn
-          build/sultanc run examples/en/basics/hello.sn
-          build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
-          build/ci-smoke-hello
-      - name: Smoke (Windows)
-        if: inputs.script == 'windows'
-        shell: pwsh
-        run: |
-          function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
-          & build\sultanc.exe version; Check version
-          & build\sultanc.exe check examples/en/basics/hello.sn; Check check
-          & build\sultanc.exe run examples/en/basics/hello.sn; Check run
       - name: Keep the compiler for the next build
         # The previous compiler of the next push to main and of the pull
         # requests based on this commit; their own tests check what it builds.
         if: inputs.route == 'native' && (github.event_name == 'push' || github.event_name == 'schedule')
         run: |
+          chmod +x build/sultanc
           mkdir -p ci-previous
           cp build/sultanc ci-previous/sultanc
       - name: Cache the compiler
@@ -168,12 +151,92 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  compiled:
-    name: Compiled / ${{ matrix.module }}
+  compiler:
+    # The compiler root: the compiler builds a program into an executable
+    # that runs, before its test modules start.
+    name: Compiler
     needs: build
     # Explicit: the default success() also skips a job when a job earlier in
     # the chain was skipped (sdk, outside the llvm root).
-    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests_compiled != '[]' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        if: inputs.sdk
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: This host's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-${{ inputs.route }}-${{ inputs.host }}
+          path: build
+      - name: Check, build and run a program
+        if: inputs.script != 'windows'
+        run: |
+          chmod +x build/sultanc
+          build/sultanc version
+          build/sultanc check examples/en/basics/hello.sn
+          build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
+          build/ci-smoke-hello
+      - name: Check, build and run a program (Windows)
+        if: inputs.script == 'windows'
+        shell: pwsh
+        run: |
+          function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
+          & build\sultanc.exe version; Check version
+          & build\sultanc.exe check examples/en/basics/hello.sn; Check check
+          & build\sultanc.exe examples/en/basics/hello.sn -o build\ci-smoke-hello.exe; Check build
+          & build\ci-smoke-hello.exe; Check run
+
+  interpreter:
+    # The interpreter root: the compiler runs a program under `sultanc run`,
+    # before its test modules start.
+    name: Interpreter
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        if: inputs.sdk
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: This host's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-${{ inputs.route }}-${{ inputs.host }}
+          path: build
+      - name: Run a program under the interpreter
+        if: inputs.script != 'windows'
+        run: |
+          chmod +x build/sultanc
+          build/sultanc version
+          build/sultanc run examples/en/basics/hello.sn
+      - name: Run a program under the interpreter (Windows)
+        if: inputs.script == 'windows'
+        shell: pwsh
+        run: |
+          function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
+          & build\sultanc.exe version; Check version
+          & build\sultanc.exe run examples/en/basics/hello.sn; Check run
+
+  compiled:
+    name: Compiler / ${{ matrix.module }}
+    needs: compiler
+    if: ${{ !cancelled() && needs.compiler.result == 'success' && inputs.tests_compiled != '[]' }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 200 || 140 }}
     strategy:
@@ -234,9 +297,9 @@ jobs:
           if-no-files-found: ignore
 
   interp:
-    name: Interp / ${{ matrix.module }}
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests_interp != '[]' }}
+    name: Interpreter / ${{ matrix.module }}
+    needs: interpreter
+    if: ${{ !cancelled() && needs.interpreter.result == 'success' && inputs.tests_interp != '[]' }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 200 || 140 }}
     strategy:
