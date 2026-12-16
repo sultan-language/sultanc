@@ -2,14 +2,14 @@
 """The cross-host summary of a CI run (the workflow's summary job).
 
 Arguments: the directory the test-result artifacts were downloaded into
-(one tests-<route>-<host>-<part>/ directory per test job, each holding the
-tests-result.json written by tools/tests/ci_run.sh).
+(one tests-<route>-<host>-<module>/ directory per test job, each holding
+the tests-result.json written by tools/tests/ci_run.sh).
 Environment: RESULTS, the workflow's `needs` context as JSON; TIER and
 EXPECTED, the plan's tier and planned jobs (plan.py), so a job the plan left
 out reads "not planned", never as a pass or a failure.
 
 Writes to $GITHUB_STEP_SUMMARY (else stdout): the result of every job, then
-one row per host and route with the test totals. Standard library only.
+one row per route, host and test module with the test totals. Standard library only.
 """
 
 import json

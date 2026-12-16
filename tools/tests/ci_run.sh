@@ -92,6 +92,12 @@ case "$PART" in
   ''|1|2|3) export SULTANC_TEST_PART="$PART" ;;
   *) echo "ci_run.sh: SULTANC_TEST_PART must be 1, 2 or 3, or empty for every part" >&2; exit 2 ;;
 esac
+# CI's test modules (.github/ci/plan.py, TEST_MODULES): SULTANC_TEST_MODULE
+# names the module (in the result and the job summary), and the runner runs
+# the tests under SULTANC_TEST_PATHS (tests/runner/common.sn,
+# مسارات_التشغيل); SULTANC_TEST_ISPEAK=skip leaves iSpeak out of every
+# module but its own.
+MODULE=${SULTANC_TEST_MODULE:-}
 
 OUT=build/tests-ci
 RESULT=build/tests-result.json
@@ -221,7 +227,7 @@ done
 cat > "$RESULT" <<EOF
 {"executed": $executed, "passed": $passed, "failed": $failed,
  "skipped": $skipped, "compile_only": $compile_only,
- "target": $(json_string "$TARGET"), "part": $(json_string "$PART"), "errors": [$errors_json],
+ "target": $(json_string "$TARGET"), "part": $(json_string "$PART"), "module": $(json_string "$MODULE"), "errors": [$errors_json],
  "seconds": {"runner_build": $t_runner_build, "runner": $t_runner, "ispeak": $t_ispeak},
  "suites": {"runner": {"built": $runner_built, "exit": $runner_rc, "executed": $r_exec, "passed": $r_pass, "failed": $r_fail, "skipped": $r_skip, "compile_only": $r_compile},
             "ispeak": {"exit": $ispeak_rc, "executed": $i_exec, "passed": $i_pass, "failed": $i_fail, "skipped": $i_skip, "compile_only": $i_compile}}}
@@ -232,7 +238,7 @@ cat "$RESULT"
 # (docs/en/contributing/tests.md, "Timings").
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
-    echo "#### Test time ($TARGET${PART:+, part $PART})"
+    echo "#### Test time ($TARGET${PART:+, part $PART}${MODULE:+, $MODULE})"
     echo
     echo "runner build ${t_runner_build}s, runner ${t_runner}s, iSpeak ${t_ispeak}s"
     if [ -f "$OUT/timings.tsv" ]; then

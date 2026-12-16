@@ -91,6 +91,60 @@
     أرجع نتيجة.فشل(«sultanc test runner: SULTANC_TEST_PART must be 1, 2 or 3, or empty for every part»);
 }
 
+// The test paths this run covers: SULTANC_TEST_PATHS, paths relative to
+// tests/en/ and tests/ar/ separated by spaces (`language/traits stdlib/fmt`),
+// or لا_شيء when unset or empty. A path names a directory and everything in
+// it; a path ending in `*` names every directory whose name starts with it
+// (`compiler/c_import*`). The word `runner` adds the runner's own suites.
+// CI runs one job per test module, each with its paths (.github/ci/plan.py,
+// TEST_MODULES); it replaces SULTANC_TEST_PART there.
+عام عرف مسارات_التشغيل(): اختياري متجه نص {
+    ليكن اسم: نص = «SULTANC_TEST_PATHS»;
+    ليكن فارغ: نص = «»;
+    ليكن النص: نص = قيمة_متغير_بيئة_أو(&اسم, &فارغ);
+    ليكن الأجزاء: متجه نص = قسم_بالفراغات(&النص);
+    إذا ((الطول(الأجزاء) مثل طبيعي) == 0) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود(الأجزاء);
+}
+
+// Whether a discovered test file (tests/en/… or tests/ar/…) is under one of
+// المسارات (مسارات_التشغيل).
+عام عرف ضمن_مسارات_التشغيل(الملف: &نص, المسارات: &متجه نص): منطقي {
+    ليكن اللغتان: متجه نص = [«tests/en/», «tests/ar/»];
+    ليكن نجمة: نص = «*»;
+    ليكن شرطة: نص = «/»;
+    ليكن ل: متغير طبيعي = 0;
+    طالما (ل < 2) {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(*المسارات) مثل طبيعي)) {
+            ليكن المسار: &نص = &(*المسارات)[ف];
+            ليكن البادئة: متغير نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(المسار)]);
+            إذا (ينتهي_بـ(المسار, &نجمة)) {
+                طابق مقطع_نص(المسار, 0, (الطول(*المسار) مثل طبيعي) - 1) مع
+                | اختياري.موجود(الجذر) -> { البادئة := اجمع_نصوص(&[استنسخ(&اللغتان[ل]), الجذر]); }
+                | اختياري.لا_شيء -> { };
+            } وإلا {
+                البادئة := اجمع_نصوص(&[استنسخ(&البادئة), استنسخ(&شرطة)]);
+            };
+            إذا (يبدأ_بـ(الملف, &البادئة)) { أرجع صواب; };
+            ف := ف + 1;
+        }
+        ل := ل + 1;
+    }
+    أرجع خطأ;
+}
+
+// Whether مسارات_التشغيل asks for the runner's own suites.
+عام عرف مسارات_تطلب_المشغل(المسارات: &متجه نص): منطقي {
+    ليكن الكلمة: نص = «runner»;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المسارات) مثل طبيعي)) {
+        إذا (نصان_متساويان(&(*المسارات)[ف], &الكلمة)) { أرجع صواب; };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
 // The limit of one test's commands: its own `// مهلة: N` when that is
 // longer than the default, else the default (0, no limit, stays 0). A test
 // that is slow by design (one that runs the compiler's analysis many times

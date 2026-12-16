@@ -6,24 +6,22 @@
 # previous compiler (N-1): the cached compiler of the base commit, or Stage1
 # from the committed seed on a cold runner. A pull request and a push to main
 # get fast, selected checks (a CI-only or documentation change runs no test
-# part); the whole suite, the self-host fixpoint, the seed check and the wide
+# module); every module, the self-host fixpoint, the seed check and the wide
 # matrix run in the full tier, nightly and at promotion, which qualifies a
 # commit for beta; the bootstrap chain (chain.yml) runs only by hand.
 #
 #   trigger                         tier     runs
-#   pull request into main          pr       PR check. Build / linux-x86_64:
-#                                            one build from the previous
-#                                            compiler, a smoke run, and only
-#                                            the test parts its changes reach
-#                                            (plan.py, TEST_RULES; the whole
-#                                            suite when unsure); plus the hosts
-#                                            of the components it changes
-#                                            (plan.py, COMPONENTS)
+#   pull request into main          pr       PR check: the native route on
+#                                            linux-x86_64 (one build from the
+#                                            previous compiler, a smoke run)
+#                                            and only the test modules its
+#                                            changes reach (plan.py,
+#                                            TEST_TRIGGERS; every module when
+#                                            unsure); plus the hosts and the
+#                                            LLVM route of the components it
+#                                            changes (plan.py, COMPONENTS)
 #   push to main                    main     Main check: planned as a pull
-#                                            request (one build, a smoke run,
-#                                            the test parts its changes reach,
-#                                            the hosts of the components it
-#                                            changes); caches the compiler for
+#                                            request; caches the compiler for
 #                                            the next push and the pull
 #                                            requests based on the commit
 #   documentation-only change       docs     docs check only (no compiler build)
@@ -39,33 +37,26 @@
 # The full tier is every check this workflow has:
 #   lint         workflows (actionlint), CI shell scripts (shellcheck), Python helpers
 #   docs         every relative Markdown link resolves (docs_check.py)
-#   seed         the seed route with only a C compiler (no LLVM): macos-arm64
-#                builds its compiler once (Stage1, then S2); the hosts
-#                without a Native backend build Stage1
-#   llvm-sdk     the pinned LLVM SDK (.github/ci/llvm.lock), cached on
-#                llvm.lock alone
-#   llvm         linux-x86_64 builds its LLVM-enabled compiler once from the
-#                seed (Stage1, then S2)
-#   fixpoint     from each built compiler, while its tests run: S2 builds S3,
-#                S3 == S2; on linux-x86_64 also the LLVM fixpoint, the
-#                cross-backend equality and the seed check
-#   cross        linux-x86_64's compiler builds the compilers of the hosts
-#                without a Native backend
-#   cross-run    the cross-built compilers run on their hosts (version,
-#                check, run)
-#   *-tests      the test suite, apart from the build that made the compiler
-#                (build-tests, seed-tests, llvm-tests): that job uploads its
-#                compiler and three parallel jobs per host each run one part
-#                (SULTANC_TEST_PART 1, 2, 3; split by test area;
-#                docs/en/contributing/tests.md, "Parts"); a pull request and
-#                a push to main run only the parts their changes reach; the
-#                full tier runs the whole suite once per tested host:
-#                linux-x86_64 on its LLVM-enabled compiler (llvm-tests),
-#                macos-arm64 on its Native one (seed-tests)
-#   summary      the plan, one table of every host and route, and the gate:
-#                every planned job must succeed and every job left out of the
-#                plan must be skipped, so skipped, failed and passed stay
-#                distinct (a skip is never reported as a pass)
+#   native       the native route: one pipeline per host (host.yml), each
+#                building its compiler from the seed (Stage1, then S2; Stage1
+#                only on a host without a Native backend), then at once its
+#                test modules and its fixpoint (S2 builds S3, S3 == S2)
+#   llvm         the LLVM route: one pipeline per host whose script builds the
+#                LLVM-enabled compiler (the pinned SDK, .github/ci/llvm.lock,
+#                cached on llvm.lock alone; then the compiler from the seed),
+#                then at once its test modules and its fixpoint (with the LLVM
+#                fixpoint and the cross-backend equality); on linux-x86_64 also
+#                the seed check and the cross-target compilers of the hosts
+#                without a Native backend, which then run on those hosts
+#   tests        in each pipeline, one job per test module (plan.py,
+#                TEST_MODULES: the module of the compiler the tests test, the
+#                same modules on every host), started as soon as that host's
+#                compiler exists; a pull request and a push to main run only
+#                the modules their changes reach
+#   summary      the plan, one table of every pipeline and test module, and
+#                the gate: every planned job must succeed and every job left
+#                out of the plan must be skipped, so skipped, failed and
+#                passed stay distinct (a skip is never reported as a pass)
 #   qualified    with qualify: the commit status, when the full tier passed
 #
 # A superseded pull-request run is cancelled (the newest push is the one that
@@ -143,28 +134,19 @@ jobs:
     outputs:
       tier: ${{ steps.plan.outputs.tier }}
       docs: ${{ steps.plan.outputs.docs }}
-      build: ${{ steps.plan.outputs.build }}
-      build_matrix: ${{ steps.plan.outputs.build_matrix }}
-      seed: ${{ steps.plan.outputs.seed }}
-      seed_matrix: ${{ steps.plan.outputs.seed_matrix }}
-      fixpoint: ${{ steps.plan.outputs.fixpoint }}
-      fixpoint_matrix: ${{ steps.plan.outputs.fixpoint_matrix }}
+      native: ${{ steps.plan.outputs.native }}
+      native_matrix: ${{ steps.plan.outputs.native_matrix }}
       llvm: ${{ steps.plan.outputs.llvm }}
       llvm_matrix: ${{ steps.plan.outputs.llvm_matrix }}
-      cross: ${{ steps.plan.outputs.cross }}
-      cross_run_matrix: ${{ steps.plan.outputs.cross_run_matrix }}
-      build_tests: ${{ steps.plan.outputs.build_tests }}
-      build_tests_matrix: ${{ steps.plan.outputs.build_tests_matrix }}
-      seed_tests: ${{ steps.plan.outputs.seed_tests }}
-      seed_tests_matrix: ${{ steps.plan.outputs.seed_tests_matrix }}
-      llvm_tests: ${{ steps.plan.outputs.llvm_tests }}
-      llvm_tests_matrix: ${{ steps.plan.outputs.llvm_tests_matrix }}
       expected: ${{ steps.plan.outputs.expected }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
-          sparse-checkout: .github
+          # tests/: the plan checks that every test is in one test module.
+          sparse-checkout: |
+            .github
+            tests
       - name: Changed files
         # From the API, so the plan needs no history. Unknown (an error, a
         # new branch, a list the API truncates) plans every component, never
@@ -249,451 +231,64 @@ jobs:
       - name: Relative links resolve
         run: python3 .github/ci/docs_check.py .
 
-  build:
-    name: Build / ${{ matrix.host }}
+  native:
+    # The native route: one pipeline per host (host.yml), each its build, then
+    # at once its test modules and fixpoint; no host waits for another.
+    name: Native ${{ matrix.host }}
     needs: [plan, lint]
-    if: needs.plan.outputs.build == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 180
+    if: needs.plan.outputs.native == 'true'
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.build_matrix) }}
-    env:
-      # The previous compiler: the one the push of the base commit cached
-      # (this job); without it build.sh starts from the seed.
-      SULTANC_PREVIOUS: ci-previous/sultanc
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-          # The seed check finds the commit that last changed the seed.
-          fetch-depth: ${{ matrix.script == 'windows' && '0' || '1' }}
-      - name: Compiler of the base commit
-        if: matrix.native
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ci-previous/sultanc
-          key: sultanc-${{ matrix.host }}-${{ github.event.pull_request.base.sha || github.event.before || 'none' }}
-      - name: Compiler from the previous compiler
-        if: matrix.script != 'windows'
-        timeout-minutes: 80
-        run: sh .github/ci/${{ matrix.script }}.sh build
-      - name: Stage1 from the seed (MSVC, clang-cl, MinGW)
-        if: matrix.script == 'windows'
-        timeout-minutes: 100
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 seed
-      - name: Smoke
-        # The built compiler checks, interprets and builds a program before any
-        # test job starts.
-        if: matrix.native
-        run: |
-          build/sultanc version
-          build/sultanc check examples/en/basics/hello.sn
-          build/sultanc run examples/en/basics/hello.sn
-          build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
-          build/ci-smoke-hello
-      - name: Keep the compiler for the next build
-        # The previous compiler of the next push to main and of the pull
-        # requests based on this commit; their own tests check what it builds.
-        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
-        run: |
-          mkdir -p ci-previous
-          cp build/sultanc ci-previous/sultanc
-      - name: Cache the compiler
-        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ci-previous/sultanc
-          key: sultanc-${{ matrix.host }}-${{ inputs.ref || github.sha }}
-      - name: Upload compiler
-        # For the test parts (build-tests).
-        if: matrix.native
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sultanc-build-${{ matrix.host }}
-          path: build/sultanc
-          retention-days: 7
-          if-no-files-found: error
-
-  seed:
-    name: Seed / ${{ matrix.host }}
-    needs: [plan, lint]
-    if: needs.plan.outputs.seed == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 320 || 210 }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.seed_matrix) }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-          # The seed check finds the commit that last changed the seed.
-          fetch-depth: ${{ matrix.script == 'windows' && '0' || '1' }}
-      - name: Compiler from the seed
-        # One build (Stage1, then S2); the fixpoint job checks it apart,
-        # while its tests run. Stage1 only on a host without a Native backend.
-        if: matrix.script != 'windows'
-        timeout-minutes: 80
-        run: sh .github/ci/${{ matrix.script }}.sh seed-compiler
-      - name: Stage1 from the seed (MSVC, clang-cl, MinGW)
-        if: matrix.script == 'windows'
-        timeout-minutes: 120
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 seed
-      - name: Keep the compiler for pull requests
-        # The previous compiler of the pull requests based on this commit; it
-        # only builds their compiler, which their own tests then check.
-        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
-        run: |
-          mkdir -p ci-previous
-          cp build/sultanc ci-previous/sultanc
-      - name: Cache the compiler
-        if: matrix.native && (github.event_name == 'push' || github.event_name == 'schedule')
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ci-previous/sultanc
-          key: sultanc-${{ matrix.host }}-${{ inputs.ref || github.sha }}
-      - name: Upload compiler
-        # For the test parts (seed-tests).
-        if: matrix.native
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sultanc-seed-${{ matrix.host }}
-          path: build/sultanc
-          retention-days: 7
-          if-no-files-found: error
-
-  llvm-sdk:
-    name: LLVM SDK / ${{ matrix.host }}
-    needs: [plan, lint]
-    if: needs.plan.outputs.llvm == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.llvm_matrix) }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: LLVM SDK cache
-        id: cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          lookup-only: true
-      - name: Build the LLVM SDK
-        if: steps.cache.outputs.cache-hit != 'true'
-        timeout-minutes: 110
-        run: sh .github/ci/${{ matrix.script }}.sh llvm-sdk
+      matrix: ${{ fromJSON(needs.plan.outputs.native_matrix) }}
+    uses: ./.github/workflows/host.yml
+    with:
+      route: native
+      host: ${{ matrix.host }}
+      runner: ${{ matrix.runner }}
+      script: ${{ matrix.script }}
+      native: ${{ matrix.native }}
+      mode: ${{ matrix.mode }}
+      tests: ${{ matrix.tests }}
+      fixpoint: ${{ matrix.fixpoint }}
+      seed_check: ${{ matrix.seed_check }}
+      cross: ${{ matrix.cross }}
+      cross_run: ${{ matrix.cross_run }}
+      upload: ${{ matrix.upload }}
+      extended: ${{ inputs.extended || false }}
+      ref: ${{ inputs.ref || '' }}
 
   llvm:
-    name: LLVM / ${{ matrix.host }}
-    needs: [plan, llvm-sdk]
+    # The LLVM route: one pipeline per host whose script builds the
+    # LLVM-enabled compiler (host.yml), each its SDK and build, then at once
+    # its test modules and fixpoint; linux-x86_64's also builds the
+    # cross-target compilers and runs them on their hosts.
+    name: LLVM ${{ matrix.host }}
+    needs: [plan, lint]
     if: needs.plan.outputs.llvm == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 390 || 300 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.llvm_matrix) }}
-    env:
-      SULTANC_PREVIOUS: ci-previous/sultanc
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: LLVM SDK
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: Compiler of the base commit
-        if: matrix.mode == 'build'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ci-previous/sultanc
-          key: sultanc-${{ matrix.host }}-${{ github.event.pull_request.base.sha || github.event.before || 'none' }}
-      - name: LLVM-enabled compiler
-        # build: from the previous compiler (a pull request or push that
-        # changes the LLVM provider); seed: one build from the seed (the full
-        # tier: no previous compiler is restored).
-        timeout-minutes: 80
-        run: sh .github/ci/${{ matrix.script }}.sh llvm-build
-      - name: Upload compiler
-        # For the test parts (llvm-tests), the fixpoint and the cross job.
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sultanc-llvm-${{ matrix.host }}
-          path: build/sultanc
-          retention-days: 7
-          if-no-files-found: error
-
-  fixpoint:
-    # The self-host fixpoint of each compiler the full tier tests, from that
-    # compiler's own artifact, while its tests run: S2 builds S3, S3 == S2;
-    # with the LLVM-enabled compiler also the LLVM fixpoint, the cross-backend
-    # equality and the seed check (the committed seed equals what the sources
-    # of the commit that last changed it build). No test runs here.
-    name: Fixpoint / ${{ matrix.host }}
-    needs: [plan, seed, llvm]
-    if: ${{ !cancelled() && needs.plan.outputs.fixpoint == 'true' }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.fixpoint_matrix) }}
-    env:
-      SULTANC_FIXPOINT_COMPILER: ci-fixpoint/sultanc
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-          # The seed check finds the commit that last changed the seed.
-          fetch-depth: ${{ matrix.seed_check && '0' || '1' }}
-      - name: LLVM SDK
-        if: matrix.llvm
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: The compiler under test
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: ${{ matrix.artifact }}
-          path: ci-fixpoint
-      - name: Fixpoint
-        timeout-minutes: 150
-        run: sh .github/ci/${{ matrix.script }}.sh fixpoint
-      - name: Seed is reproducible
-        if: matrix.seed_check
-        timeout-minutes: 30
-        run: sh .github/ci/${{ matrix.script }}.sh seed-check
-
-  cross:
-    # The compilers of the hosts without a Native backend, built by the full
-    # tier's LLVM-enabled compiler (its artifact; no rebuild of it).
-    name: Cross-target compilers / linux-x86_64
-    needs: [plan, llvm]
-    if: needs.plan.outputs.cross == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: LLVM SDK
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: The LLVM-enabled compiler
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-llvm-linux-x86_64
-          path: build
-      - name: Cross-target compilers
-        timeout-minutes: 120
-        run: |
-          chmod +x build/sultanc
-          sh .github/ci/linux.sh cross
-      - name: Upload cross-target compilers
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sultanc-cross
-          path: build/cross
-          retention-days: 7
-          if-no-files-found: error
-
-  build-tests:
-    name: Build tests ${{ matrix.part }}/3 / ${{ matrix.host }}
-    needs: [plan, build]
-    if: needs.plan.outputs.build_tests == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.build_tests_matrix) }}
-    env:
-      SULTANC_TEST_PART: ${{ matrix.part }}
-      # skip: a pull request whose changes reach no iSpeak area (plan.py).
-      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: The build job's compiler
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-build-${{ matrix.host }}
-          path: build
-      - name: Tests, part ${{ matrix.part }}
-        # An artifact keeps no file modes.
-        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
-        run: |
-          chmod +x build/sultanc
-          sh .github/ci/${{ matrix.script }}.sh test
-      - name: Upload test results
-        if: always()
-        # Evidence only: a problem uploading it never fails the job.
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: tests-build-${{ matrix.host }}-${{ matrix.part }}
-          path: |
-            build/tests-result.json
-            build/tests-junit.xml
-            build/tests-ci/*.log
-            build/tests-ci/timings.tsv
-            build/ispeak-tests-*/summary.txt
-            build/ispeak-tests-*/*.log
-            build/ispeak-tests-*/*.diff
-            build/ispeak-tests-*/*.stderr
-            build/tests-sultanc/*.out
-            build/tests-sultanc/*.err
-          retention-days: 14
-          if-no-files-found: ignore
-
-  seed-tests:
-    name: Seed tests ${{ matrix.part }}/3 / ${{ matrix.host }}
-    needs: [plan, seed]
-    if: needs.plan.outputs.seed_tests == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.seed_tests_matrix) }}
-    env:
-      SULTANC_TEST_PART: ${{ matrix.part }}
-      # skip: a pull request whose changes reach no iSpeak area (plan.py).
-      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: The seed job's compiler
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-seed-${{ matrix.host }}
-          path: build
-      - name: Tests, part ${{ matrix.part }}
-        # An artifact keeps no file modes.
-        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
-        run: |
-          chmod +x build/sultanc
-          sh .github/ci/${{ matrix.script }}.sh test
-      - name: Upload test results
-        if: always()
-        # Evidence only: a problem uploading it never fails the job.
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: tests-seed-${{ matrix.host }}-${{ matrix.part }}
-          path: |
-            build/tests-result.json
-            build/tests-junit.xml
-            build/tests-ci/*.log
-            build/tests-ci/timings.tsv
-            build/ispeak-tests-*/summary.txt
-            build/ispeak-tests-*/*.log
-            build/ispeak-tests-*/*.diff
-            build/ispeak-tests-*/*.stderr
-            build/tests-sultanc/*.out
-            build/tests-sultanc/*.err
-          retention-days: 14
-          if-no-files-found: ignore
-
-  llvm-tests:
-    name: LLVM tests ${{ matrix.part }}/3 / ${{ matrix.host }}
-    needs: [plan, llvm]
-    if: needs.plan.outputs.llvm_tests == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.llvm_tests_matrix) }}
-    env:
-      SULTANC_TEST_PART: ${{ matrix.part }}
-      # skip: a pull request whose changes reach no iSpeak area (plan.py).
-      SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: LLVM SDK
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ matrix.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: The llvm job's compiler
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-llvm-${{ matrix.host }}
-          path: build
-      - name: Tests, part ${{ matrix.part }}
-        # An artifact keeps no file modes.
-        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
-        run: |
-          chmod +x build/sultanc
-          sh .github/ci/${{ matrix.script }}.sh test
-      - name: Upload test results
-        if: always()
-        # Evidence only: a problem uploading it never fails the job.
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: tests-llvm-${{ matrix.host }}-${{ matrix.part }}
-          path: |
-            build/tests-result.json
-            build/tests-junit.xml
-            build/tests-ci/*.log
-            build/tests-ci/timings.tsv
-            build/ispeak-tests-*/summary.txt
-            build/ispeak-tests-*/*.log
-            build/ispeak-tests-*/*.diff
-            build/ispeak-tests-*/*.stderr
-            build/tests-sultanc/*.out
-            build/tests-sultanc/*.err
-          retention-days: 14
-          if-no-files-found: ignore
-
-  cross-run:
-    name: Cross run / ${{ matrix.host }}
-    needs: [plan, cross]
-    if: needs.plan.outputs.cross == 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.cross_run_matrix) }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-cross
-          path: build/cross
-      - name: The compiler built for this host runs
-        if: matrix.script != 'windows'
-        timeout-minutes: 20
-        run: sh .github/ci/${{ matrix.script }}.sh cross-run
-      - name: The compiler built for this host runs
-        if: matrix.script == 'windows'
-        timeout-minutes: 20
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 cross-run
+    uses: ./.github/workflows/host.yml
+    with:
+      route: llvm
+      host: ${{ matrix.host }}
+      runner: ${{ matrix.runner }}
+      script: ${{ matrix.script }}
+      native: ${{ matrix.native }}
+      mode: ${{ matrix.mode }}
+      tests: ${{ matrix.tests }}
+      fixpoint: ${{ matrix.fixpoint }}
+      seed_check: ${{ matrix.seed_check }}
+      cross: ${{ matrix.cross }}
+      cross_run: ${{ matrix.cross_run }}
+      upload: ${{ matrix.upload }}
+      extended: ${{ inputs.extended || false }}
+      ref: ${{ inputs.ref || '' }}
 
   summary:
     name: Summary
     if: always()
-    needs: [plan, lint, docs, build, build-tests, seed, seed-tests, fixpoint, llvm-sdk, llvm, llvm-tests, cross, cross-run]
+    needs: [plan, lint, docs, native, llvm]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -745,7 +340,8 @@ jobs:
     # Only a full-tier run whose gate passed, and only when the caller asks.
     # `!cancelled()` replaces the implicit success(), which also requires
     # every earlier job in the chain to have succeeded: a job the plan leaves
-    # out (build in a full run) is skipped, and would skip this one with it.
+    # out (the llvm route in most pull requests) is skipped, and would skip
+    # this one with it.
     # The gate (summary) already decides what had to pass.
     if: ${{ !cancelled() && inputs.qualify && needs.plan.outputs.tier == 'full' && needs.summary.result == 'success' }}
     runs-on: ubuntu-24.04
