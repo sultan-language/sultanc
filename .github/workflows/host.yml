@@ -1,16 +1,17 @@
-# One host's pipeline in one build route, called by ci.yml once per host
-# (its native and llvm jobs, a matrix of this workflow): the compiler, then at
-# once its test modules, its fixpoint and, on the cross producer, the
-# cross-target compilers and their runs. Every job here waits only for this
-# host's build, so a host's tests start as soon as its compiler exists,
-# whatever the other hosts are doing.
+# One host's pipeline in one root (native or llvm), called by ci.yml as a job
+# of its own per host: the host's compiler, then at once its two test
+# branches (compiled: the tests built as executables and run, with the
+# runner's suites and iSpeak; interp: the run and differential tests under
+# `sultanc run`), each split into the test modules, and its fixpoint. Every
+# job here waits only for this host's compiler, so a host's tests start as
+# soon as it exists, whatever the other hosts are doing.
 #
-# The inputs are one entry of the plan's matrix (.github/ci/plan.py,
-# pipeline): the host, the route (native: the Native-backend compiler, or
-# Stage1 on a host without one; llvm: the LLVM-enabled compiler), the build
-# mode (build: from the previous compiler; seed: from the seed), the test
-# modules (one job each, the same modules on every host), and whether the
-# fixpoint, the seed check and the cross-target compilers run.
+# The inputs are one pipeline of the plan (.github/ci/plan.py, pipeline): the
+# host, the root, how the compiler comes (build: from the previous compiler;
+# seed: from the seed; root: the llvm root's, built on this host's system;
+# cross: cross-built by the llvm root, as a release builds it), the modules of
+# each branch (the same on every host), and whether the fixpoint and the seed
+# check run.
 name: SultanC host pipeline
 
 on:
@@ -20,14 +21,14 @@ on:
       host: {type: string, required: true}
       runner: {type: string, required: true}
       script: {type: string, required: true}
-      native: {type: boolean, required: true}
+      exe: {type: string, required: true}
       mode: {type: string, required: true}
-      tests: {type: string, required: true}
+      cross_target: {type: string, default: ''}
+      tests_compiled: {type: string, required: true}
+      tests_interp: {type: string, required: true}
       fixpoint: {type: boolean, default: false}
       seed_check: {type: boolean, default: false}
-      cross: {type: boolean, default: false}
-      cross_run: {type: string, default: '{"include": []}'}
-      upload: {type: boolean, default: false}
+      sdk: {type: boolean, default: false}
       extended: {type: boolean, default: false}
       ref: {type: string, default: ''}
 
@@ -37,7 +38,7 @@ permissions:
 jobs:
   sdk:
     name: LLVM SDK
-    if: inputs.route == 'llvm'
+    if: inputs.sdk
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 120
     steps:
@@ -52,14 +53,19 @@ jobs:
           key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
           lookup-only: true
       - name: Build the LLVM SDK
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' && inputs.script != 'windows'
         timeout-minutes: 110
         run: sh .github/ci/${{ inputs.script }}.sh llvm-sdk
+      - name: Build the LLVM SDK (Windows)
+        if: steps.cache.outputs.cache-hit != 'true' && inputs.script == 'windows'
+        timeout-minutes: 110
+        shell: pwsh
+        run: ./.github/ci/windows.ps1 llvm-sdk
 
   build:
-    name: Build
+    name: Compiler
     needs: sdk
-    # The SDK job runs only in the llvm route; a skipped one is fine.
+    # The SDK job runs only in the llvm root; a skipped one is fine.
     if: ${{ !cancelled() && (needs.sdk.result == 'success' || needs.sdk.result == 'skipped') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 320 || 210 }}
@@ -71,90 +77,111 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
-          # The Windows Stage1 build finds the commit that last changed the seed.
-          fetch-depth: ${{ inputs.script == 'windows' && '0' || '1' }}
       - name: LLVM SDK
-        if: inputs.route == 'llvm'
+        if: inputs.sdk && (inputs.mode == 'build' || inputs.mode == 'seed' || inputs.mode == 'root')
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/llvm-sdk-22.1.8
           key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
           fail-on-cache-miss: true
       - name: Compiler of the base commit
-        if: inputs.mode == 'build' && inputs.native
+        if: inputs.mode == 'build'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ci-previous/sultanc
           key: sultanc-${{ inputs.host }}-${{ github.event.pull_request.base.sha || github.event.before || 'none' }}
       - name: Compiler from the previous compiler
-        if: inputs.route == 'native' && inputs.mode == 'build' && inputs.script != 'windows'
+        if: inputs.route == 'native' && inputs.mode == 'build'
         timeout-minutes: 80
         run: sh .github/ci/${{ inputs.script }}.sh build
       - name: Compiler from the seed
-        # One build (Stage1, then S2); Stage1 only on a host without a
-        # Native backend. The fixpoint job checks it apart.
-        if: inputs.route == 'native' && inputs.mode == 'seed' && inputs.script != 'windows'
+        # One build (Stage1, then S2); the fixpoint job checks it apart.
+        if: inputs.route == 'native' && inputs.mode == 'seed'
         timeout-minutes: 80
         run: sh .github/ci/${{ inputs.script }}.sh seed-compiler
-      - name: Stage1 from the seed (MSVC, clang-cl, MinGW)
-        if: inputs.route == 'native' && inputs.script == 'windows'
-        timeout-minutes: 120
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 seed
       - name: LLVM-enabled compiler
-        # build mode: from the previous compiler; seed mode: from the seed
-        # (no previous compiler is restored).
-        if: inputs.route == 'llvm'
+        # build mode: from the previous compiler; seed mode: from the seed.
+        if: inputs.route == 'llvm' && (inputs.mode == 'build' || inputs.mode == 'seed')
         timeout-minutes: 80
         run: sh .github/ci/${{ inputs.script }}.sh llvm-build
+      - name: The llvm root's compiler
+        if: inputs.mode == 'root'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-llvm-root
+          path: build
+      - name: The compilers the llvm root cross-built
+        if: inputs.mode == 'cross'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-cross
+          path: build/cross
+      - name: This host's cross-built compiler
+        if: inputs.mode == 'cross' && inputs.script != 'windows'
+        env:
+          TARGET: ${{ inputs.cross_target }}
+        run: cp "build/cross/$TARGET/sultanc" build/sultanc
+      - name: This host's cross-built compiler (Windows)
+        if: inputs.mode == 'cross' && inputs.script == 'windows'
+        shell: pwsh
+        env:
+          TARGET: ${{ inputs.cross_target }}
+        run: Copy-Item "build\cross\$env:TARGET\sultanc.exe" build\sultanc.exe
       - name: Smoke
-        # The built compiler checks, interprets and builds a program before any
-        # test job starts.
-        if: inputs.native
+        # The compiler checks, interprets and builds a program before any test
+        # job starts. An artifact keeps no file modes.
+        if: inputs.script != 'windows'
         run: |
+          chmod +x build/sultanc
           build/sultanc version
           build/sultanc check examples/en/basics/hello.sn
           build/sultanc run examples/en/basics/hello.sn
           build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
           build/ci-smoke-hello
+      - name: Smoke (Windows)
+        if: inputs.script == 'windows'
+        shell: pwsh
+        run: |
+          function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
+          & build\sultanc.exe version; Check version
+          & build\sultanc.exe check examples/en/basics/hello.sn; Check check
+          & build\sultanc.exe run examples/en/basics/hello.sn; Check run
       - name: Keep the compiler for the next build
         # The previous compiler of the next push to main and of the pull
         # requests based on this commit; their own tests check what it builds.
-        if: inputs.route == 'native' && inputs.native && (github.event_name == 'push' || github.event_name == 'schedule')
+        if: inputs.route == 'native' && (github.event_name == 'push' || github.event_name == 'schedule')
         run: |
           mkdir -p ci-previous
           cp build/sultanc ci-previous/sultanc
       - name: Cache the compiler
-        if: inputs.route == 'native' && inputs.native && (github.event_name == 'push' || github.event_name == 'schedule')
+        if: inputs.route == 'native' && (github.event_name == 'push' || github.event_name == 'schedule')
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ci-previous/sultanc
           key: sultanc-${{ inputs.host }}-${{ inputs.ref || github.sha }}
       - name: Upload compiler
-        # For this host's test modules, fixpoint and cross-target compilers.
-        if: inputs.upload
+        # For this host's test modules and fixpoint.
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sultanc-${{ inputs.route }}-${{ inputs.host }}
-          path: build/sultanc
+          path: build/${{ inputs.exe }}
           retention-days: 7
           if-no-files-found: error
 
-  tests:
-    name: Tests / ${{ matrix.module }}
+  compiled:
+    name: Compiled / ${{ matrix.module }}
     needs: build
     # Explicit: the default success() also skips a job when a job earlier in
-    # the chain was skipped (sdk, outside the llvm route).
-    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests != '[]' }}
+    # the chain was skipped (sdk, outside the llvm root).
+    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests_compiled != '[]' }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 200 || 140 }}
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.tests) }}
+        include: ${{ fromJSON(inputs.tests_compiled) }}
     env:
-      # The module's tests (tests/runner/common.sn, مسارات_التشغيل); iSpeak
-      # runs only in its own module.
+      SULTANC_TEST_MODE: compiled
       SULTANC_TEST_MODULE: ${{ matrix.module }}
       SULTANC_TEST_PATHS: ${{ matrix.paths }}
       SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
@@ -163,30 +190,35 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
       - name: LLVM SDK
-        if: inputs.route == 'llvm'
+        if: inputs.sdk
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/llvm-sdk-22.1.8
           key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
           fail-on-cache-miss: true
-      - name: The build job's compiler
+      - name: This host's compiler
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: sultanc-${{ inputs.route }}-${{ inputs.host }}
           path: build
-      - name: Tests, ${{ matrix.module }}
-        # An artifact keeps no file modes.
+      - name: Tests, ${{ matrix.module }} (compiled)
+        if: inputs.script != 'windows'
         timeout-minutes: ${{ inputs.extended && 180 || 120 }}
         run: |
           chmod +x build/sultanc
           sh .github/ci/${{ inputs.script }}.sh test
+      - name: Tests, ${{ matrix.module }} (compiled, Windows)
+        if: inputs.script == 'windows'
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        shell: pwsh
+        run: ./.github/ci/windows.ps1 test
       - name: Upload test results
         if: always()
         # Evidence only: a problem uploading it never fails the job.
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: tests-${{ inputs.route }}-${{ inputs.host }}-${{ matrix.module }}
+          name: tests-${{ inputs.route }}-${{ inputs.host }}-compiled-${{ matrix.module }}
           path: |
             build/tests-result.json
             build/tests-junit.xml
@@ -196,6 +228,64 @@ jobs:
             build/ispeak-tests-*/*.log
             build/ispeak-tests-*/*.diff
             build/ispeak-tests-*/*.stderr
+            build/tests-sultanc/*.out
+            build/tests-sultanc/*.err
+          retention-days: 14
+          if-no-files-found: ignore
+
+  interp:
+    name: Interp / ${{ matrix.module }}
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.tests_interp != '[]' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.extended && 200 || 140 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.tests_interp) }}
+    env:
+      SULTANC_TEST_MODE: interp
+      SULTANC_TEST_MODULE: ${{ matrix.module }}
+      SULTANC_TEST_PATHS: ${{ matrix.paths }}
+      SULTANC_TEST_ISPEAK: skip
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        if: inputs.sdk
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: This host's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-${{ inputs.route }}-${{ inputs.host }}
+          path: build
+      - name: Tests, ${{ matrix.module }} (interp)
+        if: inputs.script != 'windows'
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/${{ inputs.script }}.sh test
+      - name: Tests, ${{ matrix.module }} (interp, Windows)
+        if: inputs.script == 'windows'
+        timeout-minutes: ${{ inputs.extended && 180 || 120 }}
+        shell: pwsh
+        run: ./.github/ci/windows.ps1 test
+      - name: Upload test results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tests-${{ inputs.route }}-${{ inputs.host }}-interp-${{ matrix.module }}
+          path: |
+            build/tests-result.json
+            build/tests-junit.xml
+            build/tests-ci/*.log
+            build/tests-ci/timings.tsv
             build/tests-sultanc/*.out
             build/tests-sultanc/*.err
           retention-days: 14
@@ -221,7 +311,7 @@ jobs:
           # The seed check finds the commit that last changed the seed.
           fetch-depth: ${{ inputs.seed_check && '0' || '1' }}
       - name: LLVM SDK
-        if: inputs.route == 'llvm'
+        if: inputs.sdk
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/llvm-sdk-22.1.8
@@ -239,66 +329,3 @@ jobs:
         if: inputs.seed_check
         timeout-minutes: 30
         run: sh .github/ci/${{ inputs.script }}.sh seed-check
-
-  cross:
-    # The compilers of the hosts without a Native backend, built by this
-    # LLVM-enabled compiler (its artifact; no rebuild of it).
-    name: Cross-target compilers
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' && inputs.cross }}
-    runs-on: ${{ inputs.runner }}
-    timeout-minutes: 150
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - name: LLVM SDK
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/llvm-sdk-22.1.8
-          key: llvm-sdk-${{ inputs.host }}-${{ hashFiles('.github/ci/llvm.lock') }}
-          fail-on-cache-miss: true
-      - name: The LLVM-enabled compiler
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-${{ inputs.route }}-${{ inputs.host }}
-          path: build
-      - name: Cross-target compilers
-        timeout-minutes: 120
-        run: |
-          chmod +x build/sultanc
-          sh .github/ci/${{ inputs.script }}.sh cross
-      - name: Upload cross-target compilers
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: sultanc-cross
-          path: build/cross
-          retention-days: 7
-          if-no-files-found: error
-
-  cross-run:
-    name: Cross run / ${{ matrix.host }}
-    needs: cross
-    if: ${{ !cancelled() && needs.cross.result == 'success' && inputs.cross }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(inputs.cross_run) }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ inputs.ref }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-cross
-          path: build/cross
-      - name: The compiler built for this host runs
-        if: matrix.script != 'windows'
-        timeout-minutes: 20
-        run: sh .github/ci/${{ matrix.script }}.sh cross-run
-      - name: The compiler built for this host runs
-        if: matrix.script == 'windows'
-        timeout-minutes: 20
-        shell: pwsh
-        run: ./.github/ci/windows.ps1 cross-run
