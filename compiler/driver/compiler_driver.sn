@@ -4,7 +4,6 @@
 استورد compiler.driver.context;
 استورد compiler.driver.c_sources;
 استورد compiler.jisr.translate;
-استورد compiler.driver.comptime_diagnostics;
 استورد compiler.driver.program_failure_text;
 استورد المكتبة.ملفات.مسار;
 استورد المكتبة.نصوص.مقارنة;
@@ -92,14 +91,13 @@
 استورد compiler.interpreter.execution.host_requirements;
 استورد المكتبة.نظام_التشغيل.تخصيص;
 استورد compiler.interpreter.interpreter;
-استورد compiler.interpreter.values;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.interpreter.diagnostic_translation;
 استورد compiler.interpreter.memory.memory;
 استورد compiler.interpreter.code.code_object;
 استورد compiler.diagnostics.output.render;
 استورد compiler.interpreter.execution.load_libraries;
-استورد compiler.driver.compile_time;
+استورد compiler.driver.target_folding;
 استورد compiler.ispeak.keys.surface;
 استورد compiler.ispeak.ispeak;
 استورد compiler.test_mode.discovery;
@@ -942,7 +940,7 @@
 
 عرف نطاق_تحسين_طلب(الطلب: &طلب_تجميع_مترجم): نطاق_تحسين_مسير {
     طابق *الطلب مع
-    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع نطاق_تحسين_مسير.وقت_الترجمة_فقط(); }
+    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع نطاق_تحسين_مسير.بلا_دوال(); }
     | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { أرجع نطاق_تحسين_مسير.ما_يبلغه_البدء(); }
     | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع نطاق_تحسين_مسير.كل_الدوال(); }
     | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> {
@@ -1013,89 +1011,6 @@
     أرجع اختياري.لا_شيء();
 }
 
-// The diagnostic of a format string std.fmt's compile-time check rejected.
-// الرمز is the checker's packed result: (variant + 1) << 48, the placeholder
-// offset + 1 << 24, and the payload (a byte offset for the syntax errors, an
-// argument position for the others). Offsets count bytes of the string's
-// value; they are mapped into the literal unless it contains an escape, and
-// then the whole literal is shown.
-عرف تشخيص_سلسلة_تنسيق(
-    المصادر: &خريطة_مصادر,
-    الرمز: ط64,
-    المصدر: طبيعي,
-    البداية: طبيعي,
-    النهاية: طبيعي
-): تشخيص {
-    ليكن الصنف: ط64 = الرمز >> 48;
-    ليكن الموضع: طبيعي = ((الرمز >> 24) & 0xFFFFFF) مثل طبيعي;
-    ليكن الحمولة: طبيعي = (الرمز & 0xFFFFFF) مثل طبيعي;
-    ليكن السبب: متغير سبب_تشخيص = سبب_تشخيص.سبب_تنسيق_مواصفة_غير_صالحة();
-    ليكن إزاحة: متغير اختياري طبيعي = اختياري.لا_شيء();
-    إذا (الصنف == 1) { السبب := سبب_تشخيص.سبب_تنسيق_قوس_غير_مغلق(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 2) { السبب := سبب_تشخيص.سبب_تنسيق_قوس_إغلاق_منفرد(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 3) { السبب := سبب_تشخيص.سبب_تنسيق_مواصفة_غير_صالحة(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 4) { السبب := سبب_تشخيص.سبب_تنسيق_نوع_غير_معروف(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 5) { السبب := سبب_تشخيص.سبب_تنسيق_وسيط_مسمى(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 6) { السبب := سبب_تشخيص.سبب_تنسيق_وسيط_مفقود(); }
-    وإلا إذا (الصنف == 7) { السبب := سبب_تشخيص.سبب_تنسيق_وسيط_غير_مستخدم(); }
-    وإلا إذا (الصنف == 8) { السبب := سبب_تشخيص.سبب_تنسيق_نوع_غير_مناسب(); }
-    وإلا إذا (الصنف == 9) { السبب := سبب_تشخيص.سبب_تنسيق_عدد_غير_صالح(); }
-    وإلا إذا (الصنف == 10) { السبب := سبب_تشخيص.سبب_تنسيق_اسم_غير_معروف(); إزاحة := اختياري.موجود(الحمولة); }
-    وإلا إذا (الصنف == 11) { السبب := سبب_تشخيص.سبب_تنسيق_اسم_مكرر(); }
-    وإلا إذا (الصنف == 13) { السبب := سبب_تشخيص.سبب_تنسيق_موضعي_بعد_مسمى(); }
-    وإلا إذا (الصنف == 12) { السبب := سبب_تشخيص.سبب_تنسيق_التقاط_بلا_حرفي(); إزاحة := اختياري.موجود(الحمولة); };
-    إذا (الصنف >= 6 && الصنف != 10 && الصنف != 12 && الموضع > 0) { إزاحة := اختياري.موجود(الموضع - 1); };
-    ليكن بداية_الموضع: موضع = { المصدر: (المصدر مثل ط32), البايت: (البداية مثل ط32) };
-    ليكن نهاية_الموضع: موضع = { المصدر: (المصدر مثل ط32), البايت: (النهاية مثل ط32) };
-    ليكن النطاق: متغير نطاق = { البداية: بداية_الموضع, النهاية: نهاية_الموضع };
-    طابق إزاحة مع
-    | اختياري.موجود(القيمة) -> {
-        طابق موضع_في_حرفي_نص(المصادر, المصدر, البداية, النهاية, القيمة) مع
-        | اختياري.موجود(البايت) -> {
-            ليكن أول: موضع = { المصدر: (المصدر مثل ط32), البايت: (البايت مثل ط32) };
-            ليكن آخر: موضع = { المصدر: (المصدر مثل ط32), البايت: (البايت مثل ط32) + 1 };
-            ليكن الضيق: نطاق = { البداية: أول, النهاية: آخر };
-            النطاق := الضيق;
-        }
-        | اختياري.لا_شيء -> { };
-    }
-    | اختياري.لا_شيء -> { };
-    ليكن التشخيص: متغير تشخيص = ابدأ_تشخيصا(
-        معرف_تشخيص.سلسلة_تنسيق_غير_صالحة(), مصدر_تشخيص_من_نطاق_محمل(المصادر, النطاق)
-    );
-    ليكن سجل_السبب: منطقي = أضف_سبب_تشخيص(&متغير التشخيص, السبب);
-    إذا (الصنف >= 6 && الصنف != 10 && الصنف != 12) {
-        ليكن سجل_الفهرس: منطقي = أضف_حجة_طبيعية(
-            &متغير التشخيص, مفتاح_حجة_تشخيص.الفهرس(), الحمولة
-        );
-    };
-    أرجع التشخيص;
-}
-
-// The source byte of value byte الإزاحة of the string literal at
-// [البداية, النهاية), when the literal has no escape before it.
-عرف موضع_في_حرفي_نص(
-    المصادر: &خريطة_مصادر,
-    المصدر: طبيعي,
-    البداية: طبيعي,
-    النهاية: طبيعي,
-    الإزاحة: طبيعي
-): اختياري طبيعي {
-    إذا (المصدر >= (الطول((*المصادر).المصادر) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
-    ليكن المحتوى: &نص = &(*المصادر).المصادر[المصدر].المحتوى;
-    إذا (النهاية > (الطول(*المحتوى) مثل طبيعي) || البداية >= النهاية) { أرجع اختياري.لا_شيء(); };
-    // The opening quote: `"` or `«` (two bytes).
-    ليكن الأول: متغير طبيعي = البداية + 1;
-    إذا ((*المحتوى)[البداية] == 0xC2) { الأول := البداية + 2; };
-    ليكن ف: متغير طبيعي = الأول;
-    طالما (ف < الأول + الإزاحة) {
-        إذا (ف >= النهاية || (*المحتوى)[ف] == 0x5C) { أرجع اختياري.لا_شيء(); };
-        ف := ف + 1;
-    }
-    إذا (ف >= النهاية) { أرجع اختياري.لا_شيء(); };
-    أرجع اختياري.موجود(ف);
-}
-
 // The canonical MSIR verifier (verifier.sn): its rejection as the
 // internal-failure diagnostics, لا_شيء for a valid program. Every consumer
 // receives only a program it accepted.
@@ -1146,15 +1061,13 @@
 
 // Which 128-bit operations the request's consumer computes on 64-bit words
 // (msir/transformations/scalar/expand_wide_integers.sn): every one for the
-// native backends and `run` on the process's memory (the interpreter runs
-// the program as the native backends receive it), what LLVM would call
-// compiler-rt for, nothing for `check`, an MSIR listing or `run` on the
-// checked heap (as compile-time evaluation, which computes them whole).
+// native backends and `run` (the interpreter runs the program as the native
+// backends receive it), what LLVM would call compiler-rt for, nothing for
+// `check` or an MSIR listing.
 عرف مدى_تفكيك_عريض_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف): اختياري مدى_تفكيك_عريض_مسير {
     طابق *الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { أرجع اختياري.لا_شيء(); }
     | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
-        إذا (!التشغيل_على_ذاكرة_المضيف()) { أرجع اختياري.لا_شيء(); };
         أرجع اختياري.موجود(مدى_تفكيك_عريض_أصلي_مسير());
     }
     | طلب_تجميع_مترجم.كائن(_, المزود, الصيغة) -> {
@@ -1181,7 +1094,9 @@
 // nothing of the MSIR, so a large compilation's MSIR and type facts are
 // dropped before it runs, and the allocator gives their pages back (a
 // server under `sultanc run` then does not keep the compiler's memory
-// resident). Elsewhere the checked loop runs the MSIR.
+// resident). A host whose memory a program cannot run on (WASI:
+// memory/memory.sn) does not run programs: the run answers that its target
+// is not one the interpreter runs, and a native compiler runs it.
 عرف فسر_برنامج_مسير_مملوك(
     البرنامج: برنامج_مسير,
     الأنواع: سجل_أنواع,
@@ -1197,18 +1112,7 @@
     ليكن سياق_التشغيل: سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
     ليكن حقائق_التشغيل: سياق_استعلام_اختيار_خلفية =
         أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &سياق_التشغيل.المسير);
-    إذا (!التشغيل_على_ذاكرة_المضيف()) {
-        ليكن حجج_الدخول: متجه قيمة_تشغيل = [];
-        أرجع فسر_سياق_مسير_بمكتبات(
-            &سياق_التشغيل,
-            &حقائق_التشغيل.الأنواع,
-            الهدف,
-            دالة_الدخول,
-            حجج_الدخول,
-            وسائط_البرنامج,
-            مقابض_المكتبات
-        );
-    };
+    إذا (!التشغيل_على_ذاكرة_المضيف()) { أرجع نتيجة_تفسير_مسير.هدف_غير_متوافق(); };
     ليكن المحضر: متغير برنامج_مضيف;
     طابق حضر_برنامج_مضيف(
         &سياق_التشغيل, &حقائق_التشغيل, الهدف, دالة_الدخول, &وسائط_البرنامج, مقابض_المكتبات
@@ -1397,6 +1301,18 @@
         الواجهة := القيمة;
     };
 
+    // Compile-time evaluation: the type checker's last step on the completed
+    // program, before lowering (frontend/types/compile_time). Its failure is
+    // the program's diagnostic.
+    طابق قيم_وقت_الترجمة_للواجهة(
+        &متغير الواجهة, اختياري.موجود(استنسخ(&الهدف_المحدد)),
+        ميزانية_وقت_الترجمة_الفعلية(ميزانية_وقت_الترجمة)
+    ) مع
+    | اختياري.موجود(التشخيصات) -> {
+        أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_واجهة(التشخيصات));
+    }
+    | اختياري.لا_شيء -> { };
+
     // `sultanc test`: the tests, found in the program's modules before
     // lowering takes the Frontend's result (test_mode/discovery.sn).
     ليكن الاختبارات_المكتشفة: متغير متجه اختبار_مكتشف = [];
@@ -1495,17 +1411,15 @@
     //      glue), so nothing below receives unchecked or unfinalized MSIR;
     //   1. the finalized program is verified (the canonical verifier, which
     //      rejects any ownership operation left);
-    //   2. its compile-time work is executed (compile_time.sn), on verified
-    //      MSIR as lowered, so the budget counts, failures and diagnostics are
-    //      those of the program as written;
-    //   3. a program that evaluation changed is verified again, whole:
-    //      evaluation reports only whether it changed the program, not which
-    //      functions;
+    //   2. the target's facts in run-time code are folded
+    //      (target_folding.sn): the type facts of std.meta.reflect, and the
+    //      compile_error and comptime_budget calls removed (the compile-time
+    //      work itself was the type checker's, so the lowered program holds
+    //      its constants and the instances of functions with compile-time
+    //      parameters already);
+    //   3. a program that folding changed is verified again, whole;
     //   4. the one optimization pipeline (msir/passes/pass_builder_pipelines.sn)
-    //      runs at the request's level (-O0: no pass), now also over the
-    //      functions that held compile-time work, which evaluation turned
-    //      into constants, and never over work still to evaluate (none
-    //      remains but in templates, which never run);
+    //      runs at the request's level (-O0: no pass);
     //   5. the functions it changed are verified, with the program-level
     //      facts and their callers (the rest is unchanged since 1 or 3);
     //   6. it is handed to `check`, the interpreter or code generation.
@@ -1594,42 +1508,20 @@
         }
         | اختياري.لا_شيء -> { };
     };
+    // The target's facts in run-time code (driver/target_folding.sn); the
+    // compile-time work itself was the type checker's, before lowering.
     ليكن عدلها_وقت_الترجمة: متغير منطقي = خطأ;
-    طابق نفذ_طلبات_وقت_الترجمة(
+    طابق أتمم_حقائق_الهدف_مسير(
         &متغير مسير_وقت_الترجمة,
         &أنواع_وقت_الترجمة,
-        الهدف_المحدد.المعرف, ميزانية_وقت_الترجمة_الفعلية(ميزانية_وقت_الترجمة),
+        الهدف_المحدد.المعرف,
         &متغير عدلها_وقت_الترجمة
     ) مع
-    | اختياري.موجود(الرفض) -> {
-        ليكن التشخيص: متغير تشخيص;
-        طابق الرفض مع
-        | رفض_وقت_الترجمة.سبب(السبب) -> {
-            التشخيص := ابدأ_تشخيصا(
-                معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت(), اختياري.لا_شيء()
-            );
-            ليكن سجل: منطقي = أضف_سبب_تشخيص(&متغير التشخيص, السبب);
-        }
-        | رفض_وقت_الترجمة.فشل_مطلوب(الرسالة) -> {
-            // The program's own compile-time failure (CT-03).
-            التشخيص := ابدأ_تشخيصا(
-                معرف_تشخيص.فشل_وقت_الترجمة_مطلوب(), اختياري.لا_شيء()
-            );
-            ليكن سجل_الرسالة: منطقي = أضف_حجة_تشخيص(
-                &متغير التشخيص, مفتاح_حجة_تشخيص.القيمة(), من_بايتات(&الرسالة)
-            );
-        }
-        | رفض_وقت_الترجمة.مفصل(السبب, الفشل, الحد) -> {
-            التشخيص := تشخيص_رفض_وقت_الترجمة_مفصل(
-                السبب, &الفشل, الحد, &مسير_وقت_الترجمة,
-                &مصادر_وقت_الترجمة, &أصول_وقت_الترجمة, &تصحيح_وقت_الترجمة
-            );
-        }
-        | رفض_وقت_الترجمة.تنسيق(الرمز, المصدر, البداية, النهاية) -> {
-            // std.fmt's compile-time check (docs/en/reference/formatting.md): at the literal, or
-            // at the offending position inside it.
-            التشخيص := تشخيص_سلسلة_تنسيق(&مصادر_وقت_الترجمة, الرمز, المصدر, البداية, النهاية);
-        };
+    | اختياري.موجود(السبب) -> {
+        ليكن التشخيص: متغير تشخيص = ابدأ_تشخيصا(
+            معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت(), اختياري.لا_شيء()
+        );
+        ليكن سجل: منطقي = أضف_سبب_تشخيص(&متغير التشخيص, السبب);
         ليكن المجموعة: متغير مجموعة_تشخيصات = مجموعة_تشخيصات_جديدة();
         أصدر_تشخيصا(&متغير المجموعة, &التشخيص);
         أرجع اختم_سياق_التجميع(
@@ -1656,18 +1548,11 @@
         // report first; an interpreted one has the interpreters' call-depth
         // limit.
         ليكن للتنفيذي: متغير منطقي = صواب;
-        // `run` on the process's memory: the interpreter takes the program
-        // as the native backends do, in the LLVM form after the pipeline at
-        // the requested level (interpreter/code/assembler.sn). On a host
-        // whose memory a program cannot run on (WASI) it takes it as
-        // compile-time evaluation does, without the LLVM form and with the
-        // pipeline at no optimization.
-        ليكن للمفسر: متغير منطقي = خطأ;
+        // `run`: the interpreter takes the program as the native backends
+        // do, in the LLVM form after the pipeline at the requested level
+        // (interpreter/code/assembler.sn).
         طابق الطلب مع
-        | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> {
-            للتنفيذي := خطأ;
-            للمفسر := !التشغيل_على_ذاكرة_المضيف();
-        }
+        | طلب_تجميع_مترجم.تفسير(_, _, _, _) -> { للتنفيذي := خطأ; }
         | _ -> { };
         // The checks of 64-bit and narrower arithmetic return (T, bool)
         // pairs (LLVM's overflow intrinsics): their Types first.
@@ -1684,13 +1569,10 @@
         // typed as pointers (new Types).
         مسير_وقت_الترجمة.تخطيط_البيانات := تخطيط_بيانات_مسير_للهدف(&الهدف_المحدد);
         ليكن بالصورة: متغير متجه منطقي = [];
-        ليكن مستوى_المسار: متغير مستوى_تحسين_مسير = مستوى_تحسين_مسير_من_طلب(مستوى_التحسين);
-        إذا (للمفسر) { مستوى_المسار := مستوى_تحسين_مسير.بلا(); }
-        وإلا {
-            بالصورة := حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير(
-                &متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
-            );
-        };
+        ليكن مستوى_المسار: مستوى_تحسين_مسير = مستوى_تحسين_مسير_من_طلب(مستوى_التحسين);
+        بالصورة := حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير(
+            &متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+        );
         // The pipeline answers which functions it changed: only those (and
         // the program-level facts) are verified again.
         ليكن يلون_الإطارات: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && طلب_بالخلفية_الأصلية(&الطلب);

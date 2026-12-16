@@ -1,4 +1,4 @@
-// Host memory for the foreign-call bridge (foreign_calls.sn): blocks the
+// Host memory for the foreign-call bridge (host_dynamic.sn): blocks the
 // bridge stages arguments in, byte transfers to and from host addresses
 // (a host region's mirror, a C string, a list the host returned), and the
 // host's own errno / last-error word, which the bridge exchanges with the
@@ -118,7 +118,14 @@
 }
 
 إذا (الهدف.المنصة == «linux» && (الهدف.المعمارية == «x86_64» || الهدف.المعمارية == «aarch64»)) {
-    استورد compiler.interpreter.execution.host_kernel_generated;
+    // The interpreted target must use the host's syscall numbering:
+    // 1 = x86_64, 2 = aarch64.
+    إذا (الهدف.المعمارية == «x86_64») {
+        عرف معمارية_نواة_المضيف(): طبيعي { أرجع 1; }
+    }
+    إذا (الهدف.المعمارية == «aarch64») {
+        عرف معمارية_نواة_المضيف(): طبيعي { أرجع 2; }
+    }
 
     // mmap, munmap, openat, pread64, pwrite64, close.
     عرف رقم_نداء_ذاكرة_مضيف(الفهرس: طبيعي): ط64 {

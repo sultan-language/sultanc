@@ -69,29 +69,26 @@
 // simplification is what folds a callee's tests of the constants its caller
 // passes, so the order is fixed. Each pass keeps the semantics MSIR states:
 // checked arithmetic and conversions still trap (no pass folds or drops an
-// operation that may trap), functions holding compile-time work are left as
-// lowered for the compile-time evaluator, a kernel call's selector,
+// operation that may trap), a kernel call's selector,
 // the allocation providers, std's allocation counters (the machine
 // interpreter answers calls to them) and the program-fact functions are never inlined,
 // the module initializer is neither inlined into nor simplified, and debug
 // variables follow the values they are bound to.
 //
-// Only the functions that will run are optimized: those the consumer keeps
-// and those compile-time evaluation runs. An executable and `run` keep the
-// closure msir/intermediate_representation/module.sn computes for executables (the entry, the
-// process-exit and allocation providers, function-valued globals and
-// everything they call); objects and libraries keep every function; `check`
-// keeps none. The functions compile-time instructions call, and everything
-// those reach, are added for every request, so compile-time evaluation runs
-// the same optimized functions under `check`, `run` and code generation. The
-// rest of the program (most of std for a small program) stays as lowered and
-// still verifies.
+// Only the functions that will run are optimized: those the consumer keeps.
+// An executable and `run` keep the closure msir/intermediate_representation/module.sn
+// computes for executables (the entry, the process-exit and allocation
+// providers, function-valued globals and everything they call); objects and
+// libraries keep every function; `check` keeps none (compile-time evaluation
+// is the type checker's, frontend/types/compile_time). The rest of the
+// program (most of std for a small program) stays as lowered and still
+// verifies.
 
 // The functions a request's consumer keeps.
 @@اشتق(نسخ، استنساخ)
 عام تعداد نطاق_تحسين_مسير {
-    // `check`: compile-time evaluation is all that runs.
-    وقت_الترجمة_فقط,
+    // `check`: nothing runs.
+    بلا_دوال,
     // `run` and executables.
     ما_يبلغه_البدء,
     // Objects, shared libraries, relocatable objects and target modules.
@@ -141,39 +138,10 @@
         طالما (ف < العدد) { ألحق(الناتج, صواب); ف := ف + 1; }
         أرجع الناتج;
     }
-    | نطاق_تحسين_مسير.وقت_الترجمة_فقط -> {
+    | نطاق_تحسين_مسير.بلا_دوال -> {
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < العدد) { ألحق(الناتج, خطأ); ف := ف + 1; }
     };
-    // Compile-time evaluation's roots: the functions its calls name.
-    ليكن أي_جذر: متغير منطقي = خطأ;
-    ليكن د: متغير طبيعي = 0;
-    طالما (د < العدد) {
-        ليكن ك: متغير طبيعي = 0;
-        طالما (ك < (الطول((*البرنامج).الدوال[د].الكتل) مثل طبيعي)) {
-            ليكن ت: متغير طبيعي = 0;
-            طالما (ت < (الطول((*البرنامج).الدوال[د].الكتل[ك].التعليمات) مثل طبيعي)) {
-                إذا ((*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت].تقييم_وقت_الترجمة) {
-                    طابق (*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت].العملية مع
-                    | عملية_مسير.نداء(النداء) -> {
-                        طابق النداء.الهدف مع
-                        | هدف_نداء_مسير.دالة_سلطان(الهدف) -> {
-                            إذا ((الهدف.القيمة مثل طبيعي) < العدد && !الناتج[الهدف.القيمة]) {
-                                الناتج[الهدف.القيمة] := صواب;
-                                أي_جذر := صواب;
-                            };
-                        }
-                        | _ -> { };
-                    }
-                    | _ -> { };
-                };
-                ت := ت + 1;
-            }
-            ك := ك + 1;
-        }
-        د := د + 1;
-    }
-    إذا (أي_جذر) { أغلق_دوال_مسير_مطلوبة(البرنامج, &متغير الناتج); };
     أرجع الناتج;
 }
 

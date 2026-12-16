@@ -10,8 +10,8 @@
 // and runs the program as an executable instead (or, on a host that cannot
 // start a process, says so).
 
-// A FreeBSD host has no kernel bridge for the interpreters (its system call
-// numbers and thread start are not the ones they speak): `sultanc run`
+// A FreeBSD host has no kernel bridge for the interpreter (its system call
+// numbers and thread start are not the ones it speaks): `sultanc run`
 // builds and runs every program as an executable there.
 إذا (الهدف.المنصة == «freebsd») {
     عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع صواب; }
@@ -67,7 +67,7 @@
         }
         | اختياري.لا_شيء -> { };
         // A call at a machine address (Jisr's call through a C function
-        // pointer): the register loop calls it; the checked loop cannot.
+        // pointer): the register loop calls it on the process's memory.
         إذا ((*الخارجية).عند_عنوان) {
             إذا (!المحرك) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
         } وإلا إذا (!دالة_خارجية_مضيف_معروفة(&(*الخارجية).الاسم)) {

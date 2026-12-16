@@ -38,7 +38,7 @@
     كتابة_ذاكرة_آلة,
     // Compile-time type facts of the type a reference argument refers to
     // (target layout for size and alignment). The driver folds every call
-    // into a constant before code generation (driver/compile_time.sn), so no
+    // into a constant before code generation (driver/target_folding.sn), so no
     // backend or runtime sees them.
     حجم_النوع,
     محاذاة_النوع,

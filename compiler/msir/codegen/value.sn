@@ -18,6 +18,7 @@
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.frontend.semantic_pipeline;
+استورد compiler.frontend.types.compile_time.results;
 استورد compiler.msir.intermediate_representation.instruction_builder;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد المكتبة.مجموعات.خريطة;
@@ -191,7 +192,11 @@
     يجد_العروض: منطقي,
     // The function is lowered for the ownership legality analysis only
     // (سياق_دوال_خفض.للتحليل).
-    للتحليل: منطقي
+    للتحليل: منطقي,
+    // The instance of a function with compile-time parameters this code
+    // belongs to (frontend/types/compile_time/results.sn), 0 outside one:
+    // its compile-time sites have the constants of this instance.
+    مثيل_وقت_الترجمة: طبيعي
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -381,6 +386,33 @@
     الهدف: هدف_قيمة_عليا_خفض
 }
 
+// A function with compile-time parameters and which of its parameters are
+// compile-time: lowered once per instance, never itself.
+@@اشتق(استنساخ)
+عام بنية قالب_وقت_ترجمة_خفض {
+    الرمز: معرف_رمز,
+    الأعلام: متجه منطقي
+}
+
+عام عرف قالب_وقت_ترجمة_عند_للخفض(السياق: &سياق_دوال_خفض, الرمز: معرف_رمز): اختياري متجه منطقي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*السياق).قوالب_وقت_الترجمة) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*السياق).قوالب_وقت_الترجمة[ف].الرمز, الرمز)) {
+            أرجع اختياري.موجود(استنسخ(&(*السياق).قوالب_وقت_الترجمة[ف].الأعلام));
+        };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The MSIR function of a compile-time instance.
+عام عرف دالة_مثيل_وقت_ترجمة_للخفض(السياق: &سياق_دوال_خفض, المثيل: طبيعي): اختياري ربط_دالة_خفض {
+    إذا (المثيل >= (الطول((*السياق).مثيلات_وقت_الترجمة) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
+    طابق (*السياق).مثيلات_وقت_الترجمة[المثيل] مع
+    | اختياري.موجود(الربط) -> { أرجع اختياري.موجود(انسخ_مملوكا_ربط_دالة_خفض(&الربط)); }
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
+}
+
 عام بنية سياق_دوال_خفض {
     الدوال: متجه ربط_دالة_خفض,
     فهرس_الدوال: الخريطة<طلب_مثيل_دالة_خفض, طبيعي>,
@@ -396,9 +428,6 @@
     // Functions that never return (std.process.panic's إنهيار): a call
     // statement to one ends its block in a trap.
     رموز_لا_تعود: متجه معرف_رمز,
-    // std.fmt's compile-time checker, then the format functions whose literal
-    // format strings it checks (frontend/semantic_pipeline.sn).
-    رموز_التنسيق: متجه معرف_رمز,
     // `@@track_caller` (caller_location.sn): the marked functions with their
     // function-value shims, the place of each call that passes a location,
     // and the global holding each such file's path.
@@ -408,7 +437,14 @@
     // A lowering for the ownership legality analysis only
     // (module_builder.sn, للتحليل): a conversion it cannot represent
     // keeps its operand, since nothing runs it.
-    للتحليل: منطقي
+    للتحليل: منطقي,
+    // The type checker's compile-time constants and instances
+    // (frontend/types/compile_time/results.sn); the MSIR function of each
+    // instance (by its number); the functions with compile-time parameters
+    // and which of their parameters are compile-time.
+    نتائج_وقت_الترجمة: نتائج_وقت_الترجمة,
+    مثيلات_وقت_الترجمة: متجه اختياري ربط_دالة_خفض,
+    قوالب_وقت_الترجمة: متجه قالب_وقت_ترجمة_خفض
 }
 
 عام بنية دالة_تتبع_مستدع_خفض {
@@ -477,7 +513,8 @@
         إطار_الإسقاط: (*القيمة).إطار_الإسقاط,
         العروض: انسخ_عروض_خفض(&(*القيمة).العروض),
         يجد_العروض: (*القيمة).يجد_العروض,
-        للتحليل: (*القيمة).للتحليل
+        للتحليل: (*القيمة).للتحليل,
+        مثيل_وقت_الترجمة: (*القيمة).مثيل_وقت_الترجمة
     };
     أرجع الناتج;
 }

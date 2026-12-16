@@ -34,9 +34,6 @@
 عام بنية دالة_مسير {
     المعرف: معرف_دالة_مسير,
     المعاملات: متجه قيمة_مسير,
-    // Compile-time parameters remain attached to the canonical function
-    // identity; callers must discharge these arguments before codegen.
-    معاملات_وقت_الترجمة: متجه منطقي,
     // Capture Types form the lexical environment interface for closure-created functions.
     // They are not source parameters and therefore never enter the ordinary call ABI.
     الالتقاطات: متجه معرف_نوع,
@@ -215,7 +212,6 @@
     ليكن الناتج: دالة_مسير = {
         المعرف: (*القيمة).المعرف,
         المعاملات: انسخ_مملوكا_متجه_قيمة_مسير(&(*القيمة).المعاملات),
-        معاملات_وقت_الترجمة: انسخ_مملوكا__متجه_منطقي(&(*القيمة).معاملات_وقت_الترجمة),
         الالتقاطات: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).الالتقاطات),
         الناتج: (*القيمة).الناتج,
         المدخل: (*القيمة).المدخل,

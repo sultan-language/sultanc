@@ -1,9 +1,7 @@
 // Process memory: the memory `sultanc run` executes a program on.
 //
-// The interpreter has one memory interface with two sides (memory/memory.sn):
-// compile-time evaluation works on the checked heap (memory/checked.sn), and
-// a program `run` executes works on the process's own memory, here, with
-// the layouts the compiled program has. LLVM's interpreter runs LLVM IR the
+// A program `run` executes works on the process's own memory, here, with
+// the layouts the compiled program has (memory/memory.sn). LLVM's interpreter runs LLVM IR the
 // same way (llvm/lib/ExecutionEngine/Interpreter/Execution.cpp): an alloca
 // is host memory (visitAllocaInst), a load and a store read and write the
 // host's bytes (LoadValueFromMemory, StoreValueToMemory), and a
@@ -19,7 +17,7 @@
 // C library's zeroing allocator on macOS, the process heap on Windows.
 //
 // Elsewhere (WASI, FreeBSD, 32-bit hosts) there is no process memory to run
-// on: محرك_المضيف_متاح says no, and `run` takes the checked side there.
+// on: محرك_المضيف_متاح says no, and `run` does not run programs there.
 
 مرادف جمع_ملتف_ذاكرة_مضيف = بدائي_جمع_ملتف;
 مرادف قارن_وبدل_ذري_مضيف = بدائي_ذري_قارن_وبدل;

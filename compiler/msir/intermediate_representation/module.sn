@@ -71,10 +71,6 @@
     // Executable initialization instead calls the same generated routine at
     // language entry, after the process start has initialized its ABI data.
     دالة_تهيئة_الوحدة: اختياري معرف_دالة_مسير,
-    // std.fmt's compile-time format checker (docs/en/reference/formatting.md), so the driver can
-    // tell a format check among the compile-time obligations. Cleared once
-    // compile-time work is discharged.
-    دالة_تحقق_التنسيق: اختياري معرف_دالة_مسير,
     // std's allocation counters (os/allocation.sn, os/allocation_cache.sn),
     // in the order of أسماء_عدادات_التخصيص_أساسية: an interpreter that
     // serves storage itself answers them from its own counts.
@@ -336,7 +332,6 @@
         دالة_تبديل_سياق_المهام: (*القيمة).دالة_تبديل_سياق_المهام,
         مزودات_تخصيص_الذاكرة: (*القيمة).مزودات_تخصيص_الذاكرة,
         دالة_تهيئة_الوحدة: (*القيمة).دالة_تهيئة_الوحدة,
-        دالة_تحقق_التنسيق: (*القيمة).دالة_تحقق_التنسيق,
         دوال_عدادات_التخصيص: انسخ_دوال_عدادات_مسير(&(*القيمة).دوال_عدادات_التخصيص),
         دوال_اتفاقية_المنصة: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_المنصة),
         دوال_اتفاقية_سي: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_سي),
@@ -1332,8 +1327,6 @@
 
 // Extends المطلوبة (by position) with every function the marked ones reach:
 // direct calls, function constants and closures, with their destructors.
-// The MSIR optimization pipeline closes compile-time evaluation's roots
-// with it.
 عام عرف أغلق_دوال_مسير_مطلوبة(البرنامج: &برنامج_مسير, المطلوبة: &متغير متجه منطقي): فراغ {
     ليكن العمل: متغير متجه معرف_دالة_مسير = [];
     ليكن ف: متغير طبيعي = 0;

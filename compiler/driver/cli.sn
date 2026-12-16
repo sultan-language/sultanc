@@ -1290,7 +1290,7 @@
     | _ -> { };
 
     // Without --comptime-budget, $SULTANC_COMPTIME_BUDGET sets it: read here
-    // only (compile_time.sn reads no environment), and a value that is no
+    // only (compile-time evaluation reads no environment), and a value that is no
     // positive count is an error, not a silent default.
     إذا (الإعداد.ميزانية_وقت_الترجمة == 0) {
         ليكن اسم_الميزانية: نص = «SULTANC_COMPTIME_BUDGET»;

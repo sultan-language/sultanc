@@ -4,8 +4,7 @@
 // تفاضلي: نعم
 // نظير: tests/ar/stdlib/behavior/async_task_switch.sn
 // std.async switches tasks natively and under `sultanc run` (the
-// interpreter switches frame stacks, compiler/interpreter/execution/
-// task_switch.sn): a task that yields lets the others run before it
+// interpreter switches frame stacks, compiler/interpreter/eval.sn): a task that yields lets the others run before it
 // finishes, a task awaiting another suspends only itself, and three
 // sleeping tasks wait in the poller together. The order the tasks finished
 // is recorded through a shared counter.

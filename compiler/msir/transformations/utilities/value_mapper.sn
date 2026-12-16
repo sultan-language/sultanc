@@ -13,8 +13,7 @@
 
 // Canonical renumbering of MSIR value and block identities inside one
 // function, and constant equality. The optimizer canonicalizes optimized
-// functions with it, and the compile-time parameter specializer
-// (driver/compile_time.sn) re-identifies function copies with it.
+// functions with it.
 عام بنية إعادة_ترقيم_قيمة_مسير {
     القديم: معرف_قيمة_مسير,
     الجديد: معرف_قيمة_مسير
@@ -473,8 +472,7 @@
         الناتج: ناتج_تعليمة_مسير_من(الناتج_الجديد),
         موقع_التصحيح: (*التعليمة).موقع_التصحيح,
         العملية: أعد_كتابة_عملية_قيم(&(*التعليمة).العملية, الخريطة),
-        نطاق_التصحيح: (*التعليمة).نطاق_التصحيح,
-        تقييم_وقت_الترجمة: (*التعليمة).تقييم_وقت_الترجمة
+        نطاق_التصحيح: (*التعليمة).نطاق_التصحيح
     };
     أرجع الحالة;
 }

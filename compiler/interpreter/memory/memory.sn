@@ -1,19 +1,13 @@
-// The interpreter's one memory interface, with two sides, as an established
-// interpreter takes its memory through one allocator interface whatever
-// serves it:
+// The interpreter's memory: the process's memory (memory/host.sn), what a
+// program `sultanc run` executes reads and writes: the host's own bytes,
+// with the layouts the compiled program has, as LLVM's interpreter runs
+// LLVM IR on host memory (Execution.cpp). Compile-time evaluation does not
+// run here: the type checker evaluates on its own typed values
+// (frontend/types/compile_time).
 //
-//   process memory (memory/host.sn)  what a program `sultanc run` executes
-//       reads and writes: the host's own bytes, with the layouts the
-//       compiled program has, as LLVM's interpreter runs LLVM IR on host
-//       memory (Execution.cpp);
-//   the checked heap (memory/checked.sn)  what compile-time evaluation reads
-//       and writes: values the interpreter owns, every place and handle
-//       checked, so evaluation can never reach the compiler's own memory or
-//       outlive what it borrowed.
-//
-// `run` takes the checked side only on a host whose memory the program
-// cannot run on (WASI): there the compiler is a WebAssembly module and the
-// program's addresses would be its linear memory's.
+// A host whose memory a program cannot run on (WASI: there the compiler is
+// a WebAssembly module and the program's addresses would be its linear
+// memory's) does not run programs.
 
 استورد compiler.interpreter.memory.host;
 

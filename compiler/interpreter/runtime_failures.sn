@@ -3,7 +3,6 @@
 استورد compiler.runtime.primitive_identity;
 استورد compiler.source.provenance;
 استورد compiler.debuginfo.model;
-استورد compiler.interpreter.values;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.debug_location;
 
@@ -37,13 +36,6 @@
     // symbols) could not be called: the extern, its name, why, the library
     // it names (empty for none) and what the host loader reported.
     نداء_خارجي_ديناميكي_متعذر بنوع (معرف_دالة_خارجية_مسير, متجه ط8, سبب_تعذر_نداء_خارجي_مفسر, متجه ط8, تفصيل_محمل_مفسر),
-    وقت_الترجمة_تجاوز_الحد,
-    وقت_الترجمة_أثر_ممنوع,
-    وقت_الترجمة_حجة_غير_ثابتة,
-    وقت_الترجمة_نتيجة_غير_ثابتة,
-    وقت_الترجمة_تجاوز_عمق_النداء,
-    // A compile-time failure requested by the program, with its message.
-    وقت_الترجمة_فشل_مطلوب بنوع متجه ط8,
     // Run time: the call stack reached the interpreter's frame limit (the
     // limit is the payload). A native program overflows its machine stack
     // here; the interpreter reports it instead of exhausting host memory.
@@ -119,21 +111,16 @@
 
 عام بنية فشل_تفسير_موضعي {
     الفشل: فشل_تفسير_مسير,
-    الموقع: اختياري موقع_فشل_تفسير_مسير,
-    // Compile-time evaluation only: the call sites of the frames around the
-    // failing one, innermost first, and the instructions it executed.
-    النداءات: متجه موقع_فشل_تفسير_مسير,
-    المنفذ: طبيعي
+    الموقع: اختياري موقع_فشل_تفسير_مسير
 }
 
 // ---- What a run answers, and failures placed at a site --------------------
 //
-// Shared by the entry (interpreter.sn) and the loops (eval.sn).
+// Shared by the entry (interpreter.sn) and the loop (eval.sn).
 
 عام عرف فشل_تفسير_موضعي_بلا_موقع(الفشل: فشل_تفسير_مسير): فشل_تفسير_موضعي {
     ليكن بلا_موقع: اختياري موقع_فشل_تفسير_مسير = اختياري.لا_شيء();
-    ليكن بلا_نداءات: متجه موقع_فشل_تفسير_مسير = [];
-    ليكن الناتج: فشل_تفسير_موضعي = { الفشل: الفشل, الموقع: بلا_موقع, النداءات: بلا_نداءات, المنفذ: 0 };
+    ليكن الناتج: فشل_تفسير_موضعي = { الفشل: الفشل, الموقع: بلا_موقع };
     أرجع الناتج;
 }
 
@@ -151,9 +138,8 @@
         الأصل: بلا_أصل,
         موقع_التصحيح: بلا_تصحيح
     };
-    ليكن بلا_نداءات: متجه موقع_فشل_تفسير_مسير = [];
     ليكن الناتج: فشل_تفسير_موضعي = {
-        الفشل: الفشل, الموقع: اختياري.موجود(الموقع), النداءات: بلا_نداءات, المنفذ: 0
+        الفشل: الفشل, الموقع: اختياري.موجود(الموقع)
     };
     أرجع الناتج;
 }
@@ -172,15 +158,15 @@
         الأصل: اختياري.لا_شيء(),
         موقع_التصحيح: موقع_تصحيح_من_مرجع_مسير((*التعليمة).موقع_التصحيح)
     };
-    ليكن بلا_نداءات: متجه موقع_فشل_تفسير_مسير = [];
     ليكن الناتج: فشل_تفسير_موضعي = {
-        الفشل: الفشل, الموقع: اختياري.موجود(الموقع), النداءات: بلا_نداءات, المنفذ: 0
+        الفشل: الفشل, الموقع: اختياري.موجود(الموقع)
     };
     أرجع الناتج;
 }
 
 عام تعداد نتيجة_تفسير_مسير {
-    نجح بنوع اختياري قيمة_تشغيل,
+    // The status main returned, when it returns one.
+    نجح بنوع اختياري طبيعي,
     خرج بنوع طبيعي,
     أخفق بنوع فشل_تفسير_موضعي,
     هدف_غير_متوافق,

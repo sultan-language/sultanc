@@ -34,7 +34,7 @@
 // return R. Ownership and borrows of the arguments follow the decorated
 // function's own parameter types. Declaring d's function parameter `comptime`
 // makes every application a compile-time specialization of d with a direct
-// function value (driver/compile_time.sn), where d may also validate its
+// function value (frontend/types/compile_time), where d may also validate its
 // compile-time arguments (comptime blocks, std.meta.reflect, compile_error).
 //
 // The expansion is source text: the wrappers are generated as SultanC text

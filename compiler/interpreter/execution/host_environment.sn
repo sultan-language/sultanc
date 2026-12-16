@@ -1,3 +1,6 @@
+استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نصوص.من_بايتات;
+
 // The host process environment an interpreted program starts with. On Unix
 // hosts (Linux, Android, FreeBSD, macOS) it is the interpreter's own startup
 // envp, as an exec of the program would inherit it: every `NAME=value`
@@ -16,4 +19,37 @@
     عام عرف بيئة_المضيف_لمفسر(): اختياري متجه متجه ط8 {
         أرجع اختياري.لا_شيء();
     }
+}
+
+// The startup environment an interpreted program sees. On a Unix host it is
+// the interpreter's own envp, entry for entry, as the program would inherit
+// it from an exec. Where the host has no startup envp the program still
+// sees the language variables of the interpreter's environment
+// (SULTANC_LANG, LC_ALL, LC_MESSAGES, LANG) as `NAME=value` entries, so it
+// chooses the language of its runtime failures as a compiled one does
+// (std.process.failure).
+عام عرف مدخلات_بيئة_مفسر(): متجه متجه ط8 {
+    طابق بيئة_المضيف_لمفسر() مع
+    | اختياري.موجود(البيئة) -> { أرجع البيئة; }
+    | اختياري.لا_شيء -> { };
+    ليكن الأسماء: متغير متجه نص = [];
+    ألحق(الأسماء, «SULTANC_LANG»);
+    ألحق(الأسماء, «LC_ALL»);
+    ألحق(الأسماء, «LC_MESSAGES»);
+    ألحق(الأسماء, «LANG»);
+    ليكن الناتج: متغير متجه متجه ط8 = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
+        طابق متغير_بيئة_النظام(&الأسماء[ف]) مع
+        | نتيجة.نجح(اختياري.موجود(القيمة)) -> {
+            ليكن المدخل: متغير متجه ط8 = [];
+            ألحق_بايتات_نص(&متغير المدخل, انسخ_نص(&الأسماء[ف]));
+            ألحق_بايتات_نص(&متغير المدخل, «=»);
+            ألحق_بايتات_نص(&متغير المدخل, القيمة);
+            ألحق(الناتج, المدخل);
+        }
+        | _ -> { };
+        ف := ف + 1;
+    }
+    أرجع الناتج;
 }

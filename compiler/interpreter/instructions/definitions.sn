@@ -186,7 +186,7 @@
 // [62, ر القيمة, ث المدخل, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: entry
 // المدخل of a `dyn` value's table (the table at word 1 of the value).
 عام عرف تع_نداء_جدول(): ط64 { أرجع 62; }
-// [63, ث الخارجية, ر, ث العدد, ر...]: a C function (foreign_calls bridge).
+// [63, ث الخارجية, ر, ث العدد, ر...]: a C function (foreign-call bridge).
 عام عرف تع_نداء_خارجي(): ط64 { أرجع 63; }
 // [65, ر القيمة]: return the register's word (or the aggregate it addresses).
 عام عرف تع_أرجع(): ط64 { أرجع 65; }

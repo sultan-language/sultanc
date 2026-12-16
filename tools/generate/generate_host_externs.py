@@ -12,22 +12,17 @@ becomes the pointer argument, and a pointer result its address, through
 host_memory.sn. The
 host loader resolves each symbol as for any SultanC executable.
 
-The interpreter marshals every call (compiler/interpreter/execution/
-foreign_calls.sn), as Miri does for the foreign functions it supports and
-libffi/ctypes do for a resolved symbol: an integer passes as is, a null
-pointer as 0, a pointer into a host region (memory the host returned) as
-its host address, a pointer to interpreter storage as the address of a host
-copy of the bytes it designates (copied back afterwards), and a pointer to a
-table of pointers as a host table of such addresses. A pointer result maps
-back to the argument it aliases, to a known host region, or to a new opaque
-host region. Functions whose results point into host memory with an extent
-only their contract gives (readdir's dirent, getaddrinfo's list, a CERT
-context, errno) are shims in foreign_calls.sn, as in Miri.
+The interpreter runs the program on the process's memory, so every
+argument is the word it is: an integer passes as is, a pointer as the host
+address the program holds (compiler/interpreter/instructions/calls.sn).
+Functions whose results point into host memory with an extent only their
+contract gives (readdir's dirent, getaddrinfo's list, a CERT context,
+errno) are listed in SHIMS below.
 
 The generator FAILS when std declares an extern for macOS or Windows the
 interpreter cannot call: a parameter or result type that is neither an
 integer nor a pointer (a float, a record by value), or a pointer result /
-pointer-bearing record argument that no shim in foreign_calls.sn covers.
+pointer-bearing record argument that SHIMS does not list.
 
 Audit (2026-11-06) of every std extern, per OS:
   - FreeBSD / Linux / Android: std issues raw syscalls, declares no extern.
@@ -70,7 +65,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "compiler/interpreter/execution/host_externs_generated.sn"
 STD = ROOT / "library/std/os/platform"
-BRIDGE = ROOT / "compiler/interpreter/execution/foreign_calls.sn"
 SEED_HOST = ROOT / "bootstrap-wasm/wasm2c/module.c"
 # WASI's ENOSYS: the answer of a std import the seed's host does not provide.
 WASI_ENOSYS = 52
@@ -79,7 +73,7 @@ INTS = {"ص8": 8, "ص16": 16, "ص32": 32, "ص64": 64,
         "ط8": 8, "ط16": 16, "ط32": 32, "ط64": 64,
         "عدد": 64, "طبيعي": 64}
 
-# Externs the interpreter answers itself (foreign_calls.sn), per platform.
+# Externs whose pointers only their contract bounds, per platform.
 SHIMS = {
     "macos": {"__error", "opendir", "opendir$INODE64", "readdir",
               "readdir$INODE64", "closedir", "getaddrinfo", "freeaddrinfo",
@@ -91,7 +85,7 @@ SHIMS = {
     "wasi": {"fd_read", "fd_write", "sock_recv", "sock_send", "proc_exit",
              "args_sizes_get", "args_get", "environ_sizes_get", "environ_get"},
 }
-# Shims foreign_calls.sn answers entirely, so they never reach the host
+# Externs the compiler declares itself, so they never reach the host
 # table: they are not re-declared here. The compiler declares __error itself
 # (host_memory.sn, `*mut i32`), and two externs binding one symbol must have
 # one signature (SULTANC-EXTERN-SYMBOL-CONFLICT), while this table writes
@@ -206,10 +200,10 @@ def collect(platform_dir, plat, recs, errors, per_arch):
                 continue
             shimmed = link in SHIMS[plat]
             if rk[0] == "ptr" and not shimmed and link not in ALIASING_RESULTS:
-                errors.append(f"{where}: pointer result without a shim in foreign_calls.sn")
+                errors.append(f"{where}: pointer result not listed in SHIMS")
             for t, k in ps:
                 if k[0] == "ptr" and k[1] in ("record-with-pointers", "other") and not shimmed:
-                    errors.append(f"{where}: argument {t} needs a shim in foreign_calls.sn")
+                    errors.append(f"{where}: argument {t} not listed in SHIMS")
             if link in SHIM_ONLY[plat]:
                 continue
             if link in seen:
@@ -418,11 +412,6 @@ def main():
             continue
         if DECL.search(f.read_text(encoding="utf-8")):
             errors.append(f"library/std/{rel}: extern outside os/platform/ (not audited for the interpreter)")
-    bridge = BRIDGE.read_text(encoding="utf-8") if BRIDGE.exists() else ""
-    for plat, names in SHIMS.items():
-        for name in sorted(names):
-            if f"«{name}»" not in bridge:
-                errors.append(f"{plat}: shim for {name} missing from {BRIDGE.relative_to(ROOT)}")
     if errors:
         for e in errors:
             print(f"generate_host_externs: {e}", file=sys.stderr)

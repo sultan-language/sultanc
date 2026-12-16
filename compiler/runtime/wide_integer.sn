@@ -1,7 +1,6 @@
 // 128-bit integer arithmetic on two 64-bit words, for the compiler's own use:
 // the lexer's literals, the type checker's literal ranges, constant
-// evaluation, the checked interpreter and the 128-bit constants of code
-// generation. The compiler is built by a compiler that may not have the
+// evaluation and the 128-bit constants of code generation. The compiler is built by a compiler that may not have the
 // 128-bit types (docs/en/internals/language-wave-design.md, "The bootstrap
 // constraint"), so it computes on the two halves and never uses i128 or u128
 // itself. Every operation is total: none traps, the caller decides what an
