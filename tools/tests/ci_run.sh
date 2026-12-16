@@ -118,8 +118,12 @@ if "$SC" -O2 tests/runner/main.sn -o "$OUT/runner$exe_suffix" > "$OUT/runner-bui
   t_runner_build=$((SECONDS - stage_start))
   stage_start=$SECONDS
   rm -f build/tests-sultanc/timings.tsv
-  SULTANC_BIN="$SC" "$OUT/runner$exe_suffix" > "$OUT/runner.log" 2>&1
-  runner_rc=$?
+  # The whole output goes to runner.log; the console (the CI step's log)
+  # shows the runner's progress lines as they come ("H:MM:SS [n/N] test",
+  # then "... passed in 1.2 s"), so a long step shows which test runs.
+  SULTANC_BIN="$SC" "$OUT/runner$exe_suffix" 2>&1 | tee "$OUT/runner.log" |
+    grep --line-buffered -E '^[0-9]+:[0-9]{2}:[0-9]{2} \[[0-9]+/[0-9]+\] '
+  runner_rc=${PIPESTATUS[0]}
   t_runner=$((SECONDS - stage_start))
   if [ -f build/tests-sultanc/timings.tsv ]; then cp build/tests-sultanc/timings.tsv "$OUT/timings.tsv"; fi
   line=$(grep 'الكلي=' "$OUT/runner.log" | tail -1)

@@ -23,6 +23,7 @@ Exit status 0 even when tests failed: the test step's own status is the gate.
 
 import json
 import os
+import re
 import sys
 from xml.sax.saxutils import escape, quoteattr
 
@@ -93,12 +94,15 @@ def main():
     # A reason can span lines (compiler diagnostics, a diff): the lines up to
     # the next result line belong to the result before them.
     markers = ("PASS\t", "FAIL\t", "SKIP\t", "TIMEOUT\t")
+    # The runner's progress lines (tests/runner/execute.sn, سطر_تقدم):
+    # "H:MM:SS [n/N] test ...", never part of a failure's reason.
+    progress = re.compile(r"^\d+:\d\d:\d\d \[\d+/\d+\] ")
     runner_log = os.path.join(root, "build", "tests-ci", "runner.log")
     for line in read_lines(runner_log):
         parts = line.split("\t")
         if len(parts) >= 2 and parts[0] in ("PASS", "FAIL", "SKIP"):
             cases.append(["runner", parts[1], parts[0], parts[2] if len(parts) > 2 else ""])
-        elif line.startswith("TIMEOUT\t") or "الكلي=" in line:
+        elif line.startswith("TIMEOUT\t") or "الكلي=" in line or progress.match(line):
             continue
         elif cases and cases[-1][2] == "FAIL" and line.strip() and not line.startswith(markers):
             if cases[-1][3].count("\n") < 60:
