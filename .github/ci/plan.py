@@ -4,17 +4,21 @@
 The tiers (.github/workflows/ci.yml):
 
   docs     only documentation changed: the docs check, no compiler build
-  pr       pull request: the native route on linux-x86_64 (one build with
-           the previous compiler: the cached compiler of the base commit,
-           else Stage1 from the seed), plus the hosts and the LLVM route of
-           the components the change touches (COMPONENTS); only the test
-           modules the changes reach (TEST_TRIGGERS; every module when
-           unsure); no fixpoint
+  pr       pull request: only what the changed paths reach. The pipelines:
+           those of the components a path belongs to (COMPONENTS: macOS,
+           Windows, arm64, the LLVM provider, the build), and the native
+           pipeline of linux-x86_64 for any other path (one build with the
+           previous compiler: the cached compiler of the base commit, else
+           Stage1 from the seed). The tests: the modules the paths reach, in
+           the roots they reach (TEST_TRIGGERS: an interpreter change runs
+           in the Interpreter root only, a machine-code change in the
+           Compiler root only; every module when unsure); no fixpoint
   main     push to main: planned as a pull request; the compiler is cached
            for the next push and the pull requests based on this commit
   full     nightly, qualification (promote.yml, beta.yml), manual dispatch
-           with scope=full: both routes from the seed on every host each
-           supports, every test module, the fixpoints and the seed check
+           with scope=full: the same pipelines and jobs, all of them: both
+           roots from the seed on every host each supports, every test
+           module in both roots, the fixpoints and the seed check
 
 After lint and the plan, CI splits into two roots, each into one pipeline per
 host, each pipeline into two test branches, each branch into the test
@@ -110,12 +114,16 @@ COMPONENTS = [
     ("arm64 Linux / Windows",
      re.compile(r"(^|/)(aarch64|arm64)([/_.]|$)"),
      ["llvm-linux-arm64", "llvm-windows-arm64"]),
-    ("LLVM provider / build",
-     re.compile(r"^compiler/backend/provider/llvm/|^build\.sh$|^tools/build/|^bootstrap-wasm/"
-                r"|^\.github/ci/llvm\.lock$|^\.github/ci/linux\.sh$"),
+    ("LLVM provider",
+     re.compile(r"^compiler/backend/provider/llvm/|^\.github/ci/llvm\.lock$"),
      ["llvm-linux-x86_64"]),
+    # How every compiler is built: both roots on linux-x86_64.
+    ("build / bootstrap",
+     re.compile(r"^build\.sh$|^tools/build/|^bootstrap-wasm/|^bootstrap/|^\.github/ci/(linux|common)\.sh$"),
+     ["native-linux-x86_64", "llvm-linux-x86_64"]),
 ]
 
+# The pipelines a change outside every component builds and tests on.
 PR_PIPELINES = ["native-linux-x86_64"]
 
 # --- Test modules ------------------------------------------------------------
@@ -151,17 +159,23 @@ MODULE_NAMES = [name for name, _ in TEST_MODULES]
 COMPILED_ONLY = {"runner"}
 ALL = "all"
 
-# Which modules a changed path reaches; the first rule that matches decides.
-# A changed test reaches its own module. A path no rule names, an unknown or
-# truncated change list, or shared infrastructure (ALL) runs every module; a
-# change of CI definitions or documentation alone runs none (the build and
-# its smoke run only). Every module runs in every full-tier run.
+# Which modules a changed path reaches, and in which roots of each pipeline
+# (BOTH, COMPILED: the Compiler root only, INTERP: the Interpreter root
+# only); the first rule that matches decides. A changed test reaches its own
+# module in both. A path no rule names, an unknown or truncated change list,
+# or shared infrastructure (ALL) runs every module in both; a change of CI
+# definitions or documentation alone runs none (the build and its smoke run
+# only). Every module runs in both roots in every full-tier run.
+BOTH, COMPILED, INTERP = ("compiled", "interp"), ("compiled",), ("interp",)
 TEST_TRIGGERS = [
     # CI definitions change no compiler behaviour: the build and smoke run of
     # the change check them; the tests run in the next full run.
     (re.compile(r"^\.github/"), []),
     (re.compile(r"^(tests/runner|tools/tests|tools/build|bootstrap-wasm|bootstrap)/|^build\.sh$"
-                r"|^compiler/main\.sn$|^compiler/(source|interpreter)/|^library/core/"), ALL),
+                r"|^compiler/main\.sn$|^compiler/source/|^library/core/"), ALL),
+    # The interpreter runs programs under `sultanc run` only: every module,
+    # in the Interpreter root.
+    (re.compile(r"^compiler/interpreter/"), ALL, INTERP),
     (re.compile(r"^compiler/frontend/types/compile_time/"), ["language", "stdlib", "compiler", "diagnostics"]),
     (re.compile(r"^compiler/frontend/(tooling_|incremental_analysis|cancellation|suggestion_edits"
                 r"|later_phase_facts)"), ["compiler"]),
@@ -175,10 +189,12 @@ TEST_TRIGGERS = [
     (re.compile(r"^compiler/msir/(transformations|passes|analysis)/"),
      ["msir", "codegen", "language", "runtime", "torture", "stress"]),
     (re.compile(r"^compiler/msir/"), ALL),
+    # Machine code, objects, linking and debug info: what compiled programs
+    # are, never what the interpreter runs.
     (re.compile(r"^compiler/backend/(architectures|codegen|abi|layout)/"),
-     ["codegen", "msir", "language", "generated", "object", "target", "runtime", "torture", "stress"]),
+     ["codegen", "msir", "language", "generated", "object", "target", "runtime", "torture", "stress"], COMPILED),
     (re.compile(r"^compiler/backend/|^compiler/link/|^compiler/debuginfo/"),
-     ["codegen", "object", "target", "runtime", "debugger", "compiler"]),
+     ["codegen", "object", "target", "runtime", "debugger", "compiler"], COMPILED),
     (re.compile(r"^compiler/jisr/"), ["compiler", "runtime"]),
     (re.compile(r"^compiler/runtime/"), ["runtime", "stdlib", "language"]),
     (re.compile(r"^compiler/driver/"), ["runtime", "compiler", "diagnostics", "programs", "target", "runner"]),
@@ -224,30 +240,38 @@ def check_modules(root):
 
 
 def test_selection(changed):
-    """The modules a change reaches: (modules, reason). Unknown changes run
-    every module."""
+    """The modules a change reaches in each root: ({"compiled": [...],
+    "interp": [...]}, reason). Unknown changes run every module in both."""
+    every = {mode: [n for n in MODULE_NAMES if mode == "compiled" or n not in COMPILED_ONLY] for mode in BOTH}
     if changed is None:
-        return list(MODULE_NAMES), "change list unknown: every module"
-    selected = set()
+        return every, "change list unknown: every module"
+    selected = {mode: set() for mode in BOTH}
     for path in changed:
         if DOCS.search(path):
             continue
-        rule = None
+        rule, roots = None, BOTH
         m = re.match(r"^tests/(en|ar)/(.+)$", path)
         if m:
             rule = modules_of_test(m.group(2)) or None
         else:
-            for pattern, modules in TEST_TRIGGERS:
-                if pattern.search(path):
-                    rule = modules
+            for trigger in TEST_TRIGGERS:
+                if trigger[0].search(path):
+                    rule = trigger[1]
+                    roots = trigger[2] if len(trigger) > 2 else BOTH
                     break
-        if rule is None or rule == ALL:
-            why = "shared infrastructure" if rule == ALL else "no rule names it"
-            return list(MODULE_NAMES), f"`{path}`: {why}: every module"
-        selected.update(rule)
-    if not selected:
-        return [], "only CI definitions or documentation changed: no test module (the build and smoke run only)"
-    return [n for n in MODULE_NAMES if n in selected], "selected by the changed paths"
+        if rule is None:
+            return every, f"`{path}`: no rule names it: every module"
+        if rule == ALL:
+            if roots == BOTH:
+                return every, f"`{path}`: shared infrastructure: every module"
+            rule = list(MODULE_NAMES)
+        for mode in roots:
+            selected[mode].update(rule)
+    result = {mode: [n for n in MODULE_NAMES if n in selected[mode]
+                     and (mode == "compiled" or n not in COMPILED_ONLY)] for mode in BOTH}
+    if not any(result.values()):
+        return result, "only CI definitions or documentation changed: no test module (the build and smoke run only)"
+    return result, "selected by the changed paths"
 
 
 def module_jobs(modules, mode):
@@ -276,7 +300,7 @@ def read_changed():
     return files or None
 
 
-def pipeline(pid, modules, full):
+def pipeline(pid, selection, full):
     """One host's pipeline: how it gets its compiler (build: from the
     previous compiler; seed: from the seed; root: the llvm root's; cross:
     cross-built by the llvm root), then its two test branches and its
@@ -292,8 +316,8 @@ def pipeline(pid, modules, full):
     return {
         "route": route, "host": name, "runner": host["runner"], "script": host["script"],
         "exe": host["exe"], "mode": mode, "cross_target": host.get("cross", ""),
-        "tests_compiled": module_jobs(modules, "compiled"),
-        "tests_interp": module_jobs(modules, "interp"),
+        "tests_compiled": module_jobs(selection["compiled"], "compiled"),
+        "tests_interp": module_jobs(selection["interp"], "interp"),
         # A cross-built compiler is built by another compiler: its fixpoint is
         # the producer's.
         "fixpoint": full and mode != "cross",
@@ -340,19 +364,27 @@ def main():
     touched = []
     if full:
         ids = [f"native-{h}" for h in HOSTS if HOSTS[h]["native"]] + [f"llvm-{h}" for h in HOSTS]
-        modules, selection_note = list(MODULE_NAMES), "every module"
+        selection = {mode: [n for n in MODULE_NAMES if mode == "compiled" or n not in COMPILED_ONLY]
+                     for mode in BOTH}
+        selection_note = "every module"
     elif tier in ("main", "pr"):
-        ids = list(PR_PIPELINES)
+        # The pipelines the changed paths reach: a path of a component
+        # (COMPONENTS) builds and tests on that component's pipelines; any
+        # other changed path on the default ones (PR_PIPELINES). An unknown
+        # change list reaches every component and the default pipelines.
+        paths = [f for f in changed if not DOCS.search(f)] if changed is not None else None
         for label, pattern, adds in COMPONENTS:
-            if changed is None or any(pattern.search(f) for f in changed):
+            if paths is None or any(pattern.search(f) for f in paths):
                 touched.append(label)
                 ids += [a for a in adds if a not in ids]
-        modules, selection_note = test_selection(changed)
+        if paths is None or any(not any(c[1].search(f) for c in COMPONENTS) for f in paths):
+            ids += [a for a in PR_PIPELINES if a not in ids]
+        selection, selection_note = test_selection(changed)
     else:
-        modules, selection_note = [], "documentation only"
+        selection, selection_note = {mode: [] for mode in BOTH}, "documentation only"
     order = [f"native-{h}" for h in HOSTS] + [f"llvm-{h}" for h in HOSTS]
     ids = [i for i in order if i in ids]
-    pipelines = {pid: pipeline(pid, modules, full) for pid in ids}
+    pipelines = {pid: pipeline(pid, selection, full) for pid in ids}
 
     run_native = any(pid.startswith("native-") for pid in ids)
     run_llvm = any(pid.startswith("llvm-") for pid in ids)
@@ -411,7 +443,8 @@ def main():
         f"- docs check: {'run' if run_docs else 'not run'}",
         f"- native root: {'; '.join(describe(i) for i in native_ids) or 'not run'}",
         f"- llvm root: {'; '.join(describe(i) for i in llvm_ids) or 'not run'}",
-        f"- test modules, compiled and interpreted on each host ({selection_note}): {', '.join(modules) or 'none'}",
+        f"- test modules ({selection_note}): Compiler: {', '.join(selection['compiled']) or 'none'}; "
+        f"Interpreter: {', '.join(selection['interp']) or 'none'}",
         f"- test jobs: {len(expected_tests)}",
     ]
     if touched:

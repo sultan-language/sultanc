@@ -11,15 +11,16 @@
 # commit for beta; the bootstrap chain (chain.yml) runs only by hand.
 #
 #   trigger                         tier     runs
-#   pull request into main          pr       PR check: the native route on
-#                                            linux-x86_64 (one build from the
-#                                            previous compiler, a smoke run)
-#                                            and only the test modules its
-#                                            changes reach (plan.py,
-#                                            TEST_TRIGGERS; every module when
-#                                            unsure); plus the hosts and the
-#                                            LLVM route of the components it
-#                                            changes (plan.py, COMPONENTS)
+#   pull request into main          pr       PR check: only what its changes
+#                                            reach: the pipelines of the
+#                                            components a path belongs to
+#                                            (plan.py, COMPONENTS), native
+#                                            linux-x86_64 for any other path
+#                                            (one build from the previous
+#                                            compiler), and the test modules
+#                                            the paths reach in the roots they
+#                                            reach (plan.py, TEST_TRIGGERS;
+#                                            every module when unsure)
 #   push to main                    main     Main check: planned as a pull
 #                                            request; caches the compiler for
 #                                            the next push and the pull
