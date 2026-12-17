@@ -134,6 +134,31 @@
     أرجع خطأ;
 }
 
+// How the discovered run and differential tests run: SULTANC_TEST_MODE,
+// `compiled` (built as executables and run; checks, objects and pairs) or
+// `interp` (run with `sultanc run` only; the run and differential tests,
+// nothing else), or both when unset or empty (0 both, 1 compiled, 2 interp).
+// CI runs each module twice per host, once in each mode (.github/ci/plan.py).
+// Any other value is an error.
+عام عرف وضع_التشغيل(): نتيجة طبيعي, نص {
+    ليكن اسم: نص = «SULTANC_TEST_MODE»;
+    ليكن فارغ: نص = «»;
+    ليكن النص: نص = قيمة_متغير_بيئة_أو(&اسم, &فارغ);
+    ليكن مجمع: نص = «compiled»;
+    ليكن مفسر: نص = «interp»;
+    إذا ((الطول(النص) مثل طبيعي) == 0) { أرجع نتيجة.نجح(0); };
+    إذا (نصان_متساويان(&النص, &مجمع)) { أرجع نتيجة.نجح(1); };
+    إذا (نصان_متساويان(&النص, &مفسر)) { أرجع نتيجة.نجح(2); };
+    أرجع نتيجة.فشل(«sultanc test runner: SULTANC_TEST_MODE must be compiled, interp or empty»);
+}
+
+// وضع_التشغيل, 0 for an invalid value (main.sn reports it before any test).
+عام عرف وضع_التشغيل_الصالح(): طبيعي {
+    طابق وضع_التشغيل() مع
+    | نتيجة.نجح(و) -> { أرجع و; }
+    | نتيجة.فشل(_) -> { أرجع 0; };
+}
+
 // Whether مسارات_التشغيل asks for the runner's own suites.
 عام عرف مسارات_تطلب_المشغل(المسارات: &متجه نص): منطقي {
     ليكن الكلمة: نص = «runner»;
@@ -827,6 +852,15 @@
         ف := ف + 1;
     }
     أرجع خطأ;
+}
+
+// How a command ended, for a failure's reason: its status and the signal
+// that ended it (on Windows, the exception code), so a log names a crash.
+عام عرف وصف_نهاية_أمر(النتيجة: &نتيجة_أمر): نص {
+    ليكن أجزاء: متجه نص = [
+        « (status », عدد_إلى_نص((*النتيجة).الحالة), «, signal », عدد_إلى_نص((*النتيجة).الإشارة), «)»
+    ];
+    أرجع اجمع_نصوص(&أجزاء);
 }
 
 عام عرف نتيجة_تحوي_فشلا_داخليا(النتيجة: &نتيجة_أمر): منطقي {

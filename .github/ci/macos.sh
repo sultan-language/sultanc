@@ -249,6 +249,12 @@ seed_check() {
     rm -rf "$tree"
     git worktree prune
     git worktree add --detach "$tree" "$commit"
+    # The translator and its runtime only turn the seed into Stage1: the
+    # check is that the commit's compiler/ rebuilds the seed. They come from
+    # this checkout, so a translator fixed after the seed was bumped (a
+    # newer operation the seed uses) still translates it.
+    rm -rf "$tree/bootstrap-wasm/wasm2c" "$tree/bootstrap-wasm/runtime"
+    cp -R bootstrap-wasm/wasm2c bootstrap-wasm/runtime "$tree/bootstrap-wasm/"
     (cd "$tree" && env -u SULTANC_STD ./build.sh seed-check)
 }
 
