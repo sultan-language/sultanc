@@ -1,0 +1,35 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/behavior/slice_assignment_frees.sn
+// A slice literal or call result assigned to a slice after its declaration
+// is destroyed where the assignment statement ends, so repeated assignments
+// leave no live allocation behind (std.os.allocation). No pair directive:
+// the interpreter does not use the std allocator whose counters this reads.
+import std.os.allocation;
+
+def make(n: int): vector int {
+    return [n, n + 1, n + 2];
+}
+
+def churn(n: int): int {
+    let s: mutable [] int = [0];
+    let i: mutable int = 0;
+    while (i < n) {
+        s := [i, i + 1, i + 2, i + 3];
+        s := make(i);
+        i := i + 1;
+    }
+    return i;
+}
+
+def main(): int {
+    let a0: u64 = allocation_count();
+    let f0: u64 = free_count();
+    if (churn(100) != 100) { return 1; };
+    let allocated: u64 = allocation_count() - a0;
+    let freed: u64 = free_count() - f0;
+    if (allocated < 200) { return 2; };
+    if (freed != allocated) { return 3; };
+    return 0;
+}

@@ -5,7 +5,11 @@
 # navigation; nothing is compiled.
 #
 # One-time setup: Settings -> Pages -> Build and deployment -> Source:
-# "GitHub Actions".
+# "GitHub Actions". Until then the site is built and the deploy job is
+# skipped.
+# The deploy job is the one place besides release.yml's publish job that
+# may grant id-token: write (.github/ci/no_release.sh): Pages deployments
+# prove their origin with it.
 #
 # Pull requests build the site without publishing it, which checks that
 # every page renders.
@@ -37,21 +41,38 @@ jobs:
     name: Build the website
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Whether the repository publishes Pages from GitHub Actions: until it
+      # does, the deploy job is skipped instead of failing.
+      - name: Check GitHub Pages
+        id: pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$build_type" = workflow ]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::GitHub Pages is not set to publish from GitHub Actions (Settings -> Pages -> Source: GitHub Actions); the site is built but not deployed."
+          fi
       - name: Render docs/
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/docs/build_site.py --out _site
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
   deploy:
     name: Publish to GitHub Pages
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && needs.build.outputs.pages == 'true'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

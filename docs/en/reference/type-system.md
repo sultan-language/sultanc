@@ -177,10 +177,8 @@ Lowering builds the two halves with `مقطع_تسلسل` (`أصدر_قسمة_م
 A slice declaration initialized from a slice literal (`let s: [] T = [...]`) or from a call result builds or
 receives a vector, which an anonymous owner in the enclosing block destroys at the block's end, extending the
 temporary's lifetime to the block. The same holds for a call result passed directly as a slice argument. A slice assigned a
-literal or call result later (`s := [...]`, only a `mutable [] T` can be reassigned) gets no such extension: the vector is
-a temporary of the assignment statement and is destroyed where the statement ends. Reading the slice after that is a
-compile error (`SULTANC-BORROW-REFERENCE-ESCAPE`); bind the vector with `let` to keep it. A slice that is not read again
-frees the buffer at once, so nothing leaks.
+literal or call result later (`s := [...]`) keeps no owner for it, so the buffer leaks instead of letting the view
+outlive it.
 
 ### Text slices and `str`
 
@@ -613,6 +611,7 @@ The meaning of a type stays target-neutral while its physical representation var
 
 ## Limitations
 
+- A slice assigned a literal or call result after its declaration (`s := [...]`) owns nothing, so the buffer leaks.
 - `[]` with no element and no vector context is a type mismatch.
 - A closure passed through a variable instead of a literal is not inspected by the thread-capture check, a captured
   closure is opaque (its own captures are not walked), and a writable module variable reached through a call inside
