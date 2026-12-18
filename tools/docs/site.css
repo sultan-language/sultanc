@@ -1,0 +1,259 @@
+/* The documentation website's style (tools/docs/build_site.py). Light and
+   dark follow the reader's system setting. Arabic pages are laid out right
+   to left by the page's dir attribute; logical properties (inline-start,
+   inline-end) keep one rule for both directions. */
+
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --soft: #f6f8fa;
+  --accent: #0969da;
+  --accent-soft: #ddf4ff;
+  --code-bg: #f6f8fa;
+  --sidebar-width: 18rem;
+  --topbar-height: 3.25rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --soft: #151b23;
+    --accent: #4493f8;
+    --accent-soft: #121d2f;
+    --code-bg: #151b23;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(var(--topbar-height) + 1rem); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+}
+
+[lang="ar"] {
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif;
+}
+
+html[lang="ar"] body { font-size: 17px; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: var(--topbar-height);
+  padding: 0 1.25rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 700; font-size: 1.1rem; color: var(--fg); }
+.topbar nav { display: flex; gap: 1.1rem; margin-inline-start: auto; flex-wrap: wrap; }
+.topbar nav a { color: var(--muted); font-size: 0.95rem; }
+.topbar nav a:hover { color: var(--fg); text-decoration: none; }
+
+.menu-button { display: none; cursor: pointer; font-size: 1.4rem; line-height: 1; user-select: none; }
+
+/* ---- layout */
+
+.layout { display: flex; align-items: flex-start; }
+
+.sidebar {
+  position: sticky;
+  top: var(--topbar-height);
+  flex: 0 0 var(--sidebar-width);
+  height: calc(100vh - var(--topbar-height));
+  overflow-y: auto;
+  padding: 1rem 0.75rem 2rem;
+  background: var(--soft);
+  border-inline-end: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+.sidebar a {
+  display: block;
+  padding: 0.22rem 0.6rem;
+  padding-inline-start: calc(0.6rem + var(--depth, 0) * 0.9rem);
+  border-radius: 6px;
+  color: var(--fg);
+}
+
+.sidebar a:hover { background: var(--border); text-decoration: none; }
+.sidebar a.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.sidebar .part {
+  margin: 1.1rem 0 0.3rem;
+  padding: 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+main { flex: 1 1 auto; min-width: 0; padding: 2rem 2.5rem 3rem; }
+
+.markdown-body { max-width: 52rem; margin: 0 auto; }
+
+/* ---- page content (the HTML GitHub's renderer produces) */
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+  margin: 1.8em 0 0.6em;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+.markdown-body h1 { font-size: 2rem; margin-top: 0.4em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+.markdown-body h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+.markdown-body h3 { font-size: 1.22rem; }
+
+.markdown-body .anchor { display: none; }
+.markdown-body .markdown-heading { position: relative; }
+
+.markdown-body p, .markdown-body ul, .markdown-body ol, .markdown-body table,
+.markdown-body pre, .markdown-body blockquote { margin: 0 0 1rem; }
+
+.markdown-body code, .markdown-body pre {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+}
+
+.markdown-body :not(pre) > code {
+  padding: 0.15em 0.4em;
+  background: var(--code-bg);
+  border-radius: 6px;
+}
+
+.markdown-body pre {
+  padding: 1rem;
+  overflow: auto;
+  line-height: 1.5;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.markdown-body .highlight pre { margin: 0; }
+.markdown-body .highlight { margin-bottom: 1rem; }
+
+.markdown-body table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+
+.markdown-body th, .markdown-body td { padding: 0.4rem 0.8rem; border: 1px solid var(--border); }
+.markdown-body th { background: var(--soft); font-weight: 600; }
+.markdown-body tr:nth-child(2n) td { background: color-mix(in srgb, var(--soft) 60%, transparent); }
+
+.markdown-body blockquote {
+  padding: 0 1rem;
+  color: var(--muted);
+  border-inline-start: 0.25rem solid var(--border);
+}
+
+.markdown-body img { max-width: 100%; }
+.markdown-body hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+.markdown-body .markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border-inline-start: 0.25rem solid var(--accent);
+  background: var(--soft);
+  border-radius: 6px;
+}
+
+.markdown-body .markdown-alert-title { font-weight: 600; }
+
+/* ---- pager and footer */
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 52rem;
+  margin: 3rem auto 0;
+}
+
+.pager a {
+  flex: 0 1 48%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.pager a:hover { border-color: var(--accent); text-decoration: none; }
+.pager .prev::before { content: "\2190  "; }
+.pager .next { margin-inline-start: auto; text-align: end; }
+.pager .next::after { content: "  \2192"; }
+[dir="rtl"] .pager .prev::before { content: "\2192  "; }
+[dir="rtl"] .pager .next::after { content: "  \2190"; }
+
+footer {
+  max-width: 52rem;
+  margin: 2.5rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+footer a { color: var(--muted); }
+
+/* ---- small screens: the sidebar opens from the menu button */
+
+@media (max-width: 860px) {
+  .menu-button { display: block; }
+  .sidebar {
+    position: fixed;
+    inset-inline-start: 0;
+    z-index: 9;
+    width: min(85vw, var(--sidebar-width));
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 24px rgb(0 0 0 / 0.25);
+  }
+  [dir="rtl"] .sidebar { transform: translateX(100%); }
+  #menu-toggle:checked + .layout .sidebar { transform: none; }
+  main { padding: 1.25rem 1.1rem 2.5rem; }
+  .topbar nav { gap: 0.8rem; }
+}
+
+/* ---- landing page */
+
+.landing main { max-width: 52rem; margin: 0 auto; padding: 5rem 1.5rem; text-align: center; }
+.landing h1 { font-size: 2.6rem; margin: 0 0 0.5rem; }
+.landing p { color: var(--muted); font-size: 1.1rem; margin: 0.3rem 0; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; margin: 2.5rem 0; }
+
+.cards section {
+  padding: 1.5rem;
+  text-align: start;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cards h2 { margin: 0 0 0.8rem; font-size: 1.3rem; }
+.cards a { display: block; padding: 0.3rem 0; font-size: 1.05rem; }
+.landing .source { margin-top: 1rem; font-size: 0.95rem; }
