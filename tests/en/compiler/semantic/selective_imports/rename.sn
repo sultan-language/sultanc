@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// خرج-قياسي: AB
+// نظير: tests/ar/compiler/semantic/selective_imports/rename.sn
+// `name as local` in a selective import binds the declaration under the local
+// name: a function, a type (here std.error's Error, used in a type position)
+// and a plain entry side by side in one list.
+from std.io import print as say;
+from std.error.failure import Error as Problem, error_new as problem, error_message;
+
+def check(p: &Problem): int {
+    let text: string = error_message(p);
+    return length(text) as int;
+}
+
+def main(): int {
+    say("A");
+    say("B");
+    let p: Problem = problem("forty");
+    return check(&p) + 37;
+}

@@ -1,0 +1,73 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/fs_ownership.sn
+// std.fs chown, lchown and fchown. Leaving both ids unchanged needs no
+// privilege, so the calls succeed for any user; a missing path is not_found.
+import std.fs.links;
+import std.fs.attributes;
+import std.fs.temporary;
+import std.fs.write_file;
+import std.fs.mutation;
+import std.fs.handle;
+import std.fs.path;
+import std.fs.error;
+
+def main(): int {
+    let prefix: string = "sultanc-own-";
+    let dir: mutable string = "";
+    match create_temp_dir(&prefix) with
+    | result.err(_) -> { return 1; }
+    | result.ok(created) -> { dir := created; };
+    let name: string = "a.txt";
+    let file: string = join(&dir, &name);
+    let content: string = "owned";
+    match write_file(&file, &content) with
+    | result.err(_) -> { return 2; }
+    | result.ok(_) -> {};
+
+    let same: option u32 = option.none();
+    let same_group: option u32 = option.none();
+    match chown(&file, same, same_group) with
+    | result.err(_) -> { return 3; }
+    | result.ok(_) -> {};
+
+    let link_name: string = "link";
+    let link: string = join(&dir, &link_name);
+    match symlink(&name, &link) with
+    | result.err(_) -> { return 4; }
+    | result.ok(_) -> {};
+    match lchown(&link, option.none(), option.none()) with
+    | result.err(_) -> { return 5; }
+    | result.ok(_) -> {};
+
+    match open_file_handle_read(&file) with
+    | result.err(_) -> { return 6; }
+    | result.ok(handle) -> {
+        match fchown(&handle, option.none(), option.none()) with
+        | result.err(_) -> { return 7; }
+        | result.ok(_) -> {};
+        match file_handle_close(handle) with
+        | result.err(_) -> { return 8; }
+        | result.ok(_) -> {};
+    };
+
+    let missing_name: string = "missing";
+    let missing: string = join(&dir, &missing_name);
+    match chown(&missing, option.none(), option.none()) with
+    | result.err(os_error_class.not_found) -> {}
+    | result.err(_) -> { return 9; }
+    | result.ok(_) -> { return 10; };
+
+    match remove_file(&link) with
+    | result.err(_) -> { return 11; }
+    | result.ok(_) -> {};
+    match remove_file(&file) with
+    | result.err(_) -> { return 12; }
+    | result.ok(_) -> {};
+    match remove_directory(&dir) with
+    | result.err(_) -> { return 13; }
+    | result.ok(_) -> {};
+    return 0;
+}

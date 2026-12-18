@@ -1,0 +1,59 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 28
+// تفاضلي: نعم
+// نظير: tests/ar/language/ownership/returned_reference_regions.sn
+// A reference returned by a call given a reference parameter reads through
+// that parameter until its last use (docs/en/reference/ownership.md,
+// "Borrow regions"). After that last use the parameter may be passed as
+// `&mutable` again; two shared references read side by side.
+def first(items: &mutable vector int): &mutable int {
+    return &mutable (*items)[0];
+}
+
+def get(items: &vector int): &int {
+    return &(*items)[0];
+}
+
+def grow(target: &mutable vector int): int {
+    append(*target, 9);
+    return 0;
+}
+
+// Written through, then the parameter is passed on: 5.
+def write_then_grow(source: &mutable vector int): int {
+    let item: &mutable int = first(source);
+    *item := 5;
+    let ignored: int = grow(source);
+    return (*source)[0];
+}
+
+// Read before the call, borrowed again after it: 5 + 5.
+def read_then_grow(source: &mutable vector int): int {
+    let item: &mutable int = first(source);
+    let seen: int = *item;
+    let ignored: int = grow(source);
+    let again: &mutable int = first(source);
+    return seen + *again;
+}
+
+// A shared reference and a read of the parameter: 7 + 1.
+def shared(source: &vector int): int {
+    let item: &int = get(source);
+    let count: int = length(*source);
+    return *item + count;
+}
+
+// The first result is not used again: 5.
+def replaced(source: &mutable vector int): int {
+    let item: &mutable int = first(source);
+    let other: &mutable int = first(source);
+    return *other;
+}
+
+def main(): int {
+    let values: mutable vector int = [1, 2, 3];
+    let single: vector int = [7];
+    return write_then_grow(&mutable values) + read_then_grow(&mutable values) + shared(&single)
+        + replaced(&mutable values);
+}

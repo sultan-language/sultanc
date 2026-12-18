@@ -1,0 +1,254 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/http/websocket.sn
+// std.encoding.websocket and std.http.websocket (RFC 6455): the accept key
+// of section 4.2.2's example; an upgrade request accepted (header tokens in
+// any case, among other tokens) and its 101 answer, the offered
+// subprotocols, and requests refused (POST, a missing version, a key that is
+// not 16 bytes); the client's request head and its check of the answer. The
+// frames of section 5.7 (unmasked and masked "Hello", a fragmented text, a
+// ping, a masked pong, 256-byte and 64 KiB binary frames) are written and
+// read back. Reading refuses an unmasked client frame, a masked server
+// frame, reserved bits, an unknown opcode, fragmented and oversized control
+// frames, a non-minimal length and a payload past the limit, and waits on a
+// partial frame. Message assembly joins fragments around a ping and refuses
+// a stray continuation, an interleaved data frame and text that is not
+// UTF-8. Close payloads parse and the close code rules hold.
+import std.http.model;
+import std.http.headers;
+import std.http.body;
+import std.http.websocket;
+import std.encoding.websocket;
+import std.encoding.hex;
+import std.text.compare;
+import std.text.from_bytes;
+import std.io.print;
+
+def request(method: string, names: vector string, values: vector string): buffered_http_request {
+    let headers: mutable vector http_header = [];
+    let i: mutable uint = 0;
+    while (i < (length(names) as uint)) {
+        http_header_append(&mutable headers, &names[i], &values[i]);
+        i := i + 1;
+    }
+    let trailers: vector http_header = [];
+    let body: vector u8 = [];
+    let r: buffered_http_request = {
+        الطريقة: method, الهدف: "/chat", الإصدار: http_version.http_1_1(), الرؤوس: headers,
+        الرؤوس_اللاحقة: trailers, الجسم: body, العنوان_البعيد: "", السياق: http_request_context_empty()
+    };
+    return r;
+}
+
+def hex_of(bytes: &vector u8): string { return hex_encode(bytes); }
+
+def frame_hex(fin: bool, opcode: u8, payload: &vector u8, mask: option vector u8): string {
+    let out: mutable vector u8 = [];
+    websocket_encode_frame(&mutable out, fin, opcode, payload, mask);
+    return hex_encode(&out);
+}
+
+def is(got: &string, want: string): bool {
+    if (!texts_equal(got, &want)) {
+        print(got);
+        return false;
+    };
+    return true;
+}
+
+// Reads the one frame in hex as a server (masked) or client and returns its
+// payload in hex, or the error's name.
+def read_one(hex: string, server: bool, limit: uint): string {
+    match hex_decode(&hex) with
+    | result.err(_) -> { return "bad hex"; }
+    | result.ok(bytes) -> {
+        match websocket_decode_frame(&bytes, 0, server, limit) with
+        | result.err(e) -> {
+            if (e == websocket_error.reserved_bits()) { return "reserved"; };
+            if (e == websocket_error.unknown_opcode()) { return "opcode"; };
+            if (e == websocket_error.bad_control_frame()) { return "control"; };
+            if (e == websocket_error.mask_required()) { return "mask required"; };
+            if (e == websocket_error.mask_forbidden()) { return "mask forbidden"; };
+            if (e == websocket_error.non_minimal_length()) { return "length"; };
+            if (e == websocket_error.payload_too_large()) { return "too large"; };
+            return "other";
+        }
+        | result.ok(option.none) -> { return "partial"; }
+        | result.ok(option.some((frame, used))) -> {
+            if (used != (length(bytes) as uint)) { return "used"; };
+            let payload: vector u8 = websocket_frame_payload(&frame);
+            return hex_encode(&payload);
+        };
+    };
+}
+
+def close_code_of(hex: string): int {
+    match hex_decode(&hex) with
+    | result.err(_) -> { return -2; }
+    | result.ok(bytes) -> {
+        match websocket_parse_close_payload(&bytes) with
+        | result.err(_) -> { return -1; }
+        | result.ok(close) -> { return websocket_close_code(&close) as int; };
+    };
+}
+
+def main(): int {
+    let sample: string = "dGhlIHNhbXBsZSBub25jZQ==";
+    let accept: string = websocket_accept_key(&sample);
+    if (!is(&accept, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")) { return 1; };
+
+    let upgrade: buffered_http_request = request("GET",
+        ["Host", "Upgrade", "Connection", "Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Protocol"],
+        ["server.example.com", "WebSocket", "keep-alive, Upgrade", copy_text(&sample), "13", "chat, superchat"]);
+    if (!is_websocket_upgrade(&upgrade)) { return 2; };
+    let offered: vector string = websocket_request_protocols(&upgrade);
+    if (length(offered) != 2 || !is(&offered[0], "chat") || !is(&offered[1], "superchat")) { return 3; };
+    let chat: string = "chat";
+    match websocket_upgrade_response(&upgrade, &chat) with
+    | result.err(_) -> { return 4; }
+    | result.ok(response) -> {
+        if (response.الحالة != 101) { return 5; };
+        let accept_name: string = "sec-websocket-accept";
+        match http_header_first(&response.الرؤوس, &accept_name) with
+        | option.none -> { return 6; }
+        | option.some(value) -> { if (!is(&value, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")) { return 7; }; };
+        let protocol_name: string = "sec-websocket-protocol";
+        match http_header_first(&response.الرؤوس, &protocol_name) with
+        | option.none -> { return 8; }
+        | option.some(value) -> { if (!is(&value, "chat")) { return 9; }; };
+        if (!websocket_check_handshake_response(&response, &sample)) { return 10; };
+        let other_key: string = "AAAAAAAAAAAAAAAAAAAAAA==";
+        if (websocket_check_handshake_response(&response, &other_key)) { return 11; };
+    };
+    let post: buffered_http_request = request("POST",
+        ["Upgrade", "Connection", "Sec-WebSocket-Key", "Sec-WebSocket-Version"],
+        ["websocket", "Upgrade", copy_text(&sample), "13"]);
+    if (is_websocket_upgrade(&post)) { return 12; };
+    let no_version: buffered_http_request = request("GET",
+        ["Upgrade", "Connection", "Sec-WebSocket-Key"], ["websocket", "Upgrade", copy_text(&sample)]);
+    if (is_websocket_upgrade(&no_version)) { return 13; };
+    let short_key: buffered_http_request = request("GET",
+        ["Upgrade", "Connection", "Sec-WebSocket-Key", "Sec-WebSocket-Version"],
+        ["websocket", "Upgrade", "c2hvcnQ=", "13"]);
+    if (is_websocket_upgrade(&short_key)) { return 14; };
+    let empty_protocol: string = "";
+    match websocket_upgrade_response(&short_key, &empty_protocol) with
+    | result.ok(_) -> { return 15; }
+    | result.err(e) -> { if (e != websocket_error.bad_handshake()) { return 16; }; };
+    let host: string = "server.example.com";
+    let path: string = "/chat";
+    let head: vector u8 = websocket_handshake_request(&host, &path, &sample);
+    let head_text: string = from_bytes(&head);
+    if (!is(&head_text, "GET /chat HTTP/1.1\r\nHost: server.example.com\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n")) {
+        return 17;
+    };
+
+    // Section 5.7.
+    let hello: vector u8 = [0x48, 0x65, 0x6C, 0x6C, 0x6F];
+    let mask: vector u8 = [0x37, 0xFA, 0x21, 0x3D];
+    let hel: vector u8 = [0x48, 0x65, 0x6C];
+    let lo: vector u8 = [0x6C, 0x6F];
+    let got: mutable string = frame_hex(true, websocket_opcode_text(), &hello, option.none());
+    if (!is(&got, "810548656c6c6f")) { return 20; };
+    got := frame_hex(true, websocket_opcode_text(), &hello, option.some(copy_bytes(&mask)));
+    if (!is(&got, "818537fa213d7f9f4d5158")) { return 21; };
+    got := frame_hex(false, websocket_opcode_text(), &hel, option.none());
+    if (!is(&got, "010348656c")) { return 22; };
+    got := frame_hex(true, websocket_opcode_continuation(), &lo, option.none());
+    if (!is(&got, "80026c6f")) { return 23; };
+    got := frame_hex(true, websocket_opcode_ping(), &hello, option.none());
+    if (!is(&got, "890548656c6c6f")) { return 24; };
+    got := frame_hex(true, websocket_opcode_pong(), &hello, option.some(copy_bytes(&mask)));
+    if (!is(&got, "8a8537fa213d7f9f4d5158")) { return 25; };
+    let block: mutable vector u8 = [];
+    let n: mutable uint = 0;
+    while (n < 65536) { append(block, (n & 0xFF) as u8); n := n + 1; }
+    let small: mutable vector u8 = [];
+    n := 0;
+    while (n < 256) { append(small, block[n]); n := n + 1; }
+    let out: mutable vector u8 = [];
+    websocket_encode_frame(&mutable out, true, websocket_opcode_binary(), &small, option.none());
+    if (length(out) != 260 || out[0] != 0x82 || out[1] != 0x7E || out[2] != 0x01 || out[3] != 0x00) { return 26; };
+    out := [];
+    websocket_encode_frame(&mutable out, true, websocket_opcode_binary(), &block, option.none());
+    if (length(out) != 65546 || out[1] != 0x7F || out[7] != 0x01 || out[8] != 0x00 || out[9] != 0x00) { return 27; };
+    match websocket_decode_frame(&out, 0, false, 70000) with
+    | result.ok(option.some((frame, used))) -> {
+        if (used != 65546 || length(websocket_frame_payload(&frame)) != 65536) { return 28; };
+        if (!websocket_frame_fin(&frame) || websocket_frame_opcode(&frame) != websocket_opcode_binary()) { return 29; };
+    }
+    | _ -> { return 30; };
+
+    // Reading.
+    got := read_one("818537fa213d7f9f4d5158", true, 100);
+    if (!is(&got, "48656c6c6f")) { return 31; };
+    got := read_one("810548656c6c6f", false, 100);
+    if (!is(&got, "48656c6c6f")) { return 32; };
+    got := read_one("810548656c6c6f", true, 100);
+    if (!is(&got, "mask required")) { return 33; };
+    got := read_one("818537fa213d7f9f4d5158", false, 100);
+    if (!is(&got, "mask forbidden")) { return 34; };
+    got := read_one("c10548656c6c6f", false, 100);
+    if (!is(&got, "reserved")) { return 35; };
+    got := read_one("830548656c6c6f", false, 100);
+    if (!is(&got, "opcode")) { return 36; };
+    got := read_one("090548656c6c6f", false, 100);
+    if (!is(&got, "control")) { return 37; };
+    got := read_one("897e0080", false, 1000);
+    if (!is(&got, "control")) { return 38; };
+    got := read_one("827e000548656c6c6f", false, 100);
+    if (!is(&got, "length")) { return 39; };
+    got := read_one("810548656c6c6f", false, 4);
+    if (!is(&got, "too large")) { return 40; };
+    got := read_one("810548656c", false, 100);
+    if (!is(&got, "partial")) { return 41; };
+    got := read_one("81", false, 100);
+    if (!is(&got, "partial")) { return 42; };
+
+    // Assembly.
+    let assembler: mutable websocket_assembler = websocket_assembler_new(1000);
+    match websocket_add_frame(&mutable assembler, websocket_frame_new(false, websocket_opcode_text(), copy_bytes(&hel))) with
+    | result.ok(option.none) -> {}
+    | _ -> { return 50; };
+    match websocket_add_frame(&mutable assembler, websocket_frame_new(true, websocket_opcode_ping(), [0x70])) with
+    | result.ok(option.some(websocket_message.ping(data))) -> { if (length(data) != 1) { return 51; }; }
+    | _ -> { return 52; };
+    match websocket_add_frame(&mutable assembler, websocket_frame_new(true, websocket_opcode_continuation(), copy_bytes(&lo))) with
+    | result.ok(option.some(websocket_message.text(t))) -> { if (!is(&t, "Hello")) { return 53; }; }
+    | _ -> { return 54; };
+    match websocket_add_frame(&mutable assembler, websocket_frame_new(true, websocket_opcode_continuation(), copy_bytes(&lo))) with
+    | result.err(e) -> { if (e != websocket_error.bad_sequence()) { return 55; }; }
+    | _ -> { return 56; };
+    let fresh: mutable websocket_assembler = websocket_assembler_new(1000);
+    match websocket_add_frame(&mutable fresh, websocket_frame_new(false, websocket_opcode_binary(), [1])) with
+    | result.ok(option.none) -> {}
+    | _ -> { return 57; };
+    match websocket_add_frame(&mutable fresh, websocket_frame_new(true, websocket_opcode_text(), [0x41])) with
+    | result.err(e) -> { if (e != websocket_error.bad_sequence()) { return 58; }; }
+    | _ -> { return 59; };
+    let strict: mutable websocket_assembler = websocket_assembler_new(1000);
+    match websocket_add_frame(&mutable strict, websocket_frame_new(true, websocket_opcode_text(), [0xC3, 0x28])) with
+    | result.err(e) -> { if (e != websocket_error.invalid_utf8()) { return 60; }; }
+    | _ -> { return 61; };
+    let tight: mutable websocket_assembler = websocket_assembler_new(4);
+    match websocket_add_frame(&mutable tight, websocket_frame_new(true, websocket_opcode_binary(), copy_bytes(&hello))) with
+    | result.err(e) -> { if (e != websocket_error.payload_too_large()) { return 62; }; }
+    | _ -> { return 63; };
+
+    // Close payloads and codes.
+    if (close_code_of("03e8627965") != 1000) { return 70; };
+    if (close_code_of("") != 1005) { return 71; };
+    if (close_code_of("03") != -1) { return 72; };
+    if (close_code_of("03ed") != -1) { return 73; };
+    if (close_code_of("03e8c328") != -1) { return 74; };
+    let bye: string = "bye";
+    let payload: vector u8 = websocket_close_payload(1000, &bye);
+    got := hex_of(&payload);
+    if (!is(&got, "03e8627965")) { return 75; };
+    let valid: vector uint = [1000, 1001, 1003, 1007, 1011, 1014, 3000, 4999];
+    let invalid: vector uint = [0, 999, 1004, 1005, 1006, 1015, 2999, 5000];
+    for c in &valid { if (!websocket_close_code_is_valid(*c)) { return 76; }; }
+    for c in &invalid { if (websocket_close_code_is_valid(*c)) { return 77; }; }
+    return 0;
+}

@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-INVALID
+// نظير: tests/ar/language/propagation/reject_option_alias_in_result.sn
+// An alias of a result still gives the result arms: `?` on an option inside a
+// function returning an alias of a result has no error to return, reported
+// at the `?`, as with `result T, E` written out.
+type Parsed = result int, string;
+
+def choose(x: int): option int {
+    return option.some(x);
+}
+
+def convert(x: int): Parsed {
+    let v: int = choose(x)?;
+    return result.ok(v);
+}
+
+def main(): int { return 0; }

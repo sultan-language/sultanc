@@ -1,0 +1,12 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `s`. A temporary value is destroyed at the end of its statement while a borrow of it is still used.
+  --> tests/en/diagnostics/safety/slice_assigned_call_read_after.sn:14:17..14:18
+    |
+ 14 |     s := make(4);
+    |                 ^
+    |
+  ::: tests/en/diagnostics/safety/slice_assigned_call_read_after.sn:15:12..15:13
+    |
+ 15 |     return s[0];
+    |            ^ invalid use
+    |
+  = help: bind the value to a local with `let` first, so it lives until the end of the block

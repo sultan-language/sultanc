@@ -50,7 +50,7 @@ def main(): int {
                 return 3;
             }
             | result.ok(stream) -> {
-                let p12_path: string = "/tmp/sultanc_tls_test/server.p12";
+                let p12_path: string = "build/tests-sultanc/tls/server.p12";
                 let identity_bytes: vector u8 = load_bytes(&p12_path);
                 if (length(identity_bytes) == 0) {
                     match tcp_stream_close(stream) with

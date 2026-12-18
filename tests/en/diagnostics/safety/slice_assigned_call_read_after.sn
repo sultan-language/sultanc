@@ -1,6 +1,8 @@
 // اختبار: رفض
 // تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/diagnostics/safety/slice_assigned_call_read_after.sn
+// خرج-تشخيص-عربي: slice_assigned_call_read_after.ar.stderr
+// خرج-تشخيص-إنجليزي: slice_assigned_call_read_after.en.stderr
 // A call result assigned to a slice after its declaration is a temporary of
 // the assignment statement, destroyed where the statement ends: reading the
 // slice afterwards reads a destroyed vector.

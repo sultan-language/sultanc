@@ -38,7 +38,7 @@ def main(): int {
         match tcp_connect(&addr) with
         | result.err(_) -> { return 2; }
         | result.ok(stream) -> {
-            let der_path: string = "/tmp/sultanc_tls_test/server.der";
+            let der_path: string = "build/tests-sultanc/tls/server.der";
             let der: vector u8 = load_bytes(&der_path);
             if (length(der) == 0) {
                 match tcp_stream_close(stream) with

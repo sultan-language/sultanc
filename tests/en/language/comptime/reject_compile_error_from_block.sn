@@ -1,0 +1,18 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-COMPTIME-FAILED
+// نظير: tests/ar/language/comptime/reject_compile_error_from_block.sn
+// compile_error_from in a comptime block: the error, with a note and a cause,
+// is rendered at compile time and fails the compilation.
+import std.error.failure;
+import std.error.compile_time;
+
+def main(): int {
+    comptime {
+        let cause: Error = error_new("the table is empty");
+        let problem: mutable Error = error_caused_by("cannot build the lookup table", cause);
+        error_add_note(&mutable problem, "size 0");
+        compile_error_from(problem);
+    };
+    return 0;
+}

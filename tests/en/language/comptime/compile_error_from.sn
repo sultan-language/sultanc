@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/comptime/compile_error_from.sn
+// compile_error_from takes an error value (std.error.compile_time). On a branch
+// a compile-time argument rules out it never fires, as compile_error does not.
+import std.error.failure;
+import std.error.compile_time;
+
+def checked(comptime n: int, x: int): int {
+    if (n > 10) {
+        compile_error_from(error_with_kind("checked", "too_big", "n must be at most 10"));
+    };
+    return n + x;
+}
+
+def main(): int {
+    let x: mutable int = 1;
+    x := x + 1;
+    let a: int = checked(4, x);
+    if (a != 6) { return 1; };
+    return a + 36;
+}

@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/semantic/import_alias/type_position.sn
+// A name qualified by an `as` import names a type in a type position: a local,
+// a parameter behind a reference, a vector element and a return type.
+import std.error.failure as failure;
+
+def make(text: string): failure.Error {
+    return failure.error_new(text);
+}
+
+def size(p: &failure.Error): int {
+    let text: string = failure.error_message(p);
+    return length(text) as int;
+}
+
+def main(): int {
+    let one: failure.Error = make("ab");
+    let many: mutable vector failure.Error = [];
+    append(many, make("abcd"));
+    let total: mutable int = size(&one);
+    for p in &many { total := total + size(p); }
+    return total + 36;
+}

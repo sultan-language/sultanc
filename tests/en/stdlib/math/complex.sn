@@ -1,0 +1,75 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/math/complex.sn
+// std.math.complex: the operators (+ - * / and unary -) on complex values,
+// exact for small integers; the conjugate, modulus (3+4i has 5), argument
+// (pi/2 for i), polar form, e^(i·pi) = -1, the principal square root
+// (sqrt(-4) = 2i, sqrt(-4 - 0i) = -2i), ln, integer powers (i^4 = 1,
+// i^-1 = -i), a complex power, sine and cosine (sin² + cos² = 1), and
+// division by a divisor near the overflow limit, which Smith's algorithm
+// keeps finite.
+import std.math.complex;
+import std.math.float;
+
+def near(a: &complex, re: f64, im: f64): bool {
+    let want: complex = complex_new(re, im);
+    return complex_approx_eq(a, &want, 0.000000000001);
+}
+
+def main(): int {
+    let a: complex = complex_new(1.0, 2.0);
+    let b: complex = complex_new(3.0, -1.0);
+    let sum: complex = a + b;
+    if (!(sum == complex_new(4.0, 1.0))) { return 1; };
+    let diff: complex = a - b;
+    if (!(diff == complex_new(-2.0, 3.0))) { return 2; };
+    let product: complex = a * b;
+    if (!(product == complex_new(5.0, 5.0))) { return 3; };
+    let quotient: complex = product / b;
+    if (!near(&quotient, 1.0, 2.0)) { return 4; };
+    let negated: complex = -a;
+    if (complex_re(&negated) != -1.0 || complex_im(&negated) != -2.0) { return 5; };
+    let conj: complex = complex_conj(&a);
+    if (!(conj == complex_new(1.0, -2.0))) { return 6; };
+    let three_four: complex = complex_new(3.0, 4.0);
+    if (complex_norm(&three_four) != 5.0 || complex_norm_sqr(&three_four) != 25.0) { return 7; };
+    let i: complex = complex_new(0.0, 1.0);
+    if (abs_f64(complex_arg(&i) - pi_f64() / 2.0) > 0.000000000001) { return 8; };
+    let polar: complex = complex_from_polar(2.0, pi_f64() / 2.0);
+    if (!near(&polar, 0.0, 2.0)) { return 9; };
+    let i_pi: complex = complex_new(0.0, pi_f64());
+    let euler: complex = complex_exp(&i_pi);
+    if (!near(&euler, -1.0, 0.0)) { return 10; };
+    let minus_four: complex = complex_new(-4.0, 0.0);
+    let root: complex = complex_sqrt(&minus_four);
+    if (!near(&root, 0.0, 2.0)) { return 11; };
+    let minus_four_below: complex = complex_new(-4.0, -0.0);
+    let root_below: complex = complex_sqrt(&minus_four_below);
+    if (!near(&root_below, 0.0, -2.0)) { return 12; };
+    let e: complex = complex_new(e_f64(), 0.0);
+    let one: complex = complex_ln(&e);
+    if (!near(&one, 1.0, 0.0)) { return 13; };
+    let i4: complex = complex_powi(&i, 4);
+    if (!(i4 == complex_new(1.0, 0.0))) { return 14; };
+    let i_inv: complex = complex_powi(&i, -1);
+    if (!near(&i_inv, 0.0, -1.0)) { return 15; };
+    // i^i = e^(-pi/2), a real number.
+    let i_i: complex = complex_pow(&i, &i);
+    if (!near(&i_i, exp_f64(-pi_f64() / 2.0), 0.0)) { return 16; };
+    let s: complex = complex_sin(&a);
+    let c: complex = complex_cos(&a);
+    let one_again: complex = s * s + c * c;
+    if (!near(&one_again, 1.0, 0.0)) { return 17; };
+    let huge: complex = complex_new(1.0e300, 1.0e300);
+    let small: complex = complex_new(1.0, 1.0);
+    let tiny: complex = small / huge;
+    if (!complex_is_finite(&tiny) || complex_re(&tiny) <= 0.0) { return 18; };
+    let zero: complex = complex_new(0.0, 0.0);
+    let inf: complex = small / zero;
+    if (complex_is_finite(&inf)) { return 19; };
+    let inv: complex = complex_inv(&b);
+    let back: complex = inv * b;
+    if (!near(&back, 1.0, 0.0)) { return 20; };
+    return 0;
+}

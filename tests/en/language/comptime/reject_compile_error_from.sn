@@ -1,0 +1,21 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-COMPTIME-FAILED
+// نظير: tests/ar/language/comptime/reject_compile_error_from.sn
+// The specialized copy for 42 takes the branch with compile_error_from: the
+// compilation fails with the error's description, never a run-time trap.
+import std.error.failure;
+import std.error.compile_time;
+
+def checked(comptime n: int, x: int): int {
+    if (n > 10) {
+        compile_error_from(error_with_kind("checked", "too_big", "n must be at most 10"));
+    };
+    return n + x;
+}
+
+def main(): int {
+    let x: mutable int = 1;
+    x := x + 1;
+    return checked(42, x);
+}

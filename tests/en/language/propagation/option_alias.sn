@@ -1,0 +1,49 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/propagation/option_alias.sn
+// `?` in a function whose return type is an alias of an option behaves as
+// with `option T` written out: the alias is followed, through a second alias
+// and through a generic one, and an absence returns `option.none()`.
+type MaybeInt = option int;
+type Lookup = MaybeInt;
+type Maybe<T> = option T;
+
+def choose(x: int): option int {
+    if (x > 0) { return option.some(x); };
+    return option.none();
+}
+
+def increment(x: int): MaybeInt {
+    let v: int = choose(x)?;
+    return option.some(v + 1);
+}
+
+def twice(x: int): Lookup {
+    let v: mutable int = 0;
+    v := increment(x)?;
+    choose(v)?;
+    return option.some(v * 2);
+}
+
+def pass_through(x: int): Maybe<int> {
+    let doubled: int = twice(x)?;
+    return option.some(doubled);
+}
+
+def code(r: option int): int {
+    match r with
+    | option.some(v) -> { return v; }
+    | option.none -> { return 0; };
+}
+
+def main(): int {
+    let a: int = code(increment(4));
+    let b: int = code(increment(0));
+    let c: int = code(twice(9));
+    let d: int = code(pass_through(-1));
+    let e: int = code(pass_through(6));
+    if (a != 5 || b != 0 || c != 20 || d != 0 || e != 14) { return 1; };
+    return a + c + e + 3;
+}

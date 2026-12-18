@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/import_alias/reject_type_unknown.sn
+// A type the aliased module does not declare is an unknown name at the type.
+import std.error.failure as failure;
+
+def main(): int {
+    let missing: failure.NoSuchType = failure.error_new("x");
+    return 0;
+}

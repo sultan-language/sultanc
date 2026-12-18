@@ -1,0 +1,12 @@
+خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`s`⁩. تُتلف قيمة مؤقتة في نهاية عبارتها بينما تُستعمل استعارة منها بعد ذلك.
+  --> tests/en/diagnostics/safety/slice_assigned_call_read_after.sn:14:17..14:18
+    |
+ 14 |     s := make(4);
+    |                 ^
+    |
+  ::: tests/en/diagnostics/safety/slice_assigned_call_read_after.sn:15:12..15:13
+    |
+ 15 |     return s[0];
+    |            ^ الاستخدام غير الصالح
+    |
+  = مساعدة: اربط القيمة بمتغير محلي بـ ⁨`ليكن`⁩ أولًا، فتعيش حتى نهاية الكتلة

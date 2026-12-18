@@ -105,3 +105,15 @@
 # std.os.poll's ring poller: io_uring.
 إعداد_حلقة_إدخال io_uring_setup
 دخول_حلقة_إدخال io_uring_enter
+# Ownership (std.fs chown, lchown, fchown): fchownat with AT_SYMLINK_NOFOLLOW
+# serves lchown; the 32-bit ABIs' fchown32 takes 32-bit ids.
+مالك_مسار_عند fchownat
+مالك_واصف ilp32:fchown32 fchown
+# Process groups (std.process): setpgid and getpgid.
+ضبط_مجموعة_عملية setpgid
+مجموعة_عملية getpgid
+# Connected socket pairs and ancillary-data messages (std.net: socketpair,
+# SCM_RIGHTS descriptor passing).
+زوج_مقابس socketpair
+إرسال_رسالة sendmsg
+استقبال_رسالة recvmsg

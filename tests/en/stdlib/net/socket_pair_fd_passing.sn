@@ -1,0 +1,162 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/net/socket_pair_fd_passing.sn
+// std.net.unix socket pairs and SCM_RIGHTS descriptor passing, and
+// std.net.udp multicast options and group membership. A descriptor sent
+// over one pair is a working copy on the other side; control data that does
+// not fit is reported as truncated; sends with no data byte or a negative
+// descriptor are refused. (Run only: the interpreter does not interpret
+// struct msghdr.)
+import std.net.unix;
+import std.net.udp;
+import std.net.ip;
+import std.net.options;
+import std.net.socket_address;
+
+def write_byte(s: &unix_stream, b: u8): bool {
+    let data: vector u8 = [b];
+    match unix_write(s, &data, 0, 1) with
+    | result.ok(1) -> { return true; }
+    | _ -> { return false; };
+}
+
+def read_byte(s: &unix_stream): int {
+    let buf: mutable vector u8 = [0];
+    match unix_read(s, &mutable buf, 0, 1) with
+    | result.ok(1) -> { return buf[0] as int; }
+    | _ -> { return -1; };
+}
+
+def main(): int {
+    let a: unix_stream;
+    let b: unix_stream;
+    match unix_stream_pair() with
+    | result.err(_) -> { return 1; }
+    | result.ok(pair) -> { let (first, second): (unix_stream, unix_stream) = pair; a := first; b := second; };
+    if (!write_byte(&a, 80)) { return 2; };
+    if (read_byte(&b) != 80) { return 3; };
+
+    // Pass one end of a second pair through the first.
+    let x: unix_stream;
+    let y: unix_stream;
+    match unix_stream_pair() with
+    | result.err(_) -> { return 4; }
+    | result.ok(pair) -> { let (first, second): (unix_stream, unix_stream) = pair; x := first; y := second; };
+    let fds: vector int = [*x];
+    let marker: vector u8 = [70];
+    match unix_send_with_fds(&a, &marker, 0, 1, &fds) with
+    | result.err(_) -> { return 5; }
+    | result.ok(sent) -> { if (sent != 1) { return 6; }; };
+    match unix_stream_close(x) with
+    | result.err(_) -> { return 7; }
+    | result.ok(_) -> {};
+    let buf: mutable vector u8 = [0, 0, 0, 0];
+    let passed_fd: mutable int = -1;
+    match unix_recv_with_fds(&b, &mutable buf, 0, 4, 4) with
+    | result.err(_) -> { return 8; }
+    | result.ok(got) -> {
+        let (count, received, truncated): (int, vector int, bool) = unix_received_into_parts(got);
+        if (count != 1 || buf[0] != 70 || truncated) { return 9; };
+        if (length(received) != 1) { return 10; };
+        passed_fd := received[0];
+    };
+    if (passed_fd < 0) { return 11; };
+    let passed: unix_stream = box passed_fd;
+    if (!write_byte(&passed, 86)) { return 12; };
+    if (read_byte(&y) != 86) { return 13; };
+
+    // Three descriptors into room for one: the control data is truncated
+    // (the kernel may round the room up to its alignment, so one or two
+    // arrive; the others are closed by the kernel).
+    let three: vector int = [*y, *passed, *a];
+    match unix_send_with_fds(&a, &marker, 0, 1, &three) with
+    | result.err(_) -> { return 14; }
+    | result.ok(_) -> {};
+    match unix_recv_with_fds(&b, &mutable buf, 0, 4, 1) with
+    | result.err(_) -> { return 15; }
+    | result.ok(got) -> {
+        let (count, received, truncated): (int, vector int, bool) = unix_received_into_parts(got);
+        if (count != 1 || !truncated || length(received) < 1 || length(received) > 2) { return 16; };
+        let i: mutable uint = 0;
+        while (i < (length(received) as uint)) {
+            let extra: unix_stream = box received[i];
+            match unix_stream_close(extra) with
+            | result.err(_) -> { return 17; }
+            | result.ok(_) -> {};
+            i := i + 1;
+        }
+    };
+
+    // Misuse: no data byte, or a negative descriptor.
+    let none: vector int = [];
+    match unix_send_with_fds(&a, &marker, 0, 0, &none) with
+    | result.err(_) -> {}
+    | result.ok(_) -> { return 18; };
+    let bad: vector int = [-1];
+    match unix_send_with_fds(&a, &marker, 0, 1, &bad) with
+    | result.err(_) -> {}
+    | result.ok(_) -> { return 19; };
+
+    // A datagram pair keeps message boundaries.
+    match unix_datagram_pair() with
+    | result.err(_) -> { return 20; }
+    | result.ok(pair) -> {
+        let (d1, d2): (unix_datagram, unix_datagram) = pair;
+        let msg: vector u8 = [1, 2, 3];
+        match unix_send(&d1, &msg, 0, 3) with
+        | result.ok(3) -> {}
+        | _ -> { return 21; };
+        let dbuf: mutable vector u8 = [0, 0, 0, 0, 0, 0];
+        match unix_recv(&d2, &mutable dbuf, 0, 6) with
+        | result.ok(3) -> {}
+        | _ -> { return 22; };
+        if (dbuf[2] != 3) { return 23; };
+        match unix_datagram_close(d1) with | _ -> {};
+        match unix_datagram_close(d2) with | _ -> {};
+    };
+
+    // Multicast: options, join and leave on the loopback interface, and
+    // refusing a group outside 224.0.0.0/4 or ff00::/8.
+    let any_addr: string = "0.0.0.0:0";
+    match parse_socket_addr(&any_addr) with
+    | result.err(_) -> { return 24; }
+    | result.ok(address) -> {
+        match udp_bind(&address) with
+        | result.err(_) -> { return 25; }
+        | result.ok(s) -> {
+            match udp_set_option(&s, ipv4_multicast_ttl(4)) with
+            | result.err(_) -> { return 26; }
+            | result.ok(_) -> {};
+            match udp_set_option(&s, ipv4_multicast_loop(false)) with
+            | result.err(_) -> { return 27; }
+            | result.ok(_) -> {};
+            let group: ipv4_addr = new_ipv4(239, 255, 77, 1);
+            let lo: ipv4_addr = new_ipv4(127, 0, 0, 1);
+            match udp_join_multicast_v4(&s, &group, &lo) with
+            | result.err(_) -> { return 28; }
+            | result.ok(_) -> {};
+            match udp_leave_multicast_v4(&s, &group, &lo) with
+            | result.err(_) -> { return 29; }
+            | result.ok(_) -> {};
+            let unicast: ipv4_addr = new_ipv4(10, 0, 0, 1);
+            match udp_join_multicast_v4(&s, &unicast, &lo) with
+            | result.err(e) -> { if (e != -22) { return 30; }; }
+            | result.ok(_) -> { return 31; };
+            let v6_text: string = "fe80::1";
+            match parse_ipv6(&v6_text) with
+            | result.err(_) -> { return 32; }
+            | result.ok(v6) -> {
+                match udp_join_multicast_v6(&s, &v6, 0) with
+                | result.err(e) -> { if (e != -22) { return 33; }; }
+                | result.ok(_) -> { return 34; };
+            };
+            match udp_close(s) with | _ -> {};
+        };
+    };
+    match unix_stream_close(passed) with | _ -> {};
+    match unix_stream_close(y) with | _ -> {};
+    match unix_stream_close(a) with | _ -> {};
+    match unix_stream_close(b) with | _ -> {};
+    return 0;
+}

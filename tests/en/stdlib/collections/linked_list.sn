@@ -1,0 +1,72 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/collections/linked_list.sn
+// std.collections.linked_list: push and pop at the front, push at the back,
+// front, length, reverse, append (which empties the other list), search,
+// for_each, conversion from and to a vector, owning elements (text), and a
+// list of 200 000 elements emptied with clear, which frees the nodes in a
+// loop rather than through nested drops.
+import std.collections.linked_list;
+import std.text.compare;
+import std.debug.assert;
+
+def is_three(x: &int): bool { return *x == 3; }
+def is_nine(x: &int): bool { return *x == 9; }
+def in_range(x: &int): unit { assert(*x >= 1 && *x <= 5); }
+def ints(l: linked_list<int>): vector int { return linked_list_into_vector(l); }
+
+def same(a: &vector int, b: &vector int): bool {
+    if (length(*a) != length(*b)) { return false; };
+    let i: mutable uint = 0;
+    while (i < (length(*a) as uint)) {
+        if ((*a)[i] != (*b)[i]) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def main(): int {
+    let words: mutable linked_list<string> = linked_list_new();
+    if (!linked_list_is_empty(&words)) { return 1; };
+    match linked_list_pop_front(&mutable words) with | option.some(_) -> { return 2; } | option.none -> {};
+    linked_list_push_front(&mutable words, "second");
+    linked_list_push_front(&mutable words, "first");
+    linked_list_push_back(&mutable words, "third");
+    if (linked_list_len(&words) != 3) { return 3; };
+    let want_first: string = "first";
+    match linked_list_front(&words) with
+    | option.some(w) -> { if (!texts_equal(w, &want_first)) { return 4; }; }
+    | option.none -> { return 5; };
+    match linked_list_pop_front(&mutable words) with
+    | option.some(w) -> { if (!texts_equal(&w, &want_first)) { return 6; }; }
+    | option.none -> { return 7; };
+    let words_done: linked_list<string> = words;
+    let rest: vector string = linked_list_into_vector(words_done);
+    let want_third: string = "third";
+    if (length(rest) != 2 || !texts_equal(&rest[1], &want_third)) { return 8; };
+
+    let a: mutable linked_list<int> = linked_list_from_vector([1, 2, 3]);
+    let b: mutable linked_list<int> = linked_list_from_vector([4, 5]);
+    linked_list_append(&mutable a, &mutable b);
+    if (linked_list_len(&a) != 5 || !linked_list_is_empty(&b)) { return 9; };
+    if (linked_list_position_by(&a, is_three) != 2) { return 10; };
+    if (linked_list_contains_by(&a, is_nine)) { return 11; };
+    linked_list_for_each(&a, in_range);
+    linked_list_reverse(&mutable a);
+    let a_done: linked_list<int> = a;
+    let got: vector int = ints(a_done);
+    let want: vector int = [5, 4, 3, 2, 1];
+    if (!same(&got, &want)) { return 12; };
+
+    let big: mutable linked_list<int> = linked_list_new();
+    let i: mutable int = 0;
+    while (i < 200000) { linked_list_push_front(&mutable big, i); i := i + 1; }
+    if (linked_list_len(&big) != 200000) { return 13; };
+    match linked_list_front(&big) with
+    | option.some(x) -> { if (*x != 199999) { return 14; }; }
+    | option.none -> { return 15; };
+    linked_list_clear(&mutable big);
+    if (!linked_list_is_empty(&big)) { return 16; };
+    return 0;
+}

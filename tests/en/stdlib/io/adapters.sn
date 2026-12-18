@@ -1,0 +1,190 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/io/adapters.sn
+// std.io.adapters over file handles: take stops at its limit and its limit
+// can be raised; chain reads the first file to its end, then the second;
+// a tee writer writes every byte to two files; a tee reader copies what it
+// reads into a file (and works with read_to_end, being in the reader shape);
+// read_vectored fills buffers in order and stops at the end of input;
+// write_all_vectored writes every buffer.
+import std.io.adapters;
+import std.io.reader;
+import std.io.writer;
+import std.fs.handle;
+import std.fs.write_bytes;
+import std.fs.read_file;
+import std.fs.mutation;
+import std.fs.temporary;
+import std.fs.path;
+
+def bytes_equal(a: &vector u8, b: &vector u8): bool {
+    if (length(*a) != length(*b)) { return false; };
+    let i: mutable uint = 0;
+    while (i < (length(*a) as uint)) {
+        if ((*a)[i] != (*b)[i]) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def counting(n: uint, start: u8): vector u8 {
+    let out: mutable vector u8 = [];
+    let i: mutable uint = 0;
+    while (i < n) { append(out, ((i + (start as uint)) % 251) as u8); i := i + 1; }
+    return out;
+}
+
+// The generic tee_write and tee_read, fixed to file handles: a generic
+// function is passed as a value once its type parameters are fixed.
+def tee_files(t: &tee_writer<file_handle, file_handle>, bytes: &vector u8, offset: int, count: int): result int, int {
+    return tee_write(t, bytes, offset, count);
+}
+
+def copy_files(t: &tee_reader<file_handle, file_handle>, buf: &mutable vector u8, offset: int, count: int): result int, int {
+    return tee_read(t, buf, offset, count);
+}
+
+def open_read(path: &string): option file_handle {
+    match open_file_handle_read(path) with
+    | result.ok(h) -> { return option.some(h); }
+    | result.err(_) -> { return option.none(); };
+}
+
+def read_back(path: &string): vector u8 {
+    let empty: vector u8 = [];
+    match open_read(path) with
+    | option.none -> { return empty; }
+    | option.some(h) -> {
+        match read_to_end(&h, file_handle_read, 0) with
+        | result.ok(bytes) -> { return bytes; }
+        | result.err(_) -> { return empty; };
+    };
+}
+
+def main(): int {
+    let prefix: string = "sultanc-io-adapters-";
+    let dir: string;
+    match create_temp_dir(&prefix) with
+    | result.err(_) -> { return 1; }
+    | result.ok(made) -> { dir := made; };
+    let a_name: string = "a.bin";
+    let b_name: string = "b.bin";
+    let c_name: string = "c.bin";
+    let d_name: string = "d.bin";
+    let a_path: string = join(&dir, &a_name);
+    let b_path: string = join(&dir, &b_name);
+    let c_path: string = join(&dir, &c_name);
+    let d_path: string = join(&dir, &d_name);
+    let a_bytes: vector u8 = counting(10000, 0);
+    let b_bytes: vector u8 = counting(300, 7);
+    match write_bytes(&a_path, &a_bytes) with | result.err(_) -> { return 2; } | result.ok(_) -> {};
+    match write_bytes(&b_path, &b_bytes) with | result.err(_) -> { return 3; } | result.ok(_) -> {};
+
+    // take: 9000 bytes of 10000, then raise the limit and read the rest.
+    let a: file_handle;
+    match open_read(&a_path) with | option.none -> { return 4; } | option.some(h) -> { a := h; };
+    let limited: mutable take_reader<file_handle> = take(a, file_handle_read, 9000);
+    let first: vector u8;
+    match take_read_to_end(&mutable limited) with
+    | result.err(_) -> { return 5; }
+    | result.ok(got) -> { first := got; };
+    if (length(first) != 9000 || take_limit(&limited) != 0) { return 6; };
+    if (first[8999] != a_bytes[8999]) { return 7; };
+    let one: mutable vector u8 = [0, 0, 0, 0];
+    match take_read(&mutable limited, &mutable one, 0, 4) with
+    | result.ok(0) -> {}
+    | _ -> { return 8; };
+    take_set_limit(&mutable limited, 5000);
+    let second: vector u8;
+    match take_read_to_end(&mutable limited) with
+    | result.err(_) -> { return 9; }
+    | result.ok(got) -> { second := got; };
+    if (length(second) != 1000 || second[0] != a_bytes[9000]) { return 10; };
+    let done: take_reader<file_handle> = limited;
+    match file_handle_close(take_into_inner(done)) with | result.err(_) -> { return 11; } | result.ok(_) -> {};
+
+    // chain: a then b.
+    let a2: file_handle;
+    let b2: file_handle;
+    match open_read(&a_path) with | option.none -> { return 12; } | option.some(h) -> { a2 := h; };
+    match open_read(&b_path) with | option.none -> { return 13; } | option.some(h) -> { b2 := h; };
+    let chained: mutable chain_reader<file_handle, file_handle> = chain(a2, file_handle_read, b2, file_handle_read);
+    let all: mutable vector u8 = [];
+    let buf: mutable vector u8 = counting(777, 0);
+    let going: mutable bool = true;
+    while (going) {
+        match chain_read(&mutable chained, &mutable buf, 0, 777) with
+        | result.err(_) -> { return 14; }
+        | result.ok(0) -> { going := false; }
+        | result.ok(n) -> {
+            let i: mutable int = 0;
+            while (i < n) { append(all, buf[i as uint]); i := i + 1; }
+        };
+    }
+    let expected: mutable vector u8 = clone(&a_bytes);
+    for x in &b_bytes { append(expected, *x); }
+    if (!bytes_equal(&all, &expected)) { return 15; };
+    let chain_done: chain_reader<file_handle, file_handle> = chained;
+    let (ca, cb): (file_handle, file_handle) = chain_into_inner(chain_done);
+    match file_handle_close(ca) with | result.err(_) -> { return 16; } | result.ok(_) -> {};
+    match file_handle_close(cb) with | result.err(_) -> { return 17; } | result.ok(_) -> {};
+
+    // tee writer: the same bytes land in c and d.
+    let c: file_handle;
+    let d: file_handle;
+    match create_file_handle_write(&c_path) with | result.err(_) -> { return 18; } | result.ok(h) -> { c := h; };
+    match create_file_handle_write(&d_path) with | result.err(_) -> { return 19; } | result.ok(h) -> { d := h; };
+    let tee: tee_writer<file_handle, file_handle> = tee_writer_new(c, file_handle_write, d, file_handle_write);
+    match write_all(&tee, tee_files, &b_bytes) with
+    | result.err(_) -> { return 20; }
+    | result.ok(n) -> { if (n != 300) { return 21; }; };
+    let (tc, td): (file_handle, file_handle) = tee_writer_into_inner(tee);
+    match file_handle_close(tc) with | result.err(_) -> { return 22; } | result.ok(_) -> {};
+    match file_handle_close(td) with | result.err(_) -> { return 23; } | result.ok(_) -> {};
+    let c_back: vector u8 = read_back(&c_path);
+    let d_back: vector u8 = read_back(&d_path);
+    if (!bytes_equal(&c_back, &b_bytes) || !bytes_equal(&d_back, &b_bytes)) { return 24; };
+
+    // tee reader: reading a copies it into c.
+    let a3: file_handle;
+    match open_read(&a_path) with | option.none -> { return 25; } | option.some(h) -> { a3 := h; };
+    let c2: file_handle;
+    match create_file_handle_write(&c_path) with | result.err(_) -> { return 26; } | result.ok(h) -> { c2 := h; };
+    let copier: tee_reader<file_handle, file_handle> = tee_reader_new(a3, file_handle_read, c2, file_handle_write);
+    match read_to_end(&copier, copy_files, 0) with
+    | result.err(_) -> { return 27; }
+    | result.ok(got) -> { if (!bytes_equal(&got, &a_bytes)) { return 28; }; };
+    let (s, w): (file_handle, file_handle) = tee_reader_into_inner(copier);
+    match file_handle_close(s) with | result.err(_) -> { return 29; } | result.ok(_) -> {};
+    match file_handle_close(w) with | result.err(_) -> { return 30; } | result.ok(_) -> {};
+    let copied: vector u8 = read_back(&c_path);
+    if (!bytes_equal(&copied, &a_bytes)) { return 31; };
+
+    // vectored: three buffers of 100, 0 and 250 bytes from b (300 bytes).
+    let b3: file_handle;
+    match open_read(&b_path) with | option.none -> { return 32; } | option.some(h) -> { b3 := h; };
+    let bufs: mutable vector vector u8 = [counting(100, 0), counting(0, 0), counting(250, 0)];
+    match read_vectored(&b3, file_handle_read, &mutable bufs) with
+    | result.err(_) -> { return 33; }
+    | result.ok(n) -> { if (n != 300) { return 34; }; };
+    if (bufs[0][0] != b_bytes[0] || bufs[2][0] != b_bytes[100] || bufs[2][199] != b_bytes[299]) { return 35; };
+    match file_handle_close(b3) with | result.err(_) -> { return 36; } | result.ok(_) -> {};
+    let d2: file_handle;
+    match create_file_handle_write(&d_path) with | result.err(_) -> { return 37; } | result.ok(h) -> { d2 := h; };
+    let parts: vector vector u8 = [counting(3, 1), counting(0, 0), counting(5, 9)];
+    match write_all_vectored(&d2, file_handle_write, &parts) with
+    | result.err(_) -> { return 38; }
+    | result.ok(n) -> { if (n != 8) { return 39; }; };
+    match file_handle_close(d2) with | result.err(_) -> { return 40; } | result.ok(_) -> {};
+    let d_all: vector u8 = read_back(&d_path);
+    let want: vector u8 = [1, 2, 3, 9, 10, 11, 12, 13];
+    if (!bytes_equal(&d_all, &want)) { return 41; };
+
+    match remove_file(&a_path) with | result.err(_) -> { return 42; } | result.ok(_) -> {};
+    match remove_file(&b_path) with | result.err(_) -> { return 43; } | result.ok(_) -> {};
+    match remove_file(&c_path) with | result.err(_) -> { return 44; } | result.ok(_) -> {};
+    match remove_file(&d_path) with | result.err(_) -> { return 45; } | result.ok(_) -> {};
+    match remove_directory(&dir) with | result.err(_) -> { return 46; } | result.ok(_) -> {};
+    return 0;
+}

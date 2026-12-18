@@ -1,0 +1,12 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `ش`. A temporary value is destroyed at the end of its statement while a borrow of it is still used.
+  --> tests/ar/diagnostics/safety/slice_assigned_call_read_after.sn:13:17..13:18
+    |
+ 13 |     ش := اصنع(4);
+    |                 ^
+    |
+  ::: tests/ar/diagnostics/safety/slice_assigned_call_read_after.sn:14:10..14:11
+    |
+ 14 |     أرجع ش[0];
+    |          ^ invalid use
+    |
+  = help: bind the value to a local with `let` first, so it lives until the end of the block

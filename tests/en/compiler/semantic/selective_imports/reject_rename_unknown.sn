@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/selective_imports/reject_rename_unknown.sn
+// The name before `as` must exist in the module, as for any listed name.
+from std.io import definitely_missing as present;
+
+def main(): int {
+    return 0;
+}

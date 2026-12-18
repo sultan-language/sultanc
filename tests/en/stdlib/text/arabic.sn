@@ -1,0 +1,74 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/text/arabic.sn
+// std.text.arabic and std.chars.arabic: tashkeel and tatweel removed, the
+// search form (letter forms folded, digits in ASCII), search equality and
+// containment, digit conversion both ways, words, the Arabic letter count,
+// and the per-scalar facts. Latin text passes through unchanged.
+import std.text.arabic;
+import std.chars.arabic;
+import std.text.compare;
+
+def same(a: &string, b: &string): bool {
+    return texts_equal(a, b);
+}
+
+def main(): int {
+    let voweled: string = "مُحَمَّدٌ";
+    let bare: string = remove_tashkeel(&voweled);
+    let bare_expected: string = "محمد";
+    if (!same(&bare, &bare_expected)) { return 1; };
+
+    let stretched: string = "كتـــاب";
+    let unstretched: string = remove_tatweel(&stretched);
+    let unstretched_expected: string = "كتاب";
+    if (!same(&unstretched, &unstretched_expected)) { return 2; };
+
+    let islam: string = "إِسْلامٌ";
+    let islam_search: string = normalize_for_search(&islam);
+    let islam_expected: string = "اسلام";
+    if (!same(&islam_search, &islam_expected)) { return 3; };
+
+    let school_marbuta: string = "مدرسة";
+    let school_heh: string = "مدرسه";
+    if (!search_equal(&school_marbuta, &school_heh)) { return 4; };
+    let ahmad_hamza: string = "أحمد";
+    let ahmad_plain: string = "احمد";
+    let book: string = "كتاب";
+    let office: string = "مكتب";
+    if (!search_equal(&ahmad_hamza, &ahmad_plain) || search_equal(&book, &office)) { return 5; };
+
+    let year: string = "2024";
+    let year_indic: string = to_arabic_indic_digits(&year);
+    let year_indic_expected: string = "٢٠٢٤";
+    if (!same(&year_indic, &year_indic_expected)) { return 6; };
+    let both: string = "٢٠٢٤ و۲۰۲۴";
+    let both_ascii: string = to_ascii_digits(&both);
+    let both_expected: string = "2024 و2024";
+    if (!same(&both_ascii, &both_expected)) { return 7; };
+
+    let sentence: string = "ذهبَ إلى المدرسةِ";
+    if (!search_contains(&sentence, &school_heh)) { return 8; };
+
+    let text: string = "قالَ: ذهبتُ إلى الكتـاب، ثم عدتُ.";
+    let words: vector string = arabic_words(&text);
+    let first: string = "قالَ";
+    let fourth: string = "الكتـاب";
+    if (length(words) != 6 || !same(&words[0], &first) || !same(&words[3], &fourth)) { return 9; };
+
+    let mixed: string = "abc مرحبا 12";
+    if (count_arabic_letters(&mixed) != 5) { return 10; };
+
+    if (!is_arabic_letter(0x0628) || is_arabic_letter(0x0640) || !is_tashkeel(0x064E)
+        || !is_tatweel(0x0640) || arabic_indic_digit_value(0x0667) != 7
+        || arabic_indic_digit_value(0x41) != -1 || !is_arabic_punctuation(0x061F)
+        || arabic_search_form(0x0623) != 0x0627 || !is_arabic_indic_digit(0x06F5)) { return 11; };
+
+    let greeting: string = "Hello أهلاً";
+    let greeting_search: string = normalize_for_search(&greeting);
+    let greeting_expected: string = "Hello اهلا";
+    if (!same(&greeting_search, &greeting_expected)) { return 12; };
+    return 42;
+}

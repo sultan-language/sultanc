@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/safety/reborrow_returned_reference_append.sn
+// `item` reads through `source`; appending through `source` may move the
+// elements, which ends `item`.
+def first(items: &mutable vector int): &mutable int {
+    return &mutable (*items)[0];
+}
+
+def probe(source: &mutable vector int): int {
+    let item: &mutable int = first(source);
+    append(*source, 9);
+    return *item;
+}
+
+def main(): int {
+    let values: mutable vector int = [1, 2, 3];
+    return probe(&mutable values);
+}

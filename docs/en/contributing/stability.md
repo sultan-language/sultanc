@@ -71,8 +71,7 @@ until then the 0.x rules above apply. When editions exist:
 
 ## Steps to 1.0
 
-1. **Language completeness.** User-defined destructors and closures that can borrow or own text and vectors
-   ([ROADMAP.md](../../../ROADMAP.md)).
+1. **Language completeness.** User-defined destructors and closures that can borrow or own text and vectors.
 2. **Specification.** Every rule the checks enforce is written down in `docs/*/reference/`, and every
    section has tests in both languages.
 3. **Standard library review.** Each std module's names and signatures are reviewed once, in both
@@ -81,7 +80,7 @@ until then the 0.x rules above apply. When editions exist:
 5. **Tooling.** `sultanc doc` generates API documentation, and the diagnostic codes are listed in full.
 6. **Release qualification.** Every host in [Releases](releases.md) is built and tested in CI, including
    the hosts that are built but not yet run.
-7. **Security.** A process for reports ([SECURITY.md](../../../SECURITY.md)) and an external review of
+7. **Security.** A process for reports and an external review of
    `std.tls` and `std.crypto`.
 
 When these are done, the release that completes them is 1.0, and the guarantees above apply from then on.

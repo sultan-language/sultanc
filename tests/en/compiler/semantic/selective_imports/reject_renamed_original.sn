@@ -1,0 +1,13 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/selective_imports/reject_renamed_original.sn
+// A renamed entry binds only its local name: the original name is not in
+// scope.
+from std.io import println as say;
+
+def main(): int {
+    say("ok");
+    println("not imported");
+    return 0;
+}
