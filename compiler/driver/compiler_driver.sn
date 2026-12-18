@@ -1699,8 +1699,9 @@
         | نتيجة.نجح(_) -> { }
         // A shape the checks never build (an internal error).
         | نتيجة.فشل(_) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_خطأ_سياق_تجميع()); };
-        // x86-64 and ARM64 select no runtime primitive that calls: boxes and
-        // appends become calls and branches first, as LLVM's
+        // x86-64 and ARM64 select no runtime primitive that calls: boxes,
+        // appends, reserves, extends and closure environments become calls
+        // and branches first, as LLVM's
         // PreISelIntrinsicLowering turns intrinsics into calls
         // (pre_selection_intrinsic_lowering.sn).
         إذا (الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
