@@ -1034,6 +1034,48 @@ X0, X1 and V0..V3, a 4-byte float out of S0 with `FMOV Wd, Sn` (`نقل_بعرض
 BL, BLR (an indirect target in its spill slot is loaded into X16 first) or SVC, and the frame
 reserves the largest outgoing area at its bottom (`المنطقة_الصادرة_ذراع`, `allocated_code.sn`).
 
+### Runtime primitives before selection
+
+For x86-64 and ARM64 the driver lowers boxes, appends, reserves, extends and closure environments
+to plain MSIR right before instruction
+selection, as LLVM's PreISelIntrinsicLowering turns intrinsics into calls
+(`اخفض_بدائيات_قبل_الاختيار_مسير`, `compiler/msir/codegen/pre_selection_intrinsic_lowering.sn`), so
+no selected instruction hides a call:
+
+- a box is a call of std's allocation function (MSIR's bound provider), a trap when it returns
+  null, and a store of the value into the new storage;
+- an append is the vector's fast path inline: its length and capacity loaded,
+  a trap when the header is corrupt (length above capacity) or full to the last index, a branch on
+  length == capacity to a cold block that calls the vector's growth function, then the element
+  stored at data + length and the length stored one larger;
+- the growth function, one per element size and called out of line (a cold call, as in the IR a
+  front end emits for a growable array's growth), grows
+  the capacity to the larger of twice it (at least the policy's minimum, `vector_memory_policy.sn`)
+  and the length required, traps where the bytes would overflow, calls std's reallocation function,
+  traps on null, and stores the new data pointer and capacity. An exact variant grows to the length
+  required alone;
+- a reserve (`reserve_exact`, and the one a vector literal starts with) adds the count to the length
+  (a wrap traps) and, when that is above the capacity, calls the exact growth function in a cold
+  block; zero-sized elements reserve nothing;
+- an extend (`extend_from`) checks the source range (start + count must not wrap nor pass the
+  source's length), reserves room for count more by the amortized rule, stores the length larger and
+  calls the copy function from the source's data + start to the vector's data + length;
+- the copy function, made once, copies a run of bytes that does not overlap as LLVM expands a
+  `memcpy` of unknown size where no library call is at hand (LowerMemIntrinsics,
+  `createMemCpyLoopUnknownSize`): a loop of 8-byte words over the bytes rounded down to 8, then a loop
+  of single bytes over the rest;
+- a closure construction with captures calls the allocation function for its environment (a trap on
+  null), stores the header (the code pointer, one reference, the destructor) and each capture at its
+  offset: after the 24-byte header, each aligned by the MSIR DataLayout, the size rounded to the
+  largest alignment (as `خطط_بيئة_إغلاق_للاختيار` lays it out). A capture-free construction keeps
+  its static environment's address.
+
+The checks trap as the LLVM provider's lowering of the same primitives does; the blocks a lowering
+adds follow the block it splits, its cold ones last. Neither native backend has an instruction for
+these primitives any more: a box, a closure environment with captures, a vector literal, an append,
+a reserve or an extend that reaches selection is an error, as an intrinsic left for a target without
+a lowering for it is in LLVM.
+
 ### Register allocation and vector length reads
 
 When no register is free, the linear-scan allocator (`compiler/backend/codegen/register_allocator.sn`,
@@ -1072,13 +1114,18 @@ it as defined by that reload (`مسألة_تخصيص.مواضع_إعادة_ال�
 any value. A piece the allocator spills in turn is spilled around its uses, as LLVM's
 InlineSpiller does (`spillAroundUses`): each mention becomes a register live at that instruction
 only, which the allocator must place (it evicts spillable values for it and never spills it).
-The spilled value stays in its slot, which edge moves, calls and branches read directly; no
-piece has a slot. A register move (LLVM's COPY) of a spilled value joins the piece live in its
+The spilled value stays in its slot, which edge moves and calls read directly; no piece has a
+slot. A branch on a spilled value and a jump table's index read the piece live in their block, as
+LLVM's local interval reaches the block's terminator (`ضم_استخدامات_مسكوب_تخصيص`; the lowering
+finds that piece's register with `سجل_قطعة_عند`); with no piece there they read the slot. A register move (LLVM's COPY) of a spilled value joins the piece live in its
 block, as SplitKit's local interval covers every use in the block; with no piece there, or once
 its piece is spilled, the move reads or writes the slot itself, as LLVM folds such a COPY into
 the load or the store (`foldMemoryOperand`). A piece only a move defines and nothing else in its
 block reads is that move storing to the slot; one a move defines and later instructions read is
-stored to the slot right after the move, on x86-64 and ARM64 alike. Values evicted for these registers are split and spilled the same way in the
+stored to the slot right after the move, on x86-64 and ARM64 alike. An instruction that reads
+one spilled value twice loads it once. A value evicted for another first goes back to the queue, as LLVM's greedy allocator requeues
+the live ranges it evicts: it takes another register free over all its segments if one is
+(`أعد_مطرودا_مقاطع`), and is spilled only otherwise. Values evicted for these registers are split and spilled the same way in the
 next round, until a round spills nothing new. Debug information keeps each original value's live
 positions from before the renaming, with the slot as its location while spilled, and records each
 reload as a write of its register. No spilled operand needs a register kept back for it, and no
@@ -1153,6 +1200,11 @@ still names one place per value):
   instruction (x86-64 two-address forms; AArch64 add, subtract, wrapping multiply and the bitwise
   operations, register or immediate, `يقرأ_أولا_ذراع`), first tries its source's register, which
   that source may hold up to this very instruction;
+- a value copied into a fixed register (a call's argument register, a return's) would rather be in
+  that register, as LLVM hints a COPY's virtual register with the physical register it is copied
+  to; the move reads the value before it writes the register, as LLVM's slot indexes put a use
+  before a def, so the value may hold the register up to that move, both when it takes this hint
+  and when it takes its own source's register;
 - a block parameter tries its edge argument's register, and an edge argument that no move defines
   tries its parameter's register. A loop's next value (`i + 1`) then lands in the register of the
   value it replaces whenever their lives do not meet, and the back edge's move becomes a self-move,

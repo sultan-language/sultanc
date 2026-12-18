@@ -388,8 +388,9 @@ has capacity 4 in every backend.
 - `capacity(v)` reads the header's capacity word as an `int`, as `length` reads the length.
 - `reserve_exact(v, n)` makes room for `n` more elements. When
   `length + n` exceeds the capacity, the buffer is reallocated to exactly that many elements through the same
-  allocation service and overflow traps as append's growth: x86_64 and arm64 use the append instruction in its
-  reserve form, and wasm32 and LLVM use the same guarded realloc. It writes its first argument, a mutable place, as
+  allocation service and overflow traps as append's growth: x86_64 and arm64 lower it before instruction selection
+  to a call of the exact growth function (`docs/en/internals/msir-and-codegen.md`, "Runtime primitives before
+  selection"), and wasm32 and LLVM use the same guarded realloc. It writes its first argument, a mutable place, as
   append does, and the ownership analysis checks it as a write.
 - `std.collections.vector` builds on them: `with_capacity`,
   `reserve` (when it grows, it grows to at least twice the capacity, so
