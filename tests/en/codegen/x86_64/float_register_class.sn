@@ -1,0 +1,124 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/codegen/x86_64/float_register_class.sn
+// The float register classes (allocation_constraints.sn
+// صنف_سجلات_عائمة_دالة_إكس and صنف_سجلات_عائمة_دالة_ذراع): 64-bit floats
+// in XMM8-XMM15 on x86-64 and V18-V31 on ARM64. A loop
+// accumulator carried by edge moves, more live floats than the class holds
+// (spills), floats live across calls, ten float arguments (two on the
+// stack) and a float result, conversions both ways and to f32, bit casts,
+// the float primitives with a float-class destination, f64 fields and vector
+// elements, and non-commutative operations whose right operand is the
+// destination give the same bits compiled and interpreted.
+import std.math.float;
+
+@@derive(Copy, Clone)
+struct body { x: f64, y: f64, vx: f64, vy: f64, mass: f64 }
+
+def weigh(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, g: f64, h: f64, i: f64, j: f64): f64 {
+    return a - b * c + d / e - f * g + h - i / j;
+}
+
+def half(v: f64): f64 {
+    return v / 2.0;
+}
+
+def harmonic(n: int): f64 {
+    let sum: mutable f64 = 0.0;
+    let k: mutable int = 1;
+    while (k <= n) {
+        sum := sum + 1.0 / (k as f64);
+        k := k + 1;
+    }
+    return sum;
+}
+
+def pressure(seed: f64): f64 {
+    let a: f64 = seed + 1.0;
+    let b: f64 = a * 1.5;
+    let c: f64 = b - 0.25;
+    let d: f64 = c * c;
+    let e: f64 = d / 3.0;
+    let f: f64 = e + a;
+    let g: f64 = f - b;
+    let h: f64 = g * c;
+    let i: f64 = h + d;
+    let j: f64 = i - e;
+    let k: f64 = j * 0.5;
+    let l: f64 = k + f;
+    return a + b + c + d + e + f + g + h + i + j + k + l;
+}
+
+def across_calls(v: f64): f64 {
+    let kept: f64 = v * 3.0;
+    let other: f64 = v - 1.0;
+    let first: f64 = half(other);
+    let second: f64 = half(kept);
+    return kept - first + second * other;
+}
+
+def reversed(x: f64, y: f64): f64 {
+    let a: mutable f64 = x;
+    a := y - a;
+    a := y / a;
+    return a;
+}
+
+def step(bodies: &mutable vector body, dt: f64): f64 {
+    let n: int = length(*bodies) as int;
+    let i: mutable int = 0;
+    let energy: mutable f64 = 0.0;
+    while (i < n) {
+        let p: body = (*bodies)[i];
+        let nx: f64 = p.x + dt * p.vx;
+        let ny: f64 = p.y + dt * p.vy;
+        let moved: body = { x: nx, y: ny, vx: p.vx * 0.99, vy: p.vy - dt, mass: p.mass };
+        (*bodies)[i] := moved;
+        energy := energy + 0.5 * p.mass * (p.vx * p.vx + p.vy * p.vy);
+        i := i + 1;
+    }
+    return energy;
+}
+
+def main(): int {
+    if (f64_to_bits(harmonic(1000)) != f64_to_bits(harmonic(999) + 1.0 / 1000.0)) { return 1; };
+    let w: f64 = weigh(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0);
+    if (f64_to_bits(w) != f64_to_bits(1.0 - 2.0 * 3.0 + 4.0 / 5.0 - 6.0 * 7.0 + 8.0 - 9.0 / 10.0)) { return 2; };
+    let p: f64 = pressure(2.0);
+    if (!(p > 177.39) || !(p < 177.4)) { return 3; };
+    if (f64_to_bits(across_calls(5.0)) != f64_to_bits(15.0 - 2.0 + 7.5 * 4.0)) { return 4; };
+    if (f64_to_bits(reversed(2.0, 10.0)) != f64_to_bits(10.0 / 8.0)) { return 5; };
+    let neg: f64 = 0.0 - 3.5;
+    if (f64_to_bits(abs_f64(neg)) != f64_to_bits(3.5)) { return 6; };
+    if (f64_to_bits(min_f64(neg, 2.0)) != f64_to_bits(neg)) { return 7; };
+    if (f64_to_bits(max_f64(neg, 2.0)) != f64_to_bits(2.0)) { return 8; };
+    let q: f64 = half(12.5);
+    if (f64_to_bits(sqrt_f64(q * q)) != f64_to_bits(6.25)) { return 9; };
+    if (f64_to_bits(copysign_f64(p, neg)) != f64_to_bits(0.0 - p)) { return 10; };
+    let bits: u64 = f64_to_bits(p);
+    if (f64_to_bits(f64_from_bits(bits + 1) - p) == 0) { return 11; };
+    let narrow: f32 = p as f32;
+    let wide: f64 = narrow as f64;
+    if ((wide - p) * (wide - p) > 0.0001) { return 12; };
+    let big: u64 = 18446744073709549568;
+    if ((big as f64) as u64 != big) { return 13; };
+    let bodies: mutable vector body = [];
+    let b: mutable int = 0;
+    while (b < 5) {
+        let fb: f64 = b as f64;
+        let made: body = { x: fb, y: 0.0 - fb, vx: 1.0 + fb, vy: 2.0 * fb, mass: 0.5 + fb };
+        append(bodies, made);
+        b := b + 1;
+    }
+    let e1: f64 = step(&mutable bodies, 0.01);
+    let e2: f64 = step(&mutable bodies, 0.01);
+    if (!(e1 > 0.0) || !(e2 > 0.0) || e1 == e2) { return 14; };
+    let start: f64 = 4.0;
+    let speed: f64 = start + 1.0;
+    let expected: f64 = (start + 0.01 * speed) + 0.01 * (speed * 0.99);
+    if (f64_to_bits(bodies[4].x) != f64_to_bits(expected)) { return 15; };
+    return 42;
+}

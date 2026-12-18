@@ -1,0 +1,65 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/block_placement.sn
+// Block placement (compiler/msir/transformations/scalar/block_placement.sn):
+// a function's exits (a failed index check's report, a panic, and a block
+// that only leads to one) are laid out after its other blocks. Loops that
+// index vectors on every iteration, a panic behind a test that never holds,
+// a block that only leads to a panic, and a function whose every path
+// panics but one each give the same results placed as not, compiled and
+// interpreted.
+import std.process.panic;
+
+def dot(a: &vector int, b: &vector int): int {
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < (length(*a) as int)) {
+        s := s + (*a)[i] * (*b)[i];
+        i := i + 1;
+    }
+    return s;
+}
+
+def bump(v: &mutable vector int, n: int): int {
+    let i: mutable int = 0;
+    while (i < n) {
+        (*v)[i] := (*v)[i] + i;
+        i := i + 1;
+    }
+    return (*v)[n - 1];
+}
+
+def checked_half(x: int): int {
+    if (x < 0) { panic("negative"); };
+    return x / 2;
+}
+
+def leads_to_panic(x: int): int {
+    if (x > 1000) {
+        let doubled: int = x * 2;
+        if (doubled > 0) { panic("too large"); };
+        panic("overflowed");
+    };
+    return x + 1;
+}
+
+def only_one_way(x: int): int {
+    if (x == 7) { return 7; };
+    panic("not seven");
+}
+
+def main(): int {
+    let a: vector int = [1, 2, 3, 4];
+    let b: vector int = [4, 3, 2, 1];
+    let v: mutable vector int = [10, 10, 10, 10];
+    let d: int = dot(&a, &b);
+    let last: int = bump(&mutable v, 4);
+    let h: int = checked_half(8);
+    let p: int = leads_to_panic(3);
+    let o: int = only_one_way(7);
+    // 20 + 13 + 4 + 4 + 7 - 6 = 42
+    return d + last + h + p + o - 6;
+}

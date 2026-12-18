@@ -1,0 +1,73 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/codegen/x86_64/spill_split_in_block.sn
+// Spilled values split into pieces per block and per call-free stretch
+// (register_allocator.sn قطع_طلبات_مسكوب_تخصيص): more values live than
+// registers, each spilled value read several times in one block, with a
+// call between some of the reads (a new piece starts after it) and
+// definitions read again in the block that defines them, in the integer
+// and the float class. The results are the same compiled and interpreted.
+
+def mix(a: int, b: int): int {
+    return a * 3 + b;
+}
+
+def pressure(n: int): int {
+    let a: int = n + 1;
+    let b: int = n + 2;
+    let c: int = n + 3;
+    let d: int = n + 4;
+    let e: int = n + 5;
+    let f: int = n + 6;
+    let g: int = n + 7;
+    let h: int = n + 8;
+    let i: int = n + 9;
+    let j: int = n + 10;
+    let k: int = n + 11;
+    let l: int = n + 12;
+    let m: int = n + 13;
+    let total: mutable int = 0;
+    let step: mutable int = 0;
+    while (step < 4) {
+        let x: int = a * b + a * c + a * d + a;
+        let y: int = e * f - e + e * g;
+        let z: int = mix(x, h) + h * i + h;
+        let w: int = j * k + j * l + j * m + j;
+        total := total + x + y + z + w + i + k + l + m + step;
+        step := step + 1;
+    }
+    return total + a + b + c + d + e + f + g + h + i + j + k + l + m;
+}
+
+def float_pressure(s: f64): f64 {
+    let a: f64 = s + 1.0;
+    let b: f64 = s + 2.0;
+    let c: f64 = s + 3.0;
+    let d: f64 = s + 4.0;
+    let e: f64 = s + 5.0;
+    let f: f64 = s + 6.0;
+    let g: f64 = s + 7.0;
+    let h: f64 = s + 8.0;
+    let i: f64 = s + 9.0;
+    let j: f64 = s + 10.0;
+    let k: f64 = s + 11.0;
+    let sum: mutable f64 = 0.0;
+    let step: mutable int = 0;
+    while (step < 3) {
+        let p: f64 = a * b + a * c + a * d + a;
+        let q: f64 = e * f + e * g + e * h + e;
+        let r: f64 = i * j + i * k + i;
+        sum := sum + p + q + r + b + d + f + h + j + k;
+        step := step + 1;
+    }
+    return sum + a + c + e + g + i;
+}
+
+def main(): int {
+    if (pressure(5) != 7654) { return 1; };
+    if ((float_pressure(0.5) * 4.0) as int != 5018) { return 2; };
+    return 42;
+}

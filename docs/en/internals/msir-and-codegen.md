@@ -20,6 +20,9 @@ lexer / parser
 module + name + type + pattern + safety analysis
   |
   v
+compile-time evaluation   (reference/comptime.md)
+  |
+  v
 semantic lowering
   |
   v
@@ -29,7 +32,7 @@ initial MSIR  -->  structural verification
 drop elaboration + ownership glue   (ownership-analysis.md)
   |
   v
-compile-time evaluation, runtime checks
+runtime checks
   |
   v
 LLVM form: getelementptr, load, store, insertvalue, extractvalue
@@ -68,8 +71,8 @@ consumer.
 ### Optimization levels
 
 One MSIR optimization pipeline (`compiler/msir/passes/pass_builder_pipelines.sn`) runs on lowered MSIR
-before the canonical verification, for every request: `check` (for compile-time evaluation), `run`,
-and Native and LLVM code generation. Its level is the command's `-O` (`مستوى_تحسين_مسير_من_طلب`,
+before the canonical verification, for every request that produces code: `run`, and Native and LLVM
+code generation. `check` optimizes nothing, since compile-time evaluation is the type checker's. Its level is the command's `-O` (`مستوى_تحسين_مسير_من_طلب`,
 `compiler/driver/compiler_driver.sn`); a command without `-O` is `-O0`, so nothing is optimized by
 default:
 
@@ -175,7 +178,7 @@ not depend on the default.
   markers `@msir.storage.live`, `@msir.initialize`, `@msir.move`, `@msir.drop`, which drop
   elaboration replaces before any consumer other than the ownership check sees the program.
 - **Facts LLVM keeps as metadata** are metadata attachments: `!msir.local` (a local's symbol),
-  `!msir.mutable`, `!msir.comptime`, `!msir.library`, `!msir.name`.
+  `!msir.mutable`, `!msir.library`, `!msir.name`.
 - **Checked arithmetic says its signedness**: `@msir.sadd.checked` / `@msir.uadd.checked` (and
   `sub`, `mul`, and `shl`: `@msir.sshl.checked` / `@msir.ushl.checked`, LLVM's `shl nsw` / `shl nuw`
   with a trap), as LLVM's `sadd.with.overflow` / `uadd.with.overflow`; codegen chooses from the
@@ -211,7 +214,7 @@ not depend on the default.
 Lowering writes memory and aggregates as structured operations (a field's or an element's place, a
 record built from its members, an enum built from a constructor and read by tag and payload, a
 vector literal, and the conversions between a reference, a place and a pointer), because the
-ownership check (`compiler/ssf/`), drop elaboration and compile-time evaluation name which field
+ownership check (`compiler/ssf/`) and drop elaboration name which field
 or payload of which local is moved, borrowed or read. Once they ran, the first step of the MSIR
 pipeline, at every level (`compiler/msir/codegen/llvm_form.sn`,
 `حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير`), rewrites them into the instructions LLVM has, laid out
@@ -285,9 +288,8 @@ reference and the pointer, an enum without payloads as a slot whose one store is
 ownership markers, closures, boxes, `dyn` references and the runtime primitives stay.
 
 The driver runs the pass right before the pipeline (it registers the pointer Types), and every pass
-of the pipeline, the text form and every consumer see only this form, except the interpreter: a
-program `run` gives it runs as compile-time evaluation runs it, before the pass and with the
-pipeline at no optimization, so each of its checks reads the program's own operations. Otherwise: the x86-64, AArch64 and
+of the pipeline, the text form and every consumer see only this form, the interpreter included: `run`
+executes it after the pipeline at the requested level ([Interpreter](interpreter.md)). The x86-64, AArch64 and
 wasm32 selectors and the LLVM provider select `getelementptr` as the base plus the DataLayout's
 offsets and `insertvalue` as the aggregate's bytes plus the member's store, and size an `alloca`
 and a primitive's vector place by what the address holds; on x86-64 an `insertvalue` whose aggregate
@@ -453,8 +455,7 @@ such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `com
 function takes the data as `&T`, `&mutable T` or `box T` and returns `dyn %0, table N` with the target's
 table for `T` (`ابن_دالة_رفع_ديناميكي_مسير`), so the conversion is `call table %v[E] (%data)` and every backend
 and interpreter runs it as a method call; the tables of `Super` it names are made while the tables are
-filled. A `box dyn Sub` moves into the result: the source is stored in a slot no drop reads. The checked
-interpreter gives such a function the box itself, as its parameter is a box. Dropping auto traits keeps
+filled. A `box dyn Sub` moves into the result: the source is stored in a slot no drop reads. Dropping auto traits keeps
 the table: `dyn %data, table of %v`. The verifier allows entries up to the methods plus the upcasts of the
 trait reference.
 
@@ -482,10 +483,9 @@ source, integer operands and a slice result of the source's element type, or a t
 result: a slice of text `&s[a..b]` is the same operation on the text's header, and a `&string` is a text
 header value with the sequence layout, held by the address of its storage like every aggregate, so `&s`
 (`مكان_إلى_مرجع`) and `*w` (`مرجع_إلى_مكان`) stay register moves on the native backends and address
-passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices-and-str)). The checked interpreter
-holds the view as a view of the source's buffer (`مقطع_مخزن_تشغيل`: the buffer, the start and the
-length), so reads and writes through it reach the source's own elements as on the other consumers;
-the borrow rules keep the source unchanged while a read-only view lives. A subslice owns nothing, so drop elaboration never destroys one. A guard is lowered in
+passes in LLVM and wasm32 ([Type system](../reference/type-system.md#text-slices-and-str)). The interpreter
+holds the view by the address of its header, as the LLVM provider does, so reads and writes through it reach
+the source's own elements as on the other consumers; the borrow rules keep the source unchanged while a read-only view lives. A subslice owns nothing, so drop elaboration never destroys one. A guard is lowered in
 its own block, with the bindings placed as views; its false edge goes to the next arm's test.
 
 Each consumer handles the multiway branch its own way.
@@ -503,9 +503,9 @@ Each consumer handles the multiway branch its own way.
   edges for their PHI copies. An arm the optimizer folds into the join, whose edge then passes
   the arm's values, no longer leaves the whole switch to comparisons.
 - LLVM receives an LLVM `switch` and applies its own target lowering.
-- The interpreter derives, once per switch block, a table (same density rule, offset by the lowest
-  tag) or a sorted tag array. Selection is O(1) or O(log n) independent of arm order
-  (`compiler/interpreter/execution/execution_state.sn`).
+- The interpreter's assembler gives a switch whose tags are dense (the same density rule) a table
+  indexed by the tag, and compares any other switch's cases in order
+  (`compiler/interpreter/code/assembler.sn`).
 
 ### Member reads through places
 
@@ -562,16 +562,20 @@ intrinsics.
 | floor, ceil, trunc, round-even | not provided | FRINTM/P/Z/N | f64.floor/ceil/trunc/nearest | llvm.floor/ceil/trunc/roundeven |
 | fma | not provided | FMADD | not provided | llvm.fma |
 
-Floats live in general registers in the native backends, so each operation moves its operands into
-scratch vector registers (x86-64 XMM0..XMM5, ARM64 D0..D2, all caller-saved) and moves the result
-back. Integral rounding is supported where the baseline instruction set has it (AArch64 and
+On both native targets a 64-bit float can live in a register of the float class (below, "The
+float register classes"). On x86-64 an operation then reads it in its XMM register and stages in
+XMM0..XMM5 only what is in a general register. On ARM64 FADD, FSUB, FMUL and FDIV read and write
+its V register in place; the other operations take their operands in scratch vector registers
+(D0..D2, caller-saved), with one FMOV from a V register or from a general one, and move the result
+back the same way. Integral rounding is supported where the baseline instruction set has it (AArch64 and
 WebAssembly), and fused multiply-add on AArch64, RISC-V, POWER, z/Architecture and LoongArch
 (`يدعم_عملية_عائمة_للهدف`, `runtime_primitive_query_context.sn`). On the other targets std.math
 uses exact bit-level forms, so LLVM never emits a libm call such as `floor` or `fma` that SultanC
-executables do not link. The interpreter computes every operation on the raw bits
+executables do not link. Compile-time evaluation computes every operation on the raw bits
 (`compiler/interpreter/instructions/float_software.sn`): fdlibm's bit-by-bit square root, integral
 rounding by masking the fraction, IEEE minimum and maximum, and SoftFloat's mulAdd for fma, which
-give the hardware's bits. The verifier checks a float primitive's result against its first
+give the hardware's bits. The interpreter computes the same way what IEEE 754 does not make one
+instruction ([Interpreter](interpreter.md)). The verifier checks a float primitive's result against its first
 argument's type.
 
 ### Bit intrinsics
@@ -727,6 +731,110 @@ where it is made (above), so a header that makes such a pair or reads one (it co
 branch) keeps its loop as it is. Running after check removal keeps that pass reading a loop's test
 where the test dominates the body. The test is `tests/*/language/optimization/loop_rotation.sn`.
 
+### Block placement
+
+`compiler/msir/transformations/scalar/block_placement.sn` runs last (every level but -O0) and lays
+out each function's exits after its other blocks. An exit is a block that ends in a trap (a failed
+check's report, a panic) or whose every successor is an exit: the path it starts can only stop the
+program. This follows LLVM, whose branch probabilities give a path ending in `unreachable` no weight
+and whose block placement keeps the existing order of the rest absent a stronger signal: the other
+blocks keep the order loop rotation chose, and the exits keep theirs. Every consumer lays blocks out
+in MSIR's order (the native encoders and the interpreter's assembler), so an index check's failure
+path no longer sits inside its loop, and the check's branch falls through into the block that
+continues (`cmp; jae` to the end of the function instead of `cmp; jb; jmp` around the failure). A
+function whose entry is itself an exit is left as it is.
+
+### Alias analysis
+
+`compiler/msir/analysis/alias_analysis.sn` answers whether an operation may write the memory an
+address names (`عملية_قد_تكتب_عند_مسير`), for the passes that reuse a load or move one. It needs no
+fact of its own in MSIR; it reads two kinds.
+
+- **Where an address comes from**, as LLVM's basic alias analysis finds a pointer's underlying
+  object: element and field addresses and the conversions between a place and a reference lead back
+  to a frame slot, a module global, a parameter, or an address read from memory. Two slots, a slot
+  and a global, and two globals are different memory, and a parameter never refers into the
+  function's own frame. A slot whose address never escapes (capture tracking: it is only loaded,
+  stored to, offset, converted, or given to a call that keeps it) is reached through no address read
+  from memory and no parameter.
+- **What the borrow rules guarantee for references** (LLVM states the same of an argument with
+  `readonly` and `noalias`). A shared reference to a frozen Type is read-only while it lives: no store and no call
+  writes what it refers to. Frozen means no interior mutability: atomics write a 32-bit, 64-bit or
+  pointer-sized integer through a shared reference, and a mutex hands out `&mutable` to what a shared
+  reference holds, so a Type that contains such an integer is not frozen; floats, bytes, booleans,
+  characters and sequence headers are. A unique reference (`&mutable`) whose address the function
+  keeps to itself is reached through no other address. A reference given to a direct call does not
+  outlive the call when the call's result can hold no address and no other argument can keep one;
+  given as a shared reference to a frozen Type, the call does not write through it either.
+
+The facts cover what a slot or a parameter holds directly (a vector's header); memory behind an
+address read from it (the vector's elements) is memory read from memory.
+
+### Global value numbering
+
+`compiler/msir/transformations/scalar/global_value_numbering.sn` runs after block threading (every
+level but -O0), as LLVM's GVN: a value computed again in a dominated position is the earlier one. A
+walk of the dominator tree keeps two scoped tables. Pure values (the integer operations, conversions
+and field reads of the common-subexpression pass, float operations, element and field addresses, and
+the length and capacity of a value) are numbered by operation and operands; compares are still
+recomputed, so each feeds its own branch's flags. Memory is numbered by address: a load of an address
+whose contents are known (an earlier load of it, or the value an earlier store put there, of the same
+Type) is that value, which is redundant load elimination and store-to-load forwarding. A store, a call
+or an owned sequence's move ends what it may write (alias analysis, above); what a shared reference to
+a frozen Type refers to stays known everywhere below its load. A block entered by more than one edge
+starts with only that frozen memory known, and at most 256 loads are known at a time, the oldest going
+first. A function with a kernel call whose memory ranges are attested keeps its loads as lowering wrote
+them, as range-based check removal keeps a length a call reads: the verifier proves each range from that
+shape (the storage a borrow comes from, the length from that sequence's own length); its pure values are
+still numbered. A vector read through `&vector f64` in a loop then reads its header once per block
+instead of once per element. The test is `tests/*/language/optimization/value_numbering.sn`.
+
+### Loop-invariant code motion
+
+`compiler/msir/transformations/scalar/loop_invariant_code_motion.sn` runs after loop rotation (every
+level but -O0), as LLVM's LICM: an instruction of a loop whose operands the loop does not change, and
+that may run wherever the loop is entered, moves to the loop's preheader and runs once. A loop is a
+header with one back edge; one without a preheader (a block outside it that only jumps to the
+header) gets one when something would move, as LoopSimplify inserts it, and inner loops go first, so
+what leaves one can leave the loop around it too. What moves: pure values that cannot trap (element
+and field addresses, field reads, float operations, conversions, integer operations other than
+division and remainder, the length and capacity of a value), and loads that nothing in the loop may
+write (alias analysis, above) from an address that is always valid: a frame slot, a module global,
+what a reference parameter refers to. A load through an address read from memory, such as a vector's
+element, stays, as the loop may not have run it. Global value numbering runs again on the functions
+that changed, so a load the preheader already had is reused. A vector's header and length, read
+through `&vector f64` or from a local nothing in the loop writes, are then read once before the loop.
+The test is `tests/*/language/optimization/loop_invariant_motion.sn`.
+
+### Index checks the dominating branches prove
+
+`compiler/msir/transformations/scalar/prove_index_checks.sn` runs right after range-based check
+removal and before loop rotation (every level but -O0), as LLVM's ConstraintElimination removes a
+condition its dominating conditions imply. An index check is `index <u length` whose false edge leads
+only to an exit (block placement, above). It holds where a dominating edge (D -> T, T entered only from
+D and dominating the check) established `index <u length` itself, or `index <s length` with the index
+non-negative there (its range, which knows a counter that starts at 0 and steps up) and the length
+non-negative (a length or capacity always is). Values are the same through reinterpretations of one
+width, so `length as int` is the length. `while (i < (length(*v) as int)) { ... (*v)[i] ... }` and
+`if (i >= 0 && i < (length(*v) as int)) { (*v)[i] }` then check nothing at the read; the check's branch
+becomes a jump, and flow simplification drops its test and report block. It runs before rotation,
+while a loop's test still enters the body by one edge. The test is
+`tests/*/language/optimization/proven_index_checks.sn`.
+
+### Dead-store elimination
+
+`compiler/msir/transformations/scalar/dead_store_elimination.sn` runs after loop-invariant code motion
+and the value numbering that follows it (every level but -O0), as LLVM's DSE: a store nothing can read
+goes. A store to a private frame slot (its address does not escape) that nothing in the function reads,
+no load through it and no call given it, goes; value numbering forwards stored values to the loads that
+follow, so a slot that only carried a value from one place to another is left with stores alone, and
+dropping them is the copy and destination propagation of a slot. A store overwritten in its block by a
+store to the same address of the same type goes when nothing between them may read it (a load that may
+reach it, a call that may read it) and, unless the memory is a private slot, nothing may stop the
+program, since what a store left is observable after it. A slot a debug variable is bound to keeps its
+stores, so a debugger reads the variable's current value at every level; what the dropped stores leave
+unused goes with them. The test is `tests/*/language/optimization/dead_stores.sn`.
+
 ### Scalar replacement of aggregates and what follows it
 
 `compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn` runs after flow
@@ -798,7 +906,7 @@ conversions go through `f64` with explicit rounding. For the LLVM backend the pa
 lower to compiler-rt calls, which no SultanC link provides (the reason `compiler/backend/provider/llvm/wide_division.sn`
 exists): the multiply on 32-bit targets, the checked multiply, division and remainder, and float conversions; LLVM
 keeps `i128` for the rest. `check` and `--emit=msir` expand nothing, and compile-time evaluation computes on 128-bit
-values directly (`compiler/interpreter/instructions/checked.sn`).
+values directly (`compiler/frontend/types/compile_time/operators.sn`).
 
 ### AArch64 selected-code simplification and branch layout
 
@@ -868,10 +976,63 @@ The ARM64 encoder forms an offset from a register (above all from SP) as LLVM
   its unwind codes describe one by one (`object/coff`, which also reads `sub/add sp, sp, #n, lsl #12`
   as an allocation of n * 4096 bytes).
 
-X15, X16 and X17 are the encoder's scratch registers; X18 is never written (Apple reserves it). The
+X15, X16 and X17 are the encoder's scratch registers; X18 is never written (Apple reserves it). X14
+carries a closure's environment. The allocator gives out X0..X13 and, for values live across calls,
+the callee-saved X19..X28, as LLVM allocates them; a function saves only the ones it uses. A spilled
+operand has a register of its own, made by spilling around uses (below), except a spilled branch
+condition or jump-table index: it is reloaded into X15, since a conditional branch tests it before
+its edge moves (which use X15 and X16) run and a jump table copies it to W16 first. The
 object check `تحقق_أنماط_إطار_ذراع` (`tests/runner/suites/objects.sn`) looks in the arm64-darwin
 objects of `tests/{en,ar}/codegen/arm64/large_frame_copies.sn` for `add xd, sp, #hi, lsl #12`, the
 Q and D pairs and `stp x19, x20`, and for the absence of two consecutive `add #4095`.
+
+### Call lowering
+
+The x86-64 selector lowers a call the way LLVM's `X86TargetLowering::LowerCall` does
+(`ألحق_نداء_مخفض_إكس`, `compiler/backend/architectures/x86_64/selector.sn`); the encoder then
+emits only the CALL (or SYSCALL). In order:
+
+- stack arguments are stored into the outgoing area at the bottom of the frame, addressed from a
+  value fixed in RSP that emits nothing (`مؤشر_مكدس_إكس`, LowerCall's `CopyFromReg` of the stack
+  pointer and `LowerMemOpCallTo`); an aggregate passed in memory is copied there in one piece (the
+  byval memcpy);
+- an aggregate's register parts are loaded into values of their own, a part of 3, 5, 6 or 7 bytes
+  as narrower loads joined with SHL and OR, as LLVM legalizes an odd-width load (the selector's
+  `SHL`/`SHR r64, imm8` forms are `SHL64ri`/`SHR64ri`);
+- every register argument is copied into a fresh value fixed in its register (`CopyToReg`): the
+  integer and vector argument registers, the closure in the environment register (LLVM's `nest`
+  parameter), the aggregate result's storage address in the hidden pointer's register (sret), AL
+  for a C variadic callee, and RAX, RDI, RSI, RDX, R10, R8 and R9 for a kernel call;
+- the call reads those values and its target, a register or the spill slot it lives in
+  (`call *r` or `call *m`, as LLVM folds a spilled callee into `CALL64m`); it defines its results
+  in fresh values fixed in RAX, RDX, XMM0 and XMM1, and clobbers the caller-saved registers;
+- the results are copied out of those values (a 4-byte float with MOVD, `نقل_بعرض_إكس`, so its upper
+  bits stay zero) or an aggregate's parts stored into its storage.
+
+Each carrier prefers its register and the hints carry that back along its copy, so an argument is
+usually computed in its register and the copy is a self-move, which emits nothing. Nothing is
+staged through memory: no argument, address or target is saved and reloaded around a call. The
+frame reserves the largest outgoing area of the function's calls at its bottom from the prologue
+on (LLVM's reserved call frame, `hasReservedCallFrame` and `MaxCallFrameSize`;
+`المنطقة_الصادرة_إكس`, `allocated_code.sn`), including the 32-byte home area of a Microsoft x64
+foreign call, so no call adjusts RSP. Fixed values meet in a register as LLVM's slot indexes let
+them: an instruction reads its operands before it writes its results, so a value read last at an
+instruction and a value it defines (without reading it) share the register, as a kernel call's
+number and result share RAX (`مقاطع_ثابتة_تتقاطع`, `register_allocator.sn`); an early clobber is
+never such a definition.
+
+The ARM64 selector lowers a call the same way, as LLVM's `AArch64TargetLowering::LowerCall` does
+(`ألحق_نداء_مخفض_ذراع`, `compiler/backend/architectures/arm64/selector.sn`): carriers fixed in
+X0..X7 and V0..V7, the aggregate result's address in X8, the closure in X14; an integer narrower
+than 32 bits extended first (the SExt or ZExt of its `CCValAssign`), and a narrow integer result
+taken extended; an aggregate's register parts loaded at their offsets (an HFA's elements, else its
+eightbytes), a part of 3, 5, 6 or 7 bytes with LSL and ORR (`UBFM`, LLVM's `LSLXri`/`LSRXri`); an
+aggregate a C callee receives by address copied into a frame slot of its own (LLVM's
+`CreateStackObject` and a memcpy); stack arguments stored at their offsets from a value fixed in
+SP (`مؤشر_مكدس_ذراع`); a kernel call's number in X8 and its arguments in X0..X5; results fixed in
+X0, X1 and V0..V3, a 4-byte float out of S0 with `FMOV Wd, Sn` (`نقل_بعرض_ذراع`). The encoder emits
+BL, BLR (an indirect target in its spill slot is loaded into X16 first) or SVC, and the frame
+reserves the largest outgoing area at its bottom (`المنطقة_الصادرة_ذراع`, `allocated_code.sn`).
 
 ### Register allocation and vector length reads
 
@@ -879,6 +1040,53 @@ When no register is free, the linear-scan allocator (`compiler/backend/codegen/r
 `خصص_السجلات_مع_انسكاب`) spills whichever of the new interval and the active, unfixed, unbound
 intervals it could take over ends last (Poletto and Sarkar, TOPLAS 1999). A short-lived value
 therefore does not go to the stack while a long-lived one holds the register.
+
+An instruction fact carries early clobbers (`السجلات_المفسدة_المبكرة`,
+`compiler/backend/codegen/allocation_contract.sn`) besides its clobbers: registers its sequence may
+write before it has read its operands. A clobber only keeps out a value live across the
+instruction; an early clobber also keeps out every value the instruction uses or defines
+(`liveness.sn` adds both to the values' intervals). This is LLVM's `@earlyclobber`, and the
+early-defined fixed temporary of allocators without a dedicated scratch register, where every
+general register is allocatable and each instruction states the fixed registers and temporaries
+it needs. On x86-64 that frees RAX, RCX and RDX for allocation. Every instruction whose encoding
+uses them as scratch (division and multiplication fix RAX/RDX, shifts take CL, calls, copies,
+atomics and appends stage values in them) early-clobbers all three; the rest may hold values in
+them (`تعليمة_بلا_عمل_محجوز_إكس`, `allocation_constraints.sn`, checked against the encoder):
+register moves, constants, add, subtract, the bitwise operations and wrapping multiply, integer
+and float conversions, float operations and compares, integer compares, loads and stores of 1, 2,
+4 or 8 bytes, address computations, global accesses and jumps. Two of those sequences changed so:
+a two-address operation whose right operand is its destination saves it in R11 or R10, and edge
+moves break cycles in R10 and carry slot-to-slot moves in R11. R10 and R11 stay reserved. Because
+clobbers apply to a value's whole interval (this allocator does not split live ranges yet), a
+value that any such sequence reads, or that lives across a call, never takes these three
+registers; short-lived values between those instructions do.
+
+A spilled value is split, then spilled around its uses (`خصص_السجلات_بانسكاب_حول_الاستخدامات`,
+`register_allocator.sn`), on x86-64 and ARM64 alike. Its mentions at the instructions the backend
+lowers through registers become pieces: one per block, cut after every call boundary, as LLVM's
+greedy allocator isolates each block with uses (`tryBlockSplit`, SplitKit `splitSingleBlock`)
+and its local split cuts at the gaps that hold a call's register mask (`tryLocalSplit`). A
+piece is a value of its own: it starts with a reload before its first use (or with the
+definition, stored to the slot after it), and its later uses read its register. Liveness treats
+it as defined by that reload (`مسألة_تخصيص.مواضع_إعادة_التحميل`), and the allocator places it like
+any value. A piece the allocator spills in turn is spilled around its uses, as LLVM's
+InlineSpiller does (`spillAroundUses`): each mention becomes a register live at that instruction
+only, which the allocator must place (it evicts spillable values for it and never spills it).
+The spilled value stays in its slot, which edge moves, calls and branches read directly; no
+piece has a slot. A register move (LLVM's COPY) of a spilled value joins the piece live in its
+block, as SplitKit's local interval covers every use in the block; with no piece there, or once
+its piece is spilled, the move reads or writes the slot itself, as LLVM folds such a COPY into
+the load or the store (`foldMemoryOperand`). A piece only a move defines and nothing else in its
+block reads is that move storing to the slot; one a move defines and later instructions read is
+stored to the slot right after the move, on x86-64 and ARM64 alike. Values evicted for these registers are split and spilled the same way in the
+next round, until a round spills nothing new. Debug information keeps each original value's live
+positions from before the renaming, with the slot as its location while spilled, and records each
+reload as a write of its register. No spilled operand needs a register kept back for it, and no
+function is allocated a second time with other registers: a constraint the allocator cannot meet
+is an internal error, as in LLVM, where allocation fails only for impossible inline-assembly
+constraints. LLVM also splits around regions spanning several blocks before spilling
+(`tryRegionSplit`, with SpillPlacement deciding where a value stays in a register); this
+allocator spills a value's whole remainder instead.
 
 A local slot's address (an `alloca`, all of which are in the entry block) is a frame offset, not a
 value: the x86-64 and AArch64 selectors materialize it right before each block's first reader of it
@@ -964,8 +1172,9 @@ still names one place per value):
   a third register on every iteration.
 
 A checked multiply, a division, a remainder and a shift read their operands again after writing
-the destination on AArch64, so they take no hint. Block layout (fall-through, inverted conditional
-branches and jump threading) belongs to each encoder: `شفّر_فرع_مخطط_ذراع` on AArch64 and
+the destination on AArch64, so they take no hint. Which block follows which is MSIR's order, exits
+last (block placement, above); within it, fall-through, inverted conditional
+branches and jump threading belong to each encoder: `شفّر_فرع_مخطط_ذراع` on AArch64 and
 `شفّر_فرع_مخطط_إكس` on x86-64, so a conditional branch whose edges carry no moves is never
 followed by a jump to the block laid out next. Coalesced edge moves make more edges move-free.
 
@@ -973,6 +1182,59 @@ A bounds check loads the whole vector to take its length. When that load has no 
 length call follows it, the native selectors read the length through the place
 (`تحميلات_للطول_فقط_مسير`, `compiler/msir/intermediate_representation/user.sn`) instead of copying the whole header to
 the stack first.
+
+### The float register classes
+
+#### x86-64
+
+The x86-64 allocation problem has two register classes
+(`compiler/backend/architectures/x86_64/allocation_constraints.sn`): the general registers and the
+float class, XMM8-XMM15 (physical registers 24..31; XMMn is 16 + n). `صنف_سجلات_عائمة_دالة_إكس`
+puts a virtual register in the float class when a 64-bit float operation names it (arithmetic, a
+compare's operands, a conversion's float side), or a register move or an edge move joins it to one
+that is in the class, and every instruction that names it can take an XMM register. Besides those
+operations these are register and edge moves, constants (XORPS for +0.0, the bits through R11 and
+MOVQ otherwise), 8-byte loads and stores (MOVSD), spills, and a scalar 8-byte float ABI value: a
+parameter, a call's argument or result, the returned value. Any other use (an integer operation, an
+address, a bitcast's integer side) keeps the value in the general registers, and a move between the
+classes is one MOVQ, as LLVM's x86 lowering keeps each value in one register class and copies
+between classes where an instruction needs the other. 32-bit floats stay in the general registers:
+their upper bits in an XMM register are not kept canonical.
+
+XMM0-XMM7 stay out of allocation. They are the float argument and result registers of System V
+and the first four of Microsoft x64, and the encoder's scratch: an operation stages operands from
+general registers in XMM0/XMM1, the float primitives use XMM2..XMM5, and copies use XMM0/XMM1. So
+no value in the class is overwritten by a call's argument moves or by a sequence's scratch. Every
+call clobbers the whole class: System V preserves no XMM register, and SultanC's internal
+convention may change XMM6-XMM15 on Windows as well (a `@@c_abi` function there saves them). A
+float live across a call is therefore spilled around it, as LLVM does on System V.
+
+The encoder takes either class wherever the class may appear (`ألحق_نقل_سجل_إكس`, the loads and
+stores, `ألحق_حساب_عشري_إكس`): with the destination in an XMM register, ADDSD/SUBSD/MULSD/DIVSD
+work in place (`d := a; d op= b`); a spilled float is reloaded into a spill scratch register, a
+general one, which every such position also takes. DWARF numbers XMM0-XMM15 17..32 and CodeView
+154..169.
+
+#### ARM64
+
+The ARM64 allocation problem has the same two classes
+(`compiler/backend/architectures/arm64/allocation_constraints.sn`): the float class is V18-V31
+(physical registers 50..63; Vn is 32 + n, and a value in one is a 64-bit float in its D view).
+AAPCS64 and Apple's arm64 ABI pass float arguments and results in V0..V7 and preserve only the low
+halves of V8..V15; the encoder stages float operations in D0..D2 and copies memory through V16/V17.
+V18..V31 are temporaries no call preserves, so every call clobbers the class, and a float live
+across a call is spilled around it, as on x86-64. `صنف_سجلات_عائمة_دالة_ذراع` marks the registers
+the way x86-64 does, through the inference both targets share (`صنف_سجلات_عائمة_تخصيص`,
+`compiler/backend/codegen/allocation_contract.sn`): a 64-bit float operation (arithmetic, FMADD, a
+compare's operands, a conversion's float side) prefers the class, register and edge moves join
+registers, and a register any of whose instructions cannot take a V register stays general. Those
+instructions are the float operations, register moves, constants (MOVI for +0.0, otherwise the
+bits through X16 and FMOV), and 8-byte loads and stores (LDR/STR D, scaled, unscaled, through a
+scratch register, or with a register offset). A float at an ABI boundary (a parameter, a call's
+argument or result, the returned value) stays in a general register there, because the ARM64 call
+sequences stage those through general registers and memory; one FMOV moves it between the classes
+(`FMOV Dd, Xn`, `FMOV Xd, Dn`, and `FMOV Dd, Dn` within the class), as LLVM copies an f64. DWARF
+numbers V0-V31 64..95.
 
 ## Target boundary
 
@@ -1062,9 +1324,9 @@ aligned float or double is a floating part at its offset and the bytes around th
 parts. With a single-precision member the plan marks the parts packed
 (`تصنيف_قيمة_واجهة.أجزاء_مرصوصة`), which the LLVM provider spells as `inreg` on each part and on a
 multi-part result (checked against the SPARC V9 ABI for the same C declarations). The native
-backends pass every indirect aggregate argument as the address of a per-call copy in the outgoing
-call area (the AArch64 encoder, the only native target whose C ABI passes structures by address), so
-a foreign callee may write it. x86-64 SysV passes large structures by value on the stack.
+backends pass every indirect aggregate argument as the address of a copy in a frame slot of its
+own, made right before the call (the AArch64 selector, the only native target whose C ABI passes
+structures by address, as LLVM's `CreateStackObject` and memcpy), so a foreign callee may write it. x86-64 SysV passes large structures by value on the stack.
 
 ### Release and drop glue
 

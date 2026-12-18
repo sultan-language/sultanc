@@ -495,12 +495,11 @@ character at …` (`إزاحة البايت 1 داخل حرف عند …`, `إز
 `std.process.failure_text` (`نص_فحص_تشغيل`) with the frames below; `{0}`, `{1}` and `{2}` in them stand for the
 index, the length and the place (for a shift, its amount, the width and the place).
 
-MSIR's checked integer operations and lowering's bounds checks trap. After compile-time work is discharged and before
-the optimization pipeline, the pass `compiler/msir/codegen/runtime_checks.sn` gives each check a branch to one cold block of
+MSIR's checked integer operations and lowering's bounds checks trap. Before the optimization pipeline, the pass `compiler/msir/codegen/runtime_checks.sn` gives each check a branch to one cold block of
 its own, which calls `فشل_فحص_تشغيل` (`std.process.runtime_check`) with the kind, the file (one text global per
 file), the line and the column, and for an index the index and the length; nothing is formatted at the check. That
 function writes the words in the program's language and panics with them. Every consumer of MSIR (x86_64, arm64,
-wasm32, LLVM and both interpreters) therefore reports the same failure. The place is the start of the expression the
+wasm32, LLVM and the interpreter) therefore reports the same failure. The place is the start of the expression the
 source wrote (`a + b`, `-x`, `v[i]`); an operation the compiler made reports its statement's place.
 
 These checks report:
@@ -518,8 +517,7 @@ These checks report:
 - a slice `v[a..b]` or `&s[a..b]` whose start or end is outside its vector or text, or whose end is before its start,
   and a slice of text with a bound inside a character.
 
-These still trap: conversions that do not fit, a check in a function that
-holds compile-time work, in the module initializer, in std's task switch or in the report itself, and every check of
+These still trap: conversions that do not fit, a check in the module initializer, in std's task switch or in the report itself, and every check of
 a program without std (bare metal), which has no report to call. The compiler loads `std.process.runtime_check` for
 every program on a target std serves (`compiler/frontend/semantic_pipeline.sn`); a cold block is not counted in the
 size the inliner limits (`compiler/msir/transformations/interprocedural/inliner.sn`).
@@ -542,8 +540,8 @@ runtime check. When the kernel reports a fault in the guard of a std thread stac
 top by no more than the stack limit (`RLIMIT_STACK`, as `std.os.stack_limit` may have raised it) and the kernel's
 1 MiB guard gap, it writes the message with `write(2)` and ends the process with `exit_group(1)`. Any other fault
 takes the signal's default action, as before. Every frame of a page or more probes its stack in its prologue
-([Stack probes](targets.md)), so an overflow faults at the guard and never past it. The interpreters stop at their
-call-depth limit (250 000 frames in the checked interpreter) with the same two lines and status 1
+([Stack probes](targets.md)), so an overflow faults at the guard and never past it. The interpreter stops when a
+call does not fit in the thread's stack of frames, with the same two lines and status 1
 (`compiler/interpreter/diagnostic_translation.sn`, `اكتب_فيض_مكدس_مفسر`), on the main thread and on a thread.
 
 The report covers Linux and Android executables on x86-64 and AArch64, from the native and the LLVM backends. These
@@ -637,18 +635,19 @@ path, so the program ends cleanly.
 
 ### The interpreter
 
-`sultanc run` executes the same std code, so it prints the same frames. The interpreter gives a program the
-language variables of its environment (`SULTANC_LANG`, `LC_ALL`, `LC_MESSAGES`, `LANG`) as its startup environment;
-other variables are absent. A raw Linux `exit_group` ends the interpretation with the status, so `exit`, `panic` and
-assertions end an interpreted program with the native status. WASI's `proc_exit` does the same under a wasm32-wasi
-compiler.
+`sultanc run` executes the same std code, so it prints the same frames. On a Unix host the interpreter gives a
+program its own startup environment, entry for entry, as an `exec` would; where the host has none, the program sees
+the language variables of the interpreter's environment (`SULTANC_LANG`, `LC_ALL`, `LC_MESSAGES`, `LANG`). A raw
+Linux `exit_group` ends the interpretation with the status, so `exit`, `panic` and assertions end an interpreted
+program with the native status.
 
-`SULTANC-RUN-NEEDS-PROCESS` (environment, kind `run-needs-process`) is reported by `sultanc run` on a host that cannot
-start a process: a wasm32-wasi compiler under a WASI runtime or in a browser. A program that only an executable can run
-is rejected there instead of being built: one that imports C files, loads `-l` libraries, or calls C functions the
-interpreter cannot call (variadic, `@@c_abi`, at an address, or outside std's WASI imports). The diagnostic names the
-first such part: the external function's link name, the `-l` library, or the C file. Run the program with a native
-`sultanc`, or build it and run the executable.
+A wasm32-wasi compiler (under a WASI runtime or in a browser) does not run programs, because a program cannot run
+on its memory: `sultanc run` reports `SULTANC-TARGET-HOST-UNAVAILABLE` there. A program that only an executable can
+run (one that imports C files, loads `-l` libraries or calls C functions the interpreter cannot call) is reported
+first as `SULTANC-RUN-NEEDS-PROCESS` (environment, kind `run-needs-process`), since such a host cannot start a
+process either; the diagnostic names the first such part: the external function's link name, the `-l` library, or
+the C file. Run the program with a native `sultanc`, or build it and run the
+executable.
 
 ```text
 error[SULTANC-RUN-NEEDS-PROCESS]: `run` cannot run this program here: it needs an executable, and this host cannot start one

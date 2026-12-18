@@ -1,0 +1,69 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/codegen/x86_64/spill_around_uses.sn
+// Spilling around uses (register_allocator.sn
+// خصص_السجلات_بانسكاب_حول_الاستخدامات): with more values live than
+// registers, instructions whose operands are all spilled (a store of a
+// spilled value at a spilled base and index, a two-address operation on two
+// spilled values, a float operation on spilled floats, a compare of two
+// spilled values) each get registers from the allocator for those operands.
+// The results are the same compiled and interpreted.
+
+def fill(n: int): int {
+    let v: mutable vector int = [0, 0, 0, 0, 0, 0, 0, 0];
+    let a: int = n + 1;
+    let b: int = n + 2;
+    let c: int = n + 3;
+    let d: int = n + 4;
+    let e: int = n + 5;
+    let f: int = n + 6;
+    let g: int = n + 7;
+    let h: int = n + 8;
+    let i: int = n + 9;
+    let j: int = n + 10;
+    let k: int = n + 11;
+    let l: int = n + 12;
+    let m: int = n + 13;
+    let o: int = n + 14;
+    let p: int = n + 15;
+    let q: int = n + 16;
+    let step: mutable int = 0;
+    let total: mutable int = 0;
+    while (step < 8) {
+        v[step] := (a * b + c) ^ (d - e);
+        if (f + g > h - i) { total := total + (j | k) - (l & m); };
+        total := total + v[step] + o * p - q;
+        step := step + 1;
+    }
+    return total + a + b + c + d + e + f + g + h + i + j + k + l + m + o + p + q;
+}
+
+def floats(s: f64): f64 {
+    let a: f64 = s + 1.0;
+    let b: f64 = s * 2.0;
+    let c: f64 = s - 3.0;
+    let d: f64 = s + 4.5;
+    let e: f64 = s * 0.5;
+    let f: f64 = s + 6.0;
+    let g: f64 = s - 7.5;
+    let h: f64 = s + 8.0;
+    let i: f64 = s * 1.5;
+    let j: f64 = s + 10.0;
+    let k: f64 = s - 11.0;
+    let sum: mutable f64 = 0.0;
+    let step: mutable int = 0;
+    while (step < 4) {
+        sum := sum + (a * b - c) / d + (e + f) * (g - h) + i * j - k;
+        step := step + 1;
+    }
+    return sum;
+}
+
+def main(): int {
+    if (fill(3) != 2384) { return 1; };
+    if ((floats(2.0) * 8.0) as int != -2960) { return 2; };
+    return 42;
+}

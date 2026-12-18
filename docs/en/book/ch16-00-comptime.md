@@ -105,8 +105,8 @@ A mistake that would otherwise be found by running the program, or by a user, is
 ## Limits
 
 Compile-time code cannot read files, print, use the network, or see anything about the machine. Its
-results must be integers, booleans, characters, text, or vectors of these. It has a budget of
-instructions and of call depth, so a loop that never ends becomes a compile error rather than a
+results must be integers, booleans, characters, floats, text, or vectors of these. It has a budget of
+steps and a limit of call depth, so a loop that never ends becomes a compile error rather than a
 compiler that never finishes.
 
 [Compile-time evaluation](../reference/comptime.md) in the reference covers reflection, annotations and

@@ -9,18 +9,33 @@ on the evaluator.
 
 ## How evaluation works
 
-The frontend owns syntax and typing. MSIR lowering turns every compile-time obligation into ordinary verified MSIR,
-and the driver discharges it before any backend or the interpreter's run phase sees the program
-(`compiler/driver/compile_time.sn`). The verified MSIR interpreter is the only executor: it is not duplicated for
-compile-time execution. It runs with an instruction budget, a call-depth budget and the effect policy of
-compile-time execution, which allows no I/O and no host state. A failure is a compile-time diagnostic and never a
-run-time fallback; there is no runtime fallback for an explicitly compile-time expression. Target-specific values
-respect the selected target's registered model.
+The type checker evaluates compile-time code, as the last step of its work on a completed program
+(`compiler/frontend/types/compile_time/`). The evaluator runs the checked program itself: the syntax trees with the
+facts the type checker recorded for them (the Type of each expression, the Symbol of each name, the function and the
+type arguments each call resolved to, the constructors of each pattern). It computes on values of its own
+(`values.sn`): an integer is its exact number with its kind, a record or an enum value carries its Type, text and
+vectors live in the evaluation's heap, and a reference is a place of the evaluation, never a machine address. The
+operators keep the meaning they have at run time (`operators.sn`): an integer operation that overflows its Type
+traps, so does a division by zero, and floats are computed on their bits in software, the same on every host.
 
-Within that policy a primitive may change a value the evaluation owns (append, swap, the vector length store of
-pop and truncate) and release the interpreter's own storage (drop glue), so compile-time code can build and shrink
-vectors and text. Primitives that observe machine memory or the host stay prohibited
-(`SULTANC-COMPTIME-PROHIBITED-EFFECT`).
+The constants it finds, and the instances of the functions with compile-time parameters, are recorded for the
+lowering (`results.sn`): lowering emits each site's constant in its place, and a call that also has run-time
+arguments calls its instance. Nothing of the evaluation reaches MSIR, the optimizer, the backends or `run`. A
+failure is a compile-time diagnostic at the failing source, with the function it was in and each call on the way
+there (at most sixteen); there is no run-time fallback for an explicitly compile-time expression.
+
+Each evaluation has a budget of steps (a statement, an expression and a call are a step each), ten million by
+default. `--comptime-budget=N`, or the environment variable `SULTANC_COMPTIME_BUDGET`, sets it for the compilation,
+and `comptime_budget(n)` (`std.meta`) lets the evaluation it runs in spend `n` more steps
+(`tests/{en,ar}/language/comptime/budget_override.sn`). Calls nest at most 128 deep. Either limit reached is
+`SULTANC-COMPTIME-LIMIT-EXCEEDED`, with the limit, and for the budget how to raise it.
+
+A primitive may compute on values or change a value the evaluation owns (lengths, append, pop, truncate, extend,
+clone, the wrapping arithmetic, float and bit operations), so compile-time code can build and shrink vectors and
+text. A C function, a raw pointer, a writable module variable and a primitive that observes the machine or the host
+(memory, the kernel, atomics, a C function's address) are effects the evaluation refuses
+(`SULTANC-COMPTIME-PROHIBITED-EFFECT`), by the primitive's own semantic contract (`primitives.sn`). Target-specific
+values follow the selected target's registered layout.
 
 The lexer's canonical token registry is `tools/generate/registry/token_registry.def`, and the generated C and
 SultanC token surfaces must match. The C Stage0 seed need not use new syntax while compiling frontend support for
@@ -30,14 +45,14 @@ Stage0-compatible.
 ## Expressions and blocks
 
 - `comptime E` and the braced expression form `comptime { e1; e2; }` (expressions only, the last
-  one supplying the value) are evaluated through the dependency slice of the value. Calls to ordinary functions in
-  the slice are executed by the interpreter.
-- A statement `comptime { statements }` is lowered as an independent unit MSIR function, executed once and removed.
+  one supplying the value) are evaluated by the evaluator, calls of ordinary functions included, and their constant
+  replaces them.
+- A statement `comptime { statements }` runs once, for what it checks, and leaves no code.
 - A value block assigns the result of statements to a place. It is written as a `let` initializer or after `:=`.
-  The block's final expression, or a final call statement, is the value. The block and its value form an
-  independent MSIR function returning the place's type, evaluated once, and the place receives the constant. Like
-  a statement block, it cannot use the enclosing function's locals or return from it, and its value must be a
-  compile-time representable value: integers, booleans, characters, text, and vectors of these.
+  The block's final expression, or a final call statement, is the value. The block is evaluated once and the
+  place receives the constant. Like a statement block, it cannot use the enclosing function's run-time locals
+  (`SULTANC-COMPTIME-NON-CONSTANT`) or return from it, and its value must be a compile-time constant: an integer, a
+  boolean, a character, a float, text, a vector of these, or a function named as a value.
 
 ```sultan
 def main(): int {
@@ -52,12 +67,14 @@ def main(): int {
 ```
 
 Nested explicit compile-time subexpressions, such as `comptime (comptime 20) + (comptime { 22; })`, are evaluated
-through the same constant evaluator, with no separate execution context. English and Arabic examples are in
+in the same evaluation, with no separate context. English and Arabic examples are in
 `tests/{en,ar}/language/comptime/nested_constant_expression.sn`.
 
 Module-level `let` declarations are constants evaluated at compile time with the run-time semantics. An operation
 that would trap at run time makes the constant a `SULTANC-COMPTIME-EVALUATION-FAILED` error
-(see [Type system](type-system.md#negation-and-constant-arithmetic)).
+(see [Type system](type-system.md#negation-and-constant-arithmetic)). Compile-time code reads a module constant by
+evaluating its initializer the first time it reads it. A writable module variable is the running program's state,
+and reading it is a prohibited effect.
 
 ## Compile-time parameters
 
@@ -65,11 +82,12 @@ A function with a `comptime` parameter is a template.
 
 - If every parameter is `comptime`, each call is evaluated at compile time.
 - Otherwise each call is specialized. Its compile-time arguments must be compile-time known (constants,
-  compile-time results, or a function name used as a value), and the call is redirected to a copy of the function in
-  which those parameters are that value and only the runtime parameters remain. Copies are shared per (function,
-  compile-time arguments), so each distinct set of compile-time arguments is instantiated once. Inside the copy,
-  `comptime` expressions may use the compile-time parameters. At most 4096 copies are created, so a recursion on a
-  compile-time parameter without a compile-time base case is a diagnostic
+  compile-time results, or a function name used as a value), and the call goes to the instance of the function for
+  those arguments, as a call of a generic function goes to the instance for its type arguments: the function with
+  those parameters bound to their constants, where only the run-time parameters remain. Instances are shared per
+  (function, compile-time arguments), so each distinct set of compile-time arguments is instantiated once. Inside
+  the instance, `comptime` expressions may use the compile-time parameters. At most 4096 instances are created, so
+  a recursion on a compile-time parameter without a compile-time base case is a diagnostic
   (`comptime.specialization-limit-exceeded`).
 
 ```sultan
@@ -81,24 +99,20 @@ def main(): int {
 }
 ```
 
-A compile-time parameter is a constant of the copy everywhere a `comptime` expression can use it: alone
+A compile-time parameter is a constant of the instance everywhere a `comptime` expression can use it: alone
 (`comptime factor`), in arithmetic, as a call argument (`comptime double(factor)`), and in a block after run-time
-control flow. The copy defines the parameter in its entry block, so the evaluation of a `comptime` expression seeds
-the constants of the whole function, not only of its own block: every constant instruction, and every block
-parameter that all incoming edges of reachable blocks pass the same constant
-(`ابذر_ثوابت_خارج_شريحة_وقت_الترجمة`, `compiler/driver/compile_time.sn`).
+control flow. Each new instance is walked with its parameters bound (`sites.sn`), so every compile-time site in it
+sees them, and lowering makes each parameter a local that holds the instance's constant.
 
 ### Branches the compile-time arguments decide
 
-In a specialized copy, a run-time `if` (or `&&`, `||`, or a `while` condition) whose condition the compile-time
-arguments decide is folded before the copy's compile-time work, so only the taken branch is analyzed
-(`اطو_فروع_تخصيص_وقت_الترجمة`). A branch condition, and every value a reachable block passes along its edges, is
-evaluated where only constants, integer arithmetic, comparisons and casts lead to it, and a local that lowering
-keeps in a place (a parameter read after an `if`) is forwarded from its one store. Nothing that needs a call or
-run-time data is folded. As a result:
+In an instance, an `if`, `while` or `for` condition that the compile-time arguments decide chooses the branch that
+is walked, so only that branch's compile-time work is done, and only it is lowered (`شرط_مطوي_ترجمة`, `sites.sn`).
+The arguments decide a condition made of constants, the compile-time parameters, arithmetic, comparisons and casts,
+and immutable locals made of them. Nothing that needs a call or run-time data decides one. As a result:
 
-- `comptime` expressions and calls of compile-time templates on a folded-away path are never evaluated;
-- a `compile_error` left on a reachable path of the copy fails the compilation with its message
+- `comptime` expressions and calls of compile-time templates on a branch not taken are never evaluated;
+- a `compile_error` left on a walked path of the instance fails the compilation with its message
   (`SULTANC-COMPTIME-FAILED`), whether the compile-time arguments take that path or run-time data decides it. An
   analyzed `compile_error` is always rejected, and in specialized code it is never a run-time trap.
 
@@ -122,8 +136,9 @@ Tests: `tests/{ar,en}/language/comptime/parameter_in_comptime_expression.sn`, `f
 
 ## Reflection and validation
 
-`std.meta.reflect` provides facts of the type a reference refers to. The driver folds
-them into constants for the selected target before any evaluation or code generation.
+`std.meta.reflect` provides facts of the type a reference refers to, for the selected target. Compile-time code
+gets them from the evaluator; in run-time code the driver folds them into constants before any backend or the
+interpreter sees the program (`compiler/driver/target_folding.sn`).
 
 | Function | Result |
 |---|---|
@@ -132,6 +147,7 @@ them into constants for the selected target before any evaluation or code genera
 | `field_count(&v)` | record fields or tuple elements, else 0 |
 | `constructor_count(&v)` | enum constructors, else 0 |
 | `compile_error(msg)` | fails compile-time evaluation |
+| `comptime_budget(n)` | the evaluation it runs in may spend `n` more steps; nothing at run time |
 
 ```sultan
 import std.meta.reflect;
@@ -151,17 +167,16 @@ def main(): int {
 
 A type whose physical layout is intentionally not fixed (text, vectors, slices, function values) has no size or
 alignment, and asking for one is a compile-time diagnostic. A `compile_error` reached during compile-time
-evaluation, or left on a reachable path of a specialized copy, reports `SULTANC-COMPTIME-FAILED` with its message.
+evaluation, or left on a walked path of an instance, reports `SULTANC-COMPTIME-FAILED` with its message.
 In an ordinary function, a run-time path that reaches it traps. The compiler primitives behind these functions
 (`بدائي_حجم_النوع` and the others) are registered like every other compiler primitive.
 
 ### Checks the compiler inserts
 
-The format check of std.fmt is a compile-time obligation that lowering adds before a call of a std format function
-whose format string is a literal. It is a call of std.fmt's own checker with the literal and the argument kinds,
-evaluated by the interpreter like any compile-time call and then removed ([Formatting](formatting.md), "Compile-time
-check"). All such checks of one compilation share one interpreter context over the verified program
-(`أنشئ_سياق_وقت_الترجمة_مسير`).
+The format check of std.fmt is compile-time work the type checker adds for a call of a std format function whose
+format string is a literal. It evaluates std.fmt's own checker on the literal and the argument kinds, like any
+compile-time call, and leaves no code ([Formatting](formatting.md), "Compile-time check"; `تحقق_تنسيق_ترجمة`,
+`sites.sn`).
 
 ## Declaration annotations and decorators
 
@@ -224,13 +239,14 @@ complete, and it is not a compile-time diagnostic.
 
 ## Limitations
 
-- Compile-time results must be compile-time representable values: integers, booleans, characters, text and vectors
-  of these.
+- Compile-time results must be compile-time constants: integers, booleans, characters, floats, text, vectors of
+  these, and functions named as values.
 - A value block and a statement block cannot use the enclosing function's locals or return from it.
-- At most 4096 specializations are created for one program.
+- At most 4096 instances of functions with compile-time parameters are created for one program.
 - Annotations on types, module values, external functions, generic functions and functions with compile-time
   parameters are not supported.
-- Compile-time execution has an instruction budget and a call-depth budget, no I/O and no host state.
+- Compile-time evaluation has a budget of steps (ten million by default) and a call depth of 128, no I/O and no
+  host state.
 
 ## See also
 

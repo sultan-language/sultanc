@@ -368,10 +368,10 @@ the buffer. Drop glue releases a vector's buffer when its capacity is above zero
 that never allocated has capacity zero. A loop that fills and empties vectors of text, nested vectors and closures
 10^5 times leaves the allocator's live bytes unchanged (`tests/*/language/surface/vector_pop_rss_flat.sn`).
 
-**At compile time**, evaluation runs the same MSIR in the interpreter. It allows primitives that change a value the
-evaluation owns (append, the length store) and releases of the interpreter's own storage, so `comptime` code can
-build, pop and truncate vectors. Observable effects, such as machine memory and the host environment, stay
-prohibited.
+**At compile time**, the type checker's evaluation runs the same operations on values of its own
+([Compile-time evaluation](comptime.md)). It allows primitives that change a value the evaluation owns (append, pop,
+truncate), so `comptime` code can build, pop and truncate vectors. Observable effects, such as machine memory and the
+host environment, stay prohibited.
 
 The C Stage0 lowers the same primitives on its vector header (`bootstrap/src/llvm/llvm_builtins.c`), so the compiler
 and the std modules it imports may use them. `std.text.number` pops its digits, and `std.collections.vector` builds
@@ -441,9 +441,8 @@ function with `F`'s capture types and no parameters: its capture extractions rea
 drops the owned captures (closure values a closure captured). Environments that own nothing share one empty
 destructor. The glue pass assigns a destructor to every construction (`بناء_إغلاق_مسير.المدمر`) before any backend
 sees the program. These three primitives are the only backend work. Each native backend, LLVM and wasm lowers them in
-a few instructions on the header. The interpreter implements the same three primitives
-(`compiler/interpreter/execution/primitives.sn`) over its closure handles, counting references as the native header
-does.
+a few instructions on the header. The interpreter runs the LLVM provider's lowering of the same three primitives
+on the header in the process's memory (`compiler/interpreter/code/assembler.sn`).
 
 **Closure bodies.** A closure body is checked and lowered as its own function body. The ownership analysis checks it where it is constructed, as its own function with the parent's
 locals it captures (`compiler/ssf/ownership_legality.sn`). Its parameters are owned locals, its captures (plain values the

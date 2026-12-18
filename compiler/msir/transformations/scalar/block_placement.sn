@@ -1,0 +1,127 @@
+استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.function;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.transformations.scalar.loop_rotation;
+
+// Block placement: the blocks a function runs are laid out first and its
+// exits last, as LLVM's branch probabilities give a path that ends in
+// `unreachable` no weight (BranchProbabilityInfo.cpp, UNREACHABLE) and its
+// block placement keeps the existing order of the rest when nothing
+// stronger says otherwise (MachineBlockPlacement.cpp). An exit is a block
+// that ends in a trap (a failed check's report, a panic, `unreachable`) or
+// one whose every successor is an exit: the path it starts can only stop
+// the program. Every consumer lays blocks out in MSIR's order (the native
+// encoders, the interpreter's assembler), so a check's failure path no
+// longer sits between the blocks of its loop, and the check's branch falls
+// through into the block that continues. The other blocks keep their order,
+// which loop rotation chose (loop_rotation.sn); the exits keep theirs.
+
+// The blocks (by position) that only lead to a trap: each block ending in a
+// trap, then each block whose successors are all such blocks.
+عام عرف كتل_مخرج_مسير(الدالة: &دالة_مسير): متجه منطقي {
+    ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
+    ليكن المخرج: متغير متجه منطقي = [];
+    احجز_سعة(المخرج, العدد);
+    ليكن الخلفاء: متغير متجه متجه طبيعي = [];
+    احجز_سعة(الخلفاء, العدد);
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < العدد) {
+        ليكن الأهداف: متغير متجه طبيعي = [];
+        ألحق_أهداف_منهي_دوران(&(*الدالة).الكتل[ك].المنهي, &متغير الأهداف);
+        ألحق(الخلفاء, الأهداف);
+        ليكن ينتهي_بفخ: متغير منطقي = خطأ;
+        طابق (*الدالة).الكتل[ك].المنهي مع
+        | اختياري.موجود(م) -> {
+            طابق م مع
+            | منهي_مسير.فخ -> { ينتهي_بفخ := صواب; }
+            | _ -> { };
+        }
+        | اختياري.لا_شيء -> { };
+        ألحق(المخرج, ينتهي_بفخ);
+        ك := ك + 1;
+    }
+    // Exits usually follow the blocks that lead to them, so a walk from the
+    // last block back marks most of them in one round.
+    ليكن تغير: متغير منطقي = صواب;
+    طالما (تغير) {
+        تغير := خطأ;
+        ك := العدد;
+        طالما (ك > 0) {
+            ك := ك - 1;
+            إذا (!المخرج[ك]) {
+                ليكن الكل: متغير منطقي = (الطول(الخلفاء[ك]) مثل طبيعي) > 0;
+                ليكن ف: متغير طبيعي = 0;
+                طالما (الكل && ف < (الطول(الخلفاء[ك]) مثل طبيعي)) {
+                    ليكن الهدف: طبيعي = الخلفاء[ك][ف];
+                    إذا (الهدف >= العدد || !المخرج[الهدف]) { الكل := خطأ; };
+                    ف := ف + 1;
+                }
+                إذا (الكل) { المخرج[ك] := صواب; تغير := صواب; };
+            };
+        }
+    }
+    أرجع المخرج;
+}
+
+// Lays out the exits of a function after its other blocks, each group in
+// its order. A function whose entry is itself an exit (it can only stop)
+// is left as it is. صواب when the order changed.
+عام عرف رتب_كتل_دالة_مسير(الدالة: &متغير دالة_مسير): منطقي {
+    ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
+    إذا (العدد < 3) { أرجع خطأ; };
+    // Edges name blocks by position (رتب_كتل_دوران renumbers them so).
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < العدد) {
+        إذا (((*الدالة).الكتل[ك].المعرف.القيمة مثل طبيعي) != ك) { أرجع خطأ; };
+        ك := ك + 1;
+    }
+    ليكن المخرج: متجه منطقي = كتل_مخرج_مسير(&(*الدالة));
+    طابق (*الدالة).المدخل مع
+    | اختياري.موجود(م) -> {
+        ليكن المدخل: طبيعي = م.القيمة مثل طبيعي;
+        إذا (المدخل >= العدد || المخرج[المدخل]) { أرجع خطأ; };
+    }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+    ليكن الترتيب: متغير متجه طبيعي = [];
+    احجز_سعة(الترتيب, العدد);
+    ك := 0;
+    طالما (ك < العدد) {
+        إذا (!المخرج[ك]) { ألحق(الترتيب, ك); };
+        ك := ك + 1;
+    }
+    ك := 0;
+    طالما (ك < العدد) {
+        إذا (المخرج[ك]) { ألحق(الترتيب, ك); };
+        ك := ك + 1;
+    }
+    ليكن تغير: متغير منطقي = خطأ;
+    ك := 0;
+    طالما (ك < العدد) {
+        إذا (الترتيب[ك] != ك) { تغير := صواب; };
+        ك := ك + 1;
+    }
+    إذا (!تغير) { أرجع خطأ; };
+    رتب_كتل_دوران(الدالة, &الترتيب);
+    أرجع صواب;
+}
+
+// Places the blocks of every function المحسنة marks (by position) but the
+// module initializer. Returns the functions it changed.
+عام عرف رتب_كتل_برنامج_مسير(البرنامج: &متغير برنامج_مسير, المحسنة: &متجه منطقي): متجه منطقي {
+    ليكن المرتبة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    احجز_سعة(المرتبة, (الطول((*البرنامج).الدوال) مثل طبيعي));
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) { ألحق(المرتبة, خطأ); د := د + 1; }
+    د := 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي) && د < (الطول(*المحسنة) مثل طبيعي)) {
+        ليكن مستثناة: متغير منطقي = !(*المحسنة)[د];
+        طابق (*البرنامج).دالة_تهيئة_الوحدة مع
+        | اختياري.موجود(م) -> { إذا ((م.القيمة مثل طبيعي) == د) { مستثناة := صواب; }; }
+        | اختياري.لا_شيء -> { };
+        إذا (!مستثناة) {
+            إذا (رتب_كتل_دالة_مسير(&متغير (*البرنامج).الدوال[د])) { المرتبة[د] := صواب; };
+        };
+        د := د + 1;
+    }
+    أرجع المرتبة;
+}

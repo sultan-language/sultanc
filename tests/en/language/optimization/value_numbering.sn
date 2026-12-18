@@ -1,0 +1,59 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/value_numbering.sn
+// Global value numbering (compiler/msir/transformations/scalar/global_value_numbering.sn):
+// a value computed again, and a load of memory already known, is the
+// earlier one until something that may write it. Repeated reads through a
+// shared reference, a read again after a call given the vector as
+// `&mutable` (it must be reloaded), a stored field read back, a field
+// written between two reads, and a vector local read in a loop each give
+// the same results numbered as not, compiled and interpreted.
+
+struct pair { a: int, b: int }
+
+def twice_first(v: &vector int): int {
+    return (*v)[0] + (*v)[0] + (*v)[1] * (*v)[1];
+}
+
+def bump(v: &mutable vector int): unit {
+    (*v)[0] := (*v)[0] + 1;
+}
+
+def reload_after_call(v: &mutable vector int): int {
+    let before: int = (*v)[0];
+    bump(&mutable *v);
+    let after: int = (*v)[0];
+    return after - before;
+}
+
+def fields(p: &mutable pair): int {
+    (*p).a := 3;
+    let s: int = (*p).a + (*p).b;
+    (*p).b := 4;
+    return s + (*p).b;
+}
+
+def loop_sum(n: int): int {
+    let v: vector int = [1, 2, 3];
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < n) {
+        s := s + v[i % 3] + v[0];
+        i := i + 1;
+    }
+    return s;
+}
+
+def main(): int {
+    let v: mutable vector int = [2, 3];
+    let t: int = twice_first(&v);
+    let r: int = reload_after_call(&mutable v);
+    let p: mutable pair = { a: 0, b: 5 };
+    let f: int = fields(&mutable p);
+    let l: int = loop_sum(3);
+    // 13 + 1 + 12 + 9 = 35, and v[0] is 3 now: 35 + 3 + p.b (4) = 42
+    return t + r + f + l + v[0] + p.b;
+}

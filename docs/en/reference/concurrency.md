@@ -102,7 +102,7 @@ every ordering as `seq_cst`, which is always sound.
 | arm64 (LLVM; native Darwin) | the ARMv8.1 LSE forms `LDADDAL`, `SWPAL`, `LDCLRAL`, `LDSETAL`, `LDEORAL`, `CASAL`, `LDAR`, `STLR`, and `DMB ISH` |
 | wasm32 | plain linear-memory loads and stores: a wasm32 module runs one thread (WASI threads are not used); `fence` is a no-op |
 | LLVM | `atomicrmw`, `cmpxchg` and `fence` at `seq_cst` |
-| interpreter | one OS thread, so an atomic is the plain read-modify-write of the cell its reference names; the write goes through even when the reference is shared (`compiler/interpreter/execution/primitives.sn`) |
+| interpreter | the host's atomic operations, sequentially consistent as the LLVM provider lowers every ordering (`compiler/interpreter/memory/host.sn`) |
 
 ## OS threads
 
@@ -134,7 +134,7 @@ runtime uses.
 | FreeBSD | `thr_new` onto a stack std maps | `_umtx_op` wait on `thr_exit`'s state word |
 | macOS | `pthread_create` | `pthread_join` |
 | Windows | `CreateThread` | `WaitForSingleObject`, `GetExitCodeThread`, `CloseHandle` |
-| WASI, freestanding, the interpreter | not supported: `spawn` returns an error | |
+| WASI, freestanding | not supported: `spawn` returns an error | |
 
 ### The Linux thread layer
 
@@ -389,7 +389,7 @@ to that thread, so two scoped threads cannot write through one reference and not
 scoped thread may still read (`SULTANC-BORROW-CONFLICT`). The threads end before `scope` returns, so
 neither the scope handle nor a scoped handle may be its result (`SULTANC-THREAD-SCOPE-ESCAPE`). A
 spawned closure that captures a value that is not `Send` is `SULTANC-THREAD-NOT-SEND`. On a target
-without threads (WASI, the interpreter) `spawn` runs its closure at once, with the same result.
+without threads (WASI) `spawn` runs its closure at once, with the same result.
 `std.thread.thread` marks its spawn `@@scoped_spawn`, which tells the ownership analysis to hold the
 borrows its closure parameters capture.
 
@@ -540,7 +540,8 @@ and `tests/*/language/threads/*.sn`.
   has no poller (IOCP).
 - The body timeout bounds each pause of a request body, not its whole length: a client that keeps
   sending a byte at a time is bounded by the body size limit and the connection limit.
-- Threads are not available on WASI, on freestanding targets or in the interpreter.
+- Threads are not available on WASI or on freestanding targets. The interpreter runs each thread of the program on
+  a host thread of its own ([Interpreter](../internals/interpreter.md), "Threads and tasks").
 
 ## See also
 

@@ -96,7 +96,7 @@ names, which the frontend registers as a language item (`شكل_حزمة_مكت�
 their size: 16 bytes for every 128-bit shape (`هل_نوع_حزمة`, `compiler/backend/layout/layout_resolution.sn`),
 so `align_of` is 16 and a struct pads before a SIMD field. The LLVM backend compiles the lane operations to
 vector instructions (`paddd`, `mulps` on x86-64; NEON on AArch64) at `-O2`. The
-native backends and the interpreters run them as the scalar operations of the record's lanes, with the same
+native backends and the interpreter run them as the scalar operations of the record's lanes, with the same
 results. The allocator returns 16-byte aligned blocks (`allocator_alignment`, `library/core/memory/allocator.sn`),
 so every element of a `vector` of SIMD values is aligned as well (`tests/en/language/simd/heap_alignment.sn`).
 

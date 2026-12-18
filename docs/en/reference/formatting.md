@@ -222,15 +222,13 @@ A literal format string is checked at compile time. The check applies to a call 
 `std.fmt.fmt` and `std.io.log` whose last two parameters are `القالب` and `الوسائط`) whose format
 string is a literal.
 
-For such a call, lowering adds a compile-time obligation before the call: a call of std.fmt's
-checker `format_compile_time_check` with the literal and, when the
-arguments are a vector literal, the constructor of each element
-(`msir/codegen/expression.sn`, `أصدر_تحقق_تنسيق_خفض`). The driver evaluates it with the
-interpreter like any compile-time call and removes it (`driver/compile_time.sn`). The checker
-formats the string into a scratch formatter with stand-in arguments of those kinds, through the
-same parser as at run time, so the compile-time and run-time checks cannot disagree. The checks of
-one compilation share one interpreter context, so the cost per call is the formatting of one
-string.
+For such a call, the type checker's compile-time evaluation calls std.fmt's checker
+`format_compile_time_check` with the literal and, when the arguments are a vector literal, the
+constructor of each element (`frontend/types/compile_time/sites.sn`, `تحقق_تنسيق_ترجمة`), and the
+call leaves no code. The checker formats the string into a scratch formatter with stand-in
+arguments of those kinds, through the same parser as at run time, so the compile-time and run-time
+checks cannot disagree. The cost per call is the formatting of one string. A check that cannot
+finish (it runs out of budget) is dropped, and the run-time check of the same call still applies.
 
 | The call | Checked at compile time |
 |---|---|

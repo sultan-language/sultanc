@@ -1057,7 +1057,7 @@ against the impl table, completing the call's type arguments with what the selec
 trait's parameters and associated types (`traits.sn`). MSIR lowering and the instantiation of templates
 turn a call of a trait method into a call of the selected impl's function at the types its header
 matched, or of the default body instantiated at the call's types, so MSIR, the backends and the
-interpreters see ordinary calls.
+interpreter see ordinary calls.
 
 Bounds are checked by an obligation solver (`compiler/frontend/types/trait_solver.sn`). It proves
 `X: Tr<A...>` from the bounds in scope, with the supertraits and associated-type bounds they imply, or

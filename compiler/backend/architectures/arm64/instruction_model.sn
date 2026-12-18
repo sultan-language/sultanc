@@ -1,4 +1,5 @@
 استورد compiler.backend.codegen.virtual_registers;
+استورد compiler.backend.codegen.allocation_contract;
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.codegen.selection_contract;
 استورد compiler.backend.abi.abi_model;
@@ -174,11 +175,52 @@
     };
 }
 
+// A value in the physical register an instruction requires it in: an
+// argument a call reads there or a result it writes there.
+@@اشتق(نسخ، استنساخ)
+عام بنية حامل_سجل_ذراع {
+    السجل: معرف_سجل_افتراضي,
+    الفعلي: معرف_سجل_فعلي
+}
+
+// The target of a lowered call: a function, a runtime primitive, the code
+// address a register holds (BLR), or the kernel (SVC; the thread clone's
+// own sequence when صواب).
+عام تعداد هدف_نداء_مخفض_ذراع {
+    دالة بنوع معرف_دالة_منتقاة,
+    دالة_خارجية بنوع معرف_دالة_خارجية_منتقاة,
+    بدائي_تشغيل بنوع هوية_بدائي_مترجم,
+    سجل بنوع معرف_سجل_افتراضي,
+    نداء_نواة بنوع منطقي,
+}
+
+// A call as LLVM's AArch64TargetLowering::LowerCall leaves it: its
+// arguments already copied into fresh values fixed in their argument
+// registers, its stack arguments already stored into the outgoing area at
+// the bottom of the frame, its results fixed in their result registers.
+// المنطقة: the bytes of outgoing area it uses (the frame reserves the
+// largest).
 عام بنية نداء_ذراع_أربعة_وستون_منتقى {
-    الهدف: هدف_نداء_ذراع_أربعة_وستون,
-    الحجج: متجه قيمة_واجهة_ذراع_أربعة_وستون_منتقاة,
-    الناتج: اختياري قيمة_واجهة_ذراع_أربعة_وستون_منتقاة,
-    حجم_مكدس_النداء: طبيعي
+    الهدف: هدف_نداء_مخفض_ذراع,
+    الحجج: متجه حامل_سجل_ذراع,
+    النواتج: متجه حامل_سجل_ذراع,
+    المنطقة: طبيعي
+}
+
+عام عرف انسخ_هدف_نداء_مخفض_ذراع(الهدف: &هدف_نداء_مخفض_ذراع): هدف_نداء_مخفض_ذراع {
+    طابق *الهدف مع
+    | هدف_نداء_مخفض_ذراع.دالة(ح) -> { أرجع هدف_نداء_مخفض_ذراع.دالة(ح); }
+    | هدف_نداء_مخفض_ذراع.دالة_خارجية(ح) -> { أرجع هدف_نداء_مخفض_ذراع.دالة_خارجية(ح); }
+    | هدف_نداء_مخفض_ذراع.بدائي_تشغيل(ح) -> { أرجع هدف_نداء_مخفض_ذراع.بدائي_تشغيل(ح); }
+    | هدف_نداء_مخفض_ذراع.سجل(ح) -> { أرجع هدف_نداء_مخفض_ذراع.سجل(ح); }
+    | هدف_نداء_مخفض_ذراع.نداء_نواة(ح) -> { أرجع هدف_نداء_مخفض_ذراع.نداء_نواة(ح); };
+}
+
+عام عرف انسخ_حوامل_سجل_ذراع(الحوامل: &متجه حامل_سجل_ذراع): متجه حامل_سجل_ذراع {
+    ليكن الناتج: متغير متجه حامل_سجل_ذراع = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الحوامل) مثل طبيعي)) { ألحق(الناتج, (*الحوامل)[ف]); ف := ف + 1; }
+    أرجع الناتج;
 }
 
 عام بنية استلام_معامل_ذراع_أربعة_وستون_منتقى {
@@ -370,6 +412,13 @@
     فرع_ذراع_شرطي بنوع (شرط_ذراع_أربعة_وستون, معرف_كتلة_منتقاة),
     فرع_ذراع_شرطي_مع_نقلات بنوع (شرط_ذراع_أربعة_وستون, متطلبات_نقل_حافة_منتقاة),
     فرع_برابط_ذراع_مباشر بنوع نداء_ذراع_أربعة_وستون_منتقى,
+    // The stack pointer as a value (LowerCall's CopyFromReg of SP): fixed
+    // in SP, it emits nothing; a call's outgoing stores address from it.
+    مؤشر_مكدس_ذراع بنوع معرف_سجل_افتراضي,
+    // A register move of the low bits (32 or 64) between the general and
+    // the vector registers or within either (FMOV S/D, MOV W/X), as LLVM's
+    // COPY between register classes.
+    نقل_بعرض_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     عودة_ذراع,
     عودة_ذراع_بقيمة بنوع ناتج_عودة_ذراع_أربعة_وستون_منتقى,
     تحميل_ذراع_أساس_إزاحة بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_ذراع_أربعة_وستون, طبيعي, منطقي),

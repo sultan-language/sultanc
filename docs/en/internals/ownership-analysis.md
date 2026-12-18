@@ -74,7 +74,7 @@ ownership glue                           (type-specific destruction and copies)
 verification of finalized MSIR           (تحقق_برنامج_مسير: no ownership operation left)
   |
   v
-compile-time evaluation, verification, runtime checks, optimization, verification
+verification, runtime checks, optimization, verification
   |
   v
 Native (x86_64, ARM64, wasm32), LLVM, interpreter
@@ -85,7 +85,7 @@ returns initial MSIR; the driver verifies it, runs the ownership legality analys
 (`حلل_شرعية_ملكية_برنامج_مسير`, `compiler/ssf/ownership_legality.sn`), which rejects the program
 with its diagnostics if any use is illegal, then calls `أتمم_ملكية_مسير_مخفض`
 (`compiler/msir/codegen/module_builder.sn`), which runs drop elaboration and then ownership glue, and
-verifies the finalized program with the canonical verifier before compile-time evaluation reads it.
+verifies the finalized program with the canonical verifier before any later pass reads it.
 Initial MSIR and finalized MSIR are two stages of the same representation: the same program value,
 the same places, values, blocks and block arguments. Nothing between the two verifications other
 than drop elaboration and glue receives the program, and nothing after the second one can receive
@@ -153,7 +153,7 @@ place where it is bound (`compiler/msir/codegen/cleanup.sn`, `ثبّت_محلي_
 Lowering still rejects programs it cannot represent (`خطأ_خفض_مسير`, `compiler/msir/codegen/value.sn`):
 an unresolved Type or name binding, a missing semantic fact, an unsupported statement, expression
 or external function, inconsistent external or allocator or panic-handler declarations, a
-compile-time evaluation that is not constant or traps, an opaque Type argument a generic instance
+module constant that is not constant or traps, an opaque Type argument a generic instance
 needs the layout of, an operator a Type does not define, and builder failures. None of them is
 about initialization or moves: a program with a use before initialization or a use after a move
 still lowers to initial MSIR. When a program cannot be lowered to run, its ownership is analyzed
@@ -559,8 +559,9 @@ box of the same Type is still destroyed by a call.
 
 ## Execution consumers
 
-Compile-time evaluation, the runtime-check pass, the optimization pipeline, the Native backends,
-LLVM and the interpreter all receive the program only after the verification of finalized MSIR.
+The runtime-check pass, the optimization pipeline, the Native backends, LLVM and the interpreter all
+receive the program only after the verification of finalized MSIR. Compile-time evaluation runs in the
+type checker, before lowering, and never sees MSIR.
 None of them knows ownership operations: each fails closed on one (the selectors' unsupported
 operation, LLVM's unsupported MSIR operation, the interpreter's internal failure), and the verifier
 guarantees none reaches them. No backend and not the interpreter checks borrows or decides

@@ -249,9 +249,8 @@ w's header, a `string` place (`مكان_خلف_مرجع_دلالي`). The native
 of its storage, and the header is copied where a value is stored, passed, returned or put in an aggregate.
 `&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&str` result (capacity = length), built in a
 frame slot as a vector slice is (`compiler/msir/codegen/place.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
-describes a `&str` as it describes text. The checked interpreter keeps a borrowed text as a reference to a place; a
-slice is a read-only place whose value is the view (`جذر_مكان_تشغيل.مقطع`,
-`compiler/interpreter/values.sn`). Neither is a C type: a C function takes the bytes as `*u8`.
+describes a `&str` as it describes text. The interpreter holds both as the LLVM provider does, by the address of
+their header. Neither is a C type: a C function takes the bytes as `*u8`.
 `tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
 `tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
 `tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
@@ -477,8 +476,9 @@ integer side's signedness. Each backend lowers it as follows:
   and exact float steps, as `wide_division.sn` does for 64-bit division. AVR and MSP430 have no FPU, so their objects
   call the usual soft-float routines for every float operation, conversions included, and the toolchain that links
   them supplies those.
-- The interpreter and compile-time evaluation use IEEE 754 software arithmetic
-  (`compiler/interpreter/instructions/float_software.sn`). A module constant such as `let k: int = 2.5 as int;` is
+- Compile-time evaluation uses IEEE 754 software arithmetic
+  (`compiler/interpreter/instructions/float_software.sn`), and so does the interpreter for what IEEE 754 does not
+  make one instruction (the saturating conversions, minimum, maximum, fma, the rounding modes). A module constant such as `let k: int = 2.5 as int;` is
   folded with the same code, and a float result is kept as its exact decimal text
   (`نص_عشري_دقيق_من_بتات`, `compiler/msir/decimal_float_bits.sn`).
 

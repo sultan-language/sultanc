@@ -6,7 +6,7 @@ SultanC has no inline assembly. The machine operations a program would otherwise
 offered as `std.intrinsics` (Arabic `المكتبة.مضمنات`): counts of zero and one bits, byte swaps, rotations, a
 spin-wait hint, memory fences and the hardware cycle counter. Each one is a compiler primitive that every
 backend lowers to the target's own instruction, with a fixed fallback sequence where the target has none, and
-that both interpreters compute, so a program behaves the same on every target. For machine code these
+that the interpreter and compile-time evaluation compute, so a program behaves the same on every target. For machine code these
 functions do not cover, write a separate assembly file and link its object. This page is for programmers who
 need those operations and for contributors who lower them in a backend.
 
@@ -83,7 +83,7 @@ wasm32 module runs one thread, so its fence and spin hint are nothing ([Concurre
 reads the hardware tick counter: `RDTSC` on x86-64 and the virtual counter `CNTVCT_EL0` on AArch64, which
 programs may read on every system SultanC targets. Its unit is the target's (processor cycles or a fixed
 frequency), and a later read is never below an earlier one on the same core. Every other target returns
-`cycle_counter_error.unavailable` (`خطأ_عداد_الدورات.غير_متاح`). The interpreters have no hardware counter:
+`cycle_counter_error.unavailable` (`خطأ_عداد_الدورات.غير_متاح`). The interpreter has no hardware counter:
 each read gives the number of reads so far (1, 2, ...), the same on every run.
 
 ## How each target lowers them
@@ -109,7 +109,7 @@ The fallbacks keep every result defined where an instruction alone would not:
 - On ARMv6-M (Cortex-M0, LLVM only), which has no `CLZ` and no 64-bit shift instruction, the counts are
   population counts of masked values and the rotations explicit shifts, so no run-time routine is called.
 
-The interpreter computes every operation on the value's bits (`compiler/interpreter/execution/primitives.sn`).
+The interpreter runs each operation as the LLVM provider lowers it (`compiler/interpreter/code/assembler.sn`).
 
 ## Compile-time evaluation
 

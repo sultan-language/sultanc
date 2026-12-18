@@ -1,6 +1,7 @@
 استورد compiler.backend.codegen.virtual_registers;
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.codegen.selection_contract;
+استورد compiler.backend.codegen.allocation_contract;
 استورد compiler.backend.abi.abi_model;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.msir.intermediate_representation.value;
@@ -208,13 +209,53 @@
     | هدف_نداء_إكس_ستة_وثمانون_أربعة_وستون.عنوان_سي(السجل) -> { أرجع هدف_نداء_إكس_ستة_وثمانون_أربعة_وستون.عنوان_سي(السجل); };
 }
 
+// A value in the physical register an instruction requires it in: an
+// argument a call reads there or a result it writes there.
+@@اشتق(نسخ، استنساخ)
+عام بنية حامل_سجل_إكس {
+    السجل: معرف_سجل_افتراضي,
+    الفعلي: معرف_سجل_فعلي
+}
+
+// The target of a lowered call: a function, a runtime primitive, the code
+// address a register holds (call *r), or the kernel (SYSCALL; the thread
+// clone's own sequence when الاستنساخ).
+عام تعداد هدف_نداء_مخفض_إكس {
+    دالة بنوع معرف_دالة_منتقاة,
+    دالة_خارجية بنوع معرف_دالة_خارجية_منتقاة,
+    بدائي_تشغيل بنوع هوية_بدائي_مترجم,
+    سجل بنوع معرف_سجل_افتراضي,
+    نداء_نواة بنوع منطقي,
+}
+
+// A call as LLVM's LowerCall leaves it (X86ISelLoweringCall.cpp): its
+// arguments already copied into fresh values fixed in their argument
+// registers (CopyToReg), its stack arguments already stored into the
+// outgoing area at the bottom of the frame, and its results fixed in their
+// result registers (CopyFromReg after it). المنطقة: the bytes of outgoing
+// area it uses, home area included (the frame reserves the largest,
+// MaxCallFrameSize).
 عام بنية نداء_إكس_ستة_وثمانون_أربعة_وستون_منتقى {
-    الهدف: هدف_نداء_إكس_ستة_وثمانون_أربعة_وستون,
-    الحجج: متجه قيمة_واجهة_إكس_ستة_وثمانون_أربعة_وستون_منتقاة,
-    الناتج: اختياري قيمة_واجهة_إكس_ستة_وثمانون_أربعة_وستون_منتقاة,
-    // A call of a C variadic function (MSIR المعاملات_الثابتة): AL bounds
-    // the vector registers used (encoder.sn, ألحق_حد_متجهات_نداء_متغير_إكس).
-    متغيرة: منطقي
+    الهدف: هدف_نداء_مخفض_إكس,
+    الحجج: متجه حامل_سجل_إكس,
+    النواتج: متجه حامل_سجل_إكس,
+    المنطقة: طبيعي
+}
+
+عام عرف انسخ_هدف_نداء_مخفض_إكس(الهدف: &هدف_نداء_مخفض_إكس): هدف_نداء_مخفض_إكس {
+    طابق *الهدف مع
+    | هدف_نداء_مخفض_إكس.دالة(الدالة) -> { أرجع هدف_نداء_مخفض_إكس.دالة(الدالة); }
+    | هدف_نداء_مخفض_إكس.دالة_خارجية(المعرف) -> { أرجع هدف_نداء_مخفض_إكس.دالة_خارجية(المعرف); }
+    | هدف_نداء_مخفض_إكس.بدائي_تشغيل(البدائي) -> { أرجع هدف_نداء_مخفض_إكس.بدائي_تشغيل(البدائي); }
+    | هدف_نداء_مخفض_إكس.سجل(السجل) -> { أرجع هدف_نداء_مخفض_إكس.سجل(السجل); }
+    | هدف_نداء_مخفض_إكس.نداء_نواة(الاستنساخ) -> { أرجع هدف_نداء_مخفض_إكس.نداء_نواة(الاستنساخ); };
+}
+
+عام عرف انسخ_حوامل_سجل_إكس(الحوامل: &متجه حامل_سجل_إكس): متجه حامل_سجل_إكس {
+    ليكن الناتج: متغير متجه حامل_سجل_إكس = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الحوامل) مثل طبيعي)) { ألحق(الناتج, (*الحوامل)[ف]); ف := ف + 1; }
+    أرجع الناتج;
 }
 
 // ADD/SUB الديناميكيان يجب أن يحافظا على عقد MSIR الذي يفخ عند تجاوز العرض.
@@ -308,6 +349,14 @@
     // RDTSC: EDX:EAX as one u64 in the destination.
     عداد_الدورات_إكس بنوع معرف_سجل_افتراضي,
     نداء_إكس_مباشر بنوع نداء_إكس_ستة_وثمانون_أربعة_وستون_منتقى,
+    // The stack pointer as a value (LowerCall's CopyFromReg of RSP): fixed
+    // in RSP, it emits nothing; the outgoing stores and copies of a call
+    // address from it.
+    مؤشر_مكدس_إكس بنوع معرف_سجل_افتراضي,
+    // A register move of the low bits (32 or 64) between the general and the
+    // XMM registers or within either, as LLVM's COPY between register
+    // classes: MOVD/MOVQ across them, MOVAPS between XMM registers.
+    نقل_بعرض_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     عودة_إكس,
     عودة_إكس_بقيمة بنوع ناتج_عودة_إكس_ستة_وثمانون_أربعة_وستون_منتقى,
 }

@@ -1148,15 +1148,14 @@ a direct call.
 | arm64 native | the same with `R_AARCH64_ABS64`, `ARM64_RELOC_UNSIGNED`, `IMAGE_REL_ARM64_ADDR64` | `ldr`, `blr` |
 | wasm32 native | a data segment of function table indices placed by element segments | `i32.load`, `call_indirect` with the method's type index |
 | LLVM | a constant global `{ ptr, iN, iN, ptr, … }` | load the entry, call with the method's function type |
-| checked interpreter | a vector of function IDs, no memory | the function ID looked up directly |
+| interpreter | the LLVM provider's global, laid out in the process's memory | load the entry (a function handle), call the function it names |
 
 The two-word value is laid out, passed and returned as a record of two pointers
 (`compiler/backend/layout/layout_resolution.sn`, `compiler/backend/abi/portable_abi.sn`,
 `aggregate_leaves.sn`). Files: `compiler/backend/native_output.sn`,
 `compiler/backend/architectures/{x86_64,arm64,wasm32}/selector.sn`, the object writers under
 `compiler/backend/object/`, `compiler/backend/provider/llvm/{types,values,functions,module}.sn`,
-`compiler/interpreter/values.sn`, `execution/calls.sn`, `memory/checked.sn`,
-`compiler/debuginfo/types.sn`.
+`compiler/interpreter/code/assembler.sn`, `compiler/debuginfo/types.sn`.
 
 ### Ownership and borrowing
 
@@ -1360,7 +1359,7 @@ statement.
 | Types | `compiler/frontend/types/semantic_pipeline.sn`, `expression_types.sn`, `language_traits.sn` | range types, `IntoIterator` resolution, `حقيقة_لكل_في` |
 | Desugar, patterns | `compiler/frontend/desugar/implicit_places.sn`, `propagation.sn`, `compiler/frontend/pattern/semantic_pipeline.sn` | walks of the statement; the pattern checked irrefutable |
 | Lowering | `compiler/msir/codegen/statement.sn`, `place.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `ownership_markers.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
-| Primitive | `compiler/frontend/names/primitive_registry.sn`, `compiler/interpreter/execution/primitives.sn` | the character decoder |
+| Primitive | `compiler/frontend/names/primitive_registry.sn`, `compiler/interpreter/code/assembler.sn` | the character decoder |
 | std | new `library/core/ops/range.sn`, `library/core/iter/iterator.sn`; impls in alloc and std | the types, traits, adapters and impls |
 
 Most statement walks match `عبارة` exhaustively, so the compiler's own exhaustiveness check lists every walk
@@ -1710,9 +1709,9 @@ halves). Size 16 and alignment 16 on every target, as the platforms' C ABIs give
 subtract to carry pairs, multiply to `MUL`/`UMULH` sequences, shifts and comparisons to two-word sequences,
 and division and remainder to a 128-bit routine written in SultanC in core and inlined by MSIR (no SultanC
 link provides a compiler runtime library, the reason `compiler/backend/provider/llvm/wide_division.sn`
-exists). LLVM uses `i128` and the same division routine; wasm32 lowers to `i64` pairs; the checked
-interpreter's slots (`compiler/interpreter/values.sn`) and handlers (`instructions/checked.sn`)
-gain a 128-bit integer.
+exists). LLVM uses `i128` and the same division routine; wasm32 lowers to `i64` pairs; the interpreter
+runs the LLVM form's 64-bit words, and compile-time evaluation computes on 128-bit values
+(`compiler/frontend/types/compile_time/operators.sn`).
 
 **Tests.** `tests/{ar,en}/language/numeric/int128_arithmetic.sn` (every operation at the boundaries,
 differential on every backend and both interpreters), `int128_casts.sn`, `int128_format.sn`,
@@ -1757,7 +1756,7 @@ its instruction and the interpreters compute: `count_leading_zeros`, `count_trai
 `fence_release`, `fence_sequential`; `cycle_counter` (an error result where the target has none). Files:
 `compiler/frontend/names/primitive_registry.sn`, `compiler/runtime/primitive_identity.sn`,
 `compiler/frontend/types/primitive_call.sn`, the selectors, `compiler/backend/provider/llvm/lowering.sn`,
-`compiler/interpreter/execution/primitives.sn`. Tests: `tests/{ar,en}/stdlib/intrinsics/bit_operations.sn`
+`compiler/interpreter/code/assembler.sn`, `compiler/frontend/types/compile_time/primitives.sn`. Tests: `tests/{ar,en}/stdlib/intrinsics/bit_operations.sn`
 (every type and boundary, differential), `spin_and_fences.sn`, and the existing `asm_module.sn` moved to
 `tests/{ar,en}/diagnostics/syntax/reject_asm.sn`.
 
@@ -1801,7 +1800,7 @@ of the enclosing `scope` call, each captured exclusive borrow as an exclusive us
 capturing one writable view, or writing `data` while a thread reads it, are `SULTANC-BORROW-CONFLICT`. A
 `thread_scope` or `scoped_handle` cannot leave the `scope` call (`SULTANC-THREAD-SCOPE-ESCAPE`:
 `` the scope handle `s` cannot leave the `scope` call `` / `` لا يخرج مقبض النطاق `ن` من نداء `نطاق_خيوط` ``).
-Without threads (WASI, the interpreter) `spawn` runs the closure at once. Tests:
+Without threads (WASI) `spawn` runs the closure at once. Tests:
 `tests/{ar,en}/stdlib/thread/scoped_threads.sn`, `scoped_threads_unjoined.sn`,
 `reject_scoped_thread_mutable_twice.sn`, `reject_scoped_thread_write_while_shared.sn`,
 `reject_scoped_thread_handle_escape.sn`, `reject_scoped_thread_not_send.sn`.

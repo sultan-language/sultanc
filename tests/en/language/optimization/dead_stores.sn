@@ -1,0 +1,57 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/dead_stores.sn
+// Dead-store elimination (compiler/msir/transformations/scalar/dead_store_elimination.sn):
+// a store nothing can read goes. A field written twice before it is read,
+// a record copied through a temporary, a store a call must see before it
+// runs, and a vector element written on every iteration each give the same
+// results with the dead stores gone as with them, compiled and
+// interpreted.
+
+struct point { x: int, y: int }
+
+def read_x(p: &point): int {
+    return (*p).x;
+}
+
+def written_twice(p: &mutable point): int {
+    (*p).x := 1;
+    (*p).x := 2;
+    return (*p).x + (*p).y;
+}
+
+def copied(a: point): int {
+    let tmp: point = a;
+    let b: point = tmp;
+    return b.x * 10 + b.y;
+}
+
+def seen_by_call(p: &mutable point): int {
+    (*p).x := 9;
+    let seen: int = read_x(&*p);
+    (*p).x := 3;
+    return seen + (*p).x;
+}
+
+def last_write(n: int): int {
+    let v: mutable vector int = [0];
+    let i: mutable int = 0;
+    while (i < n) {
+        v[0] := i;
+        i := i + 1;
+    }
+    return v[0];
+}
+
+def main(): int {
+    let p: mutable point = { x: 0, y: 1 };
+    let a: int = written_twice(&mutable p);
+    let c: int = copied({ x: 1, y: 4 });
+    let s: int = seen_by_call(&mutable p);
+    let l: int = last_write(4);
+    // 3 + 14 + 12 + 3 = 32, plus p.x (3) and p.y (1) and 6
+    return a + c + s + l + p.x + p.y + 6;
+}

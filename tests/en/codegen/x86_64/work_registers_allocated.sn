@@ -1,0 +1,57 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/codegen/x86_64/work_registers_allocated.sn
+// RAX, RCX and RDX as allocatable registers on x86-64
+// (allocation_constraints.sn تعليمة_بلا_عمل_محجوز_إكس): temporaries of
+// additions, subtractions, bitwise operations, compares, loads and stores
+// may live in them, next to divisions, remainders, shifts, multiplications,
+// a three-argument call (its third argument arrives in RDX, its fourth in
+// RCX) and a vector append, whose sequences use the three as early
+// clobbers. Under register pressure, with spilled operands, the results are
+// the same compiled and interpreted.
+
+def combine(a: int, b: int, c: int, d: int): int {
+    let s: int = a + b;
+    let t: int = c ^ d;
+    let q: int = s / (d + 1);
+    let r: int = t % (c + 3);
+    let sh: int = (s & 255) << (d & 7);
+    return q + r + sh + (s - t) + (a & c) + (b | d);
+}
+
+def pressure(n: int): int {
+    let v: mutable vector int = [];
+    let a: int = n + 1;
+    let b: int = n * 3;
+    let c: int = n ^ 5;
+    let d: int = n + 7;
+    let e: int = n - 2;
+    let f: int = n | 9;
+    let g: int = n & 12;
+    let h: int = n + 13;
+    let i: int = n * 2 + 1;
+    let j: int = n + 17;
+    let k: int = n - 19;
+    let total: mutable int = 0;
+    let step: mutable int = 0;
+    while (step < 6) {
+        let x: int = a + b - c;
+        let y: int = (d ^ e) + f;
+        let z: int = combine(x, y, g, step);
+        let w: int = (h + i) / (step + 1) + (j - k) % (step + 2);
+        let m: int = (x * y) >> 3;
+        append(v, x + y + z + w + m);
+        total := total + v[step] + (a & 3) + (b | 1) + c + d + e + f + g + h + i + j + k;
+        step := step + 1;
+    }
+    return total;
+}
+
+def main(): int {
+    if (combine(10, 20, 30, 4) != 546) { return 1; };
+    if (pressure(11) != 7544) { return 2; };
+    return 42;
+}
