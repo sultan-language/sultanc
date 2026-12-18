@@ -142,7 +142,7 @@ Each target is verified at the strongest level its environment allows.
 | Wine | `x86_64-windows-msvc` | the PE executable runs under Wine |
 | FreeBSD VM | `x86_64-freebsd`; `aarch64-freebsd` and `riscv64-freebsd` under qemu system emulation | examples run in a FreeBSD guest |
 | WASI runner | `wasm32-wasi` | a wasmtime-compatible runner |
-| Built | `x86_64-darwin`, `aarch64-windows-msvc` | the executable links; `tools/audit/macos_imports_audit.py` checks Mach-O imports against the SDK |
+| CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler cross-built for the host runs there in the full CI tier (`.github/workflows/host.yml`): it builds and runs a program, interprets one, and runs every test module, the runner's live TLS loopback included (std.tls client and server over the host's sockets, with the Windows CryptoAPI trust store on Windows); `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |
 | Objects and assembly | freestanding and accelerator targets | the compiler produces objects or assembly |
 
 On the 12-example qemu comparison for riscv64, loongarch64, powerpc64le, s390x, mips64el and
@@ -211,7 +211,8 @@ roughly ten times slower than aarch64 ones.
 - The native backend covers four targets; every other target needs the LLVM backend.
 - `ve-linux-gnu` has no std OS layer.
 - Freestanding and accelerator targets produce objects or assembly only.
-- `x86_64-darwin` and `aarch64-windows-msvc` are built but not run.
+- On `x86_64-darwin` and the Windows hosts, a run test executes only when its `// أهداف:` names that host; a test
+  that names only `arm64-darwin` and `x86_64-linux` is compiled there but not run.
 - `wasm32-wasi` has no processes, threads or file locks, and its sockets are limited to
   preopened ones.
 

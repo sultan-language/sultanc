@@ -3,6 +3,9 @@
 // standard library is three libraries (docs/en/reference/std-layers.md); this
 // file names only this library's own children.
 
+module big_integer { ar: أعداد_صحيحة_كبيرة };
+module complex { ar: مركب };
+module decimal { ar: أعداد_عشرية };
 module trigonometry { ar: مثلثات };
 
 // Re-exported: these children are modules and folders of core, at the same

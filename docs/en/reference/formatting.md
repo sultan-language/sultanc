@@ -27,8 +27,9 @@ More examples are in `examples/{en,ar}/fmt/` (`formatting`, `table`, `display`).
 
 ## Arguments
 
-SultanC has no variadic functions and no traits, so the arguments are a vector of `fmt_arg`
-values, with one constructor per type.
+SultanC has no variadic functions, so the arguments are a vector of `fmt_arg` values, with one
+constructor per type. A type of your own takes part through the `Display` and `Debug` traits
+([Traits](traits.md)).
 
 | Constructor | Holds |
 |---|---|

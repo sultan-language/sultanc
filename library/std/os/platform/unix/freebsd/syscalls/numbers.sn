@@ -87,5 +87,12 @@
     | عملية_نداء_نواة_لينكس.تحكم_جهاز -> { أرجع 54; } // SYS_ioctl
     | عملية_نداء_نواة_لينكس.إعداد_حلقة_إدخال -> { أرجع 4294967295; } // none: never issued on FreeBSD
     | عملية_نداء_نواة_لينكس.دخول_حلقة_إدخال -> { أرجع 4294967295; } // none: never issued on FreeBSD
-    | عملية_نداء_نواة_لينكس.انتظر_مستطلع_أحداث -> { أرجع 560; }; // SYS_kevent: int kevent(int fd, const struct kevent *changelist, int nchanges, struct kevent *eventlist, int nevents, const struct timespec *timeout)
+    | عملية_نداء_نواة_لينكس.انتظر_مستطلع_أحداث -> { أرجع 560; } // SYS_kevent: int kevent(int fd, const struct kevent *changelist, int nchanges, struct kevent *eventlist, int nevents, const struct timespec *timeout)
+    | عملية_نداء_نواة_لينكس.مالك_مسار_عند -> { أرجع 491; } // SYS_fchownat: int fchownat(int fd, const char *path, uid_t uid, gid_t gid, int flag)
+    | عملية_نداء_نواة_لينكس.مالك_واصف -> { أرجع 123; } // SYS_fchown: int fchown(int fd, int uid, int gid)
+    | عملية_نداء_نواة_لينكس.ضبط_مجموعة_عملية -> { أرجع 82; } // SYS_setpgid: int setpgid(int pid, int pgid)
+    | عملية_نداء_نواة_لينكس.مجموعة_عملية -> { أرجع 207; } // SYS_getpgid: int getpgid(pid_t pid)
+    | عملية_نداء_نواة_لينكس.زوج_مقابس -> { أرجع 135; } // SYS_socketpair: int socketpair(int domain, int type, int protocol, int *rsv)
+    | عملية_نداء_نواة_لينكس.إرسال_رسالة -> { أرجع 28; } // SYS_sendmsg: ssize_t sendmsg(int s, const struct msghdr *msg, int flags)
+    | عملية_نداء_نواة_لينكس.استقبال_رسالة -> { أرجع 27; }; // SYS_recvmsg: ssize_t recvmsg(int s, struct msghdr *msg, int flags)
 }

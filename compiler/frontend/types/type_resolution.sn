@@ -85,13 +85,22 @@
     }
     // `Self.Item`: Name binds the associated type's name to the trait's
     // associated type (in the trait, a type parameter of its methods) or to
-    // the impl's definition (whose slot holds the defined Type).
-    | نوع_تركيبي.إسقاط(س, _, العضو) -> {
+    // the impl's definition (whose slot holds the defined Type). `alias.T`
+    // (an `as` import's type): Name binds the alias as a qualifier, with no
+    // Symbol, and T to the type it names.
+    | نوع_تركيبي.إسقاط(س, الأساس, العضو) -> {
         طابق رمز_اسم_محلول_عند(الروابط, العضو.النطاق) مع
         | اختياري.موجود(المعرف) -> {
             طابق نوع_معامل_مسجل_عند(سجل_الأنواع, المعرف) مع
             | اختياري.موجود(النوع) -> { أرجع نتيجة_حل_نوع.موجود(النوع); }
-            | اختياري.لا_شيء -> { أرجع نتيجة_حل_نوع.مفقود(); };
+            | اختياري.لا_شيء -> {
+                طابق رمز_اسم_محلول_عند(الروابط, الأساس.النطاق) مع
+                | اختياري.موجود(_) -> { أرجع نتيجة_حل_نوع.مفقود(); }
+                | اختياري.لا_شيء -> {
+                    ليكن بلا_حجج: متجه معرف_نوع = [];
+                    أرجع حل_نوع_مسمى_بحجج(سجل_الأنواع, المعرف, بلا_حجج);
+                };
+            };
         }
         | اختياري.لا_شيء -> { أرجع نتيجة_حل_نوع.مفقود(); };
     }

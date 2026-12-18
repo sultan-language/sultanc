@@ -498,6 +498,7 @@
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_تحكم_تدفق_دمج -> { أرجع «Ownership state conflicts prevent a control-flow merge»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_نقل_ملكية -> { أرجع «This value cannot be moved here»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_مرجع_تسرب -> { أرجع «A reference outlives the value it points to»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_مؤقت_متلف_مستعار -> { أرجع «A temporary value is destroyed at the end of its statement while a borrow of it is still used»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_تحرير_غير_مملوك -> { أرجع «The code releases a value that it does not own»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_بعد_نقل_ملكية -> { أرجع «The value is used after its ownership was moved»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_بعد_تحرير -> { أرجع «The value is used after it was released»; }

@@ -1,0 +1,18 @@
+// An error value as a compile-time failure (docs/en/reference/errors.md,
+// "compile_error with an error value"). Separate from failure.sn, which stays
+// within the Stage0 language and has no compile-time primitive.
+استورد أخطاء.فشل;
+
+// Fails compile-time evaluation with the error's description (صف_فشل: the
+// message, its notes, then one «بسبب: » line per cause), reported as
+// SULTANC-COMPTIME-FAILED. Like compile_error (std.meta.reflect's
+// فشل_وقت_الترجمة) it is meant for code that runs at compile time — comptime
+// blocks, functions evaluated through comptime, specialized comptime
+// parameters, decorators — and a run-time path that reaches it traps. The
+// body calls the primitive as a statement of its own, so the compiler treats
+// a call of this function as compile_error (types/compile_time/sites.sn).
+عام عرف فشل_وقت_الترجمة_بخطأ(الفشل: فشل): فراغ {
+    بدائي_فشل_وقت_الترجمة(صف_فشل(&الفشل));
+}
+
+عام مرادف compile_error_from = فشل_وقت_الترجمة_بخطأ;

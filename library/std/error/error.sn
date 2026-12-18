@@ -8,6 +8,7 @@ module from_os { ar: من_نظام };
 
 // Re-exported: these children are modules and folders of alloc and core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.
+module compile_time = alloc.error.compile_time { ar: وقت_الترجمة };
 module context = alloc.error.context { ar: سياق };
 module failure = alloc.error.failure { ar: فشل };
 module from_duration = alloc.error.from_duration { ar: من_مدة };

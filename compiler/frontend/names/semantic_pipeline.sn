@@ -533,6 +533,15 @@
     الأساس: &اسم,
     العضو: &اسم
 ): خطأ_ربط_أسماء {
+    // `alias.T` where alias names an `as` import: the type T that module
+    // declares, as `alias.f` is a function in an expression. The alias is
+    // bound as a qualifier and T to its Symbol (types/type_resolution.sn
+    // reads a projection whose base has no Symbol as the named type T).
+    طابق حاول_اربط_عضو_استيراد_مسمى(
+        سياق_الأسماء, الرسم, الوحدة, الروابط, المصدر, الأساس, العضو, حيز_اسم.نوع()
+    ) مع
+    | اختياري.موجود(خطأ_المؤهل) -> { أرجع خطأ_المؤهل; }
+    | اختياري.لا_شيء -> { };
     ليكن خطأ_الأساس: خطأ_ربط_أسماء = اربط_ظهور_نوع_مرئي(
         سياق_الأسماء, الرسم, الوحدة, النطاق_الحالي, الروابط, المصدر, الأساس
     );

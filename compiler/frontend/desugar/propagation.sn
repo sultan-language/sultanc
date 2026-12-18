@@ -10,6 +10,7 @@
 استورد compiler.frontend.ast.statements;
 استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.ast.unit;
+استورد compiler.frontend.identifier_identity;
 استورد compiler.frontend.lexer.lexer;
 استورد compiler.frontend.lexer.values;
 استورد compiler.frontend.parser.parser;
@@ -53,9 +54,11 @@
 //
 // The arms follow the declared return type as written: `اختياري …` / `option …`
 // gives the option arms; `نتيجة …` / `result …` or a named type (an alias of
-// a result) the result arms. Any other return type has no error to return
-// into: the error arm then returns the whole value, which is a return type
-// mismatch at the `؟` naming both types. An option alias is not recognized.
+// a result) the result arms. A named type is followed through the aliases
+// the unit declares, so an alias of an option gives the option arms. Any
+// other return type has no error to return into: the error arm then returns
+// the whole value, which is a return type mismatch at the `؟` naming both
+// types.
 
 بنية موضع_انتشار {
     // 0: assign the value (let and assignment); 1: return it; 2: ignore it.
@@ -183,12 +186,64 @@
     | _ -> { };
 }
 
-عرف صنف_ناتج_مكتوب(الدالة: &تصريح_دالة): ط8 {
-    طابق (*الدالة).الناتج مع
+// The alias the unit declares under the name الاسم (`type NAME = TARGET;`),
+// by identifier identity, so either spelling form of one name matches.
+عرف هدف_مرادف_نوع_في_وحدة(
+    الشجرة: &وحدة_مصدر,
+    المحتوى: &نص,
+    الاسم: &اسم
+): اختياري نوع_تركيبي {
+    ليكن الهوية: متجه ط8 = انسخ_هوية_معرف_من_شريحة(
+        المحتوى,
+        ((*الاسم).النطاق.البداية.البايت مثل طبيعي),
+        ((*الاسم).النطاق.النهاية.البايت مثل طبيعي)
+    );
+    ليكن ع: متغير طبيعي = 0;
+    طالما (ع < (الطول((*الشجرة).العناصر) مثل طبيعي)) {
+        طابق (*الشجرة).العناصر[ع] مع
+        | عنصر_وحدة.نوع(التصريح) -> {
+            إذا (تطابق_هوية_بايتات_وشريحة(
+                &الهوية, المحتوى,
+                (التصريح.الاسم.النطاق.البداية.البايت مثل طبيعي),
+                (التصريح.الاسم.النطاق.النهاية.البايت مثل طبيعي)
+            )) {
+                طابق التصريح.الشكل مع
+                | شكل_تصريح_نوع.مرادف(الهدف) -> { أرجع اختياري.موجود(انسخ_مملوكا_نوع_تركيبي(&الهدف)); }
+                | _ -> { أرجع اختياري.لا_شيء(); };
+            };
+        }
+        | _ -> { };
+        ع := ع + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The class of a written type: 0 a result, 1 an option, 2 any other. A
+// named type is followed through the aliases the unit itself declares
+// (`type Maybe<T> = option T;`), at most 32 deep so a cycle, which name
+// resolution reports, ends here. An alias of any other type is class 2 like
+// that type; a name the unit does not declare as an alias (a record, an enum,
+// or an alias from another module) keeps the result class.
+عرف صنف_نوع_مكتوب(
+    النوع: &نوع_تركيبي,
+    الشجرة: &وحدة_مصدر,
+    المحتوى: &نص,
+    العمق: طبيعي
+): ط8 {
+    طابق *النوع مع
     | نوع_تركيبي.نتيجة(_, _, _) -> { أرجع 0; }
-    | نوع_تركيبي.مسمى(_, _, _) -> { أرجع 0; }
     | نوع_تركيبي.اختيار(_, _) -> { أرجع 1; }
+    | نوع_تركيبي.مسمى(_, الاسم, _) -> {
+        إذا (العمق >= 32) { أرجع 0; };
+        طابق هدف_مرادف_نوع_في_وحدة(الشجرة, المحتوى, &الاسم) مع
+        | اختياري.موجود(الهدف) -> { أرجع صنف_نوع_مكتوب(&الهدف, الشجرة, المحتوى, العمق + 1); }
+        | اختياري.لا_شيء -> { أرجع 0; };
+    }
     | _ -> { أرجع 2; };
+}
+
+عرف صنف_ناتج_مكتوب(الدالة: &تصريح_دالة, الشجرة: &وحدة_مصدر, المحتوى: &نص): ط8 {
+    أرجع صنف_نوع_مكتوب(&(*الدالة).الناتج, الشجرة, المحتوى, 0);
 }
 
 // --- Generated text --------------------------------------------------------
@@ -469,7 +524,9 @@
         | عنصر_وحدة.دالة(الدالة) -> {
             طابق الدالة.الجسم مع
             | اختياري.موجود(الجسم) -> {
-                اجمع_مواضع_كتلة(&الجسم, صنف_ناتج_مكتوب(&الدالة), &متغير المواضع);
+                اجمع_مواضع_كتلة(
+                    &الجسم, صنف_ناتج_مكتوب(&الدالة, &(*الشجرة), &(*المصدر).المحتوى), &متغير المواضع
+                );
             }
             | اختياري.لا_شيء -> { };
         }

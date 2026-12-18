@@ -77,6 +77,7 @@
     | مفتاح_صياغة.مساعدة_ارفع_ميزانية_وقت_الترجمة -> { أرجع «raise the instruction budget with `--comptime-budget=N`, the environment variable `SULTANC_COMPTIME_BUDGET=N`, or `comptime_budget(N)` at the start of the compile-time block»; }
     | مفتاح_صياغة.مساعدة_انقل_الأثر_إلى_وقت_التشغيل -> { أرجع «compile-time code may only compute; move this operation to run time»; }
     | مفتاح_صياغة.مساعدة_اسم_مشابه_مرئي -> { أرجع «a name with a similar spelling is visible here»; }
+    | مفتاح_صياغة.مساعدة_اربط_القيمة_المؤقتة_بتصريح -> { أرجع «bind the value to a local with `let` first, so it lives until the end of the block»; }
     | مفتاح_صياغة.مساعدة_استورد_وحدة_تصرح_بالاسم -> { أرجع «this name is declared `public` in a standard library module that this module does not import; import that module»; }
     | مفتاح_صياغة.ملاحظة_خطأ_سي_غير_مترجم -> { أرجع «the C error that was not translated, with its code»; }
     | مفتاح_صياغة.مساعدة_ابن_تنفيذيا_لمكتبة_ساكنة -> { أرجع «build an executable instead (`sultanc prog.sn -o prog -l…`), which links the archive, or install the shared form of the library»; }

@@ -1,0 +1,76 @@
+// A barrier (docs/en/reference/concurrency.md, "Barrier"): N threads call
+// انتظر_الحاجز and each waits until all N have arrived; then all go on
+// together, and the barrier is ready for the next round. Exactly one of the
+// N (the last to arrive) is told it is the leader.
+//
+// Built on std.sync's mutex and condition variable. The mutex guards the
+// count of threads that have arrived in this round and the round number; a
+// waiter sleeps until the round number changes, so a wake-up meant for the
+// previous round is never taken for the next one, and spurious wake-ups are
+// harmless. A barrier of 0 or 1 threads never waits.
+//
+// A barrier is shared between threads through an Arc
+// (`مشترك<حاجز>`).
+استورد مزامنة.قفل;
+استورد مزامنة.شرط_انتظار;
+
+@@اشتق(نسخ، استنساخ)
+بنية حالة_حاجز { الواصلون: طبيعي, الجولة: طبيعي }
+
+عام بنية حاجز {
+    الحالة: قفل<حالة_حاجز>,
+    التغير: شرط_انتظار,
+    العدد: طبيعي
+}
+
+// The result of a wait: whether this thread was the leader of its round.
+@@اشتق(نسخ، استنساخ)
+عام بنية نتيجة_انتظار_حاجز { قائد: منطقي }
+
+// A barrier for العدد threads (Barrier::new).
+عام عرف أنشئ_حاجزا(العدد: طبيعي): حاجز {
+    ليكن البداية: حالة_حاجز = { الواصلون: 0, الجولة: 0 };
+    ليكن الناتج: حاجز = { الحالة: أنشئ_قفل(البداية), التغير: أنشئ_شرط_انتظار(), العدد: العدد };
+    أرجع الناتج;
+}
+
+// Waits until العدد threads have called it in this round (Barrier::wait).
+عام عرف انتظر_الحاجز(الحاجز: &حاجز): نتيجة_انتظار_حاجز {
+    ليكن القفل: &قفل<حالة_حاجز> = &(*الحاجز).الحالة;
+    اقفل_خام(القفل);
+    ليكن المؤشر: *متغير حالة_حاجز = مؤشر_قيمة_القفل(القفل);
+    ليكن الجولة: طبيعي;
+    ليكن الواصلون: طبيعي;
+    خطر {
+        الجولة := (*المؤشر).الجولة;
+        (*المؤشر).الواصلون := (*المؤشر).الواصلون + 1;
+        الواصلون := (*المؤشر).الواصلون;
+    }
+    إذا (الواصلون >= (*الحاجز).العدد) {
+        خطر {
+            (*المؤشر).الواصلون := 0;
+            (*المؤشر).الجولة := (*المؤشر).الجولة + 1;
+        }
+        نبه_الكل(&(*الحاجز).التغير);
+        افتح_خام(القفل);
+        ليكن القائد: نتيجة_انتظار_حاجز = { قائد: صواب };
+        أرجع القائد;
+    };
+    ليكن ينتظر: متغير منطقي = صواب;
+    طالما (ينتظر) {
+        انتظر_الشرط(&(*الحاجز).التغير, القفل);
+        خطر { ينتظر := (*المؤشر).الجولة == الجولة; }
+    }
+    افتح_خام(القفل);
+    ليكن التابع: نتيجة_انتظار_حاجز = { قائد: خطأ };
+    أرجع التابع;
+}
+
+// Whether this thread was the round's leader (BarrierWaitResult::is_leader).
+عام عرف هل_قائد_الحاجز(النتيجة: &نتيجة_انتظار_حاجز): منطقي { أرجع (*النتيجة).قائد; }
+
+عام مرادف barrier = حاجز;
+عام مرادف barrier_wait_result = نتيجة_انتظار_حاجز;
+عام مرادف barrier_new = أنشئ_حاجزا;
+عام مرادف barrier_wait = انتظر_الحاجز;
+عام مرادف barrier_is_leader = هل_قائد_الحاجز;

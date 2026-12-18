@@ -81,6 +81,23 @@ The path may also name one module file (`from std.sync.mutex import mutex;`): th
 It is read as `import` reads a path, re-exports included, so `from std.sync.atomic import atomic_u32;` reaches the
 module std re-exports from core.
 
+An entry may rename what it brings in with `as` (`مثل`):
+
+```sultan
+from std.io import print, println as say;
+from std.error.failure import Error as Problem, error_new as problem;
+```
+
+`name as local` binds the declaration `name` under `local` only; `name` itself does not enter scope, so two
+declarations of one name from different modules can be used side by side. The rename works for every kind of
+declaration, types included (`Problem` above is a type). The name before `as` is checked as any listed name is
+(`SULTANC-NAME-UNKNOWN`, `SULTANC-IMPORT-AMBIGUOUS`); the local name is only a binding and creates no new symbol.
+The parser records the local name beside each listed name (`compiler/frontend/ast/unit.sn`), the module graph
+carries it on the import edge (`اسم_استيراد_انتقائي.المحلية`, `compiler/frontend/names/modules.sn`), and name
+resolution matches an occurrence against the local name and looks up the selected one
+(`compiler/frontend/names/name_resolution.sn`). Tests: `tests/{ar,en}/compiler/semantic/selective_imports/rename.sn`,
+`reject_renamed_original.sn` and `reject_rename_unknown.sn`.
+
 ### Aliased import
 
 ```sultan
@@ -96,7 +113,13 @@ def main(): int {
 `as` changes only the local binding. The names of the module are reachable through the alias as a
 qualifier (`numbers.int_to_text`), and are no longer in scope unqualified. The alias never creates a new module,
 symbol or source identity. The alias works on quoted and named imports alike, which is how two modules that declare
-the same name are used together. A qualified name cannot be written in a type position.
+the same name are used together.
+
+A qualified name also names a type in a type position: `failure.Error` in `let e: failure.Error = …;`, behind a
+reference (`&failure.Error`), as a vector element or a return type. Name binding resolves `alias.T` as it resolves
+`alias.f` in an expression, with the type namespace, and type resolution reads it as the named type `T`
+(`compiler/frontend/names/semantic_pipeline.sn`, `اربط_إسقاط_نوع`; `compiler/frontend/types/type_resolution.sn`).
+Tests: `tests/{ar,en}/compiler/semantic/import_alias/type_position.sn` and `reject_type_unknown.sn`.
 
 ## Roots
 
@@ -200,8 +223,8 @@ and repeated bindings are rejected. Builds use it to select compiler-build capab
 
 ## Limitations
 
-- A qualified name from an aliased import cannot appear in a type position.
-- A selective import lists plain names; renaming a name with `as` in the list is not supported.
+- A qualified type name takes no type arguments: `alias.Stack<int>` is not accepted. Import a generic type with a
+  selective import (renamed if needed) to apply arguments to it.
 - A single-component named import is rejected.
 
 ## See also

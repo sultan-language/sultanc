@@ -32,6 +32,7 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Concurrency](reference/concurrency.md) | Threads, atomics, `Arc`, `Mutex`, `RwLock`, `Condvar`, `Once`, channels and the capture check |
 | [Formatting](reference/formatting.md) | `std.fmt`: format strings, arguments, custom formatters and the compile-time check |
 | [Standard library coverage](reference/std-coverage.md) | What std provides, module by module |
+| [Arabic text](reference/arabic-text.md) | Removing tashkeel and tatweel, search normalization, Arabic-Indic digits, words |
 | [Targets](reference/targets.md) | Supported operating systems and architectures, and which backend serves each |
 | [Platform dependencies](reference/platform-dependencies.md) | Every system function std imports, and what std implements itself |
 | [Arabic terminology](reference/arabic-terminology.md) | The canonical Arabic vocabulary of the language, std and diagnostics |
@@ -59,6 +60,7 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Tests](contributing/tests.md) | Running the test suite, test directives and adding tests |
 | [Examples](contributing/examples.md) | The example programs and how they are organized |
 | [Releases](contributing/releases.md) | What a release holds, its version and how it is made |
+| [Stability](contributing/stability.md) | What is stable, how breaking changes are made, editions and the steps to 1.0 |
 
 ## History
 

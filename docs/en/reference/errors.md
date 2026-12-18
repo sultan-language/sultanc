@@ -102,7 +102,7 @@ def half_quotient(a: int, b: int): result int, string {
 The typing rules are:
 
 - `EXPR: result T, E` in a function returning `result U, E` gives `T`. On an error the function returns
-  `result.err(e)`. The error type must be the same `E`: nothing converts it, because there are no traits, so a
+  `result.err(e)`. The error type must be the same `E`: `?` applies no conversion (no trait converts one error type into another), so a
   different error type is reported at the `؟`, naming both types (`SULTANC-CALL-ARGUMENT-TYPE-MISMATCH`). Convert
   explicitly with the [context helpers](#context-helpers).
 - `EXPR: option T` in a function returning `option U` gives `T`. On `option.none` the function returns
@@ -112,9 +112,13 @@ The typing rules are:
   `SULTANC-PATTERN-INVALID` at the `؟`.
 - `return EXPR?;` returns `T` itself, so `T` must be the function's result type.
 
-The arms follow the return type as written. `option …` gives option arms, and `result …` or a named type (an alias
-of a result) gives result arms. An alias of an option is not recognized, so write `option …` in the signature of a
-function that uses `?` on options.
+The arms follow the return type as written. `option …` gives option arms, and `result …` gives result arms. A named
+type is followed through the type aliases the same file declares, through any number of them and through generic ones,
+so `type MaybeInt = option int;` or `type Maybe<T> = option T;` gives option arms exactly as `option int` does, and
+an alias of a result gives result arms. The expansion runs before name resolution, so it reads the aliases of its own
+file only: a named type it cannot follow there (a record, an enum, or an alias imported from another module) gives
+result arms. `tests/{ar,en}/language/propagation/option_alias.sn` covers a direct alias, an alias of an alias and a
+generic alias, and `reject_option_alias_in_result.sn` and `reject_result_in_option_alias.sn` the mismatches.
 
 ### How it is built
 
@@ -160,6 +164,7 @@ example `compiler/driver/package_manifest.sn` and `std.toml.parser`.
 | `std.error.from_duration` | `المكتبة.أخطاء.from_duration` | converter for std.time.duration_text's `خطأ_مدة` (domain `std.time`) |
 | `std.error.from_fmt` | `المكتبة.أخطاء.from_fmt` | converter for std.fmt's `خطأ_تنسيق` (domain `std.fmt`, kind = the variant name, the byte offset, argument index or writer status as a note) |
 | `std.error.context` | `المكتبة.أخطاء.context` | the context helpers for `؟` |
+| `std.error.compile_time` | `المكتبة.أخطاء.وقت_الترجمة` | `compile_error_from` (`فشل_وقت_الترجمة_بخطأ`): an error value as a compile-time failure |
 | `std.text.language` | `المكتبة.نصوص.language` | the locale value `لغة` / `Locale`, BCP 47 tags, Accept-Language |
 | `std.text.system_language` | `المكتبة.نصوص.system_language` | the locale of the program's environment |
 | `std.text.bidi` | `المكتبة.نصوص.bidi` | direction isolation |
@@ -241,6 +246,32 @@ connectors. `صف_فشل_بلغة` chooses the connectors by locale.
 بسبب: ملف الإعدادات فارغ
 ملاحظة: الحجم 0 بايت
 ```
+
+### compile_error with an error value
+
+`compile_error` (`فشل_وقت_الترجمة`, std.meta.reflect) takes text. `compile_error_from(error)` (`فشل_وقت_الترجمة_بخطأ`,
+`std.error.compile_time`) takes a `فشل` and fails compile-time evaluation with its developer rendering (`صف_فشل`: the
+message, its notes and its causes), reported as `SULTANC-COMPTIME-FAILED` like `compile_error`. It works wherever
+`compile_error` does: in a `comptime` block, in a function evaluated through `comptime`, in a decorator, and on a
+walked path of a copy specialized for compile-time arguments, where the compiler evaluates the whole call so the
+error is rendered at compile time (`compiler/frontend/types/compile_time/sites.sn`). A run-time path that reaches it
+traps. It lives in its own module so that `std.error.failure` stays within the Stage0 language.
+
+```sultan
+import std.error.failure;
+import std.error.compile_time;
+
+def checked(comptime n: int, x: int): int {
+    if (n > 10) {
+        compile_error_from(error_with_kind("checked", "too_big", "n must be at most 10"));
+    };
+    return n + x;
+}
+```
+
+`tests/{ar,en}/language/comptime/compile_error_from.sn` checks that a branch ruled out at compile time never fires;
+`reject_compile_error_from.sn` and `reject_compile_error_from_block.sn` check the failure in a specialized copy and in
+a `comptime` block.
 
 ### Converters from typed std errors
 
@@ -678,11 +709,11 @@ The tests come in Arabic and English pairs, and the English one spells `?`.
 
 ## Not yet supported
 
-- `compile_error` with a `فشل` is not available; `compile_error` takes text.
 - Catalog files, translation tools and `.ar()`-style sugar are out of scope.
 - The payload of the frame `main` prints is `صف_فشل`, the author's messages. Printing it with `صف_فشل_بلغة` and the
   program's locale is not done.
-- An alias of an option type is not recognized by `؟`.
+- `؟` follows only the type aliases its own file declares: an option alias imported from another module gives result
+  arms, so a function using `؟` on options names `option …` or a local alias in its signature.
 
 ## See also
 

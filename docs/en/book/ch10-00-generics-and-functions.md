@@ -11,9 +11,10 @@ This chapter shows two tools that let you write such code once:
 - *generics*, which let a function or type work with any type, written as a *type parameter*;
 - *function values*, which let the caller hand over the step that differs, as a function.
 
-The two work together. SultanC has no interfaces or traits: generic code cannot ask whether a type has
-`<`. When it needs to compare, order or combine values of a type parameter, it takes a function that
-knows how.
+The two work together. When generic code needs to compare, order or combine values of a type
+parameter, it can take a function that knows how; this chapter shows that style. SultanC also has
+traits, which let generic code require that a type has an operation (`where T: Ord`); they are
+described in [Traits and Implementations](../reference/traits.md).
 
 - [Generic Data Types](ch10-01-generic-data-types.md)
 - [Functions as Values](ch10-02-functions-as-values.md)

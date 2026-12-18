@@ -105,6 +105,11 @@ interpreter signatures. Their numbers are generated for every Linux ABI and for 
 | `تنازل_جدولة` | `sched_yield` | `sched_yield` | `std.thread.yield_now` |
 | `معرف_الخيط` | `gettid` | `thr_self` | `std.thread.current_id` |
 | `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`, then `sysctl hw.ncpu` | `std.thread.available_parallelism` |
+| `مالك_مسار_عند` | `fchownat` (`AT_SYMLINK_NOFOLLOW` for lchown) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes` chown, lchown) |
+| `مالك_واصف` | `fchown` (`fchown32` on i386 and ARM) | `fchown` | `linux/file_attributes.sn` (fchown) |
+| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | same | `linux/signals.sn` (`std.os.signal`); the child of `شغل_طفلا_لينكس_بإعداد` (a command's process group) |
+| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (`std.net.unix` socket pairs) |
+| `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (`MSG_CMSG_CLOEXEC`) | same | `linux/sockets.sn` (SCM_RIGHTS descriptor passing); no interpreter signature, since `struct msghdr` holds pointers |
 
 `flock` has an interpreter signature of two integers, and the two signal calls are marshalled like
 `clone` and `waitid`. The UAPI generators supply SIGPIPE, SIG_BLOCK and SIG_SETMASK (1 and 3 on

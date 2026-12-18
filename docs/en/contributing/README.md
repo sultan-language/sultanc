@@ -180,4 +180,5 @@ Pages follow these conventions.
 - [Tests](tests.md)
 - [Examples](examples.md)
 - [Releases](releases.md)
+- [Stability and the road to 1.0](stability.md)
 - [Documentation index](../index.md)

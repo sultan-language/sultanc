@@ -24,7 +24,9 @@
 عام تعداد استيراد {
     اسم بنوع (نطاق, متجه اسم, اختياري اسم),
     نص بنوع (نطاق, متجه ط8, اختياري اسم),
-    انتقائي بنوع (نطاق, متجه اسم, متجه اسم),
+    // `from PATH import a, b as c;`: the path, the listed names, and for each
+    // name the local name `as` binds it under (aligned with the names), if any.
+    انتقائي بنوع (نطاق, متجه اسم, متجه اسم, متجه اختياري اسم),
 }
 
 @@اشتق(استنساخ)
@@ -44,6 +46,18 @@
 
 // Deep copies of owned values (one per Type; read the source through a
 // reference and allocate independent storage).
+
+// The local names of a selective import's entries (`b as c` binds `c`).
+عام عرف انسخ_مرادفات_استيراد_انتقائي(القيمة: &متجه اختياري اسم): متجه اختياري اسم {
+    ليكن الناتج: متغير متجه اختياري اسم = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ليكن العنصر: اختياري اسم = (*القيمة)[ف];
+        ألحق(الناتج, العنصر);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
 
 عام عرف انسخ_مملوكا_عنصر_وحدة(القيمة: &عنصر_وحدة): عنصر_وحدة {
     طابق *القيمة مع

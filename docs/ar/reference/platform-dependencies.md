@@ -100,6 +100,11 @@ x86_64. ويجب أن يحترم جدول الدوال الخارجية في ا�
 | `تنازل_جدولة` | `sched_yield` | `sched_yield` | `std.thread.تنازل` |
 | `معرف_الخيط` | `gettid` | `thr_self` | `std.thread.معرف_الخيط_الحالي` |
 | `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`، ثم `sysctl hw.ncpu` | `std.thread.عدد_المعالجات_المتاحة` |
+| `مالك_مسار_عند` | `fchownat` (مع `AT_SYMLINK_NOFOLLOW` لتغيير مالك الوصلة نفسها) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes`: اضبط_المالك، اضبط_مالك_الوصلة) |
+| `مالك_واصف` | `fchown` (`fchown32` على i386 وARM) | `fchown` | `linux/file_attributes.sn` (اضبط_مالك_المقبض) |
+| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | النداءات نفسها | `linux/signals.sn` (`std.os.signal`)؛ والعملية الفرعية في `شغل_طفلا_لينكس_بإعداد` (مجموعة عمليات الأمر) |
+| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (أزواج مقابس `std.net.unix`) |
+| `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (مع `MSG_CMSG_CLOEXEC`) | النداءات نفسها | `linux/sockets.sn` (نقل الواصفات بـ SCM_RIGHTS)؛ بلا توقيع في المفسّر لأن `struct msghdr` يحمل مؤشرات |
 
 لـ `flock` توقيع في المفسّر من عددين صحيحين، وتُرتَّب وسائط نداءي الإشارات للمفسّر (marshalling) كما في `clone` و`waitid`.
 وتوفّر مولّدات UAPI قيم SIGPIPE وSIG_BLOCK وSIG_SETMASK (1 و3 على MIPS وFreeBSD، و1 و4 على SPARC)،

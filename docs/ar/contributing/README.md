@@ -181,6 +181,7 @@ bash tools/tests/ispeak_test.sh          # مجموعة iSpeak وحدها (TARGE
 - [الاختبارات](tests.md)
 - [الأمثلة](examples.md)
 - [الإصدارات](releases.md)
+- [الاستقرار والطريق إلى 1.0](stability.md)
 - [فهرس التوثيق](../index.md)
 
 </div>

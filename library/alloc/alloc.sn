@@ -16,13 +16,17 @@ module error { ar: أخطاء };
 module fmt { ar: تنسيق };
 module fuzz { ar: فز };
 module json { ar: جسون };
+module log { ar: سجلات };
 module math { ar: رياضيات };
 module mime { ar: أنواع_وسائط };
+module regex { ar: تعبيرات_نمطية };
 module text { ar: نصوص, fr: texte, es: texto };
 module time { ar: وقت };
 module toml { ar: تومل };
 module unicode { ar: يونيكود };
 module version { ar: إصدار };
+module xml { ar: إكس_إم_إل };
+module yaml { ar: يامل };
 
 // Re-exported: these children are modules and folders of core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.

@@ -89,6 +89,10 @@ The rule has these parts:
   `append`, `swap`, `pop` or `truncate` through it; and passing the reference, or an exclusive reference local, as a
   `&mutable` argument. Using a view after it ends is reported as use after move
   (`SULTANC-OWNERSHIP-USE-AFTER-MOVE`): the borrow ends at the conflicting write.
+  A reference a call returns reads through each reference local passed to that call directly, so the same writes
+  through that local end it: after `let item = first(source)`, passing `source` as `&mutable` again or appending
+  through it ends `item` (tests `diagnostics/safety/reborrow_returned_reference*.sn`,
+  `language/ownership/returned_reference_regions.sn`).
 - **Boxes.** Moving an owning value out of an owned box consumes the box. Reading a plain value through a box or a
   reference never moves.
 - **Borrows conflict.** A write borrow cannot coexist with another live borrow of the same value
@@ -500,6 +504,17 @@ slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_�
 `reject_literal_address_kept.sn`, `reject_literal_address_returned.sn` and `reject_temporary_address_escape.sn`
 cover it.
 
+A vector literal or call result assigned to a slice after the slice's declaration (`s := [...]`, `s := f()`, only a
+`mutable [] T` can be reassigned) is a temporary of the assignment statement: the slice views it, and its owner is
+destroyed where the statement ends. Reading the slice after that is a borrow read after its owner is destroyed,
+`SULTANC-BORROW-REFERENCE-ESCAPE` with the reason that a temporary is destroyed at the end of its statement and the
+help to bind it with `let` (a declaration's temporary lives to the end of its block). A slice that is not read
+again frees the buffer at once. Lowering registers the owner with its synthetic Symbol on its place
+(`سجل_مالكا_مؤقتا_لعبارة_خفض`, `compiler/msir/codegen/cleanup.sn`), records the slice's borrow of it with the
+statement's events, and destroys it after them (`أسقط_مؤقتات_عبارة_خفض`), so the ownership analysis checks it
+as it checks a named owner. `tests/{ar,en}/diagnostics/safety/slice_assigned_literal_read_after.sn`,
+`slice_assigned_call_read_after.sn` and `tests/{ar,en}/stdlib/behavior/slice_assignment_frees.sn` cover it.
+
 ## Implicit dereference and borrow
 
 ### Field access through a reference
@@ -586,10 +601,6 @@ Unreachable match arms are accepted, and the self-hosted compiler warns about th
 
 ## Limitations
 
-- **Views derived from returned references.** A view held through a reference local derived from an exclusive
-  parameter is not ended when that parameter is later passed as `&mutable`. Only views whose holder is the parameter
-  itself are ended. Stage0 forbids reference returns, so compiler sources cannot create such a local; user programs
-  compiled by Stage2 can.
 - **Closures.** The ownership analysis admits only plain captures. A closure that needs an owned value takes it as a parameter, which
   the closure body drops, or captures a closure value, which is counted and dropped by the environment's destructor.
 

@@ -4,7 +4,7 @@
 
 // Canonical full-write loop for both complete buffers and valid subranges.
 // No intermediate byte-vector copy is needed to write a partially filled buffer.
-عرف اكتب_نطاقا_كله<ح>(
+عام عرف اكتب_نطاقا_كله<ح>(
     الوجهة: &ح,
     الكتابة: كاتب<ح>,
     البايتات: &متجه ط8,
@@ -86,3 +86,4 @@
 عام نوع writer<S> = كاتب<S>;
 عام مرادف write_all = اكتب_الكل;
 عام مرادف copy_reader_to_writer = انسخ_من_قارئ_إلى_كاتب;
+عام مرادف write_all_range = اكتب_نطاقا_كله;

@@ -1,0 +1,207 @@
+// Arabic text processing (docs/en/reference/arabic-text.md): removing
+// tashkeel and tatweel, normalizing letter forms for search, converting
+// digits between Arabic-Indic and ASCII, comparing and searching text as
+// search sees it, and splitting text into words. Each function reads UTF-8
+// text and builds new text; the per-scalar facts are core.chars.arabic's.
+// Bytes that are not valid UTF-8 are kept as they are, and nothing outside
+// the Arabic script changes except where a function says so (digits).
+//
+// The search form is a normalization for matching, not for display: it
+// drops tashkeel and tatweel, folds the letter forms of شكل_بحث_عربي (alef
+// with hamza or madda to alef, alef maksura to yeh, taa marbuta to heh, …)
+// and writes every digit in ASCII. It does not find roots or strip affixes:
+// كتاب and الكتاب stay different words.
+استورد نصوص.من_بايتات;
+استورد نصوص.مقطع;
+استورد نصوص.مقارنة;
+استورد نصوص.بحث;
+استورد ترميز.يوتيف8;
+استورد يونيكود.خصائص;
+استورد حروف.عربي;
+
+// One scalar onto الناتج in UTF-8. Every scalar written here is a valid
+// one (a decoded scalar or a fixed Arabic letter or digit), so the encoder's
+// refusal cannot happen; it leaves الناتج empty if it ever did.
+عرف ألحق_سلما_عربيا(الناتج: &متغير متجه ط8, القيمة: ط32): فراغ {
+    ليكن القديم: متغير متجه ط8 = [];
+    بدّل(*الناتج, القديم);
+    طابق ألحق_محرف_يوتيف8(القديم, القيمة) مع
+    | نتيجة_ترميز_يوتيف8.مشفر(الجديد) -> { *الناتج := الجديد; }
+    | نتيجة_ترميز_يوتيف8.قيمة_غير_صالحة -> { };
+}
+
+// The bytes [البداية, البداية + العرض) of النص onto الناتج, unchanged.
+عرف ألحق_بايتات_أصلية(الناتج: &متغير متجه ط8, النص: &نص, البداية: طبيعي, العرض: طبيعي): فراغ {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العرض) {
+        ألحق(*الناتج, (*النص)[البداية + ف]);
+        ف := ف + 1;
+    }
+}
+
+// The kinds of rewrite one pass makes, as bits: 1 drops tashkeel, 2 drops
+// tatweel, 4 folds letters to their search form, 8 writes Arabic-Indic
+// digits in ASCII, 16 writes ASCII digits as Arabic-Indic.
+عرف حول_نصا_عربيا(القيمة: &نصي, الأعمال: طبيعي): نص {
+    ليكن النص: نص = *القيمة;
+    ليكن العدد: طبيعي = الطول(النص) مثل طبيعي;
+    ليكن الناتج: متغير متجه ط8 = [];
+    احجز_سعة(الناتج, العدد);
+    ليكن الموضع: متغير طبيعي = 0;
+    طالما (الموضع < العدد) {
+        ليكن المفكوك: فك_يوتيف8 = فك_محرف_يوتيف8(&النص, الموضع);
+        إذا (!المفكوك.صالح || (المفكوك.العرض == 0)) {
+            ألحق(الناتج, النص[الموضع]);
+            الموضع := الموضع + 1;
+            استمر;
+        };
+        ليكن المحرف: ط32 = المفكوك.القيمة;
+        ليكن العرض: طبيعي = المفكوك.العرض;
+        الموضع := الموضع + العرض;
+        إذا (((الأعمال & 1) != 0) && تشكيل_عربي(المحرف)) { استمر; };
+        إذا (((الأعمال & 2) != 0) && تطويل_عربي(المحرف)) { استمر; };
+        إذا (((الأعمال & 8) != 0) && رقم_هندي(المحرف)) {
+            ألحق(الناتج, (0x30 + قيمة_رقم_هندي(المحرف)) مثل ط8);
+            استمر;
+        };
+        إذا (((الأعمال & 16) != 0) && (المحرف >= 0x30) && (المحرف <= 0x39)) {
+            ألحق_سلما_عربيا(&متغير الناتج, رقم_هندي_لقيمة((المحرف - 0x30) مثل عدد));
+            استمر;
+        };
+        إذا ((الأعمال & 4) != 0) {
+            ليكن المطوي: ط32 = شكل_بحث_عربي(المحرف);
+            إذا (المطوي != المحرف) {
+                ألحق_سلما_عربيا(&متغير الناتج, المطوي);
+                استمر;
+            };
+        };
+        ألحق_بايتات_أصلية(&متغير الناتج, &النص, الموضع - العرض, العرض);
+    }
+    أرجع الناتج مثل نص;
+}
+
+// The text without its tashkeel marks (تشكيل_عربي): «مُحَمَّدٌ» is «محمد».
+عام عرف أزل_التشكيل(القيمة: &نصي): نص {
+    أرجع حول_نصا_عربيا(القيمة, 1);
+}
+
+// The text without tatweel: «كتـــاب» is «كتاب».
+عام عرف أزل_التطويل(القيمة: &نصي): نص {
+    أرجع حول_نصا_عربيا(القيمة, 2);
+}
+
+// The search form of the text: no tashkeel and no tatweel, the letter forms
+// of شكل_بحث_عربي folded, and every Arabic-Indic digit in ASCII.
+// «إِسْلامٌ» and «اسلام» have one search form, «مدرسة» and «مدرسه» too, and
+// «٢٠٢٤» is «2024».
+عام عرف طبع_للبحث(القيمة: &نصي): نص {
+    أرجع حول_نصا_عربيا(القيمة, 1 | 2 | 4 | 8);
+}
+
+// ASCII digits written as Arabic-Indic digits (U+0660-U+0669): «2024» is
+// «٢٠٢٤». Every other scalar is unchanged.
+عام عرف إلى_أرقام_هندية(القيمة: &نصي): نص {
+    أرجع حول_نصا_عربيا(القيمة, 16);
+}
+
+// Arabic-Indic digits, both ranges (U+0660-U+0669 and U+06F0-U+06F9),
+// written in ASCII: «٢٠٢٤» and «۲۰۲۴» are «2024». Every other scalar is
+// unchanged.
+عام عرف إلى_أرقام_لاتينية(القيمة: &نصي): نص {
+    أرجع حول_نصا_عربيا(القيمة, 8);
+}
+
+// Whether two texts have the same search form (طبع_للبحث).
+عام عرف متساويان_للبحث(الأول: &نصي, الثاني: &نصي): منطقي {
+    ليكن أ: نص = طبع_للبحث(الأول);
+    ليكن ب: نص = طبع_للبحث(الثاني);
+    أرجع نصان_متساويان(&أ, &ب);
+}
+
+// Whether the search form of المطلوب occurs in the search form of القيمة.
+عام عرف يحتوي_للبحث(القيمة: &نصي, المطلوب: &نصي): منطقي {
+    ليكن أ: نص = طبع_للبحث(القيمة);
+    ليكن ب: نص = طبع_للبحث(المطلوب);
+    أرجع يحتوي_نصا(&أ, &ب);
+}
+
+// Whether a scalar separates words: Unicode white space, Arabic
+// punctuation, and every ASCII character that is not a letter or a digit.
+// Arabic letters, tashkeel, tatweel, digits of both kinds and every other
+// scalar belong to a word.
+عرف فاصل_كلمات_عربي(المحرف: ط32): منطقي {
+    إذا (المحرف < 0x80) {
+        ليكن حرف_أو_رقم: منطقي = ((المحرف >= 0x30) && (المحرف <= 0x39))
+            || ((المحرف >= 0x41) && (المحرف <= 0x5A))
+            || ((المحرف >= 0x61) && (المحرف <= 0x7A))
+            || (المحرف == 0x5F);
+        أرجع !حرف_أو_رقم;
+    };
+    أرجع ترقيم_عربي(المحرف) || محرف_فراغ_يونيكود(المحرف);
+}
+
+// The words of the text, in order, as written (tashkeel kept): the maximal
+// runs of scalars that are not separators (فاصل_كلمات_عربي). No roots are
+// found and no affixes are removed: «والكتاب» is one word. Apply
+// طبع_للبحث to the words to compare them as search does.
+عام عرف كلمات_النص(القيمة: &نصي): متجه نص {
+    ليكن النص: نص = *القيمة;
+    ليكن العدد: طبيعي = الطول(النص) مثل طبيعي;
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن البداية: متغير طبيعي = 0;
+    ليكن داخل: متغير منطقي = خطأ;
+    ليكن الموضع: متغير طبيعي = 0;
+    طالما (الموضع < العدد) {
+        ليكن المفكوك: فك_يوتيف8 = فك_محرف_يوتيف8(&النص, الموضع);
+        ليكن العرض: متغير طبيعي = المفكوك.العرض;
+        إذا (العرض == 0) { العرض := 1; };
+        ليكن فاصل: منطقي = المفكوك.صالح && فاصل_كلمات_عربي(المفكوك.القيمة);
+        إذا (فاصل) {
+            إذا (داخل) {
+                طابق مقطع_نص(&النص, البداية, الموضع - البداية) مع
+                | اختياري.موجود(الجزء) -> { ألحق(الناتج, الجزء); }
+                | اختياري.لا_شيء -> { };
+                داخل := خطأ;
+            };
+        } وإلا إذا (!داخل) {
+            البداية := الموضع;
+            داخل := صواب;
+        };
+        الموضع := الموضع + العرض;
+    }
+    إذا (داخل) {
+        طابق مقطع_نص(&النص, البداية, العدد - البداية) مع
+        | اختياري.موجود(الجزء) -> { ألحق(الناتج, الجزء); }
+        | اختياري.لا_شيء -> { };
+    };
+    أرجع الناتج;
+}
+
+// The number of Arabic letters (حرف_عربي) in the text.
+عام عرف عدد_الحروف_العربية(القيمة: &نصي): طبيعي {
+    ليكن النص: نص = *القيمة;
+    ليكن العدد: طبيعي = الطول(النص) مثل طبيعي;
+    ليكن الحروف: متغير طبيعي = 0;
+    ليكن الموضع: متغير طبيعي = 0;
+    طالما (الموضع < العدد) {
+        ليكن المفكوك: فك_يوتيف8 = فك_محرف_يوتيف8(&النص, الموضع);
+        إذا (!المفكوك.صالح || (المفكوك.العرض == 0)) {
+            الموضع := الموضع + 1;
+        } وإلا {
+            إذا (حرف_عربي(المفكوك.القيمة)) { الحروف := الحروف + 1; };
+            الموضع := الموضع + المفكوك.العرض;
+        };
+    }
+    أرجع الحروف;
+}
+
+// الأسماء العامة الإنجليزية ترتبط بالتصريحات العربية نفسها.
+عام مرادف remove_tashkeel = أزل_التشكيل;
+عام مرادف remove_tatweel = أزل_التطويل;
+عام مرادف normalize_for_search = طبع_للبحث;
+عام مرادف to_arabic_indic_digits = إلى_أرقام_هندية;
+عام مرادف to_ascii_digits = إلى_أرقام_لاتينية;
+عام مرادف search_equal = متساويان_للبحث;
+عام مرادف search_contains = يحتوي_للبحث;
+عام مرادف arabic_words = كلمات_النص;
+عام مرادف count_arabic_letters = عدد_الحروف_العربية;

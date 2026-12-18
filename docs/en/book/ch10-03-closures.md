@@ -136,5 +136,5 @@ The sum of the even numbers and the product of all numbers are two lines, with t
 - `fn(A, B): R` is the type of a function; a named function's name is a value of that type.
 - `fn(x: T): R -> expression` is an anonymous function with a one-expression body.
 - An anonymous function captures the variables it uses, and keeps them: it is a closure.
-- There are no traits: generic code takes a function for comparing or combining values of a type
-  parameter.
+- Generic code can take a function for comparing or combining values of a type parameter, or
+  require a trait with a bound ([Traits and Implementations](../reference/traits.md)).
