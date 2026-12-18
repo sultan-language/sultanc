@@ -41,6 +41,7 @@
 استورد compiler.msir.passes.pass_builder_pipelines;
 استورد compiler.msir.codegen.runtime_checks;
 استورد compiler.msir.transformations.utilities.break_critical_edges;
+استورد compiler.msir.codegen.pre_selection_intrinsic_lowering;
 استورد compiler.msir.codegen.llvm_form;
 استورد compiler.msir.intermediate_representation.assembly_writer;
 استورد compiler.ssf.ownership_legality;
@@ -1698,6 +1699,16 @@
         | نتيجة.نجح(_) -> { }
         // A shape the checks never build (an internal error).
         | نتيجة.فشل(_) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_خطأ_سياق_تجميع()); };
+        // x86-64 and ARM64 select no runtime primitive that calls: boxes and
+        // appends become calls and branches first, as LLVM's
+        // PreISelIntrinsicLowering turns intrinsics into calls
+        // (pre_selection_intrinsic_lowering.sn).
+        إذا (الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
+            || الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.ذراع_أربعة_وستون()) {
+            طابق اخفض_بدائيات_قبل_الاختيار_مسير(&متغير الحمولة_الجاهزة.المسير, &متغير الحمولة_الجاهزة.الأنواع) مع
+            | نتيجة.نجح(_) -> { }
+            | نتيجة.فشل(_) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_خطأ_سياق_تجميع()); };
+        };
         // A loop-exit edge that passes constants gets a block of its own,
         // so they are not materialized on every iteration
         // (break_critical_edges.sn), as LLVM's PHI elimination splits it.
