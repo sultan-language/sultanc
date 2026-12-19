@@ -237,8 +237,16 @@ The modules are the folders of `tests/` (`.github/ci/plan.py`, `TEST_MODULES`): 
 `compiler`, `debugger`, `diagnostics`, `format`, `frontend`, `generated`, `ispeak`, `language`, `msir`,
 `object`, `programs`, `runtime`, `stdlib`, `stress`, `target`, `torture`, and `runner` (compiled only). The
 same folder in English and Arabic is one module, the same modules on every host and root; each module's
-paths reach the runner through `SULTANC_TEST_PATHS`. The plan fails when a test file is in no module or in
-two.
+paths reach the runner through `SULTANC_TEST_PATHS`. A module is one CI job, with two exceptions: the
+`compiler` module runs in shards of about equal time (`SHARDS`, measured per test in a nightly run), and on
+macOS the small modules run a few to a job (`MACOS_GROUPS`), because GitHub runs at most five macOS jobs at
+once. The plan fails when a test file is in no module or in two, or in no shard of a sharded module or in two.
+
+On macOS a pull request and a push to `main` run only the selected modules that concern the platform
+(`PLATFORM_MODULES`: codegen, object, target, runtime, debugger), in the Compiler root; the daily nightly
+runs every module there in the Compiler root only; the weekly nightly and promotion (the full tier) run
+every module in both roots on every host, and only the full tier qualifies a commit. The optional
+expensive checks below run in CI on Linux hosts, and on macOS in the full tier only (the allocation reports need macOS).
 
 A pull request and a push to `main` run only what their changes reach; the full tier (nightly, promotion) runs
 the same pipelines and jobs, all of them. The pipelines: those of the components a changed path belongs to

@@ -196,5 +196,44 @@ Hello, Noor!
 becomes its owner. Nothing is copied, and nothing is freed until `message` goes out of scope at the end
 of `main`.
 
+## Running code when a value is destroyed
+
+Some values stand for something outside the program's memory: an open file, a connection, a lock. When
+such a value goes away, more than its memory has to be given back. A struct or an enum can say what
+happens then by implementing `Drop`, a trait with one method, `drop`:
+
+```sultan
+import std.io.println;
+import std.text.number;
+
+struct ticket { number: int }
+
+impl Drop for ticket {
+    def drop(self: &mutable Self): unit {
+        println(int_to_text(self.number));
+    }
+}
+
+def main(): int {
+    let first: ticket = { number: 1 };
+    let second: ticket = { number: 2 };
+    println("end of main");
+    return 0;
+}
+```
+
+```text
+end of main
+2
+1
+```
+
+`drop` runs once for each value, wherever the value is destroyed: here when `main` returns, and the
+owners go in the reverse of the order they were declared in, so `second` before `first`. A value that
+was moved runs its `drop` where its new owner lets it go, not where it was moved from. You never call
+`drop` yourself, since it would then run twice; `release(value)` destroys a value early. The
+[ownership reference](../reference/ownership.md#destructors) lists every place a value is destroyed, and
+the order in which a value's members follow it.
+
 Moving a value into a function and getting it back every time would be tedious. Most functions only
 need to look at a value, not to own it. For that, SultanC has references.

@@ -51,7 +51,8 @@ of the function goes between the braces `{` and `}`.
 
 `main` is special: it is where every program starts. When `main` finishes, the number it returns
 becomes the program's exit status. That is how a program tells the system that called it whether it
-succeeded: 0 means success, and any other number means something went wrong.
+succeeded: 0 means success, and any other number means something went wrong. A program that has no
+status to report can write `def main(): unit` and return nothing: it then exits with status 0.
 
 ```sultan ignore
     println("Hello, world!");

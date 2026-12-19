@@ -150,11 +150,9 @@ bash tools/tests/ispeak_test.sh          # مجموعة iSpeak وحدها (TARGE
 الإصدارات و`docs/history/`؛ لا تُضف إلى الشجرة العامة ملفات Markdown للتسليم أو لحالة العمل. وحين تختلف صفحة
 عن المصدر، يبقى التنفيذ هو المرجع.
 
-والتوثيق منشور أيضًا موقعًا على GitHub Pages ‏(`https://sultan-language.github.io/sultanc/`). يشغّل سير عمل التوثيق
-(`.github/workflows/docs.yml`) الأداة `tools/docs/build_site.py` عند كل تغيير في `docs/`: فتعرض كل صفحة بمعالج Markdown
-الخاص بـ GitHub نفسه، فتبدو الصفحة في الموقع كما تبدو في المستودع، وتضيف التنقل (محتويات الكتاب من `book/SUMMARY.md`،
-وفهرس التوثيق من `index.md`، ورابطي السابق والتالي في الكتاب). ويبني طلب الدمج الموقع دون نشره. وللمعاينة محليًا شغّل
-`GITHUB_TOKEN=<token> tools/docs/build_site.py` وافتح `build/site/index.html`.
+والتوثيق منشور أيضًا موقعًا على `https://sultanc.dev` (ويبدأ الكتاب من
+`https://sultanc.dev/docs/book/title-page/`). ولا ينشر CI هذا المستودع نسخة منه؛ وإنما تتحقق مهمة Docs فيه من أن كل
+رابط نسبي في `docs/` يصل إلى ملف موجود (`.github/ci/docs_check.py`).
 
 تتبع الصفحات هذه الأعراف.
 

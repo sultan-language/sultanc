@@ -10,8 +10,8 @@
 [![Release](https://img.shields.io/github/v/release/sultan-language/sultanc?include_prereleases&label=release)](https://github.com/sultan-language/sultanc/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 
-[The Book](https://sultan-language.github.io/sultanc/en/book/title-page.html) ·
-[Documentation](https://sultan-language.github.io/sultanc/en/index.html) ·
+[The Book](https://sultanc.dev/en/docs/book/title-page/) ·
+[Documentation](https://sultanc.dev/en/docs/) ·
 [Playground](https://sultan-language.github.io/playground/) ·
 [Releases](https://github.com/sultan-language/sultanc/releases) ·
 [Contributing](contributing/README.md)
@@ -80,7 +80,7 @@ x86_64 and arm64 are served by the native backends; every other target is built 
 
 ## Documentation
 
-The documentation is published at [sultan-language.github.io/sultanc](https://sultan-language.github.io/sultanc/)
+The documentation is published at [sultanc.dev](https://sultanc.dev/en/docs/)
 and is built from the [`docs/`](..) directory.
 
 - [The SultanC Book](book/SUMMARY.md): the language, from installation to complete programs

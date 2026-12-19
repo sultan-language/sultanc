@@ -73,8 +73,9 @@ their common directory. On Windows, `\` and `/` both separate path components an
 ## A first program
 
 SultanC reads source files with the extension `.sn`. The entry function is `main` in English and `الرئيسية`
-in Arabic. It returns an `int`, which becomes the process exit status. The two spellings are
-interchangeable at every point, and a file may mix them.
+in Arabic. It returns an `int`, which becomes the process exit status, or `unit`, which exits with status 0
+([Errors](errors.md#main-returning-nothing)). The two spellings are interchangeable at every point, and a file may
+mix them.
 
 ```sultan
 import std.io.println;

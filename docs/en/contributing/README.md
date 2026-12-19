@@ -147,13 +147,9 @@ Update the relevant page in the same change as a public compiler contract change
 belongs in version control and in `docs/history/`; do not add handoff or status Markdown files to the
 public tree. The implementation remains authoritative when a page and the source disagree.
 
-The documentation is also published as a website on GitHub Pages
-(`https://sultan-language.github.io/sultanc/`). The docs workflow (`.github/workflows/docs.yml`) runs
-`tools/docs/build_site.py` on every change to `docs/`: it renders each page with GitHub's own Markdown renderer,
-so a page looks the same on the website as in the repository, and adds the navigation (the book's contents from
-`book/SUMMARY.md`, the documentation index from `index.md`, previous and next links in the book). A pull
-request builds the site without publishing it. To preview locally, run
-`GITHUB_TOKEN=<token> tools/docs/build_site.py` and open `build/site/index.html`.
+The documentation is also published as a website at `https://sultanc.dev` (the book starts at
+`https://sultanc.dev/en/docs/book/title-page/`). This repository's CI publishes no copy of it; its Docs job
+checks that every relative link in `docs/` resolves (`.github/ci/docs_check.py`).
 
 Pages follow these conventions.
 

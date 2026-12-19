@@ -86,6 +86,11 @@ Hello Noor
 Hello Adam
 ```
 
+A closure does not capture a reference or a view, nor an owned value that holds one (a vector of
+references): a function value can be kept after the function that made it has returned, and the borrowed
+value may be gone by then. The compiler rejects such a capture with `SULTANC-BORROW-REFERENCE-ESCAPE`.
+A closure that needs a borrow takes it as a parameter, as `name` does above.
+
 ## A few general functions instead of many loops
 
 With function parameters, a handful of general functions cover many loops. `keep` keeps the values that
