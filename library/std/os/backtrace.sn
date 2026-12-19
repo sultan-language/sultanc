@@ -1,0 +1,44 @@
+// The platform side of std.backtrace (std/backtrace/capture.sn): where a
+// native program finds its own executable image, which DWARF registers its
+// stack is unwound with, and the reads of its own stack memory. Native
+// frames are read on Linux and Android, x86-64 and ARM64; elsewhere there is
+// no image, and a backtrace has no frames.
+
+// The DWARF numbers of the stack pointer, the frame pointer and the
+// return-address column.
+عام بنية سجلات_فك_نظام {
+    المكدس: ط64,
+    الإطار: ط64,
+    الرجوع: ط64
+}
+
+إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && (الهدف.المعمارية == «x86_64» || الهدف.المعمارية == «aarch64»)) {
+    مرادف اقرأ_كلمة_أثر_نظام = بدائي_اقرأ_ذاكرة_الآلة;
+
+    // The running executable, read through procfs.
+    عام عرف مسار_صورة_الأثر_نظام(): اختياري نص {
+        أرجع اختياري.موجود(«/proc/self/exe»);
+    }
+
+    // A word of the running thread's stack at العنوان, which the unwinder
+    // found from the call-frame information.
+    عام عرف اقرأ_كلمة_مكدس_نظام(العنوان: ط64): ط64 {
+        ليكن القيمة: متغير ط64 = 0;
+        خطر { القيمة := اقرأ_كلمة_أثر_نظام(العنوان); }
+        أرجع القيمة;
+    }
+
+    إذا (الهدف.المعمارية == «x86_64») {
+        // rsp, rbp and the return-address column.
+        عام عرف سجلات_فك_المعمارية_نظام(): سجلات_فك_نظام { ليكن س: سجلات_فك_نظام = { المكدس: 7, الإطار: 6, الرجوع: 16 }; أرجع س; }
+    }
+    إذا (الهدف.المعمارية == «aarch64») {
+        // sp, x29 and x30.
+        عام عرف سجلات_فك_المعمارية_نظام(): سجلات_فك_نظام { ليكن س: سجلات_فك_نظام = { المكدس: 31, الإطار: 29, الرجوع: 30 }; أرجع س; }
+    }
+}
+إذا (!((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && (الهدف.المعمارية == «x86_64» || الهدف.المعمارية == «aarch64»))) {
+    عام عرف مسار_صورة_الأثر_نظام(): اختياري نص { أرجع اختياري.لا_شيء(); }
+    عام عرف اقرأ_كلمة_مكدس_نظام(العنوان: ط64): ط64 { أرجع 0 * العنوان; }
+    عام عرف سجلات_فك_المعمارية_نظام(): سجلات_فك_نظام { ليكن س: سجلات_فك_نظام = { المكدس: 0, الإطار: 0, الرجوع: 0 }; أرجع س; }
+}

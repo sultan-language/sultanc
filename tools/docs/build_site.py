@@ -98,12 +98,20 @@ def render_markdown(text, repo, token):
             with urllib.request.urlopen(request, timeout=120) as response:
                 return response.read().decode("utf-8")
         except urllib.error.HTTPError as error:
-            limited = error.code == 429 or (
+            # A secondary rate limit answers 403 (or 429), at times with
+            # neither Retry-After nor X-RateLimit-Remaining; GitHub's
+            # guidance is then to wait at least a minute before retrying.
+            detail = error.read().decode("utf-8", "replace").lower()
+            secondary = error.code in (403, 429) and "rate limit" in detail
+            limited = error.code == 429 or secondary or (
                 error.code == 403 and (error.headers.get("X-RateLimit-Remaining") == "0"
                                        or error.headers.get("Retry-After")))
             if (limited or error.code in (500, 502, 503, 504)) and attempt < 7:
                 wait = error.headers.get("Retry-After")
-                time.sleep(int(wait) if wait and wait.isdigit() else delay)
+                if wait and wait.isdigit():
+                    time.sleep(int(wait))
+                else:
+                    time.sleep(max(delay, 60) if secondary else delay)
                 delay = min(delay * 2, 120)
                 continue
             raise

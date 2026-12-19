@@ -4,8 +4,8 @@
 استورد أخطاء.فشل;
 
 // Fails compile-time evaluation with the error's description (صف_فشل: the
-// message, its notes, then one «بسبب: » line per cause), reported as
-// SULTANC-COMPTIME-FAILED. Like compile_error (std.meta.reflect's
+// message, its notes, then one «بسبب: » line per cause), reported as the
+// compiler's compile-time failure. Like compile_error (std.meta.reflect's
 // فشل_وقت_الترجمة) it is meant for code that runs at compile time — comptime
 // blocks, functions evaluated through comptime, specialized comptime
 // parameters, decorators — and a run-time path that reaches it traps. The
