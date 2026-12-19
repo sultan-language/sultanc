@@ -10,7 +10,8 @@
 #
 #   target  source  needs                                     then
 #   beta    main    the head of main qualified: a passing     main merged into beta
-#                   nightly, or the full tier run here now
+#                   full tier (the weekly nightly), or the
+#                   full tier run here now
 #   stable  beta    the head of beta qualified (always so,    beta merged into stable
 #                   unless beta was moved by hand)
 #

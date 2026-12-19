@@ -1,0 +1,42 @@
+name: "طلب ميزة / Feature request"
+description: "اقتراح ميزة في اللغة أو المكتبة أو الأدوات / Suggest a language, library or tooling feature"
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: "المجال / Area"
+      options:
+        - "اللغة / Language"
+        - "المكتبة القياسية / Standard library"
+        - "المترجم والخلفيات / Compiler and backends"
+        - "الأدوات (fmt، test، doc) / Tooling (fmt, test, doc)"
+        - "التوثيق / Documentation"
+        - "غير ذلك / Other"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "المشكلة / Problem"
+      description: "ما الذي لا تستطيع فعله اليوم، أو ما الصعب فيه؟ / What can you not do today, or what is hard about it?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "الاقتراح / Proposal"
+      description: "صف الميزة بما تفعله، ومثالًا بالصيغة العربية أو الإنجليزية / Describe the feature by what it does, with an example in the Arabic or English surface"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "البدائل / Alternatives"
+      description: "ما جربته بدلًا منها / What you tried instead"
+  - type: checkboxes
+    id: bilingual
+    attributes:
+      label: "اللغتان / Both surfaces"
+      options:
+        - label: "الميزة تعمل بالصيغتين العربية والإنجليزية / The feature works in both the Arabic and the English surface"

@@ -1,8 +1,8 @@
 # Verify: the self-host fixpoint, and nothing else, run by hand (for a
 # diagnosis). On each Native host the seed's Stage1 builds S2, S2 builds S3,
 # and S2 must equal S3 byte for byte (./build.sh verify). No test runs and no
-# commit is qualified. The nightly full tier checks the same fixpoint from
-# the compiler it tests (ci.yml, fixpoint job).
+# commit is qualified. The nightly and full tiers check the same fixpoint
+# from the compiler they test (ci.yml, fixpoint job).
 #
 # Its token can only read.
 name: SultanC Verify

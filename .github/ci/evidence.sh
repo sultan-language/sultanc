@@ -7,11 +7,14 @@
 # which the Qualified job of ci.yml sets (and promote.yml copies onto a
 # promotion merge commit with the same files): on the commit a full-tier run
 # tested (`ref`), after its gate passed (every planned job of every host
-# succeeded), when the caller asked for qualification (nightly.yml,
-# promote.yml, beta.yml). A status lives on the commit, not on a branch, so
+# succeeded), when the caller asked for qualification (nightly.yml's weekly
+# and dispatched runs, promote.yml, beta.yml). Only the full tier runs every
+# route on every host with every module in both roots, so the status means
+# all of them passed. A status lives on the commit, not on a branch, so
 # it follows the commit through a fast-forward; a promotion merge commit has
 # the qualified commit's files, and promote.yml copies the status onto it.
-# Quick, focused and pull-request runs never set it.
+# Pull-request, push-to-main and daily nightly runs (the nightly tier, macOS
+# in the Compiler root only) never set it.
 #
 # A commit without the status inherits the qualification of its own
 # branch's previous commit, its first parent, when the files it changes from

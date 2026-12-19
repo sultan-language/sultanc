@@ -12,8 +12,8 @@
 [![Release](https://img.shields.io/github/v/release/sultan-language/sultanc?include_prereleases&label=release)](https://github.com/sultan-language/sultanc/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[الكتاب](https://sultan-language.github.io/sultanc/ar/book/title-page.html) ·
-[التوثيق](https://sultan-language.github.io/sultanc/ar/index.html) ·
+[الكتاب](https://sultanc.dev/ar/docs/book/title-page/) ·
+[التوثيق](https://sultanc.dev/ar/docs/) ·
 [الملعب](https://sultan-language.github.io/playground/) ·
 [الإصدارات](https://github.com/sultan-language/sultanc/releases) ·
 [المساهمة](docs/ar/contributing/README.md)
@@ -81,7 +81,7 @@ cd sultanc
 
 ## التوثيق
 
-التوثيق منشور على [sultan-language.github.io/sultanc](https://sultan-language.github.io/sultanc/)، ويُبنى من المجلد
+التوثيق منشور على [sultanc.dev](https://sultanc.dev/ar/docs/)، ويُبنى من المجلد
 [`docs/`](docs).
 
 - [كتاب السلطان](docs/ar/book/SUMMARY.md): اللغة من التثبيت إلى البرامج الكاملة

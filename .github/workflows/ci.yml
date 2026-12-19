@@ -7,8 +7,17 @@
 # from the committed seed on a cold runner. A pull request and a push to main
 # get fast, selected checks (a CI-only or documentation change runs no test
 # module); every module, the self-host fixpoint, the seed check and the wide
-# matrix run in the full tier, nightly and at promotion, which qualifies a
-# commit for beta; the bootstrap chain (chain.yml) runs only by hand.
+# matrix run in the nightly tier every day (macOS in the Compiler root only)
+# and in the full tier weekly and at promotion, which qualifies a commit for
+# beta; the bootstrap chain (chain.yml) runs only by hand.
+#
+# macOS: GitHub runs at most five macOS jobs of a repository at once, and a
+# run that needs more waits for them. So a pull request and a push to main run
+# on macOS only the build and the platform's test modules (plan.py,
+# PLATFORM_MODULES), in the Compiler root; the daily nightly runs macOS in the
+# Compiler root only; and on macOS the small modules run a few to a job
+# (plan.py, MACOS_GROUPS). Every module in both roots runs there in the full
+# tier.
 #
 #   trigger                         tier     runs
 #   pull request into main          pr       PR check: only what its changes
@@ -20,20 +29,28 @@
 #                                            compiler), and the test modules
 #                                            the paths reach in the roots they
 #                                            reach (plan.py, TEST_TRIGGERS;
-#                                            every module when unsure)
+#                                            every module when unsure); on
+#                                            macOS only the platform modules,
+#                                            in the Compiler root
 #   push to main                    main     Main check: planned as a pull
 #                                            request; caches the compiler for
 #                                            the next push and the pull
 #                                            requests based on the commit
 #   documentation-only change       docs     docs check only (no compiler build)
 #   manual dispatch                 scope    full (default) or main
-#   workflow_call                   scope    nightly.yml, promote.yml, beta.yml
-#                                            (full, opt-in suites on, qualify)
+#   workflow_call                   scope    nightly.yml: nightly (daily, no
+#                                            qualify) or full (weekly and
+#                                            dispatched, qualify);
+#                                            promote.yml, beta.yml (full,
+#                                            qualify); opt-in suites on
 #
 # Qualification: a full-tier run called with `qualify: true` that passes its
 # gate sets the commit status `sultanc/qualification` on the commit it tested
 # (`ref`). That status is the only evidence promotion accepts
-# (.github/ci/evidence.sh): a passing pr or main run qualifies nothing.
+# (.github/ci/evidence.sh), and only the full tier runs every route on every
+# host with every module in both roots, so a qualified commit passed all of
+# them: a passing pr, main or nightly run qualifies nothing (the Qualified job
+# runs for the full tier only, whatever the caller asks).
 #
 # The full tier is every check this workflow has:
 #   lint         workflows (actionlint), CI shell scripts (shellcheck), Python helpers
@@ -45,19 +62,26 @@
 #                fixpoint (S2 builds S3, S3 == S2)
 #   llvm         the llvm root (the compiler generated through LLVM): it builds
 #                linux-x86_64's LLVM-enabled compiler (the pinned SDK,
-#                .github/ci/llvm.lock) and cross-builds the compilers of the
-#                hosts that build none themselves, as a release does; then one
-#                job per host (llvm-<host>): its compiler (the root's, its own
-#                on macos-arm64, or the cross-built one), its two test
-#                branches and, where it was built, its fixpoint (with the LLVM
-#                fixpoint and the cross-backend equality; on linux-x86_64 the
-#                seed check)
+#                .github/ci/llvm.lock); then one job per host (llvm-<host>):
+#                its compiler (the root's, its own on macos-arm64, or one the
+#                root's compiler cross-builds on the root's Linux runner, as a
+#                release does, in a job of that host's pipeline, so the hosts'
+#                cross builds run in parallel), its two test branches and,
+#                where it was built, its fixpoint (with the LLVM fixpoint and
+#                the cross-backend equality; on linux-x86_64 the seed check)
+#   cross        the targets the root's compiler cross-builds that no host
+#                tests (plan.py, CROSS_CHECKS), one job each, when a
+#                cross-built host runs
 #   tests        in each host's job two branches, compiled (the tests built as
 #                executables and run, the runner's suites, iSpeak) and interp
-#                (the run and differential tests under `sultanc run`), each one
-#                job per test module: the folders of tests/ (plan.py,
-#                TEST_MODULES), the same modules on every host; a pull request
-#                and a push to main run only the modules their changes reach
+#                (the run and differential tests under `sultanc run`), each
+#                one job per test module: the folders of tests/ (plan.py,
+#                TEST_MODULES), the same modules on every host; the compiler
+#                module is one job per shard (plan.py, SHARDS), and on macOS
+#                the small modules run a few to a job (MACOS_GROUPS); a pull
+#                request and a push to main run only the modules their changes
+#                reach; the opt-in RSS and allocation suites run on Linux
+#                hosts only
 #   summary      the plan, one table of every pipeline and test module, and
 #                the gate: every planned job must succeed and every job left
 #                out of the plan must be skipped, so skipped, failed and
@@ -65,9 +89,11 @@
 #   qualified    with qualify: the commit status, when the full tier passed
 #
 # A superseded pull-request run is cancelled (the newest push is the one that
-# matters); every push to main, and every scheduled, dispatched and
-# qualification run, runs at once in its own group and always finishes, so
-# each commit on main has a result. Each job step has its own timeout, sized from a normal run, so a
+# matters), and so is a superseded push-to-main run: the nightly tier checks
+# every commit that reaches it, so an older push need not hold runners (the
+# macOS ones above all) while a newer one waits. Every scheduled, dispatched
+# and qualification run runs at once in its own group and always finishes.
+# Each job step has its own timeout, sized from a normal run, so a
 # hang fails within the step that hangs. Builds of the compiler also have a
 # per-command limit inside build.sh (SULTANC_CI_COMPILE_TIMEOUT).
 # Compilers and test logs are uploaded as artifacts.
@@ -116,20 +142,15 @@ permissions:
   pull-requests: read
 
 concurrency:
-  # A pull request is one group: its newest push cancels the older run. Any
-  # other run (a push to main, a schedule, a dispatch, a qualification) is a
-  # group of its own commit, so commits on main run side by side: none waits
-  # for another, and none is dropped (a group keeps one running and one
+  # A pull request is one group, and so are the pushes to main: the newest
+  # run cancels the older one, which would hold runners for a commit the
+  # nightly tier checks anyway; its compiler is cached as soon as it is
+  # built, for the next push. Any other run (a schedule, a dispatch, a
+  # qualification, also one beta.yml starts on a push to beta) is a group of
+  # its own commit and always finishes (a group keeps one running and one
   # waiting run, and cancels a waiting run when a third arrives).
-  group: sultanc-ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}-${{ inputs.ref || 'head' }}-${{ inputs.scope || 'auto' }}-${{ inputs.extended && 'ext' || 'std' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  # Opt-in suites of tests/runner (tests/runner/suites/system.sn). The
-  # self-host fixpoint is the fixpoint job's, not the tests'.
-  SULTANC_TEST_CONVERGENCE: ''
-  SULTANC_TEST_RSS: ${{ inputs.extended && '1' || '' }}
-  SULTANC_TEST_ALLOCATIONS: ${{ inputs.extended && '1' || '' }}
+  group: sultanc-ci-${{ github.workflow }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && !inputs.qualify)) && github.ref || github.sha }}-${{ inputs.ref || 'head' }}-${{ inputs.scope || 'auto' }}-${{ inputs.extended && 'ext' || 'std' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && !inputs.qualify) }}
 
 jobs:
   plan:
@@ -185,6 +206,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SCOPE: ${{ inputs.scope }}
+          EXTENDED: ${{ inputs.extended }}
         run: python3 .github/ci/plan.py
 
   lint:
@@ -259,9 +281,9 @@ jobs:
   llvm:
     # The llvm root: the compiler generated through LLVM. It builds
     # linux-x86_64's LLVM-enabled compiler (the pinned SDK,
-    # .github/ci/llvm.lock, cached on llvm.lock alone) and, as a release does,
-    # cross-builds with it the compilers of the hosts that build none
-    # themselves; each host is then a pipeline of its own below (llvm-<host>).
+    # .github/ci/llvm.lock, cached on llvm.lock alone); each host is then a
+    # pipeline of its own below (llvm-<host>), and a host that builds no LLVM
+    # compiler itself cross-builds its own with this one, in its pipeline.
     name: LLVM
     needs: [plan, lint]
     if: needs.plan.outputs.llvm == 'true'
@@ -295,25 +317,49 @@ jobs:
         timeout-minutes: 80
         run: sh .github/ci/linux.sh llvm-build
       - name: Upload the LLVM-enabled compiler
-        # For llvm-linux-x86_64's tests and fixpoint.
+        # For llvm-linux-x86_64's tests and fixpoint, and the cross builds.
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sultanc-llvm-root
           path: build/sultanc
           retention-days: 7
           if-no-files-found: error
-      - name: Cross-target compilers
-        if: needs.plan.outputs.llvm_cross != ''
-        timeout-minutes: 120
-        run: sh .github/ci/linux.sh cross
-      - name: Upload the cross-target compilers
-        if: needs.plan.outputs.llvm_cross != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+
+  cross:
+    # The targets the llvm root's compiler cross-builds that no host tests
+    # (plan.py, CROSS_CHECKS), one job each: they must build. The compilers
+    # of the cross-built hosts are built in those hosts' pipelines.
+    name: Cross ${{ matrix.target }}
+    needs: [plan, llvm]
+    if: needs.plan.outputs.llvm_cross != '[]' && needs.plan.outputs.llvm_cross != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.llvm_cross) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          name: sultanc-cross
-          path: build/cross
-          retention-days: 7
-          if-no-files-found: error
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: The llvm root's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-llvm-root
+          path: build
+      - name: Cross-target compiler
+        timeout-minutes: 45
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/linux.sh cross "$TARGET"
 
   native-linux-x86_64:
     name: Native linux-x86_64
@@ -333,7 +379,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['native-linux-x86_64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['native-linux-x86_64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['native-linux-x86_64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['native-linux-x86_64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   native-macos-arm64:
@@ -354,7 +400,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['native-macos-arm64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['native-macos-arm64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['native-macos-arm64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['native-macos-arm64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-linux-x86_64:
@@ -375,7 +421,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-x86_64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-x86_64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-x86_64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-x86_64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-linux-arm64:
@@ -396,7 +442,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-arm64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-arm64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-arm64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-linux-arm64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-macos-arm64:
@@ -417,7 +463,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-arm64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-arm64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-arm64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-arm64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-macos-x86_64:
@@ -438,7 +484,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-x86_64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-x86_64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-x86_64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-macos-x86_64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-windows-x86_64:
@@ -459,7 +505,7 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-x86_64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-x86_64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-x86_64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-x86_64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   llvm-windows-arm64:
@@ -480,13 +526,13 @@ jobs:
       fixpoint: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-arm64'].fixpoint }}
       seed_check: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-arm64'].seed_check }}
       sdk: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-arm64'].sdk }}
-      extended: ${{ inputs.extended || false }}
+      extended: ${{ fromJSON(needs.plan.outputs.pipelines)['llvm-windows-arm64'].extended }}
       ref: ${{ inputs.ref || '' }}
 
   summary:
     name: Summary
     if: always()
-    needs: [plan, lint, docs, native, llvm, native-linux-x86_64, native-macos-arm64, llvm-linux-x86_64,
+    needs: [plan, lint, docs, native, llvm, cross, native-linux-x86_64, native-macos-arm64, llvm-linux-x86_64,
             llvm-linux-arm64, llvm-macos-arm64, llvm-macos-x86_64, llvm-windows-x86_64, llvm-windows-arm64]
     runs-on: ubuntu-24.04
     timeout-minutes: 10

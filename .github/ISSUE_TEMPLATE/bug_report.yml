@@ -1,0 +1,68 @@
+name: "بلاغ خطأ / Bug report"
+description: "شيء لا يعمل كما ينبغي / Something does not work as it should"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكرًا على البلاغ.
+        Thank you for the report.
+  - type: input
+    id: version
+    attributes:
+      label: "الإصدار / Version"
+      description: "ناتج `sultanc --version` / The output of `sultanc --version`"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: "المضيف والهدف / Host and target"
+      description: "مثلا x86_64-linux، والهدف إن اختلف (--target) / e.g. x86_64-linux, and the target if different (--target)"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: "المجال / Area"
+      options:
+        - "المترجم: الواجهة الأمامية والتشخيصات / Compiler: frontend and diagnostics"
+        - "المترجم: الملكية والاستعارة / Compiler: ownership and borrowing"
+        - "المترجم: الخلفيات (x86-64، ARM64، LLVM) / Compiler: backends (x86-64, ARM64, LLVM)"
+        - "المفسر / Interpreter"
+        - "المكتبة القياسية / Standard library"
+        - "التنسيق والأدوات / fmt and tooling"
+        - "التوثيق / Documentation"
+        - "البناء والإقلاع / Build and bootstrap"
+        - "غير ذلك / Other"
+    validations:
+      required: true
+  - type: textarea
+    id: program
+    attributes:
+      label: "البرنامج أو المدخل / Program or input"
+      description: "أصغر برنامج يُظهر المشكلة / The smallest program that shows the problem"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: "الأمر / Command"
+      description: "مثلا `sultanc main.sn -O2 -o main && ./main` / e.g. `sultanc main.sn -O2 -o main && ./main`"
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "ما حدث / What happened"
+      description: "الناتج أو التشخيص أو حالة الخروج / Output, diagnostic or exit status"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "ما كان متوقعًا / What you expected"
+    validations:
+      required: true

@@ -1,6 +1,6 @@
 # One host's pipeline in one root (native or llvm), called by ci.yml as a job
 # of its own per host: the host's compiler, then at once its fixpoint and its
-# two roots, each with its test modules under it: Compiler (a program built
+# two roots, each with its test jobs under it: Compiler (a program built
 # and run, then each module's tests built as executables and run, with the
 # runner's suites and iSpeak) and Interpreter (a program under `sultanc run`,
 # then each module's run and differential tests under it). Every
@@ -10,9 +10,12 @@
 # The inputs are one pipeline of the plan (.github/ci/plan.py, pipeline): the
 # host, the root, how the compiler comes (build: from the previous compiler;
 # seed: from the seed; root: the llvm root's, built on this host's system;
-# cross: cross-built by the llvm root, as a release builds it), the modules of
-# each branch (the same on every host), and whether the fixpoint and the seed
-# check run.
+# cross: cross-built with the llvm root's compiler on the root's Linux runner,
+# as a release builds it, so it waits for no runner of this host), the test
+# jobs of each branch (a module, a shard of one or, on macOS, a few small
+# modules; the same modules on every host), whether the fixpoint and the seed
+# check run, and whether the opt-in RSS and allocation suites run (extended:
+# on Linux hosts, and on macOS in the full tier).
 name: SultanC host pipeline
 
 on:
@@ -63,11 +66,53 @@ jobs:
         shell: pwsh
         run: ./.github/ci/windows.ps1 llvm-sdk
 
+  cross:
+    # A host without a Native backend (mode cross): the llvm root's compiler
+    # cross-builds this host's compiler on the root's runner (linux-x86_64,
+    # with the root's SDK), in parallel with the other hosts', as a release
+    # does (linux.sh cross); the artifact is the one every job below tests.
+    name: Cross-built compiler
+    if: inputs.mode == 'cross'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK of the llvm root
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: The llvm root's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-llvm-root
+          path: build
+      - name: Cross-build this host's compiler
+        timeout-minutes: 45
+        env:
+          TARGET: ${{ inputs.cross_target }}
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/linux.sh cross "$TARGET"
+      - name: Upload compiler
+        # For this host's test jobs (no fixpoint: its producer's is the llvm
+        # root's).
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sultanc-${{ inputs.route }}-${{ inputs.host }}
+          path: build/cross/${{ inputs.cross_target }}/${{ inputs.exe }}
+          retention-days: 7
+          if-no-files-found: error
+
   build:
     name: Compiler
     needs: sdk
-    # The SDK job runs only in the llvm root; a skipped one is fine.
-    if: ${{ !cancelled() && (needs.sdk.result == 'success' || needs.sdk.result == 'skipped') }}
+    # The SDK job runs only in the llvm root; a skipped one is fine. A
+    # cross-built host's compiler comes from the cross job instead.
+    if: ${{ !cancelled() && inputs.mode != 'cross' && (needs.sdk.result == 'success' || needs.sdk.result == 'skipped') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.extended && 320 || 210 }}
     env:
@@ -111,23 +156,6 @@ jobs:
         with:
           name: sultanc-llvm-root
           path: build
-      - name: The compilers the llvm root cross-built
-        if: inputs.mode == 'cross'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: sultanc-cross
-          path: build/cross
-      - name: This host's cross-built compiler
-        if: inputs.mode == 'cross' && inputs.script != 'windows'
-        env:
-          TARGET: ${{ inputs.cross_target }}
-        run: cp "build/cross/$TARGET/sultanc" build/sultanc
-      - name: This host's cross-built compiler (Windows)
-        if: inputs.mode == 'cross' && inputs.script == 'windows'
-        shell: pwsh
-        env:
-          TARGET: ${{ inputs.cross_target }}
-        run: Copy-Item "build\cross\$env:TARGET\sultanc.exe" build\sultanc.exe
       - name: Keep the compiler for the next build
         # The previous compiler of the next push to main and of the pull
         # requests based on this commit; their own tests check what it builds.
@@ -155,10 +183,14 @@ jobs:
     # The compiler root: the compiler builds a program into an executable
     # that runs, before its test modules start.
     name: Compiler
-    needs: build
+    needs: [sdk, build, cross]
     # Explicit: the default success() also skips a job when a job earlier in
-    # the chain was skipped (sdk, outside the llvm root).
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    # the chain was skipped (sdk outside the llvm root; build or cross, the
+    # one of the two this host does not use). A cross-built compiler is
+    # tested with this host's SDK, so that job must have passed.
+    if: >-
+      ${{ !cancelled() && (needs.build.result == 'success' || needs.cross.result == 'success')
+      && (needs.sdk.result == 'success' || needs.sdk.result == 'skipped') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 20
     steps:
@@ -199,8 +231,10 @@ jobs:
     # The interpreter root: the compiler runs a program under `sultanc run`,
     # before its test modules start.
     name: Interpreter
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [sdk, build, cross]
+    if: >-
+      ${{ !cancelled() && (needs.build.result == 'success' || needs.cross.result == 'success')
+      && (needs.sdk.result == 'success' || needs.sdk.result == 'skipped') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 20
     steps:
@@ -248,6 +282,11 @@ jobs:
       SULTANC_TEST_MODULE: ${{ matrix.module }}
       SULTANC_TEST_PATHS: ${{ matrix.paths }}
       SULTANC_TEST_ISPEAK: ${{ matrix.ispeak }}
+      # The opt-in suites of tests/runner (tests/runner/suites/system.sn);
+      # the self-host fixpoint is the fixpoint job's, not the tests'.
+      SULTANC_TEST_CONVERGENCE: ''
+      SULTANC_TEST_RSS: ${{ inputs.extended && '1' || '' }}
+      SULTANC_TEST_ALLOCATIONS: ${{ inputs.extended && '1' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -311,6 +350,9 @@ jobs:
       SULTANC_TEST_MODULE: ${{ matrix.module }}
       SULTANC_TEST_PATHS: ${{ matrix.paths }}
       SULTANC_TEST_ISPEAK: skip
+      SULTANC_TEST_CONVERGENCE: ''
+      SULTANC_TEST_RSS: ${{ inputs.extended && '1' || '' }}
+      SULTANC_TEST_ALLOCATIONS: ${{ inputs.extended && '1' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
