@@ -169,6 +169,43 @@ compiler uses, so a program behaves the same under `run` and as an executable. A
 are passed to the program unchanged. It is the quickest way to try a snippet, and it runs on Linux, macOS,
 Windows and FreeBSD. See [The interpreter](../internals/interpreter.md) for how it works.
 
+## Interactive sessions
+
+`sultanc repl` (also spelled `sultanc تفاعلي`) reads inputs from standard input and runs each one:
+
+```console
+$ sultanc repl
+>> def square(x: int): int { return x * x; }
+>> let n: int = square(7);
+>> n + 1
+50
+```
+
+- A definition (`def`, `struct`, `enum`, `trait`, `impl`, `type`, `alias`, `extern`, `import`, `from`,
+  `public`, an `@@` attribute, in either spelling) is kept for the rest of the session.
+- A statement (`let`, an assignment, a loop, a call ending in `;`) is kept too, and its bindings stay
+  visible. `let`, `return`, `if`, `match`, `break`, `continue` and `unsafe` get their closing `;` when it is
+  missing.
+- Any other input is an expression: the session prints its value in its Debug form (`{:?}`). An expression
+  whose type has no Debug form, or no value, runs as a statement instead. When neither runs, the
+  expression's diagnostics are the ones printed.
+- An input continues on the next line (prompt `..`) while a bracket is still open.
+- An input that does not compile, or whose run fails, prints its diagnostics or failure and is forgotten.
+  The session goes on.
+- `:reset` (`:تصفير`) forgets every input. `:quit` (`:خروج`) or the end of standard input ends the session.
+
+The session is one program, with the definitions before `main` and the statements in it. Each input runs
+the whole program again, with `sultanc run` and the options given to `repl` (for example `--lang`,
+`--target`, `-O2`, `-l`, `--module-source`). Output that earlier inputs printed is not shown twice, but their
+other effects happen again: a kept statement that writes a file or reads the clock does it again at every
+input. The program is written to a new private temporary directory, so a diagnostic names that file, and
+`import` reaches std and the modules named with `--module-source` or `--package-graph`, not the files
+beside the current directory. A source path or a build output (`-o`, `--emit`, `-c`, `-b`) is rejected.
+
+Prompts and the greeting appear only when standard input is a terminal. With a file or a pipe the session
+prints only what the inputs print, so `sultanc repl < inputs.txt` gives the program's output. The exit
+status is 0, or 1 when the session cannot write or run its program.
+
 ## Checking without building
 
 `sultanc check` parses, resolves names, type-checks and runs the ownership and borrow analysis, and stops

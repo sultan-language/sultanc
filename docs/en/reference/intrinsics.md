@@ -73,8 +73,9 @@ import alias (`SULTANC-IMPORT-AMBIGUOUS` otherwise).
 | `fence_release()` | `سور_الإطلاق()` | a memory fence of release strength |
 | `fence_sequential()` | `سور_تسلسلي()` | a sequentially consistent memory fence |
 
-The fences are `std.sync.atomic`'s fence with a fixed ordering. Every backend gives each one sequentially
-consistent strength (x86-64 `MFENCE`, AArch64 `DMB ISH`, LLVM's `fence seq_cst`), which is always sound; a
+The fences are `std.sync.atomic`'s fence with a fixed ordering, emitted as that ordering needs: on
+x86-64 only the sequential fence is an instruction (`MFENCE`); AArch64 gives the acquire fence
+`DMB ISHLD` and the others `DMB ISH`; LLVM gets `fence acquire`, `fence release` or `fence seq_cst`; a
 wasm32 module runs one thread, so its fence and spin hint are nothing ([Concurrency](concurrency.md#atomics)).
 
 ## The cycle counter

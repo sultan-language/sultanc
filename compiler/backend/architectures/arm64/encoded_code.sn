@@ -32,7 +32,10 @@
     أحداث_فك_المكدس: متجه حدث_فك_المكدس,
     // Debug input, emptied once consumed: per block, the function-relative
     // byte offset of each allocated instruction, then the block's end.
-    مواضع_التعليمات: متجه متجه طبيعي
+    مواضع_التعليمات: متجه متجه طبيعي,
+    // The alignment in bytes its first word needs: the object writers pad
+    // with NOPs to it (backend/codegen/code_alignment.sn).
+    المحاذاة: طبيعي
 }
 
 // This is dyld's main(argc, argv, envp) entry, not an MSIR function.
@@ -141,7 +144,8 @@
         التثبيتات: التثبيتات,
         أصول_الآلة: أصول_الآلة,
         أحداث_فك_المكدس: أحداث_فك_المكدس,
-        مواضع_التعليمات: انسخ_مواضع_تعليمات_ذراع(&القيمة.مواضع_التعليمات)
+        مواضع_التعليمات: انسخ_مواضع_تعليمات_ذراع(&القيمة.مواضع_التعليمات),
+        المحاذاة: القيمة.المحاذاة
     };
     أرجع الناتج;
 }

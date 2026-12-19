@@ -33,7 +33,9 @@
 // range, 6 a slice's end out of range, 7 a slice whose end is before
 // its start ({0} the start, {1} the end), 8 a split index out of
 // range (split_mutable), 9 a byte offset of a slice of text inside a
-// character.
+// character; and the words around a panic's backtrace (std.backtrace):
+// 10 the note that names the variable SULTANC_BACKTRACE, 11 the heading
+// of a backtrace, 12 the place of one of its frames.
 عام عرف نص_فحص_تشغيل(النوع: عدد, الإنجليزية: منطقي): نص {
     إذا (النوع == 1) {
         إذا (الإنجليزية) { أرجع «index {0} out of range for length {1} at {2}»; };
@@ -66,6 +68,18 @@
     إذا (النوع == 9) {
         إذا (الإنجليزية) { أرجع «byte offset {0} is inside a character at {2}»; };
         أرجع «إزاحة البايت {0} داخل حرف عند {2}»;
+    };
+    إذا (النوع == 10) {
+        إذا (الإنجليزية) { أرجع «note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace»; };
+        أرجع «ملاحظة: شغّل البرنامج مع متغير البيئة `SULTANC_BACKTRACE=1` لعرض أثر المكدس»;
+    };
+    إذا (النوع == 11) {
+        إذا (الإنجليزية) { أرجع «stack backtrace:»; };
+        أرجع «أثر المكدس:»;
+    };
+    إذا (النوع == 12) {
+        إذا (الإنجليزية) { أرجع «at {2}»; };
+        أرجع «عند {2}»;
     };
     إذا (النوع == 4) {
         إذا (الإنجليزية) { أرجع «stack overflow: the call stack ran out of space»; };

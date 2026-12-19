@@ -25,6 +25,7 @@
 استورد compiler.msir.transformations.scalar.block_placement;
 استورد compiler.msir.transformations.scalar.global_value_numbering;
 استورد compiler.msir.transformations.scalar.loop_invariant_code_motion;
+استورد compiler.msir.transformations.scalar.simple_loop_unswitch;
 استورد compiler.msir.transformations.scalar.prove_index_checks;
 استورد compiler.msir.transformations.scalar.dead_store_elimination;
 استورد compiler.msir.transformations.scalar.scalar_replacement_of_aggregates;
@@ -269,7 +270,19 @@
     // functions it changed are numbered again.
     ليكن المرفوعة: متجه منطقي = ارفع_الثوابت_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
-    ليكن المرقمة_ثانية: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المرفوعة);
+    // A branch on what a loop does not change that leaves the loop is taken
+    // once, in its preheader
+    // (msir/transformations/scalar/simple_loop_unswitch.sn, LLVM's
+    // SimpleLoopUnswitch, trivial unswitching).
+    ليكن المفكوكة: متجه منطقي = فك_شروط_الحلقات_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    ليكن للترقيم_ثانية: متغير متجه منطقي = [];
+    ليكن ر_ث: متغير طبيعي = 0;
+    طالما (ر_ث < (الطول(المرفوعة) مثل طبيعي)) {
+        ألحق(للترقيم_ثانية, المرفوعة[ر_ث] || (ر_ث < (الطول(المفكوكة) مثل طبيعي) && المفكوكة[ر_ث]));
+        ر_ث := ر_ث + 1;
+    }
+    ليكن المرقمة_ثانية: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, التصحيح, &للترقيم_ثانية);
     ضع_أنواع_قيم_مسير(البرنامج);
     // Stores nothing reads: to a private slot whose loads value numbering
     // forwarded, or overwritten before a read
@@ -291,7 +304,7 @@
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
         ألحق(المتغيرة, المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
             || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د] || المرتبة[د] || المرقمة[د]
-            || المرفوعة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د]);
+            || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د]);
         د := د + 1;
     }
     أرجع المتغيرة;

@@ -705,8 +705,11 @@
                 | اختياري.لا_شيء -> { };
             };
         };
+        // An owned capture moves into the environment, and a function value
+        // holds no borrow: only a scope's or a scoped thread's closure (bit 8)
+        // takes one that carries a borrow (bit 32), shared or exclusive.
         إذا (بت_استعارة_مسير(الأعلام, 1)) {
-            إذا (بت_استعارة_مسير(الأعلام, 4) && !بت_استعارة_مسير(الأعلام, 8)) {
+            إذا (بت_استعارة_مسير(الأعلام, 32) && !بت_استعارة_مسير(الأعلام, 8)) {
                 إذا (يتحقق) { أرجع اختياري.موجود(خطأ_هروب_استعارة(رمز_محلي_استعارة(الوصف, أ))); };
                 أرجع اختياري.لا_شيء();
             };

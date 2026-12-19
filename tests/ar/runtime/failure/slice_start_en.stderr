@@ -1,2 +1,3 @@
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 slice start 4 out of range for length 3 at tests/ar/runtime/failure/slice_start_en.sn:15:26
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace

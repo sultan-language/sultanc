@@ -1,0 +1,28 @@
+// Whether a panic's report shows a backtrace (docs/en/reference/errors.md,
+// "Backtraces"): the environment variable SULTANC_BACKTRACE. Unset or `0`
+// shows none, `full` shows every frame, any other value the frames of the
+// program, without those of the panic's own report.
+استورد بيئة.بيئة_العمل;
+استورد نصوص.مقارنة;
+
+عام تعداد نمط_أثر_المكدس {
+    معطل,
+    مختصر,
+    كامل,
+}
+
+عام عرف نمط_أثر_المكدس_الحالي(): نمط_أثر_المكدس {
+    ليكن الاسم: نص = «SULTANC_BACKTRACE»;
+    طابق متغير_بيئة(&الاسم) مع
+    | نتيجة.نجح(اختياري.موجود(القيمة)) -> {
+        ليكن صفر: نص = «0»;
+        ليكن كامل: نص = «full»;
+        إذا (نصان_متساويان(&القيمة, &صفر)) { أرجع نمط_أثر_المكدس.معطل(); };
+        إذا (نصان_متساويان(&القيمة, &كامل)) { أرجع نمط_أثر_المكدس.كامل(); };
+        أرجع نمط_أثر_المكدس.مختصر();
+    }
+    | _ -> { أرجع نمط_أثر_المكدس.معطل(); };
+}
+
+عام مرادف backtrace_style = نمط_أثر_المكدس;
+عام مرادف current_backtrace_style = نمط_أثر_المكدس_الحالي;

@@ -1,0 +1,51 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: 1 2 [pair] 1 2 [match] 7 [pair] 3 [done]
+// نظير: tests/ar/language/destructors/drop_member_access.sn
+// A value whose type implements Drop keeps its members, but they can be
+// read: borrowing a member, a Copy member bound in a match arm, and a
+// wildcard for the rest are accepted, and the value's drop still runs once,
+// before its members' (docs/en/reference/ownership.md, "Destructors").
+import std.io.print;
+import std.text.number;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+
+struct pair { first: noisy, second: noisy }
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { say("[pair]"); }
+}
+
+struct tagged { item: noisy, tag: int }
+impl Drop for tagged {
+    def drop(self: &mutable Self): unit { say("[pair]"); }
+}
+
+def borrowed(): unit {
+    let p: pair = { first: { id: 1 }, second: { id: 2 } };
+    let r: &noisy = &p.first;
+    say(&int_to_text(r.id));
+    say(&int_to_text(p.second.id));
+}
+
+def matched(): unit {
+    let t: tagged = { item: { id: 3 }, tag: 7 };
+    match t with
+    | { item: _, tag: n } -> { say("[match]"); say(&int_to_text(n)); };
+}
+
+def main(): int {
+    borrowed();
+    matched();
+    let finished: result int, int = print("[done]");
+    return 0;
+}

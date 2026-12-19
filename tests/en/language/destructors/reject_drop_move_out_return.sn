@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DROP-MOVE-OUT
+// نظير: tests/ar/language/destructors/reject_drop_move_out_return.sn
+// Returning a member of a pair moves it out of a value whose drop needs it.
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { }
+}
+struct pair { first: noisy, second: noisy }
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { }
+}
+
+def first_of(p: pair): noisy { return p.first; }
+
+def main(): int {
+    let n: noisy = first_of({ first: { id: 1 }, second: { id: 2 } });
+    return 0;
+}

@@ -1,0 +1,11 @@
+// اختبار: تفاعلي
+// نظير: tests/ar/compiler/repl/reset.sn
+// تشخيص: SULTANC-NAME-UNKNOWN
+// خرج-قياسي-ملف: reset.out
+// `:reset` forgets every input: a name defined before it is unknown after it.
+let x: int = 7;
+x
+:reset
+x
+let y: int = 8;
+y

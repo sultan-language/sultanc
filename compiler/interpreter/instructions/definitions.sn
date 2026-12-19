@@ -299,6 +299,10 @@
 // [104, ر, ر الحفظ, ر الجديد]: std.async's context switch
 // (برنامج_مسير.دالة_تبديل_سياق_المهام), as a switch of stacks of frames.
 عام عرف تع_تبديل_مهام(): ط64 { أرجع 104; }
+// [106, ر, ر العمق, ر الحقل, ر الفهرس]: std.backtrace's query of the
+// interpreter's frames (برنامج_مسير.دالة_إطار_المفسر): one fact of the frame
+// العمق frames below the caller's own (threads.sn حقيقة_إطار_أثر_مضيف).
+عام عرف تع_إطار_مفسر(): ط64 { أرجع 106; }
 // [105, ر, ث الخانة, ر المصدر, ر البداية, ر الطول, ث إ_البيانات, ث إ_الطول,
 // ث إ_السعة, ث حجم_العنصر]: a subslice header over the source's buffer.
 عام عرف تع_مقطع(): ط64 { أرجع 105; }

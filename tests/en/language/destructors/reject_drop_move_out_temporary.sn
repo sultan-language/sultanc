@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DROP-MOVE-OUT
+// نظير: tests/ar/language/destructors/reject_drop_move_out_temporary.sn
+// A member of a temporary pair is still part of a value whose drop runs at
+// the end of the statement.
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { }
+}
+struct pair { first: noisy, second: noisy }
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { }
+}
+
+def make(): pair { return { first: { id: 1 }, second: { id: 2 } }; }
+
+def main(): int {
+    let n: noisy = make().first;
+    return 0;
+}

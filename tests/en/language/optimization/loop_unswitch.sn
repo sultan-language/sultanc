@@ -1,0 +1,64 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/loop_unswitch.sn
+// Trivial loop unswitching (compiler/msir/transformations/scalar/simple_loop_unswitch.sn):
+// a branch on what a loop does not change that leaves the loop is taken
+// once, where the loop is entered. The row offset's overflow check in an
+// inner loop, a return on an invariant test, and a check of an invariant
+// product in a loop that never runs (so it never fails) each give the same
+// results unswitched as not, compiled and interpreted.
+
+def row_sums(m: &vector int, rows: int, n: int): int {
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < rows) {
+        let k: mutable int = 0;
+        while (k < n) {
+            s := s + (*m)[i * n + k];
+            k := k + 1;
+        }
+        i := i + 1;
+    }
+    return s;
+}
+
+def until_limit(n: int, limit: int): int {
+    let s: mutable int = 0;
+    let j: mutable int = 0;
+    while (j < n) {
+        if (limit < 0) {
+            return -1;
+        }
+        s := s + j;
+        j := j + 1;
+    }
+    return s;
+}
+
+def never_runs(big: int, n: int): int {
+    // big * 1000 overflows, but the loop never runs: no check fails.
+    let s: mutable int = 0;
+    let k: mutable int = 0;
+    while (k < n) {
+        s := s + big * 1000 + k;
+        k := k + 1;
+    }
+    return s;
+}
+
+def main(): int {
+    let m: vector int = [1, 2, 3, 4, 5, 6];
+    let rows: int = row_sums(&m, 2, 3);
+    let counted: int = until_limit(7, 5);
+    let stopped: mutable int = 100;
+    if (until_limit(4, -1) == -1) {
+        stopped := 0;
+    }
+    let empty: int = until_limit(0, -1);
+    let none: int = never_runs(9223372036854775807, 0);
+    // 21 + 21 + 0 + 0 + 0
+    return rows + counted + stopped + empty + none;
+}

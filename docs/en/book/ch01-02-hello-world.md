@@ -160,3 +160,7 @@ Hello, world!
 
 `sultanc run` executes the program in the compiler's interpreter. It runs the same checked program, so
 it behaves the same as the compiled one.
+
+To try a single line, start an interactive session with `sultanc repl`: it keeps your definitions and
+variables from one input to the next and prints the value of each expression you type. The
+[command reference](../reference/command-line.md#interactive-sessions) describes it.

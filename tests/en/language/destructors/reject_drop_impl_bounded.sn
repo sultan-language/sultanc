@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-DROP-TARGET
+// نظير: tests/ar/language/destructors/reject_drop_impl_bounded.sn
+// A bound on a Drop impl would leave the destructor out for the instances
+// that do not meet it; the type's own declaration has no bounds.
+struct holder<T> { value: T }
+impl<T: Clone> Drop for holder<T> {
+    def drop(self: &mutable Self): unit { }
+}
+
+def main(): int { return 0; }

@@ -74,6 +74,7 @@ def main(): int {
 $ ./primes
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 index 10 out of range for length 3 at main.sn:5:12
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 ```
 
 The message gives the position, the length of the vector, and the place in the source that read it.

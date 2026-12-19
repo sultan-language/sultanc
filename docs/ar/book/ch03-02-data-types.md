@@ -79,6 +79,7 @@ $ sultanc main.sn -o overflow
 $ ./overflow
 خطأ[SULTANC-RUNTIME-PROGRAM-STOPPED]: توقف البرنامج
 تجاوز العدد الصحيح حدود نوعه عند main.sn:6:20
+ملاحظة: شغّل البرنامج مع متغير البيئة `SULTANC_BACKTRACE=1` لعرض أثر المكدس
 $ echo $?
 1
 ```

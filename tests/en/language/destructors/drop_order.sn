@@ -1,0 +1,148 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [scope] 2 1 [fields] pair 3 4 [vector] 5 6 7 [early_return] 31 30 32 30 [break] 40 41 [conditional_move] consume 50 end 51 [assign] 60 assigned 61 [release] 70 released [generic] 102 101 80 [enum_box_option] 92 91 90 [temporary] 95 after temporary [dyn] 97 [done]
+// نظير: tests/ar/language/destructors/drop_order.sn
+// A struct or an enum that implements Drop runs its drop once, where each
+// value is destroyed (docs/en/reference/ownership.md, "Destructors"): owners
+// leaving scope in reverse declaration order, a struct's drop before its
+// members, vector elements, an early return, a break, a value moved on one
+// path only (dropped by the callee on the other), an assignment, release, a
+// generic instance, an enum payload, a box, an option, a statement's
+// temporary and a box dyn.
+import std.io.print;
+import std.text.number;
+
+struct noisy { id: int }
+
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit {
+        say(&int_to_text(self.id));
+    }
+}
+
+struct pair { left: noisy, right: noisy }
+
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { say("pair"); }
+}
+
+struct holder<T> { value: T, tag: int }
+
+impl<T> Drop for holder<T> {
+    def drop(self: &mutable Self): unit {
+        say(&int_to_text(100 + self.tag));
+    }
+}
+
+enum slot { full of noisy, empty }
+
+trait speaker { def speak(self: &Self): int; }
+impl speaker for noisy { def speak(self: &Self): int { return self.id; } }
+
+// Each destructor and marker prints one word and a space, so the whole run is one line.
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def make(id: int): noisy { return { id: id }; }
+
+def consume(n: noisy): unit { say("consume"); }
+
+def early(flag: bool): int {
+    let a: noisy = { id: 30 };
+    if (flag) {
+        let b: noisy = { id: 31 };
+        return 1;
+    };
+    let c: noisy = { id: 32 };
+    return 0;
+}
+
+def sec_scope(): unit {
+    let a: noisy = { id: 1 };
+    let b: noisy = { id: 2 };
+    let c: noisy = b;
+}
+
+def sec_fields(): unit {
+    let p: pair = { left: { id: 3 }, right: { id: 4 } };
+}
+
+def sec_vector(): unit {
+    let v: vector noisy = [make(5), make(6), make(7)];
+}
+
+def sec_conditional(i: int): unit {
+    let m: noisy = { id: 50 };
+    let n: noisy = { id: 51 };
+    if (i == 1) { consume(m); };
+    if (i == 7) { consume(n); };
+    say("end");
+}
+
+def sec_assign(): unit {
+    let q: mutable noisy = { id: 60 };
+    q := { id: 61 };
+    say("assigned");
+}
+
+def sec_release(): unit {
+    let e: noisy = { id: 70 };
+    release(e);
+    say("released");
+}
+
+def sec_generic(): unit {
+    let h: holder<noisy> = { value: { id: 80 }, tag: 1 };
+    let k: holder<int> = { value: 5, tag: 2 };
+}
+
+def sec_containers(): unit {
+    let s: slot = slot.full({ id: 90 });
+    let t: slot = slot.empty();
+    let b: box noisy = box { id: 91 };
+    let o: option noisy = option.some({ id: 92 });
+}
+
+def sec_dyn(): unit {
+    let d: box dyn speaker = box make(97);
+    let said: int = d.speak();
+}
+
+def main(): int {
+    say("[scope]");
+    sec_scope();
+    say("[fields]");
+    sec_fields();
+    say("[vector]");
+    sec_vector();
+    say("[early_return]");
+    let r1: int = early(true);
+    let r2: int = early(false);
+    say("[break]");
+    let i: mutable int = 0;
+    while (i < 3) {
+        let x: noisy = { id: 40 + i };
+        if (i == 1) { break; };
+        i := i + 1;
+    }
+    say("[conditional_move]");
+    sec_conditional(i);
+    say("[assign]");
+    sec_assign();
+    say("[release]");
+    sec_release();
+    say("[generic]");
+    sec_generic();
+    say("[enum_box_option]");
+    sec_containers();
+    say("[temporary]");
+    make(95);
+    say("after temporary");
+    say("[dyn]");
+    sec_dyn();
+    let finished: result int, int = print("[done]");
+    return 0;
+}

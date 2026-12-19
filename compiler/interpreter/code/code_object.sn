@@ -93,6 +93,9 @@
     التعليمة: ط32,
     // The debug location (معرف_موقع_تصحيح's value), 0xFFFFFFFF for none.
     التصحيح: ط32,
+    // The instruction's debug scope (معرف_نطاق_تصحيح's value), 0xFFFFFFFF
+    // for none: an inlined copy's scope names the calls it is inside.
+    النطاق: ط32,
     // The source origin (معرف_أصل_مصدر's value) + 1, 0 for none.
     الأصل: ط64
 }
@@ -118,6 +121,9 @@
     له_ناتج: منطقي,
     // std.async's context switch (برنامج_مسير.دالة_تبديل_سياق_المهام), لا_سجل_مضيف for none.
     مبدل_المهام: ط64,
+    // std.backtrace's query of the interpreter's frames
+    // (برنامج_مسير.دالة_إطار_المفسر), لا_سجل_مضيف for none.
+    مستعلم_الإطارات: ط64,
     // The saved-register word of std's first task frame that holds the
     // task's entry closure (r12 at +24 on x86-64, x19 at +0 on AArch64), as
     // std laid it out for the architecture the program was built for.
@@ -138,7 +144,7 @@
         الشفرة: [0], الدوال: [], الخارجيات: [], المواقع: [],
         البيانات: بيانات_ساكنة_مضيف_جديدة(), العوام: [], البيئات_الساكنة: [], الجداول: [],
         مقابض_المكتبات: [], دالة_الدخول: 0, له_ناتج: خطأ,
-        مبدل_المهام: 0xFFFFFFFF, إزاحة_إغلاق_مهمة: 24,
+        مبدل_المهام: 0xFFFFFFFF, مستعلم_الإطارات: 0xFFFFFFFF, إزاحة_إغلاق_مهمة: 24,
         لينكس: خطأ, ويندوز: خطأ, إكس: خطأ,
         سطر_أوامر_ويندوز: 0, جدول_وسائط_ويندوز: 0, عدد_وسائط_ويندوز: 0
     };

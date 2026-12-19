@@ -1,0 +1,18 @@
+// اختبار: تفاعلي
+// نظير: tests/ar/compiler/repl/session.sn
+// خرج-قياسي-ملف: session.out
+// A session of definitions, statements and expressions: each expression
+// shows its value, a definition spans lines while its brackets are open,
+// and output a statement printed is shown once.
+import std.io.println;
+def square(n: int): int {
+    return n * n;
+}
+let total: mutable int = 0;
+println("counting");
+total := total + square(3);
+total
+total := total + square(4);
+total
+[square(2), square(5)]
+"done"

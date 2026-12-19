@@ -341,6 +341,9 @@
     ألحق(الناتج, «SULTANC-TYPE-INDEX-NOT-WRITABLE»);
     ألحق(الناتج, «SULTANC-TYPE-ORDER-PARTIAL»);
     ألحق(الناتج, «SULTANC-TYPE-SIMD-SHAPE»);
+    ألحق(الناتج, «SULTANC-IMPL-DROP-TARGET»);
+    ألحق(الناتج, «SULTANC-DROP-EXPLICIT-CALL»);
+    ألحق(الناتج, «SULTANC-DROP-MOVE-OUT»);
     أرجع الناتج;
 }
 
@@ -674,6 +677,9 @@
     ألحق(الناتج, «index-not-writable»);
     ألحق(الناتج, «order-partial»);
     ألحق(الناتج, «simd-shape»);
+    ألحق(الناتج, «impl-drop-target»);
+    ألحق(الناتج, «drop-explicit-call»);
+    ألحق(الناتج, «drop-move-out»);
     أرجع الناتج;
 }
 

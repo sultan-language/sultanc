@@ -1,0 +1,9 @@
+// اختبار: تفاعلي
+// نظير: tests/ar/compiler/repl/rejected_input.sn
+// تشخيص: SULTANC-NAME-UNKNOWN
+// خرج-قياسي-ملف: rejected_input.out
+// A rejected input shows its diagnostics and leaves the session as it was:
+// the inputs before it stay, and the session goes on to the next input.
+let x: int = 40;
+missing + 1
+x + 2

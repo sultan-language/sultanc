@@ -1,0 +1,18 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 1
+// خرج-قياسي: before
+// نظير: tests/ar/stdlib/behavior/atomic_release_load_panics.sn
+// A load cannot have release ordering. The ordering std.sync.atomic is given
+// is a run-time value, so the load panics ("there is no such thing as a
+// release load", exit status 1) instead of loading (docs/en/reference/concurrency.md).
+import std.io.print;
+import std.sync.atomic;
+
+def main(): i32 {
+    let a: atomic_u64 = atomic_u64_new(1 as u64);
+    print("before");
+    let seen: u64 = atomic_u64_load(&a, memory_ordering.release());
+    print("after");
+    return 0;
+}

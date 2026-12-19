@@ -1,0 +1,7 @@
+// اختبار: تفاعلي
+// نظير: tests/ar/compiler/repl/quit.sn
+// خرج-قياسي-ملف: quit.out
+// `:quit` ends the session: the inputs after it are not read.
+1 + 2
+:quit
+4 + 5

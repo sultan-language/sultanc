@@ -119,5 +119,9 @@
     | مفتاح_نص_مترجم.تقرير_خزن_مسترجع -> { أرجع «sultanc: compilation cache: hit»; }
     | مفتاح_نص_مترجم.تقرير_خزن_مخزن -> { أرجع «sultanc: compilation cache: stored»; }
     | مفتاح_نص_مترجم.تقرير_خزن_غير_مخزن -> { أرجع «sultanc: compilation cache: not stored»; }
+    | مفتاح_نص_مترجم.أمر_التفاعلي -> { أرجع "    repl                   An interactive session: definitions, statements and expressions\n                           (also تفاعلي)\n"; }
+    | مفتاح_نص_مترجم.ترحيب_الجلسة_التفاعلية -> { أرجع "SultanC interactive session. Definitions and statements are kept; an expression shows its value.\n:reset forgets them, :quit (or the end of input) ends the session.\n"; }
+    | مفتاح_نص_مترجم.تعذر_تشغيل_الجلسة_التفاعلية -> { أرجع "sultanc: the interactive session could not write or run its program\n"; }
+    | مفتاح_نص_مترجم.أمر_جلسة_تفاعلية_غير_معروف -> { أرجع "sultanc: unknown session command; use :reset or :quit\n"; }
     ;
 }

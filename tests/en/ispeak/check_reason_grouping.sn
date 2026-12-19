@@ -6,7 +6,7 @@ import compiler.diagnostics.identity;
 import compiler.diagnostics.reason;
 
 // Frozen reason -> public identity policy (tests/check_reason_grouping.sn).
-// Every one of the 682 reasons is listed: grouped reasons must name their
+// Every one of the 683 reasons is listed: grouped reasons must name their
 // identity; all others must leave the producer's identity unchanged.
 def matches(reason: سبب_تشخيص, expected: معرف_تشخيص): bool {
     match تشخيص_عام_لسبب(reason) with
@@ -441,6 +441,7 @@ def main(): int {
     if (!unaggregated(سبب_تشخيص.سبب_نوع_تعبير_ليس_قابل_للاستدعاء())) { return 2; };
     if (!unaggregated(سبب_تشخيص.سبب_نوع_غير_صحيح_نمط())) { return 2; };
     if (!unaggregated(سبب_تشخيص.سبب_نوع_غير_صحيح_بدائي_حجة_نوع())) { return 2; };
+    if (!unaggregated(سبب_تشخيص.سبب_نوع_ترتيب_ذري_غير_صالح())) { return 2; };
     if (!unaggregated(سبب_تشخيص.سبب_نوع_غير_صحيح_نوع_تعريف())) { return 2; };
     if (!unaggregated(سبب_تشخيص.سبب_نوع_معتم_يحجب_نوعا_مرئيا())) { return 2; };
     if (!unaggregated(سبب_تشخيص.سبب_أمان_عدد_إلى_مؤشر_خام())) { return 2; };

@@ -32,10 +32,12 @@ and the reason on *standard error*, the separate output for problems, then exits
 ```text stderr
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 the configuration is missing
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 ```
 
 The first line is written by the standard library, in the language of the environment the program runs
-in. The second is your message. Because it goes to standard error, a user who redirects the program's
+in. The second is your message. The third tells you how to see where the program was; the section on
+backtraces below shows it. Because it goes to standard error, a user who redirects the program's
 output to a file still sees it.
 
 ## Assertions
@@ -83,6 +85,7 @@ def main(): int {
 ```text stderr
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped — An assertion failed.
   --> main.sn:5:5
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 ```
 
 `main.sn:5:5` is the file, line and column of the failed assertion.
@@ -111,7 +114,49 @@ def main(): int {
 ```text stderr
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 division by zero at main.sn:5:12
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 ```
 
 `main.sn:5:12` is where `total / count` starts. An overflow reads `integer overflow at …`, and a
 position past the end `index 5 out of range for length 3 at …`.
+
+## Backtraces
+
+A message and a place say what went wrong. When the place is deep inside a helper, you also want to know
+how the program got there. Run it again with the environment variable `SULTANC_BACKTRACE` set to `1`:
+
+```sultan exit=1
+import std.process.panic;
+
+def check_port(port: int): int {
+    if (port > 65535) {
+        panic("the port does not fit in 16 bits");
+    };
+    return port;
+}
+
+def main(): int {
+    return check_port(70000) - 70000;
+}
+```
+
+```console
+$ SULTANC_BACKTRACE=1 ./server
+error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
+the port does not fit in 16 bits
+stack backtrace:
+   0: check_port
+              at main.sn:5:9
+   1: main
+              at main.sn:11:5
+```
+
+This is a *backtrace*: the functions that were running, the innermost first, each with the place it had
+reached. Frame 0 is where the program stopped; frame 1 is the call that led to it. Read it from the top
+until you reach code you wrote. With `SULTANC_BACKTRACE=full` the list also shows the standard library's
+own frames, the ones that print the report.
+
+The backtrace comes from the debug information the compiler writes into the program, so it names your
+functions even in an optimized build: a function the optimizer copied into its caller still has its own
+frame. [Errors](../reference/errors.md#backtraces) lists where backtraces are available.
+

@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-DROP-TARGET
+// نظير: tests/ar/language/destructors/reject_drop_impl_specialized.sn
+// A destructor is for every value of its type: an impl of Drop for
+// holder<int> alone would leave holder<bool> without it.
+struct holder<T> { value: T }
+impl Drop for holder<int> {
+    def drop(self: &mutable Self): unit { }
+}
+
+def main(): int { return 0; }

@@ -582,6 +582,49 @@ ends with `STATUS_STACK_OVERFLOW`), FreeBSD and the other Linux architectures (o
 layouts), WebAssembly and bare metal; a thread whose stack is not one of std's stack slots (once all 1024 are in
 use), a std.async task's stack, and a thread std.thread did not start.
 
+### Backtraces
+
+Under the report of a panic, an assertion or a runtime check, a program prints where it was, or how to make it
+say (`std.backtrace`, `library/std/backtrace/`). The environment variable `SULTANC_BACKTRACE` chooses:
+
+| Value | Output |
+|---|---|
+| unset, `0` | the note ``note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace`` |
+| `full` | the heading `stack backtrace:` and every frame |
+| any other value, `1` among them | the heading and the program's own frames |
+
+With `SULTANC_BACKTRACE=1`:
+
+```text
+error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
+index 5 out of range for length 2 at q.sn:1:36
+stack backtrace:
+   0: f
+              at q.sn:1:29
+   1: main
+              at q.sn:4:5
+```
+
+Each frame shows its number, its function and, on the next line, its file, line and column: for the innermost
+frame the statement that stopped, for the others the statement of the call that is running. The words follow the program's language
+(`أثر المكدس:` and `عند …` in Arabic) and come from `std.process.failure_text` (kinds 10, 11 and 12). The short form
+leaves out the frames of the report itself, before the frame that stopped (`std.backtrace`, the panic handler,
+`فشل_فحص_تشغيل`, the assertions, `إنهيار`), and every frame after `main` (`الرئيسية`); `full` keeps them, with the
+process entry as `<unknown>`.
+
+- **Native programs** walk their own stack. `التقط_سياق_المستدعي` (`std.backtrace.capture`) gets a fixed body on each
+  backend, bound by the MSIR fact `caller_context`: on x86-64 it stores the caller's stack pointer after the return,
+  the return address and `rbp`; on AArch64 `sp`, `x30` and `x29`. From there std unwinds with the call-frame
+  information of `.debug_frame` (DWARF 5, section 6.4), or of `.eh_frame` in the LLVM backend's executables, read
+  from `/proc/self/exe`, and names each return address
+  minus one with the functions of `.debug_info` and the line table of `.debug_line`. An address inside an inlined
+  call (`DW_TAG_inlined_subroutine`) shows one frame per inlined function, the innermost first, each placed at the
+  call of the next one in, so a backtrace of an optimized program shows the same functions as one built with `-O0`.
+- **The interpreter** answers `صف_إطار_المفسر` (MSIR fact `interpreter_frame`) from its own frames, one fact at a
+  time (`compiler/interpreter/execution/threads.sn`, `حقيقة_إطار_أثر_مضيف`): each frame's site names its function
+  and place, and the scopes of its debug location give the inlined calls it is inside, as the native frames do.
+- A frame whose function the debug information does not name shows `<unknown>`, without a place.
+
 ## Runtime failures of a program
 
 A program prints why it ends through one path, `std.process.failure` (`library/std/process/failure.sn`), for native
@@ -616,6 +659,12 @@ A value is a BCP 47 tag (`en-US`) or a POSIX locale (`ar_SA.UTF-8`, `de_DE@euro`
 locale whose primary language is `ar` gives Arabic frames, and any other language gives English. An empty value, `C`,
 `C.…`, `POSIX` and a value that is not a language tag carry no language, and the next source is read, so a
 `LANG=C.UTF-8` CI machine falls through to the compiled language.
+
+### `main` returning nothing
+
+`def main(): unit` (`عرف الرئيسية(): فراغ`) exits with status 0 when it returns. The program then starts at a
+function that calls it and answers 0 (`غلف_بدء_بلا_ناتج_مسير`, `compiler/msir/codegen/module_builder.sn`), so every
+backend's process entry receives an integer status, as for `main(): int`.
 
 ### `main` returning an error
 
@@ -708,6 +757,10 @@ The tests come in Arabic and English pairs, and the English one spells `?`.
 - `tests/{ar,en}/ispeak/check_program_failure_text.sn` checks the words module against the compiler's rendering.
 
 ## Not yet supported
+
+- Backtraces of native programs read Linux and Android executables on x86-64 and AArch64. Other systems have no
+  reader: there a backtrace shows its heading and no frames. A stack overflow's report has neither the note nor a
+  backtrace, as it is written from a signal handler.
 
 - Catalog files, translation tools and `.ar()`-style sugar are out of scope.
 - The payload of the frame `main` prints is `صف_فشل`, the author's messages. Printing it with `صف_فشل_بلغة` and the

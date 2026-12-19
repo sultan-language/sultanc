@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COPY-WITH-DROP
+// نظير: tests/ar/language/destructors/reject_copy_with_drop.sn
+// Every copy of a Copy value would run the destructor, so a type that
+// implements Drop is not Copy.
+@@derive(Copy, Clone)
+struct token { id: int }
+impl Drop for token {
+    def drop(self: &mutable Self): unit { }
+}
+
+def main(): int { return 0; }

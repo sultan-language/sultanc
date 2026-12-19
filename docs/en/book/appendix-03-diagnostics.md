@@ -138,6 +138,8 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-DERIVE-REQUIRES` | A derived trait may need another: Copy needs Clone. List both, @@derive(Copy, Clone), or implement the other one. |
 | `SULTANC-DERIVE-TARGET` | @@derive generates impls from a declaration's fields or constructors, which only a struct or an enum has. |
 | `SULTANC-DERIVE-UNKNOWN` | @@derive implements a trait from a type's members. It derives Eq, PartialEq, Ord, PartialOrd, Copy, Clone and Debug. |
+| `SULTANC-DROP-EXPLICIT-CALL` | A destructor runs once, where its value is destroyed. Calling drop by name would run it twice. Call release(x) to destroy x early. |
+| `SULTANC-DROP-MOVE-OUT` | A type that implements Drop gives its whole value to its destructor, so no member or payload moves out of it. Borrow the member, clone it, or swap a new value into it. |
 | `SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED` | A dyn type fixes every associated type of its trait and of its supertraits: dyn Source<Item = int>. |
 | `SULTANC-DYN-BY-VALUE` | A dyn value has no size known when the program is compiled. Hold it behind a reference or a box: &dyn Shape, box dyn Shape. |
 | `SULTANC-DYN-NOT-AUTO-TRAIT` | After its trait a dyn type names only auto traits, which a type holds through its structure: dyn Job + Send. |
@@ -146,6 +148,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-DYN-SIZED-METHOD` | A method marked where Self: Sized is not in the table of a dyn type. Call it on a value of a type with a size. |
 | `SULTANC-IMPL-AUTO-TRAIT` | Send, Sync and Detached hold through a type's members. Where they do not, unsafe impl adds one: its author vouches for what the type's raw pointers reach. |
 | `SULTANC-IMPL-DUPLICATE` | A type implements a trait once, so each call of the trait's methods selects one function. |
+| `SULTANC-IMPL-DROP-TARGET` | A destructor runs for every value of its type. Implement Drop for the struct or enum itself, with its own type parameters as the arguments and no bounds. |
 | `SULTANC-IMPL-MISSING-METHOD` | An impl of a trait defines every method the trait gives no default body. |
 | `SULTANC-IMPL-MISSING-TYPE` | An impl of a trait defines each associated type the trait declares, once: type Output = vec2;. |
 | `SULTANC-IMPL-NAME-CONFLICT` | A type's fields, constructors and methods have distinct names. Rename the method. |

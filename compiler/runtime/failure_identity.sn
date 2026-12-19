@@ -30,4 +30,10 @@
     // (std/os/stack_overflow.sn; the interpreters' call-depth limit). No
     // place: the report is written from a signal handler.
     فيض_المكدس,
+    // The note under a panic's report when no backtrace is shown, naming the
+    // environment variable that shows one (std.backtrace.print), and the
+    // heading of a backtrace that is shown, and the place of one of its frames.
+    ملاحظة_أثر_المكدس,
+    عنوان_أثر_المكدس,
+    موضع_إطار_أثر,
 }

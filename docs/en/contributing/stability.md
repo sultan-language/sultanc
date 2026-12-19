@@ -71,7 +71,7 @@ until then the 0.x rules above apply. When editions exist:
 
 ## Steps to 1.0
 
-1. **Language completeness.** User-defined destructors and closures that can borrow or own text and vectors.
+1. **Language completeness.** Closures that can borrow or own text and vectors.
 2. **Specification.** Every rule the checks enforce is written down in `docs/*/reference/`, and every
    section has tests in both languages.
 3. **Standard library review.** Each std module's names and signatures are reviewed once, in both

@@ -340,6 +340,9 @@
     | معرف_تشخيص.خيط_التقاط_استعارة -> { أرجع «a function value that must hold no borrow captures one»; }
     | معرف_تشخيص.تنفيذ_سمة_تلقائية -> { أرجع «an auto trait is implemented without `unsafe impl`»; }
     | معرف_تشخيص.تنفيذ_خطر_غير_مطابق -> { أرجع «`unsafe impl` does not match the trait's declaration»; }
+    | معرف_تشخيص.تنفيذ_إسقاط_غير_صالح -> { أرجع «`impl Drop` is not for a struct or an enum as declared»; }
+    | معرف_تشخيص.استدعاء_إسقاط_صريح -> { أرجع «a destructor cannot be called by name»; }
+    | معرف_تشخيص.نقل_من_ذي_إسقاط -> { أرجع «a member cannot be moved out of a value whose type implements `Drop`»; }
     | معرف_تشخيص.سمة_تلقائية_محجوزة -> { أرجع «`auto trait` is reserved to core»; }
     | معرف_تشخيص.عالمي_متغير_خارج_الخطر -> { أرجع «a writable module variable is used outside `unsafe`»; }
     | معرف_تشخيص.خيط_نطاق_هارب -> { أرجع «a scope's handle leaves the `scope` call»; }

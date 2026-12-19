@@ -1,0 +1,50 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// خرج-قياسي: published 200
+// نظير: tests/ar/stdlib/behavior/atomic_release_acquire_threads.sn
+// Message passing with release and acquire (docs/en/reference/concurrency.md):
+// a thread writes the payload with a relaxed store, then publishes it with a
+// release store of the flag; the main thread spins on an acquire load of the
+// flag and must then see the payload. The relaxed payload store and load are
+// plain MOV / LDR and STR, so only the release-acquire pair orders them.
+import std.io.print;
+import std.text.number;
+import std.thread.thread;
+import std.sync.arc;
+import std.sync.atomic;
+import std.intrinsics.intrinsics;
+
+def publish(data: &arc<atomic_u64>, flag: &arc<atomic_u64>, value: u64): unit {
+    atomic_u64_store(arc_get(data), value, memory_ordering.relaxed());
+    atomic_u64_store(arc_get(flag), 1 as u64, memory_ordering.release());
+}
+
+def start(data: &arc<atomic_u64>, flag: &arc<atomic_u64>, value: u64): option join_handle {
+    let my_data: arc<atomic_u64> = arc_clone(data);
+    let my_flag: arc<atomic_u64> = arc_clone(flag);
+    match spawn(fn(): unit -> publish(&my_data, &my_flag, value)) with
+    | result.ok(h) -> { return option.some(h); }
+    | result.err(_) -> { return option.none(); };
+}
+
+def main(): i32 {
+    let seen: mutable int = 0;
+    let round: mutable u64 = 1;
+    while (round <= (200 as u64)) {
+        let data: arc<atomic_u64> = arc_new(atomic_u64_new(0 as u64));
+        let flag: arc<atomic_u64> = arc_new(atomic_u64_new(0 as u64));
+        let handle: mutable join_handle;
+        match start(&data, &flag, round * (3 as u64)) with
+        | option.some(h) -> { handle := h; }
+        | option.none -> { return 1; };
+        while (atomic_u64_load(arc_get(&flag), memory_ordering.acquire()) == (0 as u64)) { spin_hint(); }
+        if (atomic_u64_load(arc_get(&data), memory_ordering.relaxed()) != round * (3 as u64)) { return 2; };
+        join(&mutable handle);
+        seen := seen + 1;
+        round := round + (1 as u64);
+    }
+    print("published ");
+    print(int_to_text(seen));
+    return 0;
+}

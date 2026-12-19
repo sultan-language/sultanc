@@ -1,0 +1,48 @@
+استورد compiler.runtime.atomic_ordering;
+استورد compiler.runtime.primitive_identity;
+استورد compiler.msir.intermediate_representation.module;
+استورد compiler.msir.intermediate_representation.value;
+
+// The memory ordering an atomic primitive's operand asks for, read by every
+// code generator (x86-64, ARM64, LLVM; runtime/atomic_ordering.sn). The
+// operand is a constant at every call std makes (core.sync.atomic chooses
+// the primitive call per ordering, as LLVM's immarg orderings are constant
+// in the IR); an operand that is not a constant, or not a valid code, is
+// given seq_cst, the strongest ordering, which is always sound. So is a
+// constant the access cannot have (one the optimizer folded from a value
+// the type checker could not see): no backend ever meets a release load,
+// an acquire store or a relaxed fence.
+عام عرف ترتيب_ذري_لمعامل_مسير(
+    المسير: &سياق_مستهلك_مسير,
+    البدائي: هوية_بدائي_مترجم,
+    الحجج: &متجه معرف_قيمة_مسير,
+    الفهرس: طبيعي
+): ترتيب_ذري {
+    إذا (الفهرس >= (الطول(*الحجج) مثل طبيعي)) { أرجع ترتيب_ذري.تسلسلي(); };
+    ليكن الوصول: وصول_ذري;
+    طابق وصول_معامل_ترتيب_ذري(البدائي, الفهرس) مع
+    | اختياري.لا_شيء -> { أرجع ترتيب_ذري.تسلسلي(); }
+    | اختياري.موجود(و) -> { الوصول := و; };
+    طابق ثابت_صحيح_لقيمة_مسير(المسير, (*الحجج)[الفهرس]) مع
+    | اختياري.لا_شيء -> { أرجع ترتيب_ذري.تسلسلي(); }
+    | اختياري.موجود(الرمز) -> {
+        طابق ترتيب_ذري_من_رمز(الرمز & 0xFFFFFFFF) مع
+        | اختياري.موجود(الترتيب) -> {
+            إذا (ترتيب_ذري_صالح_للوصول(الوصول, الترتيب)) { أرجع الترتيب; };
+            أرجع ترتيب_ذري.تسلسلي();
+        }
+        | اختياري.لا_شيء -> { أرجع ترتيب_ذري.تسلسلي(); };
+    };
+}
+
+// A compare-exchange's success and failure orderings merged into the one
+// ordering its single instruction performs (operands 3 and 4).
+عام عرف ترتيب_مقارنة_ذرية_لمعاملات_مسير(
+    المسير: &سياق_مستهلك_مسير,
+    الحجج: &متجه معرف_قيمة_مسير
+): ترتيب_ذري {
+    أرجع ترتيب_مقارنة_ذرية_مدمج(
+        ترتيب_ذري_لمعامل_مسير(المسير, هوية_بدائي_مترجم.ذري_قارن_وبدل(), الحجج, 3),
+        ترتيب_ذري_لمعامل_مسير(المسير, هوية_بدائي_مترجم.ذري_قارن_وبدل(), الحجج, 4)
+    );
+}

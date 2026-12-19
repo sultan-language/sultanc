@@ -395,7 +395,9 @@ implementations](#derived-implementations)) or a written impl, `impl Copy for po
 `Copy` requires every field and payload to be `Copy` (`SULTANC-COPY-FIELD-NOT-COPY`), the bounds of a
 generic impl included: `impl<T: Copy> Copy for pair<T> { }` makes a field of type `T` `Copy`. A member
 that owns memory is `SULTANC-COPY-WITH-DROP`: a copy would share its memory, so such a type implements
-`Clone` instead. `Copy` requires `Clone` as any supertrait does (`SULTANC-IMPL-SUPERTRAIT-MISSING`).
+`Clone` instead. A type that implements `Drop` is never `Copy`, which is also `SULTANC-COPY-WITH-DROP`: each copy would
+run its destructor ([Destructors](ownership.md#destructors)). `Copy` requires `Clone` as any supertrait does
+(`SULTANC-IMPL-SUPERTRAIT-MISSING`).
 
 `clone(&x)` / `استنسخ(&س)` is `clone<T: Clone>(value: &T): T`, which calls `Clone.clone`; `x.clone()` and
 `Clone.clone(&x)` call the same method. For a struct or an enum that implements `Clone` the call is a

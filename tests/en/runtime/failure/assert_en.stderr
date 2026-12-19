@@ -1,3 +1,4 @@
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped — An assertion failed.
   --> tests/en/runtime/failure/assert_en.sn:18:5
 يجب أن يكون الحجم موجبا
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace

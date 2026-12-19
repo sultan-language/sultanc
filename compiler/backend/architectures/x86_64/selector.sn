@@ -5,6 +5,8 @@
 استورد compiler.backend.codegen.selection_contract;
 استورد compiler.backend.codegen.allocation_contract;
 استورد compiler.backend.codegen.division_by_constant;
+استورد compiler.backend.codegen.atomic_ordering;
+استورد compiler.runtime.atomic_ordering;
 استورد compiler.backend.abi.abi_model;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.backend.layout.alignment;
@@ -1933,9 +1935,15 @@
     | نتيجة_تخطيط_قيمة_للاختيار.أخفق(_) -> { أرجع اختياري.لا_شيء(); };
 }
 
-// Atomic primitives: one machine sequence each (encoder.sn). Every ordering
-// is given sequentially consistent strength: x86 loads are already acquire,
-// read-modify-writes are LOCKed, and stores use XCHG.
+// Atomic primitives: one machine sequence each (encoder.sn), per ordering as
+// LLVM's X86 lowering does on a TSO machine (llvm/docs/Atomics.rst,
+// X86ISelLowering.cpp LowerATOMIC_FENCE / lowerAtomicArith): every load is a
+// plain MOV (x86 loads are already acquire); read-modify-writes and
+// compare-exchange are LOCKed whatever their ordering; a seq_cst store is an
+// XCHG (its implied LOCK orders it before later loads), a relaxed or
+// release store a plain MOV; a seq_cst fence is MFENCE, and an acquire,
+// release or acq_rel fence emits nothing (the instruction order the selector
+// keeps is the compiler barrier it needs).
 عرف ألحق_بدائي_ذري_إكس(
     حقائق_الخلفية: &سياق_استعلام_اختيار_خلفية,
     المسير: &سياق_مستهلك_مسير,
@@ -1949,7 +1957,9 @@
     ليكن العدد: طبيعي = الطول(*الحجج) مثل طبيعي;
     طابق البدائي مع
     | هوية_بدائي_مترجم.سياج_ذاكرة -> {
-        ألحق_تعليمة_إكس_للاختيار(التعليمات, تعليمة_إكس_ستة_وثمانون_أربعة_وستون.سياج_إكس());
+        إذا (ترتيب_ذري_تسلسلي(ترتيب_ذري_لمعامل_مسير(المسير, البدائي, الحجج, 0))) {
+            ألحق_تعليمة_إكس_للاختيار(التعليمات, تعليمة_إكس_ستة_وثمانون_أربعة_وستون.سياج_إكس());
+        };
         أرجع اختياري.لا_شيء();
     }
     | هوية_بدائي_مترجم.ذري_خزن -> {
@@ -1957,9 +1967,21 @@
         طابق بتات_قيمة_ذرية_إكس(حقائق_الخلفية, المسير, الهدف, سجل_التخطيط, (*الحجج)[1]) مع
         | اختياري.لا_شيء -> { أرجع اختياري.موجود(خطأ_اختيار_إكس_ستة_وثمانون_أربعة_وستون.نوع_غير_مدعوم()); }
         | اختياري.موجود(البتات) -> {
-            ألحق_تعليمة_إكس_للاختيار(التعليمات, تعليمة_إكس_ستة_وثمانون_أربعة_وستون.ذري_خزن_إكس(
-                سجل_إكس_لقيمة_مسير((*الحجج)[0]), سجل_إكس_لقيمة_مسير((*الحجج)[1]), البتات
-            ));
+            إذا (ترتيب_ذري_تسلسلي(ترتيب_ذري_لمعامل_مسير(المسير, البدائي, الحجج, 2))) {
+                ألحق_تعليمة_إكس_للاختيار(التعليمات, تعليمة_إكس_ستة_وثمانون_أربعة_وستون.ذري_خزن_إكس(
+                    سجل_إكس_لقيمة_مسير((*الحجج)[0]), سجل_إكس_لقيمة_مسير((*الحجج)[1]), البتات
+                ));
+            } وإلا {
+                // A relaxed or release store: an aligned MOV is atomic and,
+                // under TSO, already a release.
+                ليكن عنوان_الخزن: عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون = {
+                    الأساس: اختياري.موجود(سجل_إكس_لقيمة_مسير((*الحجج)[0])),
+                    الفهرس: اختياري.لا_شيء(), الموضع: اختياري.لا_شيء(), المقياس: 1, الإزاحة: 0
+                };
+                ألحق_تعليمة_إكس_للاختيار(التعليمات, تعليمة_إكس_ستة_وثمانون_أربعة_وستون.تخزين_إكس(
+                    سجل_إكس_لقيمة_مسير((*الحجج)[1]), عنوان_الخزن, البتات / 8
+                ));
+            };
         };
         أرجع اختياري.لا_شيء();
     }

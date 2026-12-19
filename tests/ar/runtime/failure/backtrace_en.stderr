@@ -1,0 +1,9 @@
+error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
+index 5 out of range for length 3 at tests/ar/runtime/failure/backtrace_en.sn:14:10
+stack backtrace:
+   0: الداخلية
+              at tests/ar/runtime/failure/backtrace_en.sn:14:5
+   1: الوسطى
+              at tests/ar/runtime/failure/backtrace_en.sn:18:5
+   2: الرئيسية
+              at tests/ar/runtime/failure/backtrace_en.sn:23:5

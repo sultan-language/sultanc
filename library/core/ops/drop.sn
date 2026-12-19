@@ -1,0 +1,21 @@
+// std.ops.drop (المكتبة.عوامل.إسقاط): code that runs when a value is destroyed
+// (docs/en/reference/ownership.md, "Destructors"). The compiler knows the
+// trait by this module's key and its name
+// (compiler/frontend/types/language_traits.sn), and every module names it
+// without an import. Its method `أسقط` is `drop` in English.
+//
+// A struct or an enum implements it with an impl of its own. When a value of
+// the type is destroyed (its owner leaves scope, is assigned over, or is
+// released), the compiler calls `drop` with exclusive access to the value,
+// then destroys its fields in declaration order (a variant's payloads in
+// order). A type that implements it moves on every read and is never `Copy`.
+// A program never calls the method itself: `release(x)` destroys a value
+// early.
+//
+// This module joins every program (frontend/semantic_pipeline.sn,
+// حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
+
+عام سمة إسقاط {
+    عرف أسقط(هذا: &متغير الذات): فراغ;
+}
+عام مرادف Drop = إسقاط;

@@ -105,12 +105,13 @@ or modules of other tests.
 | `// اختبار: رفض` | reject: `check` must fail |
 | `// اختبار: تشغيل` | run: build, run on the host, compare |
 | `// اختبار: تفاضلي` | differential: a run test whose interpreted run must also agree with the native one |
+| `// اختبار: تفاعلي` | interactive: the file is the standard input of an interactive session (`sultanc repl`) |
 | `// أهداف: arm64-darwin,x86_64-linux` | targets the test is built for; the runner knows these two |
 | `// خروج: N` | expected exit status (default 0; 1 for a reject test) |
 | `// تشخيص: SULTANC-…` | expected diagnostic code of a reject test, or the warning an accept test must report |
 | `// خرج-تشخيص-عربي: <file>`, `// خرج-تشخيص-إنجليزي: <file>` | the exact human output of `check --lang ar\|en --color never`, stored in that file beside the test |
 | `// خرج-قياسي: <text>`, `// خطأ-قياسي: <text>` | expected standard output or error of the run; `<فارغ>` means empty |
-| `// خطأ-قياسي-ملف: <file>` | the exact standard error of the run, stored in a file beside the test |
+| `// خرج-قياسي-ملف: <file>`, `// خطأ-قياسي-ملف: <file>` | the exact standard output or error of the run, stored in a file beside the test |
 | `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted; several are separated by spaces (`NAME=value OTHER=value`) |
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
@@ -140,6 +141,15 @@ interpreter (`sultanc interpret`). The status must equal the expected status and
 standard output must be identical. With `// تفاضلي: نعم`, standard error must be identical too. These
 tests are the CI subset of the interpreter-versus-native comparison; the full sweep is
 `tools/tests/interp_sweep.sh` ([Interpreter](../internals/interpreter.md)).
+
+An interactive test gives the whole file, its header included, as standard input to
+`sultanc --lang en|ar repl` (the language of its `tests/en/` or `tests/ar/` tree;
+[Interactive sessions](../reference/command-line.md#interactive-sessions)). Standard input is a file, not a
+terminal, so the session prints no prompts and shows only what its inputs print: the test compares the
+exit status, the expected outputs, and the code named by `تشخيص`, which one of the session's diagnostics
+must print on standard error. It does not compare the rest of standard error, which names the session's
+temporary program. Prompts and line editing need a terminal and are not covered. An interactive pair is two
+sessions, each checked on its own, and the interp mode leaves interactive tests out.
 
 ### Arabic and English pairs
 

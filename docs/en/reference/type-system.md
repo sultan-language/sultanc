@@ -576,7 +576,8 @@ Detached`, and the conversion of a closure literal to that type checks every cap
 | a value whose type holds a raw pointer (`*T`, `*mutable T`, anywhere inside records, enums, tuples, options, results, vectors or boxes), unless the type has an `unsafe impl Send` | rejected: it is not `Send` | `SULTANC-THREAD-NOT-SEND` |
 | a value whose type holds a borrowed reference or a slice (`&T`, `&mutable T`, `[] T`) | rejected: it is not `Detached`, the thread may outlive the borrowed storage | `SULTANC-THREAD-BORROW-CAPTURE` |
 | a writable module variable named in the closure body, outside an unsafe block | rejected: using one is an unsafe operation anywhere ([Concurrency](concurrency.md#writable-module-variables)) | `SULTANC-SAFETY-MUTABLE-GLOBAL` |
-| plain values, owned values, function values, std.sync handles, type parameters | accepted | none |
+| plain values, owned values, std.sync handles, type parameters, function values whose type names `Detached` | accepted | none |
+| a function value whose type does not name `Detached` | rejected: its type does not promise that it holds no borrow | `SULTANC-THREAD-BORROW-CAPTURE` |
 
 The older check of the closure literal at the call (`SULTANC-THREAD-CAPTURE-RAW-POINTER`,
 `SULTANC-THREAD-CAPTURE-REFERENCE`, `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED`) was removed when the

@@ -9,7 +9,9 @@
 // reference and arithmetic on loop-invariant values, a loop that never
 // runs, a loop that appends to the vector it reads (its length changes, so
 // it is read again each time), and nested loops each give the same results
-// moved as not, compiled and interpreted.
+// moved as not, compiled and interpreted. An element address that only the
+// loop's own reads and writes use (a[i] in the inner loop) stays with them,
+// for the access to take it into its addressing mode.
 
 def scaled_sum(v: &vector int, k: int, n: int): int {
     let s: mutable int = 0;
@@ -44,6 +46,20 @@ def nested(v: &vector int, n: int): int {
     return s;
 }
 
+def pair_sums(a: &mutable vector int): int {
+    let i: mutable int = 0;
+    while (i < 3) {
+        let j: mutable int = i + 1;
+        while (j < 3) {
+            (*a)[i] := (*a)[i] + (*a)[j];
+            (*a)[j] := (*a)[j] - 1;
+            j := j + 1;
+        }
+        i := i + 1;
+    }
+    return (*a)[0] + (*a)[1] + (*a)[2];
+}
+
 def main(): int {
     let v: vector int = [2, 3];
     let a: int = scaled_sum(&v, 2, 3);
@@ -51,6 +67,9 @@ def main(): int {
     let w: mutable vector int = [7];
     let g: int = grows(&mutable w);
     let n: int = nested(&v, 3);
+    let u: mutable vector int = [1, 2, 3];
+    // [1, 2, 3] becomes [6, 3, 1]
+    let p: int = pair_sums(&mutable u);
     // a = 3 * 6 + (2 + 3 + 2) = 25; 25 + 0 + 5 + 9 = 39, w[1] = 0, w[4] = 3
-    return a + none + g + n + w[1] + w[4];
+    return a + none + g + n + w[1] + w[4] + p - 10;
 }

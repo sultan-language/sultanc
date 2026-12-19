@@ -41,6 +41,7 @@ FAIL one_result: exit status 1
     --> /projects/finder/src/search.sn:12:5
     note: the test is declared at /projects/finder/src/search.sn:9:5
     error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped — An assertion failed.
+    note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 
 test result: FAILED. passed: 0; failed: 1; filtered out: 0
 error: test failed; to rerun pass "--lib"

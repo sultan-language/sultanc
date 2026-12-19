@@ -1,0 +1,13 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: started
+// نظير: tests/ar/language/surface/main_unit.sn
+// A main that returns nothing exits with status 0 (docs/en/reference/errors.md,
+// "main returning nothing"): the program starts at a function that calls it
+// and answers 0, on every backend and in the interpreter.
+import std.io.print;
+
+def main(): unit {
+    print("started");
+}

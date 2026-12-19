@@ -508,6 +508,7 @@
     | سبب_تشخيص.سبب_نوع_تعبير_ليس_قابل_للاستدعاء -> { أرجع «The expression is not a callable function or value»; }
     | سبب_تشخيص.سبب_نوع_غير_صحيح_نمط -> { أرجع «The pattern does not fit the type of the value being matched»; }
     | سبب_تشخيص.سبب_نوع_غير_صحيح_بدائي_حجة_نوع -> { أرجع «A built-in operation received an argument of a type it does not accept»; }
+    | سبب_تشخيص.سبب_نوع_ترتيب_ذري_غير_صالح -> { أرجع «An atomic operation received a memory ordering it cannot have: a load cannot release, a store cannot acquire, a fence cannot be relaxed, and a compare-exchange failure ordering cannot release or be stronger than its success ordering»; }
     | سبب_تشخيص.سبب_نوع_غير_صحيح_نوع_تعريف -> { أرجع «The type definition violates type-declaration requirements»; }
     | سبب_تشخيص.سبب_نوع_معتم_يحجب_نوعا_مرئيا -> { أرجع «A type with this name is visible here, so this declaration would stop aliasing it and declare an opaque type»; }
     | سبب_تشخيص.سبب_أمان_عدد_إلى_مؤشر_خام -> { أرجع «An integer converted to a raw pointer names memory the program never checked»; }

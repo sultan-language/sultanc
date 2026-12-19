@@ -64,7 +64,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | crypto | present | |
 | compression | partial | a bzip2 encoder; streaming (incremental) codecs |
 | http and tls | present | HTTP/3; HTTP/2 server push and priorities; WebSocket extensions (permessage-deflate) |
-| sync and threads | present | thread-locals; weaker atomic orderings; see [Concurrency](concurrency.md) |
+| sync and threads | present | thread-locals; see [Concurrency](concurrency.md) |
 | error | present | |
 
 ## process
@@ -277,6 +277,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | `std.chars.ascii` | ASCII digit, hex, letter and separator classification |
 | `std.chars.arabic` | Arabic letter, tashkeel, tatweel, Arabic-Indic digit and punctuation classification, and the search form of a letter ([Arabic text](arabic-text.md)) |
 | `std.debug.assert` | `assert` and `assert_with_message`: assertions that stay active in every build mode and stop the program like `panic` |
+| `std.backtrace.*` | the backtrace under a panic's report, chosen by `SULTANC_BACKTRACE`: `capture_backtrace`, `backtrace_frame`, `backtrace_style` ([Errors](errors.md#backtraces)) |
 | `std.fuzz.core` | a deterministic provider that maps input bytes to reproducible typed choices for fuzz targets (coverage and corpus scheduling belong to tooling) |
 | `std.testing.property` | property testing: seeded draws (uints, ints, floats, booleans, bytes, ASCII text, choices), a runner, and shrinking of a failing input to a small counterexample by shrinking the record of choices |
 | `std.meta.reflect` | size, alignment, field count and constructor count of a type, and a compile-time failure |

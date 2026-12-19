@@ -23,6 +23,15 @@
 استورد compiler.msir.intermediate_representation.attributes;
 استورد compiler.msir.intermediate_representation.metadata;
 
+// The `drop` of a struct or an enum with an impl of Drop, at one concrete
+// Type: the function its drop glue calls first, with an exclusive reference
+// to the dying value (ownership_glue.sn).
+@@اشتق(نسخ، استنساخ)
+عام بنية إسقاط_مستخدم_مسير {
+    النوع: معرف_نوع,
+    الدالة: معرف_دالة_مسير
+}
+
 عام بنية جدول_سمة_مسير {
     السمة: معرف_رمز,
     المعاملات: متجه معرف_نوع,
@@ -60,6 +69,12 @@
     // The STD task context switch (std.async): backends that can switch
     // stacks replace its body with their fixed save/restore routine.
     دالة_تبديل_سياق_المهام: اختياري معرف_دالة_مسير,
+    // std.backtrace's capture of its caller's machine context: backends
+    // replace its body with their fixed routine (اسم_التقاط_سياق_المستدعي_أساسي).
+    دالة_التقاط_سياق_المستدعي: اختياري معرف_دالة_مسير,
+    // std.backtrace's query of the interpreter's frames, which the
+    // interpreter answers itself (اسم_إطار_المفسر_أساسي).
+    دالة_إطار_المفسر: اختياري معرف_دالة_مسير,
     // The STD allocation-service providers (std os/allocation.sn) on targets
     // whose runtime has no C allocator. A program fact, like the exit
     // provider: backends call these definitions for the compiler's storage
@@ -105,6 +120,10 @@
     // trait reference holds, after its methods, one entry per upcast of that
     // reference, in this order.
     طلبات_الرفع_الديناميكي: متجه طلب_رفع_ديناميكي_مسير,
+    // The `drop` functions of the program's Types with an impl of Drop
+    // (إسقاط_مستخدم_مسير), which lowering instantiates and the ownership glue
+    // calls; no backend reads them.
+    الإسقاطات_المستخدمة: متجه إسقاط_مستخدم_مسير,
     // std's runtime-check report (std/process/runtime_check.sn,
     // فشل_فحص_تشغيل), when it is loaded: every failing integer operation and
     // bounds check calls it with its kind and source place
@@ -330,6 +349,8 @@
         دالة_بدء_البرنامج: (*القيمة).دالة_بدء_البرنامج,
         دالة_خروج_العملية: (*القيمة).دالة_خروج_العملية,
         دالة_تبديل_سياق_المهام: (*القيمة).دالة_تبديل_سياق_المهام,
+        دالة_التقاط_سياق_المستدعي: (*القيمة).دالة_التقاط_سياق_المستدعي,
+        دالة_إطار_المفسر: (*القيمة).دالة_إطار_المفسر,
         مزودات_تخصيص_الذاكرة: (*القيمة).مزودات_تخصيص_الذاكرة,
         دالة_تهيئة_الوحدة: (*القيمة).دالة_تهيئة_الوحدة,
         دوال_عدادات_التخصيص: انسخ_دوال_عدادات_مسير(&(*القيمة).دوال_عدادات_التخصيص),
@@ -339,6 +360,7 @@
         البيئات_الساكنة: انسخ_بيئات_ساكنة_مسير(&(*القيمة).البيئات_الساكنة),
         جداول_السمات: انسخ_جداول_سمات_مسير(&(*القيمة).جداول_السمات),
         طلبات_الرفع_الديناميكي: انسخ_طلبات_رفع_ديناميكي_مسير(&(*القيمة).طلبات_الرفع_الديناميكي),
+        الإسقاطات_المستخدمة: انسخ_إسقاطات_مستخدمة_مسير(&(*القيمة).الإسقاطات_المستخدمة),
         دالة_فشل_فحص_التشغيل: (*القيمة).دالة_فشل_فحص_التشغيل,
         دالة_تثبيت_تقرير_فيض_المكدس: (*القيمة).دالة_تثبيت_تقرير_فيض_المكدس,
         دالة_معالج_فيض_المكدس: (*القيمة).دالة_معالج_فيض_المكدس,
@@ -432,6 +454,16 @@
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
         ألحق(الناتج, انسخ_جدول_سمة_مسير(&(*القيمة)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_إسقاطات_مستخدمة_مسير(القيمة: &متجه إسقاط_مستخدم_مسير): متجه إسقاط_مستخدم_مسير {
+    ليكن الناتج: متغير متجه إسقاط_مستخدم_مسير = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, (*القيمة)[ف]);
         ف := ف + 1;
     }
     أرجع الناتج;

@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=en SULTANC_BACKTRACE=1
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: backtrace_en.stderr
+// نظير: tests/en/runtime/failure/backtrace_en.sn
+// A failed runtime check with SULTANC_BACKTRACE=1 (docs/en/reference/errors.md,
+// "Backtraces"): under the report, the heading and the program's frames, the
+// innermost first, each with the place it reached; the frames of the report
+// itself and those after main are left out. Native and interpreted agree.
+عرف الداخلية(القيم: متجه عدد, الموضع: عدد): عدد {
+    أرجع القيم[الموضع];
+}
+
+عرف الوسطى(القيم: متجه عدد): عدد {
+    أرجع الداخلية(القيم, 5);
+}
+
+عرف الرئيسية(): عدد {
+    ليكن القيم: متجه عدد = [10, 20, 30];
+    أرجع الوسطى(القيم);
+}

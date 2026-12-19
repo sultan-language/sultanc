@@ -296,7 +296,7 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    obligation is destroyed unconditionally, one that holds none there leaves nothing, and only one that holds it on
    some paths gets a boolean drop flag. A destruction is the `تحرير` primitive, rewritten into the type's glue.
 3. **Drop glue** (`ownership_glue.sn`, mirroring clone glue). One `(T) -> ()` MSIR function exists per owning type.
-   Aggregates drop their owning members. Tagged values dispatch on the tag and drop the payload. Vectors drop their
+   A struct or enum that implements `Drop` runs its `drop` first ([Destructors](#destructors)). Aggregates drop their owning members. Tagged values dispatch on the tag and drop the payload. Vectors drop their
    elements and then release the buffer. Text transfers its buffer to a byte vector and reuses the vector's drop
    body. Boxes drop the payload and then release the box cell. All release calls go through the canonical allocator
    provider (`مزودات_تخصيص_الذاكرة.التحرير`), which adapts a reference argument (a vector or text buffer's first
@@ -329,6 +329,40 @@ Destruction keeps the compiler's own working set small. Peak resident memory for
 Stage0 elaborates drops as well (`bootstrap/src/llvm/llvm_aggregates.c`, `llvm_values.c`, `llvm_patterns.c`): it
 destroys owned locals at scope exits, arm-local values and temporary match scrutinees. Stage1 therefore releases its
 own working data, and its peak stays within about 15% of Stage2's.
+
+## Destructors
+
+A struct or an enum can implement `Drop` (`إسقاط`), core's trait with one method,
+`drop(self: &mutable Self): unit`. Its `drop` runs once for each value of the type, where the value is destroyed:
+
+```
+struct handle { id: int }
+impl Drop for handle {
+    def drop(self: &mutable Self): unit { println("closed"); }
+}
+```
+
+- **When it runs.** Wherever the value is destroyed: its owner leaving scope (in reverse declaration order), a
+  `return`, `break` or `continue` that leaves the scope, an assignment that replaces the value, `release(x)`, the
+  end of the statement for a temporary, and the destruction of whatever holds it (a member, a payload, a vector
+  element, a box, a `box dyn`). A value that was moved out is not destroyed where it was moved from; one moved on
+  some paths only is destroyed through its drop flag.
+- **Order.** The type's `drop` runs first, with the whole value, then its members are destroyed in declaration
+  order (a payload for an enum), each running its own `drop` if its type has one.
+- **One implementation.** The drop glue of the type (`ownership_glue.sn`) calls the impl's `drop` for every
+  instance a program destroys (monomorphization requests it as it requests a vtable's methods), so the interpreter
+  and every backend run the same MSIR.
+
+The checks:
+
+| Code | Rejected |
+|---|---|
+| `SULTANC-DROP-EXPLICIT-CALL` | calling `drop` by name, as a method or through a path: it would run twice. `release(x)` destroys `x` early |
+| `SULTANC-DROP-MOVE-OUT` | moving a member or payload out of a value whose type implements `Drop`: a match binding, a returned member, a member of a temporary. Borrowing the member, copying a `Copy` member, `_` and a match on a reference are accepted |
+| `SULTANC-COPY-WITH-DROP` | `Copy` for a type that implements `Drop` |
+| `SULTANC-IMPL-DROP-TARGET` | an impl of `Drop` for anything but a struct or an enum, for some instances of a generic type only (`holder<int>`), or with bounds |
+
+Tests: `tests/*/language/destructors/`.
 
 ## Vector primitives
 
@@ -601,8 +635,10 @@ Unreachable match arms are accepted, and the self-hosted compiler warns about th
 
 ## Limitations
 
-- **Closures.** The ownership analysis admits only plain captures. A closure that needs an owned value takes it as a parameter, which
-  the closure body drops, or captures a closure value, which is counted and dropped by the environment's destructor.
+- **Closures.** A closure captures plain values, owned values (which move into its environment) and other function values. It
+  captures no reference or view, and no owned value that holds a borrow (a vector of references), because a function value
+  holds no borrow (`SULTANC-BORROW-REFERENCE-ESCAPE`); only a scope's or a scoped thread's closure does. A closure that needs a
+  borrow takes it as a parameter.
 
 ## See also
 

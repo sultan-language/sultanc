@@ -26,7 +26,8 @@ module intrinsics { ar: مضمنات };
 //   wait loop (x86-64 PAUSE, AArch64 YIELD; nothing where there is no hint).
 // - `سور_الاكتساب` / `fence_acquire`, `سور_الإطلاق` / `fence_release`,
 //   `سور_تسلسلي` / `fence_sequential`: memory fences (std.sync.atomic's
-//   ordering codes; every backend gives each sequentially consistent strength).
+//   ordering codes; x86-64 emits MFENCE only for the sequential one, ARM64
+//   DMB ISHLD for acquire and DMB ISH otherwise, LLVM the fence's ordering).
 // - `عداد_الدورات` / `cycle_counter`: the hardware tick counter (x86-64
 //   RDTSC, AArch64 CNTVCT_EL0), or `خطأ_عداد_الدورات.غير_متاح` /
 //   `cycle_counter_error.unavailable` on a target without one. Its unit is

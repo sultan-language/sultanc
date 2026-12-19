@@ -50,6 +50,8 @@
     // relocation numbering of the absolute and DWARF records.
     الآلة: طبيعي,
     النص: متجه ط8,
+    // sh_addralign of .text: the largest start alignment of its code.
+    محاذاة_النص: طبيعي,
     البيانات: متجه ط8,
     محاذاة_البيانات: طبيعي,
     الرموز: متجه رمز_إلف,

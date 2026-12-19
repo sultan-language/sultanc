@@ -144,6 +144,9 @@
 عام عرف نص_شرح_خيط_التقاط_استعارة(): نص { أرجع «A thread may outlive the frame that spawned it, so its closure must be Detached: it captures no reference or view. Move owned values in, or share an Arc.»; }
 عام عرف نص_شرح_تنفيذ_سمة_تلقائية(): نص { أرجع «Send, Sync and Detached hold through a type's members. Where they do not, unsafe impl adds one: its author vouches for what the type's raw pointers reach.»; }
 عام عرف نص_شرح_تنفيذ_خطر_غير_مطابق(): نص { أرجع «An unsafe trait states a promise the compiler cannot check, and each of its impls is written unsafe impl. An impl of any other trait is written without unsafe.»; }
+عام عرف نص_شرح_تنفيذ_إسقاط_غير_صالح(): نص { أرجع «A destructor runs for every value of its type. Implement Drop for the struct or enum itself, with its own type parameters as the arguments and no bounds.»; }
+عام عرف نص_شرح_استدعاء_إسقاط_صريح(): نص { أرجع «A destructor runs once, where its value is destroyed. Calling drop by name would run it twice. Call release(x) to destroy x early.»; }
+عام عرف نص_شرح_نقل_من_ذي_إسقاط(): نص { أرجع «A type that implements Drop gives its whole value to its destructor, so no member or payload moves out of it. Borrow the member, clone it, or swap a new value into it.»; }
 عام عرف نص_شرح_سمة_تلقائية_محجوزة(): نص { أرجع «Only core declares auto traits: Send, Sync and Detached, which the compiler proves from a type's structure. Declare an ordinary trait instead.»; }
 عام عرف نص_شرح_عالمي_متغير_خارج_الخطر(): نص { أرجع «Any thread may reach a writable module variable through any call. Access it inside unsafe, saying why it is single-threaded, or make it an atomic.»; }
 عام عرف نص_شرح_خيط_نطاق_هارب(): نص { أرجع «A thread_scope and its scoped_handle values live only inside the scope call, which joins every thread spawned in it before it returns.»; }
@@ -504,6 +507,9 @@
     | مفتاح_شرح.خيط_التقاط_استعارة -> { أرجع نص_شرح_خيط_التقاط_استعارة(); }
     | مفتاح_شرح.تنفيذ_سمة_تلقائية -> { أرجع نص_شرح_تنفيذ_سمة_تلقائية(); }
     | مفتاح_شرح.تنفيذ_خطر_غير_مطابق -> { أرجع نص_شرح_تنفيذ_خطر_غير_مطابق(); }
+    | مفتاح_شرح.تنفيذ_إسقاط_غير_صالح -> { أرجع نص_شرح_تنفيذ_إسقاط_غير_صالح(); }
+    | مفتاح_شرح.استدعاء_إسقاط_صريح -> { أرجع نص_شرح_استدعاء_إسقاط_صريح(); }
+    | مفتاح_شرح.نقل_من_ذي_إسقاط -> { أرجع نص_شرح_نقل_من_ذي_إسقاط(); }
     | مفتاح_شرح.سمة_تلقائية_محجوزة -> { أرجع نص_شرح_سمة_تلقائية_محجوزة(); }
     | مفتاح_شرح.عالمي_متغير_خارج_الخطر -> { أرجع نص_شرح_عالمي_متغير_خارج_الخطر(); }
     | مفتاح_شرح.خيط_نطاق_هارب -> { أرجع نص_شرح_خيط_نطاق_هارب(); }

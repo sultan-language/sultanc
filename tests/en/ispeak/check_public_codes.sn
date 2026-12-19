@@ -341,6 +341,9 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-TYPE-INDEX-NOT-WRITABLE");
     append(result, "SULTANC-TYPE-ORDER-PARTIAL");
     append(result, "SULTANC-TYPE-SIMD-SHAPE");
+    append(result, "SULTANC-IMPL-DROP-TARGET");
+    append(result, "SULTANC-DROP-EXPLICIT-CALL");
+    append(result, "SULTANC-DROP-MOVE-OUT");
     return result;
 }
 
@@ -674,6 +677,9 @@ def pinned_kinds(): vector string {
     append(result, "index-not-writable");
     append(result, "order-partial");
     append(result, "simd-shape");
+    append(result, "impl-drop-target");
+    append(result, "drop-explicit-call");
+    append(result, "drop-move-out");
     return result;
 }
 

@@ -729,7 +729,14 @@ with an identity of its own (a frame slot, a call or a store), and no checked op
 backends expand an overflow intrinsic back into the longhand test, with its (T, bool) pair read
 where it is made (above), so a header that makes such a pair or reads one (it continues a check's
 branch) keeps its loop as it is. Running after check removal keeps that pass reading a loop's test
-where the test dominates the body. The test is `tests/*/language/optimization/loop_rotation.sn`.
+where the test dominates the body. The preheader's copy of the test usually compares constants (the
+first value against the bound, `0 < 200`), and the flow simplification that follows folds it and
+drops the branch, as LLVM's LoopRotate folds a constant guard. An inner loop's guard compares
+constants only once the outer loop's blocks merge: a block parameter that one constant feeds on
+every edge then becomes that constant, which counts as a new constant, and the simplification rounds
+repeat until none appears, as SimplifyCFG iterates to a fixed point; nested loops no longer test
+`0 < 200` on every iteration of the loop around them. The test is
+`tests/*/language/optimization/loop_rotation.sn`.
 
 ### Block placement
 
@@ -743,6 +750,14 @@ in MSIR's order (the native encoders and the interpreter's assembler), so an ind
 path no longer sits inside its loop, and the check's branch falls through into the block that
 continues (`cmp; jae` to the end of the function instead of `cmp; jb; jmp` around the failure). A
 function whose entry is itself an exit is left as it is.
+
+Before the exits go last, a block whose only non-exit successor is entered from it alone (and is not
+the entry, and sits in the same loops) is placed right after it, so the jump between them becomes a
+fall-through; this is the chain LLVM's MachineBlockPlacement builds with `selectBestSuccessor`
+when a successor has no better layout predecessor. Then each loop is made contiguous, the smallest
+loop first: a block that lies between a loop's first and last block but is not in the loop moves to
+just after it, as LLVM's `buildLoopChains` keeps a loop's blocks together. A loop body then no longer
+jumps over an unrelated block on every iteration.
 
 ### Alias analysis
 
@@ -765,7 +780,9 @@ fact of its own in MSIR; it reads two kinds.
   characters and sequence headers are. A unique reference (`&mutable`) whose address the function
   keeps to itself is reached through no other address. A reference given to a direct call does not
   outlive the call when the call's result can hold no address and no other argument can keep one;
-  given as a shared reference to a frozen Type, the call does not write through it either.
+  given as a shared reference to a frozen Type, the call does not write through it either. An
+  argument that is the address of a slot or a global (the LLVM form types every address `*T`) keeps
+  an address only if its Type `T` can hold one, as a reference to `T` would.
 
 The facts cover what a slot or a parameter holds directly (a vector's header); memory behind an
 address read from it (the vector's elements) is memory read from memory.
@@ -801,10 +818,41 @@ and field addresses, field reads, float operations, conversions, integer operati
 division and remainder, the length and capacity of a value), and loads that nothing in the loop may
 write (alias analysis, above) from an address that is always valid: a frame slot, a module global,
 what a reference parameter refers to. A load through an address read from memory, such as a vector's
-element, stays, as the loop may not have run it. Global value numbering runs again on the functions
-that changed, so a load the preheader already had is reused. A vector's header and length, read
-through `&vector f64` or from a local nothing in the loop writes, are then read once before the loop.
-The test is `tests/*/language/optimization/loop_invariant_motion.sn`.
+element, stays, as the loop may not have run it. A compare stays with the branch that reads it:
+native code tests and branches in one place, and a bool held across the whole loop only costs a
+register (LLVM hoists it, then CodeGenPrepare sinks it back to its branch); trivial unswitching,
+below, moves the two out together. Likewise an element address that only the loop's own loads and
+stores use as their address, and that stay in the loop, stays with them: the access takes base, index
+and offset into its addressing mode for nothing, while each address held across the loop costs a
+register (CodeGenPrepare's address-mode sinking). In the n-body benchmark's inner loop ten such
+addresses were hoisted and spilled; kept in place, the program runs 6.5% fewer instructions
+(373.0M to 348.8M) and takes 0.0150 s instead of 0.0160 s. Global value numbering runs again on the functions that
+changed, so a load the preheader already had is reused. A vector's header and length, read through
+`&vector f64` or from a local nothing in the loop writes, are then read once before the loop. The
+test is `tests/*/language/optimization/loop_invariant_motion.sn`.
+
+### Trivial loop unswitching
+
+`compiler/msir/transformations/scalar/simple_loop_unswitch.sn` runs after loop-invariant code motion
+(every level but -O0), as LLVM's SimpleLoopUnswitch does its trivial unswitching
+(unswitchAllTrivialConditions, unswitchTrivialBranch): a branch on what the loop does not change,
+that leaves the loop on one side, is taken once where the loop is entered. The preheader branches
+on the condition to the exit or, through a new block laid out before the header, into the loop,
+and the branch inside the loop becomes a jump. The search starts at the header and follows jumps
+(and the jumps it makes) through blocks that do nothing but compute values, so taking the branch
+first changes nothing the program does; it stops at a branch on a constant and at the first branch
+it cannot unswitch. Inner loops go first, and a branch taken out of one may be taken out of the loop
+around it next; a loop without a preheader gets one, as LoopSimplify gives it. The exit's arguments
+must come from outside the loop, and no block reached from the exit may read a value of the loop
+directly: MSIR does not route a loop's values through exit parameters, as LLVM's LCSSA form does,
+so such a read is dominated only through the branch inside the loop. A compare of values from
+outside the loop that only the branch reads moves out with it. A checked operation's test moves
+with its operation: the overflow intrinsic, its bit and the branch to the cold block go to the end
+of the preheader, and the read of the result moves to the head of the new block, the one shape the
+native backends expand (above); motion leaves the intrinsic where it is. In the matrix benchmark the
+row offset `i * n`, with its overflow check, is computed once per row instead of once per inner
+iteration: 9% fewer instructions, 0.0128 s to 0.0108 s. The test is
+`tests/*/language/optimization/loop_unswitch.sn`.
 
 ### Index checks the dominating branches prove
 
@@ -1229,6 +1277,20 @@ last (block placement, above); within it, fall-through, inverted conditional
 branches and jump threading belong to each encoder: `شفّر_فرع_مخطط_ذراع` on AArch64 and
 `شفّر_فرع_مخطط_إكس` on x86-64, so a conditional branch whose edges carry no moves is never
 followed by a jump to the block laid out next. Coalesced edge moves make more edges move-free.
+
+Both encoders then align code as LLVM does (`compiler/backend/codegen/code_alignment.sn`): a
+function starts at the target's preferred function alignment, and a block of a natural loop whose
+layout predecessor does not branch to it, or enters the loop from outside, starts at the preferred
+loop alignment after no-op padding (LLVM's `alignMachineBlocks`). Without block frequencies an edge
+that enters a loop is rated cold relative to it and an edge inside a loop is not, which is LLVM's
+static estimate in the common case; so a block a slow path laid out after the loop jumps back to,
+entered on every iteration by falling through, takes no padding. The values are LLVM's: x86-64
+16 and 16 with no limit, padded with its multi-byte NOPs (`X86AsmBackend::writeNopData`, at most
+10 bytes each); ARM64 Linux functions 16 and loops 32 with at most 16 bytes of padding (its
+Neoverse N1-class values), padded with NOP words, the function then starting at 32 and `.text`
+aligned to it; ARM64 macOS and Windows align neither, as LLVM's Apple and generic cores. With the
+loop headers aligned, collatz runs within 6% at every code address (the same code ran between 0.12
+and 0.21 seconds before, by where its loop header fell).
 
 A bounds check loads the whole vector to take its length. When that load has no other use and the
 length call follows it, the native selectors read the length through the place

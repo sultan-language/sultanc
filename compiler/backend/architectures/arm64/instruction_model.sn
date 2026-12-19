@@ -4,6 +4,7 @@
 استورد compiler.backend.codegen.selection_contract;
 استورد compiler.backend.abi.abi_model;
 استورد compiler.runtime.primitive_identity;
+استورد compiler.runtime.atomic_ordering;
 استورد compiler.msir.intermediate_representation.value;
 
 // شروط AArch64 الحقيقية الناتجة من NZCV. هذه هوية ISA وليست محمول المقارنة المشترك.
@@ -343,16 +344,19 @@
     مقارنة_فوري_ذراع بنوع (معرف_سجل_افتراضي, طبيعي),
     ثبت_شرط_ذراع بنوع (معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون),
     فخ_ذراع,
-    // (operation, destination, address, operand, bits): the old value.
-    ذري_ذراع بنوع (عملية_ذرية_ذراع, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    // (destination, address, expected, new, bits): CASAL or an LDAXR/STLXR
-    // loop, the old value.
-    ذري_قارن_وبدل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    // (destination, address, bits): LDAR.
-    ذري_حمل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    // (address, value, bits): STLR.
-    ذري_خزن_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    سياج_ذراع,
+    // (operation, destination, address, operand, bits, ordering): the old
+    // value. The ordering picks the A/R bits of the LSE form, or the
+    // acquire/release halves of the exclusive pair (encoder.sn).
+    ذري_ذراع بنوع (عملية_ذرية_ذراع, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, ترتيب_ذري),
+    // (destination, address, expected, new, bits, merged ordering): CAS,
+    // CASA, CASL, CASAL or an exclusive-pair loop, the old value.
+    ذري_قارن_وبدل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, ترتيب_ذري),
+    // (destination, address, bits, ordering): LDR when relaxed, else LDAR.
+    ذري_حمل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, ترتيب_ذري),
+    // (address, value, bits, ordering): STR when relaxed, else STLR.
+    ذري_خزن_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, ترتيب_ذري),
+    // (ordering): DMB ISHLD for acquire, DMB ISH otherwise.
+    سياج_ذراع بنوع ترتيب_ذري,
     // std.intrinsics (encoder.sn ألحق_عملية_بتية_ذراع): (operation,
     // destination, value, rotation amount (the value again for the other
     // operations), the value's integer description). CLZ, RBIT with CLZ,

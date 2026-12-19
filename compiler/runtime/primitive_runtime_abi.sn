@@ -50,6 +50,31 @@
     أرجع الاسم;
 }
 
+// Canonical spelling of std.backtrace's capture of its caller's machine
+// context `(السياق: &متغير سياق_آلة_مستدعي)`: a record of three words, the
+// caller's stack pointer as it is after the call returns, the return address
+// and the frame-pointer register (rbp, x29). MSIR binds its unique public
+// definition as a program fact; the native and LLVM backends replace its
+// body with a fixed leaf routine that stores the three words (x86_64 System
+// V, arm64 AAPCS). Every other target, and the interpreter, keep the source
+// body, which stores nothing: a stack pointer of 0 means no machine frames.
+عام عرف اسم_التقاط_سياق_المستدعي_أساسي(): متجه ط8 {
+    ليكن الاسم: متجه ط8 = بايتات_من_نص(«التقط_سياق_المستدعي»);
+    أرجع الاسم;
+}
+
+// Canonical spelling of std.backtrace's query of the interpreter's frames
+// `(العمق: ط64, الحقل: ط64, الفهرس: ط64): ط64`. MSIR binds its unique public
+// definition as a program fact; the interpreter answers each call from its
+// own stack of frames (0 the frame that called the query): field 0 the byte
+// الفهرس of the frame's function name plus 1 (0 past its end), 1 the same of
+// its source file, 2 its line, 3 its column, 4 whether the frame exists.
+// Compiled code keeps the source body, which answers 0: no interpreter frames.
+عام عرف اسم_إطار_المفسر_أساسي(): متجه ط8 {
+    ليكن الاسم: متجه ط8 = بايتات_من_نص(«صف_إطار_المفسر»);
+    أرجع الاسم;
+}
+
 // ELF startup boundaries are linker-defined addresses, not STD services.
 // The executable entry walks these linker-owned ranges before الرئيسية.
 عام عرف اسم_بداية_منشئات_إلف_أساسي(): متجه ط8 {

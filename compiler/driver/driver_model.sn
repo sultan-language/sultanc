@@ -344,6 +344,9 @@
     إصدار,
     أهداف,
     شرح بنوع نص,
+    // `repl` / `تفاعلي`: an interactive session (driver/repl.sn); each input
+    // runs this process's other arguments with `run`.
+    تفاعلي,
     // `fmt`: the paths to format (none: standard input) and --check
     // (compiler/format/command.sn).
     تنسيق بنوع طلب_تنسيق,
@@ -425,6 +428,8 @@
     // `sultanc test` could not build the program (or a test is invalid):
     // the compilation's failure; exit status 2 for the program's own errors.
     فشل_بناء_اختبارات بنوع نتيجة_تجميع_مترجم,
+    // `repl` ended: its exit status, 0, or 1 when the session could not start.
+    جلسة_تفاعلية_منتهية بنوع طبيعي,
 }
 
 عام تعداد نتيجة_تحليل_استدعاء_مترجم {

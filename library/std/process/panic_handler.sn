@@ -2,7 +2,8 @@
 // core's إنهيار / panic does in a program that runs on an operating system.
 // It writes the iSpeak frame "the program stopped" in the program's language
 // with the message under it to standard error (std.process.failure, the one
-// runtime-failure path), then ends the process with status 1. The compiler
+// runtime-failure path), then what std.backtrace.print shows under a panic,
+// and ends the process with status 1. The compiler
 // loads it for every program that can panic on a target std supports, and
 // binds it by this file and name (msir/codegen/module_builder.sn), as it binds the
 // allocator's entry points, unless the program marks a handler of its own
@@ -16,6 +17,7 @@
 استورد عمليات.خروج;
 استورد عمليات.فشل;
 استورد نظام_التشغيل.انتظار_العنوان;
+استورد أثر_المكدس.طباعة;
 
 ليكن انهيار_العملية_جار: متغير ط32 = 0;
 مرادف قارن_وبدّل_علم_الانهيار = بدائي_ذري_قارن_وبدل;
@@ -31,6 +33,7 @@
         اخرج_من_البرنامج(1);
     } };
     اطبع_فشل_تشغيل(1, &الرسالة);
+    اطبع_أثر_الانهيار();
     اخرج_من_البرنامج(1);
 }
 

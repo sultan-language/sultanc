@@ -1,0 +1,8 @@
+// The root file of std.backtrace: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings"). An import may
+// use either name; both name one module.
+
+module style { ar: نمط };
+module dwarf { ar: دوارف };
+module capture { ar: التقاط };
+module print { ar: طباعة };

@@ -135,7 +135,12 @@
     // (`scoped_handle`).
     الدوال_المحدودة: متجه معرف_رمز,
     رؤوس_النطاق: متجه معرف_رمز,
-    رؤوس_المقابض: متجه معرف_رمز
+    رؤوس_المقابض: متجه معرف_رمز,
+    // The structs and enums with an impl of core's Drop (types/language_traits.sn):
+    // their heads, recorded as each impl is registered. A Drop impl covers
+    // every instance of its type, so the head decides (types/semantic_pipeline.sn,
+    // تحقق_تنفيذ_إسقاط).
+    رؤوس_الإسقاط: متجه معرف_رمز
 }
 
 // The function that is the method of the compiler's impl of the trait

@@ -92,17 +92,50 @@ they read and write the integer that a shared reference refers to. This is the o
 interior mutability. The frontend accepts a shared `&` to a
 32-bit, 64-bit or pointer-sized integer as the first operand.
 
-Every backend lowers the intrinsics to the architecture's atomic instructions at
-sequentially-consistent strength. The requested ordering is carried through, but the backends treat
-every ordering as `seq_cst`, which is always sound.
+Each intrinsic takes its memory ordering as a constant operand, as an LLVM atomic instruction carries
+its ordering (LangRef, "Atomic Memory Ordering Constraints"). The orderings are LLVM's: `relaxed` is
+LLVM's `monotonic`, then `acquire`, `release`, `acq_rel` and `seq_cst`. The `std.sync.atomic`
+functions take a `memory_ordering` value and choose the intrinsic call for it, so every call reaches
+the backend with a constant ordering. An operand that is not a constant is given `seq_cst`, which is
+always sound (`compiler/backend/codegen/atomic_ordering.sn`).
+
+Not every operation takes every ordering:
+
+| Operation | Allowed orderings |
+|---|---|
+| load | `relaxed`, `acquire`, `seq_cst` |
+| store | `relaxed`, `release`, `seq_cst` |
+| swap, fetch-add, fetch-and, fetch-or, fetch-xor | all five |
+| compare-exchange, success | all five |
+| compare-exchange, failure | `relaxed`, `acquire`, `seq_cst`, and no stronger than the success ordering's load part (`release` gives `relaxed`, `acq_rel` gives `acquire`) |
+| fence | `acquire`, `release`, `acq_rel`, `seq_cst` |
+
+The compare-exchange functions come in two forms: `atomic_u64_compare_exchange_with(cell, expected,
+new, success, failure)` (`قارن_وبدّل_بترتيبين_ط64`), with the two orderings apart, and
+`atomic_u64_compare_exchange(cell, expected, new, ordering)`, whose failure ordering is the strongest
+the success ordering allows (`strongest_failure_ordering`, `أقوى_ترتيب_فشل`). The same pair exists for
+`atomic_u32` and `atomic_usize`. Every compare-exchange returns the old value.
+
+A `std.sync.atomic` function given an ordering its operation cannot have panics, since the ordering is
+a run-time value: "there is no such thing as a release load", an acquire store, a relaxed fence, a
+release failure ordering, or "a failure ordering cannot be stronger than its success ordering". A
+constant ordering an intrinsic cannot have is a compile-time error in the standard library, the only
+code that calls the intrinsics: `SULTANC-TYPE-MISMATCH` with the reason `type.invalid-atomic-ordering`
+(`compiler/runtime/atomic_ordering.sn`, checked in `compiler/frontend/types/semantic_pipeline.sn`).
+
+Each backend emits what the ordering needs, as LLVM's code generators do:
 
 | Backend | Lowering |
 |---|---|
-| x86_64 (native and LLVM) | `LOCK XADD`, `XCHG`, `LOCK CMPXCHG` (and/or/xor as a `CMPXCHG` loop), `MFENCE` |
-| arm64 (LLVM; native Darwin) | the ARMv8.1 LSE forms `LDADDAL`, `SWPAL`, `LDCLRAL`, `LDSETAL`, `LDEORAL`, `CASAL`, `LDAR`, `STLR`, and `DMB ISH` |
+| x86-64 (native) | every load is a plain `MOV` (x86 loads are already acquire); a `relaxed` or `release` store is a plain `MOV`, a `seq_cst` store `XCHG`; read-modify-writes are `LOCK XADD`, `XCHG` or a `LOCK CMPXCHG` loop (and/or/xor), and compare-exchange `LOCK CMPXCHG`, whatever the ordering; a `seq_cst` fence is `MFENCE`, and the other fences emit nothing |
+| ARM64 (native) | a `relaxed` load or store is `LDR` / `STR`, a stronger one `LDAR` / `STLR`; read-modify-writes and compare-exchange take the acquire and release halves their ordering has: on Darwin the ARMv8.1 LSE forms (`LDADD`, `LDADDA`, `LDADDL`, `LDADDAL`, and the same for `SWP`, `LDCLR`, `LDSET`, `LDEOR` and `CAS`), elsewhere an exclusive pair (`LDXR` or `LDAXR` with `STXR` or `STLXR`); a compare-exchange uses its success ordering merged with its failure ordering; an `acquire` fence is `DMB ISHLD`, the others `DMB ISH` |
 | wasm32 | plain linear-memory loads and stores: a wasm32 module runs one thread (WASI threads are not used); `fence` is a no-op |
-| LLVM | `atomicrmw`, `cmpxchg` and `fence` at `seq_cst` |
-| interpreter | the host's atomic operations, sequentially consistent as the LLVM provider lowers every ordering (`compiler/interpreter/memory/host.sn`) |
+| LLVM | `load atomic`, `store atomic`, `atomicrmw`, `cmpxchg` (with its success and failure orderings) and `fence`, each with the requested ordering |
+| interpreter | the host's atomic operations, sequentially consistent, which is the strongest ordering and so correct for every requested one (`compiler/interpreter/memory/host.sn`) |
+
+Tests: `tests/{en,ar}/stdlib/behavior/atomic_orderings.sn` (every operation at every allowed ordering),
+`atomic_release_acquire_threads.sn` (message passing between threads with a release store and an
+acquire load) and `atomic_release_load_panics.sn`.
 
 ## OS threads
 
@@ -530,7 +563,6 @@ and `tests/*/language/threads/*.sn`.
 ## Limitations
 
 - Thread-locals, barriers and wait groups do not exist.
-- Atomics ignore weaker orderings and always use `seq_cst`.
 - The rwlock has no writer preference.
 - Channels notice an implicitly dropped end by polling, within 32 ms.
 - The sequential servers run one handler at a time: `run_http_server` serves its connections as

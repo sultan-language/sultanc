@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=ar SULTANC_BACKTRACE=1
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: backtrace_ar.stderr
+// نظير: tests/ar/runtime/failure/backtrace_ar.sn
+// A failed runtime check with SULTANC_BACKTRACE=1 (docs/en/reference/errors.md,
+// "Backtraces"): under the report, the heading and the program's frames, the
+// innermost first, each with the place it reached; the frames of the report
+// itself and those after main are left out. Native and interpreted agree.
+def inner(values: vector int, position: int): int {
+    return values[position];
+}
+
+def middle(values: vector int): int {
+    return inner(values, 5);
+}
+
+def main(): int {
+    let values: vector int = [10, 20, 30];
+    return middle(values);
+}

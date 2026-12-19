@@ -83,6 +83,7 @@ FAIL a_wrong_expectation: exit status 1
     --> main.sn:14:5
     note: the test is declared at main.sn:13:5
     error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped — An assertion failed.
+    note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 
 test result: FAILED. passed: 1; failed: 1; filtered out: 0
 ```

@@ -1,0 +1,73 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// خرج-قياسي: orderings ok
+// نظير: tests/ar/stdlib/behavior/atomic_orderings.sn
+// std.sync.atomic with every memory ordering each operation allows
+// (docs/en/reference/concurrency.md): relaxed and release stores, relaxed and
+// acquire loads, read-modify-writes at all five orderings, compare-exchange
+// with separate success and failure orderings (and the single-ordering form,
+// which derives the failure ordering), and the four valid fences. Each
+// ordering is a different instruction on x86-64 and ARM64; the values are the
+// same as at seq_cst.
+import std.io.print;
+import std.sync.atomic;
+
+def main(): i32 {
+    let a: mutable atomic_u64 = atomic_u64_new(0 as u64);
+    atomic_u64_store(&a, 1 as u64, memory_ordering.relaxed());
+    if (atomic_u64_load(&a, memory_ordering.relaxed()) != (1 as u64)) { return 1; };
+    atomic_u64_store(&a, 2 as u64, memory_ordering.release());
+    if (atomic_u64_load(&a, memory_ordering.acquire()) != (2 as u64)) { return 2; };
+    atomic_u64_store(&a, 3 as u64, memory_ordering.seq_cst());
+    if (atomic_u64_load(&a, memory_ordering.seq_cst()) != (3 as u64)) { return 3; };
+
+    let r0: u64 = atomic_u64_fetch_add(&a, 1 as u64, memory_ordering.relaxed());
+    let r1: u64 = atomic_u64_fetch_add(&a, 1 as u64, memory_ordering.acquire());
+    let r2: u64 = atomic_u64_fetch_add(&a, 1 as u64, memory_ordering.release());
+    let r3: u64 = atomic_u64_fetch_add(&a, 1 as u64, memory_ordering.acq_rel());
+    let r4: u64 = atomic_u64_fetch_add(&a, 1 as u64, memory_ordering.seq_cst());
+    if (r0 != (3 as u64) || r1 != (4 as u64) || r2 != (5 as u64) || r3 != (6 as u64) || r4 != (7 as u64)) { return 4; };
+    if (atomic_u64_swap(&a, 20 as u64, memory_ordering.acq_rel()) != (8 as u64)) { return 5; };
+    let anded: u64 = atomic_u64_fetch_and(&a, 6 as u64, memory_ordering.release());
+    let ored: u64 = atomic_u64_fetch_or(&a, 1 as u64, memory_ordering.acquire());
+    if (anded != (20 as u64) || ored != (4 as u64)) { return 6; };
+    if (atomic_u64_load(&a, memory_ordering.relaxed()) != (5 as u64)) { return 7; };
+
+    // compare-exchange: success acq_rel with failure acquire, then a failing
+    // exchange at release / relaxed, then every valid pair once.
+    let won: u64 = atomic_u64_compare_exchange_with(&a, 5 as u64, 9 as u64, memory_ordering.acq_rel(), memory_ordering.acquire());
+    if (won != (5 as u64)) { return 8; };
+    let lost: u64 = atomic_u64_compare_exchange_with(&a, 5 as u64, 11 as u64, memory_ordering.release(), memory_ordering.relaxed());
+    if (lost != (9 as u64)) { return 9; };
+    let c0: u64 = atomic_u64_compare_exchange_with(&a, 9 as u64, 10 as u64, memory_ordering.relaxed(), memory_ordering.relaxed());
+    let c1: u64 = atomic_u64_compare_exchange_with(&a, 10 as u64, 11 as u64, memory_ordering.acquire(), memory_ordering.relaxed());
+    let c2: u64 = atomic_u64_compare_exchange_with(&a, 11 as u64, 12 as u64, memory_ordering.acquire(), memory_ordering.acquire());
+    let c3: u64 = atomic_u64_compare_exchange_with(&a, 12 as u64, 13 as u64, memory_ordering.acq_rel(), memory_ordering.relaxed());
+    let c4: u64 = atomic_u64_compare_exchange_with(&a, 13 as u64, 14 as u64, memory_ordering.seq_cst(), memory_ordering.relaxed());
+    let c5: u64 = atomic_u64_compare_exchange_with(&a, 14 as u64, 15 as u64, memory_ordering.seq_cst(), memory_ordering.acquire());
+    let c6: u64 = atomic_u64_compare_exchange_with(&a, 15 as u64, 16 as u64, memory_ordering.seq_cst(), memory_ordering.seq_cst());
+    if (c0 != (9 as u64) || c1 != (10 as u64) || c2 != (11 as u64) || c3 != (12 as u64)) { return 10; };
+    if (c4 != (13 as u64) || c5 != (14 as u64) || c6 != (15 as u64)) { return 11; };
+    let single: u64 = atomic_u64_compare_exchange(&a, 16 as u64, 17 as u64, memory_ordering.release());
+    if (single != (16 as u64)) { return 12; };
+
+    let b: mutable atomic_u32 = atomic_u32_new(0 as u32);
+    atomic_u32_store(&b, 4 as u32, memory_ordering.release());
+    let b_old: u32 = atomic_u32_fetch_add(&b, 1 as u32, memory_ordering.relaxed());
+    let b_cas: u32 = atomic_u32_compare_exchange_with(&b, 5 as u32, 6 as u32, memory_ordering.acquire(), memory_ordering.acquire());
+    if (b_old != (4 as u32) || b_cas != (5 as u32)) { return 13; };
+    if (atomic_u32_load(&b, memory_ordering.acquire()) != (6 as u32)) { return 14; };
+
+    let c: mutable atomic_usize = atomic_usize_new(0 as uint);
+    let c_old: uint = atomic_usize_fetch_add(&c, 7 as uint, memory_ordering.acq_rel());
+    atomic_usize_store(&c, 8 as uint, memory_ordering.relaxed());
+    if (c_old != (0 as uint) || atomic_usize_load(&c, memory_ordering.relaxed()) != (8 as uint)) { return 15; };
+
+    atomic_fence(memory_ordering.acquire());
+    atomic_fence(memory_ordering.release());
+    atomic_fence(memory_ordering.acq_rel());
+    atomic_fence(memory_ordering.seq_cst());
+    print("orderings ok");
+    return 0;
+}

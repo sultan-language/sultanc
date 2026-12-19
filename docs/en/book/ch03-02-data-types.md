@@ -82,6 +82,7 @@ $ sultanc main.sn -o overflow
 $ ./overflow
 error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 integer overflow at main.sn:6:22
+note: run with `SULTANC_BACKTRACE=1` environment variable to display a backtrace
 $ echo $?
 1
 ```

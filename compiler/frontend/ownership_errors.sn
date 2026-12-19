@@ -34,6 +34,15 @@
     المعامل: معرف_نوع
 }
 
+// A member or payload moved out of a value whose type implements Drop
+// (docs/en/reference/ownership.md, "Destructors"): where, when known, and
+// that type.
+@@اشتق(نسخ، استنساخ)
+عام بنية سياق_نقل_من_ذي_إسقاط {
+    الموضع: اختياري نطاق,
+    النوع: معرف_نوع
+}
+
 // على_عرض: the value is a borrowed view whose borrow ended (a write to the
 // storage it reads), not one moved out.
 @@اشتق(نسخ، استنساخ)
@@ -67,6 +76,7 @@
     نقل_غير_صالح بنوع (معرف_رمز, اختياري نطاق),
     نقل_من_مرجع بنوع سياق_نقل_من_مرجع,
     نسخ_معامل_بلا_قيد بنوع سياق_نسخ_معامل_بلا_قيد,
+    نقل_من_ذي_إسقاط بنوع سياق_نقل_من_ذي_إسقاط,
     تحرير_مكرر بنوع معرف_رمز,
     // The value and, when known, the release that names it.
     تحرير_غير_مملوك بنوع (معرف_رمز, اختياري نطاق),

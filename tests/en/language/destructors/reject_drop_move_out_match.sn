@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DROP-MOVE-OUT
+// نظير: tests/ar/language/destructors/reject_drop_move_out_match.sn
+// pair's drop takes the whole value, so a match binding cannot move a member
+// out of it.
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { }
+}
+struct pair { first: noisy, second: noisy }
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { }
+}
+
+def main(): int {
+    let p: pair = { first: { id: 1 }, second: { id: 2 } };
+    match p with
+    | { first: a, second: b } -> { release(a); };
+    return 0;
+}

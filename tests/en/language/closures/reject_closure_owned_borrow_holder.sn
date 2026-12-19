@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_closure_owned_borrow_holder.sn
+// A vector of references moved into a closure would be destroyed with it.
+def make(): fn(): int {
+    let s: string = "abc";
+    let refs: vector &string = [&s];
+    return fn(): int -> length(*refs[0]) as int;
+}
+def main(): int { return make()(); }

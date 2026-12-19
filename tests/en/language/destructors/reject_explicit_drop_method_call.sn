@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DROP-EXPLICIT-CALL
+// نظير: tests/ar/language/destructors/reject_explicit_drop_method_call.sn
+// A destructor runs where its value is destroyed; `n.drop()` would run it a
+// second time when n leaves scope. release(n) destroys n early.
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { }
+}
+
+def main(): int {
+    let n: mutable noisy = { id: 1 };
+    n.drop();
+    return 0;
+}
