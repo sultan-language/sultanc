@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `b`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/e2e/box_member_move_uses.sn:21:25..21:26
+    |
+ 21 |     return x + take_box(b);
+    |                         ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:19:5..19:30
+    |
+ 19 |     let b: box pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:20:23..20:33
+    |
+ 20 |     let x: int = take((*b).first);
+    |                       ^^^^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `b`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/box_member_move_uses.sn:26:23..26:24
+    |
+ 26 |     return x + take((*b).first);
+    |                       ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:24:5..24:30
+    |
+ 24 |     let b: box pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:25:23..25:33
+    |
+ 25 |     let x: int = take((*b).first);
+    |                       ^^^^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `b`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/box_member_move_uses.sn:31:18..31:19
+    |
+ 31 |     return x + (*b).second.id;
+    |                  ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:29:5..29:30
+    |
+ 29 |     let b: box pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/box_member_move_uses.sn:30:23..30:34
+    |
+ 30 |     let x: int = take((*b).second);
+    |                       ^^^^^^^^^^^ value moved here
+    |

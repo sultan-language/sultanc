@@ -1,0 +1,24 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNKNOWN-LINT
+// نظير: tests/ar/diagnostics/semantic/unknown_lint.sn
+// خرج-تشخيص-عربي: unknown_lint.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_lint.en.stderr
+// A name `@@allow` does not know is a warning, and the other names in the list
+// still apply: `old()` in `legacy` is not reported. A name given twice is the
+// same as once. `@@allow(unknown_lints)` turns the warning off over `quiet`.
+@@deprecated
+def old(): int { return 1; }
+
+@@allow(deprecated, no_such_lint, deprecated)
+def legacy(): int { return old(); }
+
+@@allow(unknown_lints)
+def quiet(): int {
+    @@allow(another_lint)
+    let x: int = 2;
+    return x;
+}
+
+def main(): int {
+    return legacy() + quiet() - 3;
+}

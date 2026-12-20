@@ -1,6 +1,7 @@
 // اختبار: تفاضلي
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
+// نظير: tests/ar/runtime/runtime_fs_metadata.sn
 import std.fs.metadata;
 
 def main(): int {

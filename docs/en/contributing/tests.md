@@ -55,6 +55,7 @@ Environment variables:
 | `SULTANC_TEST_MODE` | `compiled` or `interp`: run the tests only built as executables, or only their run and differential tests under `sultanc run` ([Modules](#modules)); unset or empty runs both. Another value is an error |
 | `SULTANC_TEST_PART` | `1`, `2` or `3`: run one part of the suite, split by area ([Modules](#modules)); unset or empty runs all of it. Another value is an error |
 | `SULTANC_TEST_ISPEAK` | `skip` leaves the iSpeak suite out (`tools/tests/ci_run.sh`; a pull request whose changes reach no iSpeak area); unset or empty runs it. Another value is an error |
+| `SULTANC_TEST_BACKEND` | `native` or `llvm`: build the discovered tests with that backend (`--backend=` on each of their builds and object builds); unset or empty leaves the compiler's choice for the target, the Native backend wherever it has one ([Modules](#modules)). Another value is an error |
 | `SULTANC_TEST_STAGE2_BACKEND` | the backend that generated the compiler under test (`native` or `llvm`); the fixpoint check builds S3 with it (always at `-O2`, as every build of the compiler) |
 | `SULTANC_C_SYSROOT` | C headers for the targets the runner builds C-importing tests for; on a Windows host without it those builds (Linux and macOS targets) are skipped, as Windows has no headers of those targets |
 
@@ -106,9 +107,11 @@ or modules of other tests.
 | `// اختبار: تشغيل` | run: build, run on the host, compare |
 | `// اختبار: تفاضلي` | differential: a run test whose interpreted run must also agree with the native one |
 | `// اختبار: تفاعلي` | interactive: the file is the standard input of an interactive session (`sultanc repl`) |
+| `// اختبار: تنسيق` | format: the file is an input of `sultanc fmt` |
 | `// أهداف: arm64-darwin,x86_64-linux` | targets the test is built for; the runner knows these two |
 | `// خروج: N` | expected exit status (default 0; 1 for a reject test) |
-| `// تشخيص: SULTANC-…` | expected diagnostic code of a reject test, or the warning an accept test must report |
+| `// تشخيص: SULTANC-…` | expected diagnostic code of a reject test, or the warning an accept test must report; on a format test, the code with which the formatter must refuse the input |
+| `// تنسيق-متوقع: <file>` | a format test's expected output, stored in that file beside the test; without it the input must already be formatted |
 | `// خرج-تشخيص-عربي: <file>`, `// خرج-تشخيص-إنجليزي: <file>` | the exact human output of `check --lang ar\|en --color never`, stored in that file beside the test |
 | `// خرج-قياسي: <text>`, `// خطأ-قياسي: <text>` | expected standard output or error of the run; `<فارغ>` means empty |
 | `// خرج-قياسي-ملف: <file>`, `// خطأ-قياسي-ملف: <file>` | the exact standard output or error of the run, stored in a file beside the test |
@@ -116,6 +119,7 @@ or modules of other tests.
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
 | `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example |
+| `// تكوين: --cfg feature="x"` | configuration options (`--cfg`, `--check-cfg`), separated by spaces, given to every compiler command the test runs; the pair step builds the twin with the twin's own header, so each names its options in its own language. See the conditional compilation reference |
 | `// مهلة: N` | the test's own limit in seconds for its program's run and its interpretations, when longer than `SULTANC_TEST_TIMEOUT` (300 by default): for a test slow by design, such as one that runs the compiler's analysis many times in the interpreter |
 | `// تفاضلي: نعم` | on a differential test, also compare standard error between native and interpreted runs |
 | `// نظير: tests/ar/…` | the Arabic or English counterpart of the test |
@@ -150,6 +154,16 @@ exit status, the expected outputs, and the code named by `تشخيص`, which one
 must print on standard error. It does not compare the rest of standard error, which names the session's
 temporary program. Prompts and line editing need a terminal and are not covered. An interactive pair is two
 sessions, each checked on its own, and the interp mode leaves interactive tests out.
+
+A format test gives the file, its header included, to `sultanc fmt` and compares the result with the
+`تنسيق-متوقع` file byte for byte. It checks five things: standard input formatted to standard output gives
+the expected text; the expected text formats to itself (idempotence); `fmt --check` exits with 1 and
+`SULTANC-FMT-UNFORMATTED` for an input that differs from the expected text, with 0 for the expected text,
+and writes nothing; `fmt <file>` rewrites a copy of the input to the expected text; and `check` reports the
+same exit status and the same diagnostic codes for the input and for the formatted text, so formatting
+changed no meaning. With `تشخيص`, the formatter must refuse the input instead: each route fails with that
+code, prints nothing and leaves the file as it was. A format pair is two format tests, each checked on its
+own, and the interp mode leaves format tests out. The cases are in `tests/{en,ar}/format/cases/`.
 
 ### Arabic and English pairs
 
@@ -222,7 +236,7 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 ## Modules
 
 After lint and the plan, CI splits into two roots: native (the compiler generated by SultanC's Native backend,
-on every host that has one) and llvm (the compiler generated through LLVM, on every host: linux-x86_64's built
+on every host) and llvm (the compiler generated through LLVM, on every host: linux-x86_64's built
 by the llvm root, macos-arm64's on its own runner, the others cross-built by the root as a release builds
 them). Each host is a job of its own (`.github/workflows/host.yml`): as soon as its compiler exists, it splits
 into two roots, each of which first checks one program, then splits into the test modules:
@@ -259,10 +273,21 @@ path no rule names, or shared infrastructure (the runner, the build driver, `boo
 `library/core/`) runs every module in both roots; a change of CI definitions (`.github/`) builds without tests,
 and documentation alone builds nothing.
 
+Test programs are built by the backend the compiler picks for the target: the Native backend, on every CI
+host, whichever backend generated the compiler under test. So the llvm root's own pipeline, on
+linux-x86_64 where the compiler contains the LLVM backend, also builds tests through LLVM
+(`SULTANC_TEST_BACKEND=llvm`), in its Compiler root, one job each: in the nightly and full tiers the
+`language` module (`LLVM_TESTS`, the job `language-llvm`), and in a pull request or push to `main` that runs
+that pipeline (an LLVM provider or build change) a smoke set of the features the provider lowers
+(`LLVM_SMOKE`: `language/optimization`, `language/layout` and `stdlib/thread_local`, the job
+`llvm-smoke`). The other hosts and modules run no tests through LLVM; the iSpeak suite's LLVM columns and
+a few runner suites build through LLVM wherever the compiler contains it, and the fixpoint builds the
+compiler through it.
+
 To run one module locally, give its paths and the branch:
 `SULTANC_TEST_MODE=interp SULTANC_TEST_MODULE=stdlib SULTANC_TEST_PATHS=stdlib SULTANC_TEST_ISPEAK=skip bash tools/tests/ci_run.sh`.
 Without `SULTANC_TEST_MODE` a test runs in both ways at once, as before. The module is in
-`build/tests-result.json` (`module`). `SULTANC_TEST_PART` (1, 2 or 3) still runs one of the three older parts
+`build/tests-result.json` (`module`), and the backend there as `backend`. `SULTANC_TEST_PART` (1, 2 or 3) still runs one of the three older parts
 of the suite, split by area (`جزء_المسار`, `tests/runner/discovery.sn`); without it or test paths everything
 runs.
 

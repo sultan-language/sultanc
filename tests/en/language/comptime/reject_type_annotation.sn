@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-ANNOTATION-UNSUPPORTED
+// نظير: tests/ar/language/comptime/reject_type_annotation.sn
 def marker(x: int): int { return x; }
 
 @marker

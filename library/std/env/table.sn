@@ -21,7 +21,7 @@
 
 استورد نظام_التشغيل.قائمة_البيئة;
 // The system side of a change (Windows' SetEnvironmentVariableW) and how
-// names compare are std.os.environment's: no target guard here.
+// names compare are std.os.environment's: no `@@cfg` here.
 استورد نظام_التشغيل.بيئة;
 استورد نظام_التشغيل.تخصيص;
 استورد نظام_التشغيل.انتظار_العنوان;

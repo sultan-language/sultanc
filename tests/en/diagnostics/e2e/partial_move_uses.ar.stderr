@@ -1,0 +1,84 @@
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة كاملة بعد نقل جزء منها.
+  --> tests/en/diagnostics/e2e/partial_move_uses.sn:22:22..22:23
+    |
+ 22 |     return take_pair(p);
+    |                      ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:20:5..20:26
+    |
+ 20 |     let p: pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:21:27..21:34
+    |
+ 21 |     let first: int = take(p.first);
+    |                           ^^^^^^^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة كاملة بعد نقل جزء منها.
+  --> tests/en/diagnostics/e2e/partial_move_uses.sn:28:18..28:19
+    |
+ 28 |     return peek(&p);
+    |                  ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:26:5..26:26
+    |
+ 26 |     let p: pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:27:27..27:34
+    |
+ 27 |     let first: int = take(p.first);
+    |                           ^^^^^^^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/en/diagnostics/e2e/partial_move_uses.sn:34:17..34:18
+    |
+ 34 |     return take(p.first);
+    |                 ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:32:5..32:26
+    |
+ 32 |     let p: pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:33:27..33:34
+    |
+ 33 |     let first: int = take(p.first);
+    |                           ^^^^^^^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/en/diagnostics/e2e/partial_move_uses.sn:40:12..40:13
+    |
+ 40 |     return p.first.id;
+    |            ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:38:5..38:26
+    |
+ 38 |     let p: pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:39:27..39:34
+    |
+ 39 |     let first: int = take(p.first);
+    |                           ^^^^^^^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/en/diagnostics/e2e/partial_move_uses.sn:46:17..46:18
+    |
+ 46 |     return take(p.first);
+    |                 ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:44:5..44:26
+    |
+ 44 |     let p: pair = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/partial_move_uses.sn:45:39..45:46
+    |
+ 45 |     if (flag) { let first: int = take(p.first); };
+    |                                       ^^^^^^^ نقلت القيمة هنا
+    |

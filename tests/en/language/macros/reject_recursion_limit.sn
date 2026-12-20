@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-RECURSION-LIMIT
+// نظير: tests/ar/language/macros/reject_recursion_limit.sn
+// A macro that always calls itself again stops at 128 levels.
+macro forever {
+    () -> { forever!() };
+}
+
+def main(): int { return forever!(); }

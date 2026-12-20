@@ -1,0 +1,9 @@
+// نظير: tests/en/diagnostics/semantic/lifetime_escape.sn
+عرف سيئة(): &'static ص32 {
+    ليكن القيمة: ص32 = 42;
+    أرجع &القيمة;
+}
+
+عرف الرئيسية(): ص32 {
+    أرجع 42;
+}

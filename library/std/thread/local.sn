@@ -1,0 +1,267 @@
+// Thread-local values (docs/en/reference/concurrency.md, "Thread-local
+// values"). A module-level declaration marked `@@thread_local`
+// (`@@محلي_الخيط`),
+//
+//   @@thread_local
+//   let counter: int = 0;
+//
+// gives every thread its own `counter`, made from the initializer the first
+// time that thread reaches it. The name is a key: a value of a type the
+// compiler generates, which implements `مفتاح_محلي<ق>` (`local_key<T>`) below
+// (frontend/annotations/thread_local.sn). The key's storage is two
+// thread-local module variables, a state word and a vector holding the value
+// in its one element, which the compiler places in the thread's own storage
+// block (docs/en/internals/thread-local-storage.md). Every thread starts
+// with both zero: no value made, an empty vector.
+//
+// The value is reached only through a function the key calls with a
+// reference to it: `with_value`, `with_borrow`, `with_borrow_mut`. Such a
+// function's result holds no borrow (`R: Detached`), so the reference cannot
+// leave the call. There is no separate cell type, so the key itself keeps
+// the borrows a dynamically checked cell would: any number of shared
+// borrows, or one writable borrow; a conflicting borrow stops the program.
+//
+// The state word:
+//
+//    0  no value yet on this thread
+//   -3  the initializer is running
+//    1  the value is there, not borrowed
+//   1+n the value is there, borrowed n times
+//   -1  the value is there, borrowed writably
+//   -2  the value was destroyed (the thread is ending): no access again
+//
+// A value is destroyed when its thread ends, after the thread's closure
+// returned: the thread runs the destructors its values registered, the last
+// registered first, until none is left (std.thread runs them through the
+// hook below). A value of the main thread is not destroyed: the process
+// ends when `main` returns.
+استورد خيوط.خيط;
+استورد المكتبة.عمليات.انهيار;
+استورد المكتبة.افتراضي;
+
+// Why `try_with_value` reached no value: the thread is ending and the value
+// was destroyed (or is being destroyed).
+عام تعداد خطأ_وصول_محلي {
+    مدمر,
+}
+عام مرادف access_error = خطأ_وصول_محلي;
+عام مرادف access_error.destroyed = خطأ_وصول_محلي.مدمر;
+
+// The state words the compiler's generated storage starts from and moves
+// through.
+عرف حالة_بلا_قيمة(): عدد { أرجع 0; }
+عرف حالة_حرة(): عدد { أرجع 1; }
+عرف حالة_مستعارة_للكتابة(): عدد { أرجع -1; }
+عرف حالة_مدمرة(): عدد { أرجع -2; }
+عرف حالة_تهيئة(): عدد { أرجع -3; }
+
+// One thread's destructors, in the order they were registered: a vector
+// holding the list in its one element, as every key's value is held.
+@@محلي_الخيط
+ليكن مدمرات_الخيط: متجه دالة(): فراغ = [];
+
+// Registers a destructor of this thread; std.thread runs it when the thread
+// ends. The list itself needs none: it is emptied by the run.
+عرف سجل_مدمر_محلي(المدمر: دالة(): فراغ): فراغ {
+    سجل_خطاف_نهاية_الخيط(شغل_مدمرات_الخيط);
+    ليكن الخانة: *متغير متجه متجه دالة(): فراغ = مدمرات_الخيط.خانة_قيمة_المحلي();
+    خطر {
+        إذا (الطول(*الخانة) == 0) {
+            ليكن الفارغة: متجه دالة(): فراغ = [];
+            ألحق(*الخانة, الفارغة);
+        };
+        ألحق((*الخانة)[0], المدمر);
+    }
+}
+
+// Runs this thread's destructors, the last registered first; one may
+// register another, which runs too. Then the list's own storage is freed.
+عرف شغل_مدمرات_الخيط(): فراغ {
+    ليكن الخانة: *متغير متجه متجه دالة(): فراغ = مدمرات_الخيط.خانة_قيمة_المحلي();
+    طالما (صواب) {
+        ليكن التالي: اختياري دالة(): فراغ;
+        خطر {
+            إذا (الطول(*الخانة) == 0) { أرجع; };
+            التالي := أزل_الأخير((*الخانة)[0]);
+        }
+        طابق التالي مع
+        | اختياري.موجود(المدمر) -> { المدمر(); }
+        | اختياري.لا_شيء -> {
+            ليكن الفارغة: متغير متجه متجه دالة(): فراغ = [];
+            خطر { بدّل(*الخانة, الفارغة); }
+            أرجع;
+        };
+    }
+}
+
+// Destroys one key's value on this thread: from here on the key reaches
+// nothing (`with_value` stops the program, `try_with_value` answers
+// `خطأ_وصول_محلي.مدمر`), then the value drops.
+عرف دمر_قيمة_محلية<ق>(الحالة: *متغير عدد, القيمة: *متغير متجه ق): فراغ {
+    ليكن القديمة: متغير متجه ق = [];
+    خطر {
+        *الحالة := حالة_مدمرة();
+        بدّل(*القيمة, القديمة);
+    }
+}
+
+// The key of a thread-local value of type ق. The compiler implements the
+// three storage methods for each declaration; the rest are the key's
+// interface.
+عام سمة مفتاح_محلي<ق> {
+    // This thread's state word and value vector, and the initializer.
+    عرف خانة_حالة_المحلي(هذا: &الذات): *متغير عدد;
+    عرف خانة_قيمة_المحلي(هذا: &الذات): *متغير متجه ق;
+    عرف هيئ_المحلي(هذا: &الذات): ق;
+
+    // Puts a value in an empty slot (the state is 0) and registers its
+    // destructor. Runs the initializer when القيمة is none; an initializer
+    // that reaches its own key stops the program.
+    عرف ضع_قيمة_محلية(هذا: &الذات, القيمة: اختياري ق): فراغ {
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        ليكن الخانة: *متغير متجه ق = هذا.خانة_قيمة_المحلي();
+        ليكن الأولى: ق;
+        طابق القيمة مع
+        | اختياري.موجود(المعطاة) -> { الأولى := المعطاة; }
+        | اختياري.لا_شيء -> {
+            خطر { *الحالة := حالة_تهيئة(); }
+            الأولى := هذا.هيئ_المحلي();
+        };
+        خطر {
+            ألحق(*الخانة, الأولى);
+            *الحالة := حالة_حرة();
+        }
+        سجل_مدمر_محلي(انقل دالة(): فراغ -> دمر_قيمة_محلية(الحالة, الخانة));
+    }
+
+    // The state word, after the value was made if there was none; answers
+    // whether the value is there (it is not once destroyed).
+    عرف جهز_قيمة_محلية(هذا: &الذات): منطقي {
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        ليكن الآن: عدد;
+        خطر { الآن := *الحالة; }
+        إذا (الآن == حالة_بلا_قيمة()) {
+            ليكن بلا_قيمة: اختياري ق = اختياري.لا_شيء();
+            هذا.ضع_قيمة_محلية(بلا_قيمة);
+            أرجع صواب;
+        };
+        إذا (الآن == حالة_تهيئة()) {
+            إنهيار(«thread_local: the initializer reached its own key»);
+        };
+        أرجع الآن != حالة_مدمرة();
+    }
+
+    // Takes a shared borrow of the value, making it first if needed.
+    عرف استعر_قيمة_محلية(هذا: &الذات): *متغير متجه ق {
+        إذا (!هذا.جهز_قيمة_محلية()) {
+            إنهيار(«thread_local: cannot reach a thread-local value during or after its destruction»);
+        };
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        خطر {
+            إذا (*الحالة == حالة_مستعارة_للكتابة()) {
+                إنهيار(«thread_local: the value is already borrowed writably»);
+            };
+            *الحالة := *الحالة + 1;
+        }
+        أرجع هذا.خانة_قيمة_المحلي();
+    }
+
+    // Ends a shared borrow.
+    عرف أعد_قيمة_محلية(هذا: &الذات): فراغ {
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        خطر { *الحالة := *الحالة - 1; }
+    }
+
+    // Takes the writable borrow of the value, making it first if needed.
+    عرف استعر_قيمة_محلية_للكتابة(هذا: &الذات): *متغير متجه ق {
+        إذا (!هذا.جهز_قيمة_محلية()) {
+            إنهيار(«thread_local: cannot reach a thread-local value during or after its destruction»);
+        };
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        خطر {
+            إذا (*الحالة != حالة_حرة()) {
+                إنهيار(«thread_local: the value is already borrowed»);
+            };
+            *الحالة := حالة_مستعارة_للكتابة();
+        }
+        أرجع هذا.خانة_قيمة_المحلي();
+    }
+
+    // Ends the writable borrow.
+    عرف أعد_قيمة_محلية_للكتابة(هذا: &الذات): فراغ {
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        خطر { *الحالة := حالة_حرة(); }
+    }
+
+    // Calls الدالة with a reference to this thread's value, made from the
+    // initializer the first time; answers its result. Stops the program when
+    // the value was destroyed (the thread is ending) or is borrowed writably.
+    عرف مع_القيمة<ن: مستقل> مرادف with_value(هذا: &الذات, الدالة: دالة(&ق): ن): ن {
+        ليكن الخانة: *متغير متجه ق = هذا.استعر_قيمة_محلية();
+        ليكن الناتج: ن;
+        خطر { الناتج := الدالة(&(*الخانة)[0]); }
+        هذا.أعد_قيمة_محلية();
+        أرجع الناتج;
+    }
+
+    // As `with_value`, but a destroyed value answers `خطأ_وصول_محلي.مدمر`.
+    عرف حاول_مع_القيمة<ن: مستقل> مرادف try_with_value(هذا: &الذات, الدالة: دالة(&ق): ن): نتيجة ن, خطأ_وصول_محلي {
+        إذا (!هذا.جهز_قيمة_محلية()) { أرجع نتيجة.فشل(خطأ_وصول_محلي.مدمر()); };
+        أرجع نتيجة.نجح(هذا.مع_القيمة(الدالة));
+    }
+
+    // Calls الدالة with a shared borrow of the value (`with_value`).
+    عرف مع_الاستعارة<ن: مستقل> مرادف with_borrow(هذا: &الذات, الدالة: دالة(&ق): ن): ن {
+        أرجع هذا.مع_القيمة(الدالة);
+    }
+
+    // Calls الدالة with a writable borrow of the value; stops the program
+    // when the value is already borrowed.
+    عرف مع_الاستعارة_للكتابة<ن: مستقل> مرادف with_borrow_mut(هذا: &الذات, الدالة: دالة(&متغير ق): ن): ن {
+        ليكن الخانة: *متغير متجه ق = هذا.استعر_قيمة_محلية_للكتابة();
+        ليكن الناتج: ن;
+        خطر { الناتج := الدالة(&متغير (*الخانة)[0]); }
+        هذا.أعد_قيمة_محلية_للكتابة();
+        أرجع الناتج;
+    }
+
+    // Sets this thread's value. On a thread that has none yet the value is
+    // put there as it is: the initializer does not run.
+    عرف اضبط مرادف set(هذا: &الذات, القيمة: ق): فراغ {
+        ليكن الحالة: *متغير عدد = هذا.خانة_حالة_المحلي();
+        ليكن الآن: عدد;
+        خطر { الآن := *الحالة; }
+        إذا (الآن == حالة_بلا_قيمة()) {
+            ليكن المعطاة: اختياري ق = اختياري.موجود(القيمة);
+            هذا.ضع_قيمة_محلية(المعطاة);
+            أرجع;
+        };
+        ليكن القديمة: ق = هذا.استبدل(القيمة);
+    }
+
+    // Puts القيمة in place of this thread's value (made first if needed) and
+    // answers the value that was there.
+    عرف استبدل مرادف replace(هذا: &الذات, القيمة: ق): ق {
+        ليكن الخانة: *متغير متجه ق = هذا.استعر_قيمة_محلية_للكتابة();
+        ليكن الجديدة: متغير ق = القيمة;
+        خطر { بدّل((*الخانة)[0], الجديدة); }
+        هذا.أعد_قيمة_محلية_للكتابة();
+        أرجع الجديدة;
+    }
+
+    // Takes this thread's value (made first if needed) and leaves the
+    // type's default value in its place.
+    عرف خذ مرادف take(هذا: &الذات): ق حيث ق: افتراضي {
+        أرجع هذا.استبدل(ق.افتراضي());
+    }
+
+    // A copy of this thread's value (made first if needed).
+    عرف اقرأ مرادف get(هذا: &الذات): ق حيث ق: نسخ {
+        ليكن الخانة: *متغير متجه ق = هذا.استعر_قيمة_محلية();
+        ليكن الناتج: ق;
+        خطر { الناتج := (*الخانة)[0]; }
+        هذا.أعد_قيمة_محلية();
+        أرجع الناتج;
+    }
+}
+عام مرادف local_key = مفتاح_محلي;

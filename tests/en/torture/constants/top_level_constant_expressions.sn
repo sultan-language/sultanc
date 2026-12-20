@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: constants
+// نظير: tests/ar/torture/constants/top_level_constant_expressions.sn
 let base: int = 6 * 7;
 let shifted: int = (5 << 3) | 2;
 let ready: bool = (base == shifted) && !false;

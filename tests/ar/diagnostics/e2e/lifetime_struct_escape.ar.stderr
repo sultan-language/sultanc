@@ -1,0 +1,16 @@
+خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`ع`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
+  --> tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:20:5..20:6
+    |
+ 20 |     };
+    |     ^
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:18:9..18:25
+    |
+ 18 |         ليكن ب: عدد = 9;
+    |         ^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:21:11..21:12
+    |
+ 21 |     أرجع *ع.الموضع;
+    |           ^ الاستخدام غير الصالح
+    |

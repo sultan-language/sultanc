@@ -1,0 +1,32 @@
+// std.ops.function (المكتبة.عوامل.دوال): the call traits
+// (docs/en/reference/traits.md, "The call traits"). A type implements them
+// when its values can be called with the signature their one type argument
+// names, a function type: `Fn(int): int` is `Fn<fn(int): int>`.
+//
+//   Fn       قابل_للاستدعاء          called through shared access, any number of times
+//   FnMut    قابل_للاستدعاء_بتغيير   called through exclusive access: it may change what it captured
+//   FnOnce   قابل_للاستدعاء_مرة      called by value, once: it may move out what it captured
+//
+// Every `Fn` is an `FnMut`, and every `FnMut` an `FnOnce`. The compiler
+// implements them itself, for function types by their kind: a named
+// function, and a closure that only reads what it captures, is `Fn`; a
+// closure that changes a capture is `FnMut`; one that moves a capture out
+// is `FnOnce` (compiler/frontend/types/closure_captures.sn). A program
+// writes no impl of them. A bound names one with its signature
+// (`where F: FnMut(int): int`), and a value of the bounded type is called
+// as a function.
+//
+// The compiler knows the traits by this module's key and their names
+// (compiler/frontend/types/language_traits.sn), and every module names them
+// without an import. This module joins every program
+// (frontend/semantic_pipeline.sn, مفاتيح_وحدات_نواة_ضمنية); the compiler's
+// own sources do not import it.
+
+عام سمة قابل_للاستدعاء_مرة<التوقيع> { }
+عام مرادف FnOnce = قابل_للاستدعاء_مرة;
+
+عام سمة قابل_للاستدعاء_بتغيير<التوقيع>: قابل_للاستدعاء_مرة<التوقيع> { }
+عام مرادف FnMut = قابل_للاستدعاء_بتغيير;
+
+عام سمة قابل_للاستدعاء<التوقيع>: قابل_للاستدعاء_بتغيير<التوقيع> { }
+عام مرادف Fn = قابل_للاستدعاء;

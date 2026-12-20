@@ -1,0 +1,37 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/e2e/match_after_member_move.sn
+// خرج-تشخيص-عربي: match_after_member_move.ar.stderr
+// خرج-تشخيص-إنجليزي: match_after_member_move.en.stderr
+// A second match on a local a member of which moved out is rejected where an
+// arm reads that member: comparing it with a literal, binding it again, or
+// binding the whole value. Each function reports its first error.
+def take(s: string): int { return 1; }
+def take_both(t: (string, string)): int { return 2; }
+
+def literal_after(): int {
+    let t: (string, string) = ("a", "b");
+    match t with
+    | (a, _) -> { let n: int = take(a); };
+    match t with
+    | ("x", _) -> { return 1; }
+    | _ -> { return 0; };
+}
+
+def bind_again(): int {
+    let t: (string, string) = ("a", "b");
+    match t with
+    | (a, _) -> { let n: int = take(a); };
+    match t with
+    | (a, _) -> { return take(a); };
+}
+
+def bind_whole(): int {
+    let t: (string, string) = ("a", "b");
+    match t with
+    | (a, _) -> { let n: int = take(a); };
+    match t with
+    | both -> { return take_both(both); };
+}
+
+def main(): int { return 0; }

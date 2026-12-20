@@ -1,6 +1,11 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `v`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/vector_rest_keeps_borrow_call.sn:10:5..10:43
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `v`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/vector_rest_keeps_borrow_call.sn:13:14..13:24
     |
- 10 |     let v: mutable vector int = [1, 2, 3];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 13 |         grow(&mutable v);
+    |              ^^^^^^^^^^ borrowed again here
+    |
+  ::: tests/en/diagnostics/e2e/vector_rest_keeps_borrow_call.sn:14:16..14:20
+    |
+ 14 |         return tail[0];
+    |                ^^^^ borrow later used here
     |

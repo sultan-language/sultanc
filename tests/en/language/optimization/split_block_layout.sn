@@ -1,0 +1,50 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/split_block_layout.sn
+// Block order after a lowering splits a block (compiler/msir/codegen/runtime_checks.sn
+// رتب_كتل_فحص): the continuations of a split block are placed in reverse
+// postorder of their path, so the block holding the rest of the split block
+// follows the fast path of each append in it. Two appends in one loop block,
+// a third behind a branch, and growth past several capacities give the same
+// results optimized as not, compiled and interpreted.
+
+import std.collections.vector;
+
+def pairs(n: int): int {
+    let v: mutable vector int = [];
+    let w: mutable vector int = [];
+    let i: mutable int = 0;
+    while (i < n) {
+        append(v, i);
+        append(w, i * i);
+        if (i % 3 == 0) {
+            append(v, 0 - i);
+        };
+        i := i + 1;
+    }
+    let s: mutable int = 0;
+    let k: mutable int = 0;
+    while (k < (length(v) as int)) {
+        s := s + v[k];
+        k := k + 1;
+    }
+    let q: mutable int = 0;
+    k := 0;
+    while (k < (length(w) as int)) {
+        q := q + w[k];
+        k := k + 1;
+    }
+    if (q != 285) {
+        return 0;
+    };
+    return s + (length(v) as int) + (length(w) as int);
+}
+
+def main(): int {
+    // v: 0 + ... + 9 = 45, less 0 + 3 + 6 + 9 = 18, so 27, of 14 elements;
+    // w: 10 squares adding to 285
+    return pairs(10) - 9;
+}

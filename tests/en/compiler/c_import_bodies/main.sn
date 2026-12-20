@@ -6,9 +6,10 @@
 // for/while/do/switch with GNU case ranges, labels, computed goto,
 // statement expressions, asm statements, assignments in conditions, and
 // block-scope declarations that shadow file-scope names until the block
-// ends. Static inline functions are not written (no symbol); what follows
-// them still sees the file scope: count_t is int and struct node is the
-// file's, not the block's.
+// ends. The header's static inline functions are compiled; the one with an
+// asm statement is left out (SULTANC-C-FUNCTION-BODY-UNTRANSLATED). What
+// follows them still sees the file scope: count_t is int and struct node
+// is the file's, not the block's.
 import "bodies.h";
 import std.meta.reflect;
 

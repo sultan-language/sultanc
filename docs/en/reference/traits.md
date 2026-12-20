@@ -414,6 +414,86 @@ A read of a type that is not `Copy` moves the value: a use after the move is
 a member that is not `Copy` is `SULTANC-COPY-FIELD-NOT-COPY` (or `SULTANC-COPY-WITH-DROP`); the impl is kept, so
 the type's copies are not reported again.
 
+## Default
+
+```sultan
+import std.default;
+
+struct counter { hits: int }
+
+impl Default for counter {
+    def default(): counter { let c: counter = { hits: 0 }; return c; }
+}
+
+def fresh<T: Default>(): T { return T.default(); }
+```
+
+`Default` / `افتراضي` (`library/core/default.sn`, `std.default`) gives a type the static method
+`default` / `افتراضي`, its default value. It is implemented for the integers and floats (0), `bool`
+(`false`), `char` (the character 0), `string` (empty), `vector T` (empty) and `option T` (none). A struct
+or an enum implements it with an impl of its own, or derives it, `@@derive(Default)`: a struct's default
+holds each field's own default, and an enum's is the one constructor without fields marked `@@default`
+(`@@افتراضي`) ([Derived implementations](#derived-implementations)). A thread-local
+key's `take` leaves the default in place of the value it answers
+([Concurrency](concurrency.md#thread-local-values)).
+
+Every module names `Default` without an import. A call with no receiver, `Default.default()`, takes `Self`
+from where its value goes: `let n: int = Default.default();`, or a struct field's type in a struct literal.
+
+## Hash and Hasher
+
+```sultan
+from std.hash.hasher import hash_one;
+
+@@derive(PartialEq, Eq, Hash)
+struct key { name: string, id: u32 }
+
+def same_hash(a: &key, b: &key): bool {
+    return hash_one(a) == hash_one(b);
+}
+```
+
+`Hash` / `تجزئة` and `Hasher` / `مجزئ` (`library/core/hash/hasher.sn`, `std.hash`) split hashing in two.
+A value that implements `Hash` writes its parts, in a fixed order, to a hasher with
+`hash<H: Hasher>(self: &Self, state: &mutable H)` (`جزئ`); the hasher folds the bytes it is given into one
+64-bit value, `write(self: &mutable Self, bytes: [] u8)` (`اكتب`) and `finish(self: &Self): u64`
+(`اختم`). One `Hash` impl therefore serves every hashing algorithm. `Hasher` also gives `write_u8` …
+`write_u64`, `write_i8` … `write_i64`, `write_usize` and `write_isize` (`اكتب_ط8` …), which write an
+integer's bytes little-endian on every target, so a hash is the same on x86-64 and ARM64.
+
+A type that implements both `PartialEq` and `Hash` must keep `a == b` implying equal hashes: derive both, or
+write both from the same members. `Hash` is implemented for the integers, `bool`, `char`, `void`, `string`
+(its bytes, then the byte 0xFF, so that no text is a prefix of another), `vector T` (its length, then its
+elements), `option T`, `result T, E` and `box T`. Every module names both traits without an import.
+
+`DefaultHasher` / `المجزئ_الافتراضي` is the standard hasher: SipHash-1-3 (`std.hash.sip`, `SipHasher13` /
+`مجزئ_سيب13`), a keyed hash with a 128-bit key. `DefaultHasher.new()` (`جديد`) keys it with (0, 0), so its
+hashes are the same on every run and target; `DefaultHasher.new_with_keys(k0, k1)` (`بمفتاحين`) takes a key.
+`hash_one(value: &T): usize` (`جزئ_قيمة`, in `std.hash.hasher`) hashes one value with `DefaultHasher.new()`.
+
+`BuildHasher` / `باني_مجزئ` makes hashers: its associated type `Hasher` (`المجزئ`) and
+`build_hasher(self: &Self): Self.Hasher` (`ابن_مجزئا`). A hashed map keeps one builder and makes a fresh
+hasher for every key it hashes; `hash_with(builder, value): u64` (`جزئ_بباني`) hashes one value so. The
+builders are:
+
+| English | Arabic | Hashers it makes |
+|---|---|---|
+| `RandomState` (`std.hash.random_state`) | `الحالة_العشوائية` | `DefaultHasher` with a random key |
+| `BuildDefaultHasher` (`std.hash.hasher`) | `باني_المجزئ_الافتراضي` | `DefaultHasher.new()`, deterministic |
+| `BuildFnvHasher` (`std.hash.fnv`) | `باني_مجزئ_فنڤ` | `FnvHasher` / `مجزئ_فنڤ`: 64-bit FNV-1a, deterministic, unkeyed |
+
+`RandomState.new()` (`جديد`) takes the process's key, which the process draws once from the operating system's
+random source (`std.os.entropy`), and adds a counter to its first word, so every builder hashes differently.
+Without the key, keys chosen to collide in a map cannot be prepared in advance (hash flooding). On a target
+with no random source a program that makes one does not compile.
+
+`std.collections.new_hashed_map()` / `new_hashed_map_with_capacity(n)` and `new_hashed_set()`
+(`أنشئ_خريطة_مجزأة`, `أنشئ_خريطة_مجزأة_بسعة`, `أنشئ_مجموعة_مجزأة`, in `std.collections.hashed`) make a map or a
+set whose keys hash through a new `RandomState` and compare with `==`, for any key type that implements `Hash`
+and `Eq`. `new_map_with_hasher(builder)`, `new_map_with_capacity_and_hasher(n, builder)` and
+`new_set_with_hasher(builder)` (`أنشئ_خريطة_بباني`, `أنشئ_خريطة_بباني_وسعة`, `أنشئ_مجموعة_بباني`) take another
+builder, such as a deterministic one where the order of a map's entries must repeat across runs.
+
 ## Derived implementations
 
 ```sultan
@@ -435,7 +515,7 @@ struct pair<T> { first: T, second: T }
 `@@derive(…)` / `@@اشتق(…)` on a struct or an enum writes an impl of each trait it lists from the type's
 members; on any other declaration it is `SULTANC-DERIVE-TARGET`. The list names the traits as a bound
 does, in either language; a name that is not a derivable trait is `SULTANC-DERIVE-UNKNOWN`. The derivable
-traits are `Copy`, `Clone`, `PartialEq`, `Eq`, `PartialOrd`, `Ord` and `Debug`.
+traits are `Copy`, `Clone`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Debug`, `Default` and `Hash`.
 
 | Derive | Generated | Requires |
 |---|---|---|
@@ -446,6 +526,8 @@ traits are `Copy`, `Clone`, `PartialEq`, `Eq`, `PartialOrd`, `Ord` and `Debug`.
 | `PartialOrd` | `partial_cmp`: the first member that differs gives the order; an enum: constructors by their position, then their payloads | every member `PartialOrd`; `PartialEq` |
 | `Ord` | `cmp`, as `partial_cmp` | every member `Ord`; `PartialOrd` and `Eq` |
 | `Debug` | `fmt_debug`: the value as it is written, `point { x: 1, y: 2 }`, `shape.line(5)`; one member per line, indented, in the pretty form (`{:#?}`) | every member `Debug` |
+| `Default` | `default`: a struct literal whose every field is `Default.default()`; on an enum, the constructor marked `@@default`, which must be the only one marked and have no fields, `SULTANC-DERIVE-DEFAULT-VARIANT` | every field `Default` (a struct) |
+| `Hash` | `hash`: each member's `hash` in order; an enum of more than one constructor writes the constructor's position as an `int`, then its payloads | every member `Hash` |
 
 For a generic type each derived impl takes the type's parameters, each bounded by the derived trait:
 `@@derive(Copy, Clone)` on `pair<T>` writes `impl<T: Clone> Clone for pair<T>` and
@@ -746,14 +828,57 @@ written `unsafe impl`, and `unsafe impl` of any other trait, or of a type's own 
 (`SULTANC-TRAIT-AUTO-RESERVED`); core declares them as plain traits while the previous compiler builds it.
 
 **Function types.** `fn(A): R + Send` (`دالة(أ): ن + إرسال`) is a function type that carries auto traits:
-`+` after the result names only `Send`, `Sync` and `Detached` (`SULTANC-DYN-NOT-AUTO-TRAIT` otherwise). A
+`+` after the result names only `Send`, `Sync` and `Detached`, and the call traits `FnMut` and `FnOnce`
+([The call traits](#the-call-traits); `SULTANC-DYN-NOT-AUTO-TRAIT` otherwise). A
 function value of a type with more auto traits converts to one with fewer. Where a function type with an
 auto trait is expected, a closure literal converts to it when the type of every value it captures holds
 that trait, and a named function always does (it captures nothing); any other function value holds only
 what its type names. The error names the first capture that breaks one, at its first use in the closure:
 `SULTANC-THREAD-NOT-SEND`, `SULTANC-THREAD-NOT-SYNC` (a captured shared reference to a type that is not
-`Sync`) or `SULTANC-THREAD-BORROW-CAPTURE` (a borrow, for `Detached`). std's `spawn` takes
-`fn(): unit + Send + Detached`.
+`Sync`) or `SULTANC-THREAD-BORROW-CAPTURE` (a borrow, for `Detached`). A closure literal written where
+a function type with `Detached` is expected takes its captures by value. std's `spawn` takes
+`fn(): unit + Send + Detached + FnOnce`.
+
+## The call traits
+
+```sultan
+def twice<F>(f: mutable F): int where F: FnMut(): int { return f() + f(); }
+
+def apply(f: fn(int): int + FnOnce, x: int): int { return f(x); }
+```
+
+```sultan
+عرف مرتين<د>(د1: د): عدد حيث د: قابل_للاستدعاء_بتغيير(): عدد { أرجع د1() + د1(); }
+
+عرف طبق(د1: دالة(عدد): عدد + قابل_للاستدعاء_مرة, س: عدد): عدد { أرجع د1(س); }
+```
+
+Three traits of core (`library/core/ops/function.sn`) say how a function value may be called, and every
+module names them without an import:
+
+| English | Arabic | A value of it |
+|---|---|---|
+| `FnOnce<Signature>` | `قابل_للاستدعاء_مرة<التوقيع>` | may be called at least once |
+| `FnMut<Signature>: FnOnce<Signature>` | `قابل_للاستدعاء_بتغيير<التوقيع>` | may be called again; a call may change what it captured |
+| `Fn<Signature>: FnMut<Signature>` | `قابل_للاستدعاء<التوقيع>` | may be called again; a call only reads what it captured |
+
+The type parameter is the function type of the signature. A bound writes it after the trait:
+`F: Fn(int): int` is `F: Fn<fn(int): int>`, and a call `f(x)` on a value of a type parameter bounded so
+is checked against that signature.
+
+**Kinds of function types.** Every function type names one: `fn(A): R` is `Fn`, `fn(A): R + FnMut` is
+`FnMut` and `fn(A): R + FnOnce` is `FnOnce`. A function value converts to a type whose kind comes later
+in that order (`Fn` to `FnMut` to `FnOnce`), never back; a mismatch is `SULTANC-TYPE-MISMATCH` or
+`SULTANC-CALL-ARGUMENT-TYPE-MISMATCH`, and `SULTANC-BOUND-CLOSURE-KIND` for a closure literal, naming the
+capture that raised its kind. A named function is `Fn`. A closure literal's kind comes from its
+body ([Ownership](ownership.md#capture-modes)): `FnOnce` when it moves a captured value, `FnMut` when it
+changes one (or writes through a captured `&mutable`), `Fn` otherwise. The solver proves
+`fn(A): R: Fn<fn(A): R>` and the others by the kind and the signature, so a function value meets a call-trait
+bound of its own kind or a later one. Calling an `FnMut` value needs a `mutable` place or `&mutable`
+access; calling an `FnOnce` value moves it ([Ownership](ownership.md#capture-modes)).
+
+**Copy.** Only an `Fn` value is `Copy` and `Clone`: copies share one environment, and nothing in it
+changes. An `FnMut` or `FnOnce` value moves.
 
 ## Coherence: the orphan rule and overlap
 
@@ -1025,7 +1150,8 @@ is evaluated first, so `c.add(c.get())` with `add(&mutable Self)` and `get(&Self
 | `SULTANC-PARSE-FOR-PATTERN` | `` a `for` pattern is a name, `_` or a tuple of them `` |
 | `SULTANC-FOR-PATTERN-THROUGH-REFERENCE` | `` the items are `&(int, int)`: bind a name, then read its fields `` |
 | `SULTANC-TYPE-RANGE-BOUNDS` | `` both ends of a range have one type; found `int` and `u8` `` |
-| `SULTANC-DERIVE-UNKNOWN` | `` `Hash` cannot be derived; the derivable traits are `Eq, PartialEq, Ord, PartialOrd, Copy, Clone, Debug` `` |
+| `SULTANC-DERIVE-UNKNOWN` | `` `Iterator` cannot be derived; the derivable traits are `Eq, PartialEq, Ord, PartialOrd, Copy, Clone, Debug, Default, Hash` `` |
+| `SULTANC-DERIVE-DEFAULT-VARIANT` | `` deriving Default on an enum needs exactly one unit variant marked @@default `` |
 | `SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED` | `` cannot derive `Clone` for `line`: field `start` of type `point` does not implement `Clone` `` |
 | `SULTANC-DERIVE-REQUIRES` | `` deriving `Copy` requires `Clone`: add it to the list `` |
 | `SULTANC-DERIVE-TARGET` | `` `@@derive` applies to a struct or an enum `` |

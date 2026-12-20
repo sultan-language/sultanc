@@ -10,3 +10,6 @@
 *.a   binary
 *.bin binary
 *.zst binary
+# The formatter's CRLF cases: the CR bytes are what they test.
+tests/en/format/cases/crlf.* -text
+tests/ar/format/cases/crlf.* -text

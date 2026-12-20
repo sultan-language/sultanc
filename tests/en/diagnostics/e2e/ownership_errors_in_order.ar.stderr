@@ -5,11 +5,21 @@
     |                      ^^^^^^
     |
 
-خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`values`⁩. القيمة مستعارة استعارة متغيرة بالفعل، لذا لا يمكن استعارتها مرة أخرى.
-  --> tests/en/diagnostics/e2e/ownership_errors_in_order.sn:14:5..14:46
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`values`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/e2e/ownership_errors_in_order.sn:16:15..16:21
     |
- 14 |     let values: mutable vector int = [40, 2];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16 |     match pop(values) with
+    |               ^^^^^^ غُيّر هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/e2e/ownership_errors_in_order.sn:15:23..15:33
+    |
+ 15 |     let first: &int = &values[0];
+    |                       ^^^^^^^^^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/e2e/ownership_errors_in_order.sn:17:35..17:40
+    |
+ 17 |     | option.some(v) -> { return *first + v; }
+    |                                   ^^^^^ تُستخدم الاستعارة لاحقا هنا
     |
 
 خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`text`⁩. تُستخدم القيمة بعد نقل ملكيتها.

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-LOCAL-INVALID
+// نظير: tests/ar/stdlib/thread_local/reject_function.sn
+// Only a module-level value can be thread-local, not a function.
+@@thread_local
+def total(): int {
+    return 1;
+}
+
+def main(): int {
+    return total();
+}

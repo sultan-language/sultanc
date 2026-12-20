@@ -1,3 +1,5 @@
+استورد تجزئة.المجزئ;
+
 // Canonical generic open-addressed hash map. Hash and equality policy are supplied
 // by the caller; this module owns storage, probing, capacity, and tombstones.
 //
@@ -122,6 +124,26 @@
     التساوي: دالة(&م, &م): منطقي + إرسال + تزامن + مستقل
 ): الخريطة<م, ق> {
     أرجع أنشئ_الخريطة_بسعة(0, الهاش, التساوي);
+}
+
+// A map whose keys hash with their Hash impl, through hashers the builder
+// الباني makes (a fresh one per key), and compare with their equality
+// (`Hash + Eq` keys: equal keys hash equally, the map's contract above). A
+// map resistant to keys chosen to collide is std.collections.hashed's, whose
+// builder carries random keys.
+عام عرف أنشئ_خريطة_بباني<م: تجزئة + تساوي, ق, ب: باني_مجزئ + إرسال + تزامن + مستقل>(الباني: ب): الخريطة<م, ق> {
+    أرجع أنشئ_خريطة_بباني_وسعة(0, الباني);
+}
+
+// The same, with room for السعة_المتوقعة entries.
+عام عرف أنشئ_خريطة_بباني_وسعة<م: تجزئة + تساوي, ق, ب: باني_مجزئ + إرسال + تزامن + مستقل>(
+    السعة_المتوقعة: طبيعي, الباني: ب
+): الخريطة<م, ق> {
+    أرجع أنشئ_الخريطة_بسعة(
+        السعة_المتوقعة,
+        انقل دالة(المفتاح: &م): طبيعي -> جزئ_بباني(&الباني, المفتاح) مثل طبيعي,
+        دالة(الأول: &م, الثاني: &م): منطقي -> تساوي_جزئي.يساوي(الأول, الثاني)
+    );
 }
 
 عرف ابحث_عن_موضع_الخريطة<م, ق>(
@@ -526,6 +548,8 @@
 عام نوع map_entry<K, V> = مدخل_الخريطة<K, V>;
 عام مرادف new_map = أنشئ_الخريطة;
 عام مرادف new_map_with_capacity = أنشئ_الخريطة_بسعة;
+عام مرادف new_map_with_hasher = أنشئ_خريطة_بباني;
+عام مرادف new_map_with_capacity_and_hasher = أنشئ_خريطة_بباني_وسعة;
 عام مرادف map_insert = أدرج_في_الخريطة;
 عام مرادف map_get = ابحث_في_الخريطة;
 عام مرادف map_contains = تحتوي_الخريطة;

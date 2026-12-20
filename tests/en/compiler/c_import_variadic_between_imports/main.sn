@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_variadic_between_imports/main.sn
+// Variadic calls between two .c imports: calls.c calls vsum, vmix and vlen,
+// which sum.c, imported on its own, defines. Each call shape comes with a
+// marshaller that stores the variadic arguments in 8-byte slots and calls
+// the extern of sum.c's slot entry (compiler/jisr/lower.sn,
+// اكتب_مرتب_خانات_جسر); MSIR binds that extern to the slot entry and the call
+// shape to the marshaller (compiler/msir/codegen/
+// code_generation_function.sn), so no C variadic call is left.
+import "calls.c";
+import "sum.c";
+
+def main(): int {
+    let failure: i32 = run_calls();
+    if (failure != 0) { return failure as int; };
+    return 42;
+}

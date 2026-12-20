@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-EXTERN-SYMBOL-CONFLICT
+// نظير: tests/ar/diagnostics/semantic/extern_data_function_conflict.sn
+// A linker symbol bound as a function cannot also be bound as external data.
+extern def counter(): i64 = «counter»;
+extern let counter_value: i64 = «counter»;
+
+def main(): int {
+    return 0;
+}

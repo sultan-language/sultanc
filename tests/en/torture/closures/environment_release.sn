@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: closures
+// نظير: tests/ar/torture/closures/environment_release.sn
 // Closure environments are reference counted: copies, captured closures,
 // closures in records, vectors and options, reassignment and clone all keep
 // exactly one reference per owner, and the last owner destroys the

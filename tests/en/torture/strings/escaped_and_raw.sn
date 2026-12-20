@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: strings
+// نظير: tests/ar/torture/strings/escaped_and_raw.sn
 def main(): int {
     let escaped: string = "a\"b";
     let raw: string = «alpha beta»;

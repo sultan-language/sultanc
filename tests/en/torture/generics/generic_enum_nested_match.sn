@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: generics
+// نظير: tests/ar/torture/generics/generic_enum_nested_match.sn
 enum Maybe<T> { None, Some of T }
 struct Pair { left: int, right: int }
 

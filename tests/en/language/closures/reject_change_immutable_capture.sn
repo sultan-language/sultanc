@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/language/closures/reject_change_immutable_capture.sn
+// A `move` closure may change its copy of a capture only when the captured
+// binding is `mutable`.
+def main(): int {
+    let n: int = 10;
+    let c: mutable fn(): int + FnMut = move fn(): int -> match 0 with | _ -> { n := n + 1; n };
+    return c();
+}

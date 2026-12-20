@@ -99,6 +99,7 @@
     ألحق(الناتج, «SULTANC-OWNERSHIP-RESOURCE-RELEASED»);
     ألحق(الناتج, «SULTANC-BORROW-CONFLICT»);
     ألحق(الناتج, «SULTANC-BORROW-REFERENCE-ESCAPE»);
+    ألحق(الناتج, «SULTANC-BORROW-CLOSURE-ESCAPE»);
     ألحق(الناتج, «SULTANC-SAFETY-UNSAFE-OPERATION»);
     ألحق(الناتج, «SULTANC-THREAD-CAPTURE-RAW-POINTER»);
     ألحق(الناتج, «SULTANC-THREAD-CAPTURE-REFERENCE»);
@@ -213,6 +214,7 @@
     ألحق(الناتج, «SULTANC-C-INVALID-IDENTIFIER-CHARACTER»);
     ألحق(الناتج, «SULTANC-C-NAME-CONFLICT-SKIPPED»);
     ألحق(الناتج, «SULTANC-C-READ-HEADER-UNTRANSLATED»);
+    ألحق(الناتج, «SULTANC-C-FUNCTION-BODY-UNTRANSLATED»);
     ألحق(الناتج, «SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE»);
     ألحق(الناتج, «SULTANC-RUN-LIBRARY-STATIC-ONLY»);
     ألحق(الناتج, «SULTANC-RUN-LIBRARY-NO-INSTALL-NAME»);
@@ -289,6 +291,7 @@
     ألحق(الناتج, «SULTANC-IMPL-ORPHAN-UNCOVERED»);
     ألحق(الناتج, «SULTANC-BOUND-MISSING»);
     ألحق(الناتج, «SULTANC-BOUND-ASSOCIATED-MISMATCH»);
+    ألحق(الناتج, «SULTANC-BOUND-CLOSURE-KIND»);
     ألحق(الناتج, «SULTANC-BOUND-OVERFLOW»);
     ألحق(الناتج, «SULTANC-BOUND-UNSIZED-VALUE»);
     ألحق(الناتج, «SULTANC-BOUND-UNKNOWN-TRAIT»);
@@ -308,6 +311,10 @@
     ألحق(الناتج, «SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED»);
     ألحق(الناتج, «SULTANC-DERIVE-REQUIRES»);
     ألحق(الناتج, «SULTANC-DERIVE-TARGET»);
+    ألحق(الناتج, «SULTANC-MACRO-NO-RULE»);
+    ألحق(الناتج, «SULTANC-MACRO-FRAGMENT»);
+    ألحق(الناتج, «SULTANC-MACRO-RECURSION-LIMIT»);
+    ألحق(الناتج, «SULTANC-MACRO-DEFINITION»);
     ألحق(الناتج, «SULTANC-DYN-NOT-OBJECT-SAFE»);
     ألحق(الناتج, «SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED»);
     ألحق(الناتج, «SULTANC-DYN-BY-VALUE»);
@@ -335,6 +342,11 @@
     ألحق(الناتج, «SULTANC-FOR-NOT-ITERABLE»);
     ألحق(الناتج, «SULTANC-FOR-TEXT-DIRECT»);
     ألحق(الناتج, «SULTANC-PARSE-FOR-PATTERN»);
+    ألحق(الناتج, «SULTANC-CFG-PREDICATE»);
+    ألحق(الناتج, «SULTANC-CFG-MALFORMED»);
+    ألحق(الناتج, «SULTANC-CFG-REMOVAL»);
+    ألحق(الناتج, «SULTANC-CFG-UNEXPECTED»);
+    ألحق(الناتج, «SULTANC-CFG-SELECT-NONE»);
     ألحق(الناتج, «SULTANC-FOR-PATTERN-THROUGH-REFERENCE»);
     ألحق(الناتج, «SULTANC-TYPE-RANGE-BOUNDS»);
     ألحق(الناتج, «SULTANC-TYPE-OPERATOR-AMBIGUOUS-LITERAL»);
@@ -344,6 +356,16 @@
     ألحق(الناتج, «SULTANC-IMPL-DROP-TARGET»);
     ألحق(الناتج, «SULTANC-DROP-EXPLICIT-CALL»);
     ألحق(الناتج, «SULTANC-DROP-MOVE-OUT»);
+    ألحق(الناتج, «SULTANC-UNUSED-MUST-USE»);
+    ألحق(الناتج, «SULTANC-DEPRECATED»);
+    ألحق(الناتج, «SULTANC-ANNOTATION-INVALID»);
+    ألحق(الناتج, «SULTANC-THREAD-LOCAL-INVALID»);
+    ألحق(الناتج, «SULTANC-PACKED-FIELD-REFERENCE»);
+    ألحق(الناتج, «SULTANC-DERIVE-DEFAULT-VARIANT»);
+    ألحق(الناتج, «SULTANC-UNKNOWN-LINT»);
+    ألحق(الناتج, «SULTANC-LIFETIME-MISSING»);
+    ألحق(الناتج, «SULTANC-LIFETIME-UNDECLARED»);
+    ألحق(الناتج, «SULTANC-LIFETIME-TOO-SHORT»);
     أرجع الناتج;
 }
 
@@ -435,6 +457,7 @@
     ألحق(الناتج, «released-resource»);
     ألحق(الناتج, «borrow-conflict»);
     ألحق(الناتج, «reference-escape»);
+    ألحق(الناتج, «closure-escape»);
     ألحق(الناتج, «unsafe-operation»);
     ألحق(الناتج, «thread-capture-raw-pointer»);
     ألحق(الناتج, «thread-capture-reference»);
@@ -549,6 +572,7 @@
     ألحق(الناتج, «c-invalid-identifier-character»);
     ألحق(الناتج, «c-name-conflict-skipped»);
     ألحق(الناتج, «c-read-header-untranslated»);
+    ألحق(الناتج, «c-function-body-untranslated»);
     ألحق(الناتج, «json-derive-unsupported-field-type»);
     ألحق(الناتج, «run-library-static-only»);
     ألحق(الناتج, «run-library-no-install-name»);
@@ -625,6 +649,7 @@
     ألحق(الناتج, «impl-orphan-uncovered»);
     ألحق(الناتج, «bound-missing»);
     ألحق(الناتج, «bound-associated-mismatch»);
+    ألحق(الناتج, «closure-kind-mismatch»);
     ألحق(الناتج, «bound-overflow»);
     ألحق(الناتج, «bound-unsized-value»);
     ألحق(الناتج, «bound-unknown-trait»);
@@ -644,6 +669,10 @@
     ألحق(الناتج, «derive-member-not-implemented»);
     ألحق(الناتج, «derive-requires»);
     ألحق(الناتج, «derive-target»);
+    ألحق(الناتج, «macro-no-rule»);
+    ألحق(الناتج, «macro-fragment»);
+    ألحق(الناتج, «macro-recursion-limit»);
+    ألحق(الناتج, «macro-definition»);
     ألحق(الناتج, «dyn-not-object-safe»);
     ألحق(الناتج, «dyn-associated-type-unspecified»);
     ألحق(الناتج, «dyn-by-value»);
@@ -671,6 +700,11 @@
     ألحق(الناتج, «for-not-iterable»);
     ألحق(الناتج, «for-text-direct»);
     ألحق(الناتج, «for-pattern»);
+    ألحق(الناتج, «cfg-predicate»);
+    ألحق(الناتج, «cfg-malformed»);
+    ألحق(الناتج, «cfg-removal»);
+    ألحق(الناتج, «cfg-unexpected»);
+    ألحق(الناتج, «cfg-select-none»);
     ألحق(الناتج, «for-pattern-through-reference»);
     ألحق(الناتج, «range-bounds»);
     ألحق(الناتج, «operator-ambiguous-literal»);
@@ -680,6 +714,16 @@
     ألحق(الناتج, «impl-drop-target»);
     ألحق(الناتج, «drop-explicit-call»);
     ألحق(الناتج, «drop-move-out»);
+    ألحق(الناتج, «unused-must-use»);
+    ألحق(الناتج, «deprecated»);
+    ألحق(الناتج, «annotation-invalid»);
+    ألحق(الناتج, «thread-local-invalid»);
+    ألحق(الناتج, «packed-field-reference»);
+    ألحق(الناتج, «derive-default-variant»);
+    ألحق(الناتج, «unknown-lint»);
+    ألحق(الناتج, «lifetime-missing»);
+    ألحق(الناتج, «lifetime-undeclared»);
+    ألحق(الناتج, «lifetime-too-short»);
     أرجع الناتج;
 }
 

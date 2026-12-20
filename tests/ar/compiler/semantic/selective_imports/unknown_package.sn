@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/compiler/semantic/selective_imports/unknown_package.sn
+من المكتبة.مفقودة استورد اطبع;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

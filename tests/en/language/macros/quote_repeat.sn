@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 5
+// نظير: tests/ar/language/macros/quote_repeat.sn
+// `$( … ),*` repeats once per element of the vector it names, with a
+// comma between: 1 , 2 , 3 is five tokens.
+from std.meta.syntax import tokens;
+
+def main(): int {
+    let xs: vector int = [1, 2, 3];
+    let t: tokens = quote { $( $xs ),* };
+    return t.count() as int;
+}

@@ -5,6 +5,6 @@
 def make(): fn(): int {
     let s: string = "abc";
     let refs: vector &string = [&s];
-    return fn(): int -> length(*refs[0]) as int;
+    return move fn(): int -> length(*refs[0]) as int;
 }
 def main(): int { return make()(); }

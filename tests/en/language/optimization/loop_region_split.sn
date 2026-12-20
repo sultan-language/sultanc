@@ -1,0 +1,51 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/loop_region_split.sn
+// Region splitting around loops in the register allocator
+// (compiler/backend/codegen/register_allocator.sn قطعة_منطقة_تخصيص): sixteen
+// values read before two nested loops leave too few registers, so some are
+// spilled. A spilled value that a loop only reads is reloaded once before
+// the loop and stays in one register through all its blocks and back
+// edges. The inner loop and the outer loop each get their own piece, and
+// the sum after the loops reads every value again. The result is the same
+// split or not, compiled and interpreted.
+
+def spread(v: &vector int, n: int): int {
+    let a0: int = (*v)[0];
+    let a1: int = (*v)[1];
+    let a2: int = (*v)[2];
+    let a3: int = (*v)[3];
+    let a4: int = (*v)[4];
+    let a5: int = (*v)[5];
+    let a6: int = (*v)[6];
+    let a7: int = (*v)[7];
+    let a8: int = (*v)[8];
+    let a9: int = (*v)[9];
+    let a10: int = (*v)[10];
+    let a11: int = (*v)[11];
+    let a12: int = (*v)[12];
+    let a13: int = (*v)[13];
+    let a14: int = (*v)[14];
+    let a15: int = (*v)[15];
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < n) {
+        s := s + a0 * i + a1 - a2 + a3 * 2 + a4 - a5 + a6 + a7 - a8 + a9 + a10 - a11 + a12 + a13 - a14 + a15;
+        let j: mutable int = 0;
+        while (j < i) {
+            s := s + a0 + a15 * j - a7;
+            j := j + 1;
+        }
+        i := i + 1;
+    }
+    return s + a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15;
+}
+
+def main(): int {
+    let v: vector int = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3];
+    // 188 - 146 = 42
+    return spread(&v, 6) - 146;
+}

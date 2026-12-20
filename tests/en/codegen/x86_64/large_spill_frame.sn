@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: x86_64-linux
 // خروج: 42
+// نظير: tests/ar/codegen/x86_64/large_spill_frame.sn
 def main(): int {
     let v0: mutable int = 0;
     let v1: mutable int = 1;

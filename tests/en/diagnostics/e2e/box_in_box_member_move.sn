@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE
+// نظير: tests/ar/diagnostics/e2e/box_in_box_member_move.sn
+// خرج-تشخيص-عربي: box_in_box_member_move.ar.stderr
+// خرج-تشخيص-إنجليزي: box_in_box_member_move.en.stderr
+// A member of a box's payload moves out alone only through one box: a member
+// of a box held in another box's payload is not moved out of it
+// (docs/en/reference/ownership.md, "Partial moves").
+struct item { id: int, name: string }
+struct pair { first: item, second: item }
+def take(i: item): int { return i.id; }
+def main(): int {
+    let p: pair = { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } };
+    let b: box pair = box p;
+    let bb: box box pair = box b;
+    return take((*(*bb)).first);
+}

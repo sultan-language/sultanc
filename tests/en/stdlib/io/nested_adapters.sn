@@ -1,0 +1,43 @@
+// اختبار: تفاضلي
+// خروج: 0
+// نظير: tests/ar/stdlib/io/nested_adapters.sn
+// Take and chain are in the std.io reader shape, so adapters nest: a chain of
+// two takes of repeating sources, behind a buffered reader, reads as lines;
+// a take of a chain stops at its limit inside the second reader.
+import std.io.adapters;
+import std.io.buffered_reader;
+import std.io.reader;
+
+type part = take_reader<repeat_source>;
+type both_parts = chain_reader<part, part>;
+type part_then_repeat = chain_reader<part, repeat_source>;
+
+def main(): int {
+    let letters: part = take(repeat(97), repeat_read, 5);
+    let breaks: part = take(repeat(10), repeat_read, 2);
+    let both: both_parts =
+        chain(letters, take_read<repeat_source>, breaks, take_read<repeat_source>);
+    let lines: buffered_reader<both_parts> =
+        buffered_reader_with_capacity(3, both, chain_read<part, part>);
+    let want: vector string = ["aaaaa", ""];
+    let i: mutable uint = 0;
+    for line in lines.lines() {
+        match line with
+        | result.err(_) -> { return 1; }
+        | result.ok(l) -> { if (i >= 2 || l != want[i]) { return 2; }; i := i + 1; };
+    }
+    if (i != 2) { return 3; };
+
+    let first: part = take(repeat(1), repeat_read, 4);
+    let joined: part_then_repeat =
+        chain(first, take_read<repeat_source>, repeat(2), repeat_read);
+    let limited: take_reader<part_then_repeat> =
+        take(joined, chain_read<part, repeat_source>, 10);
+    match read_to_end(&limited, take_read<part_then_repeat>, 0) with
+    | result.err(_) -> { return 4; }
+    | result.ok(all) -> {
+        if (length(all) != 10 || all[3] != 1 || all[4] != 2 || all[9] != 2) { return 5; };
+    };
+    if (take_limit(&limited) != 0) { return 6; };
+    return 0;
+}

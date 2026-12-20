@@ -1,6 +1,7 @@
 استورد compiler.source.span;
 استورد compiler.source.provenance;
 استورد compiler.frontend.ast.operators;
+استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.names.identifiers;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_model;
@@ -38,6 +39,9 @@
     // Two external declarations bind one linker symbol with different
     // parameter or result types (the symbol's name).
     رمز_خارجي_بتوقيعين بنوع (نطاق, متجه ط8),
+    // External data whose linker symbol another extern binds as a function
+    // or as data of another type (the declaration, the symbol).
+    رمز_خارجي_بنوعي_بيانات بنوع (نطاق, متجه ط8),
     // A second panic handler, or one whose signature is not (نص): فراغ
     // (the handler's name span and its name).
     معالج_انهيار_غير_صالح بنوع (نطاق, متجه ط8),
@@ -150,7 +154,7 @@
 // The alternative an or-pattern that binds names matched, as the MSIR value
 // of its position among the alternatives, from where the pattern's
 // alternatives join on (patterns.sn): the arm's entry destroys that
-// alternative's unbound parts (cleanup.sn, أسقط_أجزاء_غير_مربوطة_خفض).
+// alternative's unbound parts (cleanup.sn, ملّك_أجزاء_غير_مربوطة_خفض).
 عام بنية بديل_مختار_خفض {
     النمط: معرف_نمط,
     القيمة: معرف_قيمة_مسير
@@ -203,6 +207,11 @@
 عام تعداد هدف_دالة_خفض {
     داخلية بنوع معرف_دالة_مسير,
     خارجية بنوع معرف_دالة_خارجية_مسير,
+    // An extern with the link name `&SYMBOL` (Jisr's address of a C function
+    // of another file or library): no function, only the symbol's address
+    // (c_function_address). The index of SYMBOL in
+    // سياق_دوال_خفض.رموز_العناوين.
+    عنوان_رمز بنوع طبيعي,
 }
 
 // Canonical concrete function-instance identity used by monomorphization and
@@ -425,6 +434,10 @@
     // The kind of each Symbol's declaration (ownership_markers.sn,
     // أصناف_رموز_استعارة_خفض), by SymbolID.
     أصناف_الرموز: متجه ط8,
+    // What each function's signature says of its lifetimes, by SymbolID
+    // (parser/lifetime_elision.sn): which arguments a call's result may
+    // borrow from (ownership_markers.sn).
+    ملخصات_الفترات: متجه ملخص_فترات_حياة,
     // Functions that never return (std.process.panic's إنهيار): a call
     // statement to one ends its block in a trap.
     رموز_لا_تعود: متجه معرف_رمز,
@@ -444,7 +457,9 @@
     // and which of their parameters are compile-time.
     نتائج_وقت_الترجمة: نتائج_وقت_الترجمة,
     مثيلات_وقت_الترجمة: متجه اختياري ربط_دالة_خفض,
-    قوالب_وقت_الترجمة: متجه قالب_وقت_ترجمة_خفض
+    قوالب_وقت_الترجمة: متجه قالب_وقت_ترجمة_خفض,
+    // The symbols of the `&SYMBOL` externs (هدف_دالة_خفض.عنوان_رمز).
+    رموز_العناوين: متجه متجه ط8
 }
 
 عام بنية دالة_تتبع_مستدع_خفض {

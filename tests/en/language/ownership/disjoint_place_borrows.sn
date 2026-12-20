@@ -1,0 +1,96 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 43
+// نظير: tests/ar/language/ownership/disjoint_place_borrows.sn
+// A borrow is of a place: a local, a member of it, an element. Uses of a
+// place meet only the borrows of places it overlaps, so borrows of different
+// members of one value do not meet, directly or through a reference
+// (docs/en/reference/ownership.md, "Borrows of places"). Each function below
+// is accepted.
+struct Pair { items: vector int, left: int, right: int }
+
+enum Role { Client of vector int, Server of vector int }
+
+struct Conn { role: Role, n: int }
+
+def add(p: &mutable int, x: int): unit { *p := *p + x; }
+
+def bump(p: &mutable int): int {
+    *p := *p + 1;
+    return *p;
+}
+
+def sum(a: &mutable int, b: &int): int { return *a + *b; }
+
+// Two exclusive borrows of different members are live together: 5.
+def two_members(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    let a: &mutable int = &mutable p.left;
+    let b: &mutable int = &mutable p.right;
+    *a := *a + *b;
+    return p.left;
+}
+
+// A member is read, and another written, while one is borrowed: 6.
+def read_and_write_others(): int {
+    let p: mutable Pair = { items: [1], left: 2, right: 3 };
+    let a: &mutable int = &mutable p.left;
+    let n: int = p.right;
+    append(p.items, 4);
+    *a := *a + n;
+    return p.left + 1;
+}
+
+// A member borrowed for reading stays valid while another is written: 9.
+def shared_member_other_written(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    let a: &int = &p.left;
+    p.right := 7;
+    return *a + p.right;
+}
+
+// Different members reached through one reference: 5.
+def through_reference(r: &mutable Pair): int {
+    let a: &mutable int = &mutable (*r).left;
+    let b: &mutable int = &mutable (*r).right;
+    *a := *a + *b;
+    return *a;
+}
+
+// A call's argument reserves its member, and a later argument changes
+// another: 6.
+def reserved_member_other_changed(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    add(&mutable p.left, bump(&mutable p.right));
+    return p.left;
+}
+
+// One call borrows two members, one exclusively: 5.
+def call_borrows_two_members(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    return sum(&mutable p.left, &p.right);
+}
+
+// Only a place whose address may change is reserved: a member reached
+// through a reference keeps its address while a later argument writes
+// through that reference: 3.
+def member_through_reference_kept(r: &mutable Pair): int {
+    append((*r).items, bump(&mutable (*r).left));
+    return length((*r).items) as int;
+}
+
+// A match binding borrows the member it is taken from, and a call changes
+// another member through the same reference while it is used: 4.
+def binding_other_member_changed(c: &mutable Conn): int {
+    match (*c).role with
+    | Role.Client(items) -> { return bump(&mutable (*c).n) + length(items); }
+    | Role.Server(items) -> { return length(items); };
+}
+
+def main(): int {
+    let p: mutable Pair = { items: [1, 2], left: 2, right: 3 };
+    let c: mutable Conn = { role: Role.Client([1, 2]), n: 1 };
+    return two_members() + read_and_write_others() + shared_member_other_written() + through_reference(&mutable p)
+        + reserved_member_other_changed() + call_borrows_two_members() + member_through_reference_kept(&mutable p)
+        + binding_other_member_changed(&mutable c);
+}

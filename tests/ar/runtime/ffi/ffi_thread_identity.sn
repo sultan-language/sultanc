@@ -1,0 +1,10 @@
+// نظير: tests/en/runtime/ffi/ffi_thread_identity.sn
+خارجي عرف pthread_self(): طبيعي;
+
+عرف الرئيسية(): ص32 {
+    خطر {
+        ليكن الهوية: طبيعي = pthread_self();
+        إذا (الهوية != 0) { أرجع 42; };
+    }
+    أرجع 1;
+}

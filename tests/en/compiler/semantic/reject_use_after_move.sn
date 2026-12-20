@@ -1,5 +1,6 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/compiler/semantic/reject_use_after_move.sn
 def main(): int {
     let a: box int = box 42;
     let b: box int = a;

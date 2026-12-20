@@ -1,0 +1,25 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 1
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: في الداخل
+// خطأ-قياسي-ملف: borrow_conflict.stderr
+// نظير: tests/ar/stdlib/thread_local/borrow_conflict.sn
+// A key keeps the borrows of its value as a dynamically checked cell does:
+// reaching the value again while the thread holds a writable borrow of it
+// stops the program (docs/en/reference/concurrency.md, "Thread-local
+// values").
+import std.io.print;
+import std.thread.local;
+
+@@thread_local
+let total: int = 1;
+
+def read_again(value: &mutable int): int {
+    let written: result int, int = print("في الداخل");
+    return total.get() + *value;
+}
+
+def main(): int {
+    return total.with_borrow_mut(read_again);
+}

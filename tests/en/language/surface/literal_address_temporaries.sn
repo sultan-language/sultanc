@@ -8,8 +8,8 @@
 // argument whatever the call returns, a constructor argument inside a vector
 // literal, a record field. The value holding the borrow is used within the
 // statement.
-enum Arg { Text of &string, Num of &i32, Flag of &bool }
-struct Pair { left: &int, right: &int }
+enum Arg<'a> { Text of &'a string, Num of &'a i32, Flag of &'a bool }
+struct Pair<'a> { left: &'a int, right: &'a int }
 
 def weight(args: vector Arg): int {
     let total: mutable int = 0;
@@ -23,7 +23,7 @@ def weight(args: vector Arg): int {
     }
     return total;
 }
-def larger(a: &int, b: &int): &int { if (*a > *b) { return a; }; return b; }
+def larger<'a>(a: &'a int, b: &'a int): &'a int { if (*a > *b) { return a; }; return b; }
 def sum(p: Pair): int { return *(p.left) + *(p.right); }
 def code(c: &char): int { return ((*c) as u32) as int; }
 

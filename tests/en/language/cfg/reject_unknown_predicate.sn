@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CFG-PREDICATE
+// نظير: tests/ar/language/cfg/reject_unknown_predicate.sn
+// A predicate with arguments is all(...), any(...) or not(...).
+@@cfg(either(unix, windows))
+def f(): int { return 1; }
+
+def main(): int { return 0; }

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-EXTERN-SYMBOL-CONFLICT
+// نظير: tests/en/diagnostics/semantic/extern_data_function_conflict.sn
+// رمز الربط المربوط دالةً لا يُربط بياناتٍ خارجية أيضا.
+خارجي عرف العداد(): ص64 = «counter»;
+خارجي ليكن قيمة_العداد: ص64 = «counter»;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

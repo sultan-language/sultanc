@@ -11,6 +11,40 @@
     المعرف: معرف_نوع
 }
 
+// The `@@repr(...)` of a record or enum (frontend/ast/declarations.sn,
+// تمثيل_تصريح), by the type's symbol, as the layout reads it
+// (backend/layout/layout_resolution.sn, msir/codegen/code_generation_types.sn).
+// بتات_الوسم 0 is no integer representation, المحاذاة and التعبئة 0 none.
+@@اشتق(نسخ، استنساخ)
+عام بنية تمثيل_نوع_مسجل {
+    الرمز: معرف_رمز,
+    سي: منطقي,
+    شفاف: منطقي,
+    بتات_الوسم: طبيعي,
+    المحاذاة: طبيعي,
+    التعبئة: طبيعي
+}
+
+// A record's field written with `@@deprecated` (ast/declarations.sn,
+// سمات_عضو): the record, the field's position and the field's name as
+// declared. A use of it is recorded where it is typed
+// (expression_types.sn, استعمال_حقل_مهمل) and warned about
+// (types/use_attributes.sn).
+@@اشتق(نسخ، استنساخ)
+عام بنية حقل_مهمل_مسجل {
+    الرمز: معرف_رمز,
+    الترتيب: طبيعي,
+    نطاق_الاسم: نطاق
+}
+
+// A use of a `@@deprecated` field: the field's name where it is used, and
+// where it is declared.
+@@اشتق(نسخ، استنساخ)
+عام بنية استعمال_حقل_مهمل {
+    النطاق: نطاق,
+    نطاق_التصريح: نطاق
+}
+
 // A `dyn` type as a written Type names it, at the span it is written; مفحوص
 // once its trait reference has been checked (types/semantic_pipeline.sn,
 // افحص_الأنواع_الديناميكية).
@@ -68,6 +102,11 @@
     // reverse. Emptied whenever a named Type's definition is set or the
     // instances are rebuilt.
     خلو_المراجع: متجه ط8,
+    // Whether values of each TypeID need dropping, from its memory facts
+    // (memory/memory_classification.sn, حلل_ذاكرة_نوع), filled as the
+    // implicit copies ask (implicit_copies.sn): 0 not known, 1 they do, 2
+    // they do not, 3 the facts failed. Emptied with خلو_المراجع.
+    تحرير_الأنواع: متجه ط8,
     // Every trait, every trait method and every impl of a trait
     // (types/trait_table.sn).
     السمات_المسجلة: متجه سمة_مسجلة,
@@ -95,6 +134,16 @@
     // (backend/layout/layout_resolution.sn). Set by the
     // Type pass.
     رموز_أنواع_الحزم: متجه معرف_رمز,
+    // The records and enums written with `@@repr(...)` (تمثيل_نوع_مسجل). Set
+    // by the Type pass.
+    تمثيلات_الأنواع: متجه تمثيل_نوع_مسجل,
+    // The records' fields written with `@@deprecated` (حقل_مهمل_مسجل). Set
+    // by the Type pass.
+    الحقول_المهملة: متجه حقل_مهمل_مسجل,
+    // The uses of those fields named in record patterns, which the Type
+    // pass binds without an expression context (semantic_pipeline.sn,
+    // اربط_أنواع_رموز_نمط_سجل).
+    أنماط_الحقول_المهملة: متجه استعمال_حقل_مهمل,
     // The sources whose migration warnings are reported (names/name_context.sn,
     // مصادر_الترحيل), for the analysis of generic templates on MSIR, which
     // reads the registry only (ssf/template_legality.sn).

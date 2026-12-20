@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: floats
+// نظير: tests/ar/torture/floats/float_zero_negative.sn
 def transform(value: f32): f32 { return (value * -2.0) + 2.0; }
 
 def main(): i32 {

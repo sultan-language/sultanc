@@ -1,0 +1,13 @@
+warning[SULTANC-CFG-UNEXPECTED]: unexpected configuration name or value
+  --> tests/en/language/cfg/unexpected_option.sn:8:7..8:25
+   |
+ 8 | @@cfg(target_os = "linx")
+   |       ^^^^^^^^^^^^^^^^^^
+   |
+
+warning[SULTANC-CFG-UNEXPECTED]: unexpected configuration name or value
+  --> tests/en/language/cfg/unexpected_option.sn:11:7..11:23
+    |
+ 11 | @@cfg(feature = "fast")
+    |       ^^^^^^^^^^^^^^^^
+    |

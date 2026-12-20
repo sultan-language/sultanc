@@ -1,6 +1,8 @@
 // Kernel ABI values of the selected kernel: Linux UAPI or FreeBSD headers.
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») { استورد os.platform.unix.linux.uapi; }
-إذا (الهدف.المنصة == «freebsd») { استورد os.platform.unix.freebsd.uapi; }
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+استورد os.platform.unix.linux.uapi;
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+استورد os.platform.unix.freebsd.uapi;
 
 // Linux kernel socket address data, shared with Android's Linux kernel ABI.
 // This implements byte layout in SultanC source: there is no libc binding.

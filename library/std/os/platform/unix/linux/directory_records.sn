@@ -8,8 +8,10 @@
 // first 19 bytes (d_fileno, d_off, d_reclen, d_type) and put the
 // NUL-terminated d_name at 24 after d_pad0 and d_namlen (uapi.sn).
 // Kernel ABI values of the selected kernel: Linux UAPI or FreeBSD headers.
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») { استورد os.platform.unix.linux.uapi; }
-إذا (الهدف.المنصة == «freebsd») { استورد os.platform.unix.freebsd.uapi; }
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+استورد os.platform.unix.linux.uapi;
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+استورد os.platform.unix.freebsd.uapi;
 @@اشتق(نسخ, استنساخ)
 عام تعداد خطأ_مدخل_دليل_لينكس {
     نطاق_غير_صالح,

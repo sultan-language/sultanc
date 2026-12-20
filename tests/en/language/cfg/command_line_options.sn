@@ -1,0 +1,29 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: --cfg feature="fast" --cfg mode --check-cfg cfg(level,values("1","2"))
+// نظير: tests/ar/language/cfg/command_line_options.sn
+// The options --cfg sets hold for every command the test runs: a feature
+// with its value and a bare name. A name --check-cfg declares and nothing
+// sets is expected, and its predicate is false.
+@@cfg(feature = "fast")
+def speed(): int { return 30; }
+
+@@cfg(not(feature = "fast"))
+def speed(): int { return 1; }
+
+@@cfg(mode)
+def bonus(): int { return 12; }
+
+@@cfg(not(mode))
+def bonus(): int { return 0; }
+
+@@cfg(level = "2")
+def extra(): int { return 100; }
+
+@@cfg(not(level = "2"))
+def extra(): int { return 0; }
+
+def main(): int {
+    return speed() + bonus() + extra();
+}

@@ -337,6 +337,96 @@
     أرجع هدف_نواة_لينكس_مباشر(الهدف) || هدف_نواة_فري_بي_إس_دي_مباشر(الهدف);
 }
 
+// The thread-local layout of an ELF target's TLS ABI, as LLD's
+// getTlsTpOffset fixes it: the linker's local-exec offsets, the main
+// thread's block it reserves and the block std makes for each new thread
+// all follow it (docs/en/internals/thread-local-storage.md).
+// - Variant II (x86-64, i386, s390x, SPARC V9): the block ends just below
+//   the thread pointer, which addresses a word holding its own address.
+// - Variant I: the block follows the thread pointer after a gap, the
+//   thread control block (two words on Arm and AArch64, none on RISC-V and
+//   LoongArch); MIPS and PowerPC put the thread pointer 0x7000 past the
+//   block's start, so signed 16-bit offsets reach more of it.
+@@اشتق(نسخ، استنساخ)
+عام بنية نسق_محلي_خيط_إلف {
+    الصيغة_الثانية: منطقي,
+    الفجوة: طبيعي,
+    الانحياز: طبيعي
+}
+
+عام عرف نسق_محلي_خيط_إلف_للهدف(الهدف: &واصف_هدف): اختياري نسق_محلي_خيط_إلف {
+    ليكن الثانية: نسق_محلي_خيط_إلف = { الصيغة_الثانية: صواب, الفجوة: 0, الانحياز: 0 };
+    طابق (*الهدف).المعمارية.الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> { أرجع اختياري.موجود(الثانية); }
+    | هوية_معمارية.إكس_ستة_وثمانون_اثنان_وثلاثون -> { أرجع اختياري.موجود(الثانية); }
+    | هوية_معمارية.سيستم_زد -> { أرجع اختياري.موجود(الثانية); }
+    | هوية_معمارية.سبارك_أربعة_وستون -> { أرجع اختياري.موجود(الثانية); }
+    | هوية_معمارية.ذراع_أربعة_وستون -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 16, الانحياز: 0 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | هوية_معمارية.ذراع_سبعة -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 8, الانحياز: 0 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | هوية_معمارية.رايسك_في_أربعة_وستون -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 0, الانحياز: 0 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | هوية_معمارية.لونغ_آرتش_أربعة_وستون -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 0, الانحياز: 0 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | هوية_معمارية.ميبس_أربعة_وستون -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 0, الانحياز: 0x7000 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | هوية_معمارية.باور_بي_سي_أربعة_وستون -> {
+        ليكن النسق: نسق_محلي_خيط_إلف = { الصيغة_الثانية: خطأ, الفجوة: 0, الانحياز: 0x7000 };
+        أرجع اختياري.موجود(النسق);
+    }
+    | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+// Targets whose programs may declare thread-local values
+// (docs/en/internals/thread-local-storage.md), on every backend that builds
+// them:
+// - Linux and Android on every architecture std starts threads on, and
+//   FreeBSD x86-64, AArch64 and RISC-V 64: ELF local-exec offsets from the
+//   thread pointer in a static image (نسق_محلي_خيط_إلف_للهدف); SultanC's
+//   `_start` sets the main thread's pointer unless a loader already did,
+//   and std's clone or thr_new sets each new thread's.
+// - macOS (arm64, x86-64): dyld's thread-local variable descriptors.
+// - Windows (x86-64, AArch64): the PE TLS directory; the loader gives each
+//   thread a copy of the .tls template, found through the TEB and the
+//   image's `_tls_index`.
+// - wasm32: a module runs one thread, so a thread-local global is a global.
+// Other targets start no threads, so the front end rejects the declaration.
+عام عرف هدف_يدعم_محليات_الخيط(الهدف: &واصف_هدف): منطقي {
+    ليكن المعمارية: هوية_معمارية = (*الهدف).المعمارية.الهوية;
+    ليكن المنصة: هوية_منصة = (*الهدف).المنصة.المنصة;
+    إذا (المعمارية == هوية_معمارية.ويب_أسمبلي_اثنان_وثلاثون()) { أرجع صواب; };
+    إذا (المنصة == هوية_منصة.لينكس() || المنصة == هوية_منصة.أندرويد()) {
+        طابق نسق_محلي_خيط_إلف_للهدف(الهدف) مع
+        | اختياري.موجود(_) -> { أرجع صواب; }
+        | اختياري.لا_شيء -> { أرجع خطأ; };
+    };
+    إذا (المنصة == هوية_منصة.فري_بي_إس_دي()) {
+        أرجع المعمارية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
+            || المعمارية == هوية_معمارية.ذراع_أربعة_وستون()
+            || المعمارية == هوية_معمارية.رايسك_في_أربعة_وستون();
+    };
+    إذا (المنصة == هوية_منصة.ويندوز() && (*الهدف).صيغة_الكائن == صيغة_كائن_هدف.كوف()) {
+        أرجع المعمارية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
+            || المعمارية == هوية_معمارية.ذراع_أربعة_وستون();
+    };
+    إذا (المنصة == هوية_منصة.ماك_أو_إس()) {
+        أرجع المعمارية == هوية_معمارية.ذراع_أربعة_وستون()
+            || المعمارية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون();
+    };
+    أرجع خطأ;
+}
+
 // M-profile Arm processor classes of the thumbv*-none-eabi[hf] bare-metal
 // targets. The registry records the class as the target's processor
 // (اختيار_معمارية.المعالج) on the 32-bit Arm architecture identity; it fixes
@@ -380,9 +470,8 @@
 
 // The widest integer the target has atomic read-modify-write instructions
 // (swap, compare-and-swap, fetch-and-op) for: 64, 32 or 0. std declares
-// its atomics only up to it (library/core/sync/atomic.sn, whose guards spell
-// the Cortex-M targets out, since a new target-condition field would not
-// parse with the bootstrap compilers), and the LLVM provider rejects wider
+// its atomics only up to it (library/core/sync/atomic.sn, whose `@@cfg`
+// attributes spell the Cortex-M targets out), and the LLVM provider rejects wider
 // ones (provider/llvm/freestanding_check.sn). Atomic loads
 // and stores exist up to 32 bits everywhere. ARMv7-M has LDREX/STREX but no
 // LDREXD/STREXD: 32. ARMv6-M has no exclusive accesses at all: 0 (aligned

@@ -118,3 +118,6 @@ specialization.
 - `comptime expression` and `comptime { …; value }` run code while compiling.
 - `comptime` parameters take compile-time values; `compile_error` rejects bad ones during the build.
 - Compile-time code does no I/O and has a time budget.
+
+The next section shows the other kind of compile-time work: [macros](ch16-01-macros.md), which write code
+rather than compute values.

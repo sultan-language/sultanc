@@ -1,0 +1,5 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/en/frontend/parser/negative/double_comma_arguments.sn
+عرف اجمع(أ: عدد، ب: عدد): عدد { أرجع أ + ب; }
+عرف الرئيسية(): عدد { أرجع اجمع(40،، 2); }

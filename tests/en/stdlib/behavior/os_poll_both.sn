@@ -1,0 +1,66 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/behavior/os_poll_both.sn
+// std.os.poll with interest in both directions, on a Unix stream pair: an
+// idle socket is writable but not readable; once the peer writes, a re-arm
+// for both reports it readable and writable in one event; re-arming for
+// reading alone, after the bytes are read, reports nothing.
+import std.os.poll;
+import std.net.unix;
+
+def main(): int {
+    let a: unix_stream;
+    let b: unix_stream;
+    match unix_stream_pair() with
+    | result.err(_) -> { return 1; }
+    | result.ok((x, y)) -> { a := x; b := y; };
+    let p: poller;
+    match poller_new() with
+    | result.err(_) -> { return 2; }
+    | result.ok(v) -> { p := v; };
+    let events: mutable poll_events = poll_events_new(4);
+    let fd: int = unix_stream_raw_descriptor(&b);
+    match poller_register(&p, fd, 3 as u64, poll_interest.both()) with
+    | result.err(_) -> { return 3; }
+    | result.ok(_) -> { };
+    match poller_wait(&p, &mutable events, 1000) with
+    | result.err(_) -> { return 4; }
+    | result.ok(n) -> { if (n != 1) { return 5; }; };
+    let first: poll_event = poll_event_at(&events, 0);
+    if (first.الرمز != (3 as u64) || first.قابل_للقراءة || !first.قابل_للكتابة) { return 6; };
+
+    let data: vector u8 = [1, 2, 3];
+    match unix_write(&a, &data, 0, 3) with
+    | result.err(_) -> { return 7; }
+    | result.ok(_) -> { };
+    match poller_rearm(&p, fd, 3 as u64, poll_interest.both()) with
+    | result.err(_) -> { return 8; }
+    | result.ok(_) -> { };
+    match poller_wait(&p, &mutable events, 1000) with
+    | result.err(_) -> { return 9; }
+    | result.ok(n) -> { if (n != 1) { return 10; }; };
+    let second: poll_event = poll_event_at(&events, 0);
+    if (!second.قابل_للقراءة || !second.قابل_للكتابة) { return 11; };
+
+    let buffer: mutable vector u8 = [0, 0, 0, 0];
+    match unix_read(&b, &mutable buffer, 0, 4) with
+    | result.err(_) -> { return 12; }
+    | result.ok(n) -> { if (n != 3) { return 13; }; };
+    match poller_rearm(&p, fd, 3 as u64, poll_interest.read()) with
+    | result.err(_) -> { return 14; }
+    | result.ok(_) -> { };
+    match poller_wait(&p, &mutable events, 10) with
+    | result.err(_) -> { return 15; }
+    | result.ok(n) -> { if (n != 0) { return 16; }; };
+
+    match poller_deregister(&p, fd) with
+    | result.err(_) -> { return 17; }
+    | result.ok(_) -> { };
+    let c1: result int, int = unix_stream_close(a);
+    let c2: result int, int = unix_stream_close(b);
+    match poller_close(p) with
+    | result.err(_) -> { return 18; }
+    | result.ok(_) -> { };
+    return 0;
+}

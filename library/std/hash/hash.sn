@@ -1,0 +1,14 @@
+// The root file of std.hash: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings"). An import may
+// use either name; both name one module.
+
+module random_state { ar: حالة_عشوائية };
+
+// Re-exported: these children are modules and folders of core, at the same
+// paths (docs/en/reference/std-layers.md). One file, one module.
+module combine = core.hash.combine { ar: دمج };
+module fnv = core.hash.fnv { ar: فنڤ };
+module hasher = core.hash.hasher { ar: المجزئ };
+module sip = core.hash.sip { ar: سيب };
+module xxh32 = core.hash.xxh32 { ar: إكس_إكس_إتش32 };
+module xxh64 = core.hash.xxh64 { ar: إكس_إكس_إتش64 };

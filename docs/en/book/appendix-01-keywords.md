@@ -83,6 +83,9 @@ These are not reserved, but have a meaning where they appear:
 | `rest` | `بقية` | the other elements in a vector pattern (`[first, rest tail]`) |
 | `@@test` | `@@اختبار` | marks a test function |
 | `@@derive` | `@@اشتق` | implements the traits it lists from a struct's or an enum's members ([Traits](../reference/traits.md#derived-implementations)) |
+| `@@must_use` | `@@يجب_استعماله` | a call whose result is dropped is a warning ([Built-in attributes](../reference/comptime.md#built-in-attributes)) |
+| `@@deprecated` | `@@مهمل` | every use of the declaration is a warning ([Built-in attributes](../reference/comptime.md#built-in-attributes)) |
+| `@@inline`, `@@cold` | `@@تضمين`, `@@بارد` | asks the optimizer to inline a function's calls (`always`, `never`: `دائما`, `أبدا`), or marks it rarely called ([Built-in attributes](../reference/comptime.md#built-in-attributes)) |
 | `opaque` | `معتم` | a type known only by name, used through pointers |
 | `self`, `Self` | `هذا`, `الذات` | a method's receiver and the implementing type, in traits and impls ([Traits](../reference/traits.md)) |
 | `in` | `في` | reserved for `for x in v`, an ordinary name today |

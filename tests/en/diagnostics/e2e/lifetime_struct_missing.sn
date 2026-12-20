@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/ar/diagnostics/e2e/lifetime_struct_missing.sn
+// خرج-تشخيص-عربي: lifetime_struct_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_struct_missing.en.stderr
+// In a struct that declares lifetimes, every reference in a field names one
+// (docs/en/reference/ownership.md, "Lifetimes").
+struct view<'a> { at: &'a int, other: &int }
+def main(): int { return 0; }

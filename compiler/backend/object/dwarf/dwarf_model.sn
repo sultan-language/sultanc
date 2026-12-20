@@ -24,7 +24,11 @@
 عام بنية موضع_عام_دوارف {
     العام: معرف_عام_مسير,
     إزاحة_بايت: طبيعي,
-    اسم_الربط: متجه ط8
+    اسم_الربط: متجه ط8,
+    // A thread-local global: the offset is its place in the object's
+    // thread-local storage (ELF: the template; Mach-O: the descriptor), and
+    // its location asks the debugger for the current thread's copy.
+    محلي_الخيط: منطقي
 }
 
 // A source value can live in a register or in a Target-described stack slot.
@@ -155,6 +159,9 @@
 عام تعداد قاعدة_عنوان_دوارف {
     نص,
     بيانات,
+    // A thread-local's offset within its module's thread-local block (ELF
+    // DTPOFF/DTPREL), or its descriptor's address (Mach-O).
+    محلي_الخيط,
 }
 
 // Internal DWARF section references are distinct from program-address fixups.

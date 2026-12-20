@@ -4,7 +4,7 @@
 
 # الأهداف
 
-يسرد `sultanc targets` أهداف الترجمة المسجلة، وعددها 34. وتسجل هذه الصفحة لكل هدف منها الخلفيةَ التي تولّد شيفرته،
+يسرد `sultanc targets` أهداف الترجمة المسجلة، وعددها 38. وتسجل هذه الصفحة لكل هدف منها الخلفيةَ التي تولّد شيفرته،
 ودعمَ المكتبة القياسية المتوفر له، وطريقةَ ربط ملفه التنفيذي، وطريقةَ التحقق منه. وتصف أيضًا مواضع الشيفرة الخاصة
 بالأهداف في المستودع، للمساهمين الذين يضيفون هدفًا أو ينقلون اللغة إلى هدف جديد.
 
@@ -94,6 +94,10 @@ compiler-rt (انظر [ما الذي يقع أين](#ما-الذي-يقع-أين
 | `riscv32-unknown-elf` | riscv32 | ملفات كائنات، شيفرة تجميع |
 | `avr-unknown-unknown` | avr | ملفات كائنات، شيفرة تجميع |
 | `msp430-unknown-elf` | msp430 | ملفات كائنات، شيفرة تجميع |
+| `thumbv6m-none-eabi` | arm (Cortex-M0/M0+) | ملفات كائنات بمدخل Cortex-M، شيفرة تجميع |
+| `thumbv7m-none-eabi` | arm (Cortex-M3) | ملفات كائنات بمدخل Cortex-M، شيفرة تجميع |
+| `thumbv7em-none-eabi` | arm (Cortex-M4/M7، استدعاءات بفاصلة عائمة برمجية) | ملفات كائنات بمدخل Cortex-M، شيفرة تجميع |
+| `thumbv7em-none-eabihf` | arm (Cortex-M4F/M7F، استدعاءات بفاصلة عائمة عتادية) | ملفات كائنات بمدخل Cortex-M، شيفرة تجميع |
 | `hexagon-unknown-elf` | hexagon | ملفات كائنات، شيفرة تجميع |
 | `lanai-unknown-unknown` | lanai | ملفات كائنات، شيفرة تجميع |
 | `bpfel-unknown-none` | bpf | ملفات كائنات، شيفرة تجميع |
@@ -104,6 +108,10 @@ compiler-rt (انظر [ما الذي يقع أين](#ما-الذي-يقع-أين
 
 لا يستطيع السلطان ربط هذه الأهداف في ملف تنفيذي: فطلب `exe` يُبلَّغ عنه بـ`SULTANC-LINK-OUTPUT-UNSUPPORTED`.
 استعمل `-c` أو `--emit=obj` لملفات الكائنات، و`--emit=asm` لشيفرة التجميع.
+
+وتستعمل أهداف Cortex-M ‏(`thumbv*-none-eabi[hf]`) خلفية LLVM وحدها. ويحمل ملف الكائن لكل برنامج له مدخل جدولَ
+المتجهات ومعالجَ إعادة التشغيل (`compiler/backend/provider/llvm/cortex_m_entry.sn`)، ويُربط خارج المترجم بسكربت
+الربط `library/std/os/platform/none/arm/cortex_m/cortex_m.ld`.
 
 ### ما لم يُدعم بعد: ve-linux-gnu
 
@@ -136,7 +144,7 @@ glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`)، ثم تُنفَّذ `monc`. و
 | Wine | `x86_64-windows-msvc` | يعمل الملف التنفيذي بصيغة PE تحت Wine |
 | آلة FreeBSD الافتراضية | `x86_64-freebsd`؛ و`aarch64-freebsd` و`riscv64-freebsd` تحت محاكاة النظام في qemu | تعمل الأمثلة في نظام FreeBSD ضيف |
 | مشغّل WASI | `wasm32-wasi` | مشغّل متوافق مع wasmtime |
-| مشغّل CI | `x86_64-darwin` (`macos-15-intel`)، و`x86_64-windows-msvc` (`windows-2025`)، و`aarch64-windows-msvc` (`windows-11-arm`) | يعمل المترجم المبني تبادليًا للمضيف عليه في طبقة CI الكاملة (`.github/workflows/host.yml`): يبني برنامجًا ويشغّله، ويفسّر برنامجًا، ويشغّل كل وحدات الاختبار، ومنها اختبار TLS الحي عبر الحلقة المحلية في المشغّل (عميل std.tls وخادمه فوق مقابس المضيف، ومع مخزن ثقة CryptoAPI على Windows)؛ ويتحقق `tools/audit/macos_imports_audit.py` أيضًا من استيرادات Mach-O بمقارنتها بـSDK |
+| مشغّل CI | `x86_64-darwin` (`macos-15-intel`)، و`x86_64-windows-msvc` (`windows-2025`)، و`aarch64-windows-msvc` (`windows-11-arm`) | يعمل المترجم الذي يبنيه المضيف لنفسه عليه في طبقة CI الكاملة (`.github/workflows/host.yml`؛ وهذه المشغّلات أول تشغيل له على تلك الأنظمة): يبني برنامجًا ويشغّله، ويفسّر برنامجًا، ويشغّل كل وحدات الاختبار، ومنها اختبار TLS الحي عبر الحلقة المحلية في المشغّل (عميل std.tls وخادمه فوق مقابس المضيف، ومع مخزن ثقة CryptoAPI على Windows)؛ ويتحقق `tools/audit/macos_imports_audit.py` أيضًا من استيرادات Mach-O بمقارنتها بـSDK |
 | ملفات الكائنات وشيفرة التجميع | الأهداف المستقلة وأهداف المسرعات | ينتج المترجم ملفات كائنات أو شيفرة تجميع |
 
 في مقارنة الأمثلة الاثني عشر تحت qemu لكل من riscv64 وloongarch64 وpowerpc64le وs390x وmips64el وsparcv9، تكون

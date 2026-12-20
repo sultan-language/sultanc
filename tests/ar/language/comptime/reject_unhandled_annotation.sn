@@ -1,0 +1,6 @@
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/language/comptime/reject_unhandled_annotation.sn
+@خزن_مؤقتا
+@مسار(«/hello»)
+عرف الرئيسية(): عدد { أرجع 42; }

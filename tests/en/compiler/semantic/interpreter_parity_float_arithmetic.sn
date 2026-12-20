@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/interpreter_parity_float_arithmetic.sn
 def add64(a: f64, b: f64): f64 {
     return a + b;
 }

@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/json.sn
 import std.json.parse;
 import std.json.stringify;
 import std.json.value;

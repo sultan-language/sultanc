@@ -1,4 +1,4 @@
-struct Holder { item: &int }
+struct Holder<'a> { item: &'a int }
 def wrap(value: &int): Holder {
     let holder: Holder = { item: value };
     return holder;

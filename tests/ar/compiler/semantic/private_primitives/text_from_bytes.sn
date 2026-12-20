@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/compiler/semantic/private_primitives/text_from_bytes.sn
+عرف الرئيسية(): عدد {
+    ليكن البيانات: متجه ط8 = []; نص_من_بايتات(البيانات);
+    أرجع 0;
+}

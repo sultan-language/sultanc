@@ -24,5 +24,6 @@
 - [ما يجوز للخيط التقاطه](ch15-02-thread-captures.md)
 - [الحالة المشتركة](ch15-03-shared-state.md)
 - [القنوات](ch15-04-channels.md)
+- [القيم المحلية للخيط](ch15-05-thread-locals.md)
 
 </div>

@@ -1,0 +1,41 @@
+warning[SULTANC-DEPRECATED]: use of deprecated `نقطة_قديمة`: استعمل `نقطة`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:35:13..35:23
+    |
+ 35 |     ليكن ق: نقطة_قديمة = { س: 1 };
+    |             ^^^^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `اجمع_قديما` since 1.2: استعمل `اجمع`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:36:35..36:45
+    |
+ 36 |     ليكن د: دالة(عدد, عدد): عدد = اجمع_قديما;
+    |                                   ^^^^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `اجمع_قديما` since 1.2: استعمل `اجمع`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:37:10..37:20
+    |
+ 37 |     أرجع اجمع_قديما(1, 1) + الحد + ن.اختلس() + ق.س + عد_تنازليا(2) + د(0, 0) - 10 + اجمع(0, 0);
+    |          ^^^^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `الحد`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:37:29..37:33
+    |
+ 37 |     أرجع اجمع_قديما(1, 1) + الحد + ن.اختلس() + ق.س + عد_تنازليا(2) + د(0, 0) - 10 + اجمع(0, 0);
+    |                             ^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `اختلس`: اقرأ `س`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:37:38..37:43
+    |
+ 37 |     أرجع اجمع_قديما(1, 1) + الحد + ن.اختلس() + ق.س + عد_تنازليا(2) + د(0, 0) - 10 + اجمع(0, 0);
+    |                                      ^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `عد_تنازليا`
+  --> tests/ar/diagnostics/semantic/deprecated_use.sn:37:54..37:64
+    |
+ 37 |     أرجع اجمع_قديما(1, 1) + الحد + ن.اختلس() + ق.س + عد_تنازليا(2) + د(0, 0) - 10 + اجمع(0, 0);
+    |                                                      ^^^^^^^^^^
+    |

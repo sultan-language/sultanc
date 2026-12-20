@@ -1,6 +1,16 @@
-خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`greeting`⁩. القيمة مستعارة استعارة متغيرة بالفعل، لذا لا يمكن استعارتها مرة أخرى.
-  --> tests/en/diagnostics/e2e/text_slice_append_while_live.sn:16:5..16:44
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`greeting`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/e2e/text_slice_append_while_live.sn:18:17..18:34
     |
- 16 |     let greeting: mutable string = "hello";
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18 |     append_bang(&mutable greeting);
+    |                 ^^^^^^^^^^^^^^^^^ استُعير مرة أخرى هنا
+    |
+  ::: tests/en/diagnostics/e2e/text_slice_append_while_live.sn:17:22..17:38
+    |
+ 17 |     let head: &str = &greeting[0..=1];
+    |                      ^^^^^^^^^^^^^^^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/e2e/text_slice_append_while_live.sn:19:20..19:24
+    |
+ 19 |     return length(*head);
+    |                    ^^^^ تُستخدم الاستعارة لاحقا هنا
     |

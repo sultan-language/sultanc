@@ -1,0 +1,9 @@
+// نظير: tests/en/compiler/semantic/imports/named_project.sn
+// اختبار: قبول
+// خروج: 0
+// مرحلة0: نعم
+استورد tests.ar.compiler.semantic.imports.helper;
+
+عرف الرئيسية(): عدد {
+    أرجع مساعد() - 42;
+}

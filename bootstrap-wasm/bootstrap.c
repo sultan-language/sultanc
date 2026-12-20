@@ -53,10 +53,12 @@
  *   --update-seed    rebuild the seed with Stage2 and replace the committed one
  *                    (needs the `zstd` command)
  *
- * Stage2 needs SultanC's Native backend for the host: x86_64-linux and
- * arm64-darwin today. On other hosts build/sultanc is Stage1, the seed
- * compiler, which works there and targets x86_64-linux, arm64-darwin and
- * wasm32-wasi; a host-native compiler there needs an LLVM-enabled compiler.
+ * Stage2 needs SultanC's Native backend for the host: x86_64-linux,
+ * aarch64-linux-gnu, arm64-darwin, x86_64-darwin, x86_64-windows-msvc and
+ * aarch64-windows-msvc (NATIVE_TARGETS). On other hosts build/sultanc is
+ * Stage1, the seed compiler, which works there and builds for those targets
+ * and wasm32-wasi; a host-native compiler there needs an LLVM-enabled
+ * compiler.
  *
  * The compilers are Native-only: compiler/main.sn is compiled with the LLVM
  * provider boundary bound to unavailable.sn (docs/en/internals/compiler-architecture.md),
@@ -587,9 +589,17 @@ static const char *host_target(void) {
 #endif
 }
 
-/* Targets SultanC's Native backend can produce a compiler for. */
+/* Targets SultanC's Native backend can produce a compiler for (the native
+ * hosts, docs/en/internals/bootstrap.md, "Hosts"). */
+static const char *const native_targets[] = {"x86_64-linux",  "aarch64-linux-gnu",   "arm64-darwin",
+                                             "x86_64-darwin", "x86_64-windows-msvc", "aarch64-windows-msvc"};
+#define NATIVE_TARGETS \
+    "x86_64-linux, aarch64-linux-gnu, arm64-darwin, x86_64-darwin, x86_64-windows-msvc, aarch64-windows-msvc"
 static int native_capable(const char *t) {
-    return strcmp(t, "x86_64-linux") == 0 || strcmp(t, "arm64-darwin") == 0;
+    size_t i;
+    for (i = 0; i < sizeof(native_targets) / sizeof(native_targets[0]); i++)
+        if (strcmp(t, native_targets[i]) == 0) return 1;
+    return 0;
 }
 
 static void build_compiler(const char *compiler, const char *output, const char *for_target) {
@@ -640,8 +650,7 @@ int main(int argc, char **argv) {
     if (!target) target = host;
     if (!stage1_only && (!target || !native_capable(target))) {
         if (verify || check_seed || update_seed)
-            fail("--verify, --check-seed and --update-seed need a native backend for %s (x86_64-linux, "
-                 "arm64-darwin)",
+            fail("--verify, --check-seed and --update-seed need a native backend for %s (" NATIVE_TARGETS ")",
                  target ? target : "this host");
         stage1_only = 1;
         no_native = 1;
@@ -739,7 +748,7 @@ int main(int argc, char **argv) {
             if (!f || fputs("seed compiler\n", f) < 0 || fclose(f) != 0) fail("cannot write %s", COMPILER_STAMP);
         }
         if (no_native)
-            say("no native backend for %s; %s is the seed compiler (targets x86_64-linux, arm64-darwin, wasm32-wasi)",
+            say("no native backend for %s; %s is the seed compiler (targets " NATIVE_TARGETS ", wasm32-wasi)",
                 for_host ? "this host" : target, output);
         say("compiler: %s", output);
         return 0;

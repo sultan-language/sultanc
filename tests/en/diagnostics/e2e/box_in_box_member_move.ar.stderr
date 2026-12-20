@@ -1,0 +1,6 @@
+خطأ[SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE]: لا يجوز نقل قيمة مملوكة من تخزين مستعار — القيمة المنقولة من تخزين مستعار هي ⁨`bb`⁩. جرت محاولة نقل قيمة مملوكة من تخزين مستعار.
+  --> tests/en/diagnostics/e2e/box_in_box_member_move.sn:16:17..16:31
+    |
+ 16 |     return take((*(*bb)).first);
+    |                 ^^^^^^^^^^^^^^
+    |

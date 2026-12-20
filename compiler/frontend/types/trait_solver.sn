@@ -9,6 +9,7 @@
 استورد compiler.frontend.types.auto_traits;
 استورد compiler.source.span;
 استورد compiler.frontend.types.language_traits;
+استورد compiler.frontend.types.call_traits;
 
 // The obligation solver. An obligation `X: Tr<A...>` holds when a bound in
 // scope states it (a bound of the type parameters of the code being typed,
@@ -438,8 +439,8 @@
 
 // The compiler implements `Copy` for the integer and float types, bool,
 // char, unit, raw pointers, shared references `&T`, read-only views `[] T`
-// and `&string`, and function values (a copy shares the immutable,
-// reference-counted environment), and for tuples, options and results whose
+// and `&string`, and function values of kind `Fn` (a copy shares the
+// immutable, reference-counted environment; types/call_traits.sn), and for tuples, options and results whose
 // members are `Copy`; and `Clone` for all of them and for text, and for
 // vectors and boxes whose members are `Clone`. `&mutable T` and the writable
 // view `mutable [] T` are neither: a copy would duplicate an exclusive
@@ -453,6 +454,20 @@
     العمق: طبيعي,
     المسار: &متجه التزام_سمة
 ): حكم_مدمج {
+    // A call trait (types/call_traits.sn): the compiler's impl for function
+    // types, by their kind and signature.
+    ليكن نوع_سمة_الاستدعاء: ط8 = صنف_سمة_استدعاء(سجل_الأنواع, (*الالتزام).السمة);
+    إذا (نوع_سمة_الاستدعاء < 3) {
+        طابق نوع_استدعاء_دالة(سجل_الأنواع, (*الالتزام).الموضوع) مع
+        | اختياري.لا_شيء -> { أرجع حكم_مدمج.ليس_مدمجا(); }
+        | اختياري.موجود(_) -> { };
+        ليكن التوقيع: متغير اختياري معرف_نوع = اختياري.لا_شيء();
+        إذا ((الطول((*الالتزام).الحجج) مثل طبيعي) > 0) { التوقيع := (*الالتزام).الحجج[0]; };
+        إذا (دالة_تحقق_سمة_استدعاء(سجل_الأنواع, (*الالتزام).الموضوع, نوع_سمة_الاستدعاء, التوقيع)) {
+            أرجع حكم_مدمج.مثبت();
+        };
+        أرجع حكم_مدمج.مرفوض();
+    };
     ليكن نسخ: منطقي = هل_سمة_نسخ_مسجلة(سجل_الأنواع, (*الالتزام).السمة);
     ليكن استنساخ: منطقي = هل_سمة_استنساخ_مسجلة(سجل_الأنواع, (*الالتزام).السمة);
     إذا (!نسخ && !استنساخ) { أرجع التزام_مدمج_لعامل(سجل_الأنواع, الالتزام); };
@@ -485,7 +500,12 @@
         أرجع حكم_مدمج.مثبت();
     }
     | نوع_مقنن.شريحة(_) -> { أرجع حكم_مدمج.مثبت(); }
-    | نوع_مقنن.دالة(_, _, _) -> { أرجع حكم_مدمج.مثبت(); }
+    // A function value of kind `Fn` shares its environment, which a call
+    // only reads; one of kind `FnMut` or `FnOnce` owns it.
+    | نوع_مقنن.دالة(_, _, سمات_الدالة) -> {
+        إذا (نوع_استدعاء_سمات(سجل_الأنواع, &سمات_الدالة) == 0) { أرجع حكم_مدمج.مثبت(); };
+        أرجع حكم_مدمج.مرفوض();
+    }
     // A `dyn` value has no size: neither Copy nor Clone.
     | نوع_مقنن.ديناميكي(_, _, _, _, _) -> { أرجع حكم_مدمج.مرفوض(); }
     | نوع_مقنن.صف(العناصر) -> { الأجزاء := انسخ_مملوكا_متجه_معرف_نوع(&العناصر); }

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-UNDECLARED
+// نظير: tests/en/diagnostics/e2e/lifetime_struct_undeclared.sn
+// خرج-تشخيص-عربي: lifetime_struct_undeclared.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_struct_undeclared.en.stderr
+// حقل يسمي فترة حياة لا تعلنها بنيته
+// (docs/ar/reference/ownership.md، «فترات الحياة»).
+بنية نافذة<'a> { الموضع: &'b عدد }
+عرف الرئيسية(): عدد { أرجع 0; }

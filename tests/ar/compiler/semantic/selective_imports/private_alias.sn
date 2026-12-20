@@ -1,0 +1,9 @@
+// تشخيص: SULTANC-NAME-UNKNOWN
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/compiler/semantic/selective_imports/private_alias.sn
+من المكتبة.دخ استورد البدائي;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

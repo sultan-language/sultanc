@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/unicode_hangul.sn
 import std.unicode.algorithms.hangul;
 import std.unicode.scalar;
 

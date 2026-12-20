@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-NOT-SATISFIED
+// نظير: tests/ar/stdlib/thread_local/reject_reference_escape.sn
+// The reference `with_value` lends lives only for the call: the function's
+// result holds no borrow (`Detached`), so a reference to the thread's value
+// cannot leave it (docs/en/reference/concurrency.md, "Thread-local values").
+import std.thread.local;
+
+@@thread_local
+let total: int = 1;
+
+def main(): int {
+    let kept: &int = total.with_value(fn(value: &int): &int -> value);
+    return *kept;
+}

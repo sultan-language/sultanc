@@ -22,16 +22,19 @@
 // Threads start on Linux and Android (every architecture), FreeBSD, macOS
 // and Windows (os.threads). On WASI and every other target `أطلق` returns
 // `خطأ_خيط.غير_مدعوم` and the program stays single-threaded; atomics and the
-// std.sync types still work everywhere. The interpreter runs one OS thread
-// and stops at a spawn with SULTANC-INTERPRETER-UNSUPPORTED-MACHINE-PRIMITIVE.
+// std.sync types still work everywhere. The interpreter runs each spawned
+// thread on a host thread of its own (docs/en/internals/interpreter.md,
+// "Threads and tasks").
 // Arabic spellings of this folder's modules (docs/en/reference/modules-and-imports.md,
 // "Module spellings"): `استورد المكتبة....` names the same modules as `import std....`.
 module thread { ar: خيط };
+module local { ar: محلي };
 
 استورد نظام_التشغيل.أخطاء;
 استورد نظام_التشغيل.خيوط;
 استورد نظام_التشغيل.ساعة;
 استورد نظام_التشغيل.مكدس_الإشارات;
+استورد المكتبة.مزامنة.ذري;
 استورد المكتبة.مزامنة.مشترك;
 استورد المكتبة.مزامنة.قفل;
 استورد المكتبة.عمليات.انهيار;
@@ -44,59 +47,112 @@ module thread { ar: خيط };
 }
 عام مرادف thread_error = خطأ_خيط;
 
-// A join handle: the OS thread's words (all scalars, so the handle is itself
-// safe to move between threads) and whether it was joined.
+// A join handle: the OS thread's words (all scalars), whether it was joined,
+// and the flag the thread sets when its closure has returned (an Arc'd
+// atomic, so the handle is itself safe to move between threads).
 عام بنية مقبض_خيط {
     الخيط: خيط_نظام,
-    منضم: منطقي
+    منضم: منطقي,
+    المنتهي: مشترك<ذرة_ط32>
 }
 عام مرادف join_handle = مقبض_خيط;
 
 // The entry of a spawned thread: take the closure out of its cell (a no-op
-// closure stays behind), run it, and drop it on return. Around the work the
+// closure stays behind), run it, drop it on return, and set the finished
+// flag (release order, so a reader that sees it also sees the closure's
+// writes and its captures released). Around the work the
 // thread has its own alternate signal stack, on which std's stack-overflow
 // report runs (os.signal_stack: once the report is installed).
 عرف لا_عمل_خيط(): فراغ { }
-عرف شغل_عمل_الخيط(الخلية: &صندوق متغير دالة(): فراغ, المؤشر: *متغير دالة(): فراغ): فراغ {
+عرف شغل_عمل_الخيط(الخلية: &صندوق متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المؤشر: *متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المنتهي: &مشترك<ذرة_ط32>): فراغ {
     ليكن مكدس_الإشارات: ط64 = ابدأ_مكدس_إشارات_الخيط();
-    ليكن العمل: متغير دالة(): فراغ = لا_عمل_خيط;
+    ليكن العمل: متغير دالة(): فراغ + قابل_للاستدعاء_مرة = لا_عمل_خيط;
     خطر { بدّل((*المؤشر), العمل); }
     العمل();
+    العمل := لا_عمل_خيط;
+    اخزن_ط32(اقرأ_مشترك(المنتهي), 1 مثل ط32, ترتيب_ذاكرة.إطلاق());
+    شغل_خطاف_نهاية_الخيط();
     أنه_مكدس_إشارات_الخيط(مكدس_الإشارات);
+}
+
+// The thread-exit hook (std.thread.local): the function that destroys the
+// ending thread's thread-local values. std.thread.local registers it the
+// first time a thread makes such a value; a program without thread-local
+// values never has one, so std.thread itself needs no thread-local storage.
+// It is published once: written under a spin lock, then the ready word is
+// stored with release order, which a thread's exit reads with acquire order.
+مرادف قارن_وبدّل_خطاف_خيط = بدائي_ذري_قارن_وبدل;
+مرادف خزن_ذري_خطاف_خيط = بدائي_ذري_خزن;
+مرادف احمل_ذري_خطاف_خيط = بدائي_ذري_حمل;
+ليكن خطاف_نهاية_الخيط: متغير متجه دالة(): فراغ = [];
+// 0 none, 1 being written, 2 ready.
+ليكن حالة_خطاف_نهاية_الخيط: متغير ط32 = 0;
+
+عام عرف سجل_خطاف_نهاية_الخيط(الخطاف: دالة(): فراغ): فراغ {
+    خطر {
+        إذا (احمل_ذري_خطاف_خيط(&متغير حالة_خطاف_نهاية_الخيط, 2) == (2 مثل ط32)) { أرجع; };
+        طالما (صواب) {
+            ليكن السابقة: ط32 = قارن_وبدّل_خطاف_خيط(&متغير حالة_خطاف_نهاية_الخيط, 0 مثل ط32, 1 مثل ط32, 2, 2);
+            إذا (السابقة == (2 مثل ط32)) { أرجع; };
+            إذا (السابقة == (0 مثل ط32)) {
+                ألحق(خطاف_نهاية_الخيط, الخطاف);
+                خزن_ذري_خطاف_خيط(&متغير حالة_خطاف_نهاية_الخيط, 2 مثل ط32, 1);
+                أرجع;
+            };
+            تنازل_نظام();
+        }
+    }
+}
+عام مرادف register_thread_exit_hook = سجل_خطاف_نهاية_الخيط;
+
+عرف شغل_خطاف_نهاية_الخيط(): فراغ {
+    ليكن الخطاف: دالة(): فراغ;
+    خطر {
+        إذا (احمل_ذري_خطاف_خيط(&متغير حالة_خطاف_نهاية_الخيط, 2) != (2 مثل ط32)) { أرجع; };
+        الخطاف := خطاف_نهاية_الخيط[0];
+    }
+    الخطاف();
 }
 
 // The thread owns its closure: it goes in a heap cell the entry closure owns;
 // the entry swaps it out, runs it, and lets it drop. The thread keeps one
 // reference of the entry and join gives it back, which frees the entry and
 // its cell.
-عرف مدخل_خيط_لعمل(العمل: دالة(): فراغ): دالة(): فراغ {
-    ليكن الخلية: صندوق متغير دالة(): فراغ = صندوق العمل;
-    ليكن مؤشر_العمل: *متغير دالة(): فراغ = &متغير (*الخلية);
-    ليكن المدخل: دالة(): فراغ = دالة(): فراغ -> شغل_عمل_الخيط(&الخلية, مؤشر_العمل);
+عرف مدخل_خيط_لعمل(العمل: دالة(): فراغ + قابل_للاستدعاء_مرة, المنتهي: مشترك<ذرة_ط32>): دالة(): فراغ {
+    ليكن الخلية: صندوق متغير دالة(): فراغ + قابل_للاستدعاء_مرة = صندوق العمل;
+    ليكن مؤشر_العمل: *متغير دالة(): فراغ + قابل_للاستدعاء_مرة = &متغير (*الخلية);
+    ليكن المدخل: دالة(): فراغ = انقل دالة(): فراغ -> شغل_عمل_الخيط(&الخلية, مؤشر_العمل, &المنتهي);
     أرجع المدخل;
 }
 
 // Starts the thread on the entry whose environment address (one reference)
 // the caller took; the OS layer owns that reference from here on.
-عرف ابدأ_خيط_بمدخل(العنوان: ط64): نتيجة مقبض_خيط, خطأ_خيط {
+عرف ابدأ_خيط_بمدخل(العنوان: ط64, المنتهي: مشترك<ذرة_ط32>): نتيجة مقبض_خيط, خطأ_خيط {
     طابق ابدأ_خيط_نظام(العنوان) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(خطأ_خيط.نظام(الخطأ)); }
     | نتيجة.نجح(الخيط) -> {
-        ليكن المقبض: مقبض_خيط = { الخيط: الخيط, منضم: خطأ };
+        ليكن المقبض: مقبض_خيط = { الخيط: الخيط, منضم: خطأ, المنتهي: المنتهي };
         أرجع نتيجة.نجح(المقبض);
     };
 }
 
+// A new finished flag (0 running, 1 the closure returned).
+عرف علم_انتهاء_خيط(): مشترك<ذرة_ط32> { أرجع أنشئ_مشترك(أنشئ_ذرة_ط32(0 مثل ط32)); }
+
+عرف هل_العلم_مرفوع(المنتهي: &مشترك<ذرة_ط32>): منطقي {
+    أرجع احمل_ط32(اقرأ_مشترك(المنتهي), ترتيب_ذاكرة.اكتساب()) == (1 مثل ط32);
+}
+
 // Spawn takes the entry's address itself (بدائي_عنوان_دالة, an unsafe
 // operation: the address forgets the closure's type, so the signature states
-// `Send` and `Detached` instead). The interpreter, which runs one OS thread,
-// stops here.
-عام عرف أطلق(العمل: دالة(): فراغ + إرسال + مستقل): نتيجة مقبض_خيط, خطأ_خيط {
+// `Send` and `Detached` instead).
+عام عرف أطلق(العمل: دالة(): فراغ + إرسال + مستقل + قابل_للاستدعاء_مرة): نتيجة مقبض_خيط, خطأ_خيط {
     إذا (!خيوط_النظام_مدعومة()) { أرجع نتيجة.فشل(خطأ_خيط.غير_مدعوم()); };
-    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(العمل);
+    ليكن المنتهي: مشترك<ذرة_ط32> = علم_انتهاء_خيط();
+    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(العمل, استنسخ_مشترك(&المنتهي));
     ليكن العنوان: ط64;
     خطر { العنوان := عنوان_إغلاق_خيط(المدخل); }
-    أرجع ابدأ_خيط_بمدخل(العنوان);
+    أرجع ابدأ_خيط_بمدخل(العنوان, المنتهي);
 }
 عام مرادف spawn = أطلق;
 
@@ -113,6 +169,11 @@ module thread { ar: خيط };
 عام عرف معرف_المقبض(المقبض: &مقبض_خيط): ط64 { أرجع (*المقبض).الخيط.المعرف; }
 عام مرادف join_handle_id = معرف_المقبض;
 
+// Whether the thread's closure has returned (it may still be ending; join
+// then waits briefly). A finished thread is still joined to reclaim it.
+عام عرف هل_انتهى_خيط_المقبض(المقبض: &مقبض_خيط): منطقي { أرجع هل_العلم_مرفوع(&(*المقبض).المنتهي); }
+عام مرادف join_handle_is_finished = هل_انتهى_خيط_المقبض;
+
 // A join handle with a value (an Arc the thread and the handle share):
 // the thread runs a wrapper that pushes the closure's result into a
 // Mutex-guarded vector both hold through an Arc (std.sync); join pops it
@@ -124,7 +185,7 @@ module thread { ar: خيط };
 }
 عام مرادف value_join_handle = مقبض_خيط_بقيمة;
 
-عرف نفذ_وخزن_ناتج_خيط<ق>(العمل: دالة(): ق, الخانة: مشترك<قفل<متجه ق>>): فراغ {
+عرف نفذ_وخزن_ناتج_خيط<ق>(العمل: دالة(): ق + قابل_للاستدعاء_مرة, الخانة: مشترك<قفل<متجه ق>>): فراغ {
     ليكن الناتج: ق = العمل();
     ليكن القفل: &قفل<متجه ق> = اقرأ_مشترك(&الخانة);
     اقفل_خام(القفل);
@@ -134,17 +195,18 @@ module thread { ar: خيط };
 }
 
 عام عرف أطلق_بقيمة<ق: إرسال + مستقل>(
-    العمل: دالة(): ق + إرسال + مستقل
+    العمل: دالة(): ق + إرسال + مستقل + قابل_للاستدعاء_مرة
 ): نتيجة مقبض_خيط_بقيمة<ق>, خطأ_خيط {
     إذا (!خيوط_النظام_مدعومة()) { أرجع نتيجة.فشل(خطأ_خيط.غير_مدعوم()); };
     ليكن الفارغة: متجه ق = [];
     ليكن الخانة: مشترك<قفل<متجه ق>> = أنشئ_مشترك(أنشئ_قفل(الفارغة));
     ليكن للخيط: مشترك<قفل<متجه ق>> = استنسخ_مشترك(&الخانة);
-    ليكن الغلاف: دالة(): فراغ = دالة(): فراغ -> نفذ_وخزن_ناتج_خيط(العمل, للخيط);
-    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(الغلاف);
+    ليكن الغلاف: دالة(): فراغ + قابل_للاستدعاء_مرة = انقل دالة(): فراغ -> نفذ_وخزن_ناتج_خيط(العمل, للخيط);
+    ليكن المنتهي: مشترك<ذرة_ط32> = علم_انتهاء_خيط();
+    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(الغلاف, استنسخ_مشترك(&المنتهي));
     ليكن العنوان: ط64;
     خطر { العنوان := عنوان_إغلاق_خيط(المدخل); }
-    طابق ابدأ_خيط_بمدخل(العنوان) مع
+    طابق ابدأ_خيط_بمدخل(العنوان, المنتهي) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
     | نتيجة.نجح(المقبض) -> {
         ليكن مقبض_القيمة: مقبض_خيط_بقيمة<ق> = { المقبض: المقبض, الخانة: الخانة };
@@ -167,6 +229,13 @@ module thread { ar: خيط };
 }
 عام مرادف join_value = انضم_بقيمة;
 
+// Whether the thread's closure has returned, so join_value will not wait
+// for its result.
+عام عرف هل_انتهى_خيط_المقبض_بقيمة<ق>(المقبض: &مقبض_خيط_بقيمة<ق>): منطقي {
+    أرجع هل_انتهى_خيط_المقبض(&(*المقبض).المقبض);
+}
+عام مرادف value_join_handle_is_finished = هل_انتهى_خيط_المقبض_بقيمة;
+
 // Scoped threads (docs/en/reference/concurrency.md, "Scoped threads"):
 // `بنطاق_خيوط` (`scope`) runs its closure on the calling thread with a scope
 // handle, and before it returns joins every thread spawned through the handle
@@ -175,8 +244,8 @@ module thread { ar: خيط };
 // be `Detached`, and the ownership analysis holds every borrow it captures to
 // the end of the scope call (msir/codegen/ownership_markers.sn). Neither the
 // scope handle nor a scoped handle leaves the call
-// (SULTANC-THREAD-SCOPE-ESCAPE). Without threads (WASI, the interpreter) a
-// spawn runs its closure at once.
+// (SULTANC-THREAD-SCOPE-ESCAPE). Without threads (WASI) a spawn runs its
+// closure at once.
 //
 // One scoped thread: its OS thread (none when the closure ran at once) and
 // whether it was joined, behind a lock the scope and the scoped handle share,
@@ -191,29 +260,31 @@ module thread { ar: خيط };
 }
 عام مرادف thread_scope = نطاق_خيوط;
 
-// A scoped thread's handle: its join state, and the cell its closure's result
-// is pushed into (as مقبض_خيط_بقيمة's).
+// A scoped thread's handle: its join state, the cell its closure's result
+// is pushed into (as مقبض_خيط_بقيمة's) and its finished flag.
 عام بنية مقبض_محدود<ق> {
     الحالة: مشترك<قفل<حالة_خيط_محدود>>,
-    الخانة: مشترك<قفل<متجه ق>>
+    الخانة: مشترك<قفل<متجه ق>>,
+    المنتهي: مشترك<ذرة_ط32>
 }
 عام مرادف scoped_handle = مقبض_محدود;
 
 // Starts a thread on العمل; on a target without threads, or when the thread
-// cannot start (the interpreter), runs it at once on this thread (a copy of
-// the closure stays for that: the OS layer drops the entry on an error).
-عرف ابدأ_خيط_محدود(العمل: دالة(): فراغ): اختياري خيط_نظام {
+// cannot start, runs it at once on this thread (a copy of
+// the entry stays for that: the OS layer drops its own reference on an
+// error, and the entry runs the closure it holds).
+عرف ابدأ_خيط_محدود(العمل: دالة(): فراغ + قابل_للاستدعاء_مرة, المنتهي: &مشترك<ذرة_ط32>): اختياري خيط_نظام {
     إذا (!خيوط_النظام_مدعومة()) {
         العمل();
+        اخزن_ط32(اقرأ_مشترك(المنتهي), 1 مثل ط32, ترتيب_ذاكرة.إطلاق());
         أرجع اختياري.لا_شيء();
     };
-    ليكن الاحتياط: دالة(): فراغ = العمل;
-    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(العمل);
+    ليكن المدخل: دالة(): فراغ = مدخل_خيط_لعمل(العمل, استنسخ_مشترك(المنتهي));
     ليكن العنوان: ط64;
     خطر { العنوان := عنوان_إغلاق_خيط(المدخل); }
-    طابق ابدأ_خيط_بمدخل(العنوان) مع
+    طابق ابدأ_خيط_بمدخل(العنوان, استنسخ_مشترك(المنتهي)) مع
     | نتيجة.فشل(_) -> {
-        الاحتياط();
+        المدخل();
         أرجع اختياري.لا_شيء();
     }
     | نتيجة.نجح(المقبض) -> { أرجع اختياري.موجود(المقبض.الخيط); };
@@ -241,20 +312,25 @@ module thread { ar: خيط };
     // borrows to the end of the function that spawns it, so nothing writes
     // what a thread reads, and two threads do not hold one writable view.
     @@إطلاق_محدود
-    عام عرف أطلق<ق: إرسال> مرادف spawn(هذا: &متغير الذات, العمل: دالة(): ق + إرسال): مقبض_محدود<ق> {
+    عام عرف أطلق<ق: إرسال> مرادف spawn(هذا: &متغير الذات, العمل: دالة(): ق + إرسال + قابل_للاستدعاء_مرة): مقبض_محدود<ق> {
         ليكن الفارغة: متجه ق = [];
         ليكن الخانة: مشترك<قفل<متجه ق>> = أنشئ_مشترك(أنشئ_قفل(الفارغة));
         ليكن للخيط: مشترك<قفل<متجه ق>> = استنسخ_مشترك(&الخانة);
-        ليكن الغلاف: دالة(): فراغ = دالة(): فراغ -> نفذ_وخزن_ناتج_خيط(العمل, للخيط);
-        ليكن البداية: حالة_خيط_محدود = { الخيط: ابدأ_خيط_محدود(الغلاف), منضم: خطأ };
+        ليكن الغلاف: دالة(): فراغ + قابل_للاستدعاء_مرة = انقل دالة(): فراغ -> نفذ_وخزن_ناتج_خيط(العمل, للخيط);
+        ليكن المنتهي: مشترك<ذرة_ط32> = علم_انتهاء_خيط();
+        ليكن البداية: حالة_خيط_محدود = { الخيط: ابدأ_خيط_محدود(الغلاف, &المنتهي), منضم: خطأ };
         ليكن الحالة: مشترك<قفل<حالة_خيط_محدود>> = أنشئ_مشترك(أنشئ_قفل(البداية));
         ألحق((*هذا).الخيوط, استنسخ_مشترك(&الحالة));
-        ليكن المقبض: مقبض_محدود<ق> = { الحالة: الحالة, الخانة: الخانة };
+        ليكن المقبض: مقبض_محدود<ق> = { الحالة: الحالة, الخانة: الخانة, المنتهي: المنتهي };
         أرجع المقبض;
     }
 }
 
 نفذ<ق> مقبض_محدود<ق> {
+    // Whether the thread's closure has returned, so join will not wait for
+    // its result.
+    عام عرف هل_انتهى مرادف is_finished(هذا: &الذات): منطقي { أرجع هل_العلم_مرفوع(&(*هذا).المنتهي); }
+
     // Waits for the thread and answers its closure's result; a second join
     // stops the program.
     عام عرف انضم مرادف join(هذا: &متغير الذات): ق {
@@ -272,14 +348,14 @@ module thread { ar: خيط };
     }
 }
 
-عرف شغل_في_نطاق_خيوط<ن>(المؤشر: *متغير نطاق_خيوط, العمل: دالة(&متغير نطاق_خيوط): ن): ن {
+عرف شغل_في_نطاق_خيوط<ن>(المؤشر: *متغير نطاق_خيوط, العمل: دالة(&متغير نطاق_خيوط): ن + قابل_للاستدعاء_مرة): ن {
     خطر { أرجع العمل(&متغير (*المؤشر)); }
 }
 
 // Runs العمل with a scope handle, joins every thread spawned through it that
 // is not joined, and answers العمل's result. (Arabic `بنطاق_خيوط`: a type and
 // a function do not share a name in one module, and the type is `نطاق_خيوط`.)
-عام عرف بنطاق_خيوط<ن>(العمل: دالة(&متغير نطاق_خيوط): ن): ن {
+عام عرف بنطاق_خيوط<ن>(العمل: دالة(&متغير نطاق_خيوط): ن + قابل_للاستدعاء_مرة): ن {
     ليكن بلا_خيوط: متجه مشترك<قفل<حالة_خيط_محدود>> = [];
     ليكن النطاق: متغير نطاق_خيوط = { الخيوط: بلا_خيوط };
     ليكن المؤشر: *متغير نطاق_خيوط = &متغير النطاق;

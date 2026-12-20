@@ -523,6 +523,13 @@ promotion replaces the load by the stored value, and the extraction addresses th
 value's storage without a copy. A use of the root local that moves its value out still gives up
 the owner's value.
 
+A payload of a constructor has a place of its own, `مكان_حمولة` (origin place, constructor,
+payload): the enum place's address plus the payload store's offset and the payload's offset in
+the constructor's layout. It names storage only while the tag holds that constructor. A match arm
+that moves payloads out of a local enum loads them through it, and drop elaboration destroys the
+payloads left behind through it. LLVM, the native x86-64, ARM64 and wasm32 selectors lower it,
+and the LLVM form the interpreter runs turns it into a byte address.
+
 ### Scalar promotion
 
 Lowering keeps every local in a place (`cleanup.sn`, `ثبّت_محلي_خفض`), so each use of a local is a
@@ -697,12 +704,17 @@ exit (above, in either form) cannot overflow, and then makes K branch to C and C
 wrapping one (the intrinsic and its bit go); flow simplification then drops the test and the report
 block. An operand's range is its Type's, narrowed by its definition (a constant; `x & m` for a
 non-negative constant `m`: `[0, m]`; `x %u c`: `[0, c - 1]`; `x %s c`: `[-(c - 1), c - 1]`;
-`x >>u c`; a zero extension; an intrinsic's result: the exact result of its operands' ranges; a
+`x >>u c`; a zero extension; an intrinsic's result, a checked add, subtract or multiply, or a
+wrapping one where nothing wraps: the exact result of its operands' ranges, each read in the
+operation's own block as LLVM's LazyValueInfo reads a binary operator's operands, so `i * n + k` in
+loops over `i < n` and `k < n` is bounded by both tests; a
 block parameter: the union of what its edges pass, and a parameter that only grows by a positive
 checked step from the other edges' values, an induction variable, is at least their minimum) and
 by every compare that holds where the
 check runs: the condition of a block D that dominates K along an edge into a block entered only
-from D (the true edge: the compare; the false edge: its negation). So `while (i < n) { i + 1 }`
+from D, or from D and back edges only (a loop header: what D compares is defined before the loop, as
+LLVM's ConstraintElimination adds a branch's facts to such a successor) (the true edge: the compare;
+the false edge: its negation). So `while (i < n) { i + 1 }`
 (`i <= MAX - 1`), `if (n < 2) { ... } else { n - 1 }` (`n >= 2`) and `if (d > 0) { d - 1 }` lose
 their checks, and `while (i < 1000000) { s := (s * 31 + i) % 1000003; i := i + 1; }` loses all
 three. The sum, difference or product of the two ranges must fit the Type; anything else keeps the
@@ -712,6 +724,31 @@ the interpreter included. The tests are `tests/*/object/source/proven_checks.sn`
 `--emit=msir` by `تحقق_الفحوص_المثبتة`), `tests/*/language/optimization/strength_reduction.sn` and
 `tests/*/runtime/overflow_bounds/loop_le_bound.sn` (`i <= n` proves nothing: the check stays and
 reports).
+
+### Tail-call elimination
+
+`compiler/msir/transformations/scalar/tail_call_elimination.sn` runs after value numbering (every
+level but -O0), as LLVM's TailRecursionElimination: a call of the function itself that ends its
+block, whose result (or nothing) the block returns, becomes a jump back to the function's start. The
+function's code moves to a new block right after the entry, whose parameters take the place of the
+function's (LLVM's `tailrecurse` block and its PHIs); the entry jumps there with the parameters, and
+each such call with its arguments. The loop it makes is then rotated and hoisted from like any
+other. As LLVM marks a call a tail call only when no stack slot of the caller reaches it, a function
+with a stack slot is left alone, and so is a call whose result feeds anything but the return
+(`n * f(n - 1)`, LLVM's accumulator case). The test is
+`tests/*/language/optimization/tail_call_loop.sn`.
+
+### Dead allocation removal
+
+`compiler/msir/transformations/scalar/dead_allocation_elimination.sn` runs after tail-call
+elimination (every level but -O0). A box whose address is only loaded whole, offset to a field of a
+structure (`getelementptr %T, ptr %b, 0, k`) that is only loaded, and released, is its value: each
+whole load is the boxed value, each field load reads that member (`extractvalue`), and the
+construction, the addresses and the release go. This is what LLVM does in two steps: GVN forwards the
+stored value to the loads, then InstCombine deletes an allocation whose only users are its free and
+addresses leading there (`isAllocSiteRemovable`). A store into the box, a call, jump or return that
+takes its address, or a drop that takes the box keeps the allocation. The test is
+`tests/*/language/optimization/box_to_value.sn`.
 
 ### Loop rotation
 
@@ -771,7 +808,14 @@ fact of its own in MSIR; it reads two kinds.
   and a global, and two globals are different memory, and a parameter never refers into the
   function's own frame. A slot whose address never escapes (capture tracking: it is only loaded,
   stored to, offset, converted, or given to a call that keeps it) is reached through no address read
-  from memory and no parameter.
+  from memory and no parameter. A runtime primitive that changes a vector in place (append, reserve,
+  append of a range) keeps no address of the header it is given as its place, as LLVM declares the
+  pointer arguments of its memory intrinsics `nocapture` (`بدائي_في_مكان_لا_يلتقط_مسير`), so a
+  vector that is appended to still lives in a slot no other address reaches. In sieve, loads of
+  the sieve vector's header are then reused across the marking loop: 479.6M instructions became
+  403.9M. Before region splitting (register allocation, below), the same change made matrix
+  slower, from 161.0M to 184.8M: it kept the two data pointers live across the inner loop, and
+  they were reloaded there on every iteration.
 - **What the borrow rules guarantee for references** (LLVM states the same of an argument with
   `readonly` and `noalias`). A shared reference to a frozen Type is read-only while it lives: no store and no call
   writes what it refers to. Frozen means no interior mutability: atomics write a 32-bit, 64-bit or
@@ -869,6 +913,15 @@ becomes a jump, and flow simplification drops its test and report block. It runs
 while a loop's test still enters the body by one edge. The test is
 `tests/*/language/optimization/proven_index_checks.sn`.
 
+Checks inside a loop that no dominating branch proves stay; the loop is not versioned for them.
+LLVM's InductiveRangeCheckElimination (IRCE) splits a loop into pre, main and post loops so the main
+one runs without its range checks, but it only takes a check whose index is an affine recurrence of
+step 1 or -1 (`InductiveRangeCheck::computeSafeIterationSpace`). The checks this would remove are
+almost all of that kind already proven by the loop's own test, through the rule above and the
+operand ranges of range-based check removal (`i * n + k` included). What remains in the benchmarks
+is an index that steps by a row, such as `b[k * n + j]` in the inner loop over k, which IRCE does not
+take either, so copying loops for it would add code without removing those checks.
+
 ### Dead-store elimination
 
 `compiler/msir/transformations/scalar/dead_store_elimination.sn` runs after loop-invariant code motion
@@ -882,6 +935,27 @@ reach it, a call that may read it) and, unless the memory is a private slot, not
 program, since what a store left is observable after it. A slot a debug variable is bound to keeps its
 stores, so a debugger reads the variable's current value at every level; what the dropped stores leave
 unused goes with them. The test is `tests/*/language/optimization/dead_stores.sn`.
+
+### If-conversion
+
+`compiler/msir/transformations/scalar/if_conversion.sn` runs after dead-store elimination, once the
+loop passes have read the branches (every level but -O0). A conditional branch whose two ways meet at
+one block, each way either straight there or through a block of its own (no parameters, entered only
+from the branch, at most 2 instructions that neither trap nor have an effect, then a jump on),
+becomes one jump to the meeting block: the ways' instructions run before it, and each parameter the
+ways give differently is a `select i1 %c, T %a, T %b` on the branch's condition. This is LLVM
+SimplifyCFG's FoldTwoEntryPHINode and SpeculativelyExecuteBB, with its PHINodeFoldingThreshold of 2
+and isSafeToSpeculativelyExecute (here `عملية_بلا_أثر_تدفق`, the same test dead-code elimination
+uses). Only integers of at most 64 bits and pointers are selected. x86-64 lowers `select` to `TEST`
+and `CMOVcc` (CMOV64rr), ARM64 to `CMP #0` and `CSEL` (CSELXr), wasm32 to `select`, the LLVM provider
+to LLVM's `select`, and the interpreter to one instruction. When the condition is a compare whose
+only uses are the selects right after it, the selected-code simplification makes them read the
+compare's flags (`CMP` then `CMOVcc` or `CSEL` on its condition, the `SETcc`/`CSET` gone), as LLVM
+folds the SETCC into the CMOVs and CSELs it feeds. The register allocator hints a select's
+destination to its false value's register, where that value ends: LLVM ties CMOV64rr's destination
+to that operand, so a loop-carried select (a running maximum) is one `CMOVcc` or `CSEL` with no move
+before it and none on the back edge. The test is
+`tests/*/language/optimization/if_conversion.sn`.
 
 ### Scalar replacement of aggregates and what follows it
 
@@ -1119,7 +1193,12 @@ no selected instruction hides a call:
   its static environment's address.
 
 The checks trap as the LLVM provider's lowering of the same primitives does; the blocks a lowering
-adds follow the block it splits, its cold ones last. Neither native backend has an instruction for
+adds follow the block it splits, its cold ones last. `رتب_كتل_فحص` (`runtime_checks.sn`) places a
+split block's continuations in reverse postorder of the path they make, so each comes after the
+blocks that branch to it: the block that takes the rest of the split block, made first, follows the
+fast path that reaches it, and the path falls through, as LLVM's MachineBlockPlacement chains a block
+after its likely predecessor. In the sieve benchmark the append loop lost the jump around it and the
+jump back (403.9M instructions to 383.8M). Neither native backend has an instruction for
 these primitives any more: a box, a closure environment with captures, a vector literal, an append,
 a reserve or an extend that reaches selection is an error, as an intrinsic left for a target without
 a lowering for it is in LLVM.
@@ -1179,9 +1258,32 @@ positions from before the renaming, with the slot as its location while spilled,
 reload as a write of its register. No spilled operand needs a register kept back for it, and no
 function is allocated a second time with other registers: a constraint the allocator cannot meet
 is an internal error, as in LLVM, where allocation fails only for impossible inline-assembly
-constraints. LLVM also splits around regions spanning several blocks before spilling
-(`tryRegionSplit`, with SpillPlacement deciding where a value stays in a register); this
-allocator spills a value's whole remainder instead.
+constraints.
+
+Before cutting a spilled value into one piece per block, the allocator splits it around loops
+(`حلل_حلقات_مناطق_انسكاب`, `قطعة_منطقة_تخصيص`), as LLVM's greedy allocator splits a live range
+around a region it keeps in a register (`tryRegionSplit`). A loop qualifies when it is natural
+(found from its back edges), has one preheader as its only entry from outside, and contains no
+call. In the innermost such loop around a mention, when the loop never writes the value (no
+definition and no edge move into it there), every mention in the loop joins one piece. That piece
+is reloaded once in the preheader, before the instructions that end it (its branches; from there
+to the preheader's end the value's mentions read that piece too). Liveness treats the reload as
+the piece's definition, so the piece is live into the loop's blocks and across its back edges.
+
+A loop's piece is allocated after every other value (`مسألة_تخصيص.قطع_المناطق`). It takes a
+register that no value holds anywhere over its segments. If there is none, the values meeting it
+in one register give way when none of them is named where the piece is live: a value live through
+the loop that only outer code reads is spilled, and the loop's value takes its register. This
+follows LLVM, which keeps a split value in a register only where that register is free of
+interference and evicts cheaper interference for a split product. A piece that finds no register
+is spilled and cut per block, as its value was outside loops. LLVM's SpillPlacement weighs every
+block by frequency to choose the region; here the region is always a whole loop, and its reload
+always goes in the preheader.
+
+In nbody the count went from 352.8M to 349.2M instructions. In matrix, where the alias analysis
+keeps both data pointers live across the inner loop (above), each pointer's loop piece is reloaded
+once before the inner loop, in a register that only outer-loop values held. The inner loop reads
+no spill slot, and the program runs 160.7M instructions instead of 184.8M.
 
 A local slot's address (an `alloca`, all of which are in the entry block) is a frame offset, not a
 value: the x86-64 and AArch64 selectors materialize it right before each block's first reader of it
@@ -1196,9 +1298,19 @@ the slot itself, the frame index (`%stack.N` in LLVM's machine code), which the 
 AArch64 allocated code (`تحميل_ذراع_موضع`, `تخزين_ذراع_موضع`) makes the stack pointer plus the slot's
 offset once the frame is laid out, as LLVM's `eliminateFrameIndex` does. One whose base holds a LEA's
 or an ADD's address takes its base, index and offset, and a copy of such a register holds the same
-address (`اطو_عناوين_كتلة_إكس`, `اطو_عناوين_كتلة_ذراع`). It folds only while nothing redefines the
-register or the parts of its address, so a block parameter folds as well. An address, a copy or a
-parameter's capture that nothing then reads goes, as LLVM erases a dead COPY, one from a live-in
+address (`اطو_عناوين_كتلة_إكس`, `اطو_عناوين_كتلة_ذراع`). A 64-bit wrapping add of a constant is such
+an address too, its source plus the constant. On x86-64 an operand whose index holds `x + c` takes x
+as its index and c times the scale as part of its displacement (`mov 0x10(%r13,%rsi,8)` for an
+element at x + 2), as `matchAddress` folds an add under a scale. AArch64 has no base plus index plus
+offset form, so an element at x + c becomes one base, the array plus x scaled (an ADD with a shifted
+register, made before the first such element whose index dies there), plus c scaled: its accesses
+take `[xB, #c * size]`, and the block's later elements of the same array at x + c' share xB, as
+LLVM's DAG combining rewrites (shl (add x, c), k) as (add (shl x, k), c << k) and reassociates the
+array in, leaving one base value and an immediate offset for `SelectAddrModeIndexed`. It folds only
+while nothing redefines the register or the parts of its address, so a block parameter folds as
+well. An address, a copy or a
+parameter's capture (or an add of a constant whose flags nothing reads) that nothing then reads
+goes, as LLVM erases a dead COPY, one from a live-in
 argument register included (so a capture's register never takes another argument's register before
 that one is captured). The frame still reserves the slot (AArch64: `المواضع_المطوية`), the debug
 frame-address table still lists the slot's register, and a variable at the slot keeps the slot as
@@ -1240,9 +1352,24 @@ LLVM:
 
 Both native targets allocate with lifetime holes (`بالمقاطع`): two values whose live positions only
 interleave may share a register, so a value read at the top of a loop and again in one arm leaves
-its register free elsewhere. Copies are coalesced by hints (`ابن_تلميحات_نقل_تخصيص`), never by
-merging values, so every value keeps one location for its whole life (debug information at -O0
-still names one place per value):
+its register free elsewhere.
+
+Before the scan, copies are coalesced (`ادمج_مجالات_النقلات`, `register_allocator.sn`), as LLVM's
+RegisterCoalescer does: the source and destination of a register move, a two-address operation's
+left operand and its result, and an edge move's argument and block parameter become one value
+when their segments meet only at that move. Ties go first, then the other copies, heaviest first
+by the loop depth of their position. A value that is fixed to a register, already spilled, or part
+of a constraint conflict is never merged. A group whose tie could not be joined is frozen. The
+group is allocated as one value with the union of the members' segments, call crossings and
+clobbers. Each member then takes the group's register, or is spilled with it. Its debug
+information keeps its own segments, so every value still has one location for its whole life.
+A division by a constant is a copy of its source into its destination as well: the sequence reads
+the source before it writes the destination, its last instruction (on x86-64, a 64-bit signed
+division reads the source directly instead of through a scratch copy). In collatz, joining the
+loop's block parameters with their next values, and the division with its source, took the inner
+loop from 1001.7M to 817.8M instructions; loop dropped from 402.8M to 362.7M.
+
+The copies left after coalescing are guided by hints (`ابن_تلميحات_نقل_تخصيص`):
 
 - a value defined by a move, or by an operation that reads its left operand only in its first
   instruction (x86-64 two-address forms; AArch64 add, subtract, wrapping multiply and the bitwise
@@ -1559,8 +1686,11 @@ WebAssembly has typed locals and structured control instead of registers and jum
 `compiler/backend/architectures/wasm32/` replaces the selection, allocation and encoding stages with
 one lowering. Every MSIR value owns a local: a scalar, or the i32 address of aggregate storage in a
 shadow-stack frame. The CFG is structured over the dominator tree (`control_flow.sn`): loop headers
-become `loop` and merge nodes `block`, after Ramsey's "Beyond Relooper", and irreducible CFGs are
-rejected. Calls follow the portable SultanC ABI plan from the target ABI owner.
+become `loop` and merge nodes `block`, after Ramsey's "Beyond Relooper". A cycle entered at more
+than one block is made reducible first, as LLVM's WebAssemblyFixIrreducibleControlFlow does: a
+dispatch node with its own i32 label local becomes the cycle's single entry, every edge into one of
+the entries sets the label and goes to the dispatch node, and the dispatch node branches on the label
+to that entry. Calls follow the portable SultanC ABI plan from the target ABI owner.
 
 One local per value makes most of a selected body local traffic, so each finished function goes
 through `local_optimizer.sn`, the job of Binaryen's coalesce-locals and simplify-locals and of LLVM's

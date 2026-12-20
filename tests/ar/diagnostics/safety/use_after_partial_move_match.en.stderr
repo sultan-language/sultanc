@@ -1,0 +1,16 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/safety/use_after_partial_move_match.sn:20:19..20:20
+    |
+ 20 |     أرجع خذ_الزوج(ز) + ص;
+    |                   ^ invalid use
+    |
+  ::: tests/ar/diagnostics/safety/use_after_partial_move_match.sn:16:5..16:91
+    |
+ 16 |     ليكن ز: زوج = { الأول: { المعرف: 1, الاسم: «a» }, الثاني: { المعرف: 2, الاسم: «b» } };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/safety/use_after_partial_move_match.sn:18:16..18:17
+    |
+ 18 |     | { الأول: أ, الثاني: _ } -> { ليكن س: عدد = خذ(أ); };
+    |                ^ value moved here
+    |

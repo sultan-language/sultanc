@@ -16,8 +16,8 @@ Numbers, characters and booleans are plain, and so are records made only of plai
 and any record that contains one are owning.
 
 `Copy` ([Traits](traits.md#copy-and-clone)) sorts the types that own no memory again
-(`صنف_نقل_نوع`, `compiler/frontend/memory/memory_classification.sn`): a `Copy` type is copied by a read, and a
-struct or an enum that is neither `Copy` nor owning is **move-only** (`صنف_نقل.نقل_فقط`): it is moved like an
+(`نوع_منسوخ_بلا_نسخ`, `compiler/frontend/types/implicit_copies.sn`): a `Copy` type is copied by a read, and a
+struct or an enum that is neither `Copy` nor owning is **move-only**: it is moved like an
 owning value ([Copy and move](#copy-and-move)) and destroyed with no code. Whether a type has drop glue is decided by
 memory classification alone, as before.
 
@@ -93,13 +93,17 @@ The rule has these parts:
   through that local end it: after `let item = first(source)`, passing `source` as `&mutable` again or appending
   through it ends `item` (tests `diagnostics/safety/reborrow_returned_reference*.sn`,
   `language/ownership/returned_reference_regions.sn`).
-- **Boxes.** Moving an owning value out of an owned box consumes the box. Reading a plain value through a box or a
-  reference never moves.
+- **Boxes.** Moving an owning value out of an owned box consumes the box; moving a member of its payload out moves
+  that member only ([Partial moves](#partial-moves)). Reading a plain value through a box or a reference never
+  moves.
 - **Borrows conflict.** A write borrow cannot coexist with another live borrow of the same value
   (`SULTANC-BORROW-CONFLICT`). A borrow is live from where it is taken to the last use of what holds it
-  ([Borrow regions](#borrow-regions)).
-- **No partial moves.** Moving one owning member or element out of an owned aggregate, such as `parts[1]` of an owned
-  `vector string`, is `SULTANC-OWNERSHIP-PARTIAL-MOVE`. The primary span is the member that is moved, and the
+  ([Borrow regions](#borrow-regions)). A shared borrow allows reads, and passing a `Copy` value by value
+  is a read; it forbids writes, moves, releases and exclusive borrows. The diagnostic says which kind of
+  borrow is held.
+- **Partial moves.** A member of a struct can be moved out on its own: `take(p.first)` leaves `p.second`
+  usable ([Partial moves](#partial-moves)). An element cannot: moving `parts[1]` out of an owned
+  `vector string` is `SULTANC-OWNERSHIP-PARTIAL-MOVE`. The primary span is the element that is moved, and the
   declaration of the aggregate is a related span ("declared here").
 - **No use before initialization.** Reading a local declared without a value (`let x: int;`) on a path that has not
   assigned it is `SULTANC-FLOW-USE-BEFORE-INITIALIZATION`, marked at the read, with the declaration as the related
@@ -163,6 +167,143 @@ store into a module value, a closure's result) is still checked against every lo
 started (`SULTANC-BORROW-REFERENCE-ESCAPE`). The compiler decides these regions on MSIR
 ([Ownership analysis](../internals/ownership-analysis.md#borrow-regions)); a program they accept is the same program
 on every backend and the interpreter.
+
+### Borrows of places
+
+A borrow is of a place: a local, a member of a place (`p.left`), an element of one (`v[i]`), or what a
+reference or a box points to (`*r`). A use of a place meets only the borrows of places that overlap it,
+and two places overlap unless they name different members of one value where they first differ. So
+`&mutable p.left` and `&mutable p.right` may be held together, `p.right` may be read or written while
+`p.left` is borrowed exclusively, and the same holds for members reached through a reference
+(`&mutable (*r).left` beside `(*r).right`):
+
+```sultan
+struct Pair { left: int, right: int }
+
+def main(): int {
+    let p: mutable Pair = { left: 2, right: 3 };
+    let a: &mutable int = &mutable p.left;
+    p.right := 4;             // accepted: `p.right` does not overlap `p.left`
+    *a := *a + p.right;
+    return p.left;
+}
+```
+
+Elements are not told apart, since two indices may be equal: `&mutable v[0]` and `&v[1]` overlap. A value
+overlaps each of its parts, so borrowing the whole of `p` while `p.left` is borrowed exclusively, or
+appending to `p.items` while `&p.items[0]` is held, is `SULTANC-BORROW-CONFLICT`. The borrows one call takes
+are checked against each other the same way: `two(&mutable p.left, &mutable p.right)` is accepted,
+`two(&mutable p.left, &mutable p.left)` is not. A move of a member is a move of that place only
+([Partial moves](#partial-moves)). `tests/{ar,en}/language/ownership/disjoint_place_borrows.sn` and
+`diagnostics/safety/overlapping_place_borrows.sn` cover it.
+
+### Partial moves
+
+A move out of a member of a struct moves that member only. The other members stay usable, and the member can
+be assigned again:
+
+```
+let p: mutable pair = make();
+take(p.first);              // p.first is moved
+let n: int = p.second.id;   // accepted
+p.first := make_item();     // p.first holds a value again
+take_pair(p);               // accepted: every member holds a value
+```
+
+- **Uses.** While a member is moved, using it or anything under it is `SULTANC-OWNERSHIP-USE-AFTER-MOVE`, and
+  so is using the whole value: moving it, borrowing it, passing it. A member moved on some paths only counts as
+  moved. The "value moved here" span is the member that was moved. Assigning the member, or the whole value,
+  makes it usable again.
+- **Destruction.** At the end of its scope only the members that still hold a value are destroyed, in
+  declaration order; a member moved on some paths only is destroyed through its own drop flag. Assigning a
+  member that is moved does not destroy anything.
+- **Where it is allowed.** A member of a local or a parameter the function owns, through any depth of members
+  (`n.inner.b`). Not out of a value whose type implements `Drop`, at any depth (`SULTANC-DROP-MOVE-OUT`,
+  [Destructors](#destructors)), not out of a reference (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`), and not an
+  element of a vector (`SULTANC-OWNERSHIP-PARTIAL-MOVE`).
+- **Enum payloads.** A `match` arm over a local enum that binds some payloads of a constructor by move moves those
+  payloads only. The constructor's other payloads stay in the local and are destroyed where its scope ends, after
+  the arm's bindings; an enum no arm moved out of is destroyed whole there. Afterward the enum is partially moved:
+  moving it, and matching on it again (which reads its tag), are `SULTANC-OWNERSHIP-USE-AFTER-MOVE`.
+- **Matching again.** A `match` over a local reads only the members its arms test (an enum's tag, a literal), copy
+  or move. A second match on a local a member of which moved out is accepted while its arms read none of the moved
+  members; one whose arms bind the whole value, or that tests the tag of the local itself, reads all of it.
+- **Box payloads.** A member of the payload of a box a local owns, or a member of the local holds, moves out alone
+  (`take((*b).first)`): the box is then partially moved, the payload's other members stay usable and can be
+  assigned again (`(*b).first := …`), and moving, passing or reading the box whole is
+  `SULTANC-OWNERSHIP-USE-AFTER-MOVE`. Where the box's scope ends the members that still hold a value are destroyed,
+  in declaration order, and then the box's cell is released. A member of a box held in another box's payload
+  (`(*(*bb)).first`) does not move out alone (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`).
+
+`tests/{ar,en}/language/destructors/partial_moves.sn`, `diagnostics/e2e/partial_move_uses.sn` and
+`language/destructors/reject_drop_move_out_member.sn` cover it; `language/destructors/match_payload_moves.sn`,
+`language/destructors/match_after_member_move.sn`, `diagnostics/e2e/payload_move_uses.sn` and
+`diagnostics/e2e/match_after_member_move.sn` cover enum payloads and matching again;
+`language/destructors/box_member_moves.sn`, `diagnostics/e2e/box_member_move_uses.sn` and
+`diagnostics/e2e/box_in_box_member_move.sn` cover box payloads.
+
+### Lifetimes
+
+A lifetime names how long a borrow lasts. A reference type may name its lifetime (`&'a T`, `&'a mutable T`). A
+function declares its lifetime parameters first in its `<...>` list (`def first<'a, 'b, T>(...)`), and a method
+in its own list; `'static` needs no declaration. A lifetime is a quote and a name, in both languages
+(`'a`, `'حياة`). Naming one no list declares is `SULTANC-LIFETIME-UNDECLARED`.
+
+A reference that names no lifetime has an elided one (`'_` writes one out). The elision rules give each elided
+lifetime of the result one of the parameters':
+
+- each elided lifetime in the parameters is a lifetime of its own;
+- when the parameters have exactly one lifetime, elided or not, every elided lifetime of the result is that one
+  (`def same(x: &int): &int`);
+- when the first parameter is `self` (`هذا`) of a reference type, every elided lifetime of the result is that
+  reference's (`def get(self: &Self, key: &int): &int`);
+- otherwise an elided lifetime in the result is `SULTANC-LIFETIME-MISSING`: name it.
+
+The lifetimes say which arguments a call's result borrows from. A parameter none of whose lifetimes is the
+result's lends it nothing, so that argument may go out of scope while the result is still used:
+
+```
+def first<'a, 'b>(x: &'a int, y: &'b int): &'a int { return x; }
+
+let r: mutable &int = &a;
+if (a == 1) {
+    let b: int = 2;
+    r := first(&a, &b);   // r borrows a only
+};
+return *r;                // accepted
+```
+
+The function itself may not return what it borrows through such a parameter (`return y;` above is
+`SULTANC-LIFETIME-TOO-SHORT`). A parameter that names a type parameter the result names (`y: &'b T` with a result
+`&'a T`) may still lend the result the borrows its referent holds, and does when the argument's referent carries
+one. A result that names a struct or an enum without lifetime arguments, `Self`, a function type or a `dyn` type may
+hold borrows no lifetime names, and keeps every argument's borrows; a function value's type (`fn(&T): &U`) keeps its
+lifetimes to itself.
+
+A struct or an enum that holds references declares their lifetimes in its own `<...>` list, before its type
+parameters, and every reference in a field or a payload names one of them or `'static` (`SULTANC-LIFETIME-UNDECLARED`
+for another name, `SULTANC-LIFETIME-MISSING` for an elided one). A type written with lifetime arguments (`view<'a>`) has those
+lifetimes, in a signature as a reference's own are. An impl declares lifetimes in its `<...>` list too, and its
+methods may name them; a parameter that names `Self` in such an impl lends the result the impl's lifetimes:
+
+```
+struct view<'a> { at: &'a int }
+impl<'a> view<'a> {
+    def get(self: &Self): &'a int { return self.at; }   // outlives the view
+}
+def make<'a>(x: &'a int, y: &int): view<'a> { ... }    // borrows x, never y
+```
+
+Elision applies to signatures only. A reference with an elided lifetime in a field of a type that declares none
+(`struct holder { item: &int }`), or in the type a `type` alias names, is `SULTANC-LIFETIME-MISSING` as well: the type
+declares the lifetime (`struct holder<'a> { item: &'a int }`). std's `source_location<'a>` and `fmt_arg<'a>` do. So is
+a field that names a type with lifetime parameters without giving them (`struct outer { v: view }`; write
+`struct outer<'a> { v: view<'a> }`). A signature may leave them out: one that names such a type without lifetime
+arguments (`view`, not `view<'a>`) keeps every argument's borrows.
+
+`tests/{ar,en}/language/ownership/lifetimes.sn` and `struct_lifetimes.sn`, and `diagnostics/e2e/lifetime_missing.sn`,
+`lifetime_undeclared.sn`, `lifetime_too_short.sn`, `lifetime_call_both.sn`, `lifetime_struct_undeclared.sn`,
+`lifetime_struct_missing.sn`, `lifetime_field_elided.sn`, `lifetime_field_path_elided.sn` and `lifetime_struct_escape.sn` cover it.
 
 ### Generic templates and `Copy` bounds
 
@@ -279,8 +420,14 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    an aggregate member and the other uses that take ownership; [Ownership Analysis](../internals/ownership-analysis.md)).
    Lowering decides which locals are borrowed views, on the MSIR that reads the value each is given
    (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/codegen/ownership_markers.sn`), and makes no owner of them. A `match` arm that binds an
-   owning value by move out of an owned, non-reference scrutinee also moves the scrutinee's root local, so the
-   scrutinee cannot be read again afterward.
+   owning value by move out of an owned, non-reference scrutinee moves that part out of it. When the scrutinee is
+   a local and the arm binds only members of its records and tuples and payloads of its constructors, the arm
+   moves exactly those members: the local is partially moved, its other members (and the constructor's other
+   payloads) can still be used, and they are destroyed where the local's scope ends. An arm that binds every
+   owning payload of a constructor takes the whole local, which then holds nothing. Otherwise (a temporary, a
+   binding under an alternative or a sequence) the arm takes the whole scrutinee, so a local cannot be read again
+   afterward, and the parts no binding takes belong to the arm: they are destroyed where the arm ends, after its
+   bindings, on every path out of it (`tests/*/language/destructors/match_rest_drop_order.sn`).
 2. **A drop frame per function** (`cleanup.sn`). Lowering gives every function a prologue block that allocates a
    place for each owner local in declaration order, and states each owner's ownership on that place in initial
    MSIR: its initialization on declaration, parameter binding or match-arm binding, its give-up on a recorded move,
@@ -358,7 +505,7 @@ The checks:
 | Code | Rejected |
 |---|---|
 | `SULTANC-DROP-EXPLICIT-CALL` | calling `drop` by name, as a method or through a path: it would run twice. `release(x)` destroys `x` early |
-| `SULTANC-DROP-MOVE-OUT` | moving a member or payload out of a value whose type implements `Drop`: a match binding, a returned member, a member of a temporary. Borrowing the member, copying a `Copy` member, `_` and a match on a reference are accepted |
+| `SULTANC-DROP-MOVE-OUT` | moving a member or payload out of a value whose type implements `Drop`, or out of a member of one: a match binding, a returned member, a member passed by value, a member of a temporary. Borrowing the member, copying a `Copy` member, `_` and a match on a reference are accepted |
 | `SULTANC-COPY-WITH-DROP` | `Copy` for a type that implements `Drop` |
 | `SULTANC-IMPL-DROP-TARGET` | an impl of `Drop` for anything but a struct or an enum, for some instances of a generic type only (`holder<int>`), or with bounds |
 
@@ -444,8 +591,9 @@ pop to empty and `shrink_to_fit`, leave the allocator's live bytes unchanged.
 
 ## Closure environments
 
-A closure value is the address of a heap environment. Closures stay copyable, because the frontend classifies
-function types as plain, so the environment is reference counted instead of uniquely owned. Its retain and release
+A closure value is the address of a heap environment. The frontend classifies function types as plain, so the
+environment is reference counted instead of uniquely owned; an `Fn` value is also `Copy`
+([The call traits](traits.md#the-call-traits)). Its retain and release
 are expressed through the same MSIR ownership glue as every other owned value.
 
 **Layout** (`خطط_بيئة_إغلاق_للاختيار`, `compiler/backend/target/selection_query_context.sn`, shared by x86_64, arm64,
@@ -491,6 +639,71 @@ the same drop frame as a function (`اخفض_إغلاق_إلى_مسير`, `compi
 does not consume, function values included, are dropped when it returns, and captures are not, because the
 environment's destructor owns them. `tests/*/language/surface/closure_drop_rss_flat.sn` keeps the allocator's live
 bytes flat over 10^5 rounds.
+
+### Capture modes
+
+The Type pass decides how a closure takes each local it captures, once its body is typed
+(`compiler/frontend/types/closure_captures.sn`). It records how the body uses the local:
+
+| Use | Examples |
+|---|---|
+| read | its value copied, the place read or borrowed `&` |
+| changed | assigned, borrowed `&mutable`, changed by `append`, `pop`, `truncate`, `reserve`, `extend` or `swap`, or an `FnMut` closure it holds called |
+| moved | a value whose Type is not `Copy` taken whole, or an `FnOnce` closure it holds called |
+| changed through | written through `*r`, or passed on (a reborrow), `r` a `&mutable T` it holds |
+
+The mode is decided per local, from all its uses. A capture by reference then borrows only the places the
+body uses (`مسار_سلسلة_حقول_التقاط`): a body that uses `p.a` and `p.c.d`, chains of record fields, borrows
+those two places, so `p.b` may be read, changed or moved while the closure may still be called
+(`tests/*/language/closures/disjoint_place_captures.sn`). A use of `p` itself, of a place reached through a
+reference or a box, or a closure nested in the body that captures `p`, borrows all of `p`. A capture by
+value takes the whole local. The mode follows:
+
+| The local | Taken | The environment holds |
+|---|---|---|
+| moved | by value | the value |
+| changed | by unique reference | `&mutable T` to the local |
+| of a `Copy` Type, or a `&mutable T` only changed through | by value | the value |
+| any other | by shared reference | `&T` to the local |
+
+`move fn` (`انقل دالة`), or a closure literal where a function type with `Detached` is expected, takes every
+capture by value. A capture taken by value that the body changes is held in a box (`box T`): each call
+changes the closure's own copy, which keeps its value until the next call. One the body moves is held as
+`box option T`: the call takes the value out and leaves none, which is sound because an `FnOnce` closure is
+called once. A body that changes a capture whose variable is not `mutable` is
+`SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE`, whether the capture is taken by value or by reference. The
+closure's kind is `FnOnce` when it moves a capture, `FnMut` when it changes one or changes through one, and `Fn`
+otherwise.
+
+The expected type is known only where the closure is checked against it. A closure passed to a generic function
+whose type parameters are inferred from the closure itself is checked before that, so it takes its captures by the
+table above. If one is then taken by reference where a `Detached` function value is expected, the closure would
+borrow a local of the enclosing function, and that is `SULTANC-THREAD-BORROW-CAPTURE` at the capture; write
+`move fn` to take it by value.
+
+**Calls by kind.** Calling an `FnOnce` value moves it (a call through a type parameter bounded only by
+`FnOnce` too), so a later use is `SULTANC-OWNERSHIP-USE-AFTER-MOVE`. Calling an `FnMut` value changes it:
+the callee must be a `mutable` place or be reached through `&mutable`, else the call is
+`SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE`. A closure whose kind is greater than the one a function type or
+a call-trait bound expects is `SULTANC-BOUND-CLOSURE-KIND`, which names the capture and the use that made
+it so.
+
+Lowering stores a by-reference capture as a reference to the local's place (`مكان_إلى_مرجع`), and the body
+reaches the local through it (`مرجع_إلى_مكان`), so a change in the body changes the local itself. The local stays
+in memory while the closure lives.
+
+**Borrow checking.** The closure borrows each place it uses of a local it takes by reference as `&p.a` or
+`&mutable p.a` written where it is constructed does, and holds what its by-value captures hold
+(`compiler/msir/codegen/ownership_markers.sn`). Those borrows last until the closure's last use: its drop at the
+end of the scope does not count (`compiler/ssf/borrow_liveness.sn`). So while the closure may still be called, a
+local it borrows shared is not changed, and one it borrows uniquely is not used at all
+(`SULTANC-BORROW-CONFLICT`). A function type without `Detached` may carry borrows: a closure that borrows a local
+and leaves the local's function (returned, stored where the local does not reach) is
+`SULTANC-BORROW-CLOSURE-ESCAPE`, whose help suggests `move`. A reference parameter is such a local too: a
+closure that captures `target: &mutable int` by reference and is returned is rejected. A closure that takes everything by value but holds a
+borrow through what it captured (a vector of references) is `SULTANC-BORROW-REFERENCE-ESCAPE`. A function type in
+a signature names no borrow of a parameter: a call whose value carries borrows only in function values holds what
+its by-value arguments hold, not a reference argument's borrow.
 
 **Classification cost.** Lowering asks whether a type owns storage, with and without closures, at every store,
 argument and drop. The registry caches the answer per TypeID (`تصنيفات_ملكية_مسير`, filled once before function
@@ -588,12 +801,32 @@ through a `&mutable` reference) for `self: &mutable Self`, `c` or `*r` for `self
 records each such call (`موضع_ضمني` of kind 3) and the frontend writes the receiver out with the
 dereferences above, so the ownership analysis checks the written call. The receiver's borrow, like every
 reference argument's, starts once the arguments are evaluated: `c.add(c.get())` with
-`add(&mutable Self)` reads `c` for `get` first, then borrows it for `add`, and is accepted. A
-`&mutable T` reference passed as an argument to a function's `&mutable T` parameter is reborrowed for the
+`add(&mutable Self)` reads `c` for `get` first, then borrows it for `add`, and is accepted.
+
+The place such an argument names is evaluated where the argument is, before the arguments after it, so
+it is **reserved** while they are evaluated. A reservation is a shared borrow of the place
+([Borrows of places](#borrows-of-places)): a later argument may read it, or change a place that does not
+overlap it, (`b.add(b.count())`, `append(v, length(v))`, `push(&mutable v, len(&v))`,
+`bump(&mutable x, x)`), but changing, moving, releasing or borrowing it exclusively is
+`SULTANC-BORROW-CONFLICT`: `b.add(b.grow())`, `v[0].add(grow(&mutable v))`,
+`add(&mutable v[0], grow(&mutable v))` and `add(&mutable v[0], eat(v))` are rejected, as growing or
+moving `v` would leave the element's address dangling. The reserving arguments are `&mutable p` (a
+method's receiver is written so) and the place a primitive writes (`append`'s vector, both places of
+`swap`), and only where the place's address could change while the later arguments run: a place
+of a local the function owns, an element, a slice or a box's payload. A place reached through a
+reference by members alone (`&mutable (*r).f`), and a reference local passed on (`r`, `&mutable *r`),
+reserve nothing: they hand over storage of the referent, which no later argument can replace or move.
+So `f(r, g(r))` with `r: &mutable T` and both parameters `&mutable T` is accepted: `g` may change the
+referent's contents through its own reborrow, which ends before `f` is called, but not its address, so
+`f` receives a valid reference and sees the contents as `g` left them. `&mutable (*r)[i]` reserves the
+element behind `r`, since its address depends on the vector's buffer. A later argument whose match arm
+changes the place (`add(&mutable v[0], match k with | _ -> { append(v, 2); 5 })`) is checked the same
+way. A `&mutable T` reference passed as an argument to a function's `&mutable T` parameter is reborrowed for the
 call by the ownership analysis: the borrow derives from r, starts where the call is made and ends with it,
 so r stays usable afterwards.
-`tests/{ar,en}/language/methods/dot_calls.sn`, `mutable_reference_reborrow.sn` and
-`receiver_borrowed_after_arguments.sn` cover it.
+`tests/{ar,en}/language/methods/dot_calls.sn`, `mutable_reference_reborrow.sn`,
+`receiver_borrowed_after_arguments.sn`, `language/ownership/reserved_argument_reads.sn` and
+`diagnostics/safety/reserved_argument_changed.sn` cover it.
 
 ## Type registry access
 
@@ -635,10 +868,7 @@ Unreachable match arms are accepted, and the self-hosted compiler warns about th
 
 ## Limitations
 
-- **Closures.** A closure captures plain values, owned values (which move into its environment) and other function values. It
-  captures no reference or view, and no owned value that holds a borrow (a vector of references), because a function value
-  holds no borrow (`SULTANC-BORROW-REFERENCE-ESCAPE`); only a scope's or a scoped thread's closure does. A closure that needs a
-  borrow takes it as a parameter.
+- **Closures.** A capture by value takes the whole local: a closure that moves `p.a` out takes all of `p`.
 
 ## See also
 

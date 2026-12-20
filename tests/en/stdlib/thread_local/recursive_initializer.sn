@@ -1,0 +1,21 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 1
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: recursive_initializer.stderr
+// نظير: tests/ar/stdlib/thread_local/recursive_initializer.sn
+// An initializer that reaches its own key stops the program instead of
+// running again (docs/en/reference/concurrency.md, "Thread-local values").
+import std.thread.local;
+
+def start(): int {
+    return depth.get() + 1;
+}
+
+@@thread_local
+let depth: int = start();
+
+def main(): int {
+    return depth.get();
+}

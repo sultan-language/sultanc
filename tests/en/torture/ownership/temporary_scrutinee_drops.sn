@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
+// نظير: tests/ar/torture/ownership/temporary_scrutinee_drops.sn
 // A match on a call result owns the result in each arm (C1); an arm that
 // moves one payload destroys the payloads no binding names (C2); a call
 // result read by length is destroyed after the read (C5). Every value is

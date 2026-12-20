@@ -108,7 +108,12 @@
     // Per such register, one more than the position whose instruction it
     // is reloaded before (its first mention is a use there), else 0: it is
     // defined there by that reload, not live into it from before.
-    مواضع_إعادة_التحميل: متجه طبيعي
+    مواضع_إعادة_التحميل: متجه طبيعي,
+    // Per such register, whether it is a loop's piece (register_allocator.sn
+    // قطعة_منطقة_تخصيص): it is allocated after every other value, in a
+    // register free over the whole loop or held there only by values the
+    // loop never names, or else spilled.
+    قطع_المناطق: متجه منطقي
 }
 
 // Whether the register السجل, which spilling made, is reloaded right before

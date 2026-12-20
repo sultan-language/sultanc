@@ -1,0 +1,40 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/derive/derive_default_hash.sn
+// @@derive(Default) makes each field its own type's default, and
+// @@derive(Hash) hashes each member in order, an enum's constructor first
+// (docs/en/reference/traits.md, "Derived implementations"). Equal values
+// hash equally, so a derived key works in a hashed map and a hashed set.
+from std.hash.hasher import hash_one;
+from std.collections import map, new_hashed_map, map_insert, map_get;
+from std.collections import set, new_hashed_set, set_insert, set_contains;
+
+@@derive(Default, Hash, PartialEq, Eq)
+struct settings { level: int, name: string, flags: vector u8, limit: option int }
+
+@@derive(Hash, PartialEq, Eq, Clone)
+enum shape { dot, circle of int, rect of (int, int) }
+
+def fresh<T: Default>(): T { return T.default(); }
+
+def main(): int {
+    let a: settings = Default.default();
+    if (a.level != 0 || length(a.name) != 0 || length(a.flags) != 0) { return 1; };
+    match a.limit with | option.some(_) -> { return 2; } | option.none -> { };
+    let b: settings = fresh();
+    if (hash_one(&a) != hash_one(&b)) { return 3; };
+    let c: settings = { level: 1, name: "", flags: [], limit: option.none() };
+    if (hash_one(&a) == hash_one(&c)) { return 4; };
+    if (hash_one(&shape.circle(3)) != hash_one(&shape.circle(3))) { return 5; };
+    if (hash_one(&shape.dot()) == hash_one(&shape.circle(0))) { return 6; };
+    let counts: mutable map<settings, int> = new_hashed_map();
+    map_insert(&mutable counts, b, 40);
+    let found: mutable int = 0;
+    match map_get(&counts, &a) with | option.some(n) -> { found := n; } | option.none -> { return 7; };
+    let seen: mutable set<shape> = new_hashed_set();
+    set_insert(&mutable seen, shape.rect(1, 2));
+    if (!set_contains(&seen, &shape.rect(1, 2))) { return 8; };
+    if (set_contains(&seen, &shape.rect(2, 1))) { return 9; };
+    return found + 2;
+}

@@ -7,6 +7,7 @@
 استورد compiler.source.span;
 استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.declarations;
+استورد compiler.frontend.ast.macros;
 
 // عنصر الوحدة لا يكرر حقائق التصريح؛ التصريح المضمن هو صاحب الحقيقة الوحيد لها.
 @@اشتق(استنساخ)
@@ -20,10 +21,20 @@
     تنفيذ بنوع تصريح_تنفيذ,
 }
 
+// One library a link clause names, and where the clause names it.
+@@اشتق(استنساخ)
+عام بنية مكتبة_بند_ربط {
+    الاسم: متجه ط8,
+    النطاق: نطاق
+}
+
 @@اشتق(استنساخ)
 عام تعداد استيراد {
     اسم بنوع (نطاق, متجه اسم, اختياري اسم),
-    نص بنوع (نطاق, متجه ط8, اختياري اسم),
+    // `import "x.h" [as N] [link "a", "b"];`: the path, the alias, and the
+    // libraries the link clause names, linked into every program that
+    // imports it (the driver resolves them as it resolves -l).
+    نص بنوع (نطاق, متجه ط8, اختياري اسم, متجه مكتبة_بند_ربط),
     // `from PATH import a, b as c;`: the path, the listed names, and for each
     // name the local name `as` binds it under (aligned with the names), if any.
     انتقائي بنوع (نطاق, متجه اسم, متجه اسم, متجه اختياري اسم),
@@ -35,13 +46,39 @@
     الاستيرادات: متجه استيراد,
     العناصر: متجه عنصر_وحدة,
     مرادفات_الأسماء: متجه تصريح_مرادف_اسم,
-    // Name spans of declarations a false target condition left out, so an
-    // unknown name can say that it exists only for other targets.
-    المستبعدة_للهدف: متجه نطاق,
     // The `module` (`وحدة`) keyword of each module-spelling declaration. Only
     // a folder's root file may have them; module loading reads their content
     // from the root file (module_loading/module_spellings.sn).
-    تصريحات_الوحدات: متجه نطاق
+    تصريحات_الوحدات: متجه نطاق,
+    // The length in bytes of the source as written: the source expansions
+    // (frontend/annotations/) append their generated declarations after it,
+    // where no use of a deprecated item is the program's own
+    // (frontend/types/use_attributes.sn).
+    طول_المكتوب: طبيعي,
+    // The unit's pattern macros (ast/macros.sn) and the calls the parser met,
+    // in source order. The expansion (frontend/macros/) consumes the calls:
+    // a unit is parsed again from its expanded tokens before Name binds it.
+    المجملات: متجه تصريح_مجمل,
+    نداءات_المجملات: متجه نداء_مجمل,
+    // The annotations before statements and expressions, as the parser read
+    // them (سمات_موضع); the attribute phase turns them into المسموحات, or,
+    // when one does not apply, keeps its span in الخاطئة_في_المواضع for
+    // the type phase to report (frontend/annotations/definition_decorators.sn).
+    سمات_المواضع: متجه سمات_موضع,
+    المسموحات: متجه سماح_موضع,
+    الخاطئة_في_المواضع: متجه نطاق,
+    // The names `@@allow(...)` gives that name no lint, for the warning
+    // SULTANC-UNKNOWN-LINT.
+    اللوائح_المجهولة: متجه نطاق,
+    // The configuration options (`@@cfg`, `@@cfg_attr`) the compilation
+    // does not expect, each warned of once (SULTANC-CFG-UNEXPECTED).
+    تكوينات_غير_متوقعة: متجه نطاق,
+    // The whole span of each node a false configuration predicate removed,
+    // its attributes included; `sultanc expand` leaves them out.
+    المستبعدة_بالتكوين: متجه نطاق,
+    // The name of each module item a false configuration predicate removed:
+    // an unknown name of the same spelling notes it.
+    أسماء_مستبعدة_بالتكوين: متجه نطاق
 }
 
 // Deep copies of owned values (one per Type; read the source through a

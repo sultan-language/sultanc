@@ -1,0 +1,11 @@
+// A module of generator_attribute.sn: an attribute generator that keeps a
+// function and adds one returning twice its value.
+from std.meta.syntax import item, tokens, ident, diagnostic;
+
+@@generator(attribute, "twice")
+public def twice(arguments: &tokens, input: &item): result tokens, diagnostic {
+    let name: ident = input.name();
+    let doubled: ident = input.name().with_suffix("_twice");
+    let body: tokens = input.tokens();
+    return result.ok(quote { $body def $doubled(): int { return $name() * 2; } });
+}

@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-LOCAL-INVALID
+// نظير: tests/ar/stdlib/thread_local/reject_external.sn
+// External data is not thread-local: its storage belongs to another object,
+// so `@@thread_local` on it is rejected.
+@@thread_local
+extern let total: i32 = "total";
+
+def main(): int {
+    return 0;
+}

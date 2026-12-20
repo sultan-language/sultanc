@@ -1,0 +1,33 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/e2e/box_member_move_uses.sn
+// خرج-تشخيص-عربي: box_member_move_uses.ar.stderr
+// خرج-تشخيص-إنجليزي: box_member_move_uses.en.stderr
+// After a member is moved out of a box's payload, the box is partially
+// moved: moving the box whole, moving the member again and reading it are
+// each rejected. Each function reports its first error.
+struct item { id: int, name: string }
+struct pair { first: item, second: item }
+def take(i: item): int { return i.id; }
+def take_box(b: box pair): int { return 0; }
+def make(): box pair {
+    let p: pair = { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } };
+    let b: box pair = box p;
+    return b;
+}
+def whole_after(): int {
+    let b: box pair = make();
+    let x: int = take((*b).first);
+    return x + take_box(b);
+}
+def member_twice(): int {
+    let b: box pair = make();
+    let x: int = take((*b).first);
+    return x + take((*b).first);
+}
+def read_after(): int {
+    let b: box pair = make();
+    let x: int = take((*b).second);
+    return x + (*b).second.id;
+}
+def main(): int { return whole_after() + member_twice() + read_after(); }

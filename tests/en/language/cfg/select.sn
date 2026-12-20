@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/cfg/select.sn
+// `cfg_select!` is the body of its first arm whose predicate holds, `_`
+// holding always: items in a module, a value in an expression, statements
+// in a block.
+cfg_select! {
+    target_pointer_width = "64" -> { def width(): int { return 64; } }
+    _ -> { def width(): int { return 32; } }
+}
+
+def main(): int {
+    let base: int = cfg_select! {
+        any() -> 1,
+        unix -> 40,
+        _ -> 2
+    };
+    let total: mutable int = base + width() - 64;
+    cfg_select! {
+        not(unix) -> { total := 0; }
+        all() -> { total := total + 2; }
+    }
+    return total;
+}

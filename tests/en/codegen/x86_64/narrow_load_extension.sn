@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: x86_64-linux
 // خروج: 42
+// نظير: tests/ar/codegen/x86_64/narrow_load_extension.sn
 def load_i8(value: & i8): i64 {
     let loaded: i8 = *value;
     return loaded as i64;

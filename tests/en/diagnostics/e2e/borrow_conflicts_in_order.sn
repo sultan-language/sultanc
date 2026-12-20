@@ -4,10 +4,10 @@
 // خرج-تشخيص-عربي: borrow_conflicts_in_order.ar.stderr
 // خرج-تشخيص-إنجليزي: borrow_conflicts_in_order.en.stderr
 // A value borrowed exclusively may not be read; a borrowed value may not be
-// assigned, passed on by value, changed in place, or borrowed exclusively by
+// assigned, moved into a call, changed in place, or borrowed exclusively by
 // a call, and a call may not borrow one place both exclusively and shared.
 // Each function reports its first error.
-def keep(value: int): int { return value; }
+def keep(value: string): int { return length(value) as int; }
 def bump(target: &mutable int): int { *target := *target + 1; return *target; }
 def pair(first: &mutable int, second: &int): int { return *first + *second; }
 
@@ -26,10 +26,10 @@ def assign_while_borrowed(): int {
 }
 
 def pass_while_borrowed(): int {
-    let value: int = 1;
-    let reader: &int = &value;
-    let copy: int = keep(value);
-    return *reader + copy;
+    let value: string = "held";
+    let reader: &string = &value;
+    let size: int = keep(value);
+    return (length(*reader) as int) + size;
 }
 
 def call_borrows_twice(): int {

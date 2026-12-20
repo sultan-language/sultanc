@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: x86_64-linux
 // خروج: 42
+// نظير: tests/ar/codegen/x86_64/integer_lowering_edges.sn
 def main(): i32 {
     let s: i64 = -84;
     let d: i64 = 5;

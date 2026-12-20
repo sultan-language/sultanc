@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 4
+// نظير: tests/ar/language/ownership/call_result_ends_borrow.sn
+// A call result that holds no reference does not keep the call's borrowed
+// arguments alive, so the borrowed local can be read after the call in the
+// same expression.
+def bump(r: &mutable int): int { *r := *r + 1; return *r; }
+def main(): int {
+    let n: mutable int = 1;
+    let r: &mutable int = &mutable n;
+    return bump(r) + n;
+}

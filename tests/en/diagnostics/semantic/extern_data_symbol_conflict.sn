@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-EXTERN-SYMBOL-CONFLICT
+// نظير: tests/ar/diagnostics/semantic/extern_data_symbol_conflict.sn
+// Two externs of one linker symbol as data of different types are rejected
+// at the second declaration, as externs of functions are: one symbol is one
+// object of one type (before, MSIR's verifier failed on two globals of one
+// symbol).
+extern let counter: i64 = «counter»;
+extern let counter_low: u32 = «counter»;
+
+def main(): int {
+    return 0;
+}

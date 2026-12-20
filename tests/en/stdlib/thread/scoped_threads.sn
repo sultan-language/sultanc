@@ -7,7 +7,7 @@
 // thread spawned through a `thread_scope` may borrow what lives outside the
 // `scope` call. Two threads read views of one vector, a third writes through
 // a writable reference, and every borrow is the main thread's again once
-// `scope` has returned. Without threads (the interpreter) each spawn runs its
+// `scope` has returned. Without threads (WASI) each spawn runs its
 // closure at once, with the same result.
 import std.thread.thread;
 

@@ -1,0 +1,72 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/append_slot_no_capture.sn
+// Capture tracking (compiler/msir/analysis/alias_analysis.sn
+// بدائي_في_مكان_لا_يلتقط_مسير): appending to a vector, reserving room in it
+// or appending a range to it keeps no address of its header, so the vector
+// stays in a slot no other address reaches, and a later loop reads its
+// header once, before the loop. The primitive still writes the header: a
+// length read after an append sees the new length, and a marking loop after
+// the appends, one that appends while it reads the length, and a reserve
+// followed by appends each give the same results optimized as not,
+// compiled and interpreted.
+
+import std.collections.vector;
+
+def count_primes(limit: int): int {
+    let sieve: mutable vector bool = [];
+    let i: mutable int = 0;
+    while (i <= limit) {
+        append(sieve, true);
+        i := i + 1;
+    }
+    let count: mutable int = 0;
+    let p: mutable int = 2;
+    while (p <= limit) {
+        if (sieve[p]) {
+            count := count + 1;
+            let m: mutable int = p * p;
+            while (m <= limit) {
+                sieve[m] := false;
+                m := m + p;
+            }
+        };
+        p := p + 1;
+    }
+    return count;
+}
+
+def grow(n: int): int {
+    let v: mutable vector int = [];
+    let seen: mutable int = 0;
+    while ((length(v) as int) < n) {
+        append(v, length(v) as int);
+        seen := seen + (length(v) as int);
+    }
+    return seen;
+}
+
+def reserved(n: int): int {
+    let v: mutable vector int = [];
+    reserve(&mutable v, 8);
+    let i: mutable int = 0;
+    while (i < n) {
+        append(v, i);
+        i := i + 1;
+    }
+    let s: mutable int = 0;
+    i := 0;
+    while (i < (length(v) as int)) {
+        s := s + v[i];
+        i := i + 1;
+    }
+    return s;
+}
+
+def main(): int {
+    // 15 primes up to 50; 1 + 2 + 3 + 4 + 5 = 15; 0 + 1 + ... + 5 = 15
+    return count_primes(50) + grow(5) + reserved(6) - 3;
+}

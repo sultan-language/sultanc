@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 33
+// نظير: tests/ar/language/macros/item_constants.sn
+// A call where a declaration may stand writes declarations; `$(,)?`
+// takes an optional trailing comma.
+macro constants {
+    ($( $name: ident = $value: literal ),* $(,)?) -> {
+        $( def $name(): int { return $value; } )*
+    };
+}
+
+constants!(port = 8080, retries = 3, timeout = 30,);
+
+def main(): int {
+    return retries() + timeout();
+}

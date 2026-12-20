@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: integers
+// نظير: tests/ar/torture/integers/unsigned_width_compare.sn
 def above(a: u64, b: u64): bool { return a > b; }
 
 def main(): i32 {

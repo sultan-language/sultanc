@@ -1,0 +1,20 @@
+warning[SULTANC-UNUSED-MUST-USE]: unused result of `اجمع`, which must be used: المجموع هو المقصود
+  --> tests/ar/diagnostics/semantic/unused_must_use.sn:25:5..25:9
+    |
+ 25 |     اجمع(1, 2);
+    |     ^^^^
+    |
+
+warning[SULTANC-UNUSED-MUST-USE]: unused value of type `رمز`, which must be used
+  --> tests/ar/diagnostics/semantic/unused_must_use.sn:26:5..26:9
+    |
+ 26 |     اصنع();
+    |     ^^^^
+    |
+
+warning[SULTANC-UNUSED-MUST-USE]: unused result of `التالي`, which must be used
+  --> tests/ar/diagnostics/semantic/unused_must_use.sn:29:11..29:17
+    |
+ 29 |         ع.التالي();
+    |           ^^^^^^
+    |

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-DEFINITION
+// نظير: tests/ar/language/macros/reject_definition.sn
+// The expansion names `$y`, which the pattern does not capture.
+macro wrong {
+    ($x: expr) -> { $y };
+}
+
+def main(): int { return wrong!(1); }

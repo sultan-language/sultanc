@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-CALL-ARGUMENT-COUNT-MISMATCH
+// نظير: tests/ar/language/comptime/reject_decorator_signature.sn
 def wrong(f: fn(int): int): int { return 0; }
 
 @wrong

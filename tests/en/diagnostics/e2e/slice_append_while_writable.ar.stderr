@@ -1,6 +1,16 @@
-خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`values`⁩. القيمة مستعارة للقراءة، لذا لا يمكن استعارتها استعارة متغيرة.
-  --> tests/en/diagnostics/e2e/slice_append_while_writable.sn:9:5..9:48
-   |
- 9 |     let values: mutable vector int = [1, 2, 3];
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   |
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`values`⁩. القيمة مستعارة استعارة متغيرة، لذا لا يمكن استخدامها أو استعارتها مرة أخرى ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/e2e/slice_append_while_writable.sn:11:12..11:18
+    |
+ 11 |     append(values, 4);
+    |            ^^^^^^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/e2e/slice_append_while_writable.sn:10:32..10:52
+    |
+ 10 |     let part: mutable [] int = &mutable values[1..];
+    |                                ^^^^^^^^^^^^^^^^^^^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/e2e/slice_append_while_writable.sn:13:19..13:23
+    |
+ 13 |     return length(part) as int;
+    |                   ^^^^ تُستخدم الاستعارة لاحقا هنا
+    |

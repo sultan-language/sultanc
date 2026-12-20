@@ -47,7 +47,7 @@ backends and the interpreter) sees no C.
 | Lowering compiled C to SultanC (memory, control flow, va_list, 128-bit and `_BitInt` arithmetic, thread-locals) | `compiler/jisr/lower.sn` |
 | The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/jisr/emit.sn` |
 | One declaration per program across C imports | `compiler/jisr/shared.sn` |
-| Several translation units in one import (`a.c+b.c`), variadic calls between them | `compiler/jisr/units.sn` |
+| Several translation units in one import (`a.c+b.c`) | `compiler/jisr/units.sn` |
 | Driver: data model, include search, the module for one file | `compiler/jisr/jisr.sn` |
 | Entry from module loading, file lookup, external preprocessor or compiler on request | `compiler/jisr/translate.sn` |
 
@@ -75,7 +75,7 @@ and macros.
 
 | C | SultanC |
 |---|---|
-| integer and floating types | the type of the same width on the target (`int` is `i32`, `long` follows LP64/LLP64/ILP32) |
+| integer and floating types | the type of the same width on the target (`int` is `i32`, `long` follows LP64/LLP64/ILP32; `__int128` and `_BitInt(65..128)` are `i128` / `u128`) |
 | `char *` / `const char *` | `*mutable u8` / `*u8` |
 | other pointers | typed: `*T`, `*mutable T`, `*unit`; `const` decides `*T` or `*mutable T` at each level |
 | a pointer to a function, or to a type with no SultanC form | an address word of the target's pointer width |
@@ -87,10 +87,15 @@ and macros.
 | a variadic function | its fixed parameters and the link name `SYMBOL...N` (a C variadic call shape) |
 | an object | external data, `public extern let x: T = "x";` |
 | an enumerator, a C23 `constexpr` integer, an object-like macro whose expansion is a constant | `public let`, typed as C types it |
+| a function-like macro whose body is one call of a prototyped function, each parameter a whole argument | a header function (below), typed by the callee's prototype |
 
 A C name that is a SultanC keyword or builtin gets a trailing `_` and keeps its C symbol as link name. A name C reserves
 for the implementation (`__x`, `_X`) is not written from a system header. A C name SultanC identifiers cannot spell is
 left out of the module and spelled `_uXXXX` inside compiled code.
+
+A `.c` import provides what it defines: its functions through their wrappers, and the objects compiled code keeps as
+module variables (below). Its prototypes and `extern` object declarations name another file's or a library's, so
+they are not written, and a name two imports mention has one declaration.
 
 A declaration with no SultanC form is left out, never written with a wrong type: the module records it as
 `// skipped NAME (file:line): c.skipped.... [SULTANC-C-...]` and the import reports a warning with that typed reason. A
@@ -108,7 +113,30 @@ local), `__int128` and `_BitInt` up to 128 bits in computation, thread-local obj
 double` where it is `double`.
 
 Each compiled function is wrapped by a public SultanC function with the C signature; the wrapper converts typed
-pointers to the address words the compiled code uses, inside `unsafe`.
+pointers to the address words the compiled code uses, inside `unsafe`. Compiled code keeps a 128-bit integer in two
+words; a wrapper, an extern and an object of another file convert it to and from `i128` / `u128` at the boundary, and a
+`_BitInt(N)` coming in is brought within its N bits, whose higher bits the C ABI leaves unspecified (`من_تهجئة_جسر`).
+
+### Header functions
+
+A header has no object file, so the `static` and `inline` functions it defines have no symbol to link against. A
+header import compiles them the same way (`jisr.sn` sets `أجسام_الترويسة`; `parser.sn` records the bodies of the
+family's static and inline functions, not those of names C reserves for the implementation), and each gets a public
+wrapper, so SultanC calls a header's inline function like its other functions. Its prototypes stay externs. A
+function whose body Jisr cannot compile (an `asm` statement, say) is left out: the warning
+`SULTANC-C-FUNCTION-BODY-UNTRANSLATED` carries the C error as a note, and the module is written again without that
+function (`lower.sn`, `اكتب_وحدة_مترجمة_جسر`). A module whose bodies all compile is written once.
+
+The wrapper is one declaration line that ends with its C definition's file, so two imports whose headers include the
+same header write the same line, and the second takes the function from the first (`shared.sn`): one public
+function, not an ambiguous name. Each module still compiles its own copy for its own calls, as each C translation unit
+has its own copy of a static function.
+
+A function-like macro whose body is one call of a prototyped function, with each parameter a whole argument of it, is
+one too (`macro_functions.sn`): the callee's parameter at that argument types the parameter, and its result the result.
+Jisr writes `#undef NAME` and `static inline RESULT NAME(T1 p1, ...) { return BODY; }`, preprocesses it like the header,
+gives its tokens the macro's file and line, and parses it after the unit. zlib's `deflateInit` and `inflateInit` are
+such macros. Any other function-like macro is left out (`SULTANC-C-MACRO-NOT-CONSTANT`).
 
 ### Callbacks: functions with the C calling convention
 
@@ -138,8 +166,18 @@ The functions that keep a marker are listed below. A pointer to one of them is t
 
 The same holds for SultanC code: `@@c_abi def compare(a: *i32, b: *i32): i32 { ... }` and
 `c_function_address(compare)`. Such a function is no function value: a closure call passes an environment in the
-internal convention, so using it as one is rejected (`SULTANC-C-ABI-MISUSE`). A program with one runs as an executable under `sultanc run`,
-as imported `.c` code does.
+internal convention, so using it as one is rejected (`SULTANC-C-ABI-MISUSE`). Under `sultanc run` C calls it through
+the interpreter's pool of callback entries ([The SultanC Interpreter](interpreter.md#c-functions)); a host that does
+not run programs on its own memory runs the program as an executable, as it does imported `.c` code.
+
+C gives a function one address in the whole program, whichever file takes it. A function with external linkage that
+has the C convention therefore has a **C entry**: the public `@@c_abi` function `ج_مدخل_NAME` of its module
+(`له_مدخل_سي_جسر`), and every `&f` of it is that entry's address. Another `.c` import takes the address of a function
+it only declares through an **address extern**, whose link name is `&SYMBOL`, as `c_function_address` of that extern.
+It declares no function. MSIR binds it to SYMBOL's C entry when a compiled `.c` import defines SYMBOL, just as it
+binds the extern a call uses to the definition (`اربط_خارجيات_سي_للخفض`). Otherwise its address is SYMBOL's
+(`اخفض_عنوان_رمز_خارجي_مسير`), as for a C library function. So a comparator one `.c` import defines and another
+passes to `qsort` is called by the C library at the function's one address.
 
 ### Calls through function pointers
 
@@ -183,9 +221,20 @@ A shape calls whatever its first argument holds with a signature nothing checks,
 scope, like `raw_c_call` ([Safety Flow](safety-flow.md)). Jisr's function bodies are already in one.
 
 Such a call is written for 64-bit x86-64 and AArch64 targets. A parameter or result with no SultanC form (`long double`
-wider than `double`, a 128-bit integer) is reported (`SULTANC-C-UNSUPPORTED` with reason
+wider than `double`) is reported (`SULTANC-C-UNSUPPORTED` with reason
 `c.unsupported.indirect-call-signature`) when the pointer can only be such a function. When a candidate compiled in the
 file might be the one called, that call still traps.
+
+## Link clauses
+
+`import "x.h" link "z", "m";` names the libraries an import needs. The parser reads the clause as part of
+the text import (`compiler/frontend/parser/declarations.sn`; `link` and `اربط` are contextual words, so neither
+is reserved) and keeps each name with its span (`مكتبة_بند_ربط`). Module loading records every library once, in
+the order it meets them, in the source map (`خريطة_مصادر.مكتبات_الربط`, with the span of the first clause naming
+each). The driver is the one consumer: a build resolves each name as it resolves an `-l` name
+(`حل_مكتبات_الربط`) and links it after the program and the `-l` libraries; `run` resolves it as it resolves an `-l`
+name to load (`حل_مكتبات_تحميل_تفسير_عملية`) and loads it after them. A name no directory provides is
+`SULTANC-LINK-LIBRARY-NOT-FOUND` at the clause.
 
 ## Several C imports in one program
 
@@ -196,8 +245,22 @@ file might be the one called, that call still traps.
 - **Linkage between imports**: a C extern whose symbol names exactly one public function compiled from a `.c` import,
   with the same parameter and result types, is bound to it by MSIR (`compiler/msir/codegen/code_generation_function.sn`), so separately
   imported `.c` files call each other.
-- **Units** (`units.sn`): `import "a.c+b.c"` compiles each unit on its own, numbers private names per unit, writes
-  identical declarations once, and forwards variadic calls between units through an 8-byte-slot entry.
+- **Variadic calls between files**: a compiled variadic function with external linkage also has a public slot entry,
+  `ج_متغيرة_NAME`, which takes the variadic arguments as 8-byte slots. A C variadic call shape `X` of a function
+  declared in the project's files comes with a marshaller `X_بخانات`, which stores the arguments in slots (integers
+  widened, addresses as words, floating values as `double`), and an extern `X_مدخل_خانات` of the slot entry
+  (`اكتب_مرتب_خانات_جسر`). When MSIR binds that extern to a slot entry, it binds `X` to the marshaller too; otherwise
+  `X` stays a C variadic call (a C library function), and the unused marshaller is dropped. This holds between
+  separately imported `.c` files and between the units of one import.
+- **Objects between files**: a compiled file exports a getter `ج_كائن_NAME` for each object it defines with external
+  linkage, which runs the file's lazy initialization and returns the object's address; for a thread-local object, the
+  running thread's copy (`اكتب_مداخل_الكائنات_جسر`). C code of another file reaches an object it declares `extern`
+  through an extern of that getter, `خ_كK_NAME_كائن`. When no compiled file defines the object, MSIR binds the extern to
+  `خ_كK_NAME_كائن_محلي`, the address of external data with the C symbol (a C library's object), typed as the object's
+  public declaration is; a thread-local object of a C library has no such address, and its getter stays undefined at
+  link time.
+- **Units** (`units.sn`): `import "a.c+b.c"` compiles each unit on its own, numbers private names per unit (the C
+  entry, slot entry and object getters keep their public names), and writes identical declarations once.
 
 ## Diagnostics
 
@@ -206,26 +269,30 @@ location as a byte column and length with the source line, typed facts (C name, 
 counts, value, size, target), related locations (an earlier declaration) and the `#include` chain, innermost first.
 iSpeak words it in English and Arabic; Jisr never writes message text. An error in the imported file's family fails the
 import; an error in a header the import only reads is the warning `SULTANC-C-READ-HEADER-UNTRANSLATED` with the C error
-as a note. Warnings are printed when the import succeeds.
+as a note, and one in the body of a header's function is `SULTANC-C-FUNCTION-BODY-UNTRANSLATED` (the function is not
+imported). Warnings are printed when the import succeeds.
 
 ## Limits
 
 - A pointer to a compiled variadic function, or to one that returns a record by value, is still a marker, so it
-  cannot be passed to external C code (see "Callbacks"). The address of a function compiled from another `.c`
-  import has no C symbol, so taking it fails at link time.
+  cannot be passed to external C code (see "Callbacks").
 - Windows and macOS callbacks are built (the Windows prologue's saves and argument registers checked in the generated
   code) but have not been run on those hosts. The Windows unwinder does not restore the saved XMM registers on an
   exception; a normal return does.
 - Calls through a C function pointer at a machine address on WebAssembly and on 32-bit targets (no callable machine
   addresses there; such a call traps, and taking a library function's address is reported).
-- `__int128` and `_BitInt(65..128)` in declarations (externs, records by value, objects), `_BitInt` wider than 128,
-  `_Complex`, vector values, `long double` wider than `double`, `asm` statements, inner variable array dimensions,
-  thread-local objects of another file, and variadic calls between separately imported `.c` files.
+- `_BitInt` wider than 128 bits, `_Complex`, vector values, `long double` wider than `double`, `asm` statements, inner variable array dimensions,
+  and thread-local objects of a C library.
 - Bit-fields assume little-endian bit order; 32-bit va_list support covers i386's `char *` form.
 
 ## Tests
 
 `tests/{en,ar}/compiler/c_abi_callbacks` and `tests/{en,ar}/diagnostics/c_abi`: C calls `@@c_abi` functions at their
-addresses, and their misuse is rejected. `tests/{en,ar}/compiler/c_import*`: headers and system headers, layout, macros, calls and variadics, compiled bodies,
+addresses, and their misuse is rejected. `tests/{en,ar}/compiler/c_import_function_address`: the address of a function
+of another `.c` import (a `qsort` comparator, one address in both files) and of a C library function.
+`tests/{en,ar}/compiler/c_import_int128_declarations`: 128-bit integers in parameters, results and record fields.
+`tests/{en,ar}/compiler/c_import_variadic_between_imports`: variadic calls between two `.c` imports.
+`tests/{en,ar}/compiler/c_import_objects_between_imports`: an array, a record, a 128-bit integer, a scalar and a
+thread-local object one `.c` import defines and another reads, writes and addresses. `tests/{en,ar}/compiler/c_import*`: headers and system headers, layout, macros, calls and variadics, compiled bodies, header inline functions,
 C23 and extensions, linkage and shared declarations, units, thread-locals, opaque handles, Unicode identifiers,
 warnings and rejected C (`c_import_errors`).

@@ -5,15 +5,15 @@
 // خرج-تشخيص-إنجليزي: borrow_escapes_in_order.en.stderr
 // A reference may not leave the function while it borrows one of its
 // locals: returned directly, through a local holding it, read through a
-// reference to a local, or captured by a closure that leaves. A closure may
-// not capture an exclusive reference either. Each function reports its
-// first error.
-def borrow_of_local(): &int {
+// reference to a local, or captured by a closure that leaves. A closure
+// that borrows a reference parameter in place may not leave either. Each
+// function reports its first error.
+def borrow_of_local(): &'static int {
     let value: int = 1;
     return &value;
 }
 
-def holder_of_local(): &int {
+def holder_of_local(): &'static int {
     let value: int = 2;
     let reference: &int = &value;
     return reference;

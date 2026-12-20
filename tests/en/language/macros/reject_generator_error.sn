@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COMPTIME-FAILED
+// نظير: tests/ar/language/macros/reject_generator_error.sn
+// A generator's error is the program's, at the place it names.
+import "modules/double.sn";
+
+def main(): int {
+    return refuse!(1);
+}

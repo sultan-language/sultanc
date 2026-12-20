@@ -1,6 +1,11 @@
-خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`v`⁩. القيمة مستعارة استعارة متغيرة بالفعل، لذا لا يمكن استعارتها مرة أخرى.
-  --> tests/en/diagnostics/e2e/vector_rest_keeps_borrow.sn:11:5..11:43
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`v`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/e2e/vector_rest_keeps_borrow.sn:14:16..14:17
     |
- 11 |     let v: mutable vector int = [1, 2, 3];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 14 |         append(v, 4);
+    |                ^ غُيّر هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/e2e/vector_rest_keeps_borrow.sn:15:16..15:20
+    |
+ 15 |         return tail[0];
+    |                ^^^^ تُستخدم الاستعارة لاحقا هنا
     |

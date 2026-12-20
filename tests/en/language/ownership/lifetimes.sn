@@ -1,0 +1,70 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-wasi
+// خروج: 0
+// خرج-قياسي: 1 3 7 [done]
+// نظير: tests/ar/language/ownership/lifetimes.sn
+// A function's lifetimes say which arguments its result borrows from: a
+// call's result does not borrow an argument whose lifetime the result does
+// not have, so that argument may go out of scope while the result is used
+// (docs/en/reference/ownership.md, "Lifetimes").
+import std.io.print;
+import std.text.number;
+
+struct counter { value: int }
+
+impl counter {
+    // `self` of a reference type: an elided result lifetime is its.
+    def get(self: &Self, step: &int): &int { return &self.value; }
+}
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+// The result has `'a`, never `'b`: it does not borrow from `y`.
+def first<'a, 'b>(x: &'a int, y: &'b int): &'a int { return x; }
+
+// One parameter lifetime: an elided result lifetime is that one.
+def same(x: &int): &int { return x; }
+
+// A type parameter: `T`'s own lifetimes are the result's too.
+def pick<'a, 'b, T>(x: &'a T, y: &'b T): &'a T { return x; }
+
+def keep_first(): int {
+    let a: int = 1;
+    let r: mutable &int = &a;
+    if (a == 1) {
+        let b: int = 2;
+        r := first(&a, &b);
+    };
+    return *r;
+}
+
+def through_self(): int {
+    let c: counter = { value: 3 };
+    let r: mutable &int = same(&c.value);
+    if (c.value == 3) {
+        let step: int = 1;
+        r := c.get(&step);
+    };
+    return *r;
+}
+
+def generic_first(): int {
+    let a: int = 7;
+    let r: mutable &int = &a;
+    if (a == 7) {
+        let b: int = 8;
+        r := pick(&a, &b);
+    };
+    return *r;
+}
+
+def main(): int {
+    say(&int_to_text(keep_first()));
+    say(&int_to_text(through_self()));
+    say(&int_to_text(generic_first()));
+    let finished: result int, int = print("[done]");
+    return 0;
+}

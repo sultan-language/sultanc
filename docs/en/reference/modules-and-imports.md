@@ -121,6 +121,26 @@ reference (`&failure.Error`), as a vector element or a return type. Name binding
 (`compiler/frontend/names/semantic_pipeline.sn`, `اربط_إسقاط_نوع`; `compiler/frontend/types/type_resolution.sn`).
 Tests: `tests/{ar,en}/compiler/semantic/import_alias/type_position.sn` and `reject_type_unknown.sn`.
 
+### C headers and sources
+
+```sultan
+import "zlib.h" link "z";
+import "geometry.c";
+```
+
+A quoted path ending in `.h` imports a C header, and one ending in `.c` imports a C source file, which is also
+compiled into the program. SultanC's own C frontend reads it for the target being compiled; no C compiler is
+needed. Its declarations become a SultanC module ([Calling C](../book/ch18-00-calling-c.md),
+[Jisr](../internals/jisr.md)).
+
+A **link clause** names the libraries the import needs: `link` (Arabic `اربط`) after the path, or after its
+alias, then one or more text literals separated by commas. Each one names a library as `-l` does: `"z"` is
+`libz` (`z.lib` on Windows). Every program that imports the file links those libraries after its own code and
+the `-l` libraries, each library once, and `sultanc run` loads them. They are searched for as `-l` names are:
+in the `-L` directories, then the target's library directories. A library that none of them holds is
+`SULTANC-LINK-LIBRARY-NOT-FOUND`, reported at the clause. `link` is a word only in this position: it is not
+reserved, and it stays usable as a name.
+
 ## Roots
 
 A root is a tree of modules with a set of spellings that select it. Several spellings can select one root, and

@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: slices
+// نظير: tests/ar/torture/slices/vector_as_slice.sn
 // A vector, a vector place or a call result passed where `[] T` is expected
 // is viewed as a slice without a copy; the vector keeps owning its buffer. A
 // slice initialized from a literal or a call result owns the backing vector

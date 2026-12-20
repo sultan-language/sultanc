@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COMPTIME-FAILED
+// نظير: tests/en/language/macros/reject_generator_error.sn
+// خطأ المولد خطأ البرنامج، في الموضع الذي يسميه.
+استورد "modules/double.sn";
+
+عرف الرئيسية(): عدد {
+    أرجع ارفض!(1);
+}

@@ -1,3 +1,6 @@
+استورد compiler.msir.intermediate_representation.instruction;
+استورد compiler.msir.intermediate_representation.instructions;
+استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.module;
@@ -23,6 +26,12 @@
 // same loops follows it, so the path that runs falls through instead of
 // jumping (a check's continuation follows the check). The exits keep their
 // order.
+//
+// A call to a cold function (`@@cold`, برنامج_مسير.سمات_تحسين_الدوال) makes
+// its block unlikely in the same way, as LLVM's branch probabilities weigh
+// a block that calls a cold function, and every block whose successors are
+// all such blocks, as cold (BranchProbabilityInfo.cpp, calcColdCallHeuristics):
+// those blocks are laid out with the exits, after the path that runs.
 
 // The blocks (by position) that only lead to a trap: each block ending in a
 // trap, then each block whose successors are all such blocks.
@@ -69,6 +78,64 @@
         }
     }
     أرجع المخرج;
+}
+
+// The blocks (by position) the function is unlikely to run: its exits
+// (كتل_مخرج_مسير), each block that calls a function الباردة marks (by
+// FunctionID), and each block whose successors are all such blocks.
+عام عرف كتل_غير_محتملة_مسير(الدالة: &دالة_مسير, الباردة: &متجه منطقي): متجه منطقي {
+    ليكن غير_المحتملة: متغير متجه منطقي = كتل_مخرج_مسير(الدالة);
+    ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
+    ليكن وجدت: متغير منطقي = خطأ;
+    ليكن ك: متغير طبيعي = 0;
+    طالما (ك < العدد) {
+        ليكن ت: متغير طبيعي = 0;
+        طالما (!غير_المحتملة[ك] && ت < (الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي)) {
+            طابق (*الدالة).الكتل[ك].التعليمات[ت].العملية مع
+            | عملية_مسير.نداء(النداء) -> {
+                طابق النداء.الهدف مع
+                | هدف_نداء_مسير.دالة_سلطان(الهدف) -> {
+                    ليكن م: طبيعي = الهدف.القيمة مثل طبيعي;
+                    إذا (م < (الطول(*الباردة) مثل طبيعي) && (*الباردة)[م]) {
+                        غير_المحتملة[ك] := صواب;
+                        وجدت := صواب;
+                    };
+                }
+                | _ -> { };
+            }
+            | _ -> { };
+            ت := ت + 1;
+        }
+        ك := ك + 1;
+    }
+    إذا (!وجدت) { أرجع غير_المحتملة; };
+    ليكن الخلفاء: متغير متجه متجه طبيعي = [];
+    ك := 0;
+    طالما (ك < العدد) {
+        ليكن الأهداف: متغير متجه طبيعي = [];
+        ألحق_أهداف_منهي_دوران(&(*الدالة).الكتل[ك].المنهي, &متغير الأهداف);
+        ألحق(الخلفاء, الأهداف);
+        ك := ك + 1;
+    }
+    ليكن تغير: متغير منطقي = صواب;
+    طالما (تغير) {
+        تغير := خطأ;
+        ك := العدد;
+        طالما (ك > 0) {
+            ك := ك - 1;
+            إذا (!غير_المحتملة[ك]) {
+                ليكن الكل: متغير منطقي = (الطول(الخلفاء[ك]) مثل طبيعي) > 0;
+                ليكن ف: متغير طبيعي = 0;
+                طالما (الكل && ف < (الطول(الخلفاء[ك]) مثل طبيعي)) {
+                    ليكن الهدف: طبيعي = الخلفاء[ك][ف];
+                    إذا (الهدف >= العدد || !غير_المحتملة[الهدف]) { الكل := خطأ; };
+                    ف := ف + 1;
+                }
+                إذا (الكل) { غير_المحتملة[ك] := صواب; تغير := صواب; };
+            };
+        }
+    }
+    أرجع غير_المحتملة;
 }
 
 // The loops of a function (by position, each the blocks of one back edge's
@@ -246,10 +313,12 @@
     }
 }
 
-// Lays out the exits of a function after its other blocks, each group in
-// its order. A function whose entry is itself an exit (it can only stop)
-// is left as it is. صواب when the order changed.
-عام عرف رتب_كتل_دالة_مسير(الدالة: &متغير دالة_مسير): منطقي {
+// Lays out the exits and the other unlikely blocks of a function (those
+// that call a function الباردة marks) after its other blocks, each group in
+// its order. A function whose entry is itself unlikely (it can only stop,
+// or always calls a cold function) is left as it is. صواب when the order
+// changed.
+عام عرف رتب_كتل_دالة_مسير(الدالة: &متغير دالة_مسير, الباردة: &متجه منطقي): منطقي {
     ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
     إذا (العدد < 3) { أرجع خطأ; };
     // Edges name blocks by position (رتب_كتل_دوران renumbers them so).
@@ -258,7 +327,7 @@
         إذا (((*الدالة).الكتل[ك].المعرف.القيمة مثل طبيعي) != ك) { أرجع خطأ; };
         ك := ك + 1;
     }
-    ليكن المخرج: متجه منطقي = كتل_مخرج_مسير(&(*الدالة));
+    ليكن المخرج: متجه منطقي = كتل_غير_محتملة_مسير(&(*الدالة), الباردة);
     طابق (*الدالة).المدخل مع
     | اختياري.موجود(م) -> {
         ليكن المدخل: طبيعي = م.القيمة مثل طبيعي;
@@ -286,7 +355,14 @@
 // module initializer. Returns the functions it changed.
 عام عرف رتب_كتل_برنامج_مسير(البرنامج: &متغير برنامج_مسير, المحسنة: &متجه منطقي): متجه منطقي {
     ليكن المرتبة: متغير متجه منطقي = [];
+    // The cold functions, by FunctionID.
+    ليكن الباردة: متغير متجه منطقي = [];
     ليكن د: متغير طبيعي = 0;
+    طالما (د < (الطول((*البرنامج).سمات_تحسين_الدوال) مثل طبيعي)) {
+        ألحق(الباردة, ((*البرنامج).سمات_تحسين_الدوال[د] & سمة_باردة_مسير()) != 0);
+        د := د + 1;
+    }
+    د := 0;
     احجز_سعة(المرتبة, (الطول((*البرنامج).الدوال) مثل طبيعي));
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) { ألحق(المرتبة, خطأ); د := د + 1; }
     د := 0;
@@ -296,7 +372,7 @@
         | اختياري.موجود(م) -> { إذا ((م.القيمة مثل طبيعي) == د) { مستثناة := صواب; }; }
         | اختياري.لا_شيء -> { };
         إذا (!مستثناة) {
-            إذا (رتب_كتل_دالة_مسير(&متغير (*البرنامج).الدوال[د])) { المرتبة[د] := صواب; };
+            إذا (رتب_كتل_دالة_مسير(&متغير (*البرنامج).الدوال[د], &الباردة)) { المرتبة[د] := صواب; };
         };
         د := د + 1;
     }

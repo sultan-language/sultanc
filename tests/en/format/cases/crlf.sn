@@ -1,0 +1,16 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: crlf.formatted
+// نظير: tests/ar/format/cases/crlf.sn
+// CRLF line ends become LF, spaces before them go, and a raw string keeps
+// the CR LF inside it byte for byte. This file keeps its CRLF in git
+// (.gitattributes).   
+import std.io.println;
+
+
+def main():int{  
+let raw:string=«one
+  two  
+three»;
+println(&raw);
+return 0;
+}

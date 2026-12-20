@@ -1,6 +1,7 @@
 // اختبار: تفاضلي
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/interpreter_parity_enum_vector.sn
 enum Choice { None, Some of i32 }
 
 def main(): i32 {

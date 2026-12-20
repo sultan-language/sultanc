@@ -1,0 +1,60 @@
+// اختبار: تفاضلي
+// خروج: 0
+// نظير: tests/ar/stdlib/io/cursor.sn
+// std.io.cursor over std.bytes.cursor's byte cursor: reads move the position
+// and answer 0 at the end; writes overwrite, then extend, and fill a gap
+// past the end with zeros; seek from the start, the position and the end,
+// and a position before the start fails with -22; the cursor is a BufRead,
+// so its lines and pieces come without a buffered reader; into_inner gives
+// the bytes back.
+import std.io.cursor;
+import std.io.buffered_reader;
+import std.bytes.cursor;
+import std.fs.handle;
+import std.text.from_bytes;
+
+def main(): int {
+    let c: mutable byte_cursor = byte_cursor_from(bytes_from_text("hello"));
+    let buf: mutable vector u8 = [0, 0, 0, 0];
+    match cursor_read(&mutable c, &mutable buf, 1, 3) with | result.ok(3) -> {} | _ -> { return 1; };
+    if (buf[1] != 104 || buf[3] != 108 || byte_cursor_position(&c) != 3) { return 2; };
+    match cursor_read(&mutable c, &mutable buf, 0, 4) with | result.ok(2) -> {} | _ -> { return 3; };
+    match cursor_read(&mutable c, &mutable buf, 0, 4) with | result.ok(0) -> {} | _ -> { return 4; };
+    match cursor_read(&mutable c, &mutable buf, 2, 3) with | result.err(-22) -> {} | _ -> { return 5; };
+
+    // Seek and write.
+    match cursor_seek(&mutable c, -2, file_seek_origin.end()) with | result.ok(3) -> {} | _ -> { return 6; };
+    let xyz: vector u8 = bytes_from_text("XYZ");
+    match cursor_write(&mutable c, &xyz, 0, 3) with | result.ok(3) -> {} | _ -> { return 7; };
+    if (from_bytes(byte_cursor_get_ref(&c)) != "helXYZ") { return 8; };
+    match cursor_seek(&mutable c, -6, file_seek_origin.current()) with | result.ok(0) -> {} | _ -> { return 9; };
+    match cursor_write(&mutable c, &xyz, 2, 1) with | result.ok(1) -> {} | _ -> { return 10; };
+    if (from_bytes(byte_cursor_get_ref(&c)) != "ZelXYZ") { return 11; };
+    match cursor_seek(&mutable c, -1, file_seek_origin.start()) with | result.err(-22) -> {} | _ -> { return 12; };
+    match cursor_seek(&mutable c, 8, file_seek_origin.start()) with | result.ok(8) -> {} | _ -> { return 13; };
+    match cursor_read(&mutable c, &mutable buf, 0, 4) with | result.ok(0) -> {} | _ -> { return 14; };
+    match cursor_write(&mutable c, &xyz, 0, 1) with | result.ok(1) -> {} | _ -> { return 15; };
+    let all: vector u8 = byte_cursor_into_inner(c);
+    if (length(all) != 9 || all[6] != 0 || all[7] != 0 || all[8] != 88) { return 16; };
+
+    // BufRead.
+    let text: mutable byte_cursor = byte_cursor_from(bytes_from_text("one\r\ntwo\nthree"));
+    let first: mutable string = "";
+    match text.read_line(&mutable first) with | result.ok(5) -> {} | _ -> { return 17; };
+    if (first != "one\r\n") { return 18; };
+    let count: mutable int = 0;
+    let total: mutable int = 0;
+    for line in text.lines() {
+        match line with
+        | result.ok(l) -> { count := count + 1; total := total + (length(l) as int); }
+        | result.err(_) -> { return 19; };
+    }
+    if (count != 2 || total != 8) { return 20; };
+    let parts: mutable byte_cursor = byte_cursor_from([1, 0, 2, 3, 0]);
+    let n: mutable int = 0;
+    for p in parts.split(0) {
+        match p with | result.ok(v) -> { n := n * 10 + (length(v) as int); } | result.err(_) -> { return 21; };
+    }
+    if (n != 12) { return 22; };
+    return 0;
+}

@@ -1,0 +1,9 @@
+// اختبار: قبول
+// خروج: 0
+// نظير: tests/en/compiler/semantic/selective_imports/single_en.sn
+من المكتبة.دخ استورد اطبع;
+
+عرف الرئيسية(): عدد {
+    اطبع(«single»);
+    أرجع 0;
+}

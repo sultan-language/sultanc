@@ -95,13 +95,22 @@ def main(): int {
 ```
 
 ```text
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> main.sn:6:5..6:42
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> main.sn:7:27..7:34
    |
- 6 |     let values: mutable vector int = [1];
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 |     both(&mutable values, &values);
+   |                           ^^^^^^^ borrowed again here
+   |
+  ::: main.sn:7:10..7:25
+   |
+ 7 |     both(&mutable values, &values);
+   |          ^^^^^^^^^^^^^^^ borrowed here
    |
 ```
+
+The message marks the use that conflicts, named by what it does (here a second borrow), and where the
+other borrow was taken. When a variable holds that borrow, it also marks the later use of the variable
+that keeps the borrow alive.
 
 Why forbid this? `both` adds to `target` while reading `source`. If they are the same vector, adding an
 element may move the vector's contents to a larger place in memory, and `source` would then point at

@@ -1,0 +1,16 @@
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`p`⁩. تُستخدم القيمة كاملة بعد نقل جزء منها.
+  --> tests/en/diagnostics/safety/use_after_partial_move_match.sn:21:22..21:23
+    |
+ 21 |     return take_pair(p) + y;
+    |                      ^ الاستخدام غير الصالح
+    |
+  ::: tests/en/diagnostics/safety/use_after_partial_move_match.sn:17:5..17:81
+    |
+ 17 |     let p: pair = { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/safety/use_after_partial_move_match.sn:19:16..19:17
+    |
+ 19 |     | { first: f, second: _ } -> { let x: int = take(f); };
+    |                ^ نقلت القيمة هنا
+    |

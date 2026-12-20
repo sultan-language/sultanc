@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-UNDECLARED
+// نظير: tests/ar/diagnostics/e2e/lifetime_undeclared.sn
+// خرج-تشخيص-عربي: lifetime_undeclared.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_undeclared.en.stderr
+// A lifetime the function's `<...>` list does not declare
+// (docs/en/reference/ownership.md, "Lifetimes").
+def same(x: &'a int): &'a int { return x; }
+def main(): int {
+    let a: int = 1;
+    return *same(&a);
+}

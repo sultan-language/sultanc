@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/closures/reject_call_fn_once_twice.sn
+// Calling an FnOnce value moves it, so it cannot be called a second time.
+def eat(s: string): int { return length(s) as int; }
+def main(): int {
+    let s: string = "hi";
+    let f: fn(): int + FnOnce = move fn(): int -> eat(s);
+    let a: int = f();
+    return a + f();
+}

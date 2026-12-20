@@ -24,3 +24,4 @@ program that compiles cannot have a data race. This chapter shows how.
 - [What a Thread May Capture](ch15-02-thread-captures.md)
 - [Shared State](ch15-03-shared-state.md)
 - [Channels](ch15-04-channels.md)
+- [Thread-Local Values](ch15-05-thread-locals.md)

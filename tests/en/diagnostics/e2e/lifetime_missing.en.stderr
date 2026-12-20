@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-MISSING]: missing lifetime
+  --> tests/en/diagnostics/e2e/lifetime_missing.sn:9:29..9:33
+   |
+ 9 | def pick(x: &int, y: &int): &int { return x; }
+   |                             ^^^^
+   |

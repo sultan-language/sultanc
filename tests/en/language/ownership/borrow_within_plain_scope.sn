@@ -14,7 +14,7 @@
 // outer locals stored into a record member and appended to a vector in an
 // inner block, and a closure that copies a block's value.
 struct Pair { a: int, b: int }
-struct Holder { item: &int }
+struct Holder<'a> { item: &'a int }
 
 def read_in_branch(flag: bool): int {
     let outer: int = 0;

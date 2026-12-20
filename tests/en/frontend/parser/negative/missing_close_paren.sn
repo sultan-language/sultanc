@@ -1,3 +1,4 @@
 // اختبار: رفض
 // تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/frontend/parser/negative/missing_close_paren.sn
 def main(): int { let value: int = (40 + 2; return value; }

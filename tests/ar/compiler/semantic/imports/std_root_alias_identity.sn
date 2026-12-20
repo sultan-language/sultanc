@@ -1,0 +1,11 @@
+// اختبار: قبول
+// خروج: 0
+// نظير: tests/en/compiler/semantic/imports/std_root_alias_identity.sn
+استورد المكتبة.حروف.أسكي;
+استورد std.chars.أسكي;
+
+عرف الرئيسية(): عدد {
+    إذا (!رقم_عشري(0x35)) { أرجع 1; };
+    إذا (!is_decimal_digit(0x35)) { أرجع 2; };
+    أرجع 0;
+}

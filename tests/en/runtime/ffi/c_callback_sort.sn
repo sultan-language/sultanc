@@ -1,0 +1,61 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// ربط: c
+// خرج-قياسي-ملف: c_callback_sort.out
+// نظير: tests/ar/runtime/ffi/c_callback_sort.sn
+// C calls back into the program: qsort orders a vector through a @@c_abi
+// comparison function passed at its machine address, and a second
+// comparison takes f64 values through pointers and orders them from largest
+// to smallest. Interpreted, the address is an entry of the interpreter's
+// callback pool, which runs the function and returns its result to C.
+import std.io.println;
+import std.text.number;
+
+@@cfg(target_os = "linux")
+extern "libc.so.6" def sort_integers(base: *mutable i32, count: u64, size: u64, compare: u64): unit = "qsort";
+@@cfg(target_os = "linux")
+extern "libc.so.6" def sort_reals(base: *mutable f64, count: u64, size: u64, compare: u64): unit = "qsort";
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def sort_integers(base: *mutable i32, count: u64, size: u64, compare: u64): unit = "qsort";
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def sort_reals(base: *mutable f64, count: u64, size: u64, compare: u64): unit = "qsort";
+
+@@c_abi
+def ascending(left: *i32, right: *i32): i32 {
+    let a: mutable i32 = 0;
+    let b: mutable i32 = 0;
+    unsafe {
+        a := *left;
+        b := *right;
+    }
+    if (a < b) { return -1; };
+    if (a > b) { return 1; };
+    return 0;
+}
+
+@@c_abi
+def descending(left: *f64, right: *f64): i32 {
+    let a: mutable f64 = 0.0;
+    let b: mutable f64 = 0.0;
+    unsafe {
+        a := *left;
+        b := *right;
+    }
+    if (a > b) { return -1; };
+    if (a < b) { return 1; };
+    return 0;
+}
+
+def main(): int {
+    let numbers: mutable vector i32 = [42, -7, 19, 0, 1000, -300, 5, 5, 64];
+    let reals: mutable vector f64 = [2.5, -1.25, 9.75, 0.5, 3.0];
+    unsafe {
+        sort_integers(&mutable numbers[0], 9, 4, c_function_address(ascending));
+        sort_reals(&mutable reals[0], 5, 8, c_function_address(descending));
+    }
+    let i: mutable int = 0;
+    while (i < 9) { println(int_to_text(numbers[i] as int)); i := i + 1; }
+    i := 0;
+    while (i < 5) { println(int_to_text((reals[i] * 100.0) as int)); i := i + 1; }
+    return 0;
+}

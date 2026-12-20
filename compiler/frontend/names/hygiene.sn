@@ -1,0 +1,96 @@
+استورد compiler.source.span;
+
+// Hygiene (`صحة`) of pattern macros (docs/en/reference/macros.md), "mixed
+// site": a local variable a macro's own tokens declare belongs to that
+// expansion, so it never meets a name the call site wrote; any other name
+// those tokens write (a function, a type, a module) is looked up where the
+// macro was defined first, then where it was called.
+//
+// The expansion (frontend/macros/) writes each expansion's tokens as text
+// appended to the calling source. A run of that text the macro's own
+// tokens wrote is one entry here: its span, the expansion it belongs to
+// (السياق, never 0) and the module the macro was defined in. Text no entry
+// covers (the source as written, and tokens a call passed in) has context 0
+// and resolves as written.
+@@اشتق(نسخ، استنساخ)
+عام بنية مقطع_صحة {
+    النطاق: نطاق,
+    السياق: طبيعي,
+    الوحدة: طبيعي
+}
+
+عرف قبل_موضع(أ: موضع, ب: موضع): منطقي {
+    إذا (أ.المصدر != ب.المصدر) { أرجع أ.المصدر < ب.المصدر; };
+    أرجع أ.البايت < ب.البايت;
+}
+
+// The entries are kept ordered by their start (source, then byte); runs of
+// one source never overlap.
+عام عرف أدرج_مقاطع_صحة(الجدول: &متغير متجه مقطع_صحة, الجديدة: &متجه مقطع_صحة): فراغ {
+    ليكن العدد_الجديد: طبيعي = الطول(*الجديدة) مثل طبيعي;
+    إذا (العدد_الجديد == 0) { أرجع; };
+    ليكن الناتج: متغير متجه مقطع_صحة = [];
+    احجز_سعة(الناتج, (الطول(*الجدول) مثل طبيعي) + العدد_الجديد);
+    ليكن أ: متغير طبيعي = 0;
+    ليكن ب: متغير طبيعي = 0;
+    طالما (أ < (الطول(*الجدول) مثل طبيعي) || ب < العدد_الجديد) {
+        إذا (ب >= العدد_الجديد
+            || (أ < (الطول(*الجدول) مثل طبيعي)
+                && قبل_موضع((*الجدول)[أ].النطاق.البداية, (*الجديدة)[ب].النطاق.البداية))) {
+            ألحق(الناتج, (*الجدول)[أ]);
+            أ := أ + 1;
+        } وإلا {
+            ألحق(الناتج, (*الجديدة)[ب]);
+            ب := ب + 1;
+        };
+    }
+    *الجدول := الناتج;
+}
+
+// The entry whose run holds the start of النطاق, if any.
+عام عرف مقطع_صحة_عند(الجدول: &متجه مقطع_صحة, النطاق: نطاق): اختياري مقطع_صحة {
+    ليكن العدد: طبيعي = الطول(*الجدول) مثل طبيعي;
+    إذا (العدد == 0) { أرجع اختياري.لا_شيء(); };
+    // The last entry starting at or before the position.
+    ليكن الأدنى: متغير طبيعي = 0;
+    ليكن الأعلى: متغير طبيعي = العدد;
+    طالما (الأدنى < الأعلى) {
+        ليكن الوسط: طبيعي = (الأدنى + الأعلى) / 2;
+        إذا (قبل_موضع(النطاق.البداية, (*الجدول)[الوسط].النطاق.البداية)) {
+            الأعلى := الوسط;
+        } وإلا {
+            الأدنى := الوسط + 1;
+        };
+    }
+    إذا (الأدنى == 0) { أرجع اختياري.لا_شيء(); };
+    ليكن المقطع: مقطع_صحة = (*الجدول)[الأدنى - 1];
+    إذا (المقطع.النطاق.البداية.المصدر != النطاق.البداية.المصدر) { أرجع اختياري.لا_شيء(); };
+    إذا (النطاق.البداية.البايت >= المقطع.النطاق.النهاية.البايت) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود(المقطع);
+}
+
+// The identity a local declared by an expansion's own tokens is bound
+// under: the name's identity, a 0 byte (which no identifier holds) and the
+// expansion's number. Only an occurrence in the same expansion asks for it.
+عام عرف هوية_بسياق_صحة(الهوية: &متجه ط8, السياق: طبيعي): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الهوية) مثل طبيعي)) {
+        ألحق(الناتج, (*الهوية)[ف]);
+        ف := ف + 1;
+    }
+    ألحق(الناتج, 0);
+    ليكن الأرقام: متغير متجه ط8 = [];
+    ليكن القيمة: متغير طبيعي = السياق;
+    طالما (صواب) {
+        ألحق(الأرقام, (0x30 + (القيمة % 10)) مثل ط8);
+        القيمة := القيمة / 10;
+        إذا (القيمة == 0) { اخرج; };
+    }
+    ليكن ر: متغير طبيعي = الطول(الأرقام) مثل طبيعي;
+    طالما (ر > 0) {
+        ر := ر - 1;
+        ألحق(الناتج, الأرقام[ر]);
+    }
+    أرجع الناتج;
+}

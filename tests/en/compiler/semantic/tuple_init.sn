@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/tuple_init.sn
 def main(): i32 {
     let pair: (i32, i32) = (40, 2);
     return pair[0] + pair[1];

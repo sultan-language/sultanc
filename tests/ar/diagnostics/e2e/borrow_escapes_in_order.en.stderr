@@ -19,16 +19,18 @@ error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — Th
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 
-error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `المرجع`. A reference outlives the value it points to.
-  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:28:5..28:33
+error[SULTANC-BORROW-CLOSURE-ESCAPE]: closure outlives a local it borrows — The value involved is `أضف`. A closure that borrows a local outlives it.
+  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:29:5..29:65
     |
- 28 |     ليكن المرجع: &عدد = &القيمة;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 29 |     ليكن أضف: دالة(عدد): عدد = دالة(س: عدد): عدد -> س + *المرجع;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
+  = help: write `move` before `fn` so the closure takes what it captures by value
 
-error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `الهدف`. A reference outlives the value it points to.
-  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:33:18..33:35
+error[SULTANC-BORROW-CLOSURE-ESCAPE]: closure outlives a local it borrows — The value involved is `أضف`. A closure that borrows a local outlives it.
+  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:34:5..34:64
     |
- 33 | عرف التقاط_متغير(الهدف: &متغير عدد): دالة(عدد): عدد {
-    |                  ^^^^^^^^^^^^^^^^^
+ 34 |     ليكن أضف: دالة(عدد): عدد = دالة(س: عدد): عدد -> س + *الهدف;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
+  = help: write `move` before `fn` so the closure takes what it captures by value

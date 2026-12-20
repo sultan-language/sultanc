@@ -19,15 +19,12 @@
 
 // ETIMEDOUT is 110 on every Linux architecture except mips (145) and
 // sparc (60, with the BSD numbering), whose errno tables differ.
-إذا (الهدف.المعمارية == «mips64el» || الهدف.المعمارية == «mips64») {
-    عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 145; }
-}
-إذا (الهدف.المعمارية == «sparcv9» || الهدف.المعمارية == «sparc64») {
-    عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 60; }
-}
-إذا (!(الهدف.المعمارية == «mips64el» || الهدف.المعمارية == «mips64» || الهدف.المعمارية == «sparcv9» || الهدف.المعمارية == «sparc64»)) {
-    عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 110; }
-}
+@@تكوين(معمارية_الهدف = «mips64»)
+عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 145; }
+@@تكوين(معمارية_الهدف = «sparcv9»)
+عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 60; }
+@@تكوين(ليس(أي(معمارية_الهدف = «mips64», معمارية_الهدف = «sparcv9»)))
+عرف رمز_انتهاء_المهلة_لينكس(): عدد { أرجع 110; }
 
 // Each kernel call sits at the top level of its own function: its memory
 // contract (the cell, the timespec) is proven on the function's own values.

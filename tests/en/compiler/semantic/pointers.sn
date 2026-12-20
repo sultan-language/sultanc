@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/pointers.sn
 def main(): int {
     let x: mutable int = 40;
     let p: *mutable int = & mutable x;

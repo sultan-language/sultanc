@@ -65,6 +65,11 @@
 // instead (صنف_استعارة_نهاية_نطاق_مسير).
 عام عرف صنف_استخدام_إتلاف_نطاق_مسير(): ط32 { أرجع 5; }
 
+// The read of a match's local scrutinee whose arms read it by members alone:
+// it checks nothing, and each member an arm reads is a read of its own
+// (statement.sn, اقرأ_مميزا_بالأعضاء_خفض).
+عام عرف صنف_استخدام_فحص_مسير(): ط32 { أرجع 6; }
+
 // One borrow event of the source (docs/en/internals/ownership-analysis.md,
 // "Borrows"), recorded by lowering where the source states it: it applies
 // before the instruction at الموضع of block الكتلة (after the block's last
@@ -72,7 +77,9 @@
 // below; الرمز the local (or module value) it names; الثاني a second Symbol
 // or a borrow kind; الأعلام the kind's flags; النطاق the source span a
 // diagnostic names (where a value moves, or the written destination);
-// الحدود the terms whose origins, in order and each once, make a value's.
+// الحدود the terms whose origins, in order and each once, make a value's;
+// المسار the part of local الرمز the event is about (a place path, empty
+// for the whole local).
 عام بنية حدث_استعارة_مسير {
     الكتلة: ط32,
     الموضع: ط32,
@@ -81,17 +88,56 @@
     الثاني: ط32,
     الأعلام: ط32,
     النطاق: نطاق,
-    الحدود: متجه حد_أصل_مسير
+    الحدود: متجه حد_أصل_مسير,
+    المسار: متجه ط32
+}
+
+// The projections of a place path, from its local outward: a member's
+// number (its position in the declaration), any element of a vector or
+// slice, a dereference of a reference or box. Two places of one local
+// overlap unless their paths name different members where they first
+// differ (an element may be any other).
+عام عرف إسقاط_عنصر_مسار_مسير(): ط32 { أرجع 0xFFFFFFFF; }
+عام عرف إسقاط_فك_مسار_مسير(): ط32 { أرجع 0xFFFFFFFE; }
+// Payload الحمولة of constructor المنشئ of an enum (مكان_حمولة_مسير). The
+// payloads of two constructors are different members: the tag holds one.
+عام عرف إسقاط_حمولة_مسار_مسير(المنشئ: طبيعي, الحمولة: طبيعي): ط32 {
+    أرجع (2147483648 + المنشئ * 65536 + الحمولة) مثل ط32;
+}
+عام عرف هل_إسقاط_حمولة_مسار_مسير(الإسقاط: ط32): منطقي {
+    أرجع الإسقاط >= 0x80000000 && الإسقاط < إسقاط_فك_مسار_مسير();
+}
+عام عرف منشئ_إسقاط_حمولة_مسير(الإسقاط: ط32): طبيعي { أرجع ((الإسقاط مثل طبيعي) - 2147483648) / 65536; }
+عام عرف حمولة_إسقاط_حمولة_مسير(الإسقاط: ط32): طبيعي { أرجع ((الإسقاط مثل طبيعي) - 2147483648) % 65536; }
+
+عام عرف مساران_متداخلان_مسير(أ: &متجه ط32, ب: &متجه ط32): منطقي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*أ) مثل طبيعي) && ف < (الطول(*ب) مثل طبيعي)) {
+        ليكن س: ط32 = (*أ)[ف];
+        ليكن ص: ط32 = (*ب)[ف];
+        إذا (س == إسقاط_عنصر_مسار_مسير() || ص == إسقاط_عنصر_مسار_مسير()) { أرجع صواب; };
+        إذا (س != ص) { أرجع خطأ; };
+        ف := ف + 1;
+    }
+    أرجع صواب;
 }
 
 // One term of a value's origins: الصنف 0 the origins of local الرمز, 1
-// those of local الرمز or, when it has none, a borrow of it (exclusive when
-// الأعلام has bit 1), 2 a read through reference local الرمز (bit 2 of
-// الأعلام: its Type carries a borrow), 3 a parameter's own origin.
+// a borrow of local الرمز (exclusive when الأعلام has bit 1): with bit 4,
+// a borrow the value keeps as taken, which points into the local and into
+// what it points into; without, one passed to a call, which stands for the
+// local's origins or, when it has none, the borrow; 2 a read through
+// reference local الرمز (bit 2 of الأعلام: its Type carries a borrow), 3 a
+// parameter's own origin. المسار:
+// the place a borrow or a read through a reference is of (for kind 2 it
+// starts with the dereference). النطاق: for a borrow, the source that takes
+// it (`&x`, a closure capturing x), empty when none.
 عام بنية حد_أصل_مسير {
     الصنف: ط32,
     الرمز: ط32,
-    الأعلام: ط32
+    الأعلام: ط32,
+    المسار: متجه ط32,
+    النطاق: نطاق
 }
 
 // The kinds of borrow events. Kind 1 is the analysis's own (where a holder's
@@ -133,8 +179,10 @@
 // الحدود and reference local الثاني (0xFFFFFFFF for none).
 عام عرف صنف_استعارة_عرض_مسير(): ط32 { أرجع 10; }
 
-// A call borrows local الرمز while it runs (الثاني: 1 exclusive, 0 shared;
-// الأعلام bit 1: an earlier argument of the call borrows the same place).
+// A call borrows the place المسار of local الرمز while it runs (الثاني: 1
+// exclusive, 0 shared), from the call (الأعلام 0) to its end (الأعلام 1). A
+// call's borrows all start, each checked against those before it, then all
+// end, before what the call itself does.
 عام عرف صنف_استعارة_مؤقتة_مسير(): ط32 { أرجع 11; }
 
 // The value of local الرمز leaves the function (الأعلام bit 1: its Type
@@ -154,6 +202,15 @@
 // event borrows. It changes no borrow state; the legality analysis rejects
 // it while a holder of a borrow of the local reads it later.
 عام عرف صنف_استعارة_نهاية_نطاق_مسير(): ط32 { أرجع 15; }
+
+// A call's argument that the call will borrow exclusively (`&mutable p`, the
+// place a primitive writes) reserves that place (المسار of local الرمز) from
+// where it is evaluated (الأعلام 0) to the call (الأعلام 1: the reservation
+// ends, before the call's own borrows, صنف_استعارة_مؤقتة_مسير). While
+// reserved the place acts as borrowed shared: the later arguments may read
+// it but not change, move, release or borrow it exclusively, since it is
+// already evaluated.
+عام عرف صنف_استعارة_حجز_مسير(): ط32 { أرجع 16; }
 
 // The source function a function of the program was lowered from: the
 // Symbol of a function declared without Type parameters (0xFFFFFFFF for

@@ -25,10 +25,11 @@ library/               the standard library, found by the compiler next to bin/
 LICENSE  README.md  INSTALL.txt
 ```
 
-On Windows the programs end in `.exe`. On the hosts without a Native backend (Linux arm64, macOS on Intel,
-Windows) the compiler is built on Linux x86_64 by an LLVM-enabled compiler from the seed (cross-built, no C
-Stage0 involved) and holds the Native backend only, so the archive carries no LLVM library; that compiler
-then builds Supax and sultanc-analyzer on the host itself. Beside the archives the release has one
+On Windows the programs end in `.exe`. Every host builds its own compiler on its own runner: the seed's
+Stage1 builds the current sources once with the Native backend (`./build.sh --bootstrap=wasm` on Linux
+and macOS, `.github/ci/windows.ps1 release` on Windows), so the archive carries no LLVM library; that
+compiler then builds Supax and sultanc-analyzer. The release compilers of macOS on Intel and Windows have
+not been run on those systems before their first CI run there. Beside the archives the release has one
 `.sha256` per archive, `SHA256SUMS.txt` with all of them, and a build-provenance attestation of each
 archive.
 

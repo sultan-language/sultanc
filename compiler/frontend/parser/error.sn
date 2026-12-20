@@ -12,8 +12,6 @@
     نوع,
     نمط,
     عنصر,
-    شرط_هدف_غير_صالح,
-    شرط_هدف_بلا_هدف,
     // Brackets and prefix operators nested past حد_تعشيش_المحلل.
     تعشيش_عميق_جدا,
     // `ضمن_ملف(«path»)` names a file that cannot be read.
@@ -34,6 +32,22 @@
     // A `for … in` pattern that is not a name, `_` or a tuple of them
     // (SULTANC-PARSE-FOR-PATTERN), at the part that tests a value.
     نمط_لكل_غير_صالح,
+    // A configuration predicate `NAME(...)` whose NAME is not `all`, `any`
+    // or `not` (SULTANC-CFG-PREDICATE), at the predicate.
+    مسند_تكوين_غير_معروف,
+    // A `@@cfg`, `@@cfg_attr` or `cfg!` argument that is not one
+    // predicate, or a predicate that is not well formed: `cfg()`,
+    // `not(a, b)`, `name = 1` (SULTANC-CFG-MALFORMED).
+    مسند_تكوين_مشوه,
+    // `@@cfg` before an expression whose place cannot drop it, such as a
+    // parenthesized one (SULTANC-CFG-REMOVAL).
+    إزالة_تعبير_غير_مدعومة,
+    // A `cfg_select!` none of whose arms holds and that has no `_` arm
+    // (SULTANC-CFG-SELECT-NONE), at the call.
+    اختيار_تكوين_بلا_ذراع,
+    // A match all of whose arms a false `@@cfg` removed: no type is empty,
+    // so it covers no value (SULTANC-PATTERN-NON-EXHAUSTIVE), at the match.
+    مطابقة_أذرعها_مزالة,
 }
 
 @@اشتق(نسخ، استنساخ)

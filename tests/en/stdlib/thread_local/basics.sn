@@ -1,0 +1,63 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// خرج-قياسي: صنع 10 | 11 12 | 12 | 5 | 6 | 3 | 4 | صنع 10 | 10
+// نظير: tests/ar/stdlib/thread_local/basics.sn
+// A thread-local key (docs/en/reference/concurrency.md, "Thread-local
+// values"): the initializer runs the first time the thread reaches the key,
+// once; `with_value` and `with_borrow_mut` lend the value to a function;
+// `set` on a key the thread has not reached puts the value there without the
+// initializer; `replace` answers the old value and `get` copies it.
+import std.io.print;
+import std.text.number;
+import std.thread.local;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+}
+
+def make_start(): int {
+    say(&"صنع 10 | ");
+    return 10;
+}
+
+@@thread_local
+let counter: int = make_start();
+
+@@thread_local
+let other: int = make_start();
+
+@@thread_local
+public let flag: int = 3;
+
+def bump(value: &mutable int): int {
+    *value := *value + 1;
+    return *value;
+}
+
+def main(): int {
+    let first: int = counter.with_borrow_mut(bump);
+    let second: int = counter.with_borrow_mut(bump);
+    say(&int_to_text(first)); say(&" "); say(&int_to_text(second)); say(&" | ");
+    say(&int_to_text(counter.with_value(fn(value: &int): int -> *value))); say(&" | ");
+    // `set` before the first access: the initializer of `other` does not run.
+    other.set(5);
+    say(&int_to_text(other.get())); say(&" | ");
+    let old: int = other.replace(6);
+    say(&int_to_text(other.get())); say(&" | ");
+    say(&int_to_text(flag.get())); say(&" | ");
+    match flag.try_with_value(fn(value: &int): int -> *value + 1) with
+    | result.ok(value) -> { say(&int_to_text(value)); say(&" | "); }
+    | result.err(_) -> { say(&"دمرت | "); };
+    say(&int_to_text(late_value()));
+    return 25 + old + second;
+}
+
+// A key reached for the first time late in the program still runs its
+// initializer then.
+@@thread_local
+let late_key: int = make_start();
+
+def late_value(): int {
+    return late_key.get();
+}

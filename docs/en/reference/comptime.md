@@ -210,9 +210,140 @@ def main(): int {
 
 The frontend performs the expansion on source text appended after the unit
 (`compiler/frontend/annotations/decorators.sn`), so diagnostics in a decorator application point into that generated
-text. Annotations on types and module values, and on functions that are external, generic or have compile-time
+text. Decorators on types and module values, and on functions that are external, generic or have compile-time
 parameters, are rejected with `SULTANC-ANNOTATION-UNSUPPORTED`. Behavior such as HTTP route registration, caching
 or test discovery belongs to libraries, not to the compiler.
+
+## Built-in attributes
+
+An annotation written `@@name` whose name is one of the table below is a built-in attribute: the compiler reads it
+and removes it before name resolution (`compiler/frontend/annotations/definition_decorators.sn`), so it is never a
+call. Every attribute has an English and an Arabic spelling. Any other `@@name` is a decorator, as above.
+
+| English | Arabic | Applies to | Effect |
+| --- | --- | --- | --- |
+| `@@test` | `@@اختبار` | functions | a test function ([Writing tests](../book/ch11-01-writing-tests.md)) |
+| `@@track_caller` | `@@يتتبع_المستدعي` | functions | each call fills the last parameter, a std.debug location, with its own place ([Functions and calls](functions-and-calls.md)) |
+| `@@panic_handler` | `@@معالج_الانهيار` | functions | the program's panic handler |
+| `@@c_abi` | `@@اصطلاح_سي` | functions | compiled with the platform's standard calling convention, so foreign code can call it at its address |
+| `@@global_alloc`, `@@global_realloc`, `@@global_dealloc` | `@@تخصيص_عام`, `@@إعادة_تخصيص_عام`, `@@تحرير_عام` | functions | the global allocator's entry points |
+| `@@scoped_spawn` | `@@إطلاق_محدود` | functions | a scoped thread's spawn: its closures may borrow |
+| `@@derive(...)` | `@@اشتق(...)` | structs, enums | implements the listed traits ([Traits](traits.md#derived-implementations)) |
+| `@@must_use`, `@@must_use("message")` | `@@يجب_استعماله` | functions, methods, structs, enums | a call whose result is dropped is a warning |
+| `@@deprecated`, `@@deprecated("note")`, `@@deprecated(since: "v", note: "text")` | `@@مهمل`, with `منذ:` and `ملاحظة:` | functions, methods, types, module values, struct fields, enum constructors | every use is a warning |
+| `@@inline`, `@@inline(always)`, `@@inline(never)` | `@@تضمين`, `@@تضمين(دائما)`, `@@تضمين(أبدا)` | functions, methods | asks the optimizer to inline calls, always or never |
+| `@@cold` | `@@بارد` | functions, methods | the function is rarely called |
+| `@@repr(...)` | `@@تمثيل(...)` | structs, enums | fixes the type's layout ([Type layout](type-system.md#type-layout)) |
+| `@@default` | `@@افتراضي` | a constructor without fields of an enum that derives `Default` | the enum's default value ([Traits](traits.md#derived-implementations)) |
+| `@@allow(deprecated, unused_must_use)` | `@@اسمح(مهمل, ناتج_غير_مستعمل)` | functions, methods, types, trait and impl blocks, module values, statements, expressions | turns the named warnings off over what it precedes ([allow](#allow)) |
+
+An attribute on a declaration it does not apply to, with arguments it does not take, or given twice, is the error
+`SULTANC-ANNOTATION-INVALID`. Struct fields and enum constructors take `@@deprecated` (and `@@default`, as above)
+and no other attribute; statements and expressions take `@@allow` and no other.
+
+### must_use
+
+`@@must_use` on a function or method makes a call to it whose result is dropped as an expression statement a
+warning, `SULTANC-UNUSED-MUST-USE`. On a struct or an enum it does the same for every call that returns that type.
+The optional string is added to the warning. A result that is bound to a name, returned, passed on or used in an
+expression is used:
+
+```sultan
+@@must_use("the sum is the point")
+def add(a: int, b: int): int { return a + b; }
+
+def main(): int {
+    add(1, 2);                     // warning: unused result of `add`
+    let kept: int = add(1, 2);     // used
+    return kept - 3;
+}
+```
+
+A program that means to drop the value binds it to a name it does not read.
+
+### deprecated
+
+`@@deprecated` makes every use of the declaration a warning, `SULTANC-DEPRECATED`: a call, a function named as
+a value, a type in a signature or a `let`, a module value read, and a method call. The declaration itself is not
+a use, nor is a use inside the deprecated declaration, such as a recursive call. A single string is the note;
+the named form gives the version it was deprecated in (`since:`, Arabic `منذ:`) and the note (`note:`, Arabic
+`ملاحظة:`), and the warning shows both:
+
+```sultan
+@@deprecated(since: "1.2", note: "use `add`")
+def old_add(a: int, b: int): int { return a + b; }
+```
+
+On a decorated function, `@@must_use` and `@@deprecated` apply to the name callers see, the decorated function.
+
+### inline and cold
+
+These attributes change only how the optimizer treats calls, never what a program computes. They take effect at
+`-O2` and above, where the inliner runs, and the MSIR program carries them per function
+(`برنامج_مسير.سمات_تحسين_الدوال`) as LLVM's function attributes:
+
+- `@@inline` (inlinehint) raises the inliner's size limit for calls to the function.
+- `@@inline(always)` (alwaysinline) inlines every direct call whatever the callee's size, wherever the callee's
+  body can be copied into the caller (a closure that captures, or a call that depends on the callee's own frame,
+  cannot be).
+- `@@inline(never)` (noinline) keeps every call.
+- `@@cold` (cold) marks a rarely called function: it is not inlined unless it is also `@@inline(always)`, and a
+  block that calls it is treated as unlikely, so block placement lays it out after the function's hot path, on
+  x86-64 and ARM64 alike.
+
+The LLVM backend passes the same four attributes to LLVM.
+
+### repr
+
+`@@repr(…)` (`@@تمثيل(…)`) on a struct or an enum takes a list of hints:
+
+| English | Arabic | Applies to |
+| --- | --- | --- |
+| `C` | `سي` | structs, enums with at least one constructor |
+| `transparent` | `شفاف` | structs with at most one field that takes room, enums with one constructor whose payloads are so |
+| `packed`, `packed(N)` | `معبأ`, `معبأ(ع)` | structs |
+| `u8` `u16` `u32` `u64` `i8` `i16` `i32` `i64` | `ط8` … `ص64` | enums with at least one constructor, whose constructors the type counts |
+| `align(N)` | `محاذاة(ع)` | structs, enums |
+
+`N` is a power of two no larger than 2^29. `transparent` takes no other hint, `packed` and `align` do not go
+together, an enum takes at most one integer type, and a packed struct may not hold a type with `align`. Any
+other hint, or a hint on a declaration it does not apply to, is `SULTANC-ANNOTATION-INVALID`. What each
+hint does to the layout is in [Type layout](type-system.md#type-layout).
+
+### Attributes on fields and constructors
+
+`@@deprecated` on a struct field or an enum constructor makes each use of it a `SULTANC-DEPRECATED` warning: a
+field read or written, a field in a struct literal, a field named in a record pattern, and a constructor called or
+named.
+
+```sultan
+struct config {
+    @@deprecated(note: "use `limit`")
+    max: int,
+    limit: int
+}
+
+enum mode { fast, @@deprecated slow }
+```
+
+### allow
+
+`@@allow(...)` (`@@اسمح(...)`) names warnings to turn off: `deprecated` (`مهمل`) for `SULTANC-DEPRECATED` and
+`unused_must_use` (`ناتج_غير_مستعمل`) for `SULTANC-UNUSED-MUST-USE`, and `unknown_lints` (`لوائح_مجهولة`) for
+`SULTANC-UNKNOWN-LINT`. Any other name is the warning `SULTANC-UNKNOWN-LINT`, and the other names in the list
+still apply; a name given twice is the same as once. It covers what it precedes: a declaration, with everything
+inside it, a trait or `impl` block, a method of either, or a statement or an expression. An expression takes
+attributes where it is an element of a vector or tuple literal, an argument of a call, or the value of a field in
+a struct literal (the attributes go before the field name); a statement takes them before it in a block. A binary
+expression takes none, since an attribute before it would read as applying to its left operand only.
+
+```sultan
+def main(): int {
+    @@allow(deprecated)
+    let c: config = { max: 3, limit: 3 };
+    return show(@@allow(deprecated) c.max);
+}
+```
 
 ## std.debug.assert
 
@@ -243,7 +374,7 @@ complete, and it is not a compile-time diagnostic.
   these, and functions named as values.
 - A value block and a statement block cannot use the enclosing function's locals or return from it.
 - At most 4096 instances of functions with compile-time parameters are created for one program.
-- Annotations on types, module values, external functions, generic functions and functions with compile-time
+- Decorators on types, module values, external functions, generic functions and functions with compile-time
   parameters are not supported.
 - Compile-time evaluation has a budget of steps (ten million by default) and a call depth of 128, no I/O and no
   host state.

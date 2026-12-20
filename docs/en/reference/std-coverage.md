@@ -54,7 +54,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | fs | present | directory watching through kernel events (polling only), byte-range locks |
 | path | present | |
 | io | present | stdin locking |
-| net | present | a Windows readiness poller (IOCP); peer credentials |
+| net | present | peer credentials |
 | time | present | |
 | text and strings | present | named format arguments |
 | unicode | present | |
@@ -62,9 +62,9 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | math | present | |
 | encoding | present | an XML writer API beyond text output; YAML anchors, tags and a YAML writer |
 | crypto | present | |
-| compression | partial | a bzip2 encoder; streaming (incremental) codecs |
+| compression | partial | a bzip2 encoder; streaming forms of zstd, xz, LZMA, LZ4 and bzip2 (DEFLATE and gzip stream) |
 | http and tls | present | HTTP/3; HTTP/2 server push and priorities; WebSocket extensions (permessage-deflate) |
-| sync and threads | present | thread-locals; see [Concurrency](concurrency.md) |
+| sync and threads | present | see [Concurrency](concurrency.md) |
 | error | present | |
 
 ## process
@@ -116,9 +116,14 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | Facility | SultanC | Status |
 |---|---|---|
 | print, eprint, stdin lines | `std.io.print`, `println`, `read_line` | present |
-| Buffered reader and writer | `std.io.read_line` (`buffered_reader`), `buffered_writer` | present |
-| Reader and Writer, copy | `std.io.reader`, `writer` | present |
-| Adapters: take, chain, tee | `std.io.adapters` (`take`, `chain`, `tee_writer`, `tee_reader`) over the `std.io` reader and writer shapes | present |
+| Standard streams as reader and writer | `std.io.read_line` (`stdin`, `stdin_read`), `std.io.print` (`stdout`, `stderr`, `standard_stream_write`) | present |
+| Buffered reader, BufRead | `std.io.buffered_reader` (`buffered_reader` over any reader; the trait `BufRead`: `fill_buf`, `buffer`, `consume`, `has_data_left`, `read_until`, `skip_until`, `read_line`, `lines`, `split`, `bytes`) | present |
+| Buffered writer, line writer | `std.io.buffered_writer` (`buffered_writer` and `line_writer` over any writer: `write`, `write_all`, `flush`, `into_inner`, `into_parts`; both flush when destroyed) | present |
+| Cursor over bytes in memory | `std.io.cursor` (`cursor_read`, `cursor_write`, `cursor_seek`; std.bytes.cursor's `byte_cursor` is a `BufRead`) | present |
+| Reader and Writer, copy | `std.io.reader`, `writer` (`copy`, `copy_reader_to_writer`) | present |
+| Adapters: take, chain, tee | `std.io.adapters` (`take`, `chain`, `tee_writer`, `tee_reader`) over the `std.io` reader and writer shapes; each is itself in the shape, so they nest (a buffered reader over a take of a chain) | present |
+| Empty, repeat, sink | `std.io.adapters` (`empty`, `repeat`, `sink`, in the reader and writer shapes) | present |
+| Stream codecs | `std.io.codecs`: the trait `StreamCodec` (`codec_feed`, `codec_finish`, `codec_flush`) for the incremental codecs of `std.encoding` (UTF-8 validation, strict or lossy; base64; hex) and `std.compression` (DEFLATE, gzip); `codec_reader` decodes what it reads from any reader, `codec_writer` encodes what it is given into any writer (`codec_write`, `codec_writer_flush`, `codec_writer_finish`) | present |
 | Vectored I/O | `std.io.adapters` (`read_vectored`, `write_all_vectored`: one buffer after another through any reader or writer) | present. No readv or writev system call yet. |
 | Logging | `std.io.log` | present |
 | Metrics | `std.log.metrics` (`metrics_registry`, counters, gauges and histograms with label sets, `metrics_to_text` in the text exposition format); `std.io.trace` (`write_metrics_to_file`, `print_metrics`) | present |
@@ -140,10 +145,12 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | UDP unconnected send_to and recv_from | `std.net.socket_names` | present |
 | Local and peer addresses | `std.net.socket_names` | present |
 | IP and socket addresses, DNS | `std.net.ip`, `socket_address`, `dns` | present |
-| Timeouts | `std.net.options` (`receive_timeout_ms` and `send_timeout_ms` socket options) | present |
+| Timeouts | `std.net.options` (`receive_timeout_ms` and `send_timeout_ms` socket options); `std.net.tcp` (`tcp_connect_timeout`: a non-blocking connect waited on with a duration) | present |
+| Non-blocking sockets, raw descriptors, pending errors | `tcp_stream_set_nonblocking`, `udp_set_nonblocking`, `unix_stream_set_nonblocking` and the listener and datagram forms; `..._raw_descriptor`; `..._take_error` (SO_ERROR) | present (WASI: unsupported) |
 | Unix domain sockets: stream listener and streams, datagrams, pathname and abstract addresses | `std.net.unix` (`unix_listener`, `unix_stream`, `unix_datagram`, `unix_socket_addr`) over `std.os.unix_socket` | present on Linux, Android, FreeBSD and macOS; abstract names on Linux and Android; Windows 10 1803+: streams only; WASI: unsupported. No peer credentials. |
 | Socket pairs and descriptor passing | `std.net.unix` (`unix_stream_pair`, `unix_datagram_pair`, `unix_send_with_fds`, `unix_recv_with_fds`, `unix_datagram_send_with_fds`, `unix_datagram_recv_with_fds`: SCM_RIGHTS, received descriptors close-on-exec, truncation reported) | present on Linux, Android, FreeBSD and macOS; Windows and WASI: unsupported |
-| Polling many sockets | `std.os.poll` (`poller`, `poller_register`, `poller_rearm`, `poller_wait`: one-shot readiness over epoll on Linux and Android and kqueue on FreeBSD and macOS) | present. Windows (IOCP) and WASI: unsupported. |
+| Socket registry with tokens and events | `std.net.poll` (`socket_poll`, `socket_poll_register`, `socket_poll_wait`, `socket_events`, `event_token`: level-triggered readiness over `std.os.poll`, timeouts as durations) | present (WASI: unsupported). No waker. |
+| Polling many sockets | `std.os.poll` (`poller`, `poller_register`, `poller_rearm`, `poller_wait`: one-shot readiness, reading, writing or both, over epoll on Linux and Android, kqueue on FreeBSD and macOS and `WSAPoll` on Windows) | present. WASI: unsupported. |
 | UDP multicast | `std.net.udp` (`udp_join_multicast_v4`, `udp_leave_multicast_v4`, `udp_join_multicast_v6`, `udp_leave_multicast_v6`); `std.net.options` (`ipv4_multicast_ttl`, `ipv4_multicast_loop`, `ipv6_multicast_hops`, `ipv6_multicast_loop`) | present on Linux, Android, FreeBSD, macOS and Windows; WASI: unsupported |
 
 ## time
@@ -170,7 +177,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | Locales, bidi isolation | `std.text.language`, `bidi` | present |
 | Arabic text: removing tashkeel and tatweel, search normalization and comparison, Arabic-Indic digits, words | `std.text.arabic`, `std.chars.arabic` ([Arabic text](arabic-text.md)) | present |
 | Categories, properties, case mapping and folding, normalization, grapheme, word and sentence segmentation | `std.unicode.**` (Unicode tables generated) | present |
-| UTF-8 and UTF-16 | `std.encoding.utf8`, `utf16` | present |
+| UTF-8 and UTF-16 | `std.encoding.utf8` (with an incremental decoder, `utf8_decoder`, that completes a code point cut between reads, strict or lossy with U+FFFD per maximal subpart; `utf8_lossy_text`), `utf16` | present |
 | Regular expressions | `std.regex.pattern` (`regex_compile`, `regex_is_match`, `regex_find`, `regex_find_all`, captures and named groups, `regex_replace_all`, `regex_split`, `regex_escape`): classes, Unicode `\w \d \s`, anchors, word boundaries, greedy and lazy repeats, flags `i m s`; a breadth-first matcher with no backtracking, so matching is linear in the input | present. No backreferences or lookaround (they need backtracking). |
 
 ## collections
@@ -197,7 +204,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | Float: copysign, round_ties_even, mul_add | `std.math.float` (`copysign_f64`, `round_ties_even_f64`, `mul_add_f64`, and the `f32` forms) | present |
 | sin, cos, tan | `std.math.trigonometry` (binary64 and binary32) | present |
 | Random | `std.random.prng`, `std.os.entropy` | present |
-| Big integers | `std.math.big_integer` (`big_int`: signed, arithmetic, division with remainder, Euclidean remainder, powers, gcd, integer square root, shifts, bytes and text in any radix 2 to 36), on `std.crypto.bignum` | present |
+| Big integers | `std.math.big_integer` (`big_int`: signed, arithmetic with Karatsuba products from 96 limbs, division with remainder (Knuth's algorithm D), Euclidean remainder, powers, gcd, integer square root, shifts (the right shift rounds toward negative infinity), bitwise and, or, xor and complement on the infinite two's complement, the operator traits (`+ - * / % & | ^ ~ << >>`), `==`/`<` through Eq and Ord, Hash, Display and Debug, conversion from every built-in integer type and checked conversion back (`big_from_i8` … `big_to_u128`), bytes and text in any radix 2 to 36, converted a chunk of digits per limb pass), on `std.crypto.bignum` | present |
 | Decimals | `std.math.decimal` (`decimal`: exact add, subtract and multiply; divide and round to a scale with five rounding modes; parse and print) | present |
 | Complex numbers | `std.math.complex` (`complex`: arithmetic, polar form, norm and argument, exp, ln, sqrt, powers, sin, cos) | present |
 
@@ -205,7 +212,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 
 | Facility | SultanC | Status |
 |---|---|---|
-| base64, base32, hex, binary, varint, PEM, DER | `std.encoding.*` | present |
+| base64, base32, hex, binary, varint, PEM, DER | `std.encoding.*`; base64, base64url and hex also as incremental codecs (`base64_encoder`, `base64_decoder`, `hex_decoder`, `hex_encode_chunk`) that take a stream in pieces cut anywhere, with errors at stream offsets | present |
 | JSON, TOML (read and write), CSV | `std.json`, `std.toml`, `std.csv` | present |
 | URI, MIME, UUID, semver | `std.uri`, `std.mime`, `std.uuid` (v4 and v7), `std.version` | present |
 | CBOR (RFC 8949) | `std.encoding.cbor` (a writer with shortest float widths and indefinite-length items; a pull reader `cbor_read`; `cbor_skip`, `cbor_validate`, `cbor_to_diagnostic`), tested against RFC 8949 Appendix A | present |
@@ -226,7 +233,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 
 | Facility | SultanC | Status |
 |---|---|---|
-| DEFLATE, gzip, checksums | `std.compression.deflate`, `gzip`; `std.checksum` (table-driven CRC-32 with an update form `crc32_update`, Adler-32, CRC-64/XZ `crc64`) | present |
+| DEFLATE, gzip, checksums | `std.compression.deflate` (also in pieces: `deflate_decoder` resumes at any byte, keeps a 32 KiB window and stops at the stream's end; `deflate_encoder` writes 64 KiB fixed-Huffman blocks that match into earlier ones, with a sync flush), `gzip` (also in pieces: `gzip_encoder` writes a member with flushes, `gzip_decoder` reads concatenated members and checks each trailer); `std.checksum` (table-driven CRC-32 with an update form `crc32_update`, Adler-32, CRC-64/XZ `crc64`) | present |
 | zstd (RFC 8878) | `std.compression.zstd`: a decoder for frames, skippable frames, raw, RLE and compressed blocks, Huffman and treeless literals (1 or 4 streams), FSE sequences in all four modes, repeat offsets, window limit, XXH64 checksum, and raw and zstd-format dictionaries, with output and window limits; a level-1-style compressor (hash-table LZ77, Huffman literals with FSE-compressed weights, predefined or computed FSE tables); XXH64 in `std.hash.xxh64` | present |
 | xz, LZMA, LZMA2 | `std.compression.xz` (streams, blocks, index, padding, concatenation; CRC32, CRC64 and SHA-256 checks; LZMA2 with x86 BCJ and Delta filters; an encoder that writes one LZMA2 block with CRC64) and `std.compression.lzma` (raw LZMA2 and `.lzma` decoders, a greedy and lazy hash-chain LZMA encoder) | present |
 | Archives tar, zip, ar | `std.archive.*` | present |
@@ -250,18 +257,18 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 
 | Facility | SultanC | Status |
 |---|---|---|
-| Atomic integers (load, store, swap, CAS, fetch_add/and/or/xor, orderings, fence) | `std.sync.atomic`, lowered to atomic instructions on x86_64, arm64, wasm32 and LLVM and run plainly by the one-threaded interpreter; English ordering constructors (`memory_ordering.seq_cst`, …) | present (multi-threaded on Linux: `sync_atomic_register_pressure`) |
-| OS threads: spawn, join, join with a value, sleep, yield, current id, available parallelism | `std.thread` (`spawn`, `join`, `spawn_value`, `join_value`, `sleep`, `yield_now`, `current_id`, `join_handle_id`, `available_parallelism`) over `os.threads`. A finished thread drops its closure and what it captured; join releases the rest. Raw `clone` and futex on Linux and Android (every architecture); `thr_new` and `_umtx_op` on FreeBSD; `pthread_create` and `pthread_join` on macOS; `CreateThread` and `WaitForSingleObject` on Windows. | present. WASI and the interpreter: unsupported, with a clear error. |
+| Atomic integers (load, store, swap, CAS, fetch_add/and/or/xor, orderings, fence) | `std.sync.atomic`, lowered to atomic instructions on x86_64, arm64, wasm32 and LLVM and run as host atomic operations by the interpreter; English ordering constructors (`memory_ordering.seq_cst`, …) | present (multi-threaded on Linux: `sync_atomic_register_pressure`) |
+| OS threads: spawn, join, join with a value, sleep, yield, current id, available parallelism | `std.thread` (`spawn`, `join`, `spawn_value`, `join_value`, `sleep`, `yield_now`, `current_id`, `join_handle_id`, `join_handle_is_finished`, `value_join_handle_is_finished`, `available_parallelism`) over `os.threads`. A finished thread drops its closure and what it captured; join releases the rest. Raw `clone` and futex on Linux and Android (every architecture); `thr_new` and `_umtx_op` on FreeBSD; `pthread_create` and `pthread_join` on macOS; `CreateThread` and `WaitForSingleObject` on Windows. | present; the interpreter runs each thread on a host thread. WASI: unsupported, with a clear error. |
 | Waiting on an address | `std.os.wait_address`: futex (Linux, Android), `_umtx_op` (FreeBSD), `__ulock_wait2` and `__ulock_wake` (macOS), `WaitOnAddress` (Windows), a single-threaded fallback (WASI) | present |
 | Shared ownership | `std.sync.arc` (`arc`): the atomic count and the single drop of a closure environment that owns the boxed value | present |
-| Mutual exclusion | `std.sync.mutex` (`mutex`: three-state futex mutex, `with_lock`, `try_lock`, no poisoning because a panic aborts) and `std.sync.rwlock` (`rwlock`: `with_read`, `with_write`, no writer preference) | present |
-| Condition variables | `std.sync.condvar` (`condvar`: `wait`, `wait_timeout`, `wait_while`, `notify_one`, `notify_all`) | present |
-| One-time initialization | `std.sync.once` (`once`, `once_lock` with `get`, `get_or_init`, `set`) | present |
+| Mutual exclusion | `std.sync.mutex` (`mutex`: three-state futex mutex, `with_lock`, `try_lock`, `mutex_get_mut`, no poisoning because a panic aborts) and `std.sync.rwlock` (`rwlock`: `with_read`, `with_write`, `try_read`, `try_write`, `rwlock_get_mut`, no writer preference) | present |
+| Condition variables | `std.sync.condvar` (`condvar`: `wait`, `wait_timeout`, `wait_while`, `wait_timeout_while`, `notify_one`, `notify_all`) | present |
+| One-time and lazy initialization | `std.sync.once` (`once`, `once_lock` with `get`, `get_or_init`, `set`, `get_mut`, `take`, `into_inner`; `lazy_lock` with `lazy_lock_force`, `lazy_lock_get`) | present |
 | Channels | `std.sync.channel`: unbounded and bounded, `send`, `try_send`, `recv`, `try_recv`, `recv_timeout`, disconnection errors both ways; a bound of 0 holds one value (no rendezvous) | present |
 | Data-race freedom | the auto traits `Send`, `Sync` and `Detached` ([Traits](traits.md#send-sync-and-detached)): a sent closure captures only `Send` values and holds no borrow; writable module variables are reached only inside `unsafe` | complete |
-| Scoped threads | `std.thread` (`scope`, `thread_scope`, `scoped_handle`): threads that may borrow from the caller and are joined before the scope returns | present |
+| Scoped threads | `std.thread` (`scope`, `thread_scope`, `scoped_handle` with `join` and `is_finished`): threads that may borrow from the caller and are joined before the scope returns | present |
 | Barriers and wait groups | `std.sync.barrier` (`barrier`, `barrier_wait`, `barrier_is_leader`), `std.sync.wait_group` (`wait_group`, `wait_group_add`, `wait_group_done`, `wait_group_wait`) | present |
-| Thread-locals | none | missing |
+| Thread-locals | `@@thread_local` and `std.thread.local` (`local_key`: `with_value`, `with_borrow`, `with_borrow_mut`, `try_with_value`, `set`, `replace`, `take`, `get`) and thread-local variables, destroyed when a spawned thread ends | present |
 
 ## error
 
@@ -308,8 +315,8 @@ Several std modules build on language features with their own rules.
   `std.env.system`, `std.crypto.words`, …) are built by the C Stage0 bootstrap compiler. Their
   companions (`std.time.duration_float`, `std.crypto.words64`, `std.env.table`,
   `std.collections.vector`) are separate modules for that reason.
-- The gaps in the status tables above (kernel-event directory watching, a bzip2 encoder, streaming codecs, HTTP/3,
-  thread-locals and the rest) are not implemented.
+- The gaps in the status tables above (kernel-event directory watching, a bzip2 encoder, streaming zstd, xz, LZMA, LZ4 and bzip2, HTTP/3
+  and the rest) are not implemented.
 
 ## See also
 

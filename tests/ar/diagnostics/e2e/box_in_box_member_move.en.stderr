@@ -1,0 +1,6 @@
+error[SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE]: cannot move an owned value out of borrowed storage — The value moved out of borrowed storage is `صص`. An owned value is moved out of borrowed storage.
+  --> tests/ar/diagnostics/e2e/box_in_box_member_move.sn:15:13..15:27
+    |
+ 15 |     أرجع خذ((*(*صص)).الأول);
+    |             ^^^^^^^^^^^^^^
+    |

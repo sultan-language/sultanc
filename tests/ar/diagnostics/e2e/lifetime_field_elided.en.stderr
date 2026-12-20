@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-MISSING]: missing lifetime
+  --> tests/ar/diagnostics/e2e/lifetime_field_elided.sn:9:21..9:25
+   |
+ 9 | بنية حامل { العنصر: &عدد }
+   |                     ^^^^
+   |

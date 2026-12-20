@@ -1,0 +1,7 @@
+// نظير: tests/en/compiler/semantic/reject_missing_return.sn
+عرف الرئيسية(): عدد {
+    ليكن الشرط: منطقي = صواب;
+    إذا (الشرط) {
+        أرجع 42;
+    };
+}

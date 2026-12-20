@@ -1,0 +1,9 @@
+// اختبار: تنسيق
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/format/cases/refuse_syntax.sn
+// A source that does not parse is refused with the parser's diagnostic: no
+// output, and the file is left as it was, its careless spacing included.
+def broken(x:int):int{
+    let y:int=(x+1;
+return y;
+}

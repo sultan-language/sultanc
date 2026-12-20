@@ -31,9 +31,10 @@ LICENSE  README.md  INSTALL.txt
 
 </div>
 
-وعلى Windows تنتهي البرامج بـ`.exe`. وعلى المضيفات التي لا خلفية أصلية لها (Linux ‏arm64، وmacOS على Intel،
-وWindows) يُبنى المترجم على Linux ‏x86_64 بمترجم ذي خلفية LLVM من البذرة (ترجمة متقاطعة بلا Stage0 المكتوب بلغة C)،
-وفيه الخلفية الأصلية وحدها، فلا يحمل الأرشيف مكتبة LLVM؛ ثم يبني ذلك المترجمُ Supax وsultanc-analyzer على المضيف نفسه.
+وعلى Windows تنتهي البرامج بـ`.exe`. ويبني كل مضيف مترجمه على مشغّله: يبني Stage1 البذرة المصادرَ الحالية مرة واحدة
+بالخلفية الأصلية (`./build.sh --bootstrap=wasm` على Linux وmacOS، و`.github/ci/windows.ps1 release` على Windows)، فلا
+يحمل الأرشيف مكتبة LLVM؛ ثم يبني ذلك المترجمُ Supax وsultanc-analyzer. ولم تُشغَّل مترجمات الإصدار لـ macOS على Intel
+ولـ Windows على تلك الأنظمة قبل أول تشغيل لها في CI هناك.
 وبجوار الأرشيفات في الإصدار ملف `.sha256` لكل أرشيف، و`SHA256SUMS.txt` الذي يجمعها،
 وشهادة لمصدر بناء (build provenance) كل أرشيف.
 

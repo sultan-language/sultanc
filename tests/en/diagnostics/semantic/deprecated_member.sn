@@ -1,0 +1,34 @@
+// اختبار: قبول
+// تشخيص: SULTANC-DEPRECATED
+// نظير: tests/ar/diagnostics/semantic/deprecated_member.sn
+// خرج-تشخيص-عربي: deprecated_member.ar.stderr
+// خرج-تشخيص-إنجليزي: deprecated_member.en.stderr
+// `@@deprecated` on a struct field and on an enum constructor: a field in a
+// struct literal, a field read, a field named in a record pattern, a
+// constructor called and a constructor in a pattern are each a warning, and the
+// program builds.
+struct config {
+    @@deprecated(note: "use `limit`")
+    max: int,
+    limit: int
+}
+
+enum mode { fast, @@deprecated slow }
+
+def pick(m: mode): int {
+    match m with
+    | mode.fast -> { return 1; }
+    | mode.slow -> { return 2; };
+}
+
+def limit_of(c: config): int {
+    match c with
+    | { max: 0, limit } -> { return limit; }
+    | { limit } -> { return limit; };
+}
+
+def main(): int {
+    let c: config = { max: 3, limit: 4 };
+    let m: mode = mode.slow();
+    return c.max + limit_of(c) + pick(m) - 9;
+}

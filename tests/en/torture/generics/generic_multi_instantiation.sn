@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: generics
+// نظير: tests/ar/torture/generics/generic_multi_instantiation.sn
 def identity<T>(value: T): T { return value; }
 
 def main(): int {

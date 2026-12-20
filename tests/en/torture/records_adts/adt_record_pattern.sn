@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
+// نظير: tests/ar/torture/records_adts/adt_record_pattern.sn
 struct Pair { left: int, right: int }
 enum Choice { Empty, PairValue of Pair }
 

@@ -1,0 +1,40 @@
+// The trait of a type's default value (docs/en/reference/traits.md,
+// "Default"): `T.default()` / `ق.افتراضي()` makes it. `take` on a
+// thread-local key leaves it in place of the value it answers
+// (library/std/thread/local.sn).
+//
+// The numbers' default is 0, bool's false, char's the character 0, text's
+// and a vector's the empty one, an option's none. A struct or an enum
+// implements it with an impl of its own, or with `@@derive(Default)`
+// (`@@اشتق(افتراضي)`), which makes each member its own default
+// (compiler/frontend/annotations/derive.sn). A call with no receiver takes
+// `Self` from where the value goes: `let n: int = Default.default();`.
+//
+// The compiler knows the trait by this module's key and its name
+// (compiler/frontend/types/language_traits.sn); every module names it
+// without an import.
+عام سمة افتراضي {
+    عرف افتراضي مرادف default(): الذات;
+}
+عام مرادف Default = افتراضي;
+
+نفذ افتراضي لكل عدد { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل طبيعي { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ص8 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ص16 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ص32 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ص64 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ص128 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ط8 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ط16 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ط32 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ط64 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ط128 { عرف افتراضي(): الذات { أرجع 0; } }
+نفذ افتراضي لكل ع32 { عرف افتراضي(): الذات { أرجع 0.0; } }
+نفذ افتراضي لكل ع64 { عرف افتراضي(): الذات { أرجع 0.0; } }
+نفذ افتراضي لكل منطقي { عرف افتراضي(): الذات { أرجع خطأ; } }
+نفذ افتراضي لكل حرف { عرف افتراضي(): الذات { أرجع (0 مثل ط8) مثل حرف; } }
+نفذ افتراضي لكل فراغ { عرف افتراضي(): الذات { } }
+نفذ افتراضي لكل نص { عرف افتراضي(): الذات { أرجع «»; } }
+نفذ<ق> افتراضي لكل متجه ق { عرف افتراضي(): الذات { أرجع []; } }
+نفذ<ق> افتراضي لكل اختياري ق { عرف افتراضي(): الذات { أرجع اختياري.لا_شيء(); } }

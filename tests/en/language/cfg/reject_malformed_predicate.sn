@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CFG-MALFORMED
+// نظير: tests/ar/language/cfg/reject_malformed_predicate.sn
+// An option's value is a text literal.
+@@cfg(target_pointer_width = 64)
+def f(): int { return 1; }
+
+def main(): int { return 0; }

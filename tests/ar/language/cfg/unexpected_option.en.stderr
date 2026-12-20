@@ -1,0 +1,13 @@
+warning[SULTANC-CFG-UNEXPECTED]: unexpected configuration name or value
+  --> tests/ar/language/cfg/unexpected_option.sn:8:9..8:34
+   |
+ 8 | @@تكوين(نظام_تشغيل_الهدف = «linx»)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+
+warning[SULTANC-CFG-UNEXPECTED]: unexpected configuration name or value
+  --> tests/ar/language/cfg/unexpected_option.sn:11:9..11:23
+    |
+ 11 | @@تكوين(ميزة = «سريعة»)
+    |         ^^^^^^^^^^^^^^
+    |

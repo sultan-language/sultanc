@@ -1,6 +1,7 @@
 // تشخيص: SULTANC-NAME-UNKNOWN
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/compiler/semantic/selective_imports/unknown_name.sn
 from std.io import definitely_missing;
 
 def main(): int {

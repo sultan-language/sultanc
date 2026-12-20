@@ -11,6 +11,8 @@
 #                 is not the host; they are neither passed nor failed
 #   skipped       tests not executed at all (wrong target, opt-in tests)
 #   executed = passed + failed + compile_only
+#   backend       SULTANC_TEST_BACKEND: the backend the discovered tests
+#                 were built with ("" for the compiler's choice)
 #   seconds       wall time of each stage: runner_build, runner, ispeak
 #   part          SULTANC_TEST_PART: 1, 2 or 3, the part of the suite this run
 #                 covers ("" for all of it); iSpeak is in part 2. CI runs the
@@ -99,6 +101,15 @@ esac
 # SULTANC_TEST_ISPEAK=skip leaves iSpeak out of every module but its own.
 MODULE=${SULTANC_TEST_MODULE:-}
 MODE=${SULTANC_TEST_MODE:-}
+# SULTANC_TEST_BACKEND=native|llvm builds the discovered tests with that
+# backend (tests/runner/common.sn, خلفية_الاختبارات); unset or empty leaves
+# the compiler's choice for the target. CI's language-through-LLVM job sets
+# llvm (.github/ci/plan.py, LLVM_TESTS).
+BACKEND=${SULTANC_TEST_BACKEND:-}
+case "$BACKEND" in
+  ''|native|llvm) ;;
+  *) echo "ci_run.sh: SULTANC_TEST_BACKEND must be native, llvm or empty" >&2; exit 2 ;;
+esac
 
 OUT=build/tests-ci
 RESULT=build/tests-result.json
@@ -228,7 +239,7 @@ done
 cat > "$RESULT" <<EOF
 {"executed": $executed, "passed": $passed, "failed": $failed,
  "skipped": $skipped, "compile_only": $compile_only,
- "target": $(json_string "$TARGET"), "part": $(json_string "$PART"), "module": $(json_string "$MODULE"), "mode": $(json_string "$MODE"), "errors": [$errors_json],
+ "target": $(json_string "$TARGET"), "part": $(json_string "$PART"), "module": $(json_string "$MODULE"), "mode": $(json_string "$MODE"), "backend": $(json_string "$BACKEND"), "errors": [$errors_json],
  "seconds": {"runner_build": $t_runner_build, "runner": $t_runner, "ispeak": $t_ispeak},
  "suites": {"runner": {"built": $runner_built, "exit": $runner_rc, "executed": $r_exec, "passed": $r_pass, "failed": $r_fail, "skipped": $r_skip, "compile_only": $r_compile},
             "ispeak": {"exit": $ispeak_rc, "executed": $i_exec, "passed": $i_pass, "failed": $i_fail, "skipped": $i_skip, "compile_only": $i_compile}}}
@@ -239,7 +250,7 @@ cat "$RESULT"
 # (docs/en/contributing/tests.md, "Timings").
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
-    echo "#### Test time ($TARGET${PART:+, part $PART}${MODULE:+, $MODULE}${MODE:+ ($MODE)})"
+    echo "#### Test time ($TARGET${PART:+, part $PART}${MODULE:+, $MODULE}${MODE:+ ($MODE)}${BACKEND:+, backend $BACKEND})"
     echo
     echo "runner build ${t_runner_build}s, runner ${t_runner}s, iSpeak ${t_ispeak}s"
     if [ -f "$OUT/timings.tsv" ]; then

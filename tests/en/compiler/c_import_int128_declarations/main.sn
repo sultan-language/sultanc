@@ -1,0 +1,27 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_int128_declarations/main.sn
+// __int128, unsigned __int128 and _BitInt(65..128) in declarations: SultanC
+// calls wide.c's functions with i128 and u128 values and reads a record
+// field of 128 bits, and use.c calls them from another .c import. Compiled
+// code keeps each 128-bit value in two words; the public wrappers and the
+// externs convert at the boundary (compiler/jisr/lower.sn, من_تهجئة_جسر), and
+// a _BitInt(100) coming in is brought within its 100 bits.
+import "wide.c";
+import "use.c";
+
+def main(): int {
+    let failure: i32 = use_wide();
+    if (failure != 0) { return failure as int; };
+    let product: i128 = mul_wide(1 << 40, 1 << 40);
+    if (product != 1 << 80) { return 10; };
+    if (high_word(product) != 65536 || high_word(-1) != -1) { return 11; };
+    let top: u128 = 1 << 127;
+    if (add_wide(7, top) != top + 7) { return 12; };
+    let w: wide = make_wide(4);
+    if (w.k != 4 || w.v != 4 << 70) { return 13; };
+    if (sum_wide(w) != 8) { return 14; };
+    if (next_bits(41) != 42) { return 15; };
+    return 42;
+}

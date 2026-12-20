@@ -14,6 +14,8 @@
 استورد compiler.frontend.ast.patterns;
 استورد compiler.frontend.parser.error;
 استورد compiler.frontend.parser.cursor;
+استورد compiler.frontend.parser.macros;
+استورد compiler.frontend.ast.macros;
 استورد compiler.frontend.parser.names;
 استورد compiler.frontend.parser.literals;
 
@@ -553,6 +555,12 @@
     };
     إذا (النوع == رمز.قوس_مربع_يسار()) {
         أرجع حلل_تسلسل_نمط(المصدر, الرموز, المؤشر, البداية);
+    };
+    // A macro call in the place of a pattern (parser/macros.sn).
+    إذا (بداية_نداء_مجمل(الرموز, فهرس_الحالي(المؤشر))) {
+        طابق حلل_نداء_مجمل(الرموز, المؤشر, موضع_مجمل.نمط()) مع
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+        | اختياري.موجود(النداء) -> { أرجع اختياري.موجود(نمط.بدل(النداء.النطاق)); };
     };
     إذا (النوع != رمز.معرف()) {
         ليكن الفئة: فئة_خطأ_نحوي = فئة_خطأ_نحوي.نمط();

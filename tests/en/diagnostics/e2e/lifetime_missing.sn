@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/ar/diagnostics/e2e/lifetime_missing.sn
+// خرج-تشخيص-عربي: lifetime_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_missing.en.stderr
+// A result reference whose lifetime the elision rules cannot give: two
+// parameters have a lifetime each and neither is `self`
+// (docs/en/reference/ownership.md, "Lifetimes").
+def pick(x: &int, y: &int): &int { return x; }
+def main(): int {
+    let a: int = 1;
+    return *pick(&a, &a);
+}

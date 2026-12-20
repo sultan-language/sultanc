@@ -1,0 +1,74 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-wasi
+// خروج: 0
+// خرج-قياسي: 5 4 6 [done]
+// نظير: tests/ar/language/ownership/struct_lifetimes.sn
+// A struct or an enum that holds references declares their lifetimes, and a
+// signature names them as its arguments: `view<'a>` borrows from what `'a`
+// borrows from, and from nothing else (docs/en/reference/ownership.md,
+// "Lifetimes").
+import std.io.print;
+import std.text.number;
+
+struct view<'a> { at: &'a int, copy: int }
+
+impl<'a> view<'a> {
+    // The result has the struct's `'a`, not the lifetime of `self`: it
+    // outlives the view it is read from.
+    def get(self: &Self): &'a int { return self.at; }
+}
+
+enum either<'a> { one of &'a int, none }
+
+// The result is `view<'a>`: it borrows from `x`, never from `y`.
+def make<'a>(x: &'a int, y: &int): view<'a> {
+    let v: view<'a> = { at: x, copy: *y };
+    return v;
+}
+
+def first<'a>(x: &'a int, y: &int): either<'a> { return either.one(x); }
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def keep_view(): int {
+    let a: int = 5;
+    let v: mutable view = make(&a, &a);
+    if (a == 5) {
+        let b: int = 9;
+        v := make(&a, &b);
+    };
+    return *v.at;
+}
+
+def outlive_view(): int {
+    let a: int = 4;
+    let r: mutable &int = &a;
+    if (a == 4) {
+        let v: view = make(&a, &a);
+        r := v.get();
+    };
+    return *r;
+}
+
+def keep_enum(): int {
+    let a: int = 6;
+    let e: mutable either = first(&a, &a);
+    if (a == 6) {
+        let b: int = 1;
+        e := first(&a, &b);
+    };
+    match e with
+    | either.one(r) -> { return *r; }
+    | either.none -> { return 0; };
+}
+
+def main(): int {
+    say(&int_to_text(keep_view()));
+    say(&int_to_text(outlive_view()));
+    say(&int_to_text(keep_enum()));
+    let finished: result int, int = print("[done]");
+    return 0;
+}

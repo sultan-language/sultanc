@@ -1,0 +1,24 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/cfg/target_thread_local.sn
+// `target_thread_local` is set exactly where the target gives each thread its
+// own copy of a `@@thread_local` variable, Linux and macOS among them. Where
+// it is unset the annotation would be rejected, so the program keeps a plain
+// module variable there instead.
+@@cfg(target_thread_local)
+@@thread_local
+let base: mutable int = 40;
+
+@@cfg(not(target_thread_local))
+let base: mutable int = 0;
+
+def main(): int {
+    if (!cfg!(target_thread_local)) { return 1; };
+    let value: mutable int = 0;
+    unsafe {
+        base := base + 2;
+        value := base;
+    }
+    return value;
+}

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/diagnostics/safety/borrow_of_reference_parameter_escape.sn
+// A reference parameter is a local of the function: `&value` points into it,
+// not into what it refers to, so it cannot be returned.
+def outer(value: &int): & &int {
+    return &value;
+}
+
+def main(): int {
+    let n: int = 1;
+    let r: & &int = outer(&n);
+    return 0;
+}

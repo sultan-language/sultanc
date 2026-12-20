@@ -1,0 +1,14 @@
+// اختبار: قبول
+// تشخيص: SULTANC-CFG-UNEXPECTED
+// نظير: tests/ar/language/cfg/unexpected_option.sn
+// خرج-تشخيص-عربي: unexpected_option.ar.stderr
+// خرج-تشخيص-إنجليزي: unexpected_option.en.stderr
+// An option no target, --cfg or --check-cfg declares is a warning, and its
+// predicate is false: a misspelled value, and a feature nothing enables.
+@@cfg(target_os = "linx")
+def f(): int { return 1; }
+
+@@cfg(feature = "fast")
+def g(): int { return 2; }
+
+def main(): int { return 0; }

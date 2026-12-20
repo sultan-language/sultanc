@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
+// نظير: tests/ar/torture/ownership/owned_record_return_move.sn
 struct Holder { text: string, value: int }
 
 def build(): Holder {

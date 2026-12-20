@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: strings
+// نظير: tests/ar/torture/strings/nested_raw_balanced.sn
 def main(): int {
     let first: string = «outer «inner» outer»;
     let second: string = «one «two «three» two» one»;

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-COMPTIME-NON-CONSTANT
+// نظير: tests/en/language/comptime/reject_runtime_value.sn
+عرف قيمة(س: عدد): عدد {
+    أرجع ترجمة س;
+}
+عرف الرئيسية(): عدد {
+    أرجع قيمة(42);
+}

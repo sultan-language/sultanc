@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_read_before_borrowing_call.sn
+// The left operand reads the local while a later call still uses its unique
+// borrow, so the read conflicts with that borrow.
+def bump(r: &mutable int): int { *r := *r + 1; return *r; }
+def main(): int {
+    let n: mutable int = 1;
+    let r: &mutable int = &mutable n;
+    return n + bump(r);
+}

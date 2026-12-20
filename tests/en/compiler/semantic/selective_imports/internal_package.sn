@@ -1,5 +1,6 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/compiler/semantic/selective_imports/internal_package.sn
 from std.internal import anything;
 
 def main(): int {

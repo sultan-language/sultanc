@@ -1,0 +1,54 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// ربط: c
+// خرج-قياسي-ملف: c_variadic_mixed.out
+// نظير: tests/ar/runtime/ffi/c_variadic_mixed.sn
+// A C variadic function called through a call shape (`snprintf...3`, three
+// fixed parameters): integers, pointers and floats mixed in the variadic
+// part, more of each than the argument registers hold, so some travel on
+// the stack (on Apple arm64 every variadic argument does, and System V
+// x86-64 counts the vector registers in AL). The interpreter places them as
+// the compiled call does, so both print the same text.
+import std.io.print;
+import std.io.println;
+import std.text.number;
+import std.text.from_bytes;
+
+@@cfg(target_os = "linux")
+extern "libc.so.6" def format_mixed(
+    out: *mutable u8, size: u64, format: *u8,
+    a: i32, b: *u8, c: f64, d: i64, e: i32, f: f64, g: u32,
+    h1: f64, h2: f64, h3: f64, h4: f64, h5: f64, h6: f64, h7: f64, h8: f64, h9: f64
+): i32 = "snprintf...3";
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def format_mixed(
+    out: *mutable u8, size: u64, format: *u8,
+    a: i32, b: *u8, c: f64, d: i64, e: i32, f: f64, g: u32,
+    h1: f64, h2: f64, h3: f64, h4: f64, h5: f64, h6: f64, h7: f64, h8: f64, h9: f64
+): i32 = "snprintf...3";
+
+def main(): int {
+    let buffer: mutable vector u8 = [];
+    let i: mutable int = 0;
+    while (i < 128) { append(buffer, 0); i := i + 1; }
+    let format: vector u8 = nul_terminated_bytes_from_text("%d|%s|%.2f|%lld|%c|%.3f|%u|%g|%g|%g|%g|%g|%g|%g|%g|%g");
+    let word: vector u8 = nul_terminated_bytes_from_text("hello");
+    let written: mutable i32 = 0;
+    unsafe {
+        written := format_mixed(
+            &mutable buffer[0], 128, &format[0],
+            7, &word[0], 2.5, -12345678901, 120, 0.125, 9,
+            1.5, 2.25, 3.125, 4.0625, 5.5, 6.75, 7.875, 8.5, 9.25
+        );
+    }
+    let text: mutable vector u8 = [];
+    let k: mutable int = 0;
+    while (k < written as int) { append(text, buffer[k]); k := k + 1; }
+    let line: string = from_bytes(&text);
+    print(&line);
+    print(" (");
+    let count: string = int_to_text(written as int);
+    print(&count);
+    println(")");
+    return 0;
+}

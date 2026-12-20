@@ -125,6 +125,7 @@ See [Traits and implementations](../reference/traits.md).
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-BOUND-ASSOCIATED-MISMATCH` | A bound such as I: Iterator<Item = int> fixes an associated type: the type given for I defines it as that type. |
+| `SULTANC-BOUND-CLOSURE-KIND` | A closure changes what it captures (FnMut) or moves it out (FnOnce) only where a function type or call bound of that kind is expected: an Fn may be called through a shared view, any number of times, and an FnMut through a unique one. |
 | `SULTANC-BOUND-MISSING` | A body calls a trait method for a type parameter through its bounds. Add the bound that provides it: def f<T: Shape>(x: &T). |
 | `SULTANC-BOUND-NOT-SATISFIED` | A trait's method is called for a type that implements the trait. Add the impl or call another function. |
 | `SULTANC-BOUND-OVERFLOW` | Proving the bound went through 64 impls without ending, as when an impl requires the bound of a larger type. Simplify the bounds of the impls. |
@@ -133,11 +134,12 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-BOUND-UNSIZED-VALUE` | A type parameter written ?Sized may stand for a type with no size, so its values are used only behind a reference or a box: &T, box T. |
 | `SULTANC-COPY-FIELD-NOT-COPY` | A read copies a Copy value, so every field and payload of a Copy type is Copy. Derive or implement Copy for the member's type, or leave Copy out. |
 | `SULTANC-COPY-WITH-DROP` | A copy of a value that owns memory would share that memory. Implement Clone instead and call clone(&x) for an independent value. |
+| `SULTANC-DERIVE-DEFAULT-VARIANT` | A derived Default on an enum returns one variant, so exactly one variant must be marked @@default, and that variant must have no fields. A record derives Default from the default of each field. |
 | `SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED` | A derived impl reads each member through the trait, so every field and payload implements it. Derive or implement it for the member's type. |
 | `SULTANC-DERIVE-MISSING` | A read copies only a Copy type and moves any other; == of an enum needs Eq and a clone needs Clone. Derive Copy and Clone where copies are meant, Eq where enums are compared, or borrow. |
 | `SULTANC-DERIVE-REQUIRES` | A derived trait may need another: Copy needs Clone. List both, @@derive(Copy, Clone), or implement the other one. |
 | `SULTANC-DERIVE-TARGET` | @@derive generates impls from a declaration's fields or constructors, which only a struct or an enum has. |
-| `SULTANC-DERIVE-UNKNOWN` | @@derive implements a trait from a type's members. It derives Eq, PartialEq, Ord, PartialOrd, Copy, Clone and Debug. |
+| `SULTANC-DERIVE-UNKNOWN` | @@derive implements a trait from a type's members. It derives Eq, PartialEq, Ord, PartialOrd, Copy, Clone, Debug, Default and Hash. |
 | `SULTANC-DROP-EXPLICIT-CALL` | A destructor runs once, where its value is destroyed. Calling drop by name would run it twice. Call release(x) to destroy x early. |
 | `SULTANC-DROP-MOVE-OUT` | A type that implements Drop gives its whole value to its destructor, so no member or payload moves out of it. Borrow the member, clone it, or swap a new value into it. |
 | `SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED` | A dyn type fixes every associated type of its trait and of its supertraits: dyn Source<Item = int>. |
@@ -235,7 +237,7 @@ See [Traits and implementations](../reference/traits.md).
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE` | Owned value moved out of a reference. Borrow it with & or copy it with clone(&value). |
-| `SULTANC-OWNERSHIP-PARTIAL-MOVE` | Moving one owned member out of an aggregate is not allowed. Move or copy the whole value. |
+| `SULTANC-OWNERSHIP-PARTIAL-MOVE` | An element, or a member of one, cannot be moved out of an owned vector on its own. Move the whole vector, clone the element, or take it out with a vector primitive. A member of a struct can be moved out. |
 | `SULTANC-OWNERSHIP-RESOURCE-RELEASED` | The resource is used after it was released. Use it before the release, or do not release it yet. |
 | `SULTANC-OWNERSHIP-USE-AFTER-MOVE` | Value used after move. Find the move in the related spans. |
 | `SULTANC-OWNERSHIP-MERGE-CONFLICT` | A local holds a value on one path and none, moved, released or borrowed differently on another, and the paths join. Give it the same state on every path before the join. |
@@ -246,6 +248,10 @@ See [Traits and implementations](../reference/traits.md).
 | --- | --- |
 | `SULTANC-BORROW-CONFLICT` | A borrow conflicts with another active borrow of the same value. End one borrow first. |
 | `SULTANC-BORROW-REFERENCE-ESCAPE` | A reference outlives the value it points to. Return or store the value instead. |
+| `SULTANC-BORROW-CLOSURE-ESCAPE` | A closure that borrows a local outlives it. Write `move` before `fn` so the closure takes its captures by value. |
+| `SULTANC-LIFETIME-MISSING` | A reference in the result needs a lifetime the elision rules cannot give: name it, and give it to the parameter it borrows from. A reference in a field of a struct or an enum names a lifetime the type declares, or `'static`. |
+| `SULTANC-LIFETIME-UNDECLARED` | A lifetime a type names is declared first in the `<...>` list of the function, the impl, or the struct or enum it is in, or is `'static`. |
+| `SULTANC-LIFETIME-TOO-SHORT` | The function returns what it borrows through a parameter whose lifetimes the signature does not give the result. |
 
 ## Ownership tracking
 
@@ -270,6 +276,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED` | No longer reported: a writable module variable used outside unsafe is SULTANC-SAFETY-MUTABLE-GLOBAL. |
 | `SULTANC-THREAD-CAPTURE-RAW-POINTER` | No longer reported: a spawned closure that captures a raw pointer is SULTANC-THREAD-NOT-SEND. |
 | `SULTANC-THREAD-CAPTURE-REFERENCE` | No longer reported: a spawned closure that captures a borrow is SULTANC-THREAD-BORROW-CAPTURE. |
+| `SULTANC-THREAD-LOCAL-INVALID` | `@@thread_local` marks only a module-level let with a type and an initializer, not external, and with no other annotation: a key when it is not mutable, a thread-local variable when it is. |
 | `SULTANC-THREAD-NOT-SEND` | A value moved to another thread must be Send, and a closure is when all it captures is. A raw pointer is not: wrap it in a type with unsafe impl Send. |
 | `SULTANC-THREAD-NOT-SYNC` | A shared reference used from several threads needs a Sync referent. A type with raw pointers is not Sync unless its author writes unsafe impl Sync. |
 | `SULTANC-THREAD-SCOPE-ESCAPE` | A thread_scope and its scoped_handle values live only inside the scope call, which joins every thread spawned in it before it returns. |
@@ -297,11 +304,35 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-COMPTIME-RESULT-NOT-CONSTANT` | Compile-time code must return a self-contained constant of the expected type. |
 | `SULTANC-COMPTIME-UNSUPPORTED-OPERATION` | Only SultanC functions and supported operations can run at compile time. Move this to runtime. |
 
+## Macros
+
+| Identity | Explanation |
+| --- | --- |
+| `SULTANC-MACRO-DEFINITION` | Each capture in a rule's pattern is `$name: kind` with a known fragment kind, and each repetition `$( ... )` ends with `*`, `+` or `?`. The expansion may only name the pattern's captures, inside as many repetitions as the pattern puts them in, and it may not declare imports. |
+| `SULTANC-MACRO-FRAGMENT` | A capture `$name: kind` takes one whole fragment of its kind. The tokens the call passes here do not parse as that kind. |
+| `SULTANC-MACRO-NO-RULE` | A macro call is matched against the macro's rules in order, and the first rule that matches is expanded. The error points at the token where the closest rule stopped matching and names what it expected there. |
+| `SULTANC-MACRO-RECURSION-LIMIT` | Expansions nest at most 128 levels deep, so a macro that always calls itself again stops here. Give the recursion a rule that ends it. |
+
 ## Annotations
 
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-ANNOTATION-UNSUPPORTED` | This declaration attribute is not supported by the current annotation processor. |
+| `SULTANC-ANNOTATION-INVALID` | @@must_use applies to functions and record or enum types, with an optional string message. @@deprecated applies to functions, types and module values, with an optional string note or since: and note: strings. @@inline, @@inline(always), @@inline(never) and @@cold apply to functions only. Each is written once per declaration. @@repr applies to records and enums: C, transparent (a record with at most one field that takes room, or an enum with one constructor whose payloads are so), packed or packed(N) (records), one of u8 to u64 or i8 to i64 (an enum whose variants fit), and align(N) with N a power of two up to 2^29; transparent goes alone, and align and packed do not go together. On a struct field or an enum constructor only @@deprecated applies, and @@default on the one constructor without fields that an enum deriving Default starts from. @@allow(deprecated, unused_must_use, unknown_lints) turns those warnings off over a declaration, a trait or impl block or a method in one, a statement, or an expression in a list, a call or a struct literal field; no other attribute goes on a statement or an expression, and none goes before a binary expression. |
+| `SULTANC-PACKED-FIELD-REFERENCE` | A record with repr(packed) or repr(packed(N)) lays its fields out with no padding, so a field may sit at an address its type does not allow. Taking a reference to such a field is an error when the field may need more alignment than the packing gives. Copy the field into a local and take the local's reference, or read and write the field by value. |
+| `SULTANC-UNUSED-MUST-USE` | A function or type marked @@must_use returns a value the caller is expected to use. Use the result, or bind it to a name if it is not needed. |
+| `SULTANC-UNKNOWN-LINT` | An @@allow names lints to turn off: deprecated, unused_must_use and unknown_lints. A name that is none of these turns nothing off, and the other names in the list still apply. Check its spelling, or remove it. @@allow(unknown_lints) turns this warning off. |
+| `SULTANC-DEPRECATED` | The item is marked @@deprecated: it may be removed or changed later. The note, when given, names what to use instead. |
+
+## Conditional compilation
+
+| Identity | Explanation |
+| --- | --- |
+| `SULTANC-CFG-PREDICATE` | A predicate with arguments is all(...), any(...) or not(...). An option is a name, or a name = "value". |
+| `SULTANC-CFG-MALFORMED` | A predicate is a name, name = "value", true, false, all(...), any(...) or not(one predicate). cfg takes one predicate; cfg_attr takes a predicate and then attributes. |
+| `SULTANC-CFG-REMOVAL` | A false cfg removes a statement, an item, a member, a match arm, or an element of a vector, tuple or call. A parenthesized expression is one value: put the cfg on the statement or element that holds it. |
+| `SULTANC-CFG-UNEXPECTED` | The name or value is not one the target, the command line (--cfg) or --check-cfg declares, so the predicate is false. Check its spelling, or declare it with --check-cfg. |
+| `SULTANC-CFG-SELECT-NONE` | A cfg_select! is the body of its first arm whose predicate holds. Add an arm for this configuration, or a last `_ -> { ... }` arm for every other one. |
 
 ## The entry point
 
@@ -326,7 +357,7 @@ See [Traits and implementations](../reference/traits.md).
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-EXTERN-SYMBOL-CONFLICT` | Every external declaration of one linker symbol must declare the same parameter and result types. Keep one extern for the symbol and reach other shapes through ordinary functions. |
+| `SULTANC-EXTERN-SYMBOL-CONFLICT` | Every external declaration of one linker symbol must declare the same parameter and result types, and external data one type. Keep one extern for the symbol and reach other shapes through ordinary functions. |
 
 ## Module variables
 
@@ -346,6 +377,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-C-DUPLICATE-CASE` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-DUPLICATE-MACRO-PARAMETER` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-ERROR-DIRECTIVE` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
+| `SULTANC-C-FUNCTION-BODY-UNTRANSLATED` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-HOST-HEADERS` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-INCLUDE-DEPTH` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-INCLUDE-NOT-FOUND` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |

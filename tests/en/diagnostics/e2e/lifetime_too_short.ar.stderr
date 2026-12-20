@@ -1,0 +1,6 @@
+خطأ[SULTANC-LIFETIME-TOO-SHORT]: قد لا تدوم فترة الحياة بما يكفي — المعامل هو ⁨`y`⁩. يستعير الناتج من معامل لا يعطي التوقيع الناتج فترة حياته.
+  --> tests/en/diagnostics/e2e/lifetime_too_short.sn:9:31..9:41
+   |
+ 9 | def first<'a, 'b>(x: &'a int, y: &'b int): &'a int { return y; }
+   |                               ^^^^^^^^^^
+   |

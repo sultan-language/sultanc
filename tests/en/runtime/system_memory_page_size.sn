@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
+// نظير: tests/ar/runtime/system_memory_page_size.sn
 import std.memory.system;
 def main(): i32 {
     let page: uint = page_size();

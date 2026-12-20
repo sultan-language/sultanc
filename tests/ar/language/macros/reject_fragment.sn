@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-FRAGMENT
+// نظير: tests/en/language/macros/reject_fragment.sn
+// لا يبدأ `+` نوعا.
+مجمل بحجم {
+    ($ن: نوع) -> { 0 };
+}
+
+عرف الرئيسية(): عدد { أرجع بحجم!(+); }

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/compiler/semantic/selective_imports/internal_package.sn
+من المكتبة.داخلي استورد أي_شيء;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-CLOSURE-KIND
+// نظير: tests/ar/language/closures/reject_closure_kind_mismatch.sn
+// A closure that changes a capture is only FnMut, so it cannot be passed
+// where Fn is expected.
+def apply<F>(f: F): int where F: Fn(): int { return f(); }
+def main(): int {
+    let n: mutable int = 0;
+    return apply(fn(): int -> match 0 with | _ -> { n := n + 1; n });
+}

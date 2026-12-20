@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-UNDECLARED
+// نظير: tests/ar/diagnostics/e2e/lifetime_struct_undeclared.sn
+// خرج-تشخيص-عربي: lifetime_struct_undeclared.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_struct_undeclared.en.stderr
+// A field names a lifetime its struct does not declare
+// (docs/en/reference/ownership.md, "Lifetimes").
+struct view<'a> { at: &'b int }
+def main(): int { return 0; }

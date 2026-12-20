@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-CALL-ARGUMENT-COUNT-MISMATCH
+// نظير: tests/en/language/comptime/reject_decorator_signature.sn
+عرف خاطئة(د: دالة(عدد): عدد): عدد { أرجع 0; }
+
+@خاطئة
+عرف ه(س: عدد): عدد { أرجع س; }
+
+عرف الرئيسية(): عدد { أرجع ه(1); }

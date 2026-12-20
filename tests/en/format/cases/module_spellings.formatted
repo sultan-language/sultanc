@@ -1,0 +1,10 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: module_spellings.formatted
+// نظير: tests/ar/format/cases/module_spellings.sn
+// A module's spelling is a name on disk, not a word of the language: one
+// spelled like a renamed keyword (`وقت_الترجمة`, now `ترجمة`) is formatted,
+// not refused, in a plain declaration, after other spellings and in a
+// re-export.
+module compile_time { ar: وقت_الترجمة };
+module loops { fr: boucles, ar: اخرج_من_حلقة };
+module again = alloc.error.compile_time { ar: وقت_الترجمة };

@@ -1,0 +1,9 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: module_declarations.formatted
+// نظير: tests/ar/format/cases/module_declarations.sn
+// The module declarations of a folder's root file: one per line, single
+// spaces, and what follows a declaration's `;` starts a new line; a comment
+// after it stays on its line.
+module first { ar: أول, fr: premier };
+module second { ar: ثان };   // after a declaration
+module third = first.inner { ar: ثالث };

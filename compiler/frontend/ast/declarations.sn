@@ -19,6 +19,92 @@
     عند_التعريف: منطقي
 }
 
+// The built-in attributes with arguments or effects past the frontend
+// (frontend/annotations/definition_decorators.sn reads them off the
+// declaration). `@@must_use` (`@@يجب_استعماله`): a call whose result is
+// discarded is warned about, with the message رسالة_الاستعمال (empty: none).
+// `@@deprecated` (`@@مهمل`): each use of the item is warned about, with the
+// version إصدار_الإهمال and the note ملاحظة_الإهمال (each empty when not
+// given). التضمين: 0 none, 1 `@@inline` (`@@ضمّن`), 2 `@@inline(always)`,
+// 3 `@@inline(never)`; بارد: `@@cold` (`@@بارد`), read by the inliner and
+// block placement through برنامج_مسير.سمات_تحسين_الدوال. التمثيل: the
+// `@@repr(...)` (`@@تمثيل(...)`) of a record or enum (تمثيل_تصريح), which
+// the Type pass records for the layout. الخاطئة: the spans
+// of built-in attributes written on a declaration they do not apply to or
+// with arguments they do not take, which the Type pass reports
+// (SULTANC-ANNOTATION-INVALID).
+// The layout a record or enum asks for with `@@repr(...)`
+// (docs/en/reference/type-system.md, "Type layout"): مكتوب when it has one. سي: `C`
+// (`سي`), the C layout; شفاف: `transparent` (`شفاف`), the layout and ABI of
+// its one field; بتات_الوسم: 8, 16, 32 or 64 for `u8`…`u64`/`i8`…`i64`
+// (`ط8`…`ص64`), the tag's integer (0: none), وسم_بإشارة when signed;
+// المحاذاة: `align(N)` (`محاذاة(N)`), the least alignment (0: none);
+// التعبئة: `packed` (`معبأ`, 1) or `packed(N)`, the most alignment of each
+// field (0: none). Several `@@repr` add up: the largest alignment and the
+// smallest packing win. النطاق: the last `@@repr` written.
+@@اشتق(نسخ، استنساخ)
+عام بنية تمثيل_تصريح {
+    مكتوب: منطقي,
+    النطاق: نطاق,
+    سي: منطقي,
+    شفاف: منطقي,
+    بتات_الوسم: طبيعي,
+    وسم_بإشارة: منطقي,
+    المحاذاة: طبيعي,
+    التعبئة: طبيعي
+}
+
+عام عرف تمثيل_تصريح_فارغ(): تمثيل_تصريح {
+    ليكن الناتج: تمثيل_تصريح = {
+        مكتوب: خطأ, النطاق: نطاق_فارغ(), سي: خطأ, شفاف: خطأ, بتات_الوسم: 0, وسم_بإشارة: خطأ, المحاذاة: 0, التعبئة: 0
+    };
+    أرجع الناتج;
+}
+
+@@اشتق(استنساخ)
+عام بنية سمات_مدمجة_تصريح {
+    يجب_استعماله: منطقي,
+    رسالة_الاستعمال: متجه ط8,
+    مهمل: منطقي,
+    إصدار_الإهمال: متجه ط8,
+    ملاحظة_الإهمال: متجه ط8,
+    التضمين: ط8,
+    بارد: منطقي,
+    التمثيل: تمثيل_تصريح,
+    الخاطئة: متجه نطاق
+}
+
+عام عرف سمات_مدمجة_فارغة(): سمات_مدمجة_تصريح {
+    ليكن بلا_بايتات: متجه ط8 = [];
+    ليكن بلا_بايتات_2: متجه ط8 = [];
+    ليكن بلا_بايتات_3: متجه ط8 = [];
+    ليكن بلا_نطاقات: متجه نطاق = [];
+    ليكن الناتج: سمات_مدمجة_تصريح = {
+        يجب_استعماله: خطأ, رسالة_الاستعمال: بلا_بايتات, مهمل: خطأ, إصدار_الإهمال: بلا_بايتات_2,
+        ملاحظة_الإهمال: بلا_بايتات_3, التضمين: 0, بارد: خطأ, التمثيل: تمثيل_تصريح_فارغ(),
+        الخاطئة: بلا_نطاقات
+    };
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_سمات_مدمجة(القيمة: &سمات_مدمجة_تصريح): سمات_مدمجة_تصريح {
+    ليكن الخاطئة: متغير متجه نطاق = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*القيمة).الخاطئة) مثل طبيعي)) { ألحق(الخاطئة, (*القيمة).الخاطئة[ف]); ف := ف + 1; }
+    ليكن الناتج: سمات_مدمجة_تصريح = {
+        يجب_استعماله: (*القيمة).يجب_استعماله,
+        رسالة_الاستعمال: انسخ_بايتات(&(*القيمة).رسالة_الاستعمال),
+        مهمل: (*القيمة).مهمل,
+        إصدار_الإهمال: انسخ_بايتات(&(*القيمة).إصدار_الإهمال),
+        ملاحظة_الإهمال: انسخ_بايتات(&(*القيمة).ملاحظة_الإهمال),
+        التضمين: (*القيمة).التضمين,
+        بارد: (*القيمة).بارد,
+        التمثيل: (*القيمة).التمثيل,
+        الخاطئة: الخاطئة
+    };
+    أرجع الناتج;
+}
+
 @@اشتق(استنساخ)
 عام بنية معامل {
     الاسم: اسم,
@@ -88,7 +174,47 @@
     // borrows the ownership analysis holds to the end of the function that
     // owns the scope handle (frontend/annotations/definition_decorators.sn,
     // ssf/ownership_legality.sn).
-    إطلاق_محدود: منطقي
+    إطلاق_محدود: منطقي,
+    // `@@must_use`, `@@deprecated`, `@@inline`, `@@cold` (سمات_مدمجة_تصريح).
+    المدمجة: سمات_مدمجة_تصريح,
+    // `<'a, 'b, T>`: the lifetime parameters (`'a`), in source order, and
+    // what the signature says of its lifetimes (parser/lifetime_elision.sn).
+    فترات_الحياة: متجه نطاق,
+    ملخص_الفترات: ملخص_فترات_حياة
+}
+
+// What a signature says of lifetimes, with the elision rules applied
+// (parser/lifetime_elision.sn): غير_المربوطة has bit i set when parameter i
+// has lifetimes and none of them is one the result has, so what it borrows
+// never reaches the result; بمعامل_نوع has bit i set when parameter i also
+// names a type parameter the result names, whose own lifetimes may. Bits
+// past 63 stay clear. الخطأ: 0 none, 1 a lifetime no parameter list
+// declares, 2 a result lifetime the elision rules cannot give, at
+// نطاق_الخطأ.
+@@اشتق(نسخ، استنساخ)
+عام بنية ملخص_فترات_حياة {
+    غير_المربوطة: ط64,
+    بمعامل_نوع: ط64,
+    الخطأ: ط8,
+    نطاق_الخطأ: نطاق
+}
+
+عام عرف ملخص_فترات_حياة_فارغ(): ملخص_فترات_حياة {
+    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, الخطأ: 0, نطاق_الخطأ: نطاق_فارغ() };
+    أرجع الناتج;
+}
+
+// Whether bit الفهرس of a parameter mask is set.
+عام عرف بت_معامل_فترات(القناع: ط64, الفهرس: طبيعي): منطقي {
+    إذا (الفهرس >= 64) { أرجع خطأ; };
+    أرجع ((القناع >> (الفهرس مثل ط64)) & 1) == 1;
+}
+
+// Whether nothing parameter الفهرس borrows may reach the result: none of its
+// lifetimes is the result's, and it names no type parameter the result
+// names.
+عام عرف معامل_منفصل_عن_الناتج(الملخص: &ملخص_فترات_حياة, الفهرس: طبيعي): منطقي {
+    أرجع بت_معامل_فترات((*الملخص).غير_المربوطة, الفهرس) && !بت_معامل_فترات((*الملخص).بمعامل_نوع, الفهرس);
 }
 
 // `T: B + C`, inline in a type parameter list or in a `where` (`حيث`)
@@ -119,15 +245,63 @@
     علني: منطقي
 }
 
+// Annotations written before a statement or an expression, `@@allow(...)`
+// (parser/expressions.sn, حلل_سمات_موضع): the span of what they precede,
+// and whether that place takes attributes (a binary or range expression
+// does not).
+@@اشتق(استنساخ)
+عام بنية سمات_موضع {
+    النطاق: نطاق,
+    السمات: متجه سمة_تصريح,
+    صالح: منطقي
+}
+
+// Where `@@allow(...)` (`@@اسمح`) turns warnings off: the span of the
+// declaration, statement or expression it is written on, and the lints it
+// names: `deprecated` (`مهمل`, SULTANC-DEPRECATED), `unused_must_use`
+// (`ناتج_غير_مستعمل`, SULTANC-UNUSED-MUST-USE) and `unknown_lints`
+// (`لوائح_مجهولة`, SULTANC-UNKNOWN-LINT).
+@@اشتق(نسخ، استنساخ)
+عام بنية سماح_موضع {
+    النطاق: نطاق,
+    مهمل: منطقي,
+    ناتج: منطقي,
+    مجهولة: منطقي
+}
+
+// The built-in attributes of a record's field or an enum's constructor
+// (frontend/annotations/definition_decorators.sn reads them off السمات):
+// `@@deprecated` (`@@مهمل`), with its version and note as a declaration's,
+// and, on a constructor of an enum that derives Default, `@@default`
+// (`@@افتراضي`).
+@@اشتق(استنساخ)
+عام بنية سمات_عضو {
+    مهمل: منطقي,
+    إصدار_الإهمال: متجه ط8,
+    ملاحظة_الإهمال: متجه ط8,
+    افتراضي: منطقي
+}
+
+عام عرف سمات_عضو_فارغة(): سمات_عضو {
+    ليكن الناتج: سمات_عضو = { مهمل: خطأ, إصدار_الإهمال: [], ملاحظة_الإهمال: [], افتراضي: خطأ };
+    أرجع الناتج;
+}
+
+// السمات: the annotations written before the member, as the parser read
+// them; المدمجة: the built-in ones among them, once read.
 @@اشتق(استنساخ)
 عام بنية حقل_نوع {
     الاسم: اسم,
-    النوع: نوع_تركيبي
+    النوع: نوع_تركيبي,
+    السمات: متجه سمة_تصريح,
+    المدمجة: سمات_عضو
 }
 @@اشتق(استنساخ)
 عام بنية منشئ_نوع {
     الاسم: اسم,
-    الحمولات: متجه نوع_تركيبي
+    الحمولات: متجه نوع_تركيبي,
+    السمات: متجه سمة_تصريح,
+    المدمجة: سمات_عضو
 }
 
 @@اشتق(استنساخ)
@@ -149,7 +323,14 @@
     معاملات_النوع: متجه اسم,
     علني: منطقي,
     السمات: متجه سمة_تصريح,
-    الشكل: شكل_تصريح_نوع
+    الشكل: شكل_تصريح_نوع,
+    // `@@must_use` and `@@deprecated` (سمات_مدمجة_تصريح).
+    المدمجة: سمات_مدمجة_تصريح,
+    // `struct S<'a, T>`: the lifetime parameters, and what its fields'
+    // lifetimes break (parser/lifetime_elision.sn; only الخطأ and
+    // نطاق_الخطأ are set).
+    فترات_الحياة: متجه نطاق,
+    خطأ_الفترات: ملخص_فترات_حياة
 }
 
 // A method of a trait (`trait Shape { def area(self: &Self): f64; }`): its
@@ -252,7 +433,13 @@
     النوع: نوع_تركيبي,
     علني: منطقي,
     السمات: متجه سمة_تصريح,
-    التهيئة: تهيئة_قيمة_عليا
+    التهيئة: تهيئة_قيمة_عليا,
+    // `@@deprecated` (سمات_مدمجة_تصريح).
+    المدمجة: سمات_مدمجة_تصريح,
+    // Storage of a `@@thread_local` key (frontend/annotations/thread_local.sn):
+    // a writable module variable each thread has its own copy of. Only the
+    // expansion sets it; the source has no spelling for it.
+    محلي_الخيط: منطقي
 }
 
 // Deep copies of owned values (one per Type; read the source through a
@@ -278,7 +465,10 @@
         المالك: (*القيمة).المالك,
         قالب_ذات: (*القيمة).قالب_ذات,
         قيود_النوع: انسخ_مملوكا_متجه_قيد_نوع_مصدري(&(*القيمة).قيود_النوع),
-        إطلاق_محدود: (*القيمة).إطلاق_محدود
+        إطلاق_محدود: (*القيمة).إطلاق_محدود,
+        المدمجة: انسخ_مملوكا_سمات_مدمجة(&(*القيمة).المدمجة),
+        فترات_الحياة: استنسخ(&(*القيمة).فترات_الحياة),
+        ملخص_الفترات: (*القيمة).ملخص_الفترات
     };
     أرجع الناتج;
 }
@@ -334,7 +524,10 @@
         معاملات_النوع: انسخ_مملوكا_متجه_اسم(&(*القيمة).معاملات_النوع),
         علني: (*القيمة).علني,
         السمات: انسخ_مملوكا_متجه_سمة_تصريح(&(*القيمة).السمات),
-        الشكل: انسخ_مملوكا_شكل_تصريح_نوع(&(*القيمة).الشكل)
+        الشكل: انسخ_مملوكا_شكل_تصريح_نوع(&(*القيمة).الشكل),
+        المدمجة: انسخ_مملوكا_سمات_مدمجة(&(*القيمة).المدمجة),
+        فترات_الحياة: استنسخ(&(*القيمة).فترات_الحياة),
+        خطأ_الفترات: (*القيمة).خطأ_الفترات
     };
     أرجع الناتج;
 }
@@ -361,7 +554,9 @@
 عام عرف انسخ_مملوكا_حقل_نوع(القيمة: &حقل_نوع): حقل_نوع {
     ليكن الناتج: حقل_نوع = {
         الاسم: (*القيمة).الاسم,
-        النوع: انسخ_مملوكا_نوع_تركيبي(&(*القيمة).النوع)
+        النوع: انسخ_مملوكا_نوع_تركيبي(&(*القيمة).النوع),
+        السمات: انسخ_مملوكا_متجه_سمة_تصريح(&(*القيمة).السمات),
+        المدمجة: استنسخ(&(*القيمة).المدمجة)
     };
     أرجع الناتج;
 }
@@ -380,7 +575,9 @@
 عام عرف انسخ_مملوكا_منشئ_نوع(القيمة: &منشئ_نوع): منشئ_نوع {
     ليكن الناتج: منشئ_نوع = {
         الاسم: (*القيمة).الاسم,
-        الحمولات: انسخ_مملوكا_متجه_نوع_تركيبي(&(*القيمة).الحمولات)
+        الحمولات: انسخ_مملوكا_متجه_نوع_تركيبي(&(*القيمة).الحمولات),
+        السمات: انسخ_مملوكا_متجه_سمة_تصريح(&(*القيمة).السمات),
+        المدمجة: استنسخ(&(*القيمة).المدمجة)
     };
     أرجع الناتج;
 }
@@ -392,7 +589,9 @@
         النوع: انسخ_مملوكا_نوع_تركيبي(&(*القيمة).النوع),
         علني: (*القيمة).علني,
         السمات: انسخ_مملوكا_متجه_سمة_تصريح(&(*القيمة).السمات),
-        التهيئة: انسخ_مملوكا_تهيئة_قيمة_عليا(&(*القيمة).التهيئة)
+        التهيئة: انسخ_مملوكا_تهيئة_قيمة_عليا(&(*القيمة).التهيئة),
+        المدمجة: انسخ_مملوكا_سمات_مدمجة(&(*القيمة).المدمجة),
+        محلي_الخيط: (*القيمة).محلي_الخيط
     };
     أرجع الناتج;
 }

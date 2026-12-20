@@ -1,0 +1,64 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [use] arm 11 take 12 end [tuple] arm 22 end 21 [nested] arm 32 take 33 end 31 [done]
+// نظير: tests/ar/language/destructors/match_member_moves.sn
+// A match arm that binds members of a local's records and tuples by move
+// moves only those members: the local is partially moved, its other members
+// can still be used after the match, and those still held are destroyed where
+// the local's scope ends (docs/en/reference/ownership.md, "Destruction").
+import std.io.print;
+import std.text.number;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct pair { a: noisy, b: noisy }
+struct nest { inner: pair, c: noisy }
+
+def take(n: noisy): unit { say("take"); }
+
+def make(x: int): pair { return { a: { id: x + 1 }, b: { id: x + 2 } }; }
+
+// The member left in the local is moved on after the match.
+def use_rest(): unit {
+    say("[use]");
+    let p: pair = make(10);
+    match p with
+    | { a: kept, b: _ } -> { say("arm"); };
+    take(p.b);
+    say("end");
+}
+
+// A tuple's other element stays in the local until its scope ends.
+def tuple_rest(): unit {
+    say("[tuple]");
+    let t: (noisy, noisy) = ({ id: 21 }, { id: 22 });
+    match t with
+    | (_, second) -> { say("arm"); };
+    say("end");
+}
+
+// A member of a member: the rest of the outer record stays usable.
+def nested_rest(): unit {
+    say("[nested]");
+    let n: nest = { inner: make(30), c: { id: 33 } };
+    match n with
+    | { inner: { a: _, b: kept }, c: _ } -> { say("arm"); };
+    take(n.c);
+    say("end");
+}
+
+def main(): int {
+    use_rest();
+    tuple_rest();
+    nested_rest();
+    let finished: result int, int = print("[done]");
+    return 0;
+}

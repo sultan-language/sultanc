@@ -1,0 +1,52 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [tuple] arm 11 arm 12 end [record] arm 21 five end [done]
+// نظير: tests/ar/language/destructors/match_after_member_move.sn
+// A match over a local reads only the members its arms test, copy or move,
+// so a second match on a local a member of which moved out is legal while
+// its arms read none of the moved members (docs/en/reference/ownership.md,
+// "Partial moves").
+import std.io.print;
+import std.text.number;
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct counted { a: noisy, n: int }
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+// The second match moves the element the first one left.
+def tuple_again(): unit {
+    say("[tuple]");
+    let t: (noisy, noisy) = ({ id: 11 }, { id: 12 });
+    match t with
+    | (a, _) -> { say("arm"); };
+    match t with
+    | (_, b) -> { say("arm"); };
+    say("end");
+}
+
+// The second match compares a member that was never moved.
+def record_again(): unit {
+    say("[record]");
+    let p: counted = { a: { id: 21 }, n: 5 };
+    match p with
+    | { a: x, n: _ } -> { say("arm"); };
+    match p with
+    | { a: _, n: 5 } -> { say("five"); }
+    | _ -> { say("other"); };
+    say("end");
+}
+
+def main(): int {
+    tuple_again();
+    record_again();
+    let finished: result int, int = print("[done]");
+    return 0;
+}

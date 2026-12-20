@@ -6,14 +6,15 @@
 // parameter is a موقع_مصدر, which callers do not pass; the call passes its
 // own place (inside another marked function, the location that function
 // received). الملف refers to the path text the compiler stores once per
-// file, so a موقع_مصدر is a plain value: copying it costs nothing.
-عام بنية موقع_مصدر {
-    الملف: &نصي,
+// file, for `'a` (`'static` in every place the compiler makes), so a
+// موقع_مصدر is a plain value: copying it costs nothing.
+عام بنية موقع_مصدر<'a> {
+    الملف: &'a نصي,
     // 1-based line and column (the column counts characters).
     السطر: طبيعي,
     العمود: طبيعي
 }
-عام نوع source_location = موقع_مصدر;
+عام نوع source_location<'a> = موقع_مصدر<'a>;
 
 // `<file>:<line>:<column>`, as a diagnostic's `-->` line shows a place.
 عام عرف نص_موقع_مصدر(الموقع: &موقع_مصدر): نص {

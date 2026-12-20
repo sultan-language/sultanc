@@ -1,0 +1,6 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/en/diagnostics/syntax/reject_link_clause_without_library.sn
+// بند الربط يسمي مكتبة واحدة على الأقل، حرفيا نصيا.
+استورد "math.h" اربط;
+عرف الرئيسية(): عدد { أرجع 0; }

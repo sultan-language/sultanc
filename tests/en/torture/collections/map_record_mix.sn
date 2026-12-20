@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: collections
+// نظير: tests/ar/torture/collections/map_record_mix.sn
 from std.collections import map, new_map, map_insert, map_get;
 
 @@derive(Copy, Clone)

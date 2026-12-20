@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 6
+// نظير: tests/ar/language/macros/quote_count.sn
+// A quote is the tokens it holds, with `$n` the tokens of n:
+// f ( 5 , 5 ) is six tokens.
+from std.meta.syntax import tokens;
+
+def main(): int {
+    let n: int = 5;
+    let t: tokens = quote { f($n, $n) };
+    return t.count() as int;
+}

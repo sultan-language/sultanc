@@ -1,0 +1,26 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_objects_between_imports/main.sn
+// Objects shared between .c imports: data.c defines an array, a record, a
+// 128-bit integer, a scalar and a thread-local object, and use.c reads,
+// writes and takes the address of each through its extern declaration. The
+// defining file exports a getter for each object's address, and the using
+// file reaches the object through it (compiler/jisr/lower.sn,
+// اكتب_مداخل_الكائنات_جسر); the thread-local one stays one per thread.
+import "data.c";
+import "use.c";
+
+def main(): int {
+    let failure: i32 = use_objects();
+    if (failure != 0) { return failure as int; };
+    if (table_last() != 30) { return 10; };
+    if (origin_y() != 50) { return 11; };
+    if (big_top() != 4) { return 12; };
+    if (read_counter() != 10) { return 13; };
+    if (read_per_thread() != 21) { return 14; };
+    // Only data.c declares counter for SultanC: use.c's extern declaration
+    // names data.c's object.
+    unsafe { if (counter != 10) { return 15; }; };
+    return 42;
+}

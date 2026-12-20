@@ -1,0 +1,5 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/en/frontend/parser/negative/malformed_match_arm.sn
+تعداد ت { أ، ب بنوع عدد }
+عرف الرئيسية(القيمة: ت): عدد { طابق القيمة مع | ت.أ => { أرجع 1; } | ت.ب(س) -> { أرجع س; }; }

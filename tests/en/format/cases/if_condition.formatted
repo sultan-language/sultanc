@@ -1,0 +1,18 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: if_condition.formatted
+// نظير: tests/ar/format/cases/if_condition.sn
+// The `)` that closes the condition of `if` ends no operand: a `-`, `*` or
+// `&` after it is a prefix of the branch, and a `(` or `[` after it starts
+// the branch, not a call or an index. A guard's `if` takes any expression,
+// where a parenthesis ends an operand.
+def sign(n: int, r: &int): int {
+    let a: int = if (n > 0) -1 else 1;
+    let b: int = if (n > 0) -1 else 1;
+    let c: int = if (n > 0) *r else 0;
+    let d: int = if (n > 0) (n) else [n][0];
+    let e: int = match n with | m if (m) - 1 > 0 -> 1 | _ -> 0;
+    return a + b + c + d + e + (n) - 1;
+}
+def main(): int {
+    return sign(2, &3);
+}

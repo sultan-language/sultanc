@@ -4,7 +4,6 @@
 استورد compiler.interpreter.execution.host_externs_generated;
 استورد compiler.interpreter.execution.host_dynamic;
 استورد compiler.interpreter.memory.host;
-استورد compiler.msir.intermediate_representation.type;
 
 // What `sultanc run` cannot do in the interpreter, so that the driver builds
 // and runs the program as an executable instead (or, on a host that cannot
@@ -13,37 +12,34 @@
 // A FreeBSD host has no kernel bridge for the interpreter (its system call
 // numbers and thread start are not the ones it speaks): `sultanc run`
 // builds and runs every program as an executable there.
-إذا (الهدف.المنصة == «freebsd») {
-    عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع صواب; }
-}
-إذا (الهدف.المنصة != «freebsd») {
-    عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع خطأ; }
-}
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع صواب; }
+@@تكوين(ليس(نظام_تشغيل_الهدف = «freebsd»))
+عرف مضيف_بتنفيذي_فقط_مفسر(): منطقي { أرجع خطأ; }
 
 // A WASI host (the wasm32-wasi compiler under a WASI runtime or a browser
 // shim) can neither build nor start a process: `sultanc run` never takes the
 // executable route there; the driver reports SULTANC-RUN-NEEDS-PROCESS for
 // a program only an executable runs.
-إذا (الهدف.المنصة == «wasi») {
-    عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع صواب; }
-}
-إذا (الهدف.المنصة != «wasi») {
-    عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع خطأ; }
-}
+@@تكوين(نظام_تشغيل_الهدف = «wasi»)
+عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع صواب; }
+@@تكوين(ليس(نظام_تشغيل_الهدف = «wasi»))
+عام عرف مضيف_بلا_عمليات_مفسر(): منطقي { أرجع خطأ; }
 
 // The first of the program's C functions (its externs) that only an
-// executable can call, by link name: a variadic one (the interpreter's call
-// bridge passes fixed arguments only), a call at a machine address, or one
-// neither the host table answers (host_externs_generated.sn: std's own
-// externs on Windows, macOS and WASI, called without a dynamic loader) nor
-// a dynamic loader can find (a static compiler has none: host_dynamic.sn).
-// A function defined `@@c_abi` is called by C at its machine address (a
-// callback): «@@c_abi» stands for it. لا_شيء when the interpreter calls
-// them all.
-// On a host whose memory programs run on (memory/host.sn), the register
-// loop takes callbacks (C calls a `@@c_abi` function through a pool of host
-// C entries, eval.sn), calls at addresses, and the variadic calls its host's
-// convention passes as prototyped ones (متغيرة_مقبولة_مفسر).
+// executable can call, by link name: on a host whose memory programs do not
+// run on (memory/host.sn), a variadic call shape or a call at a machine
+// address; anywhere, one neither the host table answers
+// (host_externs_generated.sn: std's own externs on Windows, macOS and WASI,
+// called without a dynamic loader) nor a dynamic loader can find (a static
+// compiler has none: host_dynamic.sn). A function defined `@@c_abi` is
+// called by C at its machine address (a callback): «@@c_abi» stands for it
+// where programs do not run on the host's memory. لا_شيء when the
+// interpreter calls them all.
+// On a host whose memory programs run on, the register loop takes
+// callbacks (C calls a `@@c_abi` function through a pool of host C entries,
+// eval.sn), calls at addresses and variadic calls, placed as the compiled
+// call places them (host_dynamic.sn).
 عام عرف خارجية_تلزم_تنفيذيا_مفسر(البرنامج: &برنامج_مسير): اختياري متجه ط8 {
     ليكن المحرك: منطقي = محرك_المضيف_متاح();
     ليكن ك: متغير طبيعي = 0;
@@ -60,10 +56,8 @@
     طالما (ف < العدد) {
         ليكن الخارجية: &دالة_خارجية_مسير = &(*البرنامج).الدوال_الخارجية[ف];
         طابق (*الخارجية).المعاملات_الثابتة مع
-        | اختياري.موجود(الثابتة) -> {
-            إذا (!المحرك || !متغيرة_مقبولة_مفسر(البرنامج, الخارجية, الثابتة)) {
-                أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم));
-            };
+        | اختياري.موجود(_) -> {
+            إذا (!المحرك) { أرجع اختياري.موجود(انسخ_بايتات(&(*الخارجية).الاسم)); };
         }
         | اختياري.لا_شيء -> { };
         // A call at a machine address (Jisr's call through a C function
@@ -81,47 +75,6 @@
         ف := ف + 1;
     }
     أرجع اختياري.لا_شيء();
-}
-
-// Whether one of the shape's parameters after its fixed ones is a float.
-عرف متغيرة_عائمة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
-    ليكن ف: متغير طبيعي = الثابتة;
-    طالما (ف < (الطول((*الخارجية).المعاملات) مثل طبيعي)) {
-        طابق موضع_نوع_مسير_للواجهة(&(*البرنامج).الأنواع, (*الخارجية).المعاملات[ف].القيمة مثل طبيعي) مع
-        | اختياري.موجود(م) -> {
-            إذا (م < (الطول((*البرنامج).الأنواع.الأنواع) مثل طبيعي)) {
-                طابق (*البرنامج).الأنواع.الأنواع[م] مع
-                | نوع_مسير.عائم(_) -> { أرجع صواب; }
-                | _ -> { };
-            };
-        }
-        | اختياري.لا_شيء -> { };
-        ف := ف + 1;
-    }
-    أرجع خطأ;
-}
-
-// Whether the register loop's call bridge passes a variadic shape's
-// arguments as the host's convention wants them. Apple arm64 puts variadic
-// arguments on the stack, and System V x86-64 a variadic float in a vector
-// register counted in AL; the bridge's register image does neither, so
-// those calls run in an executable. Windows x64 (positional, a float copied
-// to its integer register by the call primitive), Windows on Arm (x
-// registers, calls.sn أصناف_متغيرة_مضيف) and Linux AArch64 (AAPCS64: as
-// prototyped) are passed as they are.
-إذا (الهدف.المنصة == «macos» && الهدف.المعمارية == «aarch64») {
-    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
-        أرجع (الطول((*الخارجية).المعاملات) مثل طبيعي) <= الثابتة;
-    }
-}
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «macos») && الهدف.المعمارية == «x86_64») {
-    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي {
-        أرجع !متغيرة_عائمة_مفسر(البرنامج, الخارجية, الثابتة);
-    }
-}
-إذا (!(الهدف.المنصة == «macos» && الهدف.المعمارية == «aarch64»)
-    && !((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «macos») && الهدف.المعمارية == «x86_64»)) {
-    عرف متغيرة_مقبولة_مفسر(البرنامج: &برنامج_مسير, الخارجية: &دالة_خارجية_مسير, الثابتة: طبيعي): منطقي { أرجع صواب; }
 }
 
 // Whether the program's own C functions are callable only from an

@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 17
+// نظير: tests/ar/language/macros/max_of.sn
+// The first rule that matches wins; `$( ... ),+` repeats one or more
+// times, and the macro calls itself on the rest.
+def bigger(a: int, b: int): int {
+    if (a > b) { return a; }
+    return b;
+}
+
+@public macro max_of {
+    ($a: expr) -> { $a };
+    ($a: expr, $( $rest: expr ),+) -> { bigger($a, max_of!($( $rest ),+)) };
+}
+
+def main(): int {
+    return max_of!(4, 17, 9, 12);
+}

@@ -1,0 +1,84 @@
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`ن`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:18:5..18:6
+    |
+ 18 |     ن := 2;
+    |     ^ أُسند إليه هنا وهو مستعار
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:17:20..17:22
+    |
+ 17 |     ليكن ر: &عدد = &ن;
+    |                    ^^ استُعير هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:19:11..19:12
+    |
+ 19 |     أرجع *ر;
+    |           ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`ص`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:25:18..25:19
+    |
+ 25 |     ليكن ت: نص = ص;
+    |                  ^ نُقل هنا وهو مستعار
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:24:19..24:21
+    |
+ 24 |     ليكن ر: &نص = &ص;
+    |                   ^^ استُعير هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:26:17..26:18
+    |
+ 26 |     أرجع الطول(*ر) مثل عدد;
+    |                 ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`ن`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:32:8..32:16
+    |
+ 32 |     زد(&متغير ن);
+    |        ^^^^^^^^ استُعير مرة أخرى هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:31:20..31:22
+    |
+ 31 |     ليكن ر: &عدد = &ن;
+    |                    ^^ استُعير هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:33:11..33:12
+    |
+ 33 |     أرجع *ر;
+    |           ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`م`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:39:10..39:11
+    |
+ 39 |     ألحق(م, 2);
+    |          ^ غُيّر هنا وهو مستعار
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:38:20..38:25
+    |
+ 38 |     ليكن ر: &عدد = &م[0];
+    |                    ^^^^^ استُعير هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:40:11..40:12
+    |
+ 40 |     أرجع *ر;
+    |           ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`ز`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:46:26..46:27
+    |
+ 46 |     ليكن ن: عدد = استهلك(ز);
+    |                          ^ نُقل هنا وهو مستعار
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:45:30..45:63
+    |
+ 45 |     ليكن اقرأ: دالة(): عدد = دالة(): عدد -> الطول(ز.أ) مثل عدد;
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ استُعير هنا
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:47:10..47:14
+    |
+ 47 |     أرجع اقرأ() + ن;
+    |          ^^^^ تُستخدم الاستعارة لاحقا هنا
+    |

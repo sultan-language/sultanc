@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-NON-EXHAUSTIVE
+// نظير: tests/ar/language/cfg/reject_all_arms_removed.sn
+// A match all of whose arms a false `@@cfg` removes covers no value.
+def main(): int {
+    let n: int = 3;
+    match n with
+    | @@cfg(any()) 3 -> { return 1; }
+    | @@cfg(not(all())) _ -> { return 2; };
+    return 0;
+}

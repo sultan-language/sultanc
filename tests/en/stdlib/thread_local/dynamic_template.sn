@@ -1,0 +1,24 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// ربط: c
+// خروج: 42
+// نظير: tests/ar/stdlib/thread_local/dynamic_template.sn
+// Linked with the C library, the image has a dynamic loader, which makes
+// the main thread's block from PT_TLS: the template's initial bytes must be
+// in the writable segment's file part, with no other section written over
+// them (docs/en/internals/thread-local-storage.md).
+@@thread_local
+let count: mutable i32 = 3;
+@@thread_local
+let zero: mutable i32 = 0;
+@@thread_local
+let scale: mutable f64 = 1.5;
+@@thread_local
+let calls: mutable i64 = 10;
+
+def main(): int {
+    unsafe {
+        zero := zero + 1;
+        return (count + zero + (scale * 2.0) as i32 + calls as i32 + 25) as int;
+    }
+}

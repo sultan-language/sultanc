@@ -1,0 +1,69 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: expressions.formatted
+// نظير: tests/ar/format/cases/expressions.sn
+// Expressions: operators at every precedence, prefix operators, casts,
+// calls and method chains across lines, closures, match and if values with
+// guards, record, vector and tuple literals, slices, ranges, boxes and `?`.
+// `<`, `>` and `>>` keep the spacing written around them where the tokens
+// cannot tell a comparison or a shift from type arguments.
+struct Inner{a:int,b:int}
+struct Outer{inner:Inner,tag:int}
+impl Inner{
+def add(self:&Self,n:int):Inner{let r:Inner={a:self.a+n,b:self.b};return r;}
+def get(self:&Self):int{return self.a+self.b;}
+}
+def half(n:int):result int,string{
+if(n%2!=0){return result.err("odd");};
+return result.ok(n/2);
+}
+def quarter(n:int):result int,string{
+let h:int=half(n)?;
+let q:int=half(h)?;
+return result.ok(q);
+}
+def main():int{
+let x:int=1+2*3-4/2%3;
+let y:int=(1+2)*(3-4)<<2>>1;
+let flags:int=x&0xFF|y^0b1010;
+let ok:bool=x<y&&y>=0||!(x==y)&&x!=0;
+let neg:int=-x+ ~y;
+let n:mutable int=7;
+let r:&mutable int=&mutable n;
+*r:=*r+1;
+let small:u8=(n+1) as u8;
+let wide:int=small as int*2;
+let inc:fn(int):int=fn(v:int):int->v+wide;
+let o:Outer={inner:{a:1,b:2},tag:3};
+let nested:Outer={
+inner:{
+a:o.inner.a,
+b:o.tag
+},
+tag:0
+};
+let chained:int=o.inner
+.add(1)
+.add(2)
+.get();
+let total:int=inc(1)+inc(
+2
+)+chained;
+let v:vector int=[1,2,3,4,5];
+let s:[]int=v[1..3];
+let t:[]int=v[..=2];
+let u:[]int=v[2..];
+let pair:(int,string)=(1,"one");
+let (first,_):(int,string)=pair;
+let b:box int=box 40;
+let opt:option int=option.some(*b);
+let sign:int=if(n>0)1 else -1;
+let label:int=match n with
+|0->0
+|m if m>5&&m<10->m*2
+|_->{
+let d:int=n*3;
+d+1
+};
+let q:int=match quarter(8) with|result.ok(z)->z|result.err(_)->0;
+return x+y+flags+neg+wide+total+length(s) as int+length(t) as int+length(u) as int+first+label+q+sign+nested.tag+match opt with|option.some(w)->w|option.none->0;
+}

@@ -6,6 +6,7 @@
 // and named by a dense id, as Clang's IdentifierTable does; a token is then a
 // record of scalars, cheap to copy, and identifiers compare by id. Tables
 // keyed by a name (macros, typedefs, tags) are vectors indexed by that id.
+استورد المكتبة.حروف.أسكي;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.بحث;
@@ -262,15 +263,16 @@
 // compiler/diagnostics/foreign_c.sn). Jisr never words a message: iSpeak
 // does. الملف_ف is the file's index + 1 in the preprocessor's table (0:
 // none), from which the #include chain is found when it is reported; خطأ_
-// whether it fails the import; في_مقروءة whether it is an error in a header
-// the import only reads (reported as SULTANC-C-READ-HEADER-UNTRANSLATED
-// wrapping it, and not failing the import).
+// whether it fails the import; المغلف, for an error that does not fail it,
+// the reason of the warning that wraps it when it is reported: an error in a
+// header the import only reads (SULTANC-C-READ-HEADER-UNTRANSLATED) or in a
+// header function's body (SULTANC-C-FUNCTION-BODY-UNTRANSLATED).
 
 عام بنية تشخيص_جسر {
     السجل: تشخيص_سي_منظم,
     الملف_ف: طبيعي,
     خطأ_: منطقي,
-    في_مقروءة: منطقي
+    المغلف: اختياري سبب_تشخيص
 }
 
 // A diagnostic of reason السبب at the C file الملف, line السطر, byte
@@ -286,15 +288,21 @@
     | شدة_تشخيص.خطأ -> { خطأ_ := صواب; }
     | _ -> { };
     ليكن الموقع: موقع_سي = موقع_سي_جديد(انسخ_نص(الملف), السطر, العمود, الطول, «»);
-    ليكن الناتج: تشخيص_جسر = { السجل: تشخيص_سي_منظم_جديد(المعرف, السبب, الموقع), الملف_ف: 0, خطأ_: خطأ_, في_مقروءة: خطأ };
+    ليكن الناتج: تشخيص_جسر = { السجل: تشخيص_سي_منظم_جديد(المعرف, السبب, الموقع), الملف_ف: 0, خطأ_: خطأ_, المغلف: اختياري.لا_شيء() };
     أرجع الناتج;
 }
 
 // An error in a header the import only reads (none of its declarations is
 // written): it does not fail the import.
 عام عرف اجعله_في_مقروءة_جسر(التشخيص: &متغير تشخيص_جسر): فراغ {
+    غلف_تشخيصا_جسر(التشخيص, سبب_تشخيص.سبب_سي_ترويسة_مقروءة_غير_مترجمة());
+}
+
+// An error that does not fail the import: reported wrapped in the warning
+// of reason المغلف.
+عام عرف غلف_تشخيصا_جسر(التشخيص: &متغير تشخيص_جسر, المغلف: سبب_تشخيص): فراغ {
     إذا (!(*التشخيص).خطأ_) { أرجع; };
-    (*التشخيص).في_مقروءة := صواب;
+    (*التشخيص).المغلف := اختياري.موجود(المغلف);
     (*التشخيص).خطأ_ := خطأ;
 }
 
@@ -344,8 +352,9 @@
         أضف_موقع_تضمين_سي(&متغير السجل, الموقع);
         ف := ف + 1;
     }
-    إذا ((*التشخيص).في_مقروءة) { أبلغ_تشخيص_سي_منظم_في_ترويسة_مقروءة(السجل); أرجع; };
-    أبلغ_تشخيص_سي_منظم(السجل);
+    طابق (*التشخيص).المغلف مع
+    | اختياري.موجود(المغلف) -> { أبلغ_تشخيص_سي_منظم_مغلفا(السجل, المغلف); }
+    | اختياري.لا_شيء -> { أبلغ_تشخيص_سي_منظم(السجل); };
 }
 
 عام عرف انسخ_موقع_سي_جسر(الموقع: &موقع_سي): موقع_سي {
@@ -429,4 +438,11 @@
         أرجع صل_نصين(&«-», &طبيعي_إلى_نص(طرح_ط64_ملتف(0, البتات) مثل طبيعي));
     };
     أرجع طبيعي_إلى_نص(البتات مثل طبيعي);
+}
+
+// A name C reserves for the implementation: `__x` or `_X`.
+عام عرف اسم_تنفيذ_جسر(الاسم: &نص): منطقي {
+    ليكن ن: طبيعي = الطول(*الاسم) مثل طبيعي;
+    إذا (ن < 2 || (*الاسم)[0] != 0x5F) { أرجع خطأ; };
+    أرجع (*الاسم)[1] == 0x5F || حرف_لاتيني_كبير((*الاسم)[1]);
 }

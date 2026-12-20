@@ -3,6 +3,7 @@
 استورد compiler.frontend.identifier_identity;
 استورد compiler.frontend.lexer.token;
 استورد compiler.frontend.lexer.values;
+استورد compiler.frontend.lexer.token_registry;
 استورد compiler.frontend.lexer.keywords.renamed_registry;
 استورد المكتبة.نصوص.من_بايتات;
 
@@ -110,15 +111,53 @@
     ألحق(*التعديلات, التعديل);
 }
 
+// Whether the name at ف is a spelling in a module declaration's list
+// (`module compile_time { ar: وقت_الترجمة };`): a name on disk, not a word
+// of the language, whatever it spells. Walks back over the `lang: name`
+// pairs to the `{`, over the module's name or re-export path, to `module`.
+عرف تهجئة_في_تصريح_وحدة(الرموز: &متجه رمز_مصدر, ف: طبيعي): منطقي {
+    إذا (ف < 3) { أرجع خطأ; };
+    إذا ((*الرموز)[ف - 1].النوع != رمز.نقطتان() || (*الرموز)[ف - 2].النوع != رمز.معرف()) {
+        أرجع خطأ;
+    };
+    ليكن ك: متغير طبيعي = ف - 3;
+    طالما ((*الرموز)[ك].النوع == رمز.فاصلة()) {
+        إذا (ك < 4) { أرجع خطأ; };
+        إذا (!اسم_في_تصريح_وحدة((*الرموز)[ك - 1].النوع)
+            || (*الرموز)[ك - 2].النوع != رمز.نقطتان()
+            || (*الرموز)[ك - 3].النوع != رمز.معرف()) {
+            أرجع خطأ;
+        };
+        ك := ك - 4;
+    }
+    إذا ((*الرموز)[ك].النوع != رمز.معقوف_يسار() || ك < 2) { أرجع خطأ; };
+    ك := ك - 1;
+    // NAME, or `NAME = LIBRARY.path`.
+    طالما (صواب) {
+        إذا (!اسم_في_تصريح_وحدة((*الرموز)[ك].النوع) || ك == 0) { أرجع خطأ; };
+        ليكن قبله: رمز = (*الرموز)[ك - 1].النوع;
+        إذا (قبله == رمز.تصريح_وحدة()) { أرجع صواب; };
+        إذا ((قبله != رمز.نقطة() && قبله != رمز.فاصل_تعريف()) || ك < 2) { أرجع خطأ; };
+        ك := ك - 2;
+    }
+    أرجع خطأ;
+}
+
+عرف اسم_في_تصريح_وحدة(النوع: رمز): منطقي {
+    أرجع النوع == رمز.معرف() || هل_كلمة_محجوزة(النوع);
+}
+
 // Whether the identifier at ف, spelled as a renamed keyword, stands where that
 // keyword was written. A name it is (a member after `.`, a declared name, a
-// field or parameter before `:`, a call, an assignment's target) is no
-// keyword. `وحدة` (module, now `وحدة_نمطية`) is an ordinary Arabic word: it
-// is the keyword only before a module's name and its `{` or `=`.
+// field or parameter before `:`, a call, an assignment's target, a module's
+// spelling) is no keyword. `وحدة` (module, now `وحدة_نمطية`) is an ordinary
+// Arabic word: it is the keyword only before a module's name and its `{` or
+// `=`.
 عرف موضع_الكلمة_السابقة(الرموز: &متجه رمز_مصدر, ف: طبيعي, الكلمة: رمز): منطقي {
     ليكن السابق: رمز = نوع_رمز_قبل(الرموز, ف);
     ليكن التالي: رمز = نوع_رمز_عند(الرموز, ف + 1);
     إذا (السابق == رمز.نقطة()) { أرجع خطأ; };
+    إذا (تهجئة_في_تصريح_وحدة(الرموز, ف)) { أرجع خطأ; };
     إذا (الكلمة == رمز.تصريح_وحدة()) {
         إذا (التالي != رمز.معرف()) { أرجع خطأ; };
         ليكن بعده: رمز = نوع_رمز_عند(الرموز, ف + 2);

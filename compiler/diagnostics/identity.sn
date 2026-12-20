@@ -86,6 +86,7 @@
     تعبير_وقت_الترجمة_غير_ثابت,
     فشل_وقت_الترجمة_مطلوب,
     سمة_تصريح_غير_مدعومة,
+    محلي_خيط_غير_صالح,
     توقيع_يتتبع_المستدعي_غير_صالح,
     حجة_موقع_المستدعي_صريحة,
     استعمال_اتفاقية_سي_غير_صالح,
@@ -111,6 +112,7 @@
     مورد_محرر,
     تعارض_استعارة,
     هروب_مرجع,
+    هروب_إغلاق,
     عملية_غير_آمنة,
     التقاط_خيط_مؤشر_خام,
     التقاط_خيط_مرجع,
@@ -232,6 +234,8 @@
     سي_محرف_معرف_غير_صالح,
     سي_تعارض_اسم_متخطى,
     سي_ترويسة_مقروءة_غير_مترجمة,
+    // A header function whose body Jisr cannot compile: not imported.
+    سي_جسم_دالة_غير_مترجم,
     // A `@@json` type with a field type the derivation cannot encode.
     اشتقاق_جسون_نوع_حقل_غير_مدعوم,
     // A -l library of `run`/`interpret` found only as a static archive.
@@ -354,6 +358,8 @@
     // Bounds and the obligation solver (frontend/types/trait_solver.sn).
     حد_مفقود,
     مساواة_مرتبطة_غير_محققة,
+    // A closure whose call kind is greater than the one expected of it.
+    نوع_إغلاق_غير_مطابق,
     تجاوز_عمق_القيود,
     قيمة_بلا_حجم,
     قيد_سمة_مجهولة,
@@ -376,9 +382,15 @@
     نسخ_مع_تحرير,
     اشتقاق_مفقود,
     اشتقاق_مجهول,
+    اشتقاق_افتراضي_بلا_منشئ,
     اشتقاق_عضو_غير_منفذ,
     اشتقاق_يتطلب,
     هدف_اشتقاق_غير_صالح,
+    // Pattern macros (frontend/macros/expansion.sn).
+    مجمل_بلا_قاعدة,
+    جزء_مجمل_غير_صالح,
+    حد_تكرار_مجمل,
+    تعريف_مجمل_غير_صالح,
     // `dyn` types (frontend/types/semantic_pipeline.sn).
     ديناميكي_غير_آمن,
     ديناميكي_مرتبط_غير_محدد,
@@ -410,12 +422,40 @@
     نقل_من_ذي_إسقاط,
     سمة_تلقائية_محجوزة,
     عالمي_متغير_خارج_الخطر,
+    // Built-in attributes (frontend/annotations/definition_decorators.sn,
+    // frontend/types/use_attributes.sn): the warnings of `@@must_use` and
+    // `@@deprecated`, and a built-in attribute that does not apply.
+    ناتج_مطلوب_غير_مستعمل,
+    استعمال_مهمل,
+    سمة_مدمجة_غير_صالحة,
+    // A reference to a field of a `repr(packed)` record that may be
+    // misaligned (frontend/types/semantic_pipeline.sn).
+    مرجع_حقل_معبأ,
+    // A name `@@allow(...)` gives that names no lint.
+    لائحة_مجهولة,
+    // Lifetimes (frontend/parser/lifetime_elision.sn): a result lifetime the
+    // elision rules cannot give, a lifetime no list declares, and a result
+    // that borrows from a parameter the signature does not link to it
+    // (ssf/borrow_flow.sn).
+    فترة_حياة_مفقودة,
+    فترة_حياة_غير_معلنة,
+    فترة_حياة_قصيرة,
     خيط_نطاق_هارب,
     // Operators, ranges and `for … in` (frontend/types/semantic_pipeline.sn,
     // frontend/parser/statements.sn).
     لكل_غير_قابل_للتكرار,
     لكل_نص_مباشر,
     نمط_لكل_غير_صالح,
+    // Conditional compilation (frontend/parser/configuration_predicates.sn):
+    // an unknown predicate keyword, a malformed predicate, a false `@@cfg`
+    // on an expression that cannot be removed, and an option the
+    // compilation does not expect (a warning), and a `cfg_select!` none of
+    // whose arms holds.
+    مسند_تكوين_غير_معروف,
+    مسند_تكوين_مشوه,
+    إزالة_تعبير_غير_مدعومة,
+    تكوين_غير_متوقع,
+    اختيار_تكوين_بلا_ذراع,
     نمط_لكل_عبر_مرجع,
     حدا_مدى_مختلفان,
     حرفي_عامل_ملتبس,

@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: control
+// نظير: tests/ar/torture/control/branch_heavy_reuse.sn
 def classify(value: int): int {
     if (value < 0) { return 1; };
     if (value == 0) { return 2; };

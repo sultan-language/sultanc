@@ -1,0 +1,9 @@
+// اختبار: تنسيق
+// تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/ar/format/cases/refuse_lexical.sn
+// A source that does not lex (a string never closed) is refused with the
+// lexer's diagnostic, and nothing is written.
+def main():int{
+    let s:string="never closed;
+    return 0;
+}

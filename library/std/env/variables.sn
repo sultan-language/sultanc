@@ -46,11 +46,11 @@
     };
 }
 
-إذا (الهدف.المنصة == «windows») {
-    عرف اسم_متغير_الدليل_الرئيسي(): نص { أرجع «USERPROFILE»; }
-} وإلا {
-    عرف اسم_متغير_الدليل_الرئيسي(): نص { أرجع «HOME»; }
-}
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عرف اسم_متغير_الدليل_الرئيسي(): نص { أرجع «USERPROFILE»; }
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عرف اسم_متغير_الدليل_الرئيسي(): نص { أرجع «HOME»; }
 
 // The user's home directory: HOME (USERPROFILE on Windows), when set and
 // not empty. Nothing otherwise: no password database is consulted.

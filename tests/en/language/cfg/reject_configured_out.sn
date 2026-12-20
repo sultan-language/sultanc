@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/language/cfg/reject_configured_out.sn
+// خرج-تشخيص-عربي: reject_configured_out.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_configured_out.en.stderr
+// An unknown name that an item a false `@@cfg` removed has: the diagnostic
+// notes the removed item and shows it.
+@@cfg(target_os = "wasi")
+def trace(): int { return 1; }
+
+def main(): int {
+    return trace();
+}

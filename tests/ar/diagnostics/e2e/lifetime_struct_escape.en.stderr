@@ -1,0 +1,16 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `ع`. A reference outlives the value it points to.
+  --> tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:20:5..20:6
+    |
+ 20 |     };
+    |     ^
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:18:9..18:25
+    |
+ 18 |         ليكن ب: عدد = 9;
+    |         ^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_struct_escape.sn:21:11..21:12
+    |
+ 21 |     أرجع *ع.الموضع;
+    |           ^ invalid use
+    |

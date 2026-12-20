@@ -22,6 +22,8 @@
 استورد compiler.msir.transformations.scalar.early_common_subexpression_elimination;
 استورد compiler.msir.transformations.scalar.jump_threading;
 استورد compiler.msir.transformations.scalar.loop_rotation;
+استورد compiler.msir.transformations.scalar.tail_call_elimination;
+استورد compiler.msir.transformations.scalar.dead_allocation_elimination;
 استورد compiler.msir.transformations.scalar.block_placement;
 استورد compiler.msir.transformations.scalar.global_value_numbering;
 استورد compiler.msir.transformations.scalar.loop_invariant_code_motion;
@@ -36,6 +38,7 @@
 استورد compiler.msir.transformations.instruction_combining.instruction_combining;
 استورد compiler.msir.analysis.lazy_value_information;
 استورد compiler.msir.transformations.scalar.correlated_value_propagation;
+استورد compiler.msir.transformations.scalar.if_conversion;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.frontend.types.type_context;
 
@@ -234,6 +237,18 @@
     // with msir/analysis/alias_analysis.sn).
     ليكن المرقمة: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
+    // A call of the function itself whose result it returns becomes a jump
+    // back to its start (msir/transformations/scalar/tail_call_elimination.sn,
+    // LLVM's TailCallElim): the loop it makes is rotated and hoisted from
+    // below.
+    ليكن بلا_ذيلية: متجه منطقي = احذف_نداءات_ذيلية_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // A box nothing outside its function sees is its value: its loads read
+    // it, and the allocation and its release go
+    // (msir/transformations/scalar/dead_allocation_elimination.sn, LLVM's
+    // GVN forwarding then InstCombine's removable allocation site).
+    ليكن بلا_تخصيص: متجه منطقي = احذف_تخصيصات_ميتة_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
     // ---- Integer strength reduction and range-based check removal ----------------
     // (msir/transformations/instruction_combining/instruction_combining_multiply_divide_remainder.sn: x % 2^k as a mask, a remainder after its quotient;
     // msir/transformations/scalar/correlated_value_propagation.sn: checked add and subtract proven not to overflow
@@ -289,6 +304,11 @@
     // (msir/transformations/scalar/dead_store_elimination.sn, LLVM's DSE).
     ليكن بلا_مخازن_ميتة: متجه منطقي = احذف_المخازن_الميتة_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
+    // A branch whose ways only compute and meet again becomes selects
+    // (msir/transformations/scalar/if_conversion.sn, LLVM's SimplifyCFG
+    // FoldTwoEntryPHINode): after the loop passes, which read branches.
+    ليكن المحولة: متجه منطقي = حول_فروعا_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
     ليكن الساكنة: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // Last, each scalar constant once and no constant nothing reads
@@ -304,7 +324,7 @@
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
         ألحق(المتغيرة, المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
             || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د] || المرتبة[د] || المرقمة[د]
-            || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د]);
+            || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د] || بلا_ذيلية[د] || بلا_تخصيص[د] || المحولة[د]);
         د := د + 1;
     }
     أرجع المتغيرة;

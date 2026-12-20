@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-UNDECLARED]: use of an undeclared lifetime
+  --> tests/en/diagnostics/e2e/lifetime_undeclared.sn:8:14..8:16
+   |
+ 8 | def same(x: &'a int): &'a int { return x; }
+   |              ^^
+   |

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-UNDECLARED
+// نظير: tests/en/diagnostics/e2e/lifetime_undeclared.sn
+// خرج-تشخيص-عربي: lifetime_undeclared.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_undeclared.en.stderr
+// فترة حياة لا تعلنها قائمة `<...>` للدالة
+// (docs/ar/reference/ownership.md، «فترات الحياة»).
+عرف نفسه(س: &'a عدد): &'a عدد { أرجع س; }
+عرف الرئيسية(): عدد {
+    ليكن أ: عدد = 1;
+    أرجع *نفسه(&أ);
+}

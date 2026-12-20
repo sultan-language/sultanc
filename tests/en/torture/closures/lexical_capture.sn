@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: closures
+// نظير: tests/ar/torture/closures/lexical_capture.sn
 def apply(callback: fn(i32): i32, value: i32): i32 {
     return callback(value);
 }

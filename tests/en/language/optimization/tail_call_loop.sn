@@ -1,0 +1,40 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/tail_call_loop.sn
+// Tail-call elimination (compiler/msir/transformations/scalar/tail_call_elimination.sn):
+// a call of the function itself whose result it returns becomes a jump back
+// to its start, so a deep recursion runs in one frame. A parameter
+// passed on unchanged, a call that returns nothing, and a call whose result
+// feeds an addition (left a call) give the same results optimized as not,
+// compiled and interpreted.
+
+def sum_to(n: int, acc: int): int {
+    if (n == 0) { return acc; };
+    return sum_to(n - 1, acc + n);
+}
+
+def gcd(a: int, b: int): int {
+    if (b == 0) { return a; };
+    return gcd(b, a % b);
+}
+
+def count_down(n: int, box_: &mutable int): unit {
+    if (n == 0) { return; };
+    *box_ := *box_ + 1;
+    count_down(n - 1, box_);
+}
+
+def depth(n: int): int {
+    if (n == 0) { return 0; };
+    return 1 + depth(n - 1);
+}
+
+def main(): int {
+    let c: mutable int = 0;
+    count_down(10000, &mutable c);
+    // 10000 * 10001 / 2 % 7 = 3; gcd(84, 36) = 12; 10000 % 23 = 18; depth(9) = 9
+    return (sum_to(10000, 0) % 7) + gcd(84, 36) + (c % 23) + depth(9);
+}

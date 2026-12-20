@@ -1,0 +1,12 @@
+error[SULTANC-NAME-UNKNOWN]: unknown name: `trace` — The required name was not found during resolution.
+  --> tests/en/language/cfg/reject_configured_out.sn:12:12..12:17
+    |
+ 12 |     return trace();
+    |            ^^^^^
+    |
+  ::: tests/en/language/cfg/reject_configured_out.sn:9:5..9:10
+   |
+ 9 | def trace(): int { return 1; }
+   |     ^^^^^ related context
+   |
+  = note: an item with this name was removed by a false `cfg`; it is shown as related source

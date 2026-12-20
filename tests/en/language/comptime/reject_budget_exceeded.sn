@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-COMPTIME-LIMIT-EXCEEDED
+// نظير: tests/ar/language/comptime/reject_budget_exceeded.sn
 // The instruction budget: the diagnostic points at the loop, names the
 // function and the limit, and shows the call made by the comptime block.
 def spin(): int {

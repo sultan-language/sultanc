@@ -1,0 +1,16 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `p`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/safety/use_after_partial_move_match.sn:21:22..21:23
+    |
+ 21 |     return take_pair(p) + y;
+    |                      ^ invalid use
+    |
+  ::: tests/en/diagnostics/safety/use_after_partial_move_match.sn:17:5..17:81
+    |
+ 17 |     let p: pair = { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/safety/use_after_partial_move_match.sn:19:16..19:17
+    |
+ 19 |     | { first: f, second: _ } -> { let x: int = take(f); };
+    |                ^ value moved here
+    |

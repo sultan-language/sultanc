@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-TOO-SHORT]: lifetime may not live long enough — The parameter is `ص`. The result borrows from a parameter whose lifetime the signature does not give the result.
+  --> tests/ar/diagnostics/e2e/lifetime_too_short.sn:8:31..8:41
+   |
+ 8 | عرف الأول<'a, 'b>(س: &'a عدد, ص: &'b عدد): &'a عدد { أرجع ص; }
+   |                               ^^^^^^^^^^
+   |

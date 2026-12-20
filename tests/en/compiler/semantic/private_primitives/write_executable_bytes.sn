@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/private_primitives/write_executable_bytes.sn
 def main(): int {
     let path: string = "x"; let data: vector u8 = []; write_executable_bytes(path, data);
     return 0;

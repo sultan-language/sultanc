@@ -72,7 +72,7 @@ def main(): int {
         | _ -> { };
         number := number + 1;
     }
-    if (public_count != 331 || (length(all_keys) as uint) != 1032) { return 6; };
+    if (public_count != 353 || (length(all_keys) as uint) != 1055) { return 6; };
     let unknown_code: string = "SULTANC-E0001";
     match معرف_تشخيص_من_كود(&unknown_code) with
     | option.none -> { }
@@ -153,7 +153,7 @@ def main(): int {
     }
     | _ -> { return 28; };
     // Parser contextual reasons verified against frontend/semantic_pipeline.sn
-    // branches for فئة_خطأ_نحوي (statement and target conditions).
+    // branches for فئة_خطأ_نحوي (statement, item and pattern).
     let reason_key_0: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_عبارة_بلا_عملية());
     let english_reason_message_0: string = رسالة_تشخيص(لغة_تشخيص.الإنجليزية(), reason_key_0);
     let arabic_reason_message_0: string = رسالة_تشخيص(لغة_تشخيص.العربية(), reason_key_0);
@@ -161,18 +161,18 @@ def main(): int {
     let arabic_expected_0: string = "تتطلب هذه العبارة استدعاء دالة أو عملية إسناد";
     if (!texts_equal(&english_reason_message_0, &english_expected_0)) { return 29; };
     if (!texts_equal(&arabic_reason_message_0, &arabic_expected_0)) { return 30; };
-    let reason_key_1: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_هدف_شرط_غير_صحيح());
+    let reason_key_1: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_عنصر());
     let english_reason_message_1: string = رسالة_تشخيص(لغة_تشخيص.الإنجليزية(), reason_key_1);
     let arabic_reason_message_1: string = رسالة_تشخيص(لغة_تشخيص.العربية(), reason_key_1);
-    let english_expected_1: string = "Invalid target condition in a conditional declaration";
-    let arabic_expected_1: string = "شرط الهدف في التصريح الشرطي غير صحيح";
+    let english_expected_1: string = "The parser could not recognize a declaration or item";
+    let arabic_expected_1: string = "تعذر تحليل تصريح أو عنصر برمجي";
     if (!texts_equal(&english_reason_message_1, &english_expected_1)) { return 31; };
     if (!texts_equal(&arabic_reason_message_1, &arabic_expected_1)) { return 32; };
-    let reason_key_2: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_هدف_شرط_بلا_هدف());
+    let reason_key_2: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_نمط());
     let english_reason_message_2: string = رسالة_تشخيص(لغة_تشخيص.الإنجليزية(), reason_key_2);
     let arabic_reason_message_2: string = رسالة_تشخيص(لغة_تشخيص.العربية(), reason_key_2);
-    let english_expected_2: string = "Target condition is missing its target";
-    let arabic_expected_2: string = "شرط الهدف لا يحدد هدفا";
+    let english_expected_2: string = "The parser could not recognize the pattern syntax";
+    let arabic_expected_2: string = "تعذر تحليل نمط مطابقة وفق القواعد النحوية";
     if (!texts_equal(&english_reason_message_2, &english_expected_2)) { return 33; };
     if (!texts_equal(&arabic_reason_message_2, &arabic_expected_2)) { return 34; };
     if (!check_specific_message(معرف_تشخيص.خلفية_مترجم_غير_متاحة(), "the selected code-generation backend is not available in this compiler", "خلفية توليد الشفرة المختارة غير متاحة في هذا المترجم")) { return 35; };

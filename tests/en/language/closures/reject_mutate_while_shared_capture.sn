@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/closures/reject_mutate_while_shared_capture.sn
+// A closure that reads a string borrows it shared until its last call, so
+// the string cannot be assigned before that call.
+def main(): int {
+    let s: mutable string = "ab";
+    let get: fn(): int = fn(): int -> length(s) as int;
+    s := "abcd";
+    return get();
+}

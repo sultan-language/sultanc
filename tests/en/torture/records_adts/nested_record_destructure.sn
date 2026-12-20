@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
+// نظير: tests/ar/torture/records_adts/nested_record_destructure.sn
 struct Point { x: int, y: int }
 struct Box { start: Point, end: Point }
 

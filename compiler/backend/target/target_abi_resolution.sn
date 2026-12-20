@@ -567,6 +567,32 @@
     أرجع نتيجة.نجح(الخطة);
 }
 
+// A C variadic call (MSIR دالة_خارجية_مسير.المعاملات_الثابتة): the
+// prototyped foreign plan (حل_خطة_واجهة_دالة_خارجية_للهدف) with the
+// arguments placed as the target's variadic convention places them, as
+// LLVM's call lowering does from a variadic signature. Apple arm64 puts the
+// variadic arguments on the stack (macos/abi_rules.sn) and Windows on Arm
+// every argument in x registers (aapcs64/abi_rules.sn); every other target
+// places a variadic call as a prototyped one (System V x86-64 adds AL, the
+// Microsoft x64 call copies a floating-point variadic argument to its slot's
+// integer register: both are the call lowering's). False when an argument
+// has no variadic placement.
+عام عرف طبق_حججا_متغيرة_على_خطة_خارجية_للهدف(
+    الهدف: &واصف_هدف,
+    الخطة: &متغير خطة_دالة_واجهة,
+    الثابتة: طبيعي
+): منطقي {
+    إذا ((*الهدف).المعمارية.الهوية != هوية_معمارية.ذراع_أربعة_وستون()) { أرجع صواب; };
+    إذا ((*الهدف).المنصة.المنصة == هوية_منصة.ماك_أو_إس()
+        || (*الهدف).المنصة.المنصة == هوية_منصة.آي_أو_إس()) {
+        أرجع ضع_حججا_متغيرة_على_المكدس_داروين_ذراع(الخطة, الثابتة);
+    };
+    إذا ((*الهدف).المنصة.المنصة == هوية_منصة.ويندوز()) {
+        أرجع ضع_حججا_متغيرة_في_سجلات_ويندوز_ذراع(الخطة, الثابتة);
+    };
+    أرجع صواب;
+}
+
 عام عرف إزاحة_معامل_مكدس_بعد_إطار_للهدف(
     الهدف: &واصف_هدف,
     حجم_الإطار: طبيعي,

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/ar/diagnostics/semantic/annotation_invalid.sn
+// خرج-تشخيص-عربي: annotation_invalid.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_invalid.en.stderr
+// A built-in attribute on a declaration it does not apply to is an error:
+// `@@inline` asks about a function's calls, so a record cannot carry it.
+@@inline
+struct Pair { a: int, b: int }
+
+def main(): int {
+    let p: Pair = { a: 1, b: 2 };
+    return p.a + p.b - 3;
+}

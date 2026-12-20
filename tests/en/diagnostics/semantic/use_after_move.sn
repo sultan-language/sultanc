@@ -1,3 +1,4 @@
+// نظير: tests/ar/diagnostics/semantic/use_after_move.sn
 def main(): i32 {
     let value: box i32 = box 40;
     let other: box i32 = value;

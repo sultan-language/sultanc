@@ -150,7 +150,10 @@
 }
 
 عام نوع file_handle = مقبض_ملف;
-عام نوع file_seek_origin = أصل_موضع_ملف;
+عام مرادف file_seek_origin = أصل_موضع_ملف;
+عام مرادف file_seek_origin.start = أصل_موضع_ملف.البداية;
+عام مرادف file_seek_origin.current = أصل_موضع_ملف.الحالي;
+عام مرادف file_seek_origin.end = أصل_موضع_ملف.النهاية;
 عام مرادف open_file_handle_read = افتح_مقبض_ملف_للقراءة;
 عام مرادف create_file_handle_write = أنشئ_مقبض_ملف_للكتابة;
 عام مرادف file_handle_read = اقرأ_من_مقبض_ملف;

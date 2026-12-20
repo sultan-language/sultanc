@@ -301,6 +301,7 @@
     | سبب_تشخيص.سبب_مسير_خفض_غير_مدعوم_تعبير_نوع -> { أرجع «This expression's type cannot be lowered to MSIR yet»; }
     | سبب_تشخيص.سبب_مسير_خفض_غير_مدعوم_خارجي_دالة -> { أرجع «This external function cannot be lowered to MSIR yet»; }
     | سبب_تشخيص.سبب_مسير_خفض_خارجي_رمز_بتوقيعين -> { أرجع «Another external declaration binds the same linker symbol with different parameter or result types»; }
+    | سبب_تشخيص.سبب_مسير_خفض_خارجي_رمز_بنوعي_بيانات -> { أرجع «Another external declaration binds the same linker symbol as a function or as data of another type»; }
     | سبب_تشخيص.سبب_مسير_خفض_معالج_انهيار_غير_صالح -> { أرجع «The function is a second panic handler, does not take one text and return nothing, or has a path that returns»; }
     | سبب_تشخيص.سبب_مسير_خفض_مخصص_عام_غير_صالح -> { أرجع «The entry point is marked twice, the program marks only some of the three, or its signature is not the interface's for the target's pointer width»; }
     | سبب_تشخيص.سبب_مسير_خفض_غير_مدعوم_عبارة -> { أرجع «This statement cannot be lowered to MSIR yet»; }
@@ -441,8 +442,6 @@
     | سبب_تشخيص.سبب_محلل_نحوي_مفقود_دالة_إرجاع_نوع -> { أرجع «A function declaration is missing its return type»; }
     | سبب_تشخيص.سبب_محلل_نحوي_نمط -> { أرجع «The parser could not recognize the pattern syntax»; }
     | سبب_تشخيص.سبب_محلل_نحوي_عبارة_بلا_عملية -> { أرجع «Expected a function call or assignment in this statement»; }
-    | سبب_تشخيص.سبب_محلل_نحوي_هدف_شرط_غير_صحيح -> { أرجع «Invalid target condition in a conditional declaration»; }
-    | سبب_تشخيص.سبب_محلل_نحوي_هدف_شرط_بلا_هدف -> { أرجع «Target condition is missing its target»; }
     | سبب_تشخيص.سبب_محلل_نحوي_نوع -> { أرجع «The parser could not recognize the type syntax»; }
     | سبب_تشخيص.سبب_نمط_غير_صحيح_فرعي -> { أرجع «A child node in a match pattern is invalid»; }
     | سبب_تشخيص.سبب_نمط_مفقود_منشئ_ربط_اسم -> { أرجع «A constructor binding required by the pattern is missing»; }
@@ -492,15 +491,17 @@
     | سبب_تشخيص.سبب_مصدر_بحث_مفقود_تصريح_مصدر -> { أرجع «The declaration source could not be located»; }
     | سبب_تشخيص.سبب_مصدر_بحث_مفقود_اسم_مصدر -> { أرجع «The name's source location could not be resolved»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_إسناد_إلى_ثابت -> { أرجع «An assignment targets an immutable variable»; }
-    | سبب_تشخيص.سبب_تدفق_سلامة_استعارة_تعارض_حصري -> { أرجع «The value is already borrowed mutably, so it cannot be borrowed again»; }
-    | سبب_تشخيص.سبب_تدفق_سلامة_استعارة_تعارض_مشترك -> { أرجع «The value is borrowed for reading, so it cannot be borrowed mutably»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_استعارة_تعارض_حصري -> { أرجع «The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_استعارة_تعارض_مشترك -> { أرجع «The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_مزدوج_تحرير -> { أرجع «The same resource was released twice»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_تحكم_تدفق_دمج -> { أرجع «Ownership state conflicts prevent a control-flow merge»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_نقل_ملكية -> { أرجع «This value cannot be moved here»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_غير_صحيح_مرجع_تسرب -> { أرجع «A reference outlives the value it points to»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_إغلاق_هارب -> { أرجع «A closure that borrows a local outlives it»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_مؤقت_متلف_مستعار -> { أرجع «A temporary value is destroyed at the end of its statement while a borrow of it is still used»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_تحرير_غير_مملوك -> { أرجع «The code releases a value that it does not own»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_بعد_نقل_ملكية -> { أرجع «The value is used after its ownership was moved»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_بعد_نقل_جزئي -> { أرجع «The value is used whole after a part of it was moved out»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_بعد_تحرير -> { أرجع «The value is used after it was released»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_استخدام_قبل_تهيئة -> { أرجع «The value is used before it is initialized»; }
     | سبب_تشخيص.سبب_نوع_استدعاء_حجة_عدد_عدم_تطابق -> { أرجع نص_سبب_سبب_نوع_استدعاء_حجة_عدد_عدم_تطابق(); }
@@ -550,7 +551,6 @@
     | سبب_تشخيص.سبب_نوع_ثابت_نوع_حمولة_منشئ -> { أرجع «The type table has no type for the constructor payload»; }
     | سبب_تشخيص.سبب_نوع_ثابت_نوع_عنصر_صف -> { أرجع «The type table has no type for the tuple element»; }
     | سبب_تشخيص.سبب_نوع_ثابت_حجة_بلا_نوع -> { أرجع «Type checking left a call argument without a type»; }
-    | سبب_تشخيص.سبب_هدف_تصريح_لأهداف_أخرى -> { أرجع «The name is declared only for other targets»; }
     | سبب_تشخيص.سبب_واجهة_قيمة_خيار_غير_مقبولة -> { أرجع «The option does not accept this value»; }
     | سبب_تشخيص.سبب_واجهة_خيار_مكرر -> { أرجع «The option is given more than once»; }
     | سبب_تشخيص.سبب_واجهة_أمر_مكرر -> { أرجع «Only one command can be given at a time»; }
@@ -622,7 +622,7 @@
     | سبب_تشخيص.سبب_مفسر_وقت_تشغيل_لا_محمل_ديناميكي -> { أرجع «This compiler has no dynamic loader to find a C function: it is a static executable. Build the program, or interpret it with a compiler linked against the C library (an LLVM-enabled build)»; }
     | سبب_تشخيص.سبب_مفسر_وقت_تشغيل_مكتبة_خارجية_غير_محملة -> { أرجع «The library the external function names could not be loaded»; }
     | سبب_تشخيص.سبب_مفسر_وقت_تشغيل_رمز_خارجي_غير_موجود -> { أرجع «The external function was not found in its library»; }
-    | سبب_تشخيص.سبب_مفسر_وقت_تشغيل_توقيع_خارجي_غير_مدعوم -> { أرجع «The interpreter cannot call a C function with this signature: a record passed or returned by value, or more than eight integer or eight floating-point arguments»; }
+    | سبب_تشخيص.سبب_مفسر_وقت_تشغيل_توقيع_خارجي_غير_مدعوم -> { أرجع «The interpreter cannot call a C function with this signature: one its target's C convention rejects, more than 256 bytes of stack arguments or a record result of more than 256 bytes»; }
     | سبب_تشخيص.سبب_سي_نحوي_متوقع_رمز -> { أرجع «A different token was expected here»; }
     | سبب_تشخيص.سبب_سي_نحوي_متوقع_اسم_نوع -> { أرجع «A type name was expected»; }
     | سبب_تشخيص.سبب_سي_نحوي_متوقع_تعبير -> { أرجع «An expression was expected»; }
@@ -689,7 +689,6 @@
     | سبب_تشخيص.سبب_سي_عنوان_غير_كائن -> { أرجع «The address of an expression that is not an object is not compiled»; }
     | سبب_تشخيص.سبب_سي_قيمة_كائن_غير_عددي -> { أرجع «The value of an object with no scalar form is not compiled»; }
     | سبب_تشخيص.سبب_سي_كائن_ملف_آخر_غير_عددي -> { أرجع «The value of a non-scalar object of another file is not compiled»; }
-    | سبب_تشخيص.سبب_سي_خيطي_ملف_آخر -> { أرجع «A thread-local object of another file is used by compiled C code»; }
     | سبب_تشخيص.سبب_سي_عنوان_دالة_غير_مترجمة -> { أرجع «The address of a function that is not compiled here is taken»; }
     | سبب_تشخيص.سبب_سي_نداء_مؤشر_بتوقيع_غير_مدعوم -> { أرجع «A call through a function pointer passes or returns a type with no SultanC form at a call (a long double wider than double, a 128-bit integer), or the target has no callable machine addresses»; }
     | سبب_تشخيص.سبب_سي_نداء_بتوقيع_بلا_صيغة -> { أرجع «A parameter or result type of the called function has no SultanC form»; }
@@ -776,6 +775,7 @@
     | سبب_تشخيص.سبب_سي_حالة_مكررة -> { أرجع «Another `case` of this `switch` has the same value»; }
     | سبب_تشخيص.سبب_سي_مخطى_اسم_بلا_تهجئة -> { أرجع «The declaration is left out of the module: its name has a character that SultanC identifiers do not have (the character is given)»; }
     | سبب_تشخيص.سبب_سي_هروب_غير_صالح -> { أرجع «The literal has an escape sequence that C does not define (the escape is given)»; }
+    | سبب_تشخيص.سبب_سي_جسم_دالة_غير_مترجم -> { أرجع «The header defines this function, but Jisr cannot compile its body, so the function is not imported and the import still succeeds; the C error is given as a note»; }
     | سبب_تشخيص.سبب_سي_ترويسة_مقروءة_غير_مترجمة -> { أرجع «The import only reads this header and writes none of its declarations, so the import still succeeds; the C error it met is given as a note»; }
     | سبب_تشخيص.سبب_مترجم_سي_تعذر_تشغيله -> { أرجع «The system C compiler could not be started»; }
     | سبب_تشخيص.سبب_مترجم_سي_خرج_بحالة -> { أرجع «The system C compiler exited with a failure status (the status is given)»; }
@@ -785,4 +785,5 @@
     | سبب_تشخيص.سبب_اشتقاق_استنساخ_ضمني -> { أرجع «A clone needs the type to implement Clone»; }
     | سبب_تشخيص.سبب_اشتقاق_قيد_عادي_مستنتج -> { أرجع «The generic function copies a value of its type parameter out of borrowed storage, which needs the bound Copy»; }
     | سبب_تشخيص.سبب_اشتقاق_مساواة_ضمنية -> { أرجع «== of an enum needs the enum to implement `Eq`»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_فترة_حياة_قصيرة -> { أرجع «The result borrows from a parameter whose lifetime the signature does not give the result»; }
 }

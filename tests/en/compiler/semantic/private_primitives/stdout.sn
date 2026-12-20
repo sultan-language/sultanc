@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/private_primitives/stdout.sn
 def main(): int {
     stdout("no");
     return 0;

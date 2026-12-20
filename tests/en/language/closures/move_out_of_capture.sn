@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 11
+// نظير: tests/ar/language/closures/move_out_of_capture.sn
+// A closure that moves a capture out of its body is FnOnce: it can be called
+// once, through a binding or through a parameter bounded by FnOnce.
+def eat(s: string): int { return length(s) as int; }
+def eat_all(v: vector int): int { return length(v) as int; }
+def once<F>(f: F): int where F: FnOnce(): int { return f(); }
+def main(): int {
+    let s: string = "hello";
+    let v: vector int = [1, 2, 3];
+    let f: fn(): int + FnOnce = move fn(): int -> eat(s) + eat_all(v);
+    let t: string = "abc";
+    return f() + once(move fn(): int -> eat(t));
+}

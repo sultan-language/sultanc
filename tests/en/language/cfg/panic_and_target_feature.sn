@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/cfg/panic_and_target_feature.sn
+// Every compilation sets `panic = "abort"`, and `unwind` is an expected value
+// no compilation sets. `target_feature` holds the processor features the
+// target's code may assume: SSE2 on x86-64, Advanced SIMD on AArch64.
+@@cfg(panic = "abort")
+def strategy(): int { return 40; }
+
+@@cfg(panic = "unwind")
+def strategy(): int { return 0; }
+
+def main(): int {
+    let simd: bool = cfg!(any(
+        all(target_arch = "x86_64", target_feature = "sse2"),
+        all(target_arch = "aarch64", target_feature = "neon")
+    ));
+    if (!simd) { return 1; };
+    if (cfg!(all(target_arch = "x86_64", target_feature = "neon"))) { return 2; };
+    return strategy() + 2;
+}

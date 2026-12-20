@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `t`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/match_after_member_move.sn:16:11..16:12
+    |
+ 16 |     match t with
+    |           ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:13:5..13:42
+    |
+ 13 |     let t: (string, string) = ("a", "b");
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:15:8..15:9
+    |
+ 15 |     | (a, _) -> { let n: int = take(a); };
+    |        ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `t`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/match_after_member_move.sn:25:11..25:12
+    |
+ 25 |     match t with
+    |           ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:22:5..22:42
+    |
+ 22 |     let t: (string, string) = ("a", "b");
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:24:8..24:9
+    |
+ 24 |     | (a, _) -> { let n: int = take(a); };
+    |        ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `t`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/e2e/match_after_member_move.sn:33:11..33:12
+    |
+ 33 |     match t with
+    |           ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:30:5..30:42
+    |
+ 30 |     let t: (string, string) = ("a", "b");
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/match_after_member_move.sn:32:8..32:9
+    |
+ 32 |     | (a, _) -> { let n: int = take(a); };
+    |        ^ value moved here
+    |

@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-COMPTIME-PROHIBITED-EFFECT
+// نظير: tests/ar/language/comptime/reject_prohibited_effect.sn
 // Writing to standard output at compile time: the diagnostic names the
 // refused operation and the call chain from the comptime block.
 from std.io import println;

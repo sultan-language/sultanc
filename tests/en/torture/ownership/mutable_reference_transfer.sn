@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
+// نظير: tests/ar/torture/ownership/mutable_reference_transfer.sn
 def increment(value: & mutable i32): unit { *value := *value + 1; }
 def add(value: & mutable i32, amount: i32): unit { *value := *value + amount; }
 

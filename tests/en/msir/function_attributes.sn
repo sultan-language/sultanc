@@ -1,0 +1,223 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/msir/function_attributes.sn
+// The function optimization attributes (برنامج_مسير.سمات_تحسين_الدوال) at
+// -O2: noinline (`@@inline(never)`) keeps a call the inliner would take,
+// alwaysinline (`@@inline(always)`) inlines a callee above its limits, and a
+// cold callee (`@@cold`) is not inlined and its call's block is laid out
+// after the block that returns (block_placement.sn).
+import compiler.msir.intermediate_representation.constants;
+import compiler.msir.intermediate_representation.global_variable;
+import compiler.msir.intermediate_representation.instruction_types;
+import compiler.msir.intermediate_representation.debug_location;
+import compiler.msir.intermediate_representation.instructions;
+import compiler.msir.intermediate_representation.instruction;
+import compiler.msir.intermediate_representation.basic_block;
+import compiler.msir.intermediate_representation.function;
+import compiler.msir.intermediate_representation.attributes;
+import compiler.msir.intermediate_representation.metadata;
+import compiler.msir.intermediate_representation.module;
+import compiler.msir.intermediate_representation.value;
+import compiler.msir.intermediate_representation.instruction_builder;
+import compiler.msir.intermediate_representation.verifier;
+import compiler.msir.passes.pass_builder_pipelines;
+import compiler.msir.intermediate_representation.debug_information_metadata;
+import compiler.frontend.types.type_identity;
+import compiler.frontend.types.type_context;
+import compiler.frontend.types.type_registry;
+import compiler.frontend.types.builtins_generated;
+
+def test_block(result: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
+    match result with
+    | نتيجة_بناء_كتلة_مسير.مبنية(id) -> { return id; }
+    | _ -> { return معرف_كتلة_مسير_من(معرف_دالة_مسير_من(9999), 9999); };
+}
+
+def test_value(result: نتيجة_بناء_قيمة_مسير): معرف_قيمة_مسير {
+    match result with
+    | نتيجة_بناء_قيمة_مسير.مبنية(id) -> { return id; }
+    | _ -> { return معرف_قيمة_مسير_من(معرف_دالة_مسير_من(9999), 9999); };
+}
+
+// The start function `caller(p)` returns `callee(p)`. The callee is small
+// (`p + 1`) or, when big is true, a chain of 60 additions and
+// multiplications of p, well above the inliner's limits. The callee gets the
+// attributes given.
+def program_with_call(types: &mutable سجل_أنواع, big: bool, attributes: u8): برنامج_مسير {
+    let int_type: معرف_نوع = قنن_نوعا_بدائيا(types, نوع_بدائي_مقنن.ص64());
+    let program: mutable برنامج_مسير = برنامج_مسير_جديد();
+    let one_int: vector معرف_نوع = [int_type];
+    let build: حالة_بناء_مسير = حالة_بناء_مسير_جديدة();
+    let caller: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_int, option.some(int_type));
+    let callee: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_int, option.some(int_type));
+    let caller_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, caller));
+    let callee_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, callee));
+    let p: معرف_قيمة_مسير = معرف_قيمة_مسير_من(callee, 0);
+    let one: معرف_قيمة_مسير = test_value(
+        أصدر_ثابتا_مسير(&mutable program, &build, callee, callee_block, ثابت_مسير.صحيح_موقع(1), int_type)
+    );
+    let sum: mutable معرف_قيمة_مسير = test_value(
+        أصدر_حسابا_صحيحا_مسير(&mutable program, &build, callee, callee_block, عملية_حساب_صحيح.جمع_موقع(), p, one, int_type)
+    );
+    if (big) {
+        let i: mutable uint = 0;
+        while (i < 30) {
+            let product: معرف_قيمة_مسير = test_value(
+                أصدر_حسابا_صحيحا_مسير(&mutable program, &build, callee, callee_block, عملية_حساب_صحيح.ضرب_موقع(), sum, p, int_type)
+            );
+            sum := test_value(
+                أصدر_حسابا_صحيحا_مسير(&mutable program, &build, callee, callee_block, عملية_حساب_صحيح.جمع_موقع(), product, p, int_type)
+            );
+            i := i + 1;
+        }
+    };
+    اختم_بإرجاع_مسير(&mutable program, &build, callee, callee_block, option.some(sum));
+    let result: معرف_قيمة_مسير = test_value(
+        أصدر_نداء_مسير(&mutable program, &build, caller, caller_block, callee, [معرف_قيمة_مسير_من(caller, 0)])
+    );
+    اختم_بإرجاع_مسير(&mutable program, &build, caller, caller_block, option.some(result));
+    عين_دالة_بدء_برنامج_مسير(&mutable program, caller);
+    ضع_سمات_تحسين_دالة_مسير(&mutable program, callee, attributes);
+    return program;
+}
+
+// The start function `caller(p)`: `if p == 0 { r = rare(p) } else { r = p }`,
+// then returns r. Its blocks are made in the order entry, rare call, return,
+// so the rare call's block would come before the return if nothing moved it.
+// rare (`p * p + 7`) gets the attributes given.
+def program_with_branch(types: &mutable سجل_أنواع, attributes: u8): برنامج_مسير {
+    let int_type: معرف_نوع = قنن_نوعا_بدائيا(types, نوع_بدائي_مقنن.ص64());
+    let bool_type: معرف_نوع = قنن_نوعا_بدائيا(types, نوع_بدائي_مقنن.منطقي());
+    let program: mutable برنامج_مسير = برنامج_مسير_جديد();
+    let one_int: vector معرف_نوع = [int_type];
+    let build: حالة_بناء_مسير = حالة_بناء_مسير_جديدة();
+    let caller: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_int, option.some(int_type));
+    let rare: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_int, option.some(int_type));
+    let rare_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, rare));
+    let q: معرف_قيمة_مسير = معرف_قيمة_مسير_من(rare, 0);
+    let square: معرف_قيمة_مسير = test_value(
+        أصدر_حسابا_صحيحا_مسير(&mutable program, &build, rare, rare_block, عملية_حساب_صحيح.ضرب_موقع(), q, q, int_type)
+    );
+    let seven: معرف_قيمة_مسير = test_value(
+        أصدر_ثابتا_مسير(&mutable program, &build, rare, rare_block, ثابت_مسير.صحيح_موقع(7), int_type)
+    );
+    let rare_result: معرف_قيمة_مسير = test_value(
+        أصدر_حسابا_صحيحا_مسير(&mutable program, &build, rare, rare_block, عملية_حساب_صحيح.جمع_موقع(), square, seven, int_type)
+    );
+    اختم_بإرجاع_مسير(&mutable program, &build, rare, rare_block, option.some(rare_result));
+
+    let entry: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, caller));
+    let call_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, caller));
+    let return_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, caller));
+    let r: معرف_قيمة_مسير = test_value(أضف_معامل_كتلة_مسير(&mutable program, caller, return_block, int_type));
+    let p: معرف_قيمة_مسير = معرف_قيمة_مسير_من(caller, 0);
+    let zero: معرف_قيمة_مسير = test_value(
+        أصدر_ثابتا_مسير(&mutable program, &build, caller, entry, ثابت_مسير.صحيح_موقع(0), int_type)
+    );
+    let is_zero: معرف_قيمة_مسير = test_value(
+        أصدر_مقارنة_صحيح_مسير(&mutable program, &build, caller, entry, عملية_مقارنة_صحيح.يساوي(), p, zero, bool_type)
+    );
+    let to_call: حافة_مسير = { الهدف: call_block, الحجج: [] };
+    let to_return: حافة_مسير = { الهدف: return_block, الحجج: [p] };
+    اختم_بفرع_شرطي_مسير(&mutable program, &build, caller, entry, is_zero, to_call, to_return);
+    let called: معرف_قيمة_مسير = test_value(
+        أصدر_نداء_مسير(&mutable program, &build, caller, call_block, rare, [p])
+    );
+    اختم_بفرع_مسير(&mutable program, &build, caller, call_block, return_block, [called]);
+    اختم_بإرجاع_مسير(&mutable program, &build, caller, return_block, option.some(r));
+    عين_دالة_بدء_برنامج_مسير(&mutable program, caller);
+    ضع_سمات_تحسين_دالة_مسير(&mutable program, rare, attributes);
+    return program;
+}
+
+// The calls to Sultan functions in the function at a position.
+def calls_in(program: &برنامج_مسير, position: uint): uint {
+    let count: mutable uint = 0;
+    let b: mutable uint = 0;
+    while (b < (length((*program).الدوال[position].الكتل) as uint)) {
+        count := count + calls_in_block(program, position, b);
+        b := b + 1;
+    }
+    return count;
+}
+
+def calls_in_block(program: &برنامج_مسير, position: uint, b: uint): uint {
+    let count: mutable uint = 0;
+    let i: mutable uint = 0;
+    while (i < (length((*program).الدوال[position].الكتل[b].التعليمات) as uint)) {
+        match (*program).الدوال[position].الكتل[b].التعليمات[i].العملية with
+        | عملية_مسير.نداء(call) -> {
+            match call.الهدف with
+            | هدف_نداء_مسير.دالة_سلطان(_) -> { count := count + 1; }
+            | _ -> { };
+        }
+        | _ -> { };
+        i := i + 1;
+    }
+    return count;
+}
+
+// The position of the first block of the function at a position that
+// returns, or the number of blocks when none does.
+def return_position(program: &برنامج_مسير, position: uint): uint {
+    let b: mutable uint = 0;
+    while (b < (length((*program).الدوال[position].الكتل) as uint)) {
+        match (*program).الدوال[position].الكتل[b].المنهي with
+        | option.some(منهي_مسير.إرجاع(_)) -> { return b; }
+        | _ -> { };
+        b := b + 1;
+    }
+    return b;
+}
+
+// The position of the first block that calls a Sultan function.
+def call_position(program: &برنامج_مسير, position: uint): uint {
+    let b: mutable uint = 0;
+    while (b < (length((*program).الدوال[position].الكتل) as uint)) {
+        if (calls_in_block(program, position, b) > 0) { return b; };
+        b := b + 1;
+    }
+    return b;
+}
+
+def accepted(program: &برنامج_مسير, types: &سجل_أنواع): bool {
+    match تحقق_برنامج_مسير(program, types) with
+    | نتيجة_تحقق_مسير.صالح -> { return true; }
+    | نتيجة_تحقق_مسير.مرفوض(_) -> { return false; };
+}
+
+// Runs the -O2 pipeline and checks that the result verifies.
+def optimized(program: &mutable برنامج_مسير, types: &سجل_أنواع): bool {
+    let debug: mutable بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
+    let changed: vector bool = حسن_برنامج_مسير(
+        program, types, &mutable debug, نطاق_تحسين_مسير.كل_الدوال(), مستوى_تحسين_مسير.افتراضي()
+    );
+    return length(changed) == length((*program).الدوال) && accepted(program, types);
+}
+
+def main(): int {
+    let types: mutable سجل_أنواع = سجل_أنواع_جديد();
+    // A small callee is inlined at -O2; noinline (`@@inline(never)`) keeps it.
+    let small: mutable برنامج_مسير = program_with_call(&mutable types, false, 0);
+    if (!optimized(&mutable small, &types)) { return 1; };
+    if (calls_in(&small, 0) != 0) { return 2; };
+    let never: mutable برنامج_مسير = program_with_call(&mutable types, false, سمة_بلا_تضمين_مسير());
+    if (!optimized(&mutable never, &types)) { return 3; };
+    if (calls_in(&never, 0) != 1) { return 4; };
+    // A big callee stays a call; alwaysinline (`@@inline(always)`) removes it.
+    let big: mutable برنامج_مسير = program_with_call(&mutable types, true, 0);
+    if (!optimized(&mutable big, &types)) { return 5; };
+    if (calls_in(&big, 0) != 1) { return 6; };
+    let always: mutable برنامج_مسير = program_with_call(&mutable types, true, سمة_تضمين_دائم_مسير());
+    if (!optimized(&mutable always, &types)) { return 7; };
+    if (calls_in(&always, 0) != 0) { return 8; };
+    // A cold callee (`@@cold`) is not inlined, and the block that calls it is
+    // laid out after the block that returns.
+    let cold: mutable برنامج_مسير = program_with_branch(&mutable types, سمة_باردة_مسير());
+    if (!optimized(&mutable cold, &types)) { return 9; };
+    if (calls_in(&cold, 0) != 1) { return 10; };
+    if (return_position(&cold, 0) >= call_position(&cold, 0)) { return 11; };
+    if (call_position(&cold, 0) >= (length(cold.الدوال[0].الكتل) as uint)) { return 12; };
+    return 0;
+}

@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DERIVE-DEFAULT-VARIANT
+// نظير: tests/ar/language/derive/reject_derive_default_enum.sn
+// A derived Default on an enum returns one constructor, which the enum must
+// mark with @@default; this one marks none.
+@@derive(Default)
+enum mode { fast, slow }
+
+def main(): int { return 0; }

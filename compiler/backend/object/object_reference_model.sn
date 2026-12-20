@@ -52,6 +52,42 @@
     صفحة_تحميل_جوت_ذراع_واحد_وعشرون_بت,
     إزاحة_صفحة_تحميل_جوت_ذراع_اثنا_عشر_بت,
     مطلق_أربعة_وستون_بت,
+    // x86-64 local-exec: the disp32 of `lea r, [r + disp32]` after
+    // `mov r, fs:0` holds the global's offset from the thread pointer
+    // (R_X86_64_TPOFF32; the offset points at the disp32, addend 0).
+    إزاحة_مؤشر_خيط_إكس_اثنان_وثلاثون,
+    // AArch64 local-exec: `add xD, xT, #:tprel_hi12:g, lsl #12` then
+    // `add xD, xD, #:tprel_lo12_nc:g` after `mrs xT, tpidr_el0`
+    // (R_AARCH64_TLSLE_ADD_TPREL_HI12 and _LO12_NC; offsets point at the
+    // instructions, addends 0).
+    إزاحة_مؤشر_خيط_عليا_ذراع_اثنا_عشر_بت,
+    إزاحة_مؤشر_خيط_دنيا_ذراع_اثنا_عشر_بت,
+    // Mach-O arm64: `adrp x0, g@TLVPPAGE; ldr x0, [x0, g@TLVPPAGEOFF]`
+    // loads the address of the global's thread-variable descriptor
+    // (ARM64_RELOC_TLVP_LOAD_PAGE21 and _PAGEOFF12; addends 0).
+    صفحة_واصف_محلي_خيط_ذراع_واحد_وعشرون_بت,
+    إزاحة_صفحة_واصف_محلي_خيط_ذراع_اثنا_عشر_بت,
+    // Mach-O x86-64: `movq g@TLVP(%rip), %rdi` loads the address of the
+    // global's thread-variable descriptor (X86_64_RELOC_TLV; the offset
+    // points at the disp32, addend -4).
+    واصف_محلي_خيط_إكس_نسبي_اثنان_وثلاثون,
+    // PE/COFF (the TEB's ThreadLocalStoragePointer model): code loads the
+    // image's TLS index `_tls_index`, picks this thread's block from the
+    // TLS array and adds the global's offset in the .tls section. The
+    // index kinds name the global but address `_tls_index`.
+    // x86-64: `mov r11d, [rip + _tls_index]` (IMAGE_REL_AMD64_REL32; the
+    // offset points at the disp32, addend -4), then the disp32 of
+    // `lea r, [r + disp32]` (IMAGE_REL_AMD64_SECREL; addend 0).
+    فهرس_محلي_خيط_إكس_نسبي_اثنان_وثلاثون,
+    إزاحة_قسم_إكس_اثنان_وثلاثون,
+    // AArch64: `adrp x16, _tls_index; ldr w16, [x16, :lo12:_tls_index]`
+    // (IMAGE_REL_ARM64_PAGEBASE_REL21 and PAGEOFFSET_12L), then
+    // `add xD, xD, #:secrel_hi12:g, lsl #12; add xD, xD, #:secrel_lo12:g`
+    // (IMAGE_REL_ARM64_SECREL_HIGH12A and SECREL_LOW12A); addends 0.
+    صفحة_فهرس_محلي_خيط_ذراع_واحد_وعشرون_بت,
+    إزاحة_صفحة_فهرس_محلي_خيط_ذراع_اثنا_عشر_بت,
+    إزاحة_قسم_عليا_ذراع_اثنا_عشر_بت,
+    إزاحة_قسم_دنيا_ذراع_اثنا_عشر_بت,
 }
 
 // الموضع نسبي إلى دالة مشفرة، كي لا تحتاج المعمارية إلى معرفة ترتيب قسم النص.
@@ -88,6 +124,9 @@
     البيانات: متجه ط8,
     المحاذاة: طبيعي,
     قابل_للكتابة: منطقي,
+    // A thread-local global: its bytes are the template every thread's copy
+    // starts from (.tdata or .tbss, __thread_data or __thread_bss).
+    محلي_الخيط: منطقي,
     الإزاحات: متجه طلب_إزاحة_بيانات_كائن
 }
 

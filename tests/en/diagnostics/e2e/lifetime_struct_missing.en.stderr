@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-MISSING]: missing lifetime
+  --> tests/en/diagnostics/e2e/lifetime_struct_missing.sn:8:39..8:43
+   |
+ 8 | struct view<'a> { at: &'a int, other: &int }
+   |                                       ^^^^
+   |

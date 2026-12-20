@@ -1,0 +1,16 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: macros.formatted
+// نظير: tests/ar/format/cases/macros.sn
+// Macros: rules with captures of every kind, repetitions with and without a
+// separator, and calls as an expression, a statement and a declaration. A
+// call `name!(…)` and a capture `$name` are written closed up.
+macro square { ($x: expr) -> { $x * $x }; }
+macro sum_all { ($($e: expr),+) -> { 0 $(+ $e)+ }; }
+macro set_to { ($target: ident, $value: expr) -> { $target := $value; }; }
+macro make_fn { ($name: ident, $t: type, $body: block) -> { def $name(): $t $body }; }
+make_fn!(seven, int, { return 7; });
+def main(): int {
+    let n: mutable int = square!(3 + 1);
+    set_to!(n, n + sum_all!(1, 2, 3));
+    return n - 22 + seven() - 7;
+}

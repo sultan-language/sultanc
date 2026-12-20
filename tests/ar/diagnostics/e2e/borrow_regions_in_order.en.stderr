@@ -1,29 +1,64 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:13:5..13:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:19:9..19:15
     |
- 13 |     ليكن القيمة: متغير عدد = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 19 |         القيمة := القيمة + 1;
+    |         ^^^^^^ assigned here while borrowed
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `العناصر`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:26:5..26:43
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:14:25..14:32
     |
- 26 |     ليكن العناصر: متغير متجه عدد = [1, 2];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 14 |     ليكن القارئ: &عدد = &القيمة;
+    |                         ^^^^^^^ borrowed here
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:34:5..34:32
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:18:31..18:37
     |
- 34 |     ليكن القيمة: متغير عدد = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18 |         المجموع := المجموع + *القارئ;
+    |                               ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:42:5..42:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `العناصر`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:29:10..29:17
     |
- 42 |     ليكن القيمة: متغير عدد = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 29 |     ألحق(العناصر, 3);
+    |          ^^^^^^^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:27:36..27:50
+    |
+ 27 |     ليكن الكاتب: &متغير متجه عدد = &متغير العناصر;
+    |                                    ^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:30:11..30:16
+    |
+ 30 |     أرجع *الأول;
+    |           ^^^^^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:37:5..37:11
+    |
+ 37 |     القيمة := 2;
+    |     ^^^^^^ assigned here while borrowed
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:35:33..35:40
+    |
+ 35 |     ليكن المحمولة: متجه &عدد = [&القيمة];
+    |                                 ^^^^^^^ borrowed here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:45:9..45:15
+    |
+ 45 |         القيمة := 2;
+    |         ^^^^^^ assigned here while borrowed
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:43:25..43:32
+    |
+ 43 |     ليكن القارئ: &عدد = &القيمة;
+    |                         ^^^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:47:11..47:17
+    |
+ 47 |     أرجع *القارئ;
+    |           ^^^^^^ borrow later used here
     |
 
 error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `النسخة`. A reference outlives the value it points to.

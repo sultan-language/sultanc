@@ -92,12 +92,6 @@
     أرجع !(*م).محجوزة_مكتوبة && اسم_تنفيذ_جسر(الاسم);
 }
 
-عام عرف اسم_تنفيذ_جسر(الاسم: &نص): منطقي {
-    ليكن ن: طبيعي = الطول(*الاسم) مثل طبيعي;
-    إذا (ن < 2 || (*الاسم)[0] != 0x5F) { أرجع خطأ; };
-    أرجع (*الاسم)[1] == 0x5F || حرف_لاتيني_كبير((*الاسم)[1]);
-}
-
 // Whether SultanC can spell C name الاسم as an identifier: C allows any
 // XID character (lexer.sn), SultanC's identifiers are ASCII and Arabic
 // (compiler/frontend/lexer/identifiers.sn). A public declaration whose
@@ -241,6 +235,7 @@
     إذا (العرض == 16) { إذا (موقع) { أرجع «i16»; }; أرجع «u16»; };
     إذا (العرض == 32) { إذا (موقع) { أرجع «i32»; }; أرجع «u32»; };
     إذا (العرض == 64) { إذا (موقع) { أرجع «i64»; }; أرجع «u64»; };
+    إذا (العرض == 128) { إذا (موقع) { أرجع «i128»; }; أرجع «u128»; };
     أرجع «»;
 }
 
@@ -1107,7 +1102,11 @@
             إذا (نصان_متساويان(&الاسم, &الرئيسية)) { استمر; };
             اكتب_دالة_جسر(م, ك_, &الكيان);
         } وإلا {
-            إذا (!الكيان.ساكن) { اكتب_كائنا_جسر(م, ك_, &الكيان); };
+            إذا (الكيان.ساكن) { استمر; };
+            // The same for objects: those a .c import defines are compiled
+            // (lower.sn), and an extern declaration in one is another's.
+            إذا (وحدة_ترجمة) { استمر; };
+            اكتب_كائنا_جسر(م, ك_, &الكيان);
         };
     }
     // Object-like macros of the family, in definition order.

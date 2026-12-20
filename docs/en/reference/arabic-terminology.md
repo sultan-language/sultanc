@@ -46,7 +46,9 @@ The traits' keywords are `trait` / `سمة`, `impl` / `نفذ` (`impl X for T` /
 `dyn` / `ديناميكي` ([Traits](traits.md)). The contextual words `self` / `هذا` (a method's receiver),
 `Self` / `الذات` (the implementing type) and `in` / `في` (`for x in v` / `لكل س في م`) mean these only
 where they are written so; elsewhere they stay ordinary names
-(`tools/generate/registry/token_registry.def`, `SULTANC__CONTEXTUAL_RESERVED__`).
+(`tools/generate/registry/token_registry.def`, `SULTANC__CONTEXTUAL_RESERVED__`). `move` / `انقل` (the imperative of
+`نقل`, move) right before `fn` / `دالة` makes a closure take its captures by value
+([Closures](../book/ch10-03-closures.md#move-closures)); anywhere else it is an ordinary name.
 
 Patterns use the same words in both surfaces: `|` between alternatives, `إذا` (`if`) before a guard, `مثل` (`as`) before the name of the whole value, and `بقية` (`rest`) before the name or `_` that stands for the other elements of a vector pattern (`بقية الذيل`, `rest tail`). A range of values is written bare: `1..10` holds 1 up to 9 (the end excluded), `1..=9` holds 1 through 9, `'a'..='z'`, `100..` and `..0` / `..=0` leave one end open. A record pattern lists only the fields it looks at. A slice takes the same ranges: `م[1..3]` holds the elements 1 and 2, `م[1..=3]` the elements 1 through 3, `م[2..]` from 2 to the end, `م[..1]` / `م[..=1]` from the start, `م[..]` all of it; a slice is read-only, and `&متغير م[2..]` (`&mutable v[2..]`) is a writable view. `اقسم_قابلا_للتعديل` (`split_mutable`) splits a vector into two writable views: the verb `اقسم` (split) and `قابلا_للتعديل` (writable), the accusative of state for what it gives. See [The `match` statement](../book/ch06-02-match.md).
 
@@ -103,6 +105,9 @@ with a later phase): no type, struct or enum may be declared with one of them
 | `Send` | `إرسال` |
 | `Sync` | `تزامن` |
 | `Sized` | `محدد_الحجم` |
+| `Fn` | `قابل_للاستدعاء` |
+| `FnMut` | `قابل_للاستدعاء_بتغيير` |
+| `FnOnce` | `قابل_للاستدعاء_مرة` |
 
 So the std modules once spelled with two of these words took other names: `std.debug` is
 `المكتبة.تدقيق` (was `المكتبة.تصحيح`) and `std.sync` is `المكتبة.مزامنة` (was `المكتبة.تزامن`).
@@ -209,6 +214,9 @@ Names built on the unsigned types follow them (`--segments`): the segment `غي�
 | ownership | `ملكية` |
 | borrow | `استعارة` |
 | move | `نقل` |
+| lifetime | `فترة_حياة` (plural `فترات_حياة`) |
+| lifetime parameter | `معامل_فترة_حياة` |
+| lifetime elision | `حذف` (`حذف فترة الحياة`) |
 | lowering | `خفض` |
 | basic block | `كتلة_أساسية` |
 | runtime service | `خدمة_تشغيل` |
@@ -221,6 +229,35 @@ Names built on the unsigned types follow them (`--segments`): the segment `غي�
 | compiler driver | `منسق_المترجم` |
 | module loading | `تحميل_وحدة` |
 | tuple `let` (destructuring) | `ليكن` المفككة (`تفكيك`) |
+| macro | `مجمل` (keyword: `macro` / `مجمل`, contextual) |
+| expansion (what a macro writes) | `تفصيل` |
+| rule (pattern `->` expansion) | `قاعدة` |
+| capture (`$name: kind`) | `التقاط` |
+| fragment kind | `صنف الجزء` |
+| hygiene | `صحة` |
+| quote (`quote { ... }`) | `اقتبس`; the quoted value `مقتبس` |
+| generator (`@@generator`) | `مولد` |
+| generator kinds: derive, attribute, function | `اشتقاق`, `وسم`, `نداء` |
+| syntax API (`std.meta.syntax`) | `انعكاس.نحو` |
+| token, tokens | `رمز`, `رموز` |
+| ident (a name with its place) | `معرف` |
+| item (a declaration) | `تصريح` |
+| field, constructor (enum case) | `حقل`, `منشئ` |
+| diagnostic | `تشخيص` |
+| ToTokens | `إلى_رموز` |
+| include_text!, include_bytes! | `ضمن_نصا!`, `ضمن_بايتات!` |
+| conditional compilation | `ترجمة شرطية` |
+| configuration (`cfg`, `@@cfg`, `cfg!`) | `تكوين` (`@@تكوين`, `تكوين!`) |
+| conditional attribute (`@@cfg_attr`) | `وسم_مشروط` |
+| configuration predicate; `all`, `any`, `not` | `مسند تكوين`; `كل`, `أي`, `ليس` |
+| configuration option, expected option | `خيار تكوين`, `خيار متوقع` |
+| `target_os`, `target_arch`, `target_family` | `نظام_تشغيل_الهدف`, `معمارية_الهدف`, `عائلة_الهدف` |
+| `target_env`, `target_abi`, `target_endian` | `بيئة_الهدف`, `واجهة_الهدف_الثنائية`, `ترتيب_بايتات_الهدف` |
+| `target_pointer_width`, `target_vendor`, `target_has_atomic` | `عرض_مؤشر_الهدف`, `مورد_الهدف`, `للهدف_ذري` |
+| `unix`, `windows`, `test`, `debug_assertions`, `feature` | `يونكس`, `ويندوز`, `اختبار`, `تأكيدات_التصحيح`, `ميزة` |
+| `target_feature`, `panic` | `ميزة_الهدف`, `إنهيار` |
+| `target_thread_local` | `محلي_خيط_الهدف` |
+| `cfg_select!` | `اختر_تكوينا!` |
 
 Compiler terminology names the exact concept rather than translating an ambiguous English word
 mechanically. Terms such as *target*, *object*, *load* and *store* carry enough context to
@@ -397,14 +434,52 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `child_wait_with_output` | `انتظر_خرج_الطفل` | wait and collect the remaining output |
 | | `child_id` | `معرف_عملية_الطفل` | the process ID |
 
+### Input and output (std.io)
+
+`مخزن` is a buffer, `مصدر` a source a reader reads, and `مصب` a sink a writer pours into.
+
+| Module | English | Arabic | Meaning |
+| --- | --- | --- | --- |
+| std.io.print | `standard_stream (stdout, stderr)` / `stdout` / `stderr` | `وجهة_تيار_قياسي (خرج، خطأ)` / `الخرج_القياسي` / `الخطأ_القياسي` | standard output and error as writers |
+| std.io.read_line | `standard_input` / `stdin` / `stdin_read` | `دخل_قياسي` / `الدخل_القياسي` / `اقرأ_من_الدخل_القياسي` | standard input as a reader |
+| std.io.buffered_reader | `BufRead` | `قراءة_مخزنة` | a reader with a buffer of its own |
+| | `fill_buf / buffer / consume` | `املأ_المخزن / المخزن_المتاح / استهلك` | fill, show and use the buffer |
+| | `read_until / skip_until / read_line / has_data_left` | `اقرأ_حتى_فاصل / تخط_حتى_فاصل / اقرأ_سطرا / هل_بقي_مدخل` | delimited reads |
+| | `lines / split / bytes` | `سطور / قسم / بايتات` | the iterators `line_iterator`, `split_iterator`, `byte_iterator` (`مكرر_أسطر`، `مكرر_أجزاء`، `مكرر_بايتات`) |
+| | `buffered_reader` | `قارئ_مخزن` | a buffer in front of any reader |
+| std.io.buffered_writer | `buffered_writer / line_writer` | `كاتب_مخزن / كاتب_أسطر` | a buffer in front of any writer; one that passes lines on |
+| | `buffered_write_all / flush / buffered_writer_into_parts` | `اكتب_الكل_مخزنا / أفرغ_الكاتب_المخزن / أجزاء_الكاتب_المخزن` | write, flush, take apart |
+| std.io.cursor | `cursor_read / cursor_write / cursor_seek` | `اقرأ_من_مؤشر / اكتب_في_مؤشر / حرك_مؤشر` | streams over bytes in memory |
+| std.io.adapters | `empty / repeat / sink` | `أنشئ_مصدرا_فارغا / كرر_بايتا / أنشئ_مصبا` | the empty source, the repeating source, the sink |
+| std.io.codecs | `StreamCodec` | `مرمز_تدفقي` | a codec that takes its input in pieces |
+| | `codec_reader / codec_writer` | `قارئ_مرمز / كاتب_مرمز` | a reader that decodes, a writer that encodes |
+| std.encoding | `utf8_decoder / base64_encoder / base64_decoder / hex_decoder` | `مفكك_يوتيف8 / مرمز_قاعدة64 / مفكك_قاعدة64 / مفكك_سداسي` | incremental codecs |
+| std.compression | `deflate_encoder / deflate_decoder / gzip_encoder / gzip_decoder` | `مرمز_ديفليت / مفكك_ديفليت / مرمز_جي_زيب / مفكك_جي_زيب` | compression in pieces |
+| std.io.writer | `copy` | `انسخ_المحتوى` | copy a whole reader into a writer |
+
 ### Networking (std.net)
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
+| std.net.options | `reuse_address / reuse_port / tcp_nodelay / keepalive / …` | `خيار_إعادة_استخدام_العنوان / خيار_إعادة_استخدام_المنفذ / خيار_بلا_تأخير_تي_سي_بي / خيار_إبقاء_حي / …` | one `socket_option` (`خيار_مقبس`) each: `خيار_` and the case's name |
 | std.net.socket_names | `udp_datagram` | `حزمة_يو_دي_بي` | a received datagram and its sender |
 | | `udp_send_to / udp_recv_from` | `أرسل_إلى_يو_دي_بي / استقبل_من_يو_دي_بي` | datagrams to/from an address |
 | | `udp_local_addr / udp_peer_addr` | `العنوان_المحلي_يو_دي_بي / عنوان_نظير_يو_دي_بي` | socket names |
 | | `tcp_local_addr / tcp_peer_addr / tcp_listener_local_addr` | `العنوان_المحلي_تي_سي_بي / عنوان_نظير_تي_سي_بي / العنوان_المحلي_لمستمع_تي_سي_بي` | socket names |
+| std.net.tcp | `tcp_connect_timeout` | `اتصل_تي_سي_بي_بمهلة` | connect within a duration |
+| std.net | `…_set_nonblocking / …_raw_descriptor / …_take_error` | `اضبط_…_غير_حاصر / واصف_… / اسحب_خطأ_…` | non-blocking mode, the OS descriptor, the pending error (`سحب` takes it and clears it) |
+
+`استطلاع` (polling) is the act of asking which sources are ready; `مستطلع` is the one that asks.
+
+| Module | English | Arabic | Meaning |
+| --- | --- | --- | --- |
+| std.net.poll | `socket_poll` | `مستطلع_مقابس` | a registry of sockets and their readiness |
+| | `event_token / event_token_new` | `رمز_حدث / أنشئ_رمز_حدث` | the caller's name for a source |
+| | `EventSource` | `مصدر_استطلاع` | anything with a descriptor |
+| | `socket_poll_register / socket_poll_reregister / socket_poll_deregister` | `سجل_مصدرا / أعد_تسجيل_مصدر / ألغ_تسجيل_مصدر` | watch a source, change it, stop |
+| | `socket_poll_wait` | `استطلع_المقابس` | wait for events |
+| | `socket_event / socket_events` | `حدث_مقبس / أحداث_مقابس` | one ready source / the events of a wait |
+| std.os.poll | `poll_interest (read, write, both)` | `اهتمام_مستطلع (قراءة، كتابة، كلاهما)` | the directions a source is watched for |
 
 `يونكس` names the socket family, as `تي_سي_بي` names TCP.
 
@@ -436,6 +511,12 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
 | std.math.trigonometry | `sin_f64 / cos_f64 / tan_f64` | `جيب64 / جيب_تمام64 / ظل64` | sine, cosine, tangent (also …32) |
+| std.math.big_integer | `big_int`, `big_zero`, `big_from_int`, `big_from_uint`, `big_to_int`, `big_to_uint`, `big_from_bytes`, `big_to_bytes` | `عدد_كبير`, `كبير_صفر`, `كبير_من_عدد`, `كبير_من_طبيعي`, `كبير_إلى_عدد`, `كبير_إلى_طبيعي`, `كبير_من_بايتات`, `بايتات_الكبير` | an arbitrary-precision signed integer ("big number"); construction and conversion |
+| | `big_from_T`, `big_to_T` (T = `i8`…`i128`, `u8`…`u128`) | `كبير_من_T`, `كبير_إلى_T` (T = `ص8`…`ص128`, `ط8`…`ط128`) | from a fixed-width integer; back to it, none when it does not fit |
+| | `parse_big`, `parse_big_radix`, `big_to_text`, `big_to_text_radix` | `حلل_كبيرا`, `حلل_كبيرا_بأساس`, `كبير_إلى_نص`, `كبير_إلى_نص_بأساس` | text in base 10 or any base 2 to 36 |
+| | `big_add`, `big_sub`, `big_mul`, `big_div`, `big_rem`, `big_div_rem`, `big_rem_euclid`, `big_neg`, `big_abs`, `big_pow`, `big_gcd`, `big_sqrt` | `اجمع_كبيرين`, `اطرح_كبيرين`, `اضرب_كبيرين`, `اقسم_كبيرين`, `باقي_الكبيرين`, `اقسم_كبيرين_مع_باق`, `باقي_إقليدي_للكبير`, `سالب_الكبير`, `مطلق_الكبير`, `قوة_الكبير`, `القاسم_المشترك_الأكبر_للكبيرين`, `جذر_الكبير` | arithmetic; truncated division, Euclidean remainder, power, gcd, integer square root |
+| | `big_shl`, `big_shr`, `big_and`, `big_or`, `big_xor`, `big_not` | `ازح_الكبير_يسارا`, `ازح_الكبير_يمينا`, `و_بتي_للكبيرين`, `أو_بتي_للكبيرين`, `أو_حصري_للكبيرين`, `تمم_الكبير` | shifts and bitwise operations on the two's complement |
+| | `big_cmp`, `big_is_zero`, `big_is_negative`, `big_signum`, `big_bits` | `قارن_كبيرين`, `هل_الكبير_صفر`, `هل_الكبير_سالب`, `إشارة_الكبير`, `بتات_الكبير` | comparison, sign and bit length |
 | language | `x as f64`, `y as i32` | `س مثل ع64`, `ص مثل ص32` | float/integer conversion (see [Type system](type-system.md), "Numeric casts") |
 | std.math.float | `f64_to_bits / f64_from_bits` | `بتات_ع64 / ع64_من_بتات` | IEEE 754 bit patterns (also `…ع32`) |
 | std.math.wrapping | `wrapping_add_T / wrapping_sub_T / wrapping_mul_T` | `جمع_T_ملتف / طرح_T_ملتف / ضرب_T_ملتف` | modulo 2^N |
@@ -537,18 +618,23 @@ Format names are transliterated as std already writes `جي_زيب` (gzip) and `
 
 ### Threads and synchronization (std.sync, std.os.wait_address)
 
-The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex), `قفل_قراءة_كتابة` (rwlock), `شرط_انتظار` ("wait condition": condvar), `مرة` ("once"), `خلية_مرة` ("once cell": once_lock), `قناة` ("channel"), `مرسل` / `مستلم` ("sender" / "receiver"; `مستقبل` already names the futex in the system-call tables). The verbs are the dictionary's: `أنشئ`, `استنسخ` (clone), `اقرأ` (read through), `نفذ` (run something), `حاول` (try), `انتظر` / `أيقظ` / `نبه` (wait / wake / notify), `أرسل` / `استقبل`, `أسقط` (drop an end), `اضبط` (set).
+The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex), `قفل_قراءة_كتابة` (rwlock), `شرط_انتظار` ("wait condition": condvar), `مرة` ("once"), `خلية_مرة` ("once cell": once_lock), `خلية_كسولة` ("lazy cell": lazy_lock), `قناة` ("channel"), `مرسل` / `مستلم` ("sender" / "receiver"; `مستقبل` already names the futex in the system-call tables). The verbs are the dictionary's: `أنشئ`, `استنسخ` (clone), `اقرأ` (read through), `نفذ` (run something), `حاول` (try), `انتظر` / `أيقظ` / `نبه` (wait / wake / notify), `أرسل` / `استقبل`, `أسقط` (drop an end), `اضبط` (set).
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
 | std.sync.arc | `arc`, `arc_new`, `arc_clone`, `arc_get` | `مشترك`, `أنشئ_مشترك`, `استنسخ_مشترك`, `اقرأ_مشترك` | the shared handle; create, clone a handle, read the value |
 | | `arc_strong_count`, `arc_ptr_eq`, `arc_as_ptr` | `عدد_مراجع_مشترك`, `هل_المشترك_نفسه`, `مؤشر_مشترك` | `Arc::strong_count`, `Arc::ptr_eq`, `Arc::as_ptr` |
 | std.sync.mutex | `mutex`, `mutex_new`, `with_lock`, `try_lock`, `mutex_is_locked` | `قفل`, `أنشئ_قفل`, `نفذ_مع_القفل`, `حاول_القفل`, `هل_القفل_مأخوذ` | a mutex; the lock is held for one closure |
+| | `mutex_get_mut` | `قيمة_القفل_المتغيرة` | the value through a mutable borrow of the mutex, without locking |
 | std.sync.rwlock | `rwlock`, `rwlock_new`, `with_read`, `with_write` | `قفل_قراءة_كتابة`, `أنشئ_قفل_قراءة_كتابة`, `نفذ_مع_قراءة`, `نفذ_مع_كتابة` | a reader-writer lock; run a closure with shared / exclusive access |
+| | `try_read`, `try_write`, `rwlock_get_mut` | `حاول_القراءة`, `حاول_الكتابة`, `قيمة_قفل_القراءة_الكتابة_المتغيرة` | read or write only if the lock is free now; the value through a mutable borrow of the lock |
 | std.sync.condvar | `condvar`, `condvar_new`, `condvar_wait`, `condvar_wait_timeout`, `condvar_wait_while` | `شرط_انتظار`, `أنشئ_شرط_انتظار`, `انتظر_الشرط`, `انتظر_الشرط_بمهلة`, `انتظر_طالما` | a condition variable; wait, wait with a timeout, wait while a predicate holds |
 | | `condvar_notify_one`, `condvar_notify_all` | `نبه_واحدا`, `نبه_الكل` | `notify_one`, `notify_all` |
+| | `condvar_wait_timeout_while` | `انتظر_طالما_بمهلة` | wait while a predicate holds, for at most a duration in all |
 | std.sync.once | `once`, `once_new`, `call_once`, `once_is_completed` | `مرة`, `أنشئ_مرة`, `نفذ_مرة`, `هل_اكتملت_المرة` | run an initializer exactly once |
 | | `once_lock`, `once_lock_new`, `once_lock_get`, `once_lock_get_or_init`, `once_lock_set` | `خلية_مرة`, `أنشئ_خلية_مرة`, `اقرأ_خلية_مرة`, `اقرأ_أو_هيئ_خلية_مرة`, `اضبط_خلية_مرة` | a cell written at most once |
+| | `once_lock_get_mut`, `once_lock_take`, `once_lock_into_inner` | `قيمة_خلية_مرة_المتغيرة`, `خذ_من_خلية_مرة`, `فك_خلية_مرة` | through a mutable borrow: lend the value, take it out; consume the cell |
+| | `lazy_lock`, `lazy_lock_new`, `lazy_lock_force`, `lazy_lock_get` | `خلية_كسولة`, `أنشئ_خلية_كسولة`, `اقرأ_خلية_كسولة`, `اقرأ_خلية_كسولة_إن_صنعت` | a value made on first use ("lazy cell"); read it, making it if needed; read it only if made |
 | std.sync.channel | `channel`, `sync_channel`, `channel_ends` | `قناة`, `قناة_متزامنة`, `طرفا_قناة` (`المرسل`, `المستلم`) | an unbounded and a bounded channel, and the pair of ends they return |
 | | `sender`, `receiver`, `sender_clone`, `sender_for`, `channel_receiver`, `sync_channel_receiver` | `مرسل`, `مستلم`, `استنسخ_مرسل`, `مرسل_لمستلم`, `مستلم_قناة`, `مستلم_قناة_متزامنة` | the ends; a receiver alone and a sender made for it |
 | | `send`, `try_send`, `recv`, `try_recv`, `recv_timeout` | `أرسل`, `حاول_الإرسال`, `استقبل`, `حاول_الاستقبال`, `استقبل_بمهلة` | send, send without waiting, receive, receive without waiting, receive with a timeout |

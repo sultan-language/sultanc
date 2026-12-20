@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-COMPTIME-NON-CONSTANT
+// نظير: tests/ar/language/comptime/reject_runtime_value.sn
 def value(x: int): int {
     return comptime x;
 }

@@ -50,7 +50,7 @@ def live_after_join(flag: bool): int {
     return *reader;
 }
 
-def escape_through_copy(): &int {
+def escape_through_copy(): &'static int {
     let value: int = 1;
     let reader: &int = &value;
     let copy: &int = reader;

@@ -2,14 +2,23 @@
 استورد نظام_التشغيل.أخطاء;
 استورد دخ.كاتب;
 
-// Private standard-stream selection; native descriptors and handles stay in os.io.
-تعداد وجهة_تيار_قياسي {
+// A standard output stream (standard output or standard error) as a value of
+// the std.io writer shape: كاتب<وجهة_تيار_قياسي>. Native descriptors and
+// handles stay in os.io.
+@@اشتق(نسخ، استنساخ)
+عام تعداد وجهة_تيار_قياسي {
     خرج,
     خطأ,
 }
 
-// Adapt one native byte write to the established generic writer signature.
-عرف اكتب_مقطع_تيار_قياسي(
+// Standard output, for the writer shape (and for std.io.buffered_writer).
+عام عرف الخرج_القياسي(): وجهة_تيار_قياسي { أرجع وجهة_تيار_قياسي.خرج(); }
+
+// Standard error, for the writer shape.
+عام عرف الخطأ_القياسي(): وجهة_تيار_قياسي { أرجع وجهة_تيار_قياسي.خطأ(); }
+
+// One native byte write, in the std.io writer shape.
+عام عرف اكتب_مقطع_تيار_قياسي(
     الوجهة: &وجهة_تيار_قياسي,
     البايتات: &متجه ط8,
     الإزاحة: عدد,
@@ -72,6 +81,12 @@
     أرجع اكتب_كل_تيار_قياسي(وجهة_تيار_قياسي.خطأ(), البايتات);
 }
 
+عام مرادف standard_stream = وجهة_تيار_قياسي;
+عام مرادف standard_stream.stdout = وجهة_تيار_قياسي.خرج;
+عام مرادف standard_stream.stderr = وجهة_تيار_قياسي.خطأ;
+عام مرادف stdout = الخرج_القياسي;
+عام مرادف stderr = الخطأ_القياسي;
+عام مرادف standard_stream_write = اكتب_مقطع_تيار_قياسي;
 عام مرادف print = اطبع;
 عام مرادف eprint = اطبع_خطأ;
 عام مرادف write_bytes = اكتب_بايتات_خرج;

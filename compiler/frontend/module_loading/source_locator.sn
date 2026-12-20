@@ -1,11 +1,5 @@
 استورد compiler.source.source_kind;
 استورد compiler.backend.target.target_model;
-استورد compiler.frontend.lexer.lexer;
-استورد compiler.frontend.lexer.result;
-استورد compiler.frontend.lexer.token;
-استورد compiler.frontend.lexer.cursor;
-استورد compiler.frontend.parser.parser;
-استورد compiler.frontend.parser.result;
 استورد compiler.source.source_file;
 استورد compiler.frontend.module_loading.library_root_identity;
 استورد compiler.frontend.module_loading.module_paths;
@@ -140,63 +134,6 @@
 }
 
 // Discover only immediate .sn members of the requested physical package.
-// A file consisting entirely of inactive top-level target guards has no
-// declarations or imports for this target. Filter it at the canonical Module
-// discovery boundary, before a package member can enter Name resolution.
-// Ordinary empty files and invalid sources remain visible, preserving their
-// canonical ModuleKey and the normal frontend diagnostics. Only the parser's
-// already-defined conditional grammar determines target applicability.
-//
-// Only a file whose first token is `إذا` can consist entirely of target
-// guards, so the first token alone decides every other file: it is scanned
-// with the lexer's own next-token entry, and the whole file is tokenized and
-// parsed only for a leading guard. Previously every located module was fully
-// tokenized here (and re-read from disk) before the loader tokenized and
-// parsed it again, doubling lexing work and the retained token storage.
-عرف محتوى_مصدر_نشط_للهدف(
-    مسار_الملف: &نص,
-    المحتوى: &نص,
-    الهدف: &اختياري واصف_هدف
-): منطقي {
-    طابق *الهدف مع
-    | اختياري.لا_شيء -> { أرجع صواب; }
-    | اختياري.موجود(_) -> { };
-    ليكن المصدر: مصدر = مصدر_جديد(0, انسخ_نص(مسار_الملف), انسخ_نص(المحتوى));
-    طابق الرمز_التالي(&المصدر, بداية_المؤشر()) مع
-    | نتيجة_رمز.مرفوض(_) -> { أرجع صواب; }
-    | نتيجة_رمز.ناجح(_, الأول) -> {
-        إذا (الأول.النوع != رمز.إذا()) { أرجع صواب; };
-    };
-    طابق حلل_معجميا(&المصدر) مع
-    | نتيجة_تحليل_معجمي.مرفوض(_) -> { أرجع صواب; }
-    | نتيجة_تحليل_معجمي.سلسلة(السلسلة) -> {
-        طابق حلل_الرموز_لهدف(&المصدر, &السلسلة.الرموز, الهدف) مع
-        | نتيجة_تحليل.شجرة(الشجرة) -> {
-            أرجع الطول(الشجرة.العناصر) != 0
-                || الطول(الشجرة.الاستيرادات) != 0
-                || الطول(الشجرة.مرادفات_الأسماء) != 0;
-        }
-        | _ -> { أرجع صواب; };
-    };
-}
-
-عرف عضو_مصدر_نشط_للهدف(
-    البيئة: &بيئة_وحدات_منطقية,
-    المفتاح: &مفتاح_وحدة_مقنن,
-    الهدف: &اختياري واصف_هدف
-): منطقي {
-    طابق *الهدف مع
-    | اختياري.لا_شيء -> { أرجع صواب; }
-    | اختياري.موجود(_) -> { };
-    طابق حدد_مصدر_وحدة(البيئة, المفتاح) مع
-    | نتيجة_تحديد_مصدر.خطأ(_) -> { أرجع صواب; }
-    | نتيجة_تحديد_مصدر.موجود(المحدد) -> {
-        أرجع محتوى_مصدر_نشط_للهدف(
-            &المحدد.مسار_ملف_المصدر, &المحدد.المحتوى, الهدف
-        );
-    };
-}
-
 // Subdirectories remain distinct packages and are never flattened. Names are
 // sorted before ModuleKeys are formed so export discovery is deterministic.
 // The modules of one library's folder for مفتاح_الحزمة's path, in name order,
@@ -205,7 +142,6 @@
     البيئة: &بيئة_وحدات_منطقية,
     الجذر: معرف_جذر_مكتبة,
     مفتاح_الحزمة: &مفتاح_وحدة_مقنن,
-    الهدف: &اختياري واصف_هدف,
     الأسماء_الموجودة: &متغير متجه نص,
     الأعضاء: &متغير متجه مفتاح_وحدة_مقنن
 ): نتيجة_اكتشاف_أعضاء_حزمة {
@@ -262,10 +198,8 @@
             }
             | نتيجة_مسار_وحدة_منطقي.صالح(المسار) -> {
                 ليكن المفتاح: مفتاح_وحدة_مقنن = مفتاح_وحدة_مقنن_من(الجذر, المسار);
-                إذا (عضو_مصدر_نشط_للهدف(البيئة, &المفتاح, الهدف)) {
-                    ألحق(*الأعضاء, المفتاح);
-                    ألحق(*الأسماء_الموجودة, انسخ_نص(&الأسماء[ف]));
-                };
+                ألحق(*الأعضاء, المفتاح);
+                ألحق(*الأسماء_الموجودة, انسخ_نص(&الأسماء[ف]));
             };
         };
         ف := ف + (1 مثل طبيعي);
@@ -279,15 +213,14 @@
 // library that owns it, so `من المكتبة.نصوص استورد ...` reaches the text
 // modules std re-exports from alloc and core. Nothing else of another
 // library is a member.
-عام عرف اكتشف_أعضاء_حزمة_مصدر_لهدف(
+عام عرف اكتشف_أعضاء_حزمة_مصدر(
     البيئة: &بيئة_وحدات_منطقية,
-    مفتاح_الحزمة: &مفتاح_وحدة_مقنن,
-    الهدف: &اختياري واصف_هدف
+    مفتاح_الحزمة: &مفتاح_وحدة_مقنن
 ): نتيجة_اكتشاف_أعضاء_حزمة {
     ليكن الأسماء: متغير متجه نص = [];
     ليكن الأعضاء: متغير متجه مفتاح_وحدة_مقنن = [];
     طابق اجمع_أعضاء_حزمة_جذر(
-        البيئة, (*مفتاح_الحزمة).الجذر, مفتاح_الحزمة, الهدف, &متغير الأسماء, &متغير الأعضاء
+        البيئة, (*مفتاح_الحزمة).الجذر, مفتاح_الحزمة, &متغير الأسماء, &متغير الأعضاء
     ) مع
     | نتيجة_اكتشاف_أعضاء_حزمة.موجودة(_) -> { }
     | نتيجة_اكتشاف_أعضاء_حزمة.غير_مقروءة -> { أرجع نتيجة_اكتشاف_أعضاء_حزمة.غير_مقروءة(); }
@@ -298,22 +231,10 @@
     );
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(المعادة) مثل طبيعي)) {
-        إذا (عضو_مصدر_نشط_للهدف(البيئة, &المعادة[ف], الهدف)) {
-            ألحق(الأعضاء, انسخ_مملوكا_مفتاح_وحدة_مقنن(&المعادة[ف]));
-        };
+        ألحق(الأعضاء, انسخ_مملوكا_مفتاح_وحدة_مقنن(&المعادة[ف]));
         ف := ف + 1;
     }
     أرجع نتيجة_اكتشاف_أعضاء_حزمة.موجودة(الأعضاء);
-}
-
-// Neutral discovery remains the public compatibility entry for tooling that
-// intentionally does not select a compilation target.
-عام عرف اكتشف_أعضاء_حزمة_مصدر(
-    البيئة: &بيئة_وحدات_منطقية,
-    مفتاح_الحزمة: &مفتاح_وحدة_مقنن
-): نتيجة_اكتشاف_أعضاء_حزمة {
-    ليكن الهدف: اختياري واصف_هدف = اختياري.لا_شيء();
-    أرجع اكتشف_أعضاء_حزمة_مصدر_لهدف(البيئة, مفتاح_الحزمة, &الهدف);
 }
 
 عام عرف حدد_مصدر_وحدة(
@@ -321,11 +242,11 @@
     المفتاح: &مفتاح_وحدة_مقنن
 ): نتيجة_تحديد_مصدر {
     ليكن الهدف: اختياري واصف_هدف = اختياري.لا_شيء();
-    أرجع حدد_مصدر_وحدة_بهدف(البيئة, المفتاح, &الهدف);
+    أرجع حدد_مصدر_وحدة_لهدف(البيئة, المفتاح, &الهدف);
 }
 
 // The target only selects how a C import is read (compiler/jisr).
-عرف حدد_مصدر_وحدة_بهدف(
+عام عرف حدد_مصدر_وحدة_لهدف(
     البيئة: &بيئة_وحدات_منطقية,
     المفتاح: &مفتاح_وحدة_مقنن,
     الهدف: &اختياري واصف_هدف
@@ -364,27 +285,3 @@
     };
 }
 
-// Direct imports must obey the same target inclusion decision as package
-// discovery. A file inactive for the requested target has no loadable Module
-// identity for that compilation; it cannot bypass the filter by exact path.
-// The source is located (and read) once; its target activity is decided
-// from that same content. Previously the file was read twice.
-عام عرف حدد_مصدر_وحدة_لهدف(
-    البيئة: &بيئة_وحدات_منطقية,
-    المفتاح: &مفتاح_وحدة_مقنن,
-    الهدف: &اختياري واصف_هدف
-): نتيجة_تحديد_مصدر {
-    طابق حدد_مصدر_وحدة_بهدف(البيئة, المفتاح, الهدف) مع
-    | نتيجة_تحديد_مصدر.خطأ(الخطأ) -> {
-        // As before, an unlocatable source is reported by the locator itself.
-        أرجع نتيجة_تحديد_مصدر.خطأ(الخطأ);
-    }
-    | نتيجة_تحديد_مصدر.موجود(المحدد) -> {
-        إذا (!محتوى_مصدر_نشط_للهدف(
-            &المحدد.مسار_ملف_المصدر, &المحدد.المحتوى, الهدف
-        )) {
-            أرجع نتيجة_تحديد_مصدر.خطأ(خطأ_تحديد_مصدر.غير_موجود());
-        };
-        أرجع نتيجة_تحديد_مصدر.موجود(المحدد);
-    };
-}

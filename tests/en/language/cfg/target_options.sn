@@ -1,0 +1,30 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/cfg/target_options.sn
+// The target's `@@cfg` options with their English names, combined with
+// `all`, `any` and `not`: family, pointer width, operating system,
+// architecture, byte order, vendor, environment and ABI.
+@@cfg(all(target_family = "unix", target_pointer_width = "64"))
+def family_score(): i32 { return 40; }
+@@cfg(not(all(target_family = "unix", target_pointer_width = "64")))
+def family_score(): i32 { return 1; }
+
+@@cfg(any(target_os = "none", target_arch = "avr"))
+def other_score(): i32 { return 100; }
+@@cfg(not(any(target_os = "none", target_arch = "avr")))
+def other_score(): i32 { return 2; }
+
+@@cfg(all(not(target_endian = "big"), any(target_vendor = "apple", target_vendor = "unknown")))
+def order_score(): i32 { return 0; }
+@@cfg(not(all(not(target_endian = "big"), any(target_vendor = "apple", target_vendor = "unknown"))))
+def order_score(): i32 { return 50; }
+
+@@cfg(any(target_env = "msvc", target_abi = "eabihf"))
+def unknown_score(): i32 { return 7; }
+@@cfg(not(any(target_env = "msvc", target_abi = "eabihf")))
+def unknown_score(): i32 { return 0; }
+
+def main(): i32 {
+    return family_score() + other_score() + order_score() + unknown_score();
+}

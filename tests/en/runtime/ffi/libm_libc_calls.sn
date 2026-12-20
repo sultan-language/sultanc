@@ -8,30 +8,42 @@
 import std.io.println;
 import std.text.number;
 
-if (target.platform == "linux") {
-    extern "libm.so.6" def pow(base: f64, exponent: f64): f64;
-    extern "libm.so.6" def ldexp(value: f64, exponent: i32): f64;
-    extern "libm.so.6" def frexp(value: f64, exponent: *mutable i32): f64;
-    extern "libm.so.6" def sqrtf(value: f32): f32;
-    extern "libc.so.6" def strlen(text: *u8): u64;
-    extern "libc.so.6" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32;
-}
-if (target.platform == "macos") {
-    extern "/usr/lib/libSystem.B.dylib" def pow(base: f64, exponent: f64): f64;
-    extern "/usr/lib/libSystem.B.dylib" def ldexp(value: f64, exponent: i32): f64;
-    extern "/usr/lib/libSystem.B.dylib" def frexp(value: f64, exponent: *mutable i32): f64;
-    extern "/usr/lib/libSystem.B.dylib" def sqrtf(value: f32): f32;
-    extern "/usr/lib/libSystem.B.dylib" def strlen(text: *u8): u64;
-    extern "/usr/lib/libSystem.B.dylib" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32;
-}
-if (target.platform == "windows") {
-    extern "msvcrt.dll" def pow(base: f64, exponent: f64): f64;
-    extern "msvcrt.dll" def ldexp(value: f64, exponent: i32): f64;
-    extern "msvcrt.dll" def frexp(value: f64, exponent: *mutable i32): f64;
-    extern "msvcrt.dll" def sqrtf(value: f32): f32;
-    extern "msvcrt.dll" def strlen(text: *u8): u64;
-    extern "msvcrt.dll" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32 = "_snprintf";
-}
+@@cfg(target_os = "linux")
+extern "libm.so.6" def pow(base: f64, exponent: f64): f64;
+@@cfg(target_os = "linux")
+extern "libm.so.6" def ldexp(value: f64, exponent: i32): f64;
+@@cfg(target_os = "linux")
+extern "libm.so.6" def frexp(value: f64, exponent: *mutable i32): f64;
+@@cfg(target_os = "linux")
+extern "libm.so.6" def sqrtf(value: f32): f32;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def strlen(text: *u8): u64;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def pow(base: f64, exponent: f64): f64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def ldexp(value: f64, exponent: i32): f64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def frexp(value: f64, exponent: *mutable i32): f64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def sqrtf(value: f32): f32;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def strlen(text: *u8): u64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def pow(base: f64, exponent: f64): f64;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def ldexp(value: f64, exponent: i32): f64;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def frexp(value: f64, exponent: *mutable i32): f64;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def sqrtf(value: f32): f32;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def strlen(text: *u8): u64;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32 = "_snprintf";
 
 def main(): int {
     let power: mutable f64 = 0.0;

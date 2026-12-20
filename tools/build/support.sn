@@ -398,11 +398,18 @@
     أرجع «»;
 }
 
-// Whether SultanC's Native backend can build a compiler for الهدف.
+// Whether SultanC's Native backend can build a compiler for الهدف: the
+// Native hosts (docs/en/internals/bootstrap.md, "Hosts"; bootstrap.c
+// native_capable).
 عام عرف هدف_أصلي(الهدف: &نص): منطقي {
-    ليكن لينكس: نص = «x86_64-linux»;
-    ليكن ماك: نص = «arm64-darwin»;
-    أرجع متساويان(الهدف, &لينكس) || متساويان(الهدف, &ماك);
+    ليكن الأهداف: متجه نص = [
+        «x86_64-linux», «aarch64-linux-gnu», «arm64-darwin», «x86_64-darwin»,
+        «x86_64-windows-msvc», «aarch64-windows-msvc»
+    ];
+    لكل الهدف_الأصلي في &الأهداف {
+        إذا (متساويان(الهدف, الهدف_الأصلي)) { أرجع صواب; };
+    }
+    أرجع خطأ;
 }
 
 // The number of processors (for parallel C compilations).

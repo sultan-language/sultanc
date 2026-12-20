@@ -1,0 +1,4 @@
+// نظير: tests/en/diagnostics/semantic/duplicate_declaration.sn
+عرف مساعد(): ص32 { أرجع 1; }
+عرف مساعد(): ص32 { أرجع 2; }
+عرف الرئيسية(): ص32 { أرجع مساعد(); }

@@ -1,0 +1,67 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 0
+// خرج-قياسي: 5 7 | 5 6 | 7 1.5
+// نظير: tests/ar/stdlib/thread_local/variable.sn
+// A writable thread-local module variable (docs/en/reference/concurrency.md,
+// "Thread-local variables"): every thread's copy starts from the initial
+// value, laid out in the thread-local template, and a thread's writes stay
+// its own.
+import std.io.print;
+import std.text.number;
+import std.thread.thread;
+import std.process.panic;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+}
+
+@@thread_local
+let hits: mutable int = 5;
+
+@@thread_local
+let scale: mutable f64 = 1.5;
+
+@@thread_local
+let zeroed: mutable int = 0;
+
+def bump(): int {
+    unsafe {
+        hits := hits + 1;
+        zeroed := zeroed + 1;
+        return hits;
+    }
+}
+
+def count_twice(): int {
+    let start: int;
+    unsafe { start := hits; }
+    let last: int = bump();
+    return start * 100 + last;
+}
+
+def wait(handle: &mutable value_join_handle<int>): int {
+    match join_value(handle) with
+    | option.some(total) -> { return total; }
+    | option.none -> { return -1; };
+}
+
+def main(): int {
+    let first: int;
+    unsafe { first := hits; }
+    let second: int = bump();
+    let second_again: int = bump();
+    say(&int_to_text(first)); say(&" "); say(&int_to_text(second_again)); say(&" | ");
+    match spawn_value(fn(): int -> count_twice()) with
+    | result.ok(handle) -> {
+        let h: mutable value_join_handle<int> = handle;
+        let both: int = wait(&mutable h);
+        say(&int_to_text(both / 100)); say(&" "); say(&int_to_text(both % 100)); say(&" | ");
+    }
+    | result.err(_) -> { panic("spawn failed"); };
+    unsafe {
+        say(&int_to_text(hits)); say(&" ");
+        if (scale == 1.5 && zeroed == 2 && second == 6) { say(&"1.5"); };
+    }
+    return 0;
+}

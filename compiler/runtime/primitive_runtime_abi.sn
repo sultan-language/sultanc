@@ -87,6 +87,15 @@
     أرجع الاسم;
 }
 
+// The main thread's thread pointer in an ELF executable with thread-local
+// storage: a linker-defined address in the block the linker reserves after
+// the PT_TLS template (link/elf/final_image.sn). The process entry installs
+// it before any constructor runs (docs/en/internals/thread-local-storage.md).
+عام عرف اسم_مؤشر_خيط_رئيسي_إلف_أساسي(): متجه ط8 {
+    ليكن الاسم: متجه ط8 = بايتات_من_نص(«sultanc.thread_pointer.main»);
+    أرجع الاسم;
+}
+
 // One process-startup ABI for backend-produced executables. These are
 // process-lifetime data symbols (u64 argc, pointer argv, pointer envp), not
 // libc/OS service implementations. STD reads them through ordinary externs.

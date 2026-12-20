@@ -1,0 +1,85 @@
+استورد compiler.source.span;
+استورد compiler.frontend.ast.name;
+
+// Pattern macros (docs/en/reference/macros.md). The parser keeps a macro's
+// rules as the spans of their tokens; the expansion (frontend/macros/)
+// reads the tokens again from the defining source, matches a call against
+// the rules and parses what they write. No later phase sees a macro: the
+// unit is parsed again from the expanded tokens before names are bound.
+
+// One rule, `(pattern) -> { expansion };`: the tokens inside the pattern's
+// brackets and inside the expansion's braces, without the brackets.
+@@اشتق(نسخ، استنساخ)
+عام بنية قاعدة_مجمل {
+    النطاق: نطاق,
+    النمط: نطاق,
+    الجسم: نطاق
+}
+
+// `macro NAME { rules }` (`مجمل`), public with `@public` / `public`.
+@@اشتق(استنساخ)
+عام بنية تصريح_مجمل {
+    الاسم: اسم,
+    علني: منطقي,
+    النطاق: نطاق,
+    القواعد: متجه قاعدة_مجمل
+}
+
+// Where a call stands, which decides what its expansion must parse as.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد موضع_مجمل {
+    تعبير,
+    عبارة,
+    نمط,
+    نوع,
+    تصريح,
+}
+
+// A call `name!(...)`, `name![...]` or `name!{...}` as the parser met it:
+// its tokens are those from البداية (the name) up to النهاية (excluded) of
+// the token sequence the unit was parsed from. A call in the place of a
+// statement or a declaration includes its `;`. A quote `quote { ... }`
+// (`اقتبس`, اقتباس) is recorded as a call in the place of an expression: its
+// tokens are the word and the braced template.
+@@اشتق(نسخ، استنساخ)
+عام بنية نداء_مجمل {
+    الاسم: اسم,
+    الموضع: موضع_مجمل,
+    النطاق: نطاق,
+    البداية: طبيعي,
+    النهاية: طبيعي,
+    اقتباس: منطقي
+}
+
+عام عرف انسخ_مملوكا_تصريح_مجمل(القيمة: &تصريح_مجمل): تصريح_مجمل {
+    ليكن القواعد: متغير متجه قاعدة_مجمل = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*القيمة).القواعد) مثل طبيعي)) {
+        ألحق(القواعد, (*القيمة).القواعد[ف]);
+        ف := ف + 1;
+    }
+    ليكن الناتج: تصريح_مجمل = {
+        الاسم: (*القيمة).الاسم,
+        علني: (*القيمة).علني,
+        النطاق: (*القيمة).النطاق,
+        القواعد: القواعد
+    };
+    أرجع الناتج;
+}
+
+// What a capture `$name: kind` takes (docs/en/reference/macros.md,
+// "Fragments"): `expr` / `تعبير`, `ident` / `اسم`, `type` / `نوع`,
+// `pattern` / `نمط`, `block` / `كتلة`, `literal` / `صريح`, `stmt` /
+// `جملة`, `item` / `تصريح`, `tokens` / `رموز`.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد صنف_جزء_مجمل {
+    تعبير,
+    اسم,
+    نوع,
+    نمط,
+    كتلة,
+    صريح,
+    جملة,
+    تصريح,
+    رموز,
+}

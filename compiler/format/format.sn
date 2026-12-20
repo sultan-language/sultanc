@@ -56,10 +56,10 @@
     أرجع المجموعة;
 }
 
-// The target a source is parsed for. A top-level platform guard
-// (`إذا (نظام == …) { … }`) needs one to parse; both of its arms are parsed
-// whatever it selects, so any registered target checks the same syntax. The
-// host's, else the first registered.
+// The target a source is parsed for, which its `@@cfg` attributes are
+// evaluated against. An entry a false `@@cfg` removes is still parsed for
+// syntax, so any registered target checks the same syntax. The host's, else
+// the first registered.
 عرف هدف_التحليل(): اختياري واصف_هدف {
     طابق حل_هدف_المضيف_المسجل() مع
     | نتيجة_حل_هدف.محلول(الواصف) -> { أرجع اختياري.موجود(الواصف); }

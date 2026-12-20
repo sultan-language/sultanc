@@ -9,8 +9,10 @@
 استورد نظام_التشغيل.منصات.يونكس.لينكس.نداءات_النظام.عمليات;
 استورد نظام_التشغيل.منصات.يونكس.لينكس.نداءات_النظام.اختيار;
 استورد نظام_التشغيل.أخطاء;
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») { استورد os.platform.unix.linux.uapi; }
-إذا (الهدف.المنصة == «freebsd») { استورد os.platform.unix.freebsd.uapi; }
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+استورد os.platform.unix.linux.uapi;
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+استورد os.platform.unix.freebsd.uapi;
 
 // SIGINT is 2 and SIGTERM 15 on every Linux architecture and on FreeBSD;
 // signal n is bit n - 1 of the set.

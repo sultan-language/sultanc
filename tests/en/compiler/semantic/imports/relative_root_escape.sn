@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // مرحلة0: نعم
+// نظير: tests/ar/compiler/semantic/imports/relative_root_escape.sn
 import "../../../../../../../../outside.sn";
 
 def main(): int {

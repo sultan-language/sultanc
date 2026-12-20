@@ -1,6 +1,11 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `م`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/ar/diagnostics/e2e/vector_rest_keeps_borrow.sn:10:5..10:40
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `م`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/vector_rest_keeps_borrow.sn:13:14..13:15
     |
- 10 |     ليكن م: متغير متجه عدد = [1، 2، 3];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 13 |         ألحق(م، 4);
+    |              ^ changed here while borrowed
+    |
+  ::: tests/ar/diagnostics/e2e/vector_rest_keeps_borrow.sn:14:14..14:19
+    |
+ 14 |         أرجع الذيل[0];
+    |              ^^^^^ borrow later used here
     |

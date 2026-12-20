@@ -1,0 +1,62 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/cfg/removes_nodes.sn
+// A false `@@cfg` removes what it is written on before names are resolved:
+// an import, an item, a field, an enum constructor, a method, a statement,
+// an element of a vector or a call, and a match arm. A true one keeps it,
+// `@@cfg_attr` adds its attributes when its predicate holds, and `cfg!` is
+// the predicate's value.
+@@cfg(any())
+import no.such.module;
+
+@@cfg(target_pointer_width = "64")
+def width(): int { return 64; }
+
+@@cfg(not(target_pointer_width = "64"))
+def width(): int { return 32; }
+
+@@cfg(any())
+def missing(): int { return no_such_name; }
+
+@@cfg_attr(all(), cfg(any()))
+def gone(): int { return no_such_name; }
+
+@@cfg_attr(any(), cfg(any()))
+def kept(): int { return 5; }
+
+struct pair {
+    a: int,
+    @@cfg(any())
+    b: string,
+    c: int
+}
+
+enum shape { round, @@cfg(all()) square, @@cfg(any()) never }
+
+impl pair {
+    def sum(self: &Self): int { return self.a + self.c; }
+    @@cfg(any())
+    def sum(self: &Self): int { return 0; }
+}
+
+def add(x: int, y: int): int { return x + y; }
+
+def classify(s: shape): int {
+    match s with
+    | shape.round -> { return 1; }
+    | shape.square -> { return 2; }
+    | @@cfg(any()) shape.never -> { return 3; };
+}
+
+def main(): int {
+    let p: pair = { a: 1, c: 2 };
+    let total: int = p.sum();
+    @@cfg(any())
+    total := 100;
+    let v: vector int = [1, @@cfg(any()) 50, 2];
+    let w: int = add(10, @@cfg(any()) 7, 20);
+    let on: bool = cfg!(all(unix, target_pointer_width = "64")) && !cfg!(any());
+    if (!on) { return 100; };
+    return total + (length(v) as int) + w + classify(shape.square()) + kept() + width() - 64;
+}

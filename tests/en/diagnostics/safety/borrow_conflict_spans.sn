@@ -1,0 +1,51 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/borrow_conflict_spans.sn
+// خرج-تشخيص-عربي: borrow_conflict_spans.ar.stderr
+// خرج-تشخيص-إنجليزي: borrow_conflict_spans.en.stderr
+// A borrow conflict is marked at the use that meets a live borrow, named by
+// what the use does (assigns, moves, borrows again, changes), with where the
+// borrow was taken and the later use that keeps it live (docs/en/reference/
+// ownership.md, "Borrows of places"). Each function is rejected.
+struct Pair { a: string, b: int }
+
+def bump(x: &mutable int): unit { *x := *x + 1; }
+
+def consume(p: Pair): int { return p.b; }
+
+def assigned(): int {
+    let n: mutable int = 1;
+    let r: &int = &n;
+    n := 2;
+    return *r;
+}
+
+def moved(): int {
+    let s: string = "a";
+    let r: &string = &s;
+    let t: string = s;
+    return length(*r) as int;
+}
+
+def borrowed_again(): int {
+    let n: mutable int = 1;
+    let r: &int = &n;
+    bump(&mutable n);
+    return *r;
+}
+
+def changed(): int {
+    let v: mutable vector int = [1];
+    let r: &int = &v[0];
+    append(v, 2);
+    return *r;
+}
+
+def captured(): int {
+    let p: Pair = { a: "abc", b: 1 };
+    let get: fn(): int = fn(): int -> length(p.a) as int;
+    let n: int = consume(p);
+    return get() + n;
+}
+
+def main(): int { return assigned() + moved() + borrowed_again() + changed() + captured(); }

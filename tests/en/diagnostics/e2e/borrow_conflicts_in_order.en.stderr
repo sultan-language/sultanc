@@ -1,41 +1,96 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:15:5..15:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:17:21..17:26
     |
- 15 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 17 |     let copy: int = value;
+    |                     ^^^^^ invalid use
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:22:5..22:32
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:16:32..16:46
     |
- 22 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 16 |     let writer: &mutable int = &mutable value;
+    |                                ^^^^^^^^^^^^^^ borrowed here
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:29:5..29:24
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:18:13..18:19
     |
- 29 |     let value: int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^
+ 18 |     return *writer + copy;
+    |             ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:36:5..36:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:24:5..24:10
     |
- 36 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 24 |     value := 2;
+    |     ^^^^^ assigned here while borrowed
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:23:24..23:30
+    |
+ 23 |     let reader: &int = &value;
+    |                        ^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:25:13..25:19
+    |
+ 25 |     return *reader;
+    |             ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:41:5..41:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:31:26..31:31
     |
- 41 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 31 |     let size: int = keep(value);
+    |                          ^^^^^ moved here while borrowed
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:30:27..30:33
+    |
+ 30 |     let reader: &string = &value;
+    |                           ^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:32:21..32:27
+    |
+ 32 |     return (length(*reader) as int) + size;
+    |                     ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `items`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:48:5..48:41
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:33..37:39
     |
- 48 |     let items: mutable vector int = [1];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 37 |     return pair(&mutable value, &value);
+    |                                 ^^^^^^ borrowed again here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:17..37:31
+    |
+ 37 |     return pair(&mutable value, &value);
+    |                 ^^^^^^^^^^^^^^ borrowed here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:43:28..43:42
+    |
+ 43 |     let bumped: int = bump(&mutable value);
+    |                            ^^^^^^^^^^^^^^ borrowed again here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:42:24..42:30
+    |
+ 42 |     let reader: &int = &value;
+    |                        ^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:44:13..44:19
+    |
+ 44 |     return *reader + bumped;
+    |             ^^^^^^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `items`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:50:12..50:17
+    |
+ 50 |     append(items, 2);
+    |            ^^^^^ changed here while borrowed
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:49:23..49:32
+    |
+ 49 |     let first: &int = &items[0];
+    |                       ^^^^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:51:13..51:18
+    |
+ 51 |     return *first;
+    |             ^^^^^ borrow later used here
     |

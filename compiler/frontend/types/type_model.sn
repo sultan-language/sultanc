@@ -51,7 +51,9 @@
     // `fn(A...): R + Send`: the parameter Types, the result Type, and the
     // auto traits written after `+` (their Symbols in ascending order, each
     // once; docs/en/reference/traits.md, "Send, Sync and Detached"). A value
-    // of a type with more auto traits converts to one with fewer.
+    // of a type with more auto traits converts to one with fewer. The list
+    // also names the type's call kind, `FnMut` or `FnOnce`, when it is not
+    // `Fn` (types/call_traits.sn).
     دالة بنوع (متجه معرف_نوع, معرف_نوع, متجه معرف_رمز),
     معامل_نوع بنوع معرف_رمز,
     مسمى بنوع (معرف_رمز, شكل_نوع_مسمى, متجه معرف_نوع),

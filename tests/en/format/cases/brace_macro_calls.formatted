@@ -1,0 +1,14 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: brace_macro_calls.formatted
+// نظير: tests/ar/format/cases/brace_macro_calls.sn
+// A macro call with braces is spaced like a block, `cfg_select! { … }`; with
+// parentheses or brackets it stays closed up, `name!(…)`.
+cfg_select! {
+    unix -> { def width(): int { return 64; } }
+    _ -> { def width(): int { return 32; } }
+}
+macro twice { ($x: expr) -> { $x * 2 }; }
+def main(): int {
+    let base: int = cfg_select! { any() -> 1, _ -> 2 };
+    return twice!(base) + width() - 64;
+}

@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/en/diagnostics/semantic/annotation_invalid_member.sn
+// خرج-تشخيص-عربي: annotation_invalid_member.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_invalid_member.en.stderr
+// يأخذ حقل البنية `@@مهمل` ولا يأخذ سمة غيرها: `@@تضمين` تخص نداءات الدالة،
+// فلا يحملها حقل.
+بنية زوج {
+    @@تضمين
+    أ: عدد،
+    ب: عدد
+}
+
+عرف الرئيسية(): عدد {
+    ليكن ز: زوج = { أ: 1، ب: 2 };
+    أرجع ز.أ + ز.ب - 3;
+}

@@ -1,6 +1,16 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `التحية`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/ar/diagnostics/e2e/text_slice_append_while_live.sn:16:5..16:37
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `التحية`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/text_slice_append_while_live.sn:18:16..18:29
     |
- 16 |     ليكن التحية: متغير نص = «hello»;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18 |     ألحق_تعجبا(&متغير التحية);
+    |                ^^^^^^^^^^^^^ borrowed again here
+    |
+  ::: tests/ar/diagnostics/e2e/text_slice_append_while_live.sn:17:24..17:38
+    |
+ 17 |     ليكن الرأس: &نصي = &التحية[0..=1];
+    |                        ^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/e2e/text_slice_append_while_live.sn:19:17..19:22
+    |
+ 19 |     أرجع الطول(*الرأس);
+    |                 ^^^^^ borrow later used here
     |

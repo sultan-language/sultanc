@@ -99,6 +99,17 @@
 عام عرف تع_جمع_مفحوص_موقع64(): ط64 { أرجع 27; }
 عام عرف تع_طرح_مفحوص_طبيعي64(): ط64 { أرجع 28; }
 عام عرف تع_طرح_مفحوص_موقع64(): ط64 { أرجع 29; }
+// [117, ر, ر أ, ث ك]: 64-bit wrapping add of an immediate; [118, ر, ر أ,
+// ث ك]: the checked adds and subtracts of an immediate, unsigned and signed
+// (118 to 121), in the order of 26 to 29.
+عام عرف تع_جمع_فوري64(): ط64 { أرجع 117; }
+// [122, ر, ر الشرط, ر أ, ر ب]: select, the word of أ when the condition is
+// nonzero, else of ب (a scalar).
+عام عرف تع_اختيار(): ط64 { أرجع 122; }
+عام عرف تع_جمع_مفحوص_طبيعي_فوري64(): ط64 { أرجع 118; }
+عام عرف تع_جمع_مفحوص_موقع_فوري64(): ط64 { أرجع 119; }
+عام عرف تع_طرح_مفحوص_طبيعي_فوري64(): ط64 { أرجع 120; }
+عام عرف تع_طرح_مفحوص_موقع_فوري64(): ط64 { أرجع 121; }
 
 // [30, ر, ر أ, ر ب, ث العرض, ث المحمول]: icmp; المحمول is
 // عملية_مقارنة_صحيح's position (0 eq, 1 ne, 2 ugt, 3 uge, 4 ult, 5 ule,
@@ -127,6 +138,23 @@
 عام عرف تع_فرع_أصغر_أو_يساوي_طبيعي64(): ط64 { أرجع 46; }
 عام عرف تع_فرع_أصغر_موقع64(): ط64 { أرجع 47; }
 عام عرف تع_فرع_أصغر_أو_يساوي_موقع64(): ط64 { أرجع 48; }
+// [107, ر أ, ث ك, م صواب, م خطأ]: a fused 64-bit compare whose other
+// operand is a constant, the constant held in the instruction as an
+// immediate word, as a machine's instruction set gives its compares and
+// adds an immediate form (x86-64 `cmp r, imm`, ARM64 `cmp x, #imm`) so a
+// literal needs no register: eq (107), ne
+// (108), ult (109), ule (110), ugt (111), uge (112), slt (113), sle (114),
+// sgt (115), sge (116). A constant on the left is the mirrored predicate.
+عام عرف تع_فرع_يساوي_فوري64(): ط64 { أرجع 107; }
+عام عرف تع_فرع_لا_يساوي_فوري64(): ط64 { أرجع 108; }
+عام عرف تع_فرع_أصغر_طبيعي_فوري64(): ط64 { أرجع 109; }
+عام عرف تع_فرع_أصغر_أو_يساوي_طبيعي_فوري64(): ط64 { أرجع 110; }
+عام عرف تع_فرع_أكبر_طبيعي_فوري64(): ط64 { أرجع 111; }
+عام عرف تع_فرع_أكبر_أو_يساوي_طبيعي_فوري64(): ط64 { أرجع 112; }
+عام عرف تع_فرع_أصغر_موقع_فوري64(): ط64 { أرجع 113; }
+عام عرف تع_فرع_أصغر_أو_يساوي_موقع_فوري64(): ط64 { أرجع 114; }
+عام عرف تع_فرع_أكبر_موقع_فوري64(): ط64 { أرجع 115; }
+عام عرف تع_فرع_أكبر_أو_يساوي_موقع_فوري64(): ط64 { أرجع 116; }
 
 // [35, ر, ر, ث من, ث إلى]: sext from من bits, the result masked to إلى.
 عام عرف تع_توسيع_بإشارة(): ط64 { أرجع 35; }
@@ -186,7 +214,9 @@
 // [62, ر القيمة, ث المدخل, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: entry
 // المدخل of a `dyn` value's table (the table at word 1 of the value).
 عام عرف تع_نداء_جدول(): ط64 { أرجع 62; }
-// [63, ث الخارجية, ر, ث العدد, ر...]: a C function (foreign-call bridge).
+// [63, ث الخارجية, ر, ث الخانة, ث حجم_الناتج, ث العدد, ر...]: a C function
+// (foreign-call bridge); a record result is written to the caller's slot
+// الخانة (حجم_الناتج > 0).
 عام عرف تع_نداء_خارجي(): ط64 { أرجع 63; }
 // [65, ر القيمة]: return the register's word (or the aggregate it addresses).
 عام عرف تع_أرجع(): ط64 { أرجع 65; }
@@ -280,8 +310,8 @@
 // [97, ر, ر البيئة]: a closure's C entry: its word 0 (a handle the foreign
 // call bridge turns into a host entry).
 عام عرف تع_مدخل_سي(): ط64 { أرجع 97; }
-// [55, ر, ر الدالة]: a `@@c_abi` function's C address
-// (بدائي_عنوان_دالة_سي): the entry of the callback pool bound to it
+// [55, ر, ث الدالة]: a `@@c_abi` function's C address (a function constant
+// of one, بدائي_عنوان_دالة_سي): the entry of the callback pool bound to it
 // (eval.sn مدخل_رجوع_مضيف), which C calls.
 عام عرف تع_مدخل_رجوع(): ط64 { أرجع 55; }
 // [98, ر, ر×7]: Linux thread clone (number, flags, stack, parent tid, child
@@ -306,3 +336,7 @@
 // [105, ر, ث الخانة, ر المصدر, ر البداية, ر الطول, ث إ_البيانات, ث إ_الطول,
 // ث إ_السعة, ث حجم_العنصر]: a subslice header over the source's buffer.
 عام عرف تع_مقطع(): ط64 { أرجع 105; }
+// [123, ر الوجهة, ث الإزاحة]: the address of a thread-local global, at
+// الإزاحة in the running thread's block of thread-local storage (made,
+// zeroed, by the thread's first such instruction).
+عام عرف تع_عام_محلي_الخيط(): ط64 { أرجع 123; }

@@ -9,19 +9,23 @@ SultanC compiler.
 > **Command line notation.** Lines in this book that start with `$` are commands you type in a
 > terminal; do not type the `$`. Lines without it are what the command prints.
 
-There are two routes. Which one you use depends on your system.
+What you need depends on your system.
 
 | Your system | Route | What you need |
 | --- | --- | --- |
-| Linux on x86_64 | WebAssembly seed | Git, a C compiler |
-| macOS on Apple silicon (M1 and later) | WebAssembly seed | Git, a C compiler |
-| Windows, Linux on ARM, macOS on Intel | a release archive, or a compiler cross-built on Linux x86_64 or Apple silicon | LLVM 19 to 23 on the machine that cross-builds |
+| Linux on x86_64 or ARM64 | WebAssembly seed | Git, a C compiler |
+| macOS on Apple silicon (M1 and later) or Intel | WebAssembly seed | Git, a C compiler |
+| Windows on x64 or ARM64 | WebAssembly seed | Git, a C compiler (MSVC) |
+| any other system | WebAssembly seed, then an LLVM-enabled compiler | Git, a C compiler, LLVM 19 to 23 |
 
 The difference is the backend: the part of the compiler that produces machine code. SultanC has its
-own backend, called Native, for x86_64 Linux and Apple silicon macOS. On every other system the
+own backend, called Native, for Linux, macOS and Windows on x86_64 and ARM64. On any other system the
 compiler produces code through LLVM, so LLVM has to be installed before you build.
 
-## Linux (x86_64)
+The compilers that macOS on Intel and Windows build for themselves have not been run on those systems
+yet; the project's CI runners will be their first run.
+
+## Linux (x86_64 and ARM64)
 
 Install the tools with your distribution's package manager:
 
@@ -60,7 +64,7 @@ To check the compiler, `./build.sh verify` builds it, builds it again with itsel
 to be identical (`./build-bootstrap --verify` without a shell). The commands for maintainers
 (`./build.sh seed-update`, `seed-check` and `chain`) are in [Bootstrap](../internals/bootstrap.md).
 
-## macOS (Apple silicon)
+## macOS (Apple silicon and Intel)
 
 The C compiler comes with Apple's command line tools:
 
@@ -76,28 +80,28 @@ $ cd sultanc
 $ ./build.sh
 ```
 
-## Windows, and every other system
+## Windows (x64 and ARM64)
 
-These systems have no Native backend. `./build.sh` (or `build-bootstrap`, which needs only a C compiler,
-on Windows too) still ends with `build/sultanc`, but there it is the seed compiler: it runs on your
-system and generates code only for x86_64-linux, arm64-darwin and wasm32-wasi, and the build says so in
-one line.
+`build.sh` needs a POSIX shell, so on Windows the one C file builds the compiler. Open a developer
+command prompt of Visual Studio (it puts `cl` on the `PATH`), clone the repository and build:
 
-The compiler for these systems themselves is built on Linux x86_64 or Apple silicon: an LLVM-enabled
-compiler from the seed cross-builds it. This is how the release archives for Linux on ARM, macOS on
-Intel and Windows are made, so the simplest route is to install a release
-(`curl -fsSL https://sultanc.dev/install.sh | sh`). To build one yourself, on Linux x86_64 or Apple
-silicon with LLVM 19 to 23:
-
-```console
-$ ./build.sh --enable-llvm
-$ ./build.sh --target=x86_64-windows-msvc --backend=llvm --with=build/sultanc
+```bat
+> git clone https://github.com/sultan-language/sultanc.git
+> cd sultanc
+> cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c
+> build-bootstrap.exe --cc=cl
 ```
 
-The second command puts the compiler for the other system (here Windows) in `build/cross/`; the targets
-are `aarch64-linux-gnu`, `x86_64-darwin` and `x86_64-windows-msvc`. It contains only the Native backend,
-and it builds programs for its own system with it. Copy it, with the repository's `library/`, to that
-system.
+The compiler is `build\sultanc.exe`.
+
+## Every other system
+
+These systems have no Native backend. `./build.sh` (or `build-bootstrap`, which needs only a C compiler)
+still ends with `build/sultanc`, but there it is the seed compiler: it runs on your system and generates
+code only for the six Native targets and wasm32-wasi, and the build says so in one line.
+
+A compiler that generates code for such a system itself goes through LLVM; [Bootstrap](../internals/bootstrap.md#hosts)
+describes how to build one.
 
 ## The result
 

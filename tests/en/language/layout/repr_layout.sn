@@ -1,0 +1,69 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 0
+// نظير: tests/ar/language/layout/repr_layout.sn
+// @@repr fixes a type's layout (docs/en/reference/type-system.md, "Type
+// layout"): C, packed, packed(N), align(N) and transparent on structs, an
+// integer tag, C and transparent (one constructor, no tag) on enums. The sizes and alignments are the ones the
+// layout rules give, and fields of packed structs read and write by value.
+import std.meta.reflect;
+
+@@repr(C)
+struct c_header { tag: u8, length: u32, flags: u16 }
+@@repr(packed)
+struct wire { tag: u8, length: u32, flags: u16 }
+@@repr(packed(2))
+struct wire2 { tag: u8, length: u32, flags: u16 }
+@@repr(align(16))
+struct line16 { byte: u8 }
+@@repr(transparent)
+struct meters { value: u64 }
+@@repr(u8)
+enum level { low, mid, high }
+@@repr(u64)
+enum wide { none, one of u8 }
+@@repr(C)
+enum c_tagged { none, one of u8 }
+@@repr(i16)
+enum packet { small of u8, large of u32 }
+struct frame { kind: u8, body: wire }
+@@repr(transparent)
+enum seconds { count of u32 }
+
+def main(): int {
+    let h: c_header = { tag: 1, length: 2, flags: 3 };
+    let w: mutable wire = { tag: 1, length: 2, flags: 3 };
+    let w2: wire2 = { tag: 1, length: 2, flags: 3 };
+    let l: line16 = { byte: 1 };
+    let m: meters = { value: 9 };
+    let lv: level = level.high();
+    let wd: wide = wide.one(7);
+    let ct: c_tagged = c_tagged.one(7);
+    let pk: packet = packet.large(70000);
+    let sc: seconds = seconds.count(65);
+    if (size_of(&h) != 12) { return 1; };
+    if (align_of(&h) != 4) { return 2; };
+    if (size_of(&w) != 7) { return 3; };
+    if (align_of(&w) != 1) { return 4; };
+    if (size_of(&w2) != 8) { return 5; };
+    if (align_of(&w2) != 2) { return 6; };
+    if (size_of(&l) != 16) { return 7; };
+    if (align_of(&l) != 16) { return 8; };
+    if (size_of(&m) != 8) { return 9; };
+    if (size_of(&lv) != 1) { return 10; };
+    if (size_of(&wd) != 16) { return 11; };
+    if (size_of(&ct) != 8) { return 12; };
+    if (size_of(&pk) != 8) { return 13; };
+    if (align_of(&pk) != 4) { return 14; };
+    w.length := w.length + 40;
+    let f: mutable frame = { kind: 5, body: w };
+    f.body.flags := 77;
+    let total: u32 = f.body.length + (f.body.flags as u32) + w2.length;
+    if (total != 42 + 77 + 2) { return 20; };
+    match pk with | packet.large(n) -> { if (n != 70000) { return 21; }; } | packet.small(_) -> { return 22; };
+    match wd with | wide.one(n) -> { if (n != 7) { return 23; }; } | wide.none -> { return 24; };
+    match lv with | level.high -> { } | _ -> { return 25; };
+    if (size_of(&sc) != 4 || align_of(&sc) != 4) { return 26; };
+    match sc with | seconds.count(n) -> { if (n != 65) { return 27; }; };
+    return 0;
+}

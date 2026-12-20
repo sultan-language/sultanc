@@ -12,7 +12,7 @@ struct cell { value: int, label: string }
 
 // Returns a reference made from a pointer to its own local: no escape error,
 // and the result dangles. It is the caller's responsibility never to read it.
-def dangling(): &int {
+def dangling(): &'static int {
     let local: int = 5;
     let p: *int = &local;
     unsafe { return p as &int; }

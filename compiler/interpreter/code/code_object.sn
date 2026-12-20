@@ -46,6 +46,10 @@
     أصناف_سي: متجه ط64,
     عروض_سي: متجه ط64,
     ناتج_سي: ط64,
+    // For a `@@c_abi` function, where a C caller places its arguments (the
+    // foreign plan of its signature, execution/host_dynamic.sn); a rejected
+    // plan for any other.
+    خطة_سي: خطة_نداء_سي_مضيف,
     // The register its closure environment arrives in.
     سجل_البيئة: ط64,
     // Whether the program needs it (دوال_مسير_تنفيذية_مطلوبة) and it was
@@ -54,29 +58,25 @@
 }
 
 // One C function of the program, as the foreign-call bridge calls it
-// (execution/host_dynamic.sn): the C class of each argument and of the
-// result, and its address, found on its first call.
+// (execution/host_dynamic.sn): its C signature placed for the host, and its
+// address, found on its first call.
 عام بنية خارجية_مضيف {
     المعرف: معرف_دالة_خارجية_مسير,
     الاسم: متجه ط8,
     المكتبة: اختياري متجه ط8,
-    الأصناف: متجه صنف_سي_مضيف,
-    // Each integer argument's width in bits and whether C reads it signed
-    // (a narrower one is extended as the C ABI passes it).
+    // Each argument's integer width in bits (0 for a float or a record) and
+    // whether C reads it signed (a narrower one is extended as the C ABI
+    // passes it); for a call shape at an address, the address is argument 0.
     عروض_المعاملات: متجه ط64,
     موقعة_المعاملات: متجه منطقي,
-    الناتج: صنف_سي_مضيف,
     منطقي_الناتج: منطقي,
     عرض_الناتج: ط64,
-    // A signature of scalars only: the bridge's register image takes it.
-    مقبولة: منطقي,
+    // The placement of its C arguments and result (the C arguments are the
+    // call's arguments after the address for a call shape at an address).
+    الخطة: خطة_نداء_سي_مضيف,
     // A call shape at an address: the first argument is the C function's
     // address, the others its arguments (msir function.sn عند_عنوان).
     عند_عنوان: منطقي,
-    // A variadic shape: its fixed parameters' count (لا_سجل_مضيف for a
-    // prototyped one); the arguments after them follow the platform's
-    // variadic convention.
-    الثابتة: ط64,
     // 0 until resolved; 1 for the host's generated table
     // (host_externs_generated.sn); else the C function's address.
     العنوان: ط64
@@ -113,6 +113,14 @@
     // and its trait tables.
     البيانات: بيانات_ساكنة_مضيف,
     العوام: متجه ط64,
+    // A thread-local global (عام_مسير.محلي_الخيط) has no address here: its
+    // entry of العوام is its offset in every thread's block of thread-local
+    // storage, which a thread makes, a copy of the template at
+    // قالب_الكتلة_المحلية, the first time it reaches one
+    // (execution/thread_state.sn).
+    العوام_المحلية: متجه منطقي,
+    حجم_الكتلة_المحلية: ط64,
+    قالب_الكتلة_المحلية: ط64,
     البيئات_الساكنة: متجه ط64,
     الجداول: متجه ط64,
     // The -l libraries the driver loaded (load_libraries.sn).
@@ -142,7 +150,7 @@
 عام عرف برنامج_مضيف_فارغ(): برنامج_مضيف {
     ليكن الناتج: برنامج_مضيف = {
         الشفرة: [0], الدوال: [], الخارجيات: [], المواقع: [],
-        البيانات: بيانات_ساكنة_مضيف_جديدة(), العوام: [], البيئات_الساكنة: [], الجداول: [],
+        البيانات: بيانات_ساكنة_مضيف_جديدة(), العوام: [], العوام_المحلية: [], حجم_الكتلة_المحلية: 0, قالب_الكتلة_المحلية: 0, البيئات_الساكنة: [], الجداول: [],
         مقابض_المكتبات: [], دالة_الدخول: 0, له_ناتج: خطأ,
         مبدل_المهام: 0xFFFFFFFF, مستعلم_الإطارات: 0xFFFFFFFF, إزاحة_إغلاق_مهمة: 24,
         لينكس: خطأ, ويندوز: خطأ, إكس: خطأ,

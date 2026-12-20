@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/generated/record_adt_40_2.sn
 
 struct Pair { left: int, right: int }
 enum Choice { Empty, Some of Pair }

@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: ownership
+// نظير: tests/ar/torture/ownership/immutable_reference_chain.sn
 def identity(value: & i32): & i32 { return value; }
 def read(value: & i32): i32 { return *value; }
 

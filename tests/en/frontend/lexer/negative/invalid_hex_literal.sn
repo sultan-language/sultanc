@@ -1,3 +1,4 @@
 // اختبار: رفض
 // تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/ar/frontend/lexer/negative/invalid_hex_literal.sn
 def main(): int { let value: int = 0x; return value; }

@@ -1,41 +1,91 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is already borrowed mutably, so it cannot be borrowed again.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:15:5..15:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:21:9..21:14
     |
- 15 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 21 |         value := 5;
+    |         ^^^^^ assigned here while borrowed
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `first`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:27:5..27:32
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:17:23..17:29
     |
- 27 |     let first: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 17 |     let a_ref: &int = &value;
+    |                       ^^^^^^ borrowed here
     |
-
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:38:5..38:32
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:22:17..22:18
     |
- 38 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 22 |         return *x + *y;
+    |                 ^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:48:5..48:32
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `first`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:31:25..31:30
     |
- 48 |     let value: mutable int = 1;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 31 |         let copy: int = first;
+    |                         ^^^^^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:29:12..29:26
+    |
+ 29 |     match (&mutable first, &second) with
+    |            ^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:32:21..32:27
+    |
+ 32 |         *writer := *reader + copy;
+    |                     ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:59:5..59:48
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:41:25..41:30
     |
- 59 |     let values: mutable vector int = [1, 2, 3];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 41 |         let copy: int = value;
+    |                         ^^^^^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:39:21..39:35
+    |
+ 39 |     match make_pair(&mutable value) with
+    |                     ^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:42:10..42:16
+    |
+ 42 |         *writer := copy + step;
+    |          ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:68:5..68:48
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:51:25..51:30
     |
- 68 |     let values: mutable vector int = [1, 2, 3];
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 51 |         let copy: int = value;
+    |                         ^^^^^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:49:16..49:30
+    |
+ 49 |     match some(&mutable value) with
+    |                ^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:52:10..52:16
+    |
+ 52 |         *writer := copy + 1;
+    |          ^^^^^^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:62:26..62:32
+    |
+ 62 |         let first: int = values[0];
+    |                          ^^^^^^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:60:26..60:41
+    |
+ 60 |     match (split_mutable(&mutable values, 1), 10) with
+    |                          ^^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:63:16..63:20
+    |
+ 63 |         return left[0] + right[0] + first + k;
+    |                ^^^^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `values`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/en/diagnostics/e2e/match_bindings_keep_borrow.sn:71:25..71:31
+    |
+ 71 |         let copy: int = values[0];
+    |                         ^^^^^^ invalid use
     |

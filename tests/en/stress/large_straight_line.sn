@@ -1,3 +1,4 @@
+// نظير: tests/ar/stress/large_straight_line.sn
 // اختبار: قبول
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
@@ -323,6 +324,6 @@ def main(): int {
     value := value + 1;
     value := value + 1;
     value := value + 1;
-    if (value == 320) { return 42; };
+    if (value == 320) { return 0; };
     return 1;
 }

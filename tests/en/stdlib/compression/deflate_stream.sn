@@ -1,0 +1,181 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/compression/deflate_stream.sn
+// std.compression.deflate in pieces. The decoder takes a stream of
+// dynamic-Huffman blocks with a sync flush (an empty stored block) between
+// them, fed whole or a few bytes at a time, and gives the same output; it
+// stops at the stream's end and leaves the bytes after it; a cut stream and
+// an output past the limit are errors. The encoder writes a stream in
+// pieces of any size: a flush makes the output so far decode to the input
+// so far, and its blocks reach back into earlier blocks for matches.
+import std.compression.deflate;
+import std.encoding.hex;
+
+def same(a: &vector u8, b: &vector u8): bool {
+    if (length(*a) != length(*b)) { return false; };
+    let i: mutable uint = 0;
+    while (i < (length(*a) as uint)) {
+        if ((*a)[i] != (*b)[i]) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def append_word(out: &mutable vector u8, w: uint): unit {
+    let words: vector string = ["stream", "decoder", "window", "block", "huffman", "the", "a", "of", "piece", "input"];
+    let i: mutable uint = 0;
+    while (i < (length(words[w]) as uint)) { append(*out, words[w][i]); i := i + 1; }
+    append(*out, 32);
+}
+
+// The text the stream below holds: 700 words picked by a linear congruence.
+def sample_text(): vector u8 {
+    let out: mutable vector u8 = [];
+    let s: mutable u64 = 12345;
+    let i: mutable uint = 0;
+    while (i < 700) {
+        s := (s * 1103515245 + 12345) & 0x7FFFFFFF;
+        append_word(&mutable out, ((s >> 8) % 10) as uint);
+        i := i + 1;
+    }
+    return out;
+}
+
+def stream_bytes(): vector u8 {
+    let h: string = "8455098ec2300cfc4abfe66d5351012d8222bebfc9da8e3d8ec50a449bf8187b7cf03a9f85eed3b14e2f7e7b6c652e78f8b91df3753a2f65daf6c7fb6cca2ce023d54f132e653e96f2fc7b07fb767179afeb9d76157cb67d393e2257199f444472a42ee6302a78fd12a0b1a6de400616bbba23b94b5193bc554f9f155df3e627c697a05b0c726dd1cb053b42bca6efedf9570cd49ed990e0f512fd889021907e406f782e469f4df08f3884290f34f9eaab25752bc8cabab01355afb272e18930492685df3d2214573d683b80073920323008d4812dbbef33d2d247ba018f638dfcb83a20d99aaf151dbc894d9c46cb55f43025aca3c38ead1fc334727d7459a7650d17bdb18f40a2f590b8b051fe27c8d0ff6cd3fd860134afc615f6986984d8cc407d02017d6ba9349bc7307bb8516cf1620f206f15a1291292661582491ef7b257ee1b18cae50bd3e7cc8bfc9a422a5cf6c95a4916c1d73e8199a3d1b9db40b82643cddd4dec997cc18f3c901be3a1a0a1015d0fabb1958142f72130febf8532d9ff4433fa050000ffff8597c115c3300c4267d5fe4bf4b58d233ed0f49683635b0810fe8e6312c8ecfb2c3bb7b0661e37a080b5a0a0741b97ef1fee3de9027adb8bb6cb7198748d0964d8feb9408c7a2a88a5cddbf5d5eecd73ca283a87f5a6b558a07bb7b9a8ea5ae9d23c05f70b6340864440090009d43cec1399a2ba4ee3204781e73ca3be5f3c4f4f6df441791704ceed20a7bb33fbf149945e51264bf51c61d8c4193cbbc361a3d802b2fa71bb3980c6485931b0d3f42d3327350dfe362da31e9869bc2d42e96d0532fa3c8809cc9e426c0f31e2001a224506c1a6c11610c6b7d19f35e17a2ee67d5ab03ae9a82bdb26122d23e3b32d1b93cf9d392347033ebdb7ed188fa6c9336f5493102caf3d289d5b8ea567e35f19da14b988561f738b6e36eb4fddb1fc1441d1ca1c77e5bf13ac92d9767511be00";
+    match hex_decode(&h) with
+    | result.ok(b) -> { return b; }
+    | result.err(_) -> { return []; };
+}
+
+// Decodes src in pieces of `step` bytes: the output, or [] on an error.
+def decode_in_pieces(src: &vector u8, step: uint): vector u8 {
+    let d: mutable deflate_decoder = deflate_decoder_new();
+    let out: mutable vector u8 = [];
+    let n: uint = length(*src) as uint;
+    let pos: mutable uint = 0;
+    while (pos < n) {
+        let take: mutable uint = step;
+        if (take > n - pos) { take := n - pos; };
+        match deflate_decode_chunk(&mutable d, src, pos, take, &mutable out) with
+        | result.ok(used) -> { if (used != take) { return []; }; }
+        | result.err(_) -> { return []; };
+        pos := pos + take;
+    }
+    match deflate_decode_finish(&mutable d) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return []; };
+    return out;
+}
+
+def main(): int {
+    let text: vector u8 = sample_text();
+    let z: vector u8 = stream_bytes();
+    if (length(z) == 0) { return 1; };
+    let steps: vector uint = [1, 2, 7, 64, 100000];
+    let k: mutable uint = 0;
+    while (k < 5) {
+        let got: vector u8 = decode_in_pieces(&z, steps[k]);
+        if (!same(&got, &text)) { return 2; };
+        k := k + 1;
+    }
+
+    // Bytes after the end are not taken, and later pieces give nothing.
+    let tail: mutable vector u8 = stream_bytes();
+    append(tail, 0x58); append(tail, 0x59); append(tail, 0x5A);
+    let d: mutable deflate_decoder = deflate_decoder_new();
+    let out: mutable vector u8 = [];
+    match deflate_decode_chunk(&mutable d, &tail, 0, length(tail) as uint, &mutable out) with
+    | result.ok(used) -> { if (used != (length(z) as uint)) { return 3; }; }
+    | result.err(_) -> { return 4; };
+    if (!deflate_decoder_is_done(&d)) { return 5; };
+    match deflate_decode_chunk(&mutable d, &tail, 0, 3, &mutable out) with
+    | result.ok(used) -> { if (used != 0) { return 6; }; }
+    | result.err(_) -> { return 7; };
+    if (!same(&out, &text)) { return 8; };
+
+    // A cut stream: the one-shot decoder and the end of a decoder say so.
+    let cut: mutable vector u8 = stream_bytes();
+    truncate(cut, (length(cut) as uint) - 1);
+    match deflate_decompress(&cut) with
+    | result.err(deflate_error.unexpected_end) -> { }
+    | result.err(_) -> { return 11; }
+    | result.ok(_) -> { return 12; };
+    let c: mutable deflate_decoder = deflate_decoder_new();
+    let sink: mutable vector u8 = [];
+    match deflate_decode_chunk(&mutable c, &cut, 0, length(cut) as uint, &mutable sink) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return 13; };
+    match deflate_decode_finish(&mutable c) with
+    | result.err(deflate_error.unexpected_end) -> { }
+    | result.err(_) -> { return 14; }
+    | result.ok(_) -> { return 15; };
+
+    // The output limit holds across pieces.
+    let l: mutable deflate_decoder = deflate_decoder_new_limited(1000);
+    let limited: mutable vector u8 = [];
+    let over: mutable bool = false;
+    let p: mutable uint = 0;
+    while (p < (length(z) as uint) && !over) {
+        match deflate_decode_chunk(&mutable l, &z, p, 1, &mutable limited) with
+        | result.ok(_) -> { }
+        | result.err(deflate_error.output_limit_exceeded) -> { over := true; }
+        | result.err(_) -> { return 16; };
+        p := p + 1;
+    }
+    if (!over) { return 17; };
+
+    // The encoder: 20000 pseudo-random bytes six times over, in pieces of
+    // varying size, with a flush after the first 50000.
+    let block: mutable vector u8 = [];
+    let seed: mutable u64 = 99;
+    let i: mutable uint = 0;
+    while (i < 20000) {
+        seed := (seed * 1103515245 + 12345) & 0x7FFFFFFF;
+        append(block, ((seed >> 16) & 0xFF) as u8);
+        i := i + 1;
+    }
+    let input: mutable vector u8 = [];
+    i := 0;
+    while (i < 6) { extend_from(input, &block, 0, 20000); i := i + 1; }
+    let e: mutable deflate_encoder = deflate_encoder_new();
+    let packed: mutable vector u8 = [];
+    let sizes: vector uint = [1, 5000, 3, 44996];
+    let q: mutable uint = 0;
+    k := 0;
+    while (k < 4) {
+        deflate_encode_chunk(&mutable e, &input, q, sizes[k], &mutable packed);
+        q := q + sizes[k];
+        k := k + 1;
+    }
+    deflate_encode_flush(&mutable e, &mutable packed);
+    // The output so far decodes to the first 50000 bytes, the stream open.
+    let early: mutable deflate_decoder = deflate_decoder_new();
+    let so_far: mutable vector u8 = [];
+    match deflate_decode_chunk(&mutable early, &packed, 0, length(packed) as uint, &mutable so_far) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return 18; };
+    if (deflate_decoder_is_done(&early)) { return 19; };
+    if (length(so_far) != 50000) { return 20; };
+    while (q < 120000) {
+        let take: mutable uint = 7777;
+        if (take > 120000 - q) { take := 120000 - q; };
+        deflate_encode_chunk(&mutable e, &input, q, take, &mutable packed);
+        q := q + take;
+    }
+    deflate_encode_finish(&mutable e, &mutable packed);
+    match deflate_decompress(&packed) with
+    | result.ok(back) -> { if (!same(&back, &input)) { return 21; }; }
+    | result.err(_) -> { return 22; };
+    // Only matches into earlier blocks make the repeats this small.
+    if (length(packed) > 30000) { return 23; };
+    // The encoder starts a new stream after the end.
+    let again: mutable vector u8 = [];
+    deflate_encode_chunk(&mutable e, &text, 0, length(text) as uint, &mutable again);
+    deflate_encode_finish(&mutable e, &mutable again);
+    match deflate_decompress(&again) with
+    | result.ok(back) -> { if (!same(&back, &text)) { return 24; }; }
+    | result.err(_) -> { return 25; };
+    return 0;
+}

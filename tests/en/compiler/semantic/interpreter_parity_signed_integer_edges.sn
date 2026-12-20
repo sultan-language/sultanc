@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/interpreter_parity_signed_integer_edges.sn
 def main(): i64 {
     let a: i64 = -20;
     let b: i64 = -3;

@@ -1,0 +1,110 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/io/buffered_writer.sn
+// std.io.buffered_writer over a file handle: small writes wait in the buffer
+// until it is full or flushed; a write at least as large as the buffer goes
+// to the file at once; into_parts gives the unwritten bytes back without
+// writing them; into_inner flushes; a buffered writer that is destroyed
+// flushes. A line writer passes every complete line on at once and keeps the
+// unfinished one until a later line feed or a flush.
+import std.io.buffered_writer;
+import std.fs.handle;
+import std.fs.read_file;
+import std.fs.mutation;
+import std.fs.temporary;
+import std.fs.path;
+import std.text.from_bytes;
+
+def file_text(path: &string): string {
+    match read_bytes(path) with
+    | result.ok(b) -> { return from_bytes(&b); }
+    | result.err(_) -> { return "<error>"; };
+}
+
+def write_text(w: &mutable buffered_writer<file_handle>, text: string): bool {
+    let b: vector u8 = bytes_from_text(text);
+    match buffered_write_all(w, &b) with
+    | result.ok(n) -> { return n == (length(b) as uint); }
+    | result.err(_) -> { return false; };
+}
+
+def write_lines(w: &mutable line_writer<file_handle>, text: string): bool {
+    let b: vector u8 = bytes_from_text(text);
+    match line_write_all(w, &b) with
+    | result.ok(n) -> { return n == (length(b) as uint); }
+    | result.err(_) -> { return false; };
+}
+
+def main(): int {
+    let prefix: string = "sultanc-io-buffered-writer-";
+    let dir: string;
+    match create_temp_dir(&prefix) with
+    | result.err(_) -> { return 1; }
+    | result.ok(made) -> { dir := made; };
+    let name: string = "out.txt";
+    let path: string = join(&dir, &name);
+
+    // Buffering, a full buffer, a large write, into_inner.
+    let h: file_handle;
+    match create_file_handle_write(&path) with | result.err(_) -> { return 2; } | result.ok(x) -> { h := x; };
+    let w: mutable buffered_writer<file_handle> = buffered_writer_with_capacity(8, h, file_handle_write);
+    if (buffered_writer_capacity(&w) != 8) { return 3; };
+    if (!write_text(&mutable w, "abc")) { return 4; };
+    if (file_text(&path) != "" || length(*buffered_writer_buffer(&w)) != 3) { return 5; };
+    if (!write_text(&mutable w, "defgh")) { return 6; };
+    if (file_text(&path) != "") { return 7; };
+    if (!write_text(&mutable w, "ij")) { return 8; };
+    if (file_text(&path) != "abcdefgh" || length(*buffered_writer_buffer(&w)) != 2) { return 9; };
+    if (!write_text(&mutable w, "0123456789")) { return 10; };
+    if (file_text(&path) != "abcdefghij0123456789" || length(*buffered_writer_buffer(&w)) != 0) { return 11; };
+    if (!write_text(&mutable w, "xyz")) { return 12; };
+    let done: buffered_writer<file_handle> = w;
+    match buffered_writer_into_inner(done) with
+    | result.err(_) -> { return 13; }
+    | result.ok(back) -> { match file_handle_close(back) with | result.err(_) -> { return 14; } | result.ok(_) -> {}; };
+    if (file_text(&path) != "abcdefghij0123456789xyz") { return 15; };
+
+    // into_parts does not write.
+    let h2: file_handle;
+    match create_file_handle_write(&path) with | result.err(_) -> { return 16; } | result.ok(x) -> { h2 := x; };
+    let w2: mutable buffered_writer<file_handle> = new_buffered_writer(h2, file_handle_write);
+    if (!write_text(&mutable w2, "kept")) { return 17; };
+    let done2: buffered_writer<file_handle> = w2;
+    let (h3, rest): (file_handle, vector u8) = buffered_writer_into_parts(done2);
+    if (from_bytes(&rest) != "kept" || file_text(&path) != "") { return 18; };
+    match file_handle_close(h3) with | result.err(_) -> { return 19; } | result.ok(_) -> {};
+
+    // Destroying a buffered writer flushes it.
+    let h4: file_handle;
+    match create_file_handle_write(&path) with | result.err(_) -> { return 20; } | result.ok(x) -> { h4 := x; };
+    if (true) {
+        let w4: mutable buffered_writer<file_handle> = new_buffered_writer(h4, file_handle_write);
+        if (!write_text(&mutable w4, "dropped")) { return 21; };
+        if (file_text(&path) != "") { return 22; };
+    };
+    if (file_text(&path) != "dropped") { return 23; };
+
+    // The line writer.
+    let h5: file_handle;
+    match create_file_handle_write(&path) with | result.err(_) -> { return 24; } | result.ok(x) -> { h5 := x; };
+    let lw: mutable line_writer<file_handle> = line_writer_with_capacity(16, h5, file_handle_write);
+    if (!write_lines(&mutable lw, "one\ntw")) { return 25; };
+    if (file_text(&path) != "one\n") { return 26; };
+    if (!write_lines(&mutable lw, "o")) { return 27; };
+    if (file_text(&path) != "one\n") { return 28; };
+    if (!write_lines(&mutable lw, "\nthree\nfo")) { return 29; };
+    if (file_text(&path) != "one\ntwo\nthree\n") { return 30; };
+    match line_writer_flush(&mutable lw) with | result.err(_) -> { return 31; } | result.ok(_) -> {};
+    if (file_text(&path) != "one\ntwo\nthree\nfo") { return 32; };
+    if (!write_lines(&mutable lw, "ur")) { return 33; };
+    let done3: line_writer<file_handle> = lw;
+    match line_writer_into_inner(done3) with
+    | result.err(_) -> { return 34; }
+    | result.ok(back) -> { match file_handle_close(back) with | result.err(_) -> { return 35; } | result.ok(_) -> {}; };
+    if (file_text(&path) != "one\ntwo\nthree\nfour") { return 36; };
+
+    match remove_file(&path) with | result.err(_) -> { return 37; } | result.ok(_) -> {};
+    match remove_directory(&dir) with | result.err(_) -> { return 38; } | result.ok(_) -> {};
+    return 0;
+}

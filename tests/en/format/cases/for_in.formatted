@@ -1,0 +1,19 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: for_in.formatted
+// نظير: tests/ar/format/cases/for_in.sn
+// The `in` of `for … in` is a keyword there, not an operand: what follows it
+// starts the iterable, so `&`, `*` and `-` after it are prefixes joined to
+// it, and a `[` or `(` after it is spaced, not an index or a call.
+def total(v: vector int): int {
+    let sum: mutable int = 0;
+    for x in &v { sum := sum + *x; }
+    for _ in &v { sum := sum + 1; }
+    for i in -3..3 { sum := sum + i; }
+    for (a, b) in [(1, 2)] { sum := sum + a + b; }
+    for z in (v) { sum := sum + z; }
+    let in: int = 1;
+    return sum + in - 1 + in * (in);
+}
+def main(): int {
+    return total([1, 2]);
+}

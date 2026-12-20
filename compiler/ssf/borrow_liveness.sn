@@ -22,6 +22,7 @@
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_semantic_shape;
 استورد compiler.frontend.types.type_semantic_shape_queries;
+استورد compiler.frontend.types.call_traits;
 
 // Where each borrow ends (docs/en/internals/ownership-analysis.md,
 // "Borrow regions"). A borrow is held by a local (a holder: a local an
@@ -142,6 +143,7 @@
                         | اختياري.لا_شيء -> { المؤقتة[الناتج] := صواب; };
                     }
                     | عملية_مسير.مكان_حقل(الحقل) -> { أصول_الإسقاطات[الناتج] := (الحقل.الأصل.القيمة مثل طبيعي) + 1; }
+                    | عملية_مسير.مكان_حمولة(الحمولة) -> { أصول_الإسقاطات[الناتج] := (الحمولة.الأصل.القيمة مثل طبيعي) + 1; }
                     | عملية_مسير.مكان_فهرس(الفهرس) -> { أصول_الإسقاطات[الناتج] := (الفهرس.الأصل.القيمة مثل طبيعي) + 1; }
                     | _ -> { };
                 };
@@ -272,6 +274,13 @@
 // Whether a value of Type النوع may hold a reference (a reference, a slice,
 // a Type parameter, or a member, element or payload that may); a Type whose
 // shape is unknown may. A Type met again on the way adds nothing.
+// Whether النوع is a function type (a closure value).
+عرف هل_دالة_حياة(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
+    طابق نوع_استدعاء_دالة(الأنواع, النوع) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
 عرف قد_يحمل_مرجعا_حياة(
     الحقائق: &متغير حياة_دالة_استعارة,
     الأنواع: &سجل_أنواع,
@@ -365,7 +374,7 @@
     | صنف_شكل_نوع_دلالي.اختيار -> { أرجع حمولة_قد_تحمل_مرجعا_حياة(الأنواع, النوع, الزائرة); }
     | صنف_شكل_نوع_دلالي.نتيجة -> { أرجع حمولة_قد_تحمل_مرجعا_حياة(الأنواع, النوع, الزائرة); }
     // A text, a scalar, a raw pointer (it holds no origin), a function value
-    // (a closure cannot capture a reference) and an opaque Type.
+    // (هل_دالة_حياة asks whether it holds a borrow) and an opaque Type.
     | _ -> { أرجع خطأ; };
 }
 
@@ -479,9 +488,35 @@
                     إذا (القيمة == المكان) {
                         طابق الملكية.الحدث مع
                         | حدث_ملكية_مسير.تصريح -> { الأصناف := 2; }
-                        | حدث_ملكية_مسير.إسقاط -> { الأصناف := 1 + 4; }
+                        // A function value's destruction drops what its
+                        // environment owns and never reads through a borrow
+                        // it holds: it ends the borrows without using them.
+                        | حدث_ملكية_مسير.إسقاط -> {
+                            الأصناف := 1 + 4;
+                            إذا (المكان < (الطول((*الدالة).القيم) مثل طبيعي)
+                                && هل_دالة_حياة(الأنواع, (*الدالة).القيم[المكان].المصدر)) {
+                                الأصناف := 4;
+                            };
+                        }
                         | _ -> { };
                     };
+                }
+                // A call's result carries the borrows of what it was given
+                // only when its Type may hold one: a result that holds no
+                // reference (a scalar, a text, an owned value) is the call's
+                // own, and a later use of it is no use of the holder.
+                | عملية_مسير.نداء(_) -> {
+                    طابق موضع_ناتج_تعليمة_مسير(التعليمة) مع
+                    | اختياري.موجود(الناتج) -> {
+                        ليكن يحمل: متغير منطقي = صواب;
+                        إذا (الناتج < (الطول((*الدالة).القيم) مثل طبيعي)) {
+                            ليكن نوع_الناتج: معرف_نوع = (*الدالة).القيم[الناتج].المصدر;
+                            يحمل := قد_يحمل_مرجعا_حياة(الحقائق, الأنواع, نوع_الناتج)
+                                || هل_دالة_حياة(الأنواع, نوع_الناتج);
+                        };
+                        إذا (يحمل) { ألحق(المضافة, الناتج); };
+                    }
+                    | اختياري.لا_شيء -> { };
                 }
                 | _ -> {
                     طابق موضع_ناتج_تعليمة_مسير(التعليمة) مع
@@ -624,7 +659,7 @@
         ليكن الصنف: طبيعي = (*الحدود)[ف];
         ليكن المحلي: طبيعي = (*الحدود)[ف + 1];
         ليكن العنصر: طبيعي = (*الحدود)[ف + 2];
-        إذا ((الصنف == 0 || الصنف == 1) && المحلي < العدد) {
+        إذا ((الصنف == 0 || الصنف == 1 || الصنف == 4) && المحلي < العدد) {
             ليكن ع: متغير طبيعي = 0;
             طالما (ع < العناصر) {
                 إذا ((*الممكنة)[(المحلي * العناصر) + ع]) { (*الناتج)[ع] := صواب; };

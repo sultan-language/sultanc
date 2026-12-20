@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 1
 // خرج-قياسي: <فارغ>
+// نظير: tests/ar/stdlib/behavior/assert_failure.sn
 import std.debug.assert;
 
 def main(): int {

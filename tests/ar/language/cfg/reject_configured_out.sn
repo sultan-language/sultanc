@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/language/cfg/reject_configured_out.sn
+// خرج-تشخيص-عربي: reject_configured_out.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_configured_out.en.stderr
+// الاسم المجهول الذي يحمله عنصر أزاله `@@تكوين` خاطئ: يذكر التشخيص العنصر
+// المزال ويظهره.
+@@تكوين(نظام_تشغيل_الهدف = «wasi»)
+عرف تتبع(): عدد { أرجع 1; }
+
+عرف الرئيسية(): عدد {
+    أرجع تتبع();
+}

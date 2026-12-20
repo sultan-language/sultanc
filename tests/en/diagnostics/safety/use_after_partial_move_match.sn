@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/safety/use_after_partial_move_match.sn
+// خرج-تشخيص-عربي: use_after_partial_move_match.ar.stderr
+// خرج-تشخيص-إنجليزي: use_after_partial_move_match.en.stderr
+// The match arm moves only `p.first` out of the local, so `p.second` stays
+// usable, but passing the whole `p` on reads the moved member: a use after a
+// partial move, marked where the binding moved it.
+struct item { id: int, name: string }
+struct pair { first: item, second: item }
+
+def take(i: item): int { return i.id; }
+
+def take_pair(p: pair): int { return p.second.id; }
+
+def main(): int {
+    let p: pair = { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } };
+    match p with
+    | { first: f, second: _ } -> { let x: int = take(f); };
+    let y: int = take(p.second);
+    return take_pair(p) + y;
+}

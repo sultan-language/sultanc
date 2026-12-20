@@ -5,8 +5,10 @@
 استورد نظام_التشغيل.أخطاء;
 استورد نظام_التشغيل.مخزن;
 // Kernel ABI values of the selected kernel: Linux UAPI or FreeBSD headers.
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») { استورد os.platform.unix.linux.uapi; }
-إذا (الهدف.المنصة == «freebsd») { استورد os.platform.unix.freebsd.uapi; }
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+استورد os.platform.unix.linux.uapi;
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+استورد os.platform.unix.freebsd.uapi;
 
 // Descriptors for a child's standard streams (Linux, Android, FreeBSD):
 // the null device, a close-on-exec duplicate above the standard range, and

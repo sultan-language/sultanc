@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/reject_raw_pointer_safe.sn
 def main(): int {
     let value: mutable int = 42;
     let pointer: *mutable int = & mutable value;

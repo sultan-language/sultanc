@@ -1,0 +1,3 @@
+// نظير: tests/en/compiler/semantic/literal_i8_overflow.sn
+عرف خذ(س: ص8): ص32 { أرجع 42; }
+عرف الرئيسية(): ص32 { أرجع خذ(128); }

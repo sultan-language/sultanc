@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CFG-MALFORMED
+// نظير: tests/ar/language/cfg/reject_not_two.sn
+// not(...) holds exactly one predicate.
+@@cfg(not(unix, windows))
+def f(): int { return 1; }
+
+def main(): int { return 0; }

@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
-def bad(): & i32 {
+// نظير: tests/ar/compiler/semantic/reject_reference_escape.sn
+def bad(): &'static i32 {
     let x: i32 = 42;
     return &x;
 }

@@ -1,3 +1,4 @@
+// نظير: tests/ar/runtime/network/http2_live_client.sn
 // Fixture for the runner's live HTTP/2 check: http2_live_client <base-url>
 // [<trust-root.der>] sends three concurrent requests (two GETs, one POST
 // with a 70 000-byte body) over one HTTP/2 connection to

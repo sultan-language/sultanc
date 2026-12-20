@@ -1,0 +1,79 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/thread/scoped_sync.sn
+// Scoped threads with std.sync values borrowed from the caller, no arc:
+// four scoped threads share one barrier, one mutex and one rwlock by
+// reference. Each round every thread adds its number under the mutex and
+// waits at the barrier; exactly one is the leader and records the round's
+// total in the rwlock, and after a second barrier every thread reads that
+// total with try_read or with_read. The scope joins the threads it was not
+// asked to join, and the totals are the main thread's again afterwards.
+import std.sync.barrier;
+import std.sync.mutex;
+import std.sync.rwlock;
+import std.thread.thread;
+
+struct table {
+    gate: barrier,
+    sum: mutex<int>,
+    rounds: rwlock<vector int>,
+    leaders: mutex<int>
+}
+
+def add(v: &mutable int, n: int): int { *v := *v + n; return *v; }
+def read_sum(v: &mutable int): int { return *v; }
+def record(v: &mutable vector int, total: int): unit { append(*v, total); }
+def last_round(v: &vector int): int { return (*v)[length(*v) - 1]; }
+
+def worker(t: &table, me: int): int {
+    let wrong: mutable int = 0;
+    let round: mutable int = 0;
+    while (round < 20) {
+        let after: int = with_lock(&(*t).sum, fn(v: &mutable int): int -> add(v, me));
+        let r: barrier_wait_result = barrier_wait(&(*t).gate);
+        if (barrier_is_leader(&r)) {
+            let total: int = with_lock(&(*t).sum, read_sum);
+            with_write(&(*t).rounds, fn(v: &mutable vector int): unit -> record(v, total));
+            let l: int = with_lock(&(*t).leaders, fn(v: &mutable int): int -> add(v, 1));
+        };
+        let r2: barrier_wait_result = barrier_wait(&(*t).gate);
+        let seen: int = with_read(&(*t).rounds, last_round);
+        if (seen != (round + 1) * 10) { wrong := wrong + 1; };
+        match try_read(&(*t).rounds, last_round) with
+        | option.some(v) -> { if (v != seen) { wrong := wrong + 1; }; }
+        | option.none -> { };
+        let r3: barrier_wait_result = barrier_wait(&(*t).gate);
+        round := round + 1;
+    }
+    return wrong;
+}
+
+def run(s: &mutable thread_scope, t: &table): int {
+    let a: mutable scoped_handle<int> = s.spawn(fn(): int -> worker(t, 1));
+    let b: mutable scoped_handle<int> = s.spawn(fn(): int -> worker(t, 2));
+    let c: mutable scoped_handle<int> = s.spawn(fn(): int -> worker(t, 3));
+    // The fourth is joined by the scope.
+    let d: scoped_handle<int> = s.spawn(fn(): int -> worker(t, 4));
+    return a.join() + b.join() + c.join();
+}
+
+def main(): int {
+    let empty: vector int = [];
+    let t: mutable table = {
+        gate: barrier_new(4),
+        sum: mutex_new(0),
+        rounds: rwlock_new(empty),
+        leaders: mutex_new(0)
+    };
+    let t_ref: &table = &t;
+    let wrong: int = scope(fn(s: &mutable thread_scope): int -> run(s, t_ref));
+    if (wrong != 0) { return 1; };
+    // After the scope the values are the main thread's: reached without a lock.
+    if (*mutex_get_mut(&mutable t.sum) != 200) { return 2; };
+    if (*mutex_get_mut(&mutable t.leaders) != 20) { return 3; };
+    let rounds: &mutable vector int = rwlock_get_mut(&mutable t.rounds);
+    if (length(*rounds) != 20) { return 4; };
+    if ((*rounds)[19] != 200) { return 5; };
+    return 0;
+}

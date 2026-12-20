@@ -1,0 +1,50 @@
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`ص`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:15:10..15:11
+    |
+ 15 |     طابق ص مع
+    |          ^ الاستخدام غير الصالح
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:12:5..12:35
+    |
+ 12 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:14:8..14:9
+    |
+ 14 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`ص`⁩. تُستخدم القيمة بعد نقل ملكيتها.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:24:10..24:11
+    |
+ 24 |     طابق ص مع
+    |          ^ الاستخدام غير الصالح
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:21:5..21:35
+    |
+ 21 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:23:8..23:9
+    |
+ 23 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ نقلت القيمة هنا
+    |
+
+خطأ[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: استخدام بعد النقل — القيمة المستخدمة بعد نقل ملكيتها هي ⁨`ص`⁩. تُستخدم القيمة كاملة بعد نقل جزء منها.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:32:10..32:11
+    |
+ 32 |     طابق ص مع
+    |          ^ الاستخدام غير الصالح
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:29:5..29:35
+    |
+ 29 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:31:8..31:9
+    |
+ 31 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ نقلت القيمة هنا
+    |

@@ -107,6 +107,25 @@ Compile it as any other program; the compiler finds `geometry.c` beside `main.sn
 $ sultanc main.sn -o shapes
 ```
 
+## Naming the library with the import
+
+A header declares a library's functions; the library itself still has to be linked. Instead of adding
+`-l z` to every command that builds the program, the import can say which libraries it needs, with a
+*link clause*:
+
+```sultan ignore
+import "zlib.h" link "z";
+
+def main(): int {
+    let version: *u8 = zlibVersion();
+    return 0;
+}
+```
+
+`link "z"` links `libz`, exactly as `-l z` would, into every program that imports `zlib.h` this way, and
+`sultanc run` loads it. A clause can name several libraries, `link "z", "m"`, and each is linked once even
+when several imports name it. In Arabic the clause is `اربط`: `استورد "zlib.h" اربط "z";`.
+
 ## How C types arrive
 
 Each C type becomes the SultanC type of the same size: `int` is `i32`, `int64_t` is `i64`, `double` is
@@ -117,8 +136,12 @@ structs that are only declared, become *opaque* types, used only through pointer
 A C string is a pointer to bytes ending in a zero byte. `nul_terminated_bytes_from_text`, from
 `std.text.from_bytes`, makes such bytes from a `string`, and `&word[0]` points at the first of them.
 
-Some C declarations have no SultanC form: `long double`, function-like macros. They are left out of the
-module, and the compiler says so with a warning that names each one. Importing a large system header,
+Some C declarations have no SultanC form: `long double`, and function-like macros other than those
+that only call a C function. They are left out of the module, and the compiler says so with a warning
+that names each one. A macro whose body is one call of a C function, with each of its parameters passed
+as a whole argument, becomes a function with the callee's parameter types: zlib's
+`deflateInit(strm, level)` is called like any other function. The `static inline` functions a header
+defines are compiled with the import and called the same way. Importing a large system header,
 such as `stdlib.h`, shows several of these warnings; the declarations you use are still there.
 
 ## Raw pointers and `unsafe`

@@ -6,6 +6,7 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.frontend.types.type_context;
+استورد compiler.frontend.types.call_traits;
 استورد compiler.frontend.types.primitive_call;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.msir.intermediate_representation.value;
@@ -188,7 +189,15 @@
     | صنف_شكل_نوع_دلالي.بدائي(نوع_بدائي_مقنن.نص) -> { أرجع نتيجة.نجح(صواب); }
     | صنف_شكل_نوع_دلالي.متجه -> { أرجع نتيجة.نجح(صواب); }
     | صنف_شكل_نوع_دلالي.صندوق -> { أرجع نتيجة.نجح(صواب); }
-    | صنف_شكل_نوع_دلالي.دالة -> { أرجع نتيجة.نجح(مع_الإغلاقات); }
+    // A function value of kind `FnMut` or `FnOnce` owns its environment
+    // (frontend/memory/memory_classification.sn); one of kind `Fn` holds a
+    // counted reference to it, which a copy shares.
+    | صنف_شكل_نوع_دلالي.دالة -> {
+        طابق نوع_استدعاء_دالة(الأنواع, النوع) مع
+        | اختياري.موجود(ك) -> { إذا (ك != نوع_استدعاء_قراءة()) { أرجع نتيجة.نجح(صواب); }; }
+        | اختياري.لا_شيء -> { };
+        أرجع نتيجة.نجح(مع_الإغلاقات);
+    }
     | صنف_شكل_نوع_دلالي.صف -> {
         ليكن العدد: طبيعي;
         طابق عدد_عناصر_صف_دلالي(الأنواع, النوع) مع

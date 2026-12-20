@@ -1,0 +1,118 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/encoding/utf8_decoder.sn
+// std.encoding.utf8's incremental decoder: a code point cut between two
+// pieces is completed by the next, whatever the cut; strict decoding gives
+// the stream offset of the first ill-formed sequence and of a sequence the
+// end cuts; lossy decoding writes one U+FFFD per maximal subpart (the
+// example of Unicode section 3.9), fed whole or one byte at a time.
+import std.encoding.utf8;
+import std.text.compare;
+
+def same(a: &vector u8, b: &vector u8): bool {
+    if (length(*a) != length(*b)) { return false; };
+    let i: mutable uint = 0;
+    while (i < (length(*a) as uint)) {
+        if ((*a)[i] != (*b)[i]) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+// Feeds src in pieces of `step` bytes after a first piece of `first`.
+def decode_in_pieces(src: &vector u8, first: uint, step: uint, lossy: bool): vector u8 {
+    let d: mutable utf8_decoder = utf8_decoder_new();
+    if (lossy) { d := utf8_decoder_new_lossy(); };
+    let out: mutable vector u8 = [];
+    let n: uint = length(*src) as uint;
+    let pos: mutable uint = 0;
+    let take: mutable uint = first;
+    while (pos < n) {
+        if (take > n - pos) { take := n - pos; };
+        match utf8_decode_chunk(&mutable d, src, pos, take, &mutable out) with
+        | result.ok(_) -> { }
+        | result.err(_) -> { return []; };
+        pos := pos + take;
+        take := step;
+    }
+    match utf8_decode_finish(&mutable d, &mutable out) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return []; };
+    return out;
+}
+
+def main(): int {
+    // "aé€😀": widths 1, 2, 3 and 4.
+    let text: vector u8 = [0x61, 0xC3, 0xA9, 0xE2, 0x82, 0xAC, 0xF0, 0x9F, 0x98, 0x80];
+    let one: vector u8 = decode_in_pieces(&text, 1, 1, false);
+    if (!same(&one, &text)) { return 1; };
+    let cut: mutable uint = 0;
+    while (cut <= 10) {
+        let two: vector u8 = decode_in_pieces(&text, cut, 10, false);
+        if (!same(&two, &text)) { return 2; };
+        cut := cut + 1;
+    }
+
+    // A cut sequence waits, and its piece gives no output for it.
+    let d: mutable utf8_decoder = utf8_decoder_new();
+    let out: mutable vector u8 = [];
+    match utf8_decode_chunk(&mutable d, &text, 0, 5, &mutable out) with
+    | result.ok(n) -> { if (n != 3) { return 3; }; }
+    | result.err(_) -> { return 4; };
+    if (!utf8_decoder_has_pending(&d)) { return 5; };
+    match utf8_decode_chunk(&mutable d, &text, 5, 5, &mutable out) with
+    | result.ok(n) -> { if (n != 7) { return 6; }; }
+    | result.err(_) -> { return 7; };
+    if (utf8_decoder_has_pending(&d)) { return 8; };
+
+    // Strict: E2 then 28 across two pieces is ill-formed at offset 1.
+    let bad: vector u8 = [0x61, 0xE2, 0x28];
+    let s: mutable utf8_decoder = utf8_decoder_new();
+    let sink: mutable vector u8 = [];
+    match utf8_decode_chunk(&mutable s, &bad, 0, 2, &mutable sink) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return 9; };
+    match utf8_decode_chunk(&mutable s, &bad, 2, 1, &mutable sink) with
+    | result.ok(_) -> { return 10; }
+    | result.err(utf8_decode_error.invalid_sequence(at)) -> { if (at != 1) { return 11; }; }
+    | result.err(_) -> { return 12; };
+
+    // Strict: a surrogate (ED A0 80) and an overlong form (C0 80) are refused.
+    let surrogate: vector u8 = [0xED, 0xA0, 0x80];
+    let none: vector u8 = decode_in_pieces(&surrogate, 3, 3, false);
+    if (length(none) != 0) { return 13; };
+
+    // Strict: the end cuts a sequence that starts at offset 1.
+    let t: mutable utf8_decoder = utf8_decoder_new();
+    let cut_end: vector u8 = [0x61, 0xE2, 0x82];
+    let sink2: mutable vector u8 = [];
+    match utf8_decode_chunk(&mutable t, &cut_end, 0, 3, &mutable sink2) with
+    | result.ok(_) -> { }
+    | result.err(_) -> { return 14; };
+    match utf8_decode_finish(&mutable t, &mutable sink2) with
+    | result.ok(_) -> { return 15; }
+    | result.err(utf8_decode_error.truncated_sequence(at)) -> { if (at != 1) { return 16; }; }
+    | result.err(_) -> { return 17; };
+
+    // Lossy: the Unicode example, whole and one byte at a time.
+    let mixed: vector u8 = [0x61, 0xF1, 0x80, 0x80, 0xE1, 0x80, 0xC2, 0x62, 0x80, 0x63, 0x80, 0xBF, 0x64];
+    let want: vector u8 = [
+        0x61, 0xEF, 0xBF, 0xBD, 0xEF, 0xBF, 0xBD, 0xEF, 0xBF, 0xBD, 0x62,
+        0xEF, 0xBF, 0xBD, 0x63, 0xEF, 0xBF, 0xBD, 0xEF, 0xBF, 0xBD, 0x64
+    ];
+    let whole: vector u8 = decode_in_pieces(&mixed, 13, 13, true);
+    if (!same(&whole, &want)) { return 18; };
+    let bytewise: vector u8 = decode_in_pieces(&mixed, 1, 1, true);
+    if (!same(&bytewise, &want)) { return 19; };
+
+    // Lossy: a cut tail at the end is one U+FFFD.
+    let tail: vector u8 = decode_in_pieces(&cut_end, 3, 3, true);
+    let tail_want: vector u8 = [0x61, 0xEF, 0xBF, 0xBD];
+    if (!same(&tail, &tail_want)) { return 20; };
+
+    let lossy: string = utf8_lossy_text(&mixed);
+    let lossy_want: string = "a���b�c��d";
+    if (!texts_equal(&lossy, &lossy_want)) { return 21; };
+    return 0;
+}

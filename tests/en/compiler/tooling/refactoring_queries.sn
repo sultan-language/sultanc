@@ -4,7 +4,7 @@
 // The read-only refactoring queries of compiler/frontend/tooling_queries.sn on
 // the canonical Frontend result: reference roles (with SSF moves), the same
 // Symbol through an English and an Arabic spelling, exact byte and UTF-16
-// ranges, rename conflicts, top-level symbols, other-target declarations,
+// ranges, rename conflicts, top-level symbols, declarations a false cfg removed,
 // inline-variable facts, the exact-found_range expression Type and extract function.
 import compiler.driver.source_inputs;
 import compiler.frontend.semantic_pipeline;
@@ -255,9 +255,9 @@ def check_symbols(frontend: &نتيجة_واجهة_وحدة, source: uint, conte
         i := i + 1;
     }
     if (!has_scale) { return 41; }
-    // The left-out plan9 branch declares `platform_score` too.
+    // The declaration a false `@@cfg` removed declares `platform_score` too.
     let score: uint = symbol_at(frontend, source, offset_of(content, "platform_score();"));
-    let others: vector نطاق = تصريحات_لأهداف_أخرى_واجهة(frontend, معرف_رمز_من(score));
+    let others: vector نطاق = تصريحات_مستبعدة_بالتكوين_واجهة(frontend, معرف_رمز_من(score));
     if ((length(others) as uint) != 1) { return 42; }
     let spelled: string = text_of(content, others[0]);
     let expected: string = "platform_score";

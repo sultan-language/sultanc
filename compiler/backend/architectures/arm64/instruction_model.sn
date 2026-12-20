@@ -289,6 +289,12 @@
     مادي_فوري_ذراع_طبيعي بنوع (معرف_سجل_افتراضي, طبيعي),
     عنوان_دالة_ذراع بنوع (معرف_سجل_افتراضي, معرف_دالة_منتقاة),
     عنوان_عام_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير, منطقي),
+    // The address of a thread-local global in this thread (local-exec on
+    // ELF: TPIDR_EL0 plus the global's link-time offset).
+    عنوان_عام_محلي_خيط_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
+    // The same on Mach-O: a call through the global's thread-local variable
+    // descriptor, which answers the address in X0.
+    عنوان_عام_محلي_خيط_داروين_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
     بيئة_إغلاق_ذراع بنوع معرف_سجل_افتراضي,
     استلام_معامل_ذراع بنوع استلام_معامل_ذراع_أربعة_وستون_منتقى,
     حساب_صحيح_ذراع بنوع حساب_صحيح_ذراع_أربعة_وستون,
@@ -343,6 +349,15 @@
     مقارنة_سجل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي),
     مقارنة_فوري_ذراع بنوع (معرف_سجل_افتراضي, طبيعي),
     ثبت_شرط_ذراع بنوع (معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون),
+    // MSIR select (destination, condition, true, false): CMP of the
+    // condition with 0 and CSEL NE, as LLVM's AArch64 lowers a select to
+    // CSELXr.
+    اختيار_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
+    // The same on the flags already set (destination, true, false,
+    // condition): CSEL alone, as LLVM's AArch64 CSEL reads the NZCV of the
+    // compare whose CSET it folds. Only the selected-code simplification
+    // makes it.
+    اختيار_بشرط_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون),
     فخ_ذراع,
     // (operation, destination, address, operand, bits, ordering): the old
     // value. The ordering picks the A/R bits of the LSE form, or the

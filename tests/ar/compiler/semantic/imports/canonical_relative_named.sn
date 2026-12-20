@@ -1,0 +1,10 @@
+// نظير: tests/en/compiler/semantic/imports/canonical_relative_named.sn
+// اختبار: قبول
+// خروج: 0
+// مرحلة0: نعم
+استورد "helper.sn";
+استورد tests.ar.compiler.semantic.imports.helper;
+
+عرف الرئيسية(): عدد {
+    أرجع مساعد() - 42;
+}

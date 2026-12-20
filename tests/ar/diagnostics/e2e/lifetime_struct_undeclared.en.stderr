@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-UNDECLARED]: use of an undeclared lifetime
+  --> tests/ar/diagnostics/e2e/lifetime_struct_undeclared.sn:8:27..8:29
+   |
+ 8 | بنية نافذة<'a> { الموضع: &'b عدد }
+   |                           ^^
+   |

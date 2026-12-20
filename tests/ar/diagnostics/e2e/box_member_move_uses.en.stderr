@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/box_member_move_uses.sn:20:24..20:25
+    |
+ 20 |     أرجع س + خذ_صندوقا(ص);
+    |                        ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:18:5..18:32
+    |
+ 18 |     ليكن ص: صندوق زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:19:22..19:32
+    |
+ 19 |     ليكن س: عدد = خذ((*ص).الأول);
+    |                      ^^^^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/box_member_move_uses.sn:25:19..25:20
+    |
+ 25 |     أرجع س + خذ((*ص).الأول);
+    |                   ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:23:5..23:32
+    |
+ 23 |     ليكن ص: صندوق زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:24:22..24:32
+    |
+ 24 |     ليكن س: عدد = خذ((*ص).الأول);
+    |                      ^^^^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/box_member_move_uses.sn:30:16..30:17
+    |
+ 30 |     أرجع س + (*ص).الثاني.المعرف;
+    |                ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:28:5..28:32
+    |
+ 28 |     ليكن ص: صندوق زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/box_member_move_uses.sn:29:22..29:33
+    |
+ 29 |     ليكن س: عدد = خذ((*ص).الثاني);
+    |                      ^^^^^^^^^^^ value moved here
+    |

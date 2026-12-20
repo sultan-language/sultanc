@@ -1,0 +1,118 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/sync/lock_access.sn
+// The non-blocking and exclusive ways into std.sync's locks and cells, on one
+// thread: rwlock try_read and try_write succeed on a free lock and answer
+// none while the other kind of access holds it; mutex_get_mut,
+// rwlock_get_mut and once_lock_get_mut reach the value through a mutable
+// borrow without locking; once_lock_take empties a cell so it can be set
+// again, and once_lock_into_inner consumes it; a lazy_lock runs its maker on
+// the first force only; condvar_wait_timeout_while returns at once when the
+// condition is false and reports a timeout when it stays true.
+import std.sync.atomic;
+import std.sync.mutex;
+import std.sync.rwlock;
+import std.sync.once;
+import std.sync.condvar;
+import std.time.duration;
+
+def bump(x: &mutable int): int { *x := *x + 1; return *x; }
+def peek(x: &int): int { return *x; }
+def below_five(x: &int): bool { return *x < 5; }
+def never(x: &int): bool { return false; }
+
+def try_write_inside(rw: &rwlock<int>, x: &int): bool {
+    match try_write(rw, bump) with
+    | option.some(_) -> { return false; }
+    | option.none -> { return true; };
+}
+
+def try_read_inside(rw: &rwlock<int>, x: &mutable int): bool {
+    match try_read(rw, peek) with
+    | option.some(_) -> { return false; }
+    | option.none -> { return true; };
+}
+
+def make(made: &atomic_u32): int {
+    let before: u32 = atomic_u32_fetch_add(made, 1 as u32, memory_ordering.seq_cst());
+    return 41;
+}
+
+def main(): int {
+    // mutex_get_mut: no lock taken, the write is seen by the next lock.
+    let m: mutable mutex<int> = mutex_new(1);
+    let mv: &mutable int = mutex_get_mut(&mutable m);
+    *mv := 10;
+    if (with_lock(&m, bump) != 11) { return 1; };
+    if (mutex_is_locked(&m)) { return 2; };
+
+    // try_read / try_write on a free lock.
+    let rw: mutable rwlock<int> = rwlock_new(3);
+    match try_read(&rw, peek) with
+    | option.some(v) -> { if (v != 3) { return 3; }; }
+    | option.none -> { return 4; };
+    match try_write(&rw, bump) with
+    | option.some(v) -> { if (v != 4) { return 5; }; }
+    | option.none -> { return 6; };
+    // A reader holds it: try_write refuses; a writer holds it: try_read refuses.
+    if (!with_read(&rw, fn(x: &int): bool -> try_write_inside(&rw, x))) { return 7; };
+    if (!with_write(&rw, fn(x: &mutable int): bool -> try_read_inside(&rw, x))) { return 8; };
+    // Readers share: try_read succeeds while another read is held.
+    match with_read(&rw, fn(x: &int): option int -> try_read(&rw, peek)) with
+    | option.some(v) -> { if (v != 4) { return 9; }; }
+    | option.none -> { return 10; };
+    let rv: &mutable int = rwlock_get_mut(&mutable rw);
+    *rv := 7;
+    if (with_read(&rw, peek) != 7) { return 11; };
+
+    // once_lock: get_mut, take, set again, into_inner.
+    let cell: mutable once_lock<int> = once_lock_new();
+    match once_lock_get_mut(&mutable cell) with
+    | option.some(_) -> { return 12; }
+    | option.none -> { };
+    if (!once_lock_set(&cell, 5)) { return 13; };
+    match once_lock_get_mut(&mutable cell) with
+    | option.some(v) -> { *v := 50; }
+    | option.none -> { return 14; };
+    match once_lock_take(&mutable cell) with
+    | option.some(v) -> { if (v != 50) { return 15; }; }
+    | option.none -> { return 16; };
+    match once_lock_get(&cell) with
+    | option.some(_) -> { return 17; }
+    | option.none -> { };
+    match once_lock_take(&mutable cell) with
+    | option.some(_) -> { return 18; }
+    | option.none -> { };
+    if (!once_lock_set(&cell, 6)) { return 19; };
+    let full: once_lock<int> = cell;
+    match once_lock_into_inner(full) with
+    | option.some(v) -> { if (v != 6) { return 20; }; }
+    | option.none -> { return 21; };
+
+    // lazy_lock: made on the first force, once.
+    let made: atomic_u32 = atomic_u32_new(0 as u32);
+    let lazy: lazy_lock<int> = lazy_lock_new(fn(): int -> make(&made));
+    match lazy_lock_get(&lazy) with
+    | option.some(_) -> { return 22; }
+    | option.none -> { };
+    if (*lazy_lock_force(&lazy) != 41) { return 23; };
+    if (*lazy_lock_force(&lazy) != 41) { return 24; };
+    match lazy_lock_get(&lazy) with
+    | option.some(v) -> { if (*v != 41) { return 25; }; }
+    | option.none -> { return 26; };
+    if (atomic_u32_load(&made, memory_ordering.seq_cst()) != (1 as u32)) { return 27; };
+
+    // condvar_wait_timeout_while: a false condition returns at once, a true
+    // one times out.
+    let c: condvar = condvar_new();
+    let lk: mutex<int> = mutex_new(0);
+    if (with_lock(&lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(1000000000), never))) {
+        return 28;
+    };
+    if (!with_lock(&lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(20000000), below_five))) {
+        return 29;
+    };
+    return 0;
+}

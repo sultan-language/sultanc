@@ -1,0 +1,49 @@
+// اختبار: قبول
+// نظير: tests/ar/diagnostics/semantic/allow_lints.sn
+// خطأ-قياسي: <فارغ>
+// `@@allow(deprecated, unused_must_use)` turns those warnings off over what it
+// precedes: a function with its body, an impl or trait block, a method in
+// one, a statement, and an expression that is a call argument, a vector element
+// or the value of a struct literal field. This program reports nothing.
+@@deprecated
+def old(): int { return 1; }
+
+@@must_use
+def add(a: int, b: int): int { return a + b; }
+
+def show(x: int): int { return x; }
+
+struct point { x: int, y: int }
+
+trait measure {
+    @@allow(deprecated)
+    def size(self: &Self): int { return old(); }
+    def area(self: &Self): int;
+}
+
+impl measure for point {
+    @@allow(deprecated)
+    def area(self: &Self): int { return old() + self.x; }
+}
+
+@@allow(deprecated)
+impl point {
+    def sum(self: &Self): int { return old() + self.y; }
+}
+
+@@allow(deprecated, unused_must_use)
+def legacy(): int {
+    add(1, 2);
+    return old();
+}
+
+def main(): int {
+    @@allow(unused_must_use)
+    add(1, 2);
+    @@allow(deprecated)
+    let a: int = old();
+    let b: int = show(@@allow(deprecated) old());
+    let v: vector int = [@@allow(deprecated) old(), 2];
+    let p: point = { x: 1, @@allow(deprecated) y: old() };
+    return a + b + v[0] + v[1] + legacy() + p.size() + p.area() + p.sum() - 11;
+}

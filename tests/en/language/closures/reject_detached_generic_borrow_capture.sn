@@ -1,0 +1,21 @@
+// اختبار: رفض
+// تشخيص: SULTANC-THREAD-BORROW-CAPTURE
+// نظير: tests/ar/language/closures/reject_detached_generic_borrow_capture.sn
+// A closure passed where a Detached function value is expected holds no
+// borrow, even when the callee is generic and its type parameters are
+// inferred from the closure: `builder` is not Copy, so the closure would
+// borrow it, and `move` takes it by value instead.
+trait source { def take(self: &Self): u64; }
+struct keys { a: u64 }
+impl source for keys { def take(self: &keys): u64 { return self.a; } }
+struct holder<K> { call: fn(&K): u64 + Send + Sync + Detached }
+def keep<K>(f: fn(&K): u64 + Send + Sync + Detached): holder<K> { return { call: f }; }
+def make<K, B: source + Send + Sync + Detached>(builder: B): holder<K> {
+    return keep(fn(x: &K): u64 -> source.take(&builder));
+}
+def main(): int {
+    let k: keys = { a: 4 };
+    let h: holder<u64> = make(k);
+    let f: fn(&u64): u64 + Send + Sync + Detached = h.call;
+    return f(&0) as int;
+}

@@ -1,0 +1,56 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/if_conversion.sn
+// If-conversion (compiler/msir/transformations/scalar/if_conversion.sn): a
+// branch whose ways only compute and meet again becomes a select (CMOV on
+// x86-64, CSEL on ARM64). A maximum, a clamp of two branches in a row, a
+// way that computes a bitwise operation, and a maximum inside a loop give
+// the same results optimized as not, compiled and interpreted.
+
+def max_of(a: int, b: int): int {
+    let m: mutable int = b;
+    if (a > b) { m := a; };
+    return m;
+}
+
+def clamp(x: int, lo: int, hi: int): int {
+    let r: mutable int = x;
+    if (r < lo) { r := lo; };
+    if (r > hi) { r := hi; };
+    return r;
+}
+
+def pick(flag: bool, p: int, q: int): int {
+    let r: mutable int = 0;
+    if (flag) { r := p ^ 5; } else { r := q | 2; };
+    return r;
+}
+
+def umax(a: u64, b: u64): u64 {
+    if (a < b) { return b; };
+    return a;
+}
+
+def loop_max(n: int): int {
+    let best: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < n) {
+        let v: int = i * 7 % 13;
+        if (v > best) { best := v; };
+        i := i + 1;
+    }
+    return best;
+}
+
+def main(): int {
+    // 9 + 12; 10 + 0 + 7; 3 + 11; 12; 5
+    let total: int = max_of(3, 9) + max_of(12, 4)
+        + clamp(50, 0, 10) + clamp(-5, 0, 10) + clamp(7, 0, 10)
+        + pick(true, 6, 0) + pick(false, 0, 9)
+        + loop_max(20) + (umax(2, 5) as int);
+    if (total == 69) { return 42; };
+    return total % 256;
+}

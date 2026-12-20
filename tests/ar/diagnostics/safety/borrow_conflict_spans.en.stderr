@@ -1,0 +1,84 @@
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `ن`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:18:5..18:6
+    |
+ 18 |     ن := 2;
+    |     ^ assigned here while borrowed
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:17:20..17:22
+    |
+ 17 |     ليكن ر: &عدد = &ن;
+    |                    ^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:19:11..19:12
+    |
+ 19 |     أرجع *ر;
+    |           ^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `ص`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:25:18..25:19
+    |
+ 25 |     ليكن ت: نص = ص;
+    |                  ^ moved here while borrowed
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:24:19..24:21
+    |
+ 24 |     ليكن ر: &نص = &ص;
+    |                   ^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:26:17..26:18
+    |
+ 26 |     أرجع الطول(*ر) مثل عدد;
+    |                 ^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `ن`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:32:8..32:16
+    |
+ 32 |     زد(&متغير ن);
+    |        ^^^^^^^^ borrowed again here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:31:20..31:22
+    |
+ 31 |     ليكن ر: &عدد = &ن;
+    |                    ^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:33:11..33:12
+    |
+ 33 |     أرجع *ر;
+    |           ^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `م`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:39:10..39:11
+    |
+ 39 |     ألحق(م, 2);
+    |          ^ changed here while borrowed
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:38:20..38:25
+    |
+ 38 |     ليكن ر: &عدد = &م[0];
+    |                    ^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:40:11..40:12
+    |
+ 40 |     أرجع *ر;
+    |           ^ borrow later used here
+    |
+
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `ز`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/safety/borrow_conflict_spans.sn:46:26..46:27
+    |
+ 46 |     ليكن ن: عدد = استهلك(ز);
+    |                          ^ moved here while borrowed
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:45:30..45:63
+    |
+ 45 |     ليكن اقرأ: دالة(): عدد = دالة(): عدد -> الطول(ز.أ) مثل عدد;
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/safety/borrow_conflict_spans.sn:47:10..47:14
+    |
+ 47 |     أرجع اقرأ() + ن;
+    |          ^^^^ borrow later used here
+    |

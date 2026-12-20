@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/types_parse.sn
 struct Pair { left: int, right: int }
 enum Result { Empty, Value of int, PairValue of (int, int) }
 type Count = int;

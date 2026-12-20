@@ -1,0 +1,12 @@
+خطأ[SULTANC-NAME-UNKNOWN]: الاسم ⁨`trace`⁩ غير معروف — الاسم المطلوب مفقود أثناء حل المراجع.
+  --> tests/en/language/cfg/reject_configured_out.sn:12:12..12:17
+    |
+ 12 |     return trace();
+    |            ^^^^^
+    |
+  ::: tests/en/language/cfg/reject_configured_out.sn:9:5..9:10
+   |
+ 9 | def trace(): int { return 1; }
+   |     ^^^^^ سياق مرتبط
+   |
+  = ملاحظة: أزال ⁨`تكوين`⁩ خاطئ عنصرا بهذا الاسم، ويظهر كمصدر مرتبط

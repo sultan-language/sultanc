@@ -640,7 +640,7 @@
 // The sequential servers' wait for a connection (http.shutdown): with a
 // poller, the listener is watched 200 ms at a time so a shutdown request is
 // seen while no client connects; answers صواب when a connection is ready.
-// Without a poller (Windows) accept itself waits.
+// Without a poller accept itself waits.
 عرف مستطلع_مستمع_خادم(المستمع: &مستمع_تي_سي_بي): اختياري مستطلع {
     إذا (!هل_المستطلع_مدعوم()) { أرجع اختياري.لا_شيء(); };
     طابق أنشئ_مستطلع() مع
@@ -1059,7 +1059,7 @@
                 ليكن الواصف: عدد = سلم_مقبس_تدفق_تي_سي_بي(التدفق);
                 ليكن العمل: دالة(): منطقي;
                 خطر {
-                    العمل := دالة(): منطقي -> خدم_اتصال_مهمة_ويب(الواصف, الحدود, المهل, مؤشر_الحالة, الخدمة);
+                    العمل := انقل دالة(): منطقي -> خدم_اتصال_مهمة_ويب(الواصف, الحدود, المهل, مؤشر_الحالة, الخدمة);
                 }
                 ليكن المهمة: مهمة<منطقي> = أطلق_مهمة(العمل);
                 ألحق(المهام, المهمة);
@@ -1226,8 +1226,8 @@
 // - Each worker's table holds at most its share of أقصى_الاتصالات; a
 //   connection over it is answered 503 and closed when it is accepted.
 //
-// Targets without a poller (Windows for now: IOCP is a completion model)
-// run the sequential شغل_خادم_ويب instead.
+// Targets without a poller run the sequential شغل_خادم_ويب instead; on
+// Windows the poller is WSAPoll over std.os.poll's own registration table.
 
 عرف تراكم_صادر_أقصى_ويب(): عدد { أرجع 8192; }
 
@@ -2266,12 +2266,10 @@
     أرجع الأفضل;
 }
 
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «freebsd») && الهدف.المعمارية != «ve») {
-    عرف توزيع_المنفذ_مدعوم_ويب(): منطقي { أرجع صواب; }
-}
-إذا (!((الهدف.المنصة == «linux» || الهدف.المنصة == «android» || الهدف.المنصة == «freebsd») && الهدف.المعمارية != «ve»)) {
-    عرف توزيع_المنفذ_مدعوم_ويب(): منطقي { أرجع خطأ; }
-}
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)))
+عرف توزيع_المنفذ_مدعوم_ويب(): منطقي { أرجع صواب; }
+@@تكوين(ليس(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»))))
+عرف توزيع_المنفذ_مدعوم_ويب(): منطقي { أرجع خطأ; }
 
 عام نوع http_server_config = إعداد_خادم_ويب;
 عام مرادف http_server_error = خطأ_خادم_ويب;

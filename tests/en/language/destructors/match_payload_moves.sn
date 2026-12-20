@@ -1,0 +1,68 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [ two 11 end ] 12 [ three 23 21 end ] 22 [ wrap 31 end ] 32 [ none end ] [ arm 51 end ] 52 [ end ] 61 62 [done]
+// نظير: tests/ar/language/destructors/match_payload_moves.sn
+// A match arm that binds payloads of a local enum's constructor by move moves
+// only those payloads out of the local: the constructor's other payloads stay
+// in it and are destroyed where its scope ends, after the arm's bindings. An
+// enum no arm moved out of is destroyed whole there
+// (docs/en/reference/ownership.md, "Partial moves").
+import std.io.print;
+import std.text.number;
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct pair { a: noisy, b: noisy }
+enum shape { two of (noisy, noisy), three of (noisy, noisy, noisy), wrap of (pair), none }
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def make(n: int, k: int): shape {
+    if (k == 0) { return shape.two({ id: n + 1 }, { id: n + 2 }); };
+    if (k == 1) { return shape.three({ id: n + 1 }, { id: n + 2 }, { id: n + 3 }); };
+    if (k == 2) { return shape.wrap({ a: { id: n + 1 }, b: { id: n + 2 } }); };
+    return shape.none();
+}
+
+// Each arm moves some payloads; a record payload splits by its fields.
+def each_arm(n: int, k: int): unit {
+    say("[");
+    let s: shape = make(n, k);
+    match s with
+    | shape.two(x, _) -> { say("two"); }
+    | shape.three(x, _, z) -> { say("three"); }
+    | shape.wrap({ a: x, b: _ }) -> { say("wrap"); }
+    | shape.none -> { say("none"); };
+    say("end");
+    say("]");
+}
+
+// The move happens on one path only.
+def one_path(n: int, go: bool): unit {
+    say("[");
+    let s: shape = make(n, 0);
+    if (go) {
+        match s with
+        | shape.two(x, _) -> { say("arm"); }
+        | _ -> { };
+    };
+    say("end");
+    say("]");
+}
+
+def main(): int {
+    each_arm(10, 0);
+    each_arm(20, 1);
+    each_arm(30, 2);
+    each_arm(40, 3);
+    one_path(50, true);
+    one_path(60, false);
+    let finished: result int, int = print("[done]");
+    return 0;
+}

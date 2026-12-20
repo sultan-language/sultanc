@@ -8,7 +8,8 @@
 // (semantic_pipeline.sn, تشخيصات_خطأ_تدفق_سلامة_بالرموز): the Frontend owns
 // how they are stated, the analysis what they are.
 
-// The kind of a borrow a conflict is about: the one the rejected use asks for.
+// The kind of a borrow a conflict is about: the one held, that the rejected
+// use meets.
 @@اشتق(نسخ، استنساخ)
 عام تعداد نوع_استعارة {
     مشتركة,
@@ -44,13 +45,15 @@
 }
 
 // على_عرض: the value is a borrowed view whose borrow ended (a write to the
-// storage it reads), not one moved out.
+// storage it reads), not one moved out. جزئي: only a part of the value was
+// moved (a member), and the use reads the whole.
 @@اشتق(نسخ، استنساخ)
 عام بنية سياق_استخدام_بعد_النقل {
     الرمز: معرف_رمز,
     أصل_النقل: اختياري نطاق,
     الاستخدام: اختياري نطاق,
-    على_عرض: منطقي
+    على_عرض: منطقي,
+    جزئي: منطقي
 }
 
 // A borrow that outlives the owner it borrows: the owner is destroyed where
@@ -62,6 +65,23 @@
     المالك: معرف_رمز,
     الإتلاف: اختياري نطاق,
     الاستخدام: اختياري نطاق
+}
+
+// A use of الرمز that conflicts with a borrow of it that is live (exclusive
+// or shared, النوع): what the use does (الفعل: 0 a read, 1 a write, 2 a
+// move, 3 an exclusive borrow, 4 a shared borrow, 5 a change in place, 6 a
+// release) and where (الاستخدام), where the borrow was taken (الاستعارة),
+// the local that holds it (الحامل) and its later use that keeps the borrow
+// live (اللاحق), each when known.
+@@اشتق(نسخ، استنساخ)
+عام بنية سياق_تعارض_استعارة {
+    الرمز: معرف_رمز,
+    النوع: نوع_استعارة,
+    الفعل: ط32,
+    الاستخدام: اختياري نطاق,
+    الاستعارة: اختياري نطاق,
+    الحامل: اختياري معرف_رمز,
+    اللاحق: اختياري نطاق
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -80,8 +100,15 @@
     تحرير_مكرر بنوع معرف_رمز,
     // The value and, when known, the release that names it.
     تحرير_غير_مملوك بنوع (معرف_رمز, اختياري نطاق),
-    تعارض_استعارة بنوع (معرف_رمز, نوع_استعارة),
+    تعارض_استعارة بنوع سياق_تعارض_استعارة,
     دمج_غير_صالح بنوع معرف_رمز,
     هروب_غير_صالح بنوع معرف_رمز,
+    // A closure that borrows a local outlives it (the local it names, or the
+    // closure that escapes): SULTANC-BORROW-CLOSURE-ESCAPE.
+    هروب_إغلاق بنوع معرف_رمز,
+    // A value leaves the function borrowing from a parameter whose
+    // lifetimes the signature does not give the result (the parameter):
+    // SULTANC-LIFETIME-TOO-SHORT.
+    فترة_حياة_قصيرة بنوع معرف_رمز,
     مرجع_بعد_إتلاف بنوع سياق_مرجع_بعد_إتلاف,
 }

@@ -6,8 +6,10 @@
 استورد نظام_التشغيل.مخزن;
 استورد نظام_التشغيل.أخطاء;
 // Kernel ABI values of the selected kernel: Linux UAPI or FreeBSD headers.
-إذا ((الهدف.المنصة == «linux» || الهدف.المنصة == «android») && الهدف.المعمارية != «ve») { استورد os.platform.unix.linux.uapi; }
-إذا (الهدف.المنصة == «freebsd») { استورد os.platform.unix.freebsd.uapi; }
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+استورد os.platform.unix.linux.uapi;
+@@تكوين(نظام_تشغيل_الهدف = «freebsd»)
+استورد os.platform.unix.freebsd.uapi;
 
 // Socket names and address-bearing datagrams (Linux, Android, FreeBSD):
 // getsockname, getpeername, sendto with a peer address and recvfrom that

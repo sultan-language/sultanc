@@ -97,7 +97,7 @@
 // المسار made absolute (against the working directory) and normalized
 // lexically by std.fs (std keeps `..`: a link's `..` need not be its
 // parent); empty when it is empty.
-عرف مسار_مطلق_جسر(المسار: &نص): نص {
+عام عرف مسار_مطلق_جسر(المسار: &نص): نص {
     إذا ((الطول(*المسار) مثل طبيعي) == 0) { أرجع «»; };
     طابق حول_إلى_مسار_مطلق(المسار) مع
     | نتيجة.نجح(المطلق) -> { أرجع المطلق; }

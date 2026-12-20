@@ -36,10 +36,14 @@ name, for example `= "stat$INODE64"`. It plays the role of a C asm label.
 Both texts are nonempty and contain no NUL byte. External data (`extern let x: T = "symbol";`) takes
 no library.
 
-A link name that exists on only some architectures goes behind a target guard
-(`if (target.architecture == "x86_64") { … } else { … }`). Darwin's `$INODE64` names exist only on
-x86_64. The interpreter's extern table (`tools/generate/generate_host_externs.py`) must respect
-the same guard: linking `stat$INODE64` on every macOS target would stop the compiler loading on
+One linker symbol is one function or one object. Every extern of a function symbol declares the same parameter and
+result types, and every extern of a data symbol the same type; externs of one data symbol that differ only in
+`mutable` are one object. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
+
+A link name that exists on only some architectures goes under a `@@cfg` on the architecture
+(`@@cfg(target_arch = "x86_64")`, and `@@cfg(not(target_arch = "x86_64"))` for the others). Darwin's
+`$INODE64` names exist only on x86_64. The interpreter's extern table
+(`tools/generate/generate_host_externs.py`) must respect the same `@@cfg`: linking `stat$INODE64` on every macOS target would stop the compiler loading on
 arm64 Macs.
 
 `tools/audit/macos_imports_audit.py --sdk <MacOSX.sdk> --arch arm64|x86_64 <binary>…` checks every

@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: modules
+// نظير: tests/ar/torture/modules/main.sn
 import "helper.sn";
 
 def main(): int { return module_value(40); }

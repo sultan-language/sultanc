@@ -37,6 +37,34 @@ status=0
 cmp -s "$work/tree/en.sn" "$work/en.original" || fail "--check changed en.sn"
 cmp -s "$work/tree/sub/ar.sn" "$work/ar.original" || fail "--check changed ar.sn"
 
+# Files with the same text (so the same place in each): each is reported, in
+# English and in Arabic.
+mkdir -p "$work/twins"
+for n in 1 2; do
+    cp "$work/en.original" "$work/twins/en$n.sn"
+    cp "$work/ar.original" "$work/twins/ar$n.sn"
+done
+status=0
+"$SC" fmt --check --lang=en "$work/twins" > "$work/twins.out" 2>&1 || status=$?
+[ "$status" -eq 1 ] || fail "--check on twin files exits $status, not 1"
+[ "$(grep -c 'SULTANC-FMT-UNFORMATTED' "$work/twins.out")" -eq 4 ] || fail "--check does not report each of four twin files"
+status=0
+"$SC" fmt --check --lang=ar "$work/twins" > "$work/twins-ar.out" 2>&1 || status=$?
+[ "$(grep -c 'SULTANC-FMT-UNFORMATTED' "$work/twins-ar.out")" -eq 4 ] || fail "--check --lang=ar does not report each of four twin files"
+
+# More unformatted files than the error limit (100): --check lists them all.
+mkdir -p "$work/many"
+i=0
+while [ "$i" -lt 120 ]; do
+    cp "$work/en.original" "$work/many/en$i.sn"
+    cp "$work/ar.original" "$work/many/ar$i.sn"
+    i=$((i + 1))
+done
+status=0
+"$SC" fmt --check --lang=en "$work/many" > "$work/many.out" 2>&1 || status=$?
+[ "$status" -eq 1 ] || fail "--check on many files exits $status, not 1"
+[ "$(grep -c 'SULTANC-FMT-UNFORMATTED' "$work/many.out")" -eq 240 ] || fail "--check does not list all 240 unformatted files"
+
 # Standard input to standard output, with no path and with `-`.
 "$SC" fmt < "$work/tree/en.sn" > "$work/stdin.out" || fail "fmt from standard input fails"
 cmp -s "$work/stdin.out" "$work/en.expected" || fail "fmt from standard input gives other text"
@@ -69,6 +97,9 @@ status=0
 "$SC" fmt --lang=en "$work/missing.sn" > "$work/missing.out" 2>&1 || status=$?
 [ "$status" -eq 3 ] || fail "a missing file exits $status, not 3"
 grep -q 'SULTANC-IO-INPUT-NOT-FOUND' "$work/missing.out" || fail "a missing file is not reported"
+status=0
+"$SC" fmt --lang=en "$work/missing1.sn" "$work/missing2.sn" > "$work/missing2.out" 2>&1 || status=$?
+[ "$(grep -c 'SULTANC-IO-INPUT-NOT-FOUND' "$work/missing2.out")" -eq 2 ] || fail "two missing files are not both reported"
 
 if [ "$failures" -ne 0 ]; then
     echo "format test: $failures failures" >&2

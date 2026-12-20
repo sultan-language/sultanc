@@ -1,0 +1,6 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/diagnostics/syntax/reject_link_clause_without_library.sn
+// A link clause names at least one library, as a text literal.
+import "math.h" link;
+def main(): int { return 0; }

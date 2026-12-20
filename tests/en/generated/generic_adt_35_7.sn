@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/generated/generic_adt_35_7.sn
 
 struct Holder<T> { value: T }
 enum Maybe<T> { None, Some of T }

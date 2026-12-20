@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/macros/type_and_pattern.sn
+// A call may stand for a type or a pattern; the macro's own names (the
+// function it calls) are looked up where it is defined, even where the
+// caller has a local of that name.
+macro number_type {
+    () -> { int };
+}
+
+macro zero_or_one {
+    () -> { 0 | 1 };
+}
+
+def forty(): int { return 40; }
+
+macro forty_plus {
+    ($x: expr) -> { forty() + $x };
+}
+
+def main(): int {
+    let forty: number_type!() = 2;
+    let small: number_type!() = match forty with
+    | zero_or_one!() -> { 0 }
+    | _ -> { forty_plus!(forty) };
+    return small;
+}

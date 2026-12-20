@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/diagnostics/e2e/lifetime_call_both.sn
+// خرج-تشخيص-عربي: lifetime_call_both.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_call_both.en.stderr
+// Both parameters have the result's lifetime, so the call's result borrows
+// `b` too, and is used after `b` goes out of scope
+// (docs/en/reference/ownership.md, "Lifetimes").
+def both<'a>(x: &'a int, y: &'a int): &'a int { return x; }
+def main(): int {
+    let a: int = 1;
+    let r: mutable &int = &a;
+    if (a == 1) {
+        let b: int = 2;
+        r := both(&a, &b);
+    };
+    return *r;
+}

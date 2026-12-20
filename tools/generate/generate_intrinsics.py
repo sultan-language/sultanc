@@ -79,7 +79,8 @@ module intrinsics { ar: مضمنات };
 //   wait loop (x86-64 PAUSE, AArch64 YIELD; nothing where there is no hint).
 // - `سور_الاكتساب` / `fence_acquire`, `سور_الإطلاق` / `fence_release`,
 //   `سور_تسلسلي` / `fence_sequential`: memory fences (std.sync.atomic's
-//   ordering codes; every backend gives each sequentially consistent strength).
+//   ordering codes; x86-64 emits MFENCE only for the sequential one, ARM64
+//   DMB ISHLD for acquire and DMB ISH otherwise, LLVM the fence's ordering).
 // - `عداد_الدورات` / `cycle_counter`: the hardware tick counter (x86-64
 //   RDTSC, AArch64 CNTVCT_EL0), or `خطأ_عداد_الدورات.غير_متاح` /
 //   `cycle_counter_error.unavailable` on a target without one. Its unit is
@@ -118,15 +119,14 @@ def generate():
     w("// The cycle counter: only x86-64 and AArch64 have one a program may read")
     w("// (compiler/backend/target/runtime_primitive_query_context.sn")
     w("// يدعم_عداد_الدورات_للهدف).")
+    w("@@اشتق(نسخ, استنساخ)")
     w("عام تعداد خطأ_عداد_الدورات {")
     w("    غير_متاح,")
     w("}")
-    w("إذا (الهدف.المعمارية == «x86_64» || الهدف.المعمارية == «aarch64») {")
-    w("    عام عرف عداد_الدورات(): نتيجة ط64, خطأ_عداد_الدورات { أرجع نتيجة.نجح(عداد_الدورات_بدائيا()); }")
-    w("}")
-    w("إذا (!(الهدف.المعمارية == «x86_64» || الهدف.المعمارية == «aarch64»)) {")
-    w("    عام عرف عداد_الدورات(): نتيجة ط64, خطأ_عداد_الدورات { أرجع نتيجة.فشل(خطأ_عداد_الدورات.غير_متاح()); }")
-    w("}")
+    w("@@تكوين(أي(معمارية_الهدف = «x86_64», معمارية_الهدف = «aarch64»))")
+    w("عام عرف عداد_الدورات(): نتيجة ط64, خطأ_عداد_الدورات { أرجع نتيجة.نجح(عداد_الدورات_بدائيا()); }")
+    w("@@تكوين(ليس(أي(معمارية_الهدف = «x86_64», معمارية_الهدف = «aarch64»)))")
+    w("عام عرف عداد_الدورات(): نتيجة ط64, خطأ_عداد_الدورات { أرجع نتيجة.فشل(خطأ_عداد_الدورات.غير_متاح()); }")
     aliases += [("cycle_counter", "عداد_الدورات"), ("cycle_counter_error", "خطأ_عداد_الدورات"),
                 ("cycle_counter_error.unavailable", "خطأ_عداد_الدورات.غير_متاح")]
     w("")

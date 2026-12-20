@@ -1,4 +1,4 @@
-struct Holder { item: &int }
+struct Holder<'a> { item: &'a int }
 def make(): Holder {
     let value: int = 42;
     let reference: &int = &value;

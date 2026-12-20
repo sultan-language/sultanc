@@ -10,24 +10,20 @@ import std.process.id;
 
 // Elsewhere (the runner also compiles every test for arm64-darwin) the
 // kernel is not entered directly and std's id stands in.
-if (target.platform == "linux" && target.architecture == "aarch64") {
-    def kernel_getpid(): u64 { return getpid_call(172); }
-}
-if (target.platform == "linux" && target.architecture == "x86_64") {
-    def kernel_getpid(): u64 { return getpid_call(39); }
-}
-if (target.platform != "linux") {
-    def kernel_getpid(): u64 { return process_id(); }
-}
+@@cfg(all(target_os = "linux", target_arch = "aarch64"))
+def kernel_getpid(): u64 { return getpid_call(172); }
+@@cfg(all(target_os = "linux", target_arch = "x86_64"))
+def kernel_getpid(): u64 { return getpid_call(39); }
+@@cfg(not(target_os = "linux"))
+def kernel_getpid(): u64 { return process_id(); }
 
-if (target.platform == "linux") {
-    def getpid_call(number: u64): u64 {
-        let result: u64;
-        unsafe {
-            result := raw_kernel_call(number, 0 as u64, 0 as u64, 0 as u64, 0 as u64, 0 as u64, 0 as u64);
-        }
-        return result;
+@@cfg(target_os = "linux")
+def getpid_call(number: u64): u64 {
+    let result: u64;
+    unsafe {
+        result := raw_kernel_call(number, 0 as u64, 0 as u64, 0 as u64, 0 as u64, 0 as u64, 0 as u64);
     }
+    return result;
 }
 
 def main(): int {

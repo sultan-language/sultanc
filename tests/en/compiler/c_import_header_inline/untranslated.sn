@@ -1,0 +1,10 @@
+// اختبار: قبول
+// تشخيص: SULTANC-C-FUNCTION-BODY-UNTRANSLATED
+// نظير: tests/ar/compiler/c_import_header_inline/untranslated.sn
+// A header function whose body Jisr cannot compile (an asm statement) is
+// not imported: the warning SULTANC-C-FUNCTION-BODY-UNTRANSLATED carries
+// the C error as a note, and the header's other functions are imported.
+// `check` exits 0.
+import "untranslated.h";
+
+def main(): int { return good(-1); }

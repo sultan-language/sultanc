@@ -1,0 +1,57 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/copy_coalescing.sn
+// Copy coalescing in the register allocator
+// (compiler/backend/codegen/register_allocator.sn ادمج_مجالات_النقلات): the
+// values a copy joins share one register when their lifetimes do not meet.
+// A loop whose two arms both make the next value, two loop values that
+// swap, a copy whose source stays live after it, and a division by a
+// constant whose quotient replaces its dividend give the same results
+// joined as not, compiled and interpreted.
+
+def steps(start: int): int {
+    let n: mutable int = start;
+    let s: mutable int = 0;
+    while (n != 1) {
+        if (n % 2 == 0) { n := n / 2; } else { n := 3 * n + 1; };
+        s := s + 1;
+    }
+    return s;
+}
+
+def fib(n: int): int {
+    let a: mutable int = 0;
+    let b: mutable int = 1;
+    let i: mutable int = 0;
+    while (i < n) {
+        let t: int = a + b;
+        a := b;
+        b := t;
+        i := i + 1;
+    }
+    return a;
+}
+
+def keep_after(x: int): int {
+    let y: mutable int = x;
+    y := y / 3;
+    return x - y;
+}
+
+def digit_sum(start: int): int {
+    let n: mutable int = start;
+    let s: mutable int = 0;
+    while (n > 0) {
+        s := s + n % 10;
+        n := n / 10;
+    }
+    return s;
+}
+
+def main(): int {
+    // 8 + 21 + 6 + 7 = 42
+    return steps(6) + fib(8) + keep_after(9) + digit_sum(2005);
+}

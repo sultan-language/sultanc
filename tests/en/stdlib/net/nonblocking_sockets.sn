@@ -1,0 +1,86 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/net/nonblocking_sockets.sn
+// Non-blocking mode, the raw descriptor and the pending error on Unix
+// stream and datagram pairs and a UDP socket: a read with nothing pending
+// fails with would-block instead of waiting, data already sent is read at
+// once, blocking mode comes back, and a healthy socket has no pending error.
+import std.net.unix;
+import std.net.udp;
+import std.net.socket_address;
+import std.os.poll;
+
+def main(): int {
+    let a: unix_stream;
+    let b: unix_stream;
+    match unix_stream_pair() with
+    | result.err(_) -> { return 1; }
+    | result.ok((x, y)) -> { a := x; b := y; };
+    if (unix_stream_raw_descriptor(&a) < 0) { return 2; };
+    if (unix_stream_raw_descriptor(&a) == unix_stream_raw_descriptor(&b)) { return 3; };
+    match unix_stream_set_nonblocking(&b, true) with
+    | result.err(_) -> { return 4; }
+    | result.ok(_) -> { };
+    let buffer: mutable vector u8 = [0, 0, 0, 0];
+    match unix_read(&b, &mutable buffer, 0, 4) with
+    | result.ok(_) -> { return 5; }
+    | result.err(code) -> { if (!is_would_block(code)) { return 6; }; };
+    let data: vector u8 = [7, 8];
+    match unix_write(&a, &data, 0, 2) with
+    | result.err(_) -> { return 7; }
+    | result.ok(_) -> { };
+    match unix_read(&b, &mutable buffer, 0, 4) with
+    | result.err(_) -> { return 8; }
+    | result.ok(n) -> { if (n != 2 || buffer[1] != 8) { return 9; }; };
+    match unix_stream_set_nonblocking(&b, false) with
+    | result.err(_) -> { return 10; }
+    | result.ok(_) -> { };
+    match unix_stream_take_error(&b) with
+    | result.err(_) -> { return 11; }
+    | result.ok(option.some(_)) -> { return 12; }
+    | result.ok(option.none) -> { };
+
+    let d1: unix_datagram;
+    let d2: unix_datagram;
+    match unix_datagram_pair() with
+    | result.err(_) -> { return 13; }
+    | result.ok((x, y)) -> { d1 := x; d2 := y; };
+    if (unix_datagram_raw_descriptor(&d2) < 0) { return 14; };
+    match unix_datagram_set_nonblocking(&d2, true) with
+    | result.err(_) -> { return 15; }
+    | result.ok(_) -> { };
+    match unix_recv(&d2, &mutable buffer, 0, 4) with
+    | result.ok(_) -> { return 16; }
+    | result.err(code) -> { if (!is_would_block(code)) { return 17; }; };
+    match unix_datagram_take_error(&d2) with
+    | result.ok(option.none) -> { }
+    | _ -> { return 18; };
+
+    let text: string = "127.0.0.1:0";
+    let addr: mutable socket_addr;
+    match parse_socket_addr(&text) with
+    | result.err(_) -> { return 19; }
+    | result.ok(v) -> { addr := v; };
+    let u: udp_socket;
+    match udp_bind(&addr) with
+    | result.err(_) -> { return 20; }
+    | result.ok(s) -> { u := s; };
+    if (udp_raw_descriptor(&u) < 0) { return 21; };
+    match udp_set_nonblocking(&u, true) with
+    | result.err(_) -> { return 22; }
+    | result.ok(_) -> { };
+    match udp_recv(&u, &mutable buffer, 0, 4) with
+    | result.ok(_) -> { return 23; }
+    | result.err(code) -> { if (!is_would_block(code)) { return 24; }; };
+    match udp_take_error(&u) with
+    | result.ok(option.none) -> { }
+    | _ -> { return 25; };
+
+    let c1: result int, int = unix_stream_close(a);
+    let c2: result int, int = unix_stream_close(b);
+    let c3: result int, int = unix_datagram_close(d1);
+    let c4: result int, int = unix_datagram_close(d2);
+    let c5: result int, int = udp_close(u);
+    return 0;
+}

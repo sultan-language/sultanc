@@ -1,0 +1,55 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// ربط: c
+// خرج-قياسي-ملف: c_runtime_resolved.out
+// نظير: tests/ar/runtime/ffi/c_runtime_resolved.sn
+// C functions found while the program runs: dlsym returns their addresses,
+// and call shapes call them there, one with a fixed signature (`*`) and one
+// variadic (`*...4`: the address and three fixed parameters). The
+// interpreter calls a run-time address as the compiled call does.
+import std.io.print;
+import std.io.println;
+import std.text.number;
+import std.text.from_bytes;
+
+@@cfg(target_os = "linux")
+extern "libc.so.6" def dlsym(handle: u64, name: *u8): u64;
+// dlsym's handle for every loaded image (RTLD_DEFAULT).
+@@cfg(target_os = "linux")
+def default_images(): u64 { return 0; }
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def dlsym(handle: u64, name: *u8): u64;
+@@cfg(target_os = "macos")
+def default_images(): u64 { return 18446744073709551614; }
+extern def call_absolute(address: u64, value: i64): i64 = "*";
+extern def call_format(
+    address: u64, out: *mutable u8, size: u64, format: *u8,
+    a: i64, b: f64, c: *u8, d: f64
+): i32 = "*...4";
+
+
+def main(): int {
+    let absolute_name: vector u8 = nul_terminated_bytes_from_text("labs");
+    let format_name: vector u8 = nul_terminated_bytes_from_text("snprintf");
+    let format: vector u8 = nul_terminated_bytes_from_text("%ld/%.1f/%s/%.4f");
+    let word: vector u8 = nul_terminated_bytes_from_text("found");
+    let buffer: mutable vector u8 = [];
+    let i: mutable int = 0;
+    while (i < 64) { append(buffer, 0); i := i + 1; }
+    let absolute: mutable i64 = 0;
+    let written: mutable i32 = 0;
+    unsafe {
+        let absolute_address: u64 = dlsym(default_images(), &absolute_name[0]);
+        let format_address: u64 = dlsym(default_images(), &format_name[0]);
+        if (absolute_address == 0 || format_address == 0) { return 1; };
+        absolute := call_absolute(absolute_address, -9876543210);
+        written := call_format(format_address, &mutable buffer[0], 64, &format[0], 12, 0.25, &word[0], 3.14159);
+    }
+    println(int_to_text(absolute as int));
+    let text: mutable vector u8 = [];
+    let k: mutable int = 0;
+    while (k < written as int) { append(text, buffer[k]); k := k + 1; }
+    let line: string = from_bytes(&text);
+    println(&line);
+    return 0;
+}

@@ -226,6 +226,30 @@ dominated by and defines no value (`ملكية_على_غير_موضع_محلي`)
    arms that do not bind it leave it to its owner, which destroys it
    (`tests/*/language/ownership/match_scrutinee_moves.sn`). An exchange of two places
    (`بدّل`) moves nothing: lowering states `تهيئة` for both owners after it.
+1. **Owners split into their members** (`قسم_مالكين_منقولين_جزئيا_تفصيل`). An owner whose
+   members are moved out (a moving load of a place reached from the owner's place through
+   members only; an assignment's old value, released right after its load, is not one) becomes
+   several owners: the members on the moved paths are split down to the
+   moved ones, and each leaf (a moved member or a sibling of one) is an owner of its own, with
+   its place emitted right after the owner's place is defined, in declaration order. Every
+   ownership operation of the owner is repeated on its leaves, and the owner itself keeps only
+   its initializations: it stays an owner, so a value stored into it still moves there, and it
+   has no obligation left. A moving load of a leaf is rewritten to load the leaf's place, so its move is a
+   `تسليم` of that leaf; a moving load of a member above the leaves, or of the whole owner,
+   gives up the leaves under it. An assignment into a member (the old value is loaded and
+   released, then the new one stored) releases the leaves under it through `إسقاط` and states
+   `تهيئة` for them after the store. The dataflow below then tracks each leaf, and every leaf
+   gets its own flag where it needs one.
+   An enum a moved path leaves through a constructor's payload (the payload place operation
+   `مكان_حمولة_مسير`, a path step `إسقاط_حمولة_مسار_مسير`) splits by constructor: its parts are the
+   payloads of each constructor moved out of, and it stays an owner of its own, so every
+   operation on it stays and is repeated on those payloads, except an initialization: they hold
+   nothing until a move tells which constructor the enum holds. The first move out of a
+   constructor's payloads in a block gives up the enum and initializes each owning payload of that
+   constructor (`ألحق_تحرير_حمولات_تفصيل`); the move itself is then the `تسليم` of its payload.
+   At the scope's end the enum is destroyed whole if no move gave it up, and otherwise each payload
+   still held is, each through its flag where only some paths moved
+   (`tests/*/language/destructors/match_payload_moves.sn`).
 2. **Initialization dataflow.** For each owner and each block entry the pass computes one of four
    states: unreached, holds no value, holds a value, holds a value on some paths only. The entry
    block starts with every owner holding no value. `تهيئة` sets "holds a value"; `تسليم` and
@@ -248,10 +272,25 @@ dominated by and defines no value (`ملكية_على_غير_موضع_محلي`)
 
 Every replacement keeps the debug location of the operation it replaces. A value is released only
 where the dataflow says its owner holds it, and the state becomes "holds no value" at the release,
-so a moved or released value is never destroyed, and no value is destroyed twice. Partially moved
-aggregates keep the existing semantics: a match arm that moves parts out of an owned scrutinee
-gives up the scrutinee (`تسليم`) and lowering destroys the parts no binding takes, on entry to the
-arm; a `return local.field` gives up the local and destroys its other owning fields.
+so a moved or released value is never destroyed, and no value is destroyed twice. A partially
+moved local is destroyed member by member, through the split above. A match arm whose
+scrutinee is an owner local, and whose owning bindings are all reached through record fields,
+tuple elements and constructor payloads (the last only while the value keeps an owning part the
+arm does not bind, `بقية_مالكة_خفض`), loads each bound member from the local's place
+(`مسارات_روابط_حقول_خفض`, `حمّل_عضو_مميز_خفض`, `compiler/msir/codegen/cleanup.sn`) and records
+each load as a read of the local with the binding's span, so drop elaboration moves just those
+members out: the local is partially moved and the split above destroys the rest where its scope
+ends. Any other arm that moves parts out of an owned scrutinee (a temporary, a binding under an
+alternative or a sequence) gives up the scrutinee (`تسليم`), and lowering makes
+each part no binding takes an owner of the arm with no name, declared before the arm's bindings
+(`ملّك_أجزاء_غير_مربوطة_خفض`, `compiler/msir/codegen/cleanup.sn`): it is destroyed where the arm
+ends, after the bindings, in the order a temporary would be. A match over an owner local each of
+whose arms reads it by members alone (`مسارات_قراءة_نمط_خفض`) records the scrutinee's own read as
+an inspection (`صنف_استخدام_فحص_مسير`), which the legality analysis does not check, and reads each
+member an arm tests (an enum's tag, which reads the enum whole, or a literal) or copies where the
+match begins (`اقرأ_مميزا_بالأعضاء_خفض`, `compiler/msir/codegen/statement.sn`); the members the
+arms move are read where they move. So a second match on a partially moved local is legal while
+its arms read none of the moved members (`tests/*/language/destructors/match_after_member_move.sn`).
 
 ### Moves out of a box
 
@@ -269,6 +308,22 @@ initialized from it (`let seen: string = *boxed;`), move nothing: the store into
 is not a move, and the owner destroys the box at its scope exit
 (`tests/*/language/ownership/box_payload_moves.sn`).
 
+A member of the payload moved out alone (`take((*b).first)`) is a partial move of the box's owner
+through the payload: both analyses walk a payload place whose box is loaded from an owner place
+on to that place, with the payload step (`إسقاط_فك_مسار_مسير`, metadata.sn) in the path. The
+legality analysis reads a box loaded only to reach members of its payload as those members
+(`مكان_أعضاء_صندوق_شرعية`), so `(*b).second` stays usable while `b` and `(*b).first` are not.
+Drop elaboration splits the owner as it splits an enum by constructor: the box stays an owner of
+its own, destroyed whole while held, and its parts are the payload's members and the box's cell,
+a part whose place is the payload place. The first move out of the payload in a block gives up
+the box and gives each payload member and the cell their value; destroying the cell releases it
+alone, through the same release on a reference to the payload place, after the members. A part
+place in a payload reads the box, so it is made again in each block that uses it, after the box
+is stored (`جدد_أماكن_صندوقية_تفصيل`); the places made for one part name one owner. Only one box
+is passed this way: a member of a box held in another box's payload would be read through memory
+the outer box may no longer hold, so it stays a move out of borrowed storage
+(`tests/*/language/destructors/box_member_moves.sn`, `diagnostics/e2e/box_member_move_uses.sn`).
+
 ## Legality
 
 The ownership legality analysis (`compiler/ssf/ownership_legality.sn`,
@@ -283,7 +338,8 @@ It reports, for each function, the first use the language rejects:
 - a move of an owned value out of borrowed storage: a borrowed view, a dereference, a member reached
   through one, a module value (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`, also for releasing what the
   function does not own);
-- a move of one owned member or element out of an owned local (`SULTANC-OWNERSHIP-PARTIAL-MOVE`);
+- a move of one element out of an owned local (`SULTANC-OWNERSHIP-PARTIAL-MOVE`), or of a member
+  from under a value whose type implements `Drop` (`SULTANC-DROP-MOVE-OUT`);
 - a second assignment to a local declared without `mutable` (`SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE`).
 
 **One dataflow.** The state of a local at every block entry is the fixed point of drop elaboration's
@@ -298,17 +354,27 @@ than the load (a match arm binding the whole scrutinee) happens there, on that p
 and the locals some declaration of which is not given its value right there are followed; every
 other local holds a value wherever it is read.
 
+**Members moved out.** A member moved out of a tracked local is tracked as a local of its own
+(`اجمع_نقولا_جزئية_شرعية`): its parent and its path of members (`آباء_الخانات`,
+`مسارات_الخانات`), with every place value of that path mapped to it. A read or a move of a place
+(`تحقق_قراءة_مسار_شرعية`) checks the local, the place, and every moved member the place overlaps:
+one it is part of, and one under it. A write checks only the members it is part of, and a store
+gives a value again to the members under the stored place (`ألحق_أعضاء_مخزنة_شرعية`). A moved
+member is reported at its whole place ("value moved here"). A path that lies under a value whose
+type implements `Drop` is not tracked: a move along it is `SULTANC-DROP-MOVE-OUT`
+(`خطأ_عضو_ذي_إسقاط_شرعية`).
+
 **Provenance.** Lowering records the source of every use it emits
 (`برنامج_مسير.مصادر_الاستخدامات`, `استخدام_مصدري_مسير`): the instruction (block and position), the
 symbol the place is rooted at, the name as written and the whole expression. Reads of names,
 members, elements and dereferences and borrows of them are recorded where the expression is
 lowered (`خفض_تعبير_إلى_مسير`, `خفض_مكان_إلى_مسير`); a capture at its closure; the give-ups lowering
-states itself (a match that moves its scrutinee, a returned member that moves its record) with
-where the value moves; the store of an assignment to a local declared without `mutable`; and the
+states itself (a match that moves its scrutinee, an owned closure capture) with where the value
+moves; the store of an assignment to a local declared without `mutable`; and the
 declaration of every local that owns its value, also in code without drop elaboration. Each
 function also records the source function it was lowered from (`دوال_المصدر`). Only recorded
-instructions are uses: a load lowering adds for itself (the old value an assignment destroys, the
-rest of a record whose member is returned) is not one. The analysis reads these facts before any
+instructions are uses: a load lowering adds for itself (the old value an assignment destroys) is
+not one. The analysis reads these facts before any
 pass changes a block, and clears them. A declaration span comes from the symbol
 (`نطاق_تصريح_رمز_عند`), so every diagnostic is the one the frontend states, built by the same
 function (`تشخيصات_خطأ_تدفق_سلامة_بالرموز`).
@@ -329,8 +395,18 @@ statement ends, what it does to borrows in the order the source states it
 (`compiler/msir/codegen/ownership_markers.sn`, `برنامج_مسير.أحداث_الاستعارة`, `حدث_استعارة_مسير`):
 a write to a local's storage or through a reference, a change in place (append, pop, truncate,
 swap, an assignment to a member), a value passed on by value, the borrows a call takes while it
-runs (with whether two of them conflict), the origins an assignment or a binding gives a local (as
-terms: a local's own origins, a borrow of a local, a read through a reference, a parameter's own),
+runs (`صنف_استعارة_مؤقتة_مسير`: each starts, checked against what is held, then all end before the
+call's own effects), the reservation of a place an argument the call borrows exclusively names, from
+that argument to the call (`صنف_استعارة_حجز_مسير`, a start and an end), the origins an assignment or a binding gives a local (as
+terms: a local's own origins, a borrow of a local, a read through a reference, a parameter's own;
+a borrow kept as taken, by `&x` or a capture by reference, points into the local and into what
+it points into, while one passed to a call stands for what the call may return, the local's
+origins when it has some; a call's value takes them only from the arguments the callee's signature
+links to its result: its lifetime summary (`ملخص_فترات_حياة`, `compiler/frontend/parser/lifetime_elision.sn`,
+by Symbol in `سياق_دوال_خفض.ملخصات_الفترات`) leaves out a parameter none of whose lifetimes the result
+has, unless it names a type parameter the result names and the argument's referent carries a borrow; a
+parameter left out has its own origin recorded with flag 8, and a value that leaves the function
+borrowing from it is `SULTANC-LIFETIME-TOO-SHORT`, `compiler/ssf/borrow_flow.sn` `المنفصلة`),
 a borrowed view, a value that leaves the function (a `return`, a closure's body, a store into a
 module value) and a capture. A value given to a part of a local (a member or element assigned,
 `append` to a vector) is a partial assignment (`صنف_استعارة_إسناد_مسير` with bit 64): the local, when
@@ -338,19 +414,38 @@ its Type carries a borrow and the place crosses no dereference, keeps its origin
 gains the value's. Lowering ends no borrow where a scope ends: where a borrow ends is the lifetime
 analysis's ([Borrow regions](#borrow-regions)); the one scope event it records
 (`صنف_استعارة_نهاية_نطاق_مسير`) changes no state and only marks where a borrowed local that no
-instruction destroys goes out of scope. Lowering names only what the source says; it reads the Memory facts of a Type and the kind of a Symbol's
+instruction destroys goes out of scope. An event names a place, not only a local: its local and a
+path (`المسار`) of projections, each a member's declaration index, any element
+(`إسقاط_عنصر_مسار_مسير`) or a dereference (`إسقاط_فك_مسار_مسير`); an origin term that borrows a
+place carries the path too. Two paths overlap (`مساران_متداخلان_مسير`) unless they name different
+members where they first differ: an element overlaps every element. A reservation is recorded only
+where the place's address may change while the later arguments run (a place of an owned local, an
+element, a slice or a box's payload: `عنوان_متغير_مكان_استعارة_خفض`); a place reached through a
+reference by members alone keeps its address. A call whose later argument holds a match has its
+reservations started where the statement starts (`سجل_بداية_عبارة_استعارة_خفض`), since the arms are
+lowered after the statement's own instructions. Lowering names only what the source says; it reads the Memory facts of a Type and the kind of a Symbol's
 declaration for that, and it finds the body's borrowed views itself before lowering it (a local
 declared without `mutable` first given an owning value from borrowed storage, a match binding of an
 owning Type taken from a borrowed scrutinee). The borrow state of the locals
 (`compiler/ssf/borrow_flow.sn`) holds, for each local an event names, where a write ended it (or
 an exclusive reference moved out), whether it is a borrowed view, its origins as an ordered list
 (joined as the source joins them: the first edge's list, then what only the next one holds), and,
-for every local that can be borrowed, the borrow each holder holds on it (shared or exclusive). It
+for every owner place (a local and a path some event names), the borrow each holder holds on it
+(shared or exclusive), and how many calls being evaluated borrow or reserve it, shared and exclusive
+(a reservation borrows it shared). A use of a place is checked against every owner place that
+overlaps it, and a write ends only the borrows of overlapping places. It
 is followed by the shared dataflow (a third lattice of `احسب_حالات_دخول_شبكة_مسير`, whose summary
 for a block is its events, the ending events of the lifetime analysis included) and checked in the
 walk against the borrows live at each point: a read finds a value a write ended (a use after move)
-or an exclusive borrow (a conflict); a change, a move, a release or an assignment finds a borrow; a
-new borrow conflicts with one held; a value leaving the function has a local among its origins
+or an exclusive borrow (a conflict); a value passed on that does not move (a copy) is such a read; a
+change, a move, a release or an assignment finds a borrow; a write of a reserved place, or through a
+reserved reference, finds the reservation; a new borrow conflicts with one held, a conflict naming
+the kind of the borrow held. A conflict also states the use, what it does (`فعل_تعارض_استعارة_مسير`)
+and where; the holder of the borrow it meets; where that borrow was taken (each origin term carries
+the span of the `&x` or closure that takes it, `حد_أصل_مسير.النطاق`, found from the holder's nearest
+assignment, `نطاق_استعارة_حامل`, or for a call's own borrow from its argument, `نطاق_استعارة_نداء`);
+and the holder's later read that keeps the borrow live, which the legality walk adds
+(`أكمل_تعارض_استعارة_شرعية`). A value leaving the function has a local among its origins
 (`SULTANC-BORROW-REFERENCE-ESCAPE`). Origins outlive the borrows: a reference whose own borrow ended
 still names, when it leaves the function, every local its value points into. A join of a local that
 holds no value on one edge and was moved out or released on another, or moved out on one and

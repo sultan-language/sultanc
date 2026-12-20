@@ -1,0 +1,106 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-wasi
+// خروج: 0
+// خرج-قياسي: [ take 11 after 12 ] 12 [ take 21 second ] 22 [ second ] 31 32 [ take 42 take 41 ] [ take 51 52 take 61 62 ] [ take 73 ] 71 72 [ take 81 back 81 [ 82 83 82 ] [done]
+// نظير: tests/ar/language/destructors/box_member_moves.sn
+// Moving a member out of a box's payload moves only that member: the
+// payload's other members stay in the box and are destroyed where its owner's
+// scope ends, then the box's cell is released. The member moved can be
+// assigned again, and the box then moved whole
+// (docs/en/reference/ownership.md, "Partial moves").
+import std.io.print;
+import std.text.number;
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct pair { first: noisy, second: noisy }
+struct holder { tag: noisy, inner: box pair }
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def take(n: noisy): int { say("take"); return n.id; }
+
+def make(n: int): box pair {
+    let p: pair = { first: { id: n + 1 }, second: { id: n + 2 } };
+    let b: box pair = box p;
+    return b;
+}
+
+def keep(b: box pair): unit {
+    say("[");
+    say(&int_to_text((*b).second.id));
+}
+
+def straight(): unit {
+    say("[");
+    let b: box pair = make(10);
+    let x: int = take((*b).first);
+    say("after");
+    say(&int_to_text((*b).second.id));
+    say("]");
+}
+
+// The move happens on one path only.
+def one_path(n: int, go: bool): unit {
+    say("[");
+    let b: box pair = make(n);
+    if (go) { let x: int = take((*b).first); };
+    say("second");
+    say("]");
+}
+
+def both(): unit {
+    say("[");
+    let b: box pair = make(40);
+    let x: int = take((*b).second);
+    let y: int = take((*b).first);
+    say("]");
+}
+
+def in_loop(): unit {
+    say("[");
+    let i: mutable int = 0;
+    while (i < 2) {
+        let b: box pair = make(50 + (10 * i));
+        let x: int = take((*b).first);
+        i := i + 1;
+    };
+    say("]");
+}
+
+// A box held in a record's member.
+def nested(): unit {
+    say("[");
+    let h: holder = { tag: { id: 71 }, inner: make(71) };
+    let x: int = take((*h.inner).second);
+    say("]");
+}
+
+// The member is given a value again, and the box moves whole.
+def again(): unit {
+    say("[");
+    let b: mutable box pair = make(80);
+    let x: int = take((*b).first);
+    (*b).first := { id: 83 };
+    say("back");
+    say(&int_to_text(x));
+    keep(b);
+    say("]");
+}
+
+def main(): int {
+    straight();
+    one_path(20, true);
+    one_path(30, false);
+    both();
+    in_loop();
+    nested();
+    again();
+    let finished: result int, int = print("[done]");
+    return 0;
+}

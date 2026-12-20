@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/compiler/semantic/reject_reference_escape.sn
+عرف سيئة(): &'static ص32 {
+    ليكن س: ص32 = 42;
+    أرجع &س;
+}
+
+عرف الرئيسية(): ص32 {
+    أرجع 0;
+}

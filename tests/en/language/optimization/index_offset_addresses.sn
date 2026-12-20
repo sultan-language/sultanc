@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/index_offset_addresses.sn
+// Address folding (compiler/backend/architectures/*/selected_simplification.sn):
+// an element at i + c takes the constant into its address, on x86-64 as
+// the displacement under the scale, on AArch64 as the offset from one
+// base shared by the block's elements at i + c'. The sum is the same
+// optimized as not, compiled and interpreted.
+
+def main(): int {
+    let a: mutable vector int = [];
+    let x: mutable int = 0;
+    while (x < 30) {
+        append(a, x % 4);
+        x := x + 1;
+    }
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i + 3 < 30) {
+        s := s + a[i + 1] * a[i + 2] - a[i + 3] + a[i];
+        i := i + 3;
+    }
+    // 9 steps over 0, 1, 2, 3 repeating: the sum is 15; and 27
+    return s + 27;
+}

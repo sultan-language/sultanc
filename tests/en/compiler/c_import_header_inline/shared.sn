@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_header_inline/shared.sn
+// Two C imports whose headers include the same header share its inline
+// function: the second import takes `triple` from the first (one public
+// function, so the name is not ambiguous), while each compiles its own
+// copy for its own calls, as each C translation unit does.
+import "a.h";
+import "b.h";
+
+def main(): int { return from_a() + from_b() + triple(8); }

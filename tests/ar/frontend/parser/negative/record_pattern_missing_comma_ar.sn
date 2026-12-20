@@ -1,3 +1,4 @@
 // اختبار: رفض
 // تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/en/frontend/parser/negative/record_pattern_missing_comma_en.sn
 عرف f(value: عدد): عدد { طابق value مع | {left: x right: y} -> { أرجع 0; }; }

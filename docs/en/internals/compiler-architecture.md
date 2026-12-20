@@ -211,7 +211,7 @@ adds the resolved libLLVM as a link input. The same arguments go to S2, S3 and e
 builds, so the capability survives self-hosting. The backend that generates a compiler (`--backend`)
 is independent of the capability: Stage1 from the seed is Native-only and generates with the Native
 backend, while an LLVM-enabled compiler can generate a Native-only or an LLVM-enabled compiler with
-either backend. On a host without a Native backend (Windows, Linux arm64, macOS x86_64) a compiler that
+either backend. On a host without a Native backend (any but Linux, macOS and Windows on x86_64 and ARM64) a compiler that
 regenerates itself must contain LLVM and generate with it.
 
 The frozen C Stage0 has no capability input: it builds the default, LLVM-enabled compiler of the pinned

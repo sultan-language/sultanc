@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/en/diagnostics/e2e/lifetime_field_elided.sn
+// خرج-تشخيص-عربي: lifetime_field_elided.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_field_elided.en.stderr
+// الحذف للتواقيع وحدها: البنية التي تحمل مرجعا تعلن فترة حياته،
+// `بنية حامل<'a> { العنصر: &'a عدد }`
+// (docs/ar/reference/ownership.md، «فترات الحياة»).
+بنية حامل { العنصر: &عدد }
+عرف الرئيسية(): عدد { أرجع 0; }

@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/stress/deep_call_nesting.sn
 def id(value: int): int { return value; }
 
 def main(): int {

@@ -15,7 +15,11 @@ Printing, reading lines, readers and writers.
 
 | Module | Arabic |
 | --- | --- |
+| `std.io.adapters` | `المكتبة.دخ.محولات` |
+| `std.io.buffered_reader` | `المكتبة.دخ.قارئ_مؤقت` |
 | `std.io.buffered_writer` | `المكتبة.دخ.كاتب_مؤقت` |
+| `std.io.codecs` | `المكتبة.دخ.مرمزات` |
+| `std.io.cursor` | `المكتبة.دخ.مؤشر` |
 | `std.io.log` | `المكتبة.دخ.سجل` |
 | `std.io.print` | `المكتبة.دخ.اطبع` |
 | `std.io.print_failure` | `المكتبة.دخ.اطبع_فشل` |
@@ -88,6 +92,7 @@ Ip addresses, dns, tcp and udp.
 | `std.net.dns` | `المكتبة.شبكة.أسماء_النطاقات` |
 | `std.net.ip` | `المكتبة.شبكة.آيبي` |
 | `std.net.options` | `المكتبة.شبكة.خيارات` |
+| `std.net.poll` | `المكتبة.شبكة.استطلاع` |
 | `std.net.socket_address` | `المكتبة.شبكة.عنوان_مقبس` |
 | `std.net.socket_names` | `المكتبة.شبكة.أسماء_المقابس` |
 | `std.net.tcp` | `المكتبة.شبكة.تي_سي_بي` |
@@ -356,6 +361,7 @@ Maps, sets, queues, sorting.
 | `std.collections.bitset` | `المكتبة.مجموعات.مجموعة_بتات` |
 | `std.collections.btree_map` | `المكتبة.مجموعات.خريطة_شجرية` |
 | `std.collections.btree_set` | `المكتبة.مجموعات.مجموعة_شجرية` |
+| `std.collections.hashed` | `المكتبة.مجموعات.مجزأة` |
 | `std.collections.map` | `المكتبة.مجموعات.خريطة` |
 | `std.collections.set` | `المكتبة.مجموعات.مجموعة` |
 | `std.collections.sort` | `المكتبة.مجموعات.ترتيب` |
@@ -526,6 +532,10 @@ Hash functions for collections.
 | --- | --- |
 | `std.hash.combine` | `المكتبة.تجزئة.دمج` |
 | `std.hash.fnv` | `المكتبة.تجزئة.فنڤ` |
+| `std.hash.hasher` | `المكتبة.تجزئة.المجزئ` |
+| `std.hash.random_state` | `المكتبة.تجزئة.حالة_عشوائية` |
+| `std.hash.sip` | `المكتبة.تجزئة.سيب` |
+| `std.hash.xxh32` | `المكتبة.تجزئة.إكس_إكس_إتش32` |
 | `std.hash.xxh64` | `المكتبة.تجزئة.إكس_إكس_إتش64` |
 
 ## `std.meta`, `المكتبة.انعكاس`

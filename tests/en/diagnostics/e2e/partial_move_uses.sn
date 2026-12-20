@@ -1,0 +1,55 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/e2e/partial_move_uses.sn
+// خرج-تشخيص-عربي: partial_move_uses.ar.stderr
+// خرج-تشخيص-إنجليزي: partial_move_uses.en.stderr
+// After a member is moved out, the whole value and the moved member are
+// moved: moving the whole, borrowing it, moving the member again, reading a
+// member of it, and moving it after a move on one path only are each
+// rejected. The other members stay usable. Each function reports its first
+// error.
+struct item { id: int, name: string }
+struct pair { first: item, second: item }
+
+def take(i: item): int { return i.id; }
+def take_pair(p: pair): int { return 0; }
+def peek(p: &pair): int { return p.second.id; }
+def make(): pair { return { first: { id: 1, name: "a" }, second: { id: 2, name: "b" } }; }
+
+def whole_after(): int {
+    let p: pair = make();
+    let first: int = take(p.first);
+    return take_pair(p);
+}
+
+def borrow_after(): int {
+    let p: pair = make();
+    let first: int = take(p.first);
+    return peek(&p);
+}
+
+def member_twice(): int {
+    let p: pair = make();
+    let first: int = take(p.first);
+    return take(p.first);
+}
+
+def member_of_moved(): int {
+    let p: pair = make();
+    let first: int = take(p.first);
+    return p.first.id;
+}
+
+def on_one_path(flag: bool): int {
+    let p: pair = make();
+    if (flag) { let first: int = take(p.first); };
+    return take(p.first);
+}
+
+def other_member(): int {
+    let p: pair = make();
+    let first: int = take(p.first);
+    return take(p.second);
+}
+
+def main(): int { return 0; }

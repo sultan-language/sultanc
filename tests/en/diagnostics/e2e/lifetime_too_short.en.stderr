@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-TOO-SHORT]: lifetime may not live long enough — The parameter is `y`. The result borrows from a parameter whose lifetime the signature does not give the result.
+  --> tests/en/diagnostics/e2e/lifetime_too_short.sn:9:31..9:41
+   |
+ 9 | def first<'a, 'b>(x: &'a int, y: &'b int): &'a int { return y; }
+   |                               ^^^^^^^^^^
+   |

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/en/diagnostics/e2e/lifetime_too_short.sn
+// خرج-تشخيص-عربي: lifetime_too_short.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_too_short.en.stderr
+// للناتج `'a` وحدها، فلا تعيد الدالة ما تستعيره عبر `ص` وفترته `'b`
+// (docs/ar/reference/ownership.md، «فترات الحياة»).
+عرف الأول<'a, 'b>(س: &'a عدد, ص: &'b عدد): &'a عدد { أرجع ص; }
+عرف الرئيسية(): عدد {
+    ليكن أ: عدد = 1;
+    أرجع *الأول(&أ, &أ);
+}

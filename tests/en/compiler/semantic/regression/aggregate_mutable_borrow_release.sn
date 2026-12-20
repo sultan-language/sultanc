@@ -1,4 +1,4 @@
-struct Holder { item: &mutable int }
+struct Holder<'a> { item: &'a mutable int }
 def main(): int {
     let values: mutable vector int = [40, 2];
     let item: &mutable int = & mutable values[0];

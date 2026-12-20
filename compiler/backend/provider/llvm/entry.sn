@@ -122,7 +122,10 @@
         | اختياري.موجود(الخطأ) -> { أرجع اختياري.موجود(الخطأ); }
         | اختياري.لا_شيء -> { };
         إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.كوف()) {
-            أرجع أضف_مسبار_مكدس_ويندوز_إل_إل_في_إم(الحالة, الهدف);
+            طابق أضف_مسبار_مكدس_ويندوز_إل_إل_في_إم(الحالة, الهدف) مع
+            | اختياري.موجود(الخطأ) -> { أرجع اختياري.موجود(الخطأ); }
+            | اختياري.لا_شيء -> { };
+            إذا (برنامج_فيه_محليات_خيط(المسير)) { أضف_دليل_محليات_خيط_ويندوز_إل_إل_في_إم(الحالة); };
         };
         أرجع اختياري.لا_شيء();
     };
@@ -441,53 +444,97 @@
     | نتيجة.فشل(الخطأ) -> { أرجع اختياري.موجود(الخطأ); }
     | نتيجة.نجح(_) -> { };
     ليكن النص: متغير متجه ط8 = [];
+    // A program with thread-local globals installs the main thread's thread
+    // pointer first, as the native entry does (encoder.sn): the linker
+    // reserves the block at `sultanc.thread_pointer.main`, laid out for the
+    // architecture's TLS ABI (target_model.sn), or defines the symbol as 0
+    // in an image with a dynamic loader, which has already set the thread
+    // pointer; the entry then keeps it.
+    ليكن محليات_الخيط: منطقي = برنامج_فيه_محليات_خيط(المسير);
+    ليكن البداية_الأولى: متغير نص = «»;
+    ليكن مؤشر_الخيط: متغير نص = «»;
+    ليكن البداية: متغير نص = «»;
+    ليكن مساعد_الخيط: متغير نص = «»;
     طابق (*الهدف).المعمارية.الهوية مع
     | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rsp,%r12;movq (%r12),%r13;leaq 8(%r12),%r14;leaq 8(%r14,%r13,8),%r15;andq $-16,%rsp;leaq __init_array_start(%rip),%rbx;1:;leaq __init_array_end(%rip),%rax;cmpq %rax,%rbx;jae 2f;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq *(%rbx);addq $8,%rbx;jmp 1b;2:;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq main;movl %eax,%edi;callq sultanc.process_exit;ud2;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;»;
+        // arch_prctl(ARCH_SET_FS, block); the word at the thread pointer
+        // holds its own address (variant II).
+        مؤشر_الخيط := «leaq sultanc.thread_pointer.main(%rip),%rsi;testq %rsi,%rsi;jz 9f;movq %rsi,(%rsi);movl $0x1002,%edi;movl $158,%eax;syscall;9:;»;
+        البداية := «movq %rsp,%r12;movq (%r12),%r13;leaq 8(%r12),%r14;leaq 8(%r14,%r13,8),%r15;andq $-16,%rsp;leaq __init_array_start(%rip),%rbx;1:;leaq __init_array_end(%rip),%rax;cmpq %rax,%rbx;jae 2f;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq *(%rbx);addq $8,%rbx;jmp 1b;2:;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq main;movl %eax,%edi;callq sultanc.process_exit;ud2;.size _start,.-_start»;
     }
     | هوية_معمارية.إكس_ستة_وثمانون_اثنان_وثلاثون -> {
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;»;
+        // set_thread_area with a struct user_desc on the stack {entry -1
+        // (the kernel picks one), base, limit 0xfffff, seg_32bit |
+        // limit_in_pages | useable}, then GS = entry * 8 + 3 (GDT, ring 3);
+        // the word at the thread pointer holds its own address.
+        مؤشر_الخيط := «movl $sultanc.thread_pointer.main,%ecx;testl %ecx,%ecx;jz 9f;movl %ecx,(%ecx);subl $16,%esp;movl $-1,(%esp);movl %ecx,4(%esp);movl $0xfffff,8(%esp);movl $0x51,12(%esp);movl %esp,%ebx;movl $243,%eax;int $0x80;movl (%esp),%eax;leal 3(,%eax,8),%eax;movw %ax,%gs;addl $16,%esp;9:;»;
         // cdecl: three stack arguments, the stack 16-byte aligned at each call.
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movl (%esp),%edi;leal 4(%esp),%esi;leal 4(%esi,%edi,4),%ebx;andl $-16,%esp;movl $__init_array_start,%ebp;1:;cmpl $__init_array_end,%ebp;jae 2f;subl $4,%esp;pushl %ebx;pushl %esi;pushl %edi;calll *(%ebp);addl $16,%esp;addl $4,%ebp;jmp 1b;2:;subl $4,%esp;pushl %ebx;pushl %esi;pushl %edi;calll main;movl %eax,(%esp);calll sultanc.process_exit;ud2;.size _start,.-_start»;
-        ألحق_بايتات_نص(&متغير النص, البداية);
+        البداية := «movl (%esp),%edi;leal 4(%esp),%esi;leal 4(%esi,%edi,4),%ebx;andl $-16,%esp;movl $__init_array_start,%ebp;1:;cmpl $__init_array_end,%ebp;jae 2f;subl $4,%esp;pushl %ebx;pushl %esi;pushl %edi;calll *(%ebp);addl $16,%esp;addl $4,%ebp;jmp 1b;2:;subl $4,%esp;pushl %ebx;pushl %esi;pushl %edi;calll main;movl %eax,(%esp);calll sultanc.process_exit;ud2;.size _start,.-_start»;
     }
     | هوية_معمارية.ذراع_سبعة -> {
         // A32 code (interworking bl/blx reaches Thumb functions); AAPCS keeps
         // r4-r8 across the calls.
-        ليكن البداية: نص = «.text;.arm;.p2align 2;.globl _start;.type _start,%function;_start:;mov fp,#0;mov lr,#0;mov r4,sp;ldr r5,[r4];add r6,r4,#4;add r7,r6,r5,lsl #2;add r7,r7,#4;bic r0,r4,#15;mov sp,r0;movw r8,#:lower16:__init_array_start;movt r8,#:upper16:__init_array_start;1:;movw r9,#:lower16:__init_array_end;movt r9,#:upper16:__init_array_end;cmp r8,r9;bhs 2f;ldr r3,[r8],#4;mov r0,r5;mov r1,r6;mov r2,r7;blx r3;b 1b;2:;mov r0,r5;mov r1,r6;mov r2,r7;bl main;bl sultanc.process_exit;udf #0;.size _start,.-_start»;
-        ألحق_بايتات_نص(&متغير النص, البداية);
+        البداية_الأولى := «.text;.arm;.p2align 2;.globl _start;.type _start,%function;_start:;mov fp,#0;mov lr,#0;»;
+        // set_tls (__ARM_NR_set_tls, 0xf0005) sets TPIDRURO, which LLVM's
+        // __aeabi_read_tp calls and the cp15 read below return.
+        مؤشر_الخيط := «movw r0,#:lower16:sultanc.thread_pointer.main;movt r0,#:upper16:sultanc.thread_pointer.main;cmp r0,#0;beq 9f;movw r7,#5;movt r7,#15;svc #0;9:;»;
+        البداية := «mov r4,sp;ldr r5,[r4];add r6,r4,#4;add r7,r6,r5,lsl #2;add r7,r7,#4;bic r0,r4,#15;mov sp,r0;movw r8,#:lower16:__init_array_start;movt r8,#:upper16:__init_array_start;1:;movw r9,#:lower16:__init_array_end;movt r9,#:upper16:__init_array_end;cmp r8,r9;bhs 2f;ldr r3,[r8],#4;mov r0,r5;mov r1,r6;mov r2,r7;blx r3;b 1b;2:;mov r0,r5;mov r1,r6;mov r2,r7;bl main;bl sultanc.process_exit;udf #0;.size _start,.-_start»;
+        إذا (محليات_الخيط) {
+            // LLVM reads the Arm thread pointer by calling __aeabi_read_tp
+            // (the run-time ABI's helper, which keeps every register but
+            // r0); with no C runtime linked, the entry defines it.
+            مساعد_الخيط := «;.globl __aeabi_read_tp;.type __aeabi_read_tp,%function;.p2align 2;__aeabi_read_tp:;mrc p15,0,r0,c13,c0,3;bx lr;.size __aeabi_read_tp,.-__aeabi_read_tp»;
+        };
     }
     | هوية_معمارية.ذراع_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x19,sp;ldr x20,[x19];add x21,x19,#8;add x22,x21,x20,lsl #3;add x22,x22,#8;adrp x23,__init_array_start;add x23,x23,:lo12:__init_array_start;1:;adrp x9,__init_array_end;add x9,x9,:lo12:__init_array_end;cmp x23,x9;b.hs 2f;ldr x10,[x23],#8;mov x0,x20;mov x1,x21;mov x2,x22;blr x10;b 1b;2:;mov x0,x20;mov x1,x21;mov x2,x22;bl main;bl sultanc.process_exit;brk #0;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;»;
+        مؤشر_الخيط := «adrp x9,sultanc.thread_pointer.main;add x9,x9,:lo12:sultanc.thread_pointer.main;cbz x9,9f;msr tpidr_el0,x9;9:;»;
+        البداية := «mov x19,sp;ldr x20,[x19];add x21,x19,#8;add x22,x21,x20,lsl #3;add x22,x22,#8;adrp x23,__init_array_start;add x23,x23,:lo12:__init_array_start;1:;adrp x9,__init_array_end;add x9,x9,:lo12:__init_array_end;cmp x23,x9;b.hs 2f;ldr x10,[x23],#8;mov x0,x20;mov x1,x21;mov x2,x22;blr x10;b 1b;2:;mov x0,x20;mov x1,x21;mov x2,x22;bl main;bl sultanc.process_exit;brk #0;.size _start,.-_start»;
     }
     | هوية_معمارية.رايسك_في_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;ld s1,0(sp);addi s2,sp,8;slli s3,s1,3;add s3,s3,s2;addi s3,s3,8;andi sp,sp,-16;lla s4,__init_array_start;1:;lla t0,__init_array_end;bgeu s4,t0,2f;ld t1,0(s4);mv a0,s1;mv a1,s2;mv a2,s3;jalr t1;addi s4,s4,8;j 1b;2:;mv a0,s1;mv a1,s2;mv a2,s3;call main;call sultanc.process_exit;unimp;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;»;
+        مؤشر_الخيط := «lla t0,sultanc.thread_pointer.main;beqz t0,9f;mv tp,t0;9:;»;
+        البداية := «ld s1,0(sp);addi s2,sp,8;slli s3,s1,3;add s3,s3,s2;addi s3,s3,8;andi sp,sp,-16;lla s4,__init_array_start;1:;lla t0,__init_array_end;bgeu s4,t0,2f;ld t1,0(s4);mv a0,s1;mv a1,s2;mv a2,s3;jalr t1;addi s4,s4,8;j 1b;2:;mv a0,s1;mv a1,s2;mv a2,s3;call main;call sultanc.process_exit;unimp;.size _start,.-_start»;
     }
     | هوية_معمارية.لونغ_آرتش_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;ld.d $s0,$sp,0;addi.d $s1,$sp,8;slli.d $s2,$s0,3;add.d $s2,$s2,$s1;addi.d $s2,$s2,8;bstrins.d $sp,$zero,3,0;la.local $s3,__init_array_start;1:;la.local $t0,__init_array_end;bgeu $s3,$t0,2f;ld.d $t1,$s3,0;move $a0,$s0;move $a1,$s1;move $a2,$s2;jirl $ra,$t1,0;addi.d $s3,$s3,8;b 1b;2:;move $a0,$s0;move $a1,$s1;move $a2,$s2;bl main;bl sultanc.process_exit;break 0;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;»;
+        مؤشر_الخيط := «la.local $t0,sultanc.thread_pointer.main;beqz $t0,9f;move $tp,$t0;9:;»;
+        البداية := «ld.d $s0,$sp,0;addi.d $s1,$sp,8;slli.d $s2,$s0,3;add.d $s2,$s2,$s1;addi.d $s2,$s2,8;bstrins.d $sp,$zero,3,0;la.local $s3,__init_array_start;1:;la.local $t0,__init_array_end;bgeu $s3,$t0,2f;ld.d $t1,$s3,0;move $a0,$s0;move $a1,$s1;move $a2,$s2;jirl $ra,$t1,0;addi.d $s3,$s3,8;b 1b;2:;move $a0,$s0;move $a1,$s1;move $a2,$s2;bl main;bl sultanc.process_exit;break 0;.size _start,.-_start»;
     }
     | هوية_معمارية.باور_بي_سي_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.abiversion 2;.globl _start;.type _start,@function;_start:;bl 0f;0:;mflr 12;addis 2,12,(.TOC.-0b)@ha;addi 2,2,(.TOC.-0b)@l;mr 14,1;ld 15,0(14);addi 16,14,8;sldi 17,15,3;add 17,17,16;addi 17,17,8;clrrdi 1,1,4;li 0,0;stdu 0,-32(1);addis 18,2,__init_array_start@toc@ha;addi 18,18,__init_array_start@toc@l;1:;addis 19,2,__init_array_end@toc@ha;addi 19,19,__init_array_end@toc@l;cmpld 18,19;bge 2f;ld 12,0(18);mtctr 12;mr 3,15;mr 4,16;mr 5,17;bctrl;addi 18,18,8;b 1b;2:;mr 3,15;mr 4,16;mr 5,17;bl main;nop;bl sultanc.process_exit;nop;trap;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.abiversion 2;.globl _start;.type _start,@function;_start:;bl 0f;0:;mflr 12;addis 2,12,(.TOC.-0b)@ha;addi 2,2,(.TOC.-0b)@l;»;
+        // r13 is the thread pointer (the ELFv2 ABI).
+        مؤشر_الخيط := «addis 3,2,sultanc.thread_pointer.main@toc@ha;addi 3,3,sultanc.thread_pointer.main@toc@l;cmpdi 3,0;beq 9f;mr 13,3;9:;»;
+        البداية := «mr 14,1;ld 15,0(14);addi 16,14,8;sldi 17,15,3;add 17,17,16;addi 17,17,8;clrrdi 1,1,4;li 0,0;stdu 0,-32(1);addis 18,2,__init_array_start@toc@ha;addi 18,18,__init_array_start@toc@l;1:;addis 19,2,__init_array_end@toc@ha;addi 19,19,__init_array_end@toc@l;cmpld 18,19;bge 2f;ld 12,0(18);mtctr 12;mr 3,15;mr 4,16;mr 5,17;bctrl;addi 18,18,8;b 1b;2:;mr 3,15;mr 4,16;mr 5,17;bl main;nop;bl sultanc.process_exit;nop;trap;.size _start,.-_start»;
     }
     | هوية_معمارية.سيستم_زد -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;lgr %r6,%r15;lg %r7,0(%r6);la %r8,8(%r6);sllg %r9,%r7,3;la %r9,8(%r9,%r8);aghi %r15,-160;nill %r15,65528;xc 0(8,%r15),0(%r15);larl %r10,__init_array_start;1:;larl %r1,__init_array_end;clgr %r10,%r1;jhe 2f;lg %r1,0(%r10);lgr %r2,%r7;lgr %r3,%r8;lgr %r4,%r9;basr %r14,%r1;aghi %r10,8;j 1b;2:;lgr %r2,%r7;lgr %r3,%r8;lgr %r4,%r9;brasl %r14,main;brasl %r14,sultanc.process_exit;.word 0;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;»;
+        // The thread pointer is access registers a0 (high word) and a1.
+        مؤشر_الخيط := «larl %r1,sultanc.thread_pointer.main;ltgr %r1,%r1;jz 9f;sar %a1,%r1;srlg %r1,%r1,32;sar %a0,%r1;9:;»;
+        البداية := «lgr %r6,%r15;lg %r7,0(%r6);la %r8,8(%r6);sllg %r9,%r7,3;la %r9,8(%r9,%r8);aghi %r15,-160;nill %r15,65528;xc 0(8,%r15),0(%r15);larl %r10,__init_array_start;1:;larl %r1,__init_array_end;clgr %r10,%r1;jhe 2f;lg %r1,0(%r10);lgr %r2,%r7;lgr %r3,%r8;lgr %r4,%r9;basr %r14,%r1;aghi %r10,8;j 1b;2:;lgr %r2,%r7;lgr %r3,%r8;lgr %r4,%r9;brasl %r14,main;brasl %r14,sultanc.process_exit;.word 0;.size _start,.-_start»;
     }
     | هوية_معمارية.ميبس_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;.ent _start;_start:;move $16,$sp;ld $17,0($16);daddiu $18,$16,8;dsll $19,$17,3;daddu $19,$19,$18;daddiu $19,$19,8;li $8,-16;and $sp,$sp,$8;dla $20,__init_array_start;1:;dla $8,__init_array_end;sltu $9,$20,$8;beqz $9,2f;ld $25,0($20);move $4,$17;move $5,$18;move $6,$19;jalr $25;daddiu $20,$20,8;b 1b;2:;move $4,$17;move $5,$18;move $6,$19;dla $25,main;jalr $25;move $4,$2;dla $25,sultanc.process_exit;jalr $25;break;.end _start;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;.ent _start;_start:;»;
+        // set_thread_area (n64 5242) sets the UserLocal register LLVM
+        // reads with rdhwr $29.
+        مؤشر_الخيط := «dla $4,sultanc.thread_pointer.main;beqz $4,9f;li $2,5242;syscall;9:;»;
+        البداية := «move $16,$sp;ld $17,0($16);daddiu $18,$16,8;dsll $19,$17,3;daddu $19,$19,$18;daddiu $19,$19,8;li $8,-16;and $sp,$sp,$8;dla $20,__init_array_start;1:;dla $8,__init_array_end;sltu $9,$20,$8;beqz $9,2f;ld $25,0($20);move $4,$17;move $5,$18;move $6,$19;jalr $25;daddiu $20,$20,8;b 1b;2:;move $4,$17;move $5,$18;move $6,$19;dla $25,main;jalr $25;move $4,$2;dla $25,sultanc.process_exit;jalr $25;break;.end _start;.size _start,.-_start»;
     }
     | هوية_معمارية.سبارك_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;mov %g0,%fp;ldx [%sp+2175],%l0;add %sp,2183,%l1;sllx %l0,3,%l2;add %l2,%l1,%l2;add %l2,8,%l2;sub %sp,48,%sp;setx __init_array_start,%g1,%l3;1:;setx __init_array_end,%g1,%l4;cmp %l3,%l4;bgeu %xcc,2f;nop;ldx [%l3],%l5;mov %l0,%o0;mov %l1,%o1;call %l5;mov %l2,%o2;ba 1b;add %l3,8,%l3;2:;mov %l0,%o0;mov %l1,%o1;call main;mov %l2,%o2;call sultanc.process_exit;nop;illtrap 0;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;mov %g0,%fp;»;
+        // %g7 is the thread pointer.
+        مؤشر_الخيط := «setx sultanc.thread_pointer.main,%g1,%o0;brz %o0,9f;nop;mov %o0,%g7;9:;»;
+        البداية := «ldx [%sp+2175],%l0;add %sp,2183,%l1;sllx %l0,3,%l2;add %l2,%l1,%l2;add %l2,8,%l2;sub %sp,48,%sp;setx __init_array_start,%g1,%l3;1:;setx __init_array_end,%g1,%l4;cmp %l3,%l4;bgeu %xcc,2f;nop;ldx [%l3],%l5;mov %l0,%o0;mov %l1,%o1;call %l5;mov %l2,%o2;ba 1b;add %l3,8,%l3;2:;mov %l0,%o0;mov %l1,%o1;call main;mov %l2,%o2;call sultanc.process_exit;nop;illtrap 0;.size _start,.-_start»;
     }
     | _ -> {
         أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
     };
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية_الأولى);
+    إذا (محليات_الخيط) { ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &مؤشر_الخيط); };
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &مساعد_الخيط);
     ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
     LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
     أرجع اختياري.لا_شيء();
@@ -517,22 +564,35 @@
     ليكن النص: متغير متجه ط8 = [];
     ليكن الملاحظة: نص = «.section .note.tag,"a",%note;.p2align 2;.long 8;.long 4;.long 1;.asciz "FreeBSD";.long 1402000;»;
     ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &الملاحظة);
+    // The main thread's thread pointer, as on Linux: sysarch
+    // (AMD64_SET_FSBASE) reads FS's base from memory; arm64 and RISC-V set
+    // their register directly. The argument block register is kept.
+    ليكن محليات_الخيط: منطقي = برنامج_فيه_محليات_خيط(المسير);
+    ليكن البداية_الأولى: متغير نص = «»;
+    ليكن مؤشر_الخيط: متغير نص = «»;
+    ليكن البداية: متغير نص = «»;
     طابق (*الهدف).المعمارية.الهوية مع
     | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rdi,%r12;movq (%r12),%r13;leaq 8(%r12),%r14;leaq 8(%r14,%r13,8),%r15;andq $-16,%rsp;leaq __init_array_start(%rip),%rbx;1:;leaq __init_array_end(%rip),%rax;cmpq %rax,%rbx;jae 2f;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq *(%rbx);addq $8,%rbx;jmp 1b;2:;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq main;movl %eax,%edi;callq sultanc.process_exit;ud2;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rdi,%r12;»;
+        مؤشر_الخيط := «leaq sultanc.thread_pointer.main(%rip),%rax;testq %rax,%rax;jz 9f;movq %rax,(%rax);pushq %rax;movq %rsp,%rsi;movl $129,%edi;movl $165,%eax;syscall;popq %rax;9:;»;
+        البداية := «movq (%r12),%r13;leaq 8(%r12),%r14;leaq 8(%r14,%r13,8),%r15;andq $-16,%rsp;leaq __init_array_start(%rip),%rbx;1:;leaq __init_array_end(%rip),%rax;cmpq %rax,%rbx;jae 2f;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq *(%rbx);addq $8,%rbx;jmp 1b;2:;movq %r13,%rdi;movq %r14,%rsi;movq %r15,%rdx;callq main;movl %eax,%edi;callq sultanc.process_exit;ud2;.size _start,.-_start»;
     }
     | هوية_معمارية.ذراع_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x19,x0;ldr x20,[x19];add x21,x19,#8;add x22,x21,x20,lsl #3;add x22,x22,#8;adrp x23,__init_array_start;add x23,x23,:lo12:__init_array_start;1:;adrp x9,__init_array_end;add x9,x9,:lo12:__init_array_end;cmp x23,x9;b.hs 2f;ldr x10,[x23],#8;mov x0,x20;mov x1,x21;mov x2,x22;blr x10;b 1b;2:;mov x0,x20;mov x1,x21;mov x2,x22;bl main;bl sultanc.process_exit;brk #0;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x19,x0;»;
+        مؤشر_الخيط := «adrp x9,sultanc.thread_pointer.main;add x9,x9,:lo12:sultanc.thread_pointer.main;cbz x9,9f;msr tpidr_el0,x9;9:;»;
+        البداية := «ldr x20,[x19];add x21,x19,#8;add x22,x21,x20,lsl #3;add x22,x22,#8;adrp x23,__init_array_start;add x23,x23,:lo12:__init_array_start;1:;adrp x9,__init_array_end;add x9,x9,:lo12:__init_array_end;cmp x23,x9;b.hs 2f;ldr x10,[x23],#8;mov x0,x20;mov x1,x21;mov x2,x22;blr x10;b 1b;2:;mov x0,x20;mov x1,x21;mov x2,x22;bl main;bl sultanc.process_exit;brk #0;.size _start,.-_start»;
     }
     | هوية_معمارية.رايسك_في_أربعة_وستون -> {
-        ليكن البداية: نص = «.text;.globl _start;.type _start,@function;_start:;ld s1,0(a0);addi s2,a0,8;slli s3,s1,3;add s3,s3,s2;addi s3,s3,8;andi sp,sp,-16;lla s4,__init_array_start;1:;lla t0,__init_array_end;bgeu s4,t0,2f;ld t1,0(s4);mv a0,s1;mv a1,s2;mv a2,s3;jalr t1;addi s4,s4,8;j 1b;2:;mv a0,s1;mv a1,s2;mv a2,s3;call main;call sultanc.process_exit;unimp;.size _start,.-_start»;
-        ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
+        البداية_الأولى := «.text;.globl _start;.type _start,@function;_start:;»;
+        مؤشر_الخيط := «lla t0,sultanc.thread_pointer.main;beqz t0,9f;mv tp,t0;9:;»;
+        البداية := «ld s1,0(a0);addi s2,a0,8;slli s3,s1,3;add s3,s3,s2;addi s3,s3,8;andi sp,sp,-16;lla s4,__init_array_start;1:;lla t0,__init_array_end;bgeu s4,t0,2f;ld t1,0(s4);mv a0,s1;mv a1,s2;mv a2,s3;jalr t1;addi s4,s4,8;j 1b;2:;mv a0,s1;mv a1,s2;mv a2,s3;call main;call sultanc.process_exit;unimp;.size _start,.-_start»;
     }
     | _ -> {
         أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
     };
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية_الأولى);
+    إذا (محليات_الخيط) { ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &مؤشر_الخيط); };
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &البداية);
     ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
     LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
     أرجع اختياري.لا_شيء();
@@ -568,6 +628,23 @@
     ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
     LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
     أرجع اختياري.لا_شيء();
+}
+
+// The image's TLS directory, which a C runtime's TLS support defines and
+// SultanC, owning the process start, defines beside `_start`: the loader
+// reads IMAGE_TLS_DIRECTORY64 `_tls_used` (the linker points the TLS data
+// directory at it), copies the bytes from `_tls_start` to `_tls_end` into
+// each thread's block and stores the image's index in `_tls_index`, which
+// LLVM's lowering of a thread-local global loads. `_tls_start` opens .tls
+// and `_tls_end` lies in .tls$ZZZ, so the linker's ordering of grouped
+// sections puts every .tls$ contribution between them; the callback array
+// is empty.
+عرف أضف_دليل_محليات_خيط_ويندوز_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم): فراغ {
+    ليكن النص: متغير متجه ط8 = [];
+    ليكن الدليل: نص = «.section .tls,"dw";.p2align 3;.globl _tls_start;_tls_start:;.quad 0;.section .tls$ZZZ,"dw";.p2align 3;.globl _tls_end;_tls_end:;.quad 0;.data;.p2align 3;.globl _tls_index;_tls_index:;.long 0;.long 0;.Lsultanc_tls_callbacks:;.quad 0;.globl _tls_used;_tls_used:;.quad _tls_start;.quad _tls_end;.quad _tls_index;.quad .Lsultanc_tls_callbacks;.long 0;.long 0;.text»;
+    ألحق_نص_تجميع_إل_إل_في_إم(&متغير النص, &الدليل);
+    ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
+    LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
 }
 
 // A process start that receives no startup arguments:

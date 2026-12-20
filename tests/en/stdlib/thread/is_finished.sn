@@ -1,0 +1,86 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/thread/is_finished.sn
+// Whether a thread's closure has returned, for the three kinds of handle:
+// join_handle_is_finished, value_join_handle_is_finished and a scoped
+// handle's is_finished. Each thread waits at a gate the main thread opens,
+// so the handle reports a running thread first; once the gate is open the
+// flag is polled until it is set, and join then answers at once.
+import std.sync.arc;
+import std.sync.atomic;
+import std.thread.thread;
+
+def wait_gate(gate: &atomic_u32): unit {
+    while (atomic_u32_load(gate, memory_ordering.acquire()) == (0 as u32)) { yield_now(); }
+}
+
+def open_gate(gate: &atomic_u32): unit {
+    atomic_u32_store(gate, 1 as u32, memory_ordering.release());
+}
+
+def gated_unit(gate: arc<atomic_u32>): unit { wait_gate(arc_get(&gate)); }
+
+def gated_value(gate: arc<atomic_u32>): int {
+    wait_gate(arc_get(&gate));
+    return 7;
+}
+
+def gated_borrow(gate: &atomic_u32, n: &int): int {
+    wait_gate(gate);
+    return *n * 2;
+}
+
+// Polls a finished flag; a thread that never finishes fails the test
+// instead of hanging it.
+def poll(rounds: int, done: fn(): bool): bool {
+    let i: mutable int = 0;
+    while (i < rounds) {
+        if (done()) { return true; };
+        sleep(0, 1000000);
+        i := i + 1;
+    }
+    return false;
+}
+
+def in_scope(s: &mutable thread_scope, gate: &atomic_u32, n: &int): int {
+    let h: mutable scoped_handle<int> = s.spawn(fn(): int -> gated_borrow(gate, n));
+    if (h.is_finished()) { return 20; };
+    open_gate(gate);
+    if (!poll(10000, fn(): bool -> h.is_finished())) { return 21; };
+    if (h.join() != 84) { return 22; };
+    return 0;
+}
+
+def main(): int {
+    let g1: arc<atomic_u32> = arc_new(atomic_u32_new(0 as u32));
+    let for_1: arc<atomic_u32> = arc_clone(&g1);
+    match spawn(fn(): unit -> gated_unit(for_1)) with
+    | result.ok(h) -> {
+        let handle: mutable join_handle = h;
+        if (join_handle_is_finished(&handle)) { return 1; };
+        open_gate(arc_get(&g1));
+        if (!poll(10000, fn(): bool -> join_handle_is_finished(&handle))) { return 2; };
+        join(&mutable handle);
+        if (!join_handle_is_finished(&handle)) { return 3; };
+    }
+    | result.err(_) -> { return 4; };
+
+    let g2: arc<atomic_u32> = arc_new(atomic_u32_new(0 as u32));
+    let for_2: arc<atomic_u32> = arc_clone(&g2);
+    match spawn_value(fn(): int -> gated_value(for_2)) with
+    | result.ok(h) -> {
+        let handle: mutable value_join_handle<int> = h;
+        if (value_join_handle_is_finished(&handle)) { return 10; };
+        open_gate(arc_get(&g2));
+        if (!poll(10000, fn(): bool -> value_join_handle_is_finished(&handle))) { return 11; };
+        match join_value(&mutable handle) with
+        | option.some(v) -> { if (v != 7) { return 12; }; }
+        | option.none -> { return 13; };
+    }
+    | result.err(_) -> { return 14; };
+
+    let g3: atomic_u32 = atomic_u32_new(0 as u32);
+    let n: int = 42;
+    return scope(fn(s: &mutable thread_scope): int -> in_scope(s, &g3, &n));
+}

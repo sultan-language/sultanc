@@ -8,6 +8,7 @@
 //   parser.sn       declarations, types, constant expressions
 //   types.sn        C types and record layout
 //   emit.sn         the SultanC module
+//   macro_functions.sn  a header's function-like macros that call one C function
 //
 // The include search is the target's: $SULTANC_C_SYSROOT when set, the
 // host's system directories when the target is the host, a target
@@ -31,6 +32,7 @@
 استورد compiler.jisr.parser;
 استورد compiler.jisr.emit;
 استورد compiler.jisr.lower;
+استورد compiler.jisr.macro_functions;
 
 عرف دليل_موجود_جسر(المسار: &نص): منطقي {
     طابق حاول_نوع_المسار(المسار) مع
@@ -249,9 +251,17 @@
     // was selected for it (SULTANC_C_COMPILER=cc, translate.sn).
     ليكن يترجم: منطقي = وحدة_ترجمة && !مترجم_سي_خارجي_جسر();
     م.ترجمة_الأجسام := يترجم;
+    // A header's static and inline functions are compiled too (Jisr
+    // always compiles them: a header has no object file of its own).
+    م.أجسام_الترويسة := !وحدة_ترجمة;
     م.محجوزة_مكتوبة := !نظامي;
     حلل_الوحدة_جسر(&متغير م);
-    إذا (يترجم) { أرجع نتيجة.نجح(اكتب_وحدة_مترجمة_جسر(&متغير م, الملف)); };
+    // A header's function-like macros that call one C function become
+    // functions (macro_functions.sn).
+    إذا (!وحدة_ترجمة) { حول_ماكروهات_دالية_جسر(&متغير م); };
+    إذا (يترجم || (!وحدة_ترجمة && (الطول(م.التعريفات) مثل طبيعي) > 0)) {
+        أرجع نتيجة.نجح(اكتب_وحدة_مترجمة_جسر(&متغير م, الملف));
+    };
     أرجع نتيجة.نجح(اكتب_وحدة_جسر(&متغير م, الملف, وحدة_ترجمة));
 }
 

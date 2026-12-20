@@ -12,13 +12,15 @@
 // `opendir$INODE64` (__DARWIN_ALIAS_I) and `readdir$INODE64`
 // (__DARWIN_INODE64), which std binds by link name. closedir, mkdir and
 // rmdir have no inode variant on x86_64.
-إذا (الهدف.المعمارية == «x86_64») {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف opendir(المسار: *ط8): *متغير ط8 = «opendir$INODE64»;
-    خارجي «/usr/lib/libSystem.B.dylib» عرف readdir(الدليل: *متغير ط8): *ط8 = «readdir$INODE64»;
-} وإلا {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف opendir(المسار: *ط8): *متغير ط8;
-    خارجي «/usr/lib/libSystem.B.dylib» عرف readdir(الدليل: *متغير ط8): *ط8;
-}
+@@تكوين(معمارية_الهدف = «x86_64»)
+خارجي «/usr/lib/libSystem.B.dylib» عرف opendir(المسار: *ط8): *متغير ط8 = «opendir$INODE64»;
+@@تكوين(معمارية_الهدف = «x86_64»)
+خارجي «/usr/lib/libSystem.B.dylib» عرف readdir(الدليل: *متغير ط8): *ط8 = «readdir$INODE64»;
+
+@@تكوين(ليس(معمارية_الهدف = «x86_64»))
+خارجي «/usr/lib/libSystem.B.dylib» عرف opendir(المسار: *ط8): *متغير ط8;
+@@تكوين(ليس(معمارية_الهدف = «x86_64»))
+خارجي «/usr/lib/libSystem.B.dylib» عرف readdir(الدليل: *متغير ط8): *ط8;
 خارجي «/usr/lib/libSystem.B.dylib» عرف closedir(الدليل: *متغير ط8): ص32;
 خارجي «/usr/lib/libSystem.B.dylib» عرف mkdir(المسار: *ط8, الوضع: ط16): ص32;
 خارجي «/usr/lib/libSystem.B.dylib» عرف rmdir(المسار: *ط8): ص32;

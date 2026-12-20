@@ -1,0 +1,13 @@
+// A module of generator_function.sn and reject_generator_error.sn: two
+// function generators.
+from std.meta.syntax import tokens, diagnostic;
+
+@@generator(function, "double")
+public def double(arguments: &tokens): result tokens, diagnostic {
+    return result.ok(quote { ($arguments) * 2 });
+}
+
+@@generator(function, "refuse")
+public def refuse(arguments: &tokens): result tokens, diagnostic {
+    return result.err(arguments.error("refused"));
+}

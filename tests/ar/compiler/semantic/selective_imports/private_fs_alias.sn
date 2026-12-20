@@ -1,0 +1,9 @@
+// تشخيص: SULTANC-NAME-PRIVATE
+// اختبار: رفض
+// خروج: 1
+// نظير: tests/en/compiler/semantic/selective_imports/private_fs_alias.sn
+من المكتبة.ملفات استورد افتح_للقراءة;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

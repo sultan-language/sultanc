@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/diagnostics/e2e/lifetime_too_short.sn
+// خرج-تشخيص-عربي: lifetime_too_short.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_too_short.en.stderr
+// The result has `'a` only, so the function may not return what it borrows
+// through `y`, whose lifetime is `'b` (docs/en/reference/ownership.md,
+// "Lifetimes").
+def first<'a, 'b>(x: &'a int, y: &'b int): &'a int { return y; }
+def main(): int {
+    let a: int = 1;
+    return *first(&a, &a);
+}

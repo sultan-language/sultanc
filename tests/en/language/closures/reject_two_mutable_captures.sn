@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/closures/reject_two_mutable_captures.sn
+// Two closures that change the same local each borrow it uniquely; both
+// cannot be alive at once.
+def main(): int {
+    let n: mutable int = 0;
+    let a: mutable fn(): int + FnMut = fn(): int -> match 0 with | _ -> { n := n + 1; n };
+    let b: mutable fn(): int + FnMut = fn(): int -> match 0 with | _ -> { n := n + 2; n };
+    a();
+    return b();
+}

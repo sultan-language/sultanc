@@ -1,0 +1,10 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 5
+// نظير: tests/ar/language/macros/include_text.sn
+// include_text! is a file's text, read when the program is compiled; its
+// path is relative to the source.
+def main(): int {
+    let s: string = include_text!("data/hello.txt");
+    return length(s) as int;
+}

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/en/diagnostics/semantic/annotation_invalid.sn
+// خرج-تشخيص-عربي: annotation_invalid.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_invalid.en.stderr
+// السمة المدمجة على تصريح لا تنطبق عليه خطأ: `@@تضمين` تخص نداءات الدالة،
+// فلا تحملها البنية.
+@@تضمين
+بنية زوج { أ: عدد, ب: عدد }
+
+عرف الرئيسية(): عدد {
+    ليكن ز: زوج = { أ: 1, ب: 2 };
+    أرجع ز.أ + ز.ب - 3;
+}

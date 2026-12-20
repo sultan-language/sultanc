@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: control
+// نظير: tests/ar/torture/control/early_return_nested_loops.sn
 def locate(limit: int): int {
     let i: mutable int = 0;
     while (i < limit) {

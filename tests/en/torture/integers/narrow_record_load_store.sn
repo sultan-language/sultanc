@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: integers
+// نظير: tests/ar/torture/integers/narrow_record_load_store.sn
 @@derive(Copy, Clone)
 struct Bytes { a: u8, b: i8, c: u16 }
 

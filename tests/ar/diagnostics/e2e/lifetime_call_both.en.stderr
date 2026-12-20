@@ -1,0 +1,16 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `م`. A reference outlives the value it points to.
+  --> tests/ar/diagnostics/e2e/lifetime_call_both.sn:15:5..15:6
+    |
+ 15 |     };
+    |     ^
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_call_both.sn:13:9..13:25
+    |
+ 13 |         ليكن ب: عدد = 2;
+    |         ^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/lifetime_call_both.sn:16:11..16:12
+    |
+ 16 |     أرجع *م;
+    |           ^ invalid use
+    |

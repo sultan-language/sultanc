@@ -232,13 +232,11 @@
     | اختياري.موجود(الأسماء) -> { أرجع رموز_عليا_عند_استعلام(&الأسماء); };
 }
 
-// ---- Other-target declarations (go to implementation) ---------------------------
+// ---- Declarations a false cfg removed (go to implementation) --------------------
 
-// The declarations of the same top-level name in the module's other target
-// branches (`if (target...)`), as name spans. SultanC has no traits or
-// interfaces; this, the type-alias relation (أنواع_عليا_لرمز_واجهة) and the
-// constructor-to-enum owner (رمز_دلالي.المالك) are its declaration relations.
-عام عرف تصريحات_لأهداف_أخرى_واجهة(
+// The declarations of the same top-level name that a false `@@cfg` removed
+// from the module, as name spans: the symbol's other configurations.
+عام عرف تصريحات_مستبعدة_بالتكوين_واجهة(
     الواجهة: &نتيجة_واجهة_وحدة,
     الرمز: معرف_رمز
 ): متجه نطاق {
@@ -252,7 +250,7 @@
         | اختياري.موجود(الموضع) -> {
             ليكن الخريطة: &خريطة_مصادر = &(*الواجهة).خريطة_المصادر;
             إذا (المصدر >= (الطول((*الخريطة).المصادر) مثل طبيعي)) { أرجع الناتج; };
-            أرجع تصريحات_لأهداف_أخرى_في_وحدة(
+            أرجع تصريحات_مستبعدة_بالتكوين_في_وحدة(
                 &(*الخريطة).المصادر[المصدر], &(*الواجهة).الوحدات[الموضع], الحقيقة.نطاق_الاسم
             );
         };

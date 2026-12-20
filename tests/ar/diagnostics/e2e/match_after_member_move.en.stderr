@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:15:10..15:11
+    |
+ 15 |     طابق ص مع
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:12:5..12:35
+    |
+ 12 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:14:8..14:9
+    |
+ 14 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:24:10..24:11
+    |
+ 24 |     طابق ص مع
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:21:5..21:35
+    |
+ 21 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:23:8..23:9
+    |
+ 23 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ص`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/match_after_member_move.sn:32:10..32:11
+    |
+ 32 |     طابق ص مع
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:29:5..29:35
+    |
+ 29 |     ليكن ص: (نص, نص) = («a», «b»);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/match_after_member_move.sn:31:8..31:9
+    |
+ 31 |     | (أ, _) -> { ليكن ن: عدد = خذ(أ); };
+    |        ^ value moved here
+    |

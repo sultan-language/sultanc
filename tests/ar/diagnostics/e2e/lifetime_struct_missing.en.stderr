@@ -1,0 +1,6 @@
+error[SULTANC-LIFETIME-MISSING]: missing lifetime
+  --> tests/ar/diagnostics/e2e/lifetime_struct_missing.sn:8:42..8:46
+   |
+ 8 | بنية نافذة<'a> { الموضع: &'a عدد, الآخر: &عدد }
+   |                                          ^^^^
+   |

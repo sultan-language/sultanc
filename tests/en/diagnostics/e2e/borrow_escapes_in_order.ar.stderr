@@ -19,16 +19,18 @@
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 
-خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`reference`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
-  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:30:5..30:34
+خطأ[SULTANC-BORROW-CLOSURE-ESCAPE]: الإغلاق يبقى بعد متغير محلي يستعيره — القيمة المعنية هي ⁨`add`⁩. إغلاق يستعير متغيرا محليا يبقى بعد انتهائه.
+  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:31:5..31:63
     |
- 30 |     let reference: &int = &value;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 31 |     let add: fn(int): int = fn(x: int): int -> x + *reference;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
+  = مساعدة: اكتب ⁨`انقل`⁩ قبل ⁨`دالة`⁩ ليأخذ الإغلاق ما يلتقطه بالقيمة
 
-خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`target`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
-  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:35:21..35:41
+خطأ[SULTANC-BORROW-CLOSURE-ESCAPE]: الإغلاق يبقى بعد متغير محلي يستعيره — القيمة المعنية هي ⁨`add`⁩. إغلاق يستعير متغيرا محليا يبقى بعد انتهائه.
+  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:36:5..36:60
     |
- 35 | def mutable_capture(target: &mutable int): fn(int): int {
-    |                     ^^^^^^^^^^^^^^^^^^^^
+ 36 |     let add: fn(int): int = fn(x: int): int -> x + *target;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
+  = مساعدة: اكتب ⁨`انقل`⁩ قبل ⁨`دالة`⁩ ليأخذ الإغلاق ما يلتقطه بالقيمة

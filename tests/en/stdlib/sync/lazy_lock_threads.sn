@@ -1,0 +1,91 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/sync/lazy_lock_threads.sn
+// std.sync with four threads. Every thread forces one lazy_lock shared
+// through an arc: the maker runs once and every thread reads its value.
+// Each thread then counts itself in under a mutex and notifies a condvar;
+// the main thread's condvar_wait_timeout_while sleeps until all four have
+// counted, well before its timeout, and a second wait on a condition that
+// stays true times out. try_lock on the counter succeeds once the workers
+// are joined.
+import std.sync.arc;
+import std.sync.atomic;
+import std.sync.mutex;
+import std.sync.once;
+import std.sync.condvar;
+import std.thread.thread;
+import std.time.duration;
+
+struct shared_state {
+    value: lazy_lock<int>,
+    count: mutex<int>,
+    counted: condvar,
+    wrong: atomic_u32
+}
+
+def make(made: &arc<atomic_u32>): int {
+    let before: u32 = atomic_u32_fetch_add(arc_get(made), 1 as u32, memory_ordering.seq_cst());
+    return 1234;
+}
+
+def add_one(v: &mutable int): int { *v := *v + 1; return *v; }
+def fewer_than_four(v: &int): bool { return *v < 4; }
+def fewer_than_five(v: &int): bool { return *v < 5; }
+
+def worker(s: arc<shared_state>): unit {
+    let state: &shared_state = arc_get(&s);
+    if (*lazy_lock_force(&(*state).value) != 1234) {
+        let w: u32 = atomic_u32_fetch_add(&(*state).wrong, 1 as u32, memory_ordering.seq_cst());
+    };
+    let n: int = with_lock(&(*state).count, add_one);
+    condvar_notify_all(&(*state).counted);
+}
+
+def start(s: &arc<shared_state>): option join_handle {
+    let mine: arc<shared_state> = arc_clone(s);
+    match spawn(fn(): unit -> worker(mine)) with
+    | result.ok(h) -> { return option.some(h); }
+    | result.err(_) -> { return option.none(); };
+}
+
+def main(): int {
+    let made: arc<atomic_u32> = arc_new(atomic_u32_new(0 as u32));
+    let for_maker: arc<atomic_u32> = arc_clone(&made);
+    let value: shared_state = {
+        value: lazy_lock_new(move fn(): int -> make(&for_maker)),
+        count: mutex_new(0),
+        counted: condvar_new(),
+        wrong: atomic_u32_new(0 as u32)
+    };
+    let s: arc<shared_state> = arc_new(value);
+    let state: &shared_state = arc_get(&s);
+    let handles: mutable vector join_handle = [];
+    let i: mutable int = 0;
+    while (i < 4) {
+        match start(&s) with
+        | option.some(h) -> { append(handles, h); }
+        | option.none -> { return 1; };
+        i := i + 1;
+    }
+    let lk: &mutex<int> = &(*state).count;
+    let cv: &condvar = &(*state).counted;
+    // Woken by the workers' notifies long before ten seconds pass.
+    if (with_lock(lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(cv, lk, duration_from_nanoseconds(10000000000), fewer_than_four))) {
+        return 2;
+    };
+    // Nobody counts a fifth time: this wait times out.
+    if (!with_lock(lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(cv, lk, duration_from_nanoseconds(30000000), fewer_than_five))) {
+        return 3;
+    };
+    let k: mutable uint = 0;
+    while (k < (length(handles) as uint)) { join(&mutable handles[k]); k := k + 1; }
+    if (atomic_u32_load(arc_get(&made), memory_ordering.seq_cst()) != (1 as u32)) { return 4; };
+    if (atomic_u32_load(&(*state).wrong, memory_ordering.seq_cst()) != (0 as u32)) { return 5; };
+    match try_write_count(lk) with
+    | option.some(v) -> { if (v != 5) { return 6; }; }
+    | option.none -> { return 7; };
+    return 0;
+}
+
+def try_write_count(lk: &mutex<int>): option int { return try_lock(lk, add_one); }

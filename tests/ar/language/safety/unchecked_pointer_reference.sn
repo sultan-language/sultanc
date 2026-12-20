@@ -12,7 +12,7 @@
 
 // Returns a reference made from a pointer to its own local: no escape error,
 // and the result dangles. It is the caller's responsibility never to read it.
-عرف معلق(): &عدد {
+عرف معلق(): &'static عدد {
     ليكن المحلي: عدد = 5;
     ليكن م: *عدد = &المحلي;
     خطر { أرجع م مثل &عدد; }

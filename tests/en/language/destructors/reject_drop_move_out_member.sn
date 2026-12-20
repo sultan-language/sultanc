@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-DROP-MOVE-OUT
+// نظير: tests/ar/language/destructors/reject_drop_move_out_member.sn
+// A member can be moved out of a struct on its own, but not from under a
+// value whose drop needs it: `held.inner` has no drop, `held.inner.first`
+// lies in a pair, which has one.
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { }
+}
+struct pair { first: noisy, second: noisy }
+impl Drop for pair {
+    def drop(self: &mutable Self): unit { }
+}
+struct holder { inner: pair, tag: int }
+
+def take(n: noisy): int { return n.id; }
+
+def main(): int {
+    let held: holder = { inner: { first: { id: 1 }, second: { id: 2 } }, tag: 3 };
+    return take(held.inner.first);
+}

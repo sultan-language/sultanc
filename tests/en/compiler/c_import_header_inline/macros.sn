@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_header_inline/macros.sn
+// A function-like macro whose body is one call of a C function, each of its
+// parameters a whole argument, is a function typed by the callee's
+// prototype (compiler/jisr/macro_functions.sn): ADD_TEN takes two ints,
+// STORE an `int *` and an int, ABS_OF calls the C library, FORTY has no
+// parameters. NOT_A_CALL stays out (SULTANC-C-MACRO-NOT-CONSTANT).
+import "macros.h" link "c";
+
+def main(): int {
+    let v: mutable i32 = 0;
+    STORE(&mutable v, 2);
+    if (ABS_OF(-5) != 5) { return 1; };
+    return ADD_TEN(10, FORTY() - 18) + (v as int) - 2;
+}

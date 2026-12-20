@@ -1,0 +1,31 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: literals.formatted
+// نظير: tests/ar/format/cases/literals.sn
+// Literals are copied byte for byte: strings with escapes, raw strings over
+// several lines (their inner spaces and line breaks untouched), characters,
+// numbers in every base, Arabic and mixed-direction text, direction marks
+// inside literals and comments and between tokens.
+import std.io.println;
+def main(): int {
+    let escaped: string = "tab\there \"quoted\" \\ back\n";
+    let raw: string = «C:\raw\path»;
+    let multi: string = «first line
+    indented   second line   
+  third»;
+    let arabic: string = "مرحبا بالعالم";
+    let mixed: string = "Hello مرحبا 123 عالم!";
+    let marked: string = "‎x‎ ‏ي‏";
+    let isolate: string = "\u2067عزل\u2069";
+    let c: char = 'a';
+    let ca: char = 'ع';
+    let nl: char = '\n';
+    let hex: int = 0xFF;
+    let bin: int = 0b1010;
+    let big: int = 1_000_000;
+    let f: f64 = 3.25;
+    let neg: f64 = -0.5;
+    let ‏name: int = hex;   // comment with ‏marks‏ and Arabic تعليق ؜ALM
+    println(&mixed);
+    if (c != 'a' || ca != 'ع' || nl != '\n') { return 1; };
+    return name - hex + bin - 10 + big - 1000000;
+}

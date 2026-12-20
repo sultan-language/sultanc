@@ -1,0 +1,5 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/en/frontend/parser/negative/extern_library_empty.sn
+خارجي «» عرف GetTickCount64(): ط64;
+عرف الرئيسية(): عدد { أرجع 0; }

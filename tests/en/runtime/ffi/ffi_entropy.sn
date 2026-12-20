@@ -1,3 +1,4 @@
+// نظير: tests/ar/runtime/ffi/ffi_entropy.sn
 extern def getentropy(buffer: *mutable u8, size: uint): i32;
 
 def main(): i32 {

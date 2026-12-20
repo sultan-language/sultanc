@@ -1,0 +1,76 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/reserved_argument_changed.sn
+// A call's argument that the call borrows exclusively (`&mutable p`, or a
+// method's receiver) is evaluated before the arguments after it, and is
+// reserved while they are: they may read it, but not change, move or borrow
+// it exclusively. Growing the vector in a later argument would leave the
+// element's address dangling (docs/en/reference/ownership.md, "Method
+// receivers and reborrows"). Each function is rejected.
+struct Bag { n: int }
+
+impl Bag {
+    def add(self: &mutable Self, x: int): unit { self.n := self.n + x; }
+    def grow(self: &mutable Self): int { self.n := self.n + 1; return 1; }
+}
+
+def add(p: &mutable int, x: int): unit { *p := *p + x; }
+
+def grow(v: &mutable vector int): int {
+    append(*v, 0);
+    return 5;
+}
+
+def grow_bags(v: &mutable vector Bag): int {
+    append(*v, { n: 0 });
+    return 5;
+}
+
+def eat(v: vector int): int { return length(v); }
+
+// The receiver is borrowed again, exclusively, by a later argument.
+def receiver_changed(): int {
+    let b: mutable Bag = { n: 1 };
+    b.add(b.grow());
+    return b.n;
+}
+
+// The receiver is an element of a vector a later argument grows.
+def element_receiver(): int {
+    let v: mutable vector Bag = [{ n: 1 }];
+    v[0].add(grow_bags(&mutable v));
+    return v[0].n;
+}
+
+// The same with a function's `&mutable` argument.
+def element_argument(): int {
+    let v: mutable vector int = [1];
+    add(&mutable v[0], grow(&mutable v));
+    return v[0];
+}
+
+// A later argument moves the vector the element belongs to.
+def element_then_move(): int {
+    let v: mutable vector int = [1];
+    add(&mutable v[0], eat(v));
+    return 0;
+}
+
+// The element is reached through a reference a later argument passes on.
+def element_through_reference(r: &mutable vector int): int {
+    add(&mutable (*r)[0], grow(r));
+    return (*r)[0];
+}
+
+// A later argument's match arm grows the vector.
+def element_then_match_grows(): int {
+    let v: mutable vector int = [1];
+    add(&mutable v[0], match 0 with | _ -> { append(v, 2); 5 });
+    return v[0];
+}
+
+def main(): int {
+    let v: mutable vector int = [1];
+    return element_then_match_grows() + receiver_changed() + element_receiver() + element_argument() + element_then_move()
+        + element_through_reference(&mutable v);
+}

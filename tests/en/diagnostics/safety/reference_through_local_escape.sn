@@ -6,7 +6,7 @@ struct table {
     items: vector int
 }
 
-def escape(): &int {
+def escape(): &'static int {
     let start: vector int = [1, 2, 3];
     let value: table = { items: start };
     let view: &table = &value;

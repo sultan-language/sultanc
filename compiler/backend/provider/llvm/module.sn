@@ -657,10 +657,32 @@
                 ضع_محاذاة_قيمة_إل_إل_في_إم(العام, تخطيط_العام.المحاذاة مثل ط32);
             };
         };
+        // A thread-local global (docs/en/internals/thread-local-storage.md):
+        // local-exec on ELF, as the native code generator accesses it and
+        // the process entry installs the main thread's block; Mach-O lowers
+        // every model to its descriptor call. On COFF general-dynamic: LLVM's
+        // x86-64 lowering of local-exec there assumes TLS index 0 and skips
+        // `_tls_index` (X86ISelLowering.cpp, LowerGlobalTLSAddress), while the
+        // native code generator and LLVM's AArch64 lowering read the index the
+        // loader stores in it. wasm32 runs one thread, so the global stays an
+        // ordinary one there.
+        ليكن محلي_الخيط: منطقي = (*ع).محلي_الخيط
+            && (*الهدف).المعمارية.الهوية != هوية_معمارية.ويب_أسمبلي_اثنان_وثلاثون();
+        إذا (محلي_الخيط) {
+            إذا (!هدف_يدعم_محليات_الخيط(الهدف)) {
+                أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
+            };
+            طابق (*الهدف).صيغة_الكائن مع
+            | صيغة_كائن_هدف.ماتشو -> { LLVMSetThreadLocalMode(العام, 1); }
+            | صيغة_كائن_هدف.كوف -> { LLVMSetThreadLocalMode(العام, 1); }
+            | _ -> { LLVMSetThreadLocalMode(العام, 4); };
+        };
         ليكن موضع_العام: طبيعي = (*ع).المعرف.القيمة;
         طالما ((الطول((*الحالة).العوام) مثل طبيعي) <= موضع_العام) { ألحق((*الحالة).العوام, اختياري.لا_شيء());
         }
-        ليكن قيد: قيد_عام_إل_إل_في_إم = { المعرف: (*ع).المعرف, القيمة: العام, النوع: (*ع).النوع };
+        ليكن قيد: قيد_عام_إل_إل_في_إم = {
+            المعرف: (*ع).المعرف, القيمة: العام, النوع: (*ع).النوع, محلي_الخيط: محلي_الخيط
+        };
         (*الحالة).العوام[موضع_العام] := اختياري.موجود(قيد);
         ف := ف + 1;
     }

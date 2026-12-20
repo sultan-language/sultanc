@@ -69,6 +69,14 @@ table indexed by the tag; any other switch compares its cases in order. A block'
 branch gives its target's parameters are a parallel copy on that edge (the provider's PHIs, one per
 predecessor edge). A compare whose only use is the block's conditional branch is fused with it.
 
+**Immediate operands.** A scalar constant of at most 64 bits that is the operand of a fused 64-bit
+compare (on either side; on the left the predicate is mirrored), of a 64-bit checked add or subtract,
+or of a 64-bit wrapping add, is held in the instruction as an immediate word, as a machine's
+instruction set gives its compares and adds an immediate form (x86-64 `cmp r, imm`, ARM64
+`cmp x, #imm`). A constant every use of which is held that way is never set in a register, so a
+function such as a recursive `fib`, whose constants are all compare and subtract operands, sets no
+constants per call.
+
 **One instruction per operation.** The assembler chooses the instruction an operation needs once, so
 the loop never decides it again: a 64-bit compare is one instruction per predicate (eq, ne, ult,
 ule, slt, sle; ugt, uge, sgt and sge swap the operands), and a 64-bit division or remainder one per
@@ -137,14 +145,19 @@ context aside under a token and continues in another, as a coroutine has a stack
 
 ### C functions
 
-An extern call passes its arguments as the words they are (a pointer is the address the program
-holds) to the host function: one of the generated table's (below) on Windows and macOS, else one
-the host's dynamic loader finds (see "Dynamic C functions"). A narrower integer is extended as C
-passes it, and a narrower result is masked. A call shape at an address takes the C function's address
-from its first argument, as C calls through a function pointer. A variadic call passes its arguments
-after the fixed ones as the host's convention does where the register image can: as prototyped ones
-on Linux AArch64 and Windows x64, in x registers on Windows on Arm. Apple arm64 puts variadic arguments
-on the stack and System V x86-64 counts a variadic float in AL, so those calls run in an executable.
+An extern call passes its arguments to the host function where the platform's C convention puts
+them: one of the generated table's (below) on Windows and macOS, else one the host's dynamic loader
+finds (see "Dynamic C functions"). The assembler asks the target's foreign ABI plan for each extern
+(`حل_خطة_واجهة_دالة_خارجية_للهدف`, the plan the native backends lower the same call with) and turns it
+into moves: a word to an integer or a float register or a stack slot, a record's bytes split into
+registers and stack slots, the address of a copy for a record passed indirectly, the caller's slot for
+a record returned through memory. A pointer is the address the program holds. A narrower integer is
+extended as C passes it, and a narrower result is masked. A call shape at an address takes the C
+function's address from its first argument, as C calls through a function pointer. A variadic call
+places its variadic arguments by the target's variadic rule
+(`طبق_حججا_متغيرة_على_خطة_خارجية_للهدف`, as LLVM's calling-convention tables do): on the stack, each
+in an 8-byte slot, on Apple arm64; in x registers, named arguments too, on Windows on Arm; as
+prototyped arguments elsewhere, with `AL` counting the vector registers on System V x86-64.
 
 **Calls between program functions.** An argument of a direct call that nothing else reads, defined
 in the call's block with no call or allocation in between, is computed in place: in the callee's
@@ -157,11 +170,14 @@ the call checks the callee's frame fits.
 **Callbacks.** C calls a `@@c_abi` function at the address `c_function_address` gives it: one of a
 fixed pool of host C entries (16 that return an integer, 16 that return a float), bound at run time
 to that function, as an interpreter that writes no code at run time gives C static trampolines (the
-closure trampolines libffi keeps where code cannot be written at run time). An entry takes the C
-argument registers, finds the calling thread's state from an address on its own stack (each thread
-records its state with the top of its host stack while its loop runs), runs the function in the loop
-and returns its result. On Windows x64, where C passes arguments by position, a callback takes
-integer and pointer arguments only.
+closure trampolines libffi keeps where code cannot be written at run time). `c_function_address(f)`
+is a function constant, and a constant naming a `@@c_abi` function assembles to the instruction that
+binds its entry when its block runs (`تع_مدخل_رجوع`). An entry takes every argument register of the
+convention and its first 16 stack words, finds the calling thread's state from an address on its own
+stack (each thread records its state with the top of its host stack while its loop runs), reads the
+function's arguments where its C plan puts them, runs the function in the loop and returns its
+result. On Windows x64, where C passes arguments by position, a callback takes integer and pointer
+arguments only.
 
 ### Startup data
 
@@ -239,8 +255,7 @@ interpreter cannot call) is reported first as `SULTANC-RUN-NEEDS-PROCESS`, namin
 A C function that the program declares itself (`extern "libm.so.6" def pow(…)`,
 `extern def labs(…)`) is not in the generated table. The bridge finds it at run time and calls it at
 its address (`execution/host_dynamic.sn`, wired in `instructions/calls.sn`): it opens the library with
-dlopen, finds the function with dlsym and loads the argument registers from a prepared call
-interface, as libffi's `ffi_call` does.
+dlopen, finds the function with dlsym and calls it with the moves of its plan (below).
 
 **Lookup.** The declared library is opened once and kept: `dlopen(name, RTLD_NOW)` on Linux and
 macOS, `LoadLibraryW` on Windows. The function is found with `dlsym` or `GetProcAddress` once per
@@ -248,9 +263,20 @@ extern and cached by its ID. A declaration without a library is looked up in the
 scope (`dlsym(RTLD_DEFAULT)`), then in the platform C libraries: `libc.so.6` and `libm.so.6`;
 libSystem; `msvcrt.dll`, `ucrtbase.dll` and `kernel32.dll`.
 
-**The call.** `raw_c_call` is the compiler's one primitive for a call at a
-run-time address with the platform C calling convention (a call through a C function
-pointer). It takes a fixed register image: a result witness (`u64` for the integer return register,
+**The call.** The bridge calls a C function through a few call shapes at an address
+(`extern def … = "*"`), declared for each host in `execution/host_dynamic.sn`. Each takes every
+argument register of the convention (System V x86-64: six integer and eight float registers;
+AAPCS64: eight and eight; Windows x64: the four positional slots) and 32 stack words, and they differ
+only in their result: one integer, one float, two integers, two floats, an integer and a float, four
+floats (an AAPCS64 homogeneous aggregate), or a record returned through memory, whose address goes in
+the indirect-result register (`x8` on AAPCS64, the first argument register on x86-64). The plan's
+moves fill the registers and the stack words, and the result's parts are stored in the caller's slot.
+On System V x86-64 a shape is variadic after the address, so `AL` holds the vector-register count a
+variadic callee needs. Every backend lowers a call shape with the same foreign plan as any extern
+call.
+
+A program's own `raw_c_call`, the primitive for a call at a run-time address with a fixed register
+image, runs as that primitive in the host. It takes a result witness (`u64` for the integer return register,
 `f64` for the floating-point one), the address, eight integer words and eight floating-point words.
 
 | ABI | Lowering |
@@ -261,20 +287,20 @@ pointer). It takes a fixed register image: a result witness (`u64` for the integ
 | wasm32 | rejected at selection (no callable addresses) |
 | Stage0 | System V x86-64 and AAPCS64, as LLVM |
 
-The primitive needs `unsafe`, and only the interpreter uses it.
+The primitive needs `unsafe`.
 
 **Supported signatures.** Every parameter and the result is an integer of any width (narrower ones
 are sign- or zero-extended to 64 bits as C passes them, and a narrower result is masked), a boolean,
-a pointer, `f32` or `f64`, or the result is void. At most eight integer and eight floating-point
-arguments are allowed (Windows x64: eight in all, by position). A pointer argument is the address the
-program holds, and a pointer result is the address the function returns.
+a pointer, `f32`, `f64` or a record by value, or the result is void; a variadic declaration
+(`"snprintf...3"`) adds arguments of those types after its fixed ones. A pointer argument is the
+address the program holds, and a pointer result is the address the function returns. The stack
+arguments may take up to 256 bytes, and a record returned through memory up to 256 bytes.
 
-A record passed or returned by value, or more arguments, is reported as
+A signature past those limits, or one the target's foreign plan rejects, is reported as
 `SULTANC-INTERPRETER-UNSUPPORTED-EXTERNAL-CALL` with reason
 `interpreter.runtime.external-signature-unsupported`. A library that cannot be loaded and a missing
 function have their own reasons: `external-library-not-loaded`, with the loader's message, and
-`external-symbol-not-found`. Variadic arguments cannot be declared, so `snprintf` is called with its
-fixed arguments only.
+`external-symbol-not-found`.
 
 **Linux and the static compiler.** The native Linux compiler is a static executable without the C
 library, and a process that the kernel started without a dynamic loader cannot load glibc soundly:
@@ -288,12 +314,12 @@ host provides a loader: a static executable cannot dlopen.
   so the C library is in the process) finds `dlopen`, `dlsym`, `dlerror` and `__errno_location` in
   the C library already mapped into it (`/proc/self/maps`, then that library's ELF dynamic symbol
   table: glibc 2.34 and later and musl define them in libc, older glibc in libdl).
-- A static compiler reports `SULTANC-INTERPRETER-UNSUPPORTED-EXTERNAL-CALL` with reason
-  `interpreter.runtime.no-dynamic-loader`. Build the program, or interpret it with a compiler linked
-  against the C library.
+- A static compiler has no loader: `sultanc run` builds and runs such a program as an executable
+  (`execution/host_requirements.sn`), as it does for imported C files. A compiler linked against the
+  C library (`-l c`) interprets it.
 
 macOS and Windows executables always have a loader (libSystem's `dlopen`, kernel32's
-`LoadLibraryW`). FreeBSD and Android compilers are static like the Linux one and report the same.
+`LoadLibraryW`). FreeBSD and Android compilers are static like the Linux one and do the same.
 
 `tools/tests/interp_ffi_check.sh` runs `examples/{en,ar}/ffi/extern_call.sn` and
 `tests/{en,ar}/runtime/ffi/libm_libc_calls.sn` (libm's `pow`, `ldexp`, `frexp` with an out-pointer
@@ -339,18 +365,22 @@ std names and does not build for Windows.
 - Speed. The register loop calls a function for the integer and float work of most instructions and
   reads each operand through the code word that names it; it dispatches with one switch, not
   threaded code.
-- Callbacks. A callback takes at most six integer and eight float arguments and no record, and the
-  pool binds at most 16 functions per result register; C may call it only on a thread the program
-  started (C's own threads have no thread state). Variadic calls on Apple arm64, and with float
-  variadic arguments on System V x86-64, run as an executable.
+- Callbacks. A callback takes its arguments in registers and up to 16 stack words, no record by
+  value in either direction, and no float on Windows x64; the pool binds at most 16 functions per
+  result register; C may call it only on a thread the program started (C's own threads have no
+  thread state). The address of a `@@c_abi` function written in static data (a global's initializer)
+  is not a pool entry.
 - macOS. The foreign-call bridge, including dynamic C functions, is built and import-audited for
   `arm64-darwin` and `x86_64-darwin`. The import audit does not run the bridge; Windows under wine
   exercises the same calls and dynamic calls on Linux.
-- Variadic arguments and records passed by value are not supported. SultanC declares neither, and a
-  record by value is reported.
 - A program's own C functions need a dynamic loader in the interpreter's process. A static Linux,
-  FreeBSD or Android compiler reports them (see "Dynamic C functions"). The CI compiler is static, so
-  CI only checks the test pair, and `tools/tests/interp_ffi_check.sh` runs it.
+  FreeBSD or Android compiler runs such a program as an executable (see "Dynamic C functions"). The
+  CI compiler is static, so CI only checks the test pair, and `tools/tests/interp_ffi_check.sh` runs
+  it.
+- Hosts. The C calls of `tests/{en,ar}/runtime/ffi/c_*.sn` (variadic calls with stack arguments,
+  records by value, a callback, functions found with `dlsym`) have run on x86-64 Linux. The AArch64,
+  Apple and Windows placements come from the same foreign plan as the native backends' calls and are
+  type-checked for each target, but have not run on those hosts.
 
 ## See also
 

@@ -17,7 +17,7 @@
 // and appended to a vector that outlive the local. Each function reports its
 // first error.
 struct Pair { a: int, b: int }
-struct Holder { item: &int }
+struct Holder<'a> { item: &'a int }
 enum Choice {
     one of int,
     other,

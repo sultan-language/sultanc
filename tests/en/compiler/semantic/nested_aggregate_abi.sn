@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/nested_aggregate_abi.sn
 struct Pair { left: i32, right: i32 }
 struct Wrap { a: Pair, b: Pair, tail: i32 }
 

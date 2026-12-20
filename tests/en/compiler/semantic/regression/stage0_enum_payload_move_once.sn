@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/regression/stage0_enum_payload_move_once.sn
 // اختبار: قبول
 // خروج: 0
 enum Payload { Empty, Text of string }
@@ -7,5 +8,5 @@ def main(): int {
     let payload: Payload = Payload.Text(text);
     match payload with
     | Payload.Empty -> { return 1; }
-    | Payload.Text(value) -> { return 42; };
+    | Payload.Text(value) -> { return 0; };
 }

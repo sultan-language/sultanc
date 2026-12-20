@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-NO-RULE
+// نظير: tests/ar/language/macros/reject_no_rule.sn
+// No rule takes two arguments: the closest rule fails at the comma.
+macro one {
+    ($x: expr) -> { $x };
+}
+
+def main(): int { return one!(1, 2); }

@@ -15,6 +15,7 @@
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
+استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.attributes;
 استورد compiler.msir.intermediate_representation.metadata;
@@ -1310,9 +1311,70 @@
     | اختياري.لا_شيء -> { أرجع خطأ; };
 }
 
+// Appends to الترتيب the original block الأصل and the continuations of its
+// path, in reverse postorder of the subgraph they make (depth first from
+// الأصل over the path's edges); a continuation no path edge reaches follows,
+// in the order it was made.
+عرف ترتيب_مسار_فحص(
+    البرنامج: &برنامج_مسير,
+    د: طبيعي,
+    الأصل: طبيعي,
+    المسار: &متجه طبيعي,
+    الترتيب: &متغير متجه طبيعي
+): فراغ {
+    ليكن العدد: طبيعي = الطول(*المسار) مثل طبيعي;
+    إذا (العدد == 0) { ألحق(*الترتيب, الأصل); أرجع; };
+    // The path's blocks (الأصل first) and, per block, whether it was visited.
+    ليكن الأعضاء: متغير متجه طبيعي = [الأصل];
+    ليكن م: متغير طبيعي = 0;
+    طالما (م < العدد) { ألحق(الأعضاء, (*المسار)[م]); م := م + 1; }
+    ليكن الزيارة: متغير متجه منطقي = [];
+    م := 0;
+    طالما (م <= العدد) { ألحق(الزيارة, خطأ); م := م + 1; }
+    // An explicit stack of (member, next successor); postorder in اللاحق.
+    ليكن الكومة: متغير متجه طبيعي = [0];
+    ليكن التالي: متغير متجه طبيعي = [0];
+    ليكن اللاحق: متغير متجه طبيعي = [];
+    الزيارة[0] := صواب;
+    طالما ((الطول(الكومة) مثل طبيعي) > 0) {
+        ليكن القمة: طبيعي = (الطول(الكومة) مثل طبيعي) - 1;
+        ليكن العضو: طبيعي = الكومة[القمة];
+        ليكن الخلفاء: متجه معرف_كتلة_مسير = خلفاء_كتلة_مسير(&(*البرنامج).الدوال[د].الكتل[الأعضاء[العضو]]);
+        ليكن دفع: متغير منطقي = خطأ;
+        طالما (!دفع && التالي[القمة] < (الطول(الخلفاء) مثل طبيعي)) {
+            ليكن الهدف: طبيعي = الخلفاء[التالي[القمة]].القيمة مثل طبيعي;
+            التالي[القمة] := التالي[القمة] + 1;
+            ليكن ع: متغير طبيعي = 0;
+            طالما (ع <= العدد) {
+                إذا (الأعضاء[ع] == الهدف && !الزيارة[ع]) {
+                    الزيارة[ع] := صواب;
+                    ألحق(الكومة, ع);
+                    ألحق(التالي, 0);
+                    دفع := صواب;
+                    ع := العدد;
+                };
+                ع := ع + 1;
+            }
+        }
+        إذا (!دفع) {
+            ألحق(اللاحق, العضو);
+            ليكن تجاهل_ع: اختياري طبيعي = أزل_الأخير(الكومة);
+            ليكن تجاهل_ت: اختياري طبيعي = أزل_الأخير(التالي);
+        };
+    }
+    م := الطول(اللاحق) مثل طبيعي;
+    طالما (م > 0) { م := م - 1; ألحق(*الترتيب, الأعضاء[اللاحق[م]]); }
+    م := 1;
+    طالما (م <= العدد) {
+        إذا (!الزيارة[م]) { ألحق(*الترتيب, الأعضاء[م]); };
+        م := م + 1;
+    }
+}
+
 // Orders the blocks of a changed function: each original block, then the
-// continuations of its path in the order they were made, then the cold
-// blocks.
+// continuations of its path in reverse postorder of the path (a block after
+// the blocks that branch to it, so a lowering's join, which takes the split
+// block's terminator, follows its fast path), then the cold blocks.
 عام عرف رتب_كتل_فحص(البرنامج: &متغير برنامج_مسير, د: طبيعي, عدد_الأصلية: طبيعي, الإضافات: &متجه اختياري طبيعي): فراغ {
     ليكن العدد: طبيعي = الطول((*البرنامج).الدوال[د].الكتل) مثل طبيعي;
     ليكن المسارات: متغير متجه متجه طبيعي = [];
@@ -1336,9 +1398,7 @@
     ليكن الترتيب: متغير متجه طبيعي = [];
     ف := 0;
     طالما (ف < عدد_الأصلية) {
-        ألحق(الترتيب, ف);
-        ليكن م: متغير طبيعي = 0;
-        طالما (م < (الطول(المسارات[ف]) مثل طبيعي)) { ألحق(الترتيب, المسارات[ف][م]); م := م + 1; }
+        ترتيب_مسار_فحص(البرنامج, د, ف, &المسارات[ف], &متغير الترتيب);
         ف := ف + 1;
     }
     ف := 0;

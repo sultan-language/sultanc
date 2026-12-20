@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/vector_growth.sn
 def main(): int {
     let values: mutable vector int = [];
     append(values, 40);

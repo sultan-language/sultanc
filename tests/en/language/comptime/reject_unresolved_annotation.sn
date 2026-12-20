@@ -1,4 +1,5 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/language/comptime/reject_unresolved_annotation.sn
 @app.get("/health")
 def main(): int { return 42; }

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-ANNOTATION-UNSUPPORTED
+// نظير: tests/en/language/comptime/reject_type_annotation.sn
+عرف علامة(س: عدد): عدد { أرجع س; }
+
+@علامة
+بنية نقطة { س: عدد، ص: عدد }
+
+عرف الرئيسية(): عدد { أرجع 42; }

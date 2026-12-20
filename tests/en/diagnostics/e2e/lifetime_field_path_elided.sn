@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/ar/diagnostics/e2e/lifetime_field_path_elided.sn
+// خرج-تشخيص-عربي: lifetime_field_path_elided.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_field_path_elided.en.stderr
+// A field that names a struct with lifetime parameters gives them: `view`
+// alone elides `'a`, which only a signature may do; `outer<'a> { v: view<'a> }`
+// (docs/en/reference/ownership.md, "Lifetimes").
+struct view<'a> { at: &'a int }
+struct outer { v: view }
+def main(): int { return 0; }

@@ -3,7 +3,7 @@
 // نظير: tests/ar/language/safety/reject_escape_beside_pointer.sn
 // A safe reference to a local still cannot escape its function when a raw
 // pointer to the same local exists.
-def escape(): &int {
+def escape(): &'static int {
     let local: int = 5;
     let p: *int = &local;
     let r: &int = &local;

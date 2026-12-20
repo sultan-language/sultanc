@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 2
+// نظير: tests/ar/language/macros/hygiene_swap.sn
+// Hygiene: the macro's temp is not the caller's temp, so the swap works
+// even when the caller's variable is called temp.
+macro swap {
+    ($a: ident, $b: ident) -> {
+        let temp: int = $a;
+        $a := $b;
+        $b := temp;
+    };
+}
+
+def main(): int {
+    let temp: mutable int = 1;
+    let other: mutable int = 2;
+    swap!(temp, other);
+    return temp;
+}

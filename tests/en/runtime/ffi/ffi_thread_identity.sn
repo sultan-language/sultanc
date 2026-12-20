@@ -1,3 +1,4 @@
+// نظير: tests/ar/runtime/ffi/ffi_thread_identity.sn
 extern def pthread_self(): uint;
 
 def main(): i32 {

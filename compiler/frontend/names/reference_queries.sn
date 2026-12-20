@@ -124,7 +124,7 @@
     | تعبير.تحويل(_, الداخل, _) -> { اجمع_أدوار_تعبير(&(*الداخل), الأحداث); }
     | تعبير.ترجمة(_, الداخل) -> { اجمع_أدوار_تعبير(&(*الداخل), الأحداث); }
     | تعبير.تسلسل_وقت_الترجمة(_, العناصر) -> { اجمع_أدوار_تعبيرات(&العناصر, الأحداث); }
-    | تعبير.إغلاق(_, _, _, الجسم) -> { اجمع_أدوار_تعبير(&(*الجسم), الأحداث); }
+    | تعبير.إغلاق(_, _, _, الجسم, _) -> { اجمع_أدوار_تعبير(&(*الجسم), الأحداث); }
     | تعبير.حرفي_متجه(_, العناصر) -> { اجمع_أدوار_تعبيرات(&العناصر, الأحداث); }
     | تعبير.حرفي_صف(_, العناصر) -> { اجمع_أدوار_تعبيرات(&العناصر, الأحداث); }
     | تعبير.حرفي_سجل(_, الحقول) -> {
@@ -397,14 +397,13 @@
     أرجع الناتج;
 }
 
-// ---- Other-target declarations ------------------------------------------------
-// SultanC has no traits, interfaces or impl blocks. The one "same declaration,
-// several implementations" relation it has is target-conditional code: a
-// top-level declaration that other `if (target...)` branches declare again.
-// The parser keeps the name spans of those left-out declarations
-// (وحدة_مصدر.المستبعدة_للهدف); this returns the ones that spell the same
-// identifier as the selected declaration's name.
-عام عرف تصريحات_لأهداف_أخرى_في_وحدة(
+// ---- Declarations a false cfg removed ------------------------------------------
+// A top-level declaration that another configuration declares again: the
+// same name under `@@cfg` predicates the compilation does not satisfy. The
+// parser keeps the name spans of the items a false `@@cfg` removed
+// (وحدة_مصدر.أسماء_مستبعدة_بالتكوين); this returns the ones that spell the
+// same identifier as the kept declaration's name.
+عام عرف تصريحات_مستبعدة_بالتكوين_في_وحدة(
     المصدر: &مصدر,
     الشجرة: &وحدة_مصدر,
     نطاق_الاسم: نطاق
@@ -418,8 +417,8 @@
     );
     إذا ((الطول(الهوية) مثل طبيعي) == 0) { أرجع الناتج; };
     ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول((*الشجرة).المستبعدة_للهدف) مثل طبيعي)) {
-        ليكن المرشح: نطاق = (*الشجرة).المستبعدة_للهدف[ف];
+    طالما (ف < (الطول((*الشجرة).أسماء_مستبعدة_بالتكوين) مثل طبيعي)) {
+        ليكن المرشح: نطاق = (*الشجرة).أسماء_مستبعدة_بالتكوين[ف];
         إذا ((المرشح.البداية.المصدر مثل طبيعي) == (*المصدر).المعرف
             && (المرشح.النهاية.البايت مثل طبيعي) <= الطول_الكلي) {
             ليكن هوية_المرشح: متجه ط8 = انسخ_هوية_معرف_من_شريحة(

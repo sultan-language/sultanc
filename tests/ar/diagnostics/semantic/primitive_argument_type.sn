@@ -1,0 +1,6 @@
+// نظير: tests/en/diagnostics/semantic/primitive_argument_type.sn
+عرف الرئيسية(): ص32 {
+    ليكن القيم: متغير متجه ص32 = [1];
+    ألحق(القيم، «مرحبا»);
+    أرجع 0;
+}

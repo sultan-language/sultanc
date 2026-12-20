@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 144
+// نظير: tests/ar/language/closures/change_by_value_capture.sn
+// A `move` closure that changes its own copies of its captures is FnMut: the
+// copies keep their values from one call to the next, the closure is called
+// through a `mutable` binding, and the outer locals stay as they were.
+def main(): int {
+    let n: mutable int = 10;
+    let v: mutable vector int = [];
+    let c: mutable fn(): int + FnMut = move fn(): int -> match 0 with | _ -> { n := n + 1; append(v, n); n + (length(v) as int) };
+    let a: int = c();
+    let b: int = c();
+    // 12 * 10 + 14 + 10
+    return a * 10 + b + n;
+}

@@ -151,3 +151,12 @@
 عام عرف مؤشر_قيمة_القفل<ق>(القفل: &قفل<ق>): *متغير ق {
     أرجع مؤشر_مشترك(&(*القفل).القيمة);
 }
+
+// The protected value, mutably borrowed through a mutable borrow of the mutex
+// itself: no other thread can reach the mutex while it is borrowed so, and no
+// lock is taken.
+عام عرف قيمة_القفل_المتغيرة<ق>(القفل: &متغير قفل<ق>): &متغير ق {
+    ليكن المؤشر: *متغير ق = مؤشر_مشترك(&(*القفل).القيمة);
+    خطر { أرجع &متغير (*المؤشر); }
+}
+عام مرادف mutex_get_mut = قيمة_القفل_المتغيرة;

@@ -1,5 +1,6 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/compiler/semantic/reject_use_after_release.sn
 def main(): int {
     let values: mutable vector int = [40, 2];
     release(values);

@@ -1,0 +1,49 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/runtime/interpreter/immediate_operands.sn
+// Constants held in the instruction as immediate words: a fused compare
+// with a constant on either side, signed and unsigned, and a checked add or
+// subtract of a constant. The interpreter's results agree with the
+// executable's.
+
+def score(x: int): int {
+    let s: mutable int = 0;
+    if (x == 5) { s := s + 1; };
+    if (x != 5) { s := s + 2; };
+    if (x < 5) { s := s + 4; };
+    if (x <= 5) { s := s + 8; };
+    if (x > 5) { s := s + 16; };
+    if (x >= 5) { s := s + 32; };
+    if (-3 < x) { s := s + 64; };
+    return s;
+}
+
+def uscore(x: u64): int {
+    let s: mutable int = 0;
+    if (x < 10) { s := s + 1; };
+    if (x <= 10) { s := s + 2; };
+    if (x > 10) { s := s + 4; };
+    if (x >= 10) { s := s + 8; };
+    if (100 > x) { s := s + 16; };
+    return s;
+}
+
+def arith(x: int): int {
+    return (x - 7) + (3 + x) + (x + 11);
+}
+
+def uarith(x: u64): u64 {
+    return (x - 2) + (x + 5);
+}
+
+def main(): int {
+    let big: u64 = 9223372036854775807;
+    // 105 + 14 + 114 = 233; 26 + 12 + 19 = 57; 37; 11
+    let total: int = score(5) + score(-7) + score(9)
+        + uscore(10) + uscore(big + big) + uscore(3)
+        + arith(10) + (uarith(4) as int);
+    if (total == 338) { return 42; };
+    return total % 256;
+}

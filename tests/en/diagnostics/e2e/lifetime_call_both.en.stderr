@@ -1,0 +1,16 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `r`. A reference outlives the value it points to.
+  --> tests/en/diagnostics/e2e/lifetime_call_both.sn:16:5..16:6
+    |
+ 16 |     };
+    |     ^
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_call_both.sn:14:9..14:24
+    |
+ 14 |         let b: int = 2;
+    |         ^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_call_both.sn:17:13..17:14
+    |
+ 17 |     return *r;
+    |             ^ invalid use
+    |

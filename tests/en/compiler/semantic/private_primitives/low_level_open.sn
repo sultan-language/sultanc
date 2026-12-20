@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/private_primitives/low_level_open.sn
 def main(): int {
     let path: string = "x";
     بدائي_فتح_ملف_للقراءة(path);

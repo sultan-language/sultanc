@@ -8,6 +8,9 @@
 عام تعداد موضع_رمز_إلف {
     معرف_في_النص بنوع (طبيعي, طبيعي),
     معرف_في_البيانات بنوع (طبيعي, طبيعي),
+    // In .tdata or .tbss: an STT_TLS symbol whose value is its offset in
+    // the section, the thread-local storage template.
+    معرف_في_المحلي_للخيط بنوع (طبيعي, طبيعي),
     مجهول,
 }
 
@@ -23,6 +26,8 @@
     عنوان_نسبي_اثنان_وثلاثون,
     تحميل_جوت_ريكس_نسبي_اثنان_وثلاثون,
     عنوان_مطلق_أربعة_وستون,
+    // R_X86_64_TPOFF32: the symbol's offset from the thread pointer.
+    إزاحة_مؤشر_خيط_إكس_اثنان_وثلاثون,
     // AArch64 instruction relocations carry their ELF type (R_AARCH64_*);
     // the writer checks the instruction word they patch.
     تعليمة_ذراع_أربعة_وستون بنوع طبيعي,
@@ -54,6 +59,13 @@
     محاذاة_النص: طبيعي,
     البيانات: متجه ط8,
     محاذاة_البيانات: طبيعي,
+    // The thread-local template (SHF_ALLOC | SHF_WRITE | SHF_TLS): its
+    // bytes, size and alignment; no section when the size is 0. A template
+    // with a nonzero byte is .tdata (SHT_PROGBITS), an all-zero one .tbss
+    // (SHT_NOBITS).
+    البيانات_المحلية_للخيط: متجه ط8,
+    حجم_المحلي_للخيط: طبيعي,
+    محاذاة_المحلي_للخيط: طبيعي,
     الرموز: متجه رمز_إلف,
     الإزاحات: متجه إزاحة_إلف,
     دخول_العملية: اختياري موضع_دخول_عملية_إلف,

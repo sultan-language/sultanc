@@ -14,8 +14,8 @@ build, verify or change the bootstrap.
 `cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap`. Either way the result is
 `build/sultanc` (`build\sultanc.exe` on Windows), and the last line printed is
 `build: compiler: build/sultanc`. The stages are intermediates under `build/bootstrap/`; a Stage1 that
-`./build-bootstrap` left there is reused by `./build.sh`. On a host without a Native backend
-`build/sultanc` is Stage1, the seed compiler, and the build says so in one line. `--verbose` shows each
+`./build-bootstrap` left there is reused by `./build.sh`. On a host without a Native backend (see
+[Hosts](#hosts)) `build/sultanc` is Stage1, the seed compiler, and the build says so in one line. `--verbose` shows each
 command; without it a command's output is shown only when it fails, with the command.
 
 **Check.** `./build.sh verify` (`./build-bootstrap --verify` without a shell): the compiler builds itself
@@ -210,7 +210,7 @@ cc -o build-bootstrap bootstrap-wasm/bootstrap.c
 
 ```bat
 cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c
-build-bootstrap.exe --cc=cl           # -> build\sultanc.exe, the seed compiler (no Native backend)
+build-bootstrap.exe --cc=cl           # -> build\sultanc.exe
 ```
 
 A normal run prints one line per phase and the result:
@@ -224,7 +224,7 @@ build: compiler: build/sultanc
 
 On a host without a Native backend the run stops after Stage1 and says so before the result:
 `build: no native backend for this host; build/sultanc is the seed compiler (targets x86_64-linux,
-arm64-darwin, wasm32-wasi)`.
+aarch64-linux-gnu, arm64-darwin, x86_64-darwin, x86_64-windows-msvc, aarch64-windows-msvc, wasm32-wasi)`.
 
 | Option | Meaning |
 |---|---|
@@ -333,13 +333,18 @@ Preview 1 cannot set the executable bit, so the driver runs `chmod 0755` on its 
 
 | Host | Stage1 (a working SultanC compiler) | A host compiler |
 |---|---|---|
-| Linux x86_64 | yes | S2 from the seed; `verify` and the seed check run here |
-| macOS arm64 | yes | S2 from the seed; `verify` and the seed check run here |
-| Linux aarch64, macOS x86_64, Windows x64 and arm64 | yes (Windows: compilers with Windows-style or Unix-style options) | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`; the release archives of these hosts are built this way) |
-| Linux i686, s390x, riscv64 and others; FreeBSD, NetBSD, OpenBSD, illumos | yes | as the row above: cross-built, or an LLVM-enabled compiler with `--backend=llvm --with=PATH` |
+| Linux x86_64, macOS arm64 | yes | S2 from the seed; `verify` and the seed check run here |
+| Linux aarch64 | yes | S2 from the seed (`./build.sh`); its S2 == S3 has been checked under emulation |
+| macOS x86_64 | yes | S2 from the seed (`./build.sh`) |
+| Windows x64 and arm64 | yes (compilers with Windows-style or Unix-style options) | S2 from the seed (`build-bootstrap.exe`, or `.github/ci/windows.ps1`) |
+| Linux i686, s390x, riscv64 and others; FreeBSD, NetBSD, OpenBSD, illumos | yes | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`), or an LLVM-enabled compiler with `--backend=llvm --with=PATH` |
+
+The compilers the macOS x86_64 and Windows hosts build for themselves have not run on those systems yet:
+they are byte-identical whether an x86_64 or an ARM64 compiler builds them, and their headers, imports,
+relocations and unwind data were inspected, but CI's runners are their first run.
 
 On hosts without a Native backend the seed check rebuilds the seed with Stage1. Stage1 on any host can
-compile SultanC programs for x86_64-linux, arm64-darwin and wasm32-wasi, including building the compiler
+compile SultanC programs for the six Native targets and wasm32-wasi, including building the compiler
 itself for those targets. There `./build.sh` (with no compiler that has LLVM) and `./build-bootstrap` leave
 Stage1 at `build/sultanc` and say so in one line.
 
@@ -349,11 +354,12 @@ The CI tiers, in short:
 
 | Tier | Trigger | Bootstrap work |
 |---|---|---|
-| pr | pull request (**PR check**) | one build from the previous compiler (the base commit's cached compiler, else Stage1 from the seed), a smoke run (check, run and build a program), and only the test parts its changes reach (`.github/ci/plan.py`, `TEST_RULES`): the whole suite when a change is unknown or touches shared infrastructure; plus the hosts of the components it changes. Not the full suite, not a qualification |
-| main | push to `main` (**main check**) | as a pull request: one build, a smoke run and only the test parts its changes reach (none for a change of CI definitions or documentation alone); the compiler is cached for the next push and the pull requests. Not a qualification |
-| full | nightly, qualification | each tested compiler built once from the seed (linux-x86_64 LLVM-enabled, macos-arm64 Native), then in parallel: its whole test suite in three parts, its fixpoint from that same compiler (S2 builds S3, S3 == S2; on linux-x86_64 also the LLVM fixpoint, the cross-backend equality and the seed check) and the cross-target compilers, run on their hosts; Stage1 on the hosts without a Native backend |
-| verify | by hand (`verify.yml`) | only the self-host fixpoint, on the two Native hosts (`./build.sh verify`): no tests, no qualification |
-| release | `X.Y.Z` tags (`release.yml`) | Native hosts: one build from the seed's Stage1; the other hosts: Native-only compilers cross-built on linux-x86_64 by an LLVM-enabled compiler from the seed, each building Supax and sultanc-analyzer on its host; then every archive installed and run on a fresh runner of its system (`install-check`) before the draft |
+| pr | pull request (**PR check**) | one build from the previous compiler (the base commit's cached compiler, else Stage1 from the seed), a smoke run (check, run and build a program), and only the test modules its changes reach (`.github/ci/plan.py`, `TEST_TRIGGERS`): every module when a change is unknown or touches shared infrastructure; plus the hosts of the components it changes, where macOS runs only its platform modules (`PLATFORM_MODULES`) in the Compiler root; when the llvm root's pipeline runs (an LLVM provider or build change), one more job builds the LLVM smoke set through LLVM (`LLVM_SMOKE`). Not the full suite, not a qualification |
+| main | push to `main` (**main check**) | as a pull request: one build, a smoke run and only the test modules its changes reach (none for a change of CI definitions or documentation alone); a newer push cancels an older running one; the compiler is cached for the next push and the pull requests. Not a qualification |
+| nightly | daily schedule (`nightly.yml`) | as full, but the macOS pipelines run the Compiler root only. Not a qualification |
+| full | weekly schedule, dispatch, promotion, qualification | each tested compiler built once from the seed (the Native compiler on every host, and linux-x86_64's LLVM-enabled one), then in parallel: one job per test module in both roots (the `compiler` module in timed shards, the small modules grouped on macOS), and on linux-x86_64's LLVM-enabled compiler the language module once more, built through LLVM (`LLVM_TESTS`), its fixpoint from that same compiler (S2 builds S3, S3 == S2; on linux-x86_64 also the LLVM fixpoint, the cross-backend equality and the seed check), and the cross-target compilers, each built in its own job and run on its host. Only this tier qualifies |
+| verify | by hand (`verify.yml`) | only the self-host fixpoint, on the Linux and macOS hosts (`./build.sh verify`): no tests, no qualification |
+| release | `X.Y.Z` tags (`release.yml`) | every host: one build from the seed's Stage1 on its own runner (Windows through `windows.ps1 release`), each building Supax and sultanc-analyzer; then every archive installed and run on a fresh runner of its system (`install-check`) before the draft |
 
 The bootstrap chain (`chain.yml`) runs only by hand and no workflow depends on it. It no longer runs the frozen C Stage0: `.github/ci/wasm_chain.sh` starts from the seed of the commit `bootstrap-wasm/CHAIN` pins (the language wave), builds each later seed bump's compiler with the one before, builds the current sources with the last of them and again with the result, and requires that compiler to equal byte for byte the one today's seed builds.
 

@@ -1,0 +1,5 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/language/macros/reject_unknown_macro.sn
+// A call names a macro the module does not see.
+def main(): int { return missing!(1); }

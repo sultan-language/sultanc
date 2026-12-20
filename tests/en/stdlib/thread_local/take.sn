@@ -1,0 +1,45 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 0
+// خرج-قياسي: 2 | 0 | صنع 10 | 10 | 0
+// نظير: tests/ar/stdlib/thread_local/take.sn
+// `take` answers this thread's value and leaves the type's default in its
+// place (docs/en/reference/concurrency.md, "Thread-local values"); on a key
+// the thread has not reached it runs the initializer first.
+import std.io.print;
+import std.text.number;
+import std.thread.local;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+}
+
+def make_start(): int {
+    say(&"صنع 10 | ");
+    return 10;
+}
+
+@@thread_local
+let items: vector int = [];
+
+@@thread_local
+let counter: int = make_start();
+
+def push_two(values: &mutable vector int): unit {
+    append(*values, 1);
+    append(*values, 2);
+}
+
+def count(values: &vector int): int {
+    return length(*values) as int;
+}
+
+def main(): int {
+    items.with_borrow_mut(push_two);
+    let taken: vector int = items.take();
+    say(&int_to_text(length(taken) as int)); say(&" | ");
+    say(&int_to_text(items.with_value(count))); say(&" | ");
+    say(&int_to_text(counter.take())); say(&" | ");
+    say(&int_to_text(counter.get()));
+    return 0;
+}

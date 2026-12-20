@@ -1,0 +1,9 @@
+// اختبار: تنسيق
+// تشخيص: SULTANC-SYNTAX-RENAMED-SPELLING
+// نظير: tests/ar/format/cases/refuse_former_spelling.sn
+// A former keyword spelling is refused with the compiler's error and its
+// fix, not laid out as a name.
+def reset(count:&mutable int):void{
+    *count:=0;
+}
+def main():int{return 0;}

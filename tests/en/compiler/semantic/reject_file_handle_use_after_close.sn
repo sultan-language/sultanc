@@ -1,5 +1,6 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/compiler/semantic/reject_file_handle_use_after_close.sn
 from std.fs import create_file_handle_write, file_handle_close, file_handle_tell;
 def main(): i32 {
     let path: string = "/tmp/sultanc-affine-handle-test.tmp";

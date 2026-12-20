@@ -27,9 +27,12 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Ownership and destruction](reference/ownership.md) | Moves, borrows, copies, drop glue, temporaries, vector capacity and the allocator |
 | [Errors](reference/errors.md) | Results, propagation with `?`, `panic`, `std.error`, runtime failures and localized messages |
 | [Compile-time evaluation](reference/comptime.md) | `comptime`, declaration annotations and compile-time assertions |
+| [Macros](reference/macros.md) | Pattern macros: rules, captures, repetitions, where calls may stand, hygiene, imports and `sultanc expand` |
+| [Conditional compilation](reference/conditional-compilation.md) | `@@cfg`, `@@cfg_attr`, `cfg!`, the configuration options, `--cfg` and `--check-cfg` |
 | [Modules and imports](reference/modules-and-imports.md) | Import forms, packages and module identity |
 | [Intrinsics](reference/intrinsics.md) | `std.intrinsics`: bit counts, byte swaps, rotations, spin hints, fences and the cycle counter; `asm` is rejected |
 | [Concurrency](reference/concurrency.md) | Threads, atomics, `Arc`, `Mutex`, `RwLock`, `Condvar`, `Once`, channels and the capture check |
+| [The source formatter](reference/formatter.md) | `sultanc fmt`: the canonical layout, `--check`, what the formatter refuses and its rules |
 | [Formatting](reference/formatting.md) | `std.fmt`: format strings, arguments, custom formatters and the compile-time check |
 | [Standard library coverage](reference/std-coverage.md) | What std provides, module by module |
 | [Arabic text](reference/arabic-text.md) | Removing tashkeel and tatweel, search normalization, Arabic-Indic digits, words |
@@ -49,6 +52,7 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Interpreter](internals/interpreter.md) | `sultanc run`: execution model, memory model and host calls |
 | [Bootstrap](internals/bootstrap.md) | The roots (the WebAssembly seed, the frozen C Stage0), the N-1 and seed-bump policies, the build driver and the CI tiers |
 | [The compilation cache](internals/compile-cache.md) | What `sultanc` caches, the key, when nothing is stored and the limits |
+| [Thread-local storage](internals/thread-local-storage.md) | `@@thread_local` keys, the MSIR flag, and the storage layout on ELF, Mach-O, LLVM and the interpreter |
 | [TLS and cryptography](internals/tls.md) | The TLS 1.3 implementation in std and its cryptographic primitives |
 | [iSpeak](internals/ispeak/README.md) | The message layer behind every diagnostic, in Arabic and English, and its [context contracts](internals/ispeak/context-contracts.md) |
 

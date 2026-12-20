@@ -12,17 +12,6 @@
     مستعار,
 }
 
-// How a read of a value moves it (design: Copy and Clone): an owning value
-// moves; a value of a `Copy` type is copied; any other is move-only: moved
-// like an owning value, and destroyed with no code. Until the migration to
-// explicit `Copy` ends, a move-only value is still copied by a read, and the
-// copy is reported (frontend/types/implicit_copies.sn).
-عام تعداد صنف_نقل {
-    مملوك,
-    منسوخ,
-    نقل_فقط,
-}
-
 // One coherent analysis value keeps classification and release responsibility together.
 @@اشتق(نسخ، استنساخ)
 عام بنية حقائق_ذاكرة_نوع {
@@ -30,6 +19,9 @@
     يتطلب_تحريرا: منطقي,
     يحتوي_مملوكا: منطقي,
     يحتوي_مستعارا: منطقي,
+    // It carries a borrow through a reference, not only through the
+    // environment of a function value (a closure that captures by reference).
+    يحتوي_مرجعا: منطقي,
     يحتوي_استعارة_حصرية: منطقي
 }
 

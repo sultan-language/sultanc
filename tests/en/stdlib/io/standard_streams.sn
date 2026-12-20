@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// خروج: 0
+// خرج-قياسي: streams ok
+// نظير: tests/ar/stdlib/io/standard_streams.sn
+// The standard streams as values of the std.io shapes: standard output is a
+// writer (here behind a line writer, which passes the line on once its line
+// feed arrives), and standard input is a reader that a buffered reader can
+// wrap (it is not read here).
+import std.io.print;
+import std.io.read_line;
+import std.io.buffered_writer;
+import std.io.buffered_reader;
+import std.io.writer;
+import std.text.from_bytes;
+
+def main(): int {
+    let out: mutable line_writer<standard_stream> = new_line_writer(stdout(), standard_stream_write);
+    let first: vector u8 = bytes_from_text("streams");
+    match line_write_all(&mutable out, &first) with | result.err(_) -> { return 1; } | result.ok(_) -> {};
+    let second: vector u8 = bytes_from_text(" ok\n");
+    match line_write_all(&mutable out, &second) with | result.err(_) -> { return 2; } | result.ok(_) -> {};
+    let err: standard_stream = stderr();
+    let nothing: vector u8 = [];
+    match write_all(&err, standard_stream_write, &nothing) with | result.ok(0) -> {} | _ -> { return 3; };
+    let input: buffered_reader<standard_input> = new_buffered_reader(stdin(), stdin_read);
+    if (buffered_reader_capacity(&input) != 8192) { return 4; };
+    return 0;
+}

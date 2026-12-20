@@ -5,10 +5,12 @@
 استورد compiler.frontend.lexer.lexer;
 استورد compiler.frontend.lexer.trivia;
 استورد compiler.frontend.lexer.values;
+استورد compiler.frontend.lexer.token;
 
 // format_tokens <original> <formatted>: exit 0 when both files hold the same
-// tokens (kinds and bytes) and the same comments and marks (bytes, without
-// trailing spaces), in the same order, as the compiler's lexer reads them.
+// tokens (kinds and bytes; a comma may be spelled `,` or `،`) and the same
+// comments and marks (bytes, without trailing spaces), in the same order, as
+// the compiler's lexer reads them.
 // 1: the counts differ, 3: a token differs, 4: a comment or mark differs,
 // 2: a file cannot be read or lexed. The corpus check
 // of tools/tests/format_corpus.sh runs it on every formatted file, apart from
@@ -71,10 +73,12 @@
     طالما (ف < (الطول(أ.الرموز) مثل طبيعي)) {
         ليكن ر1: &رمز_مصدر = &أ.الرموز[ف];
         ليكن ر2: &رمز_مصدر = &ب.الرموز[ف];
-        إذا ((*ر1).النوع != (*ر2).النوع || !شريحتان_متساويتان(
+        // A comma may be spelled `,` or `،`: the formatter writes the source's.
+        ليكن فاصلة: منطقي = (*ر1).النوع == رمز.فاصلة();
+        إذا ((*ر1).النوع != (*ر2).النوع || (!فاصلة && !شريحتان_متساويتان(
             &نص_الأول, (*ر1).النطاق.البداية.البايت مثل طبيعي, (*ر1).النطاق.النهاية.البايت مثل طبيعي,
             &نص_الثاني, (*ر2).النطاق.البداية.البايت مثل طبيعي, (*ر2).النطاق.النهاية.البايت مثل طبيعي, خطأ
-        )) {
+        ))) {
             أرجع 3;
         };
         ف := ف + 1;

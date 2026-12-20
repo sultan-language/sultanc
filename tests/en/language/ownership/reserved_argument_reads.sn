@@ -1,0 +1,80 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 15
+// نظير: tests/ar/language/ownership/reserved_argument_reads.sn
+// An argument a call borrows exclusively is reserved while the later
+// arguments are evaluated, and a reservation only forbids changes: the later
+// arguments may read the place (docs/en/reference/ownership.md, "Method
+// receivers and reborrows"). Copying a value passed by value is a read too,
+// so a shared borrow of it may stay. Each function below is accepted.
+struct Bag { items: vector int }
+
+impl Bag {
+    def count(self: &Self): int { return length(self.items); }
+    def add(self: &mutable Self, x: int): unit { append(self.items, x); }
+}
+
+struct Pair { a: vector int, b: vector int }
+
+def push(v: &mutable vector int, x: int): unit { append(*v, x); }
+def len(v: &vector int): int { return length(*v); }
+def bump(p: &mutable int, x: int): unit { *p := *p + x; }
+def both(x: &mutable vector int, y: &mutable vector int): unit { append(*x, 1); append(*y, 2); }
+def take(r: &mutable vector int, n: int): int { append(*r, n); return length(*r); }
+def grow(r: &mutable vector int): int { append(*r, 0); return 1; }
+def copy(n: int): int { return n; }
+
+// The receiver is read by a later argument: 2.
+def receiver_read(): int {
+    let b: mutable Bag = { items: [1] };
+    b.add(b.count());
+    return b.count();
+}
+
+// The vector append writes is read by its element: 3.
+def append_read(): int {
+    let v: mutable vector int = [1, 2];
+    append(v, length(v));
+    return length(v);
+}
+
+// `&mutable v` then a shared borrow of v: 2.
+def explicit_then_shared(): int {
+    let v: mutable vector int = [1];
+    push(&mutable v, len(&v));
+    return length(v);
+}
+
+// A copy of the reserved local: 2.
+def reserved_copied(): int {
+    let x: mutable int = 1;
+    bump(&mutable x, x);
+    return x;
+}
+
+// Disjoint members in one call: 2.
+def disjoint_members(): int {
+    let p: mutable Pair = { a: [], b: [] };
+    both(&mutable p.a, &mutable p.b);
+    return length(p.a) + length(p.b);
+}
+
+// A reference passed on whole, then passed again to a later argument: the
+// referent stays where it is: 2.
+def reference_reused(r: &mutable vector int): int {
+    return take(r, grow(r));
+}
+
+// A copy passed while a shared borrow of it is live: 2.
+def copy_while_shared(): int {
+    let x: int = 1;
+    let a: &int = &x;
+    let k: int = copy(x);
+    return k + *a;
+}
+
+def main(): int {
+    let v: mutable vector int = [];
+    return receiver_read() + append_read() + explicit_then_shared() + reserved_copied() + disjoint_members()
+        + reference_reused(&mutable v) + copy_while_shared();
+}

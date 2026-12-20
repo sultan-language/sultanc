@@ -1,3 +1,4 @@
 // اختبار: رفض
 // تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/frontend/parser/negative/invalid_numeric_suffix.sn
 def main(): int { let value: int = 12abc; return value; }

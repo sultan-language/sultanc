@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PACKED-FIELD-REFERENCE
+// نظير: tests/ar/language/layout/reject_packed_field_reference.sn
+// A field of a packed struct may sit at an address its type does not allow,
+// so a reference to it is refused when the type needs more alignment than
+// the packing gives, here a u32 reached through a field of a plain struct.
+@@repr(packed)
+struct wire { tag: u8, length: u32 }
+
+struct frame { kind: u8, body: wire }
+
+def read(value: &u32): u32 { return *value; }
+
+def main(): int {
+    let f: frame = { kind: 1, body: { tag: 2, length: 3 } };
+    let tag: &u8 = &f.body.tag;
+    return read(&f.body.length) as int;
+}

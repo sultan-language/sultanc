@@ -1,0 +1,51 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/function_attributes.sn
+// The optimization attributes: `@@inline(never)` keeps a call the inliner
+// would take, `@@inline(always)` inlines a callee above its limits, `@@inline`
+// raises them, and `@@cold` keeps a rare call out of line and lays its block
+// out after the hot path (msir/transformations/interprocedural/inliner.sn,
+// scalar/block_placement.sn). None of them changes what the program computes:
+// compiled and interpreted give the same results.
+@@inline(never)
+def step(x: int): int { return x + 1; }
+
+@@inline(always)
+def mix(x: int): int {
+    let s: mutable int = x;
+    let i: mutable int = 0;
+    while (i < 8) {
+        s := (s * 31 + i) % 1000003;
+        if (s % 2 == 0) { s := s / 2; } else { s := s * 3 + 1; };
+        i := i + 1;
+    }
+    return s % 97;
+}
+
+@@inline
+def twice(x: int): int { return x * 2; }
+
+@@cold
+def rare(x: int): int { return x - 1; }
+
+@@inline(never)
+def hot(x: int): int {
+    if (x == 12345) { return rare(x); };
+    return x * 2;
+}
+
+def main(): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < 100) {
+        total := total + hot(i) + step(i) - twice(i) - i;
+        i := i + 1;
+    }
+    if (total != 100) { return 1; };
+    if (hot(12345) != 12344) { return 2; };
+    if (mix(7) != mix(7)) { return 3; };
+    return 42;
+}

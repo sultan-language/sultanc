@@ -1,0 +1,43 @@
+// اختبار: تفاضلي
+// خروج: 0
+// نظير: tests/ar/stdlib/net/option_helpers.sn
+// std.net.options: each option helper builds the socket_option case of its
+// name with its value; the Arabic spellings name the same functions.
+import std.net.options;
+
+// The case's position in the option list, times 100000, plus its value.
+def code(o: socket_option): uint {
+    match o with
+    | خيار_مقبس.بلا_تأخير_تي_سي_بي(b) -> { return 100000 + (if (b) 1 else 0); }
+    | خيار_مقبس.إعادة_استخدام_العنوان(b) -> { return 200000 + (if (b) 1 else 0); }
+    | خيار_مقبس.إبقاء_حي(b) -> { return 300000 + (if (b) 1 else 0); }
+    | خيار_مقبس.عمر_آيبي4(n) -> { return 400000 + n; }
+    | خيار_مقبس.قفزات_آيبي6(n) -> { return 500000 + n; }
+    | خيار_مقبس.مخزن_استقبال(n) -> { return 600000 + n; }
+    | خيار_مقبس.مخزن_إرسال(n) -> { return 700000 + n; }
+    | خيار_مقبس.مهلة_استقبال(n) -> { return 800000 + n; }
+    | خيار_مقبس.مهلة_إرسال(n) -> { return 900000 + n; }
+    | خيار_مقبس.إعادة_استخدام_المنفذ(b) -> { return 1000000 + (if (b) 1 else 0); }
+    | خيار_مقبس.عمر_بث_متعدد_آيبي4(n) -> { return 1100000 + n; }
+    | خيار_مقبس.حلقة_بث_متعدد_آيبي4(b) -> { return 1200000 + (if (b) 1 else 0); }
+    | خيار_مقبس.قفزات_بث_متعدد_آيبي6(n) -> { return 1300000 + n; }
+    | خيار_مقبس.حلقة_بث_متعدد_آيبي6(b) -> { return 1400000 + (if (b) 1 else 0); };
+}
+
+def main(): int {
+    if (code(tcp_nodelay(true)) != 100001) { return 1; };
+    if (code(reuse_address(true)) != 200001) { return 2; };
+    if (code(keepalive(false)) != 300000) { return 3; };
+    if (code(ipv4_ttl(64)) != 400064) { return 4; };
+    if (code(ipv6_hop_limit(32)) != 500032) { return 5; };
+    if (code(receive_buffer(4096)) != 604096) { return 6; };
+    if (code(send_buffer(8192)) != 708192) { return 7; };
+    if (code(receive_timeout_ms(250)) != 800250) { return 8; };
+    if (code(send_timeout_ms(500)) != 900500) { return 9; };
+    if (code(reuse_port(true)) != 1000001) { return 10; };
+    if (code(ipv4_multicast_ttl(2)) != 1100002) { return 11; };
+    if (code(ipv4_multicast_loop(false)) != 1200000) { return 12; };
+    if (code(ipv6_multicast_hops(3)) != 1300003) { return 13; };
+    if (code(ipv6_multicast_loop(true)) != 1400001) { return 14; };
+    return 0;
+}

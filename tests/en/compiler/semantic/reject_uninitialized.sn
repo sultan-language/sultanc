@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/reject_uninitialized.sn
 def main(): int {
     let x: int;
     return x;

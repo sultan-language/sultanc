@@ -42,7 +42,23 @@
     // source when the span is built from it. None without the source, or on
     // a line that is not valid UTF-8.
     بداية_يوتيف16: اختياري موضع_نصي_يوتيف16,
-    نهاية_يوتيف16: اختياري موضع_نصي_يوتيف16
+    نهاية_يوتيف16: اختياري موضع_نصي_يوتيف16,
+    // The macro expansions the span came out of, innermost first
+    // (frontend/macros/expansion.sn): a diagnostic at it notes each.
+    سلسلة_التوسيع: متجه حلقة_توسيع_تشخيص
+}
+
+// One macro expansion a diagnostic's span came out of: the macro's name as
+// the call writes it, with `!`, and the rule that wrote the span, as a
+// source location.
+@@اشتق(استنساخ)
+عام بنية حلقة_توسيع_تشخيص {
+    الاسم: نص,
+    النطاق: نطاق,
+    اسم_المصدر: اختياري نص,
+    المقتطف: اختياري نص,
+    بداية_العرض: اختياري إحداثي_مصدر,
+    نهاية_العرض: اختياري إحداثي_مصدر
 }
 
 @@اشتق(استنساخ)
@@ -162,7 +178,8 @@
         بداية_العرض: (*القيمة).بداية_العرض,
         نهاية_العرض: (*القيمة).نهاية_العرض,
         بداية_يوتيف16: (*القيمة).بداية_يوتيف16,
-        نهاية_يوتيف16: (*القيمة).نهاية_يوتيف16
+        نهاية_يوتيف16: (*القيمة).نهاية_يوتيف16,
+        سلسلة_التوسيع: استنسخ(&(*القيمة).سلسلة_التوسيع)
     };
     أرجع الناتج;
 }

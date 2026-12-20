@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/private_primitives/alias_stdout.sn
 alias sneaky_stdout = بدائي_كتابة_خرج;
 
 def main(): int {

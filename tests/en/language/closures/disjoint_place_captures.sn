@@ -1,0 +1,24 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 14
+// نظير: tests/ar/language/closures/disjoint_place_captures.sn
+// A closure that captures a local by reference borrows only the places its
+// body uses (docs/en/reference/ownership.md, "Capture modes"): while `get`
+// borrows `p.a`, `p.b` is assigned, borrowed uniquely by `bump` and read,
+// and `q.b` is moved out while `size` borrows `q.a`.
+struct Pair { a: string, b: int }
+struct Named { a: string, b: string }
+
+def consume(text: string): int { return length(text) as int; }
+
+def main(): int {
+    let p: mutable Pair = { a: "abc", b: 1 };
+    let get: fn(): int = fn(): int -> length(p.a) as int;
+    p.b := 10;
+    let bump: mutable fn(): int + FnMut = fn(): int -> match 0 with | _ -> { p.b := p.b + 1; p.b };
+    let k: int = bump();
+    let q: Named = { a: "four", b: "seven.." };
+    let size: fn(): int = fn(): int -> length(q.a) as int;
+    let moved: int = consume(q.b);
+    return get() + p.b + size() + moved - k;
+}

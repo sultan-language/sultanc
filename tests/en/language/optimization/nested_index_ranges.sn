@@ -1,0 +1,33 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/nested_index_ranges.sn
+// Range-based check removal (compiler/msir/analysis/lazy_value_information.sn):
+// an add, subtract or multiply is bounded by its operands' ranges in its own
+// block, so `i * n + k` in loops over `i < n` and `k < n` cannot overflow and
+// loses its checks. The sum is the same optimized as not, compiled and
+// interpreted.
+
+def main(): int {
+    let n: int = 6;
+    let a: mutable vector int = [];
+    let x: mutable int = 0;
+    while (x < n * n) {
+        append(a, x % 3);
+        x := x + 1;
+    }
+    let s: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < n) {
+        let k: mutable int = 0;
+        while (k < n) {
+            s := s + a[i * n + k];
+            k := k + 1;
+        }
+        i := i + 1;
+    }
+    // 36 values 0, 1, 2 in turn: 12 * 3 = 36; and n = 6
+    return s + n;
+}

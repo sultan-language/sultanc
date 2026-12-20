@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-RECURSION-LIMIT
+// نظير: tests/en/language/macros/reject_recursion_limit.sn
+// يتوقف المجمل الذي ينادي نفسه دائما عند 128 مستوى.
+مجمل أبدا {
+    () -> { أبدا!() };
+}
+
+عرف الرئيسية(): عدد { أرجع أبدا!(); }

@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/diagnostics/e2e/lifetime_struct_escape.sn
+// خرج-تشخيص-عربي: lifetime_struct_escape.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_struct_escape.en.stderr
+// `make` gives its result `'a`, the lifetime of `x`: the view borrows `b`,
+// which goes out of scope while the view is still used
+// (docs/en/reference/ownership.md, "Lifetimes").
+struct view<'a> { at: &'a int }
+def make<'a>(x: &'a int, y: &int): view<'a> {
+    let v: view<'a> = { at: x };
+    return v;
+}
+def main(): int {
+    let a: int = 5;
+    let v: mutable view = make(&a, &a);
+    if (a == 5) {
+        let b: int = 9;
+        v := make(&b, &a);
+    };
+    return *v.at;
+}

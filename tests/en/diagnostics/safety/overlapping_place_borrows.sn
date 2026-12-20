@@ -1,0 +1,77 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/overlapping_place_borrows.sn
+// A use of a place meets the borrows of every place it overlaps: the same
+// member, a member and the whole value, any two elements of one vector
+// (docs/en/reference/ownership.md, "Borrows of places"). Each function is
+// rejected.
+struct Pair { items: vector int, left: int, right: int }
+
+def size(p: &Pair): int { return p.left; }
+
+def eat(p: Pair): int { return p.right; }
+
+def add(p: &mutable int, x: int): unit { *p := *p + x; }
+
+def two(a: &mutable int, b: &mutable int): int { return *a + *b; }
+
+// The borrowed member itself is read.
+def same_member_read(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    let a: &mutable int = &mutable p.left;
+    let n: int = p.left;
+    *a := *a + n;
+    return p.left;
+}
+
+// The member borrowed for reading is written.
+def same_member_written(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    let a: &int = &p.left;
+    p.left := 7;
+    return *a;
+}
+
+// The whole value is borrowed while a member is borrowed exclusively.
+def whole_while_member(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    let a: &mutable int = &mutable p.left;
+    let n: int = size(&p);
+    *a := n;
+    return p.left;
+}
+
+// The vector an element is borrowed from grows.
+def element_vector_grows(): int {
+    let p: mutable Pair = { items: [1], left: 2, right: 3 };
+    let a: &int = &p.items[0];
+    append(p.items, 5);
+    return *a;
+}
+
+// Two elements of one vector may be the same.
+def two_elements(): int {
+    let v: mutable vector int = [1, 2];
+    let a: &mutable int = &mutable v[0];
+    let b: &int = &v[1];
+    *a := *b;
+    return v[0];
+}
+
+// A reserved member's value is moved whole by a later argument.
+def reserved_member_value_moved(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    add(&mutable p.left, eat(p));
+    return 0;
+}
+
+// One call borrows the same member twice, exclusively.
+def call_borrows_member_twice(): int {
+    let p: mutable Pair = { items: [], left: 2, right: 3 };
+    return two(&mutable p.left, &mutable p.left);
+}
+
+def main(): int {
+    return same_member_read() + same_member_written() + whole_while_member() + element_vector_grows()
+        + two_elements() + reserved_member_value_moved() + call_borrows_member_twice();
+}

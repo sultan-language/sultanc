@@ -1,0 +1,93 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// ربط: c,m
+// خرج-قياسي-ملف: c_record_by_value.out
+// نظير: tests/ar/runtime/ffi/c_record_by_value.sn
+// C functions that pass and return records by value: two i32 fields
+// returned in one register, two i64 fields in a register pair, a pair of
+// f64 passed and returned in floating-point registers, and a four-byte
+// record passed in an integer register. The interpreter splits and joins
+// them as the platform's C convention does, so its output matches the
+// compiled program's.
+import std.io.print;
+import std.io.println;
+import std.text.number;
+import std.text.from_bytes;
+
+struct IntPair { quotient: i32, remainder: i32 }
+struct LongPair { quotient: i64, remainder: i64 }
+@@derive(Copy, Clone)
+struct Complex { real: f64, imaginary: f64 }
+struct Address { bits: u32 }
+
+@@cfg(target_os = "linux")
+extern "libc.so.6" def div(numerator: i32, denominator: i32): IntPair;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def lldiv(numerator: i64, denominator: i64): LongPair;
+@@cfg(target_os = "linux")
+extern "libm.so.6" def cabs(value: Complex): f64;
+@@cfg(target_os = "linux")
+extern "libm.so.6" def conj(value: Complex): Complex;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def inet_ntoa(address: Address): *u8;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def strlen(text: *u8): u64;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def memcpy(target: *mutable u8, source: *u8, count: u64): *mutable u8;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def div(numerator: i32, denominator: i32): IntPair;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def lldiv(numerator: i64, denominator: i64): LongPair;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def cabs(value: Complex): f64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def conj(value: Complex): Complex;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def inet_ntoa(address: Address): *u8;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def strlen(text: *u8): u64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def memcpy(target: *mutable u8, source: *u8, count: u64): *mutable u8;
+
+def show_int(value: i64): unit {
+    let text: string = int_to_text(value as int);
+    print(&text);
+}
+
+def main(): int {
+    unsafe {
+        let small: IntPair = div(85, 2);
+        show_int(small.quotient as i64);
+        print(" ");
+        show_int(small.remainder as i64);
+        println("");
+
+        let large: LongPair = lldiv(-28000000009, 7);
+        show_int(large.quotient);
+        print(" ");
+        show_int(large.remainder);
+        println("");
+
+        let value: Complex = { real: 3.0, imaginary: 4.0 };
+        show_int(cabs(value) as i64);
+        println("");
+
+        let mirrored: Complex = conj(value);
+        show_int(mirrored.real as i64);
+        print(" ");
+        show_int(mirrored.imaginary as i64);
+        println("");
+
+        // 192.168.1.20 in network byte order, read as a little-endian u32.
+        let address: Address = { bits: 335653056 };
+        let text: *u8 = inet_ntoa(address);
+        let count: u64 = strlen(text);
+        let bytes: mutable vector u8 = [];
+        let i: mutable u64 = 0;
+        while (i < count) { append(bytes, 0); i := i + 1; }
+        memcpy(&mutable bytes[0], text, count);
+        let line: string = from_bytes(&bytes);
+        println(&line);
+    }
+    return 0;
+}

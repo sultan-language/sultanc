@@ -1,0 +1,35 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNUSED-MUST-USE
+// نظير: tests/ar/diagnostics/semantic/unused_must_use.sn
+// خرج-تشخيص-عربي: unused_must_use.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_must_use.en.stderr
+// `@@must_use` on a function, a method or a record: a call whose result is
+// dropped as a statement is a warning, with the attribute's message when it
+// has one; a result that is bound, returned or passed on is not, and the
+// program builds.
+@@must_use("the sum is the point")
+def add(a: int, b: int): int { return a + b; }
+
+@@must_use
+struct Token { v: int }
+
+def make(): Token { let t: Token = { v: 1 }; return t; }
+
+struct Counter { n: int }
+
+impl Counter {
+    @@must_use
+    def next(self: &Self): int { return self.n + 1; }
+}
+
+def main(): int {
+    add(1, 2);
+    make();
+    let c: Counter = { n: 4 };
+    if (c.n > 0) {
+        c.next();
+    };
+    let kept: int = add(1, 2);
+    let token: Token = make();
+    return kept + token.v + c.next() - 9;
+}

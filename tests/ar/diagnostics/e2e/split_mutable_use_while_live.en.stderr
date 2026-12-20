@@ -1,6 +1,11 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيم`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/ar/diagnostics/e2e/split_mutable_use_while_live.sn:8:5..8:44
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيم`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/ar/diagnostics/e2e/split_mutable_use_while_live.sn:11:27..11:32
+    |
+ 11 |         ليكن الأول: عدد = القيم[0];
+    |                           ^^^^^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/split_mutable_use_while_live.sn:9:29..9:41
    |
- 8 |     ليكن القيم: متغير متجه عدد = [1، 2، 3];
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |     طابق اقسم_قابلا_للتعديل(&متغير القيم، 1) مع
+   |                             ^^^^^^^^^^^^ borrowed here
    |

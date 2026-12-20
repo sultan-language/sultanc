@@ -16,21 +16,21 @@
 // open(2) with its variadic mode: on arm64 the mode travels on the stack, so
 // x2-x7 are six unused fixed arguments and the mode is the ninth, which the
 // standard ABI places at [sp]; on x86-64 it is the third (sockets.sn fcntl).
-إذا (الهدف.المعمارية == «aarch64») {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(
-        المسار: *ط8, الأعلام: ص32,
-        غير2: ط64, غير3: ط64, غير4: ط64, غير5: ط64, غير6: ط64, غير7: ط64,
-        الوضع: ط64
-    ): ص32 = «open»;
-    عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
-        أرجع open_بوضع_داروين(المسار, الأعلام, 0, 0, 0, 0, 0, 0, الوضع);
-    }
+@@تكوين(معمارية_الهدف = «aarch64»)
+خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(
+    المسار: *ط8, الأعلام: ص32,
+    غير2: ط64, غير3: ط64, غير4: ط64, غير5: ط64, غير6: ط64, غير7: ط64,
+    الوضع: ط64
+): ص32 = «open»;
+@@تكوين(معمارية_الهدف = «aarch64»)
+عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
+    أرجع open_بوضع_داروين(المسار, الأعلام, 0, 0, 0, 0, 0, 0, الوضع);
 }
-إذا (الهدف.المعمارية != «aarch64») {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 = «open»;
-    عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
-        أرجع open_بوضع_داروين(المسار, الأعلام, الوضع);
-    }
+@@تكوين(ليس(معمارية_الهدف = «aarch64»))
+خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 = «open»;
+@@تكوين(ليس(معمارية_الهدف = «aarch64»))
+عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
+    أرجع open_بوضع_داروين(المسار, الأعلام, الوضع);
 }
 // open(2) without a mode. An ordinary function, not a second extern of the
 // C symbol "open": one symbol takes one declaration.
@@ -50,11 +50,11 @@
 // legacy 32-bit-inode `stat` under the plain name, and <sys/stat.h> binds the
 // 64-bit-inode one to `stat$INODE64` (__DARWIN_INODE64), which std binds
 // by link name.
-إذا (الهدف.المعمارية == «x86_64») {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف stat(المسار: *ط8, المعلومات: *متغير ط8): ص32 = «stat$INODE64»;
-} وإلا {
-    خارجي «/usr/lib/libSystem.B.dylib» عرف stat(المسار: *ط8, المعلومات: *متغير ط8): ص32;
-}
+@@تكوين(معمارية_الهدف = «x86_64»)
+خارجي «/usr/lib/libSystem.B.dylib» عرف stat(المسار: *ط8, المعلومات: *متغير ط8): ص32 = «stat$INODE64»;
+
+@@تكوين(ليس(معمارية_الهدف = «x86_64»))
+خارجي «/usr/lib/libSystem.B.dylib» عرف stat(المسار: *ط8, المعلومات: *متغير ط8): ص32;
 
 عام تعداد خطأ_واصف_داروين {
     مسار بنوع خطأ_مسار_نظام,

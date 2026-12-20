@@ -1,0 +1,20 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: long_lines.formatted
+// نظير: tests/ar/format/cases/long_lines.sn
+// The layout keeps the author's line breaks and does not wrap: a long line
+// stays one line, with its spacing made canonical, and a long expression the
+// author broke keeps its breaks, each continuation one level in.
+def combine(first_argument: int, second_argument: int, third_argument: int, fourth_argument: int, fifth_argument: int): int { return first_argument + second_argument * third_argument - fourth_argument / fifth_argument; }
+def main(): int {
+    let a_very_long_name_for_a_value: int = combine(1000, 2000, 3000, 4000, 5000) + combine(6000, 7000, 8000, 9000, 10000) + combine(1, 2, 3, 4, 5);
+    let broken: int = combine(1,
+        2,
+        3,
+        4,
+        5)
+        + combine(
+            6, 7, 8, 9, 10
+        )
+        - a_very_long_name_for_a_value;
+    return broken - broken;
+}

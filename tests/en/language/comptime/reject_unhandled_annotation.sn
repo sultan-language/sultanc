@@ -1,5 +1,6 @@
 // اختبار: رفض
 // خروج: 1
+// نظير: tests/ar/language/comptime/reject_unhandled_annotation.sn
 @cache
 @route("/hello")
 def main(): int { return 42; }

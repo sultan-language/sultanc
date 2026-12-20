@@ -421,18 +421,22 @@
     خطر { ألحق(تشخيصات_سي_منظمة_جاهزة, السجل); }
 }
 
-// A C error met in a header the import only reads (none of its declarations
-// is written, so the import does not fail on it): reported as the warning
-// SULTANC-C-READ-HEADER-UNTRANSLATED at the error's location, and the error
-// itself (its C reason, its public code and its facts) as a note, so nothing
-// is hidden; JSON carries the inner code and reason in the note's arguments.
-// The identity decides the severity; no report overrides it.
-عام عرف أبلغ_تشخيص_سي_منظم_في_ترويسة_مقروءة(الداخلي: تشخيص_سي_منظم): فراغ {
+// A C error that does not fail the import, wrapped in the warning of reason
+// المغلف: one met in a header the import only reads (none of its
+// declarations is written: SULTANC-C-READ-HEADER-UNTRANSLATED), or in the
+// body of a header's function, which is then not imported
+// (SULTANC-C-FUNCTION-BODY-UNTRANSLATED). The warning is at the error's
+// location, and the error itself (its C reason, its public code and its
+// facts) is a note, so nothing is hidden; JSON carries the inner code and
+// reason in the note's arguments. The identity decides the severity; no
+// report overrides it.
+عام عرف أبلغ_تشخيص_سي_منظم_مغلفا(الداخلي: تشخيص_سي_منظم, المغلف: سبب_تشخيص): فراغ {
     إذا (تشخيص_سي_منظم_مكرر(&الداخلي)) { أرجع; };
-    ليكن السجل: متغير تشخيص = سجل_من_تشخيص_سي_منظم(
-        &الداخلي, معرف_تشخيص.سي_ترويسة_مقروءة_غير_مترجمة(),
-        سبب_تشخيص.سبب_سي_ترويسة_مقروءة_غير_مترجمة()
-    );
+    ليكن المعرف: متغير معرف_تشخيص = معرف_تشخيص.سي_ترويسة_مقروءة_غير_مترجمة();
+    طابق تشخيص_عام_لسبب(المغلف) مع
+    | اختياري.موجود(القيمة) -> { المعرف := القيمة; }
+    | اختياري.لا_شيء -> { };
+    ليكن السجل: متغير تشخيص = سجل_من_تشخيص_سي_منظم(&الداخلي, المعرف, المغلف);
     ليكن الحجج: متغير متجه حجة_تشخيص = [];
     ليكن حجة_السبب: حجة_تشخيص = { المفتاح: مفتاح_حجة_تشخيص.السبب(), القيمة: قيمة_حجة_تشخيص.سبب(الداخلي.السبب) };
     ألحق(الحجج, حجة_السبب);

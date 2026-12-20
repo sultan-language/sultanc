@@ -23,6 +23,7 @@ written for programmers who share data between threads and for those who work on
 | `std.sync.once` | one-time initialization |
 | `std.sync.channel` | unbounded and bounded channels |
 | `std.os.poll` | one-shot readiness polling of many non-blocking descriptors |
+| `std.net.poll` | a socket registry with tokens and level-triggered events, over `std.os.poll` |
 
 ## A first program
 
@@ -149,12 +150,20 @@ acquire load) and `atomic_release_load_panics.sn`.
 | `sleep` | `نم` | sleep the current thread (seconds and nanoseconds) |
 | `yield_now` | `تنازل` | give up the rest of the time slice |
 | `current_id`, `join_handle_id` | `معرف_الخيط_الحالي`, `معرف_المقبض` | the OS thread id |
+| `join_handle_is_finished`, `value_join_handle_is_finished` | `هل_انتهى_خيط_المقبض`, `هل_انتهى_خيط_المقبض_بقيمة` | whether the thread's closure has returned, so a join will not wait for it |
 | `available_parallelism` | `عدد_المعالجات_المتاحة` | the number of processors the program may use |
 
 `spawn` returns a `result` whose error is the platform's failure to start a thread. Its closure is
-`fn(): unit + Send + Detached` (`دالة(): فراغ + إرسال + مستقل`), and `spawn_value<T: Send + Detached>`'s
-`fn(): T + Send + Detached`: what it captures may move to another thread and holds no borrow
-([Data-race freedom](#data-race-freedom-send-sync-and-detached)).
+`fn(): unit + Send + Detached + FnOnce` (`دالة(): فراغ + إرسال + مستقل + قابل_للاستدعاء_مرة`), and
+`spawn_value<T: Send + Detached>`'s `fn(): T + Send + Detached + FnOnce`: what it captures may move to
+another thread and holds no borrow ([Data-race freedom](#data-race-freedom-send-sync-and-detached)), and
+the thread calls it once, so any closure fits ([Closures](../book/ch10-03-closures.md#fn-fnmut-and-fnonce)).
+A closure written there takes its captures by value.
+
+Every handle shares a finished flag with its thread (an atomic behind an `Arc`). The thread sets it
+with release order once its closure has returned and been dropped, so a handle that reads it set
+(acquire order) also sees what the closure wrote; the thread may still be ending, and it is still
+joined to reclaim its stack.
 
 ### Platform support
 
@@ -262,7 +271,9 @@ The value is reached only inside a closure that runs with the lock held:
 `with_lock(&m, fn(&mutable T): R): R`, or `try_lock`, which answers
 `none` when another thread holds the lock. The lock is scoped to a call because
 SultanC runs nothing at scope exit: the unlock cannot be forgotten and no reference to the value
-outlives the lock. `mutex_is_locked` reports the state.
+outlives the lock. `mutex_is_locked` reports the state. `mutex_get_mut(&mutable m)` lends the value
+through a mutable borrow of the mutex itself, without locking: while the mutex is borrowed so, no other
+thread can reach it.
 
 There is no poisoning, because a panic ends the process. A mutex moves but is never copied (a
 never-allocated vector marker makes it an owned value), and it is shared through an `Arc`
@@ -271,8 +282,10 @@ never-allocated vector marker makes it an owned value), and it is shared through
 ## RwLock
 
 `rwlock<T>` is one futex word: 0 when free, n for n readers, or `0xFFFFFFFF`
-for a writer. Access is through `with_read` and `with_write`. There
-is no writer preference, so a steady stream of readers can delay a writer.
+for a writer. Access is through `with_read` and `with_write`, or `try_read` and `try_write`, which
+answer `none` instead of waiting when a writer (for `try_read`) or anyone (for `try_write`) holds the
+lock. `rwlock_get_mut` lends the value through a mutable borrow of the lock, as `mutex_get_mut` does.
+There is no writer preference, so a steady stream of readers can delay a writer.
 
 ## Condvar
 
@@ -284,7 +297,10 @@ takes the mutex again. A notify increments the number and wakes one sleeper (`co
 A wait is called with the mutex held, inside the closure of `with_lock` on the same mutex. The
 closure's reference to the value stays valid, because the lock is held again when the wait
 returns. `condvar_wait_timeout` answers whether the wait timed out;
-`condvar_wait_while` loops on a condition over the guarded value.
+`condvar_wait_while` loops on a condition over the guarded value, and
+`condvar_wait_timeout_while` does so for at most a duration in all, measured on the monotonic clock so
+that a spurious wake does not restart it; it answers `true` when the time ran out with the condition
+still holding.
 
 ## Once and OnceLock
 
@@ -295,7 +311,14 @@ others sleep until it completes. A completed `Once` costs one acquire load.
 `once_lock<T>` stores its value in a vector of at most one element behind an
 `Arc`. An element is a place, so `once_lock_get` and
 `once_lock_get_or_init` lend it in place, and the vector never grows after the one append, so its
-address stays put. `once_lock_set` refuses a second value.
+address stays put. `once_lock_set` refuses a second value. Through a mutable borrow of the cell,
+`once_lock_get_mut` lends the value and `once_lock_take` takes it out and leaves the cell empty, to be
+set again; `once_lock_into_inner` consumes the cell and answers its value.
+
+`lazy_lock<T>` is a value made on first use: a `once_lock<T>` and the `fn(): T + Send` that makes the
+value. `lazy_lock_force` answers the value, running the maker under the cell's `Once` the first time;
+racing threads wait for that one value, and every later read is one acquire load. `lazy_lock_get`
+answers the value only if it has been made.
 
 ## Channels
 
@@ -410,10 +433,10 @@ def main(): int {
 
 | English | Arabic | Meaning |
 |---|---|---|
-| `scope(f)` | `بنطاق_خيوط(د)` | runs f on the calling thread with a scope handle, then joins every thread spawned through it that f did not join, and answers f's result |
+| `scope(f)` | `بنطاق_خيوط(د)` | runs f (a `fn(&mutable thread_scope): T + FnOnce`) on the calling thread with a scope handle, then joins every thread spawned through it that f did not join, and answers f's result |
 | `thread_scope` | `نطاق_خيوط` | the scope handle f receives as `&mutable thread_scope` |
-| `s.spawn(f)` | `ن.أطلق(د)` | starts f, a `fn(): T + Send`, on a thread of the scope |
-| `scoped_handle<T>` | `مقبض_محدود<ق>` | the handle `spawn` answers; `h.join()` (`م.انضم()`) waits for the thread and answers its result |
+| `s.spawn(f)` | `ن.أطلق(د)` | starts f, a `fn(): T + Send + FnOnce`, on a thread of the scope |
+| `scoped_handle<T>` | `مقبض_محدود<ق>` | the handle `spawn` answers; `h.join()` (`م.انضم()`) waits for the thread and answers its result, and `h.is_finished()` (`م.هل_انتهى()`) tells whether its closure has returned |
 
 A thread spawned through a scope may borrow what lives outside the `scope` call: its closure is `Send`
 and need not be `Detached`. The ownership analysis holds every borrow such a closure captures until the
@@ -425,6 +448,80 @@ spawned closure that captures a value that is not `Send` is `SULTANC-THREAD-NOT-
 without threads (WASI) `spawn` runs its closure at once, with the same result.
 `std.thread.thread` marks its spawn `@@scoped_spawn`, which tells the ownership analysis to hold the
 borrows its closure parameters capture.
+
+The std.sync values are `Sync`, so scoped threads share them by reference, with no `Arc`: a barrier, a
+mutex and an rwlock that live in the caller's frame can coordinate the scope's threads, and once
+`scope` has returned the caller reaches the values without locking, through `mutex_get_mut` and
+`rwlock_get_mut` (`tests/en/stdlib/thread/scoped_sync.sn`).
+
+## Thread-local values
+
+```sultan
+import std.thread.local;
+
+@@thread_local
+let counter: int = 0;
+
+def bump(value: &mutable int): unit { *value := *value + 1; }
+
+def count(): int {
+    counter.with_borrow_mut(bump);
+    return counter.get();
+}
+```
+
+`@@thread_local` (`@@محلي_الخيط`) on a module-level `let` with a type and an initializer gives every
+thread its own value. The declaration may be `public`; it may not be external or carry another
+annotation (`SULTANC-THREAD-LOCAL-INVALID`). A `mutable` declaration is a thread-local variable
+(below). The name is a key, a constant whose type implements
+`local_key<T>` (`مفتاح_محلي<ق>`) from `std.thread.local`, which the program imports to call its methods.
+
+| English | Arabic | Meaning |
+|---|---|---|
+| `k.with_value(f)` | `م.مع_القيمة(د)` | calls `f: fn(&T): R` with this thread's value and answers its result |
+| `k.with_borrow(f)` | `م.مع_الاستعارة(د)` | the same |
+| `k.with_borrow_mut(f)` | `م.مع_الاستعارة_للكتابة(د)` | calls `f: fn(&mutable T): R` |
+| `k.try_with_value(f)` | `م.حاول_مع_القيمة(د)` | `result R, access_error`: `access_error.destroyed` (`خطأ_وصول_محلي.مدمر`) once the value was destroyed |
+| `k.set(v)` | `م.اضبط(ق)` | replaces the value; on a thread that has none yet the initializer does not run |
+| `k.replace(v)` | `م.استبدل(ق)` | replaces the value and answers the old one |
+| `k.take()` | `م.خذ()` | answers the value and leaves `T.default()` in its place, where `T: Default` (`افتراضي`) |
+| `k.get()` | `م.اقرأ()` | a copy of the value, where `T: Copy` |
+
+- The initializer runs the first time a thread reaches the key, once per thread; reaching the key from
+  its own initializer stops the program.
+- `R` is bound `Detached`: the reference to the value cannot leave `f`.
+- The key tracks borrows at run time: any number of shared borrows or one writable borrow. A
+  conflicting borrow stops the program.
+- A spawned thread's values are dropped when the thread ends, after its closure returned, the last one
+  made first. A destructor that reaches a key whose value was dropped gets `access_error.destroyed` from
+  `try_with_value`. The main thread's values are not dropped.
+- Targets: Linux and Android on every architecture std starts threads on, x86-64, ARM64 and RISC-V 64
+  FreeBSD, ARM64 and x86-64 macOS, x86-64 and ARM64 Windows, and the interpreter. On wasm32 (one
+  thread) the value is an ordinary module value. Any other target rejects the annotation with
+  `SULTANC-TARGET-FEATURE-UNSUPPORTED`. The configuration option `target_thread_local` is set on exactly
+  the targets that accept it ([Conditional compilation](conditional-compilation.md#options)).
+
+### Thread-local variables
+
+```sultan
+@@thread_local
+let hits: mutable int = 5;
+
+def bump(): int {
+    unsafe { hits := hits + 1; return hits; }
+}
+```
+
+`@@thread_local` on a `mutable` module-level `let` gives every thread its own copy of a raw variable.
+Each copy starts from the initializer, which must be a static constant (a number, a boolean, a float
+or null; otherwise `SULTANC-COMPTIME-NON-CONSTANT`). The variable is read and written inside `unsafe`,
+like any writable module variable, and has no lazy initializer, no borrow tracking and no destructor.
+The targets are those of keys.
+
+[Thread-local storage](../internals/thread-local-storage.md) describes the storage layout on each
+target.
+
+The tests are in `tests/{ar,en}/stdlib/thread_local/`.
 
 ## Process-wide state
 
@@ -444,24 +541,39 @@ Two process-wide tables are made safe for threads.
 ## Readiness polling
 
 `std.os.poll` lets one thread serve many non-blocking
-sockets: epoll on Linux and Android, kqueue on FreeBSD (system calls) and macOS (libSystem).
-Windows and the other targets report `poll_supported` false; Windows needs IOCP, a completion
-model.
+sockets: epoll on Linux and Android, kqueue on FreeBSD (system calls) and macOS (libSystem), and
+`WSAPoll` on Windows. The other targets report `poll_supported` false. `WSAPoll` has no kernel
+object to register with, so on Windows the poller keeps its own registration table (the poller is its
+address) and a wait polls the armed sockets in slices of at most 50 ms, so a registration made
+during a wait is seen within one slice.
 
-| Call | Meaning; epoll / kqueue |
+| Call | Meaning; epoll / kqueue / Windows |
 |---|---|
-| `poller_new` | a new poller; `epoll_create1(EPOLL_CLOEXEC)`, `kqueue()` |
-| `poller_register` | add a descriptor; `EPOLL_CTL_ADD`, `EV_ADD` |
-| `poller_rearm` | re-arm a descriptor; `EPOLL_CTL_MOD`, `EV_ADD` |
-| `poller_deregister` | remove a descriptor; `EPOLL_CTL_DEL`, `EV_DELETE` |
-| `poller_wait` | wait for events; `epoll_pwait`, `kevent` |
+| `poller_new` | a new poller; `epoll_create1(EPOLL_CLOEXEC)`, `kqueue()`, a reserved table |
+| `poller_register` | add a descriptor; `EPOLL_CTL_ADD`, `EV_ADD`, a table entry |
+| `poller_rearm` | re-arm a descriptor; `EPOLL_CTL_MOD`, `EV_ADD`, the entry armed again |
+| `poller_deregister` | remove a descriptor; `EPOLL_CTL_DEL`, `EV_DELETE`, the entry removed |
+| `poller_wait` | wait for events; `epoll_pwait`, `kevent`, `WSAPoll` |
 | `poll_event_at` | one event: token, readable, writable, hang-up or error |
 
-Registrations are one-shot (`EPOLLONESHOT`, `EV_ONESHOT`): an event disarms its descriptor until it
-is re-armed, so several threads can wait on one poller and each descriptor reaches one of them at a
-time. Interest is reading or writing, never both, for the same reason (two kqueue filters could fire
-on two threads). Each waiting thread owns its event buffer (`poll_events_new`), so a wait
-does not allocate. `is_would_block` recognizes the would-block error of the target.
+Registrations are one-shot (`EPOLLONESHOT`, `EV_ONESHOT`; on Windows the table entry is disarmed
+under the table's lock): an event disarms its descriptor until it is re-armed, so several threads can
+wait on one poller and each descriptor reaches one of them at a time. Interest is reading, writing or
+both (`poll_interest.both`). epoll, io_uring and Windows report both directions in one event; kqueue
+arms two filters, which fire as two events, possibly on two threads, so a pool of threads sharing a
+poller arms one direction at a time. Each waiting thread owns its event buffer (`poll_events_new`),
+so a wait does not allocate (on Windows the buffer grows to the number of registrations once).
+`is_would_block` recognizes the would-block error of the target.
+
+`std.net.poll` is a registry over it for one thread's event loop: `socket_poll_register` watches any
+socket (or raw descriptor) under the caller's `event_token`, `socket_poll_wait` waits at most an
+optional duration and fills `socket_events`, and each `socket_event` gives the token back with
+readable, writable and hang-up. Readiness there is level-triggered: the registry re-arms every source
+it reported when the next wait starts, so a source still ready is reported again, and a loop that
+reads or writes until the socket would block sees one event per change. Sockets go non-blocking with
+`tcp_stream_set_nonblocking`, `udp_set_nonblocking`, `unix_stream_set_nonblocking` and their
+listener and datagram forms; `tcp_connect_timeout` connects within a duration, and `…_take_error`
+reads (and clears) a socket's pending error.
 
 `std.http.server`'s `run_http_server_evented` is built on it: worker
 threads (default: the available parallelism) share one poller, an event hands a connection to one
@@ -522,11 +634,13 @@ other sockets.
 
 ## The interpreter
 
-`sultanc run` executes on one OS thread. Atomics run as plain read-modify-writes, and mutex,
-rwlock, condvar (notify), once, once-lock and `Arc` reads work and agree with native code;
-`tests/*/stdlib/behavior/sync_single_thread.sn` is a differential pair. `بدائي_استنسخ_خيط_نواة`
-and the closure-address intrinsics are reported as unsupported machine primitives, so spawning,
-`arc_strong_count` and channels (which count their ends with it) are not available there.
+`sultanc run` runs each thread of the program on a host thread of its own, in parallel
+([Interpreter](../internals/interpreter.md), "Threads and tasks"): on Linux and Android the host
+thread is the program's own `clone`, and on macOS and Windows libpthread or kernel32 start it from the
+program's C entry. Atomics are host atomic operations, so spawning, joining, scoped threads, the
+std.sync types, `arc_strong_count` and channels behave as in native code.
+`tests/*/stdlib/behavior/sync_single_thread.sn` is a differential pair over the single-thread
+behavior of mutex, rwlock, condvar (notify), once, once-lock and `Arc` reads.
 
 ## Verification
 
@@ -562,7 +676,8 @@ and `tests/*/language/threads/*.sn`.
 
 ## Limitations
 
-- Thread-locals, barriers and wait groups do not exist.
+- A thread-local variable's initializer is a static constant; the main thread's thread-local values are
+  not dropped.
 - The rwlock has no writer preference.
 - Channels notice an implicitly dropped end by polling, within 32 ms.
 - The sequential servers run one handler at a time: `run_http_server` serves its connections as

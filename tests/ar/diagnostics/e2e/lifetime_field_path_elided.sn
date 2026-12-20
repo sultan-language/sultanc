@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/en/diagnostics/e2e/lifetime_field_path_elided.sn
+// خرج-تشخيص-عربي: lifetime_field_path_elided.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_field_path_elided.en.stderr
+// الحقل الذي يسمي بنية لها معاملات فترات حياة يعطيها: `نافذة` وحدها تحذف `'a`،
+// ولا يجوز ذلك إلا في التوقيع؛ `خارج<'a> { ن: نافذة<'a> }`
+// (docs/ar/reference/ownership.md، «فترات الحياة»).
+بنية نافذة<'a> { الموضع: &'a عدد }
+بنية خارج { ن: نافذة }
+عرف الرئيسية(): عدد { أرجع 0; }

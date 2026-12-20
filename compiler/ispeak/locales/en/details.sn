@@ -43,7 +43,7 @@
     | مفتاح_صياغة.تسمية_أصل_النقل -> { أرجع «value moved here»; }
     | مفتاح_صياغة.تسمية_أصل_التحرير -> { أرجع «resource released here»; }
     | مفتاح_صياغة.تسمية_المالك_الأصلي -> { أرجع «original owner»; }
-    | مفتاح_صياغة.تسمية_استعارة_متعارضة -> { أرجع «conflicting borrow»; }
+    | مفتاح_صياغة.تسمية_استعارة_متعارضة -> { أرجع «borrowed here»; }
     | مفتاح_صياغة.تسمية_موضع_متوقع -> { أرجع «expected here»; }
     | مفتاح_صياغة.تسمية_اكتشاف_المحلل -> { أرجع «parser discovered the problem here»; }
     | مفتاح_صياغة.تسمية_هل_تقصد -> { أرجع «did you mean»; }
@@ -59,6 +59,11 @@
     | مفتاح_صياغة.تسمية_مضمن_من -> { أرجع «included from here»; }
     | مفتاح_صياغة.تسمية_تصريح_سابق -> { أرجع «previous declaration is here»; }
     | مفتاح_صياغة.تسمية_مصرح_هنا -> { أرجع «declared here»; }
+    | مفتاح_صياغة.تسمية_كتابة_مستعار -> { أرجع «assigned here while borrowed»; }
+    | مفتاح_صياغة.تسمية_نقل_مستعار -> { أرجع «moved here while borrowed»; }
+    | مفتاح_صياغة.تسمية_استعارة_ثانية -> { أرجع «borrowed again here»; }
+    | مفتاح_صياغة.تسمية_تغيير_مستعار -> { أرجع «changed here while borrowed»; }
+    | مفتاح_صياغة.تسمية_استخدام_لاحق_للاستعارة -> { أرجع «borrow later used here»; }
     | مفتاح_صياغة.تسمية_إصلاح_آلي -> { أرجع «machine-applicable»; }
     | مفتاح_صياغة.تسمية_إصلاح_بعناصر_نائبة -> { أرجع «has placeholders»; }
     | مفتاح_صياغة.تسمية_إصلاح_تقريبي -> { أرجع «may be incorrect»; }
@@ -74,12 +79,15 @@
     | مفتاح_صياغة.مساعدة_أضف_نوع_ناتج_دالة -> { أرجع «add a return type after `:` (for example, `i32`)»; }
     | مفتاح_صياغة.مساعدة_اجعل_التصريح_عاما -> { أرجع «declare the name `public` in its module to use it from another module»; }
     | مفتاح_صياغة.ملاحظة_التصريح_السابق -> { أرجع «the previous declaration is shown as related source»; }
+    | مفتاح_صياغة.ملاحظة_في_توسيع_مجمل -> { أرجع «in this expansion of the macro; its rule is shown as related source»; }
     | مفتاح_صياغة.مساعدة_ارفع_ميزانية_وقت_الترجمة -> { أرجع «raise the instruction budget with `--comptime-budget=N`, the environment variable `SULTANC_COMPTIME_BUDGET=N`, or `comptime_budget(N)` at the start of the compile-time block»; }
     | مفتاح_صياغة.مساعدة_انقل_الأثر_إلى_وقت_التشغيل -> { أرجع «compile-time code may only compute; move this operation to run time»; }
     | مفتاح_صياغة.مساعدة_اسم_مشابه_مرئي -> { أرجع «a name with a similar spelling is visible here»; }
     | مفتاح_صياغة.مساعدة_اربط_القيمة_المؤقتة_بتصريح -> { أرجع «bind the value to a local with `let` first, so it lives until the end of the block»; }
+    | مفتاح_صياغة.مساعدة_أضف_انقل_للإغلاق -> { أرجع «write `move` before `fn` so the closure takes what it captures by value»; }
     | مفتاح_صياغة.مساعدة_استورد_وحدة_تصرح_بالاسم -> { أرجع «this name is declared `public` in a standard library module that this module does not import; import that module»; }
     | مفتاح_صياغة.ملاحظة_خطأ_سي_غير_مترجم -> { أرجع «the C error that was not translated, with its code»; }
+    | مفتاح_صياغة.ملاحظة_مستبعد_بالتكوين -> { أرجع «an item with this name was removed by a false `cfg`; it is shown as related source»; }
     | مفتاح_صياغة.مساعدة_ابن_تنفيذيا_لمكتبة_ساكنة -> { أرجع «build an executable instead (`sultanc prog.sn -o prog -l…`), which links the archive, or install the shared form of the library»; }
     | مفتاح_صياغة.مساعدة_اجعل_التصريح_متغيرا -> { أرجع «declare the variable `mutable` to write to it»; }
     | مفتاح_صياغة.مساعدة_حول_القيمة_صراحة -> { أرجع «convert the value explicitly with `as`»; }

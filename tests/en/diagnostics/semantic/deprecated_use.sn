@@ -1,0 +1,39 @@
+// اختبار: قبول
+// تشخيص: SULTANC-DEPRECATED
+// نظير: tests/ar/diagnostics/semantic/deprecated_use.sn
+// خرج-تشخيص-عربي: deprecated_use.ar.stderr
+// خرج-تشخيص-إنجليزي: deprecated_use.en.stderr
+// `@@deprecated` on a function, a record, a module value and a method: every
+// use is a warning that names the version and the note when the attribute
+// gives them; the declaration itself, and a use inside the deprecated item,
+// are not, and the program builds.
+@@deprecated(since: "1.2", note: "use `add`")
+def old_add(a: int, b: int): int { return a + b; }
+
+def add(a: int, b: int): int { return a + b; }
+
+@@deprecated("use `Point`")
+struct OldPoint { x: int }
+
+@@deprecated
+let LIMIT: int = 3;
+
+struct Point { x: int }
+
+impl Point {
+    @@deprecated(note: "read `x`")
+    def peek(self: &Self): int { return self.x; }
+}
+
+@@deprecated
+def countdown(n: int): int {
+    if (n == 0) { return 0; };
+    return countdown(n - 1);
+}
+
+def main(): int {
+    let p: Point = { x: 4 };
+    let q: OldPoint = { x: 1 };
+    let f: fn(int, int): int = old_add;
+    return old_add(1, 1) + LIMIT + p.peek() + q.x + countdown(2) + f(0, 0) - 10 + add(0, 0);
+}

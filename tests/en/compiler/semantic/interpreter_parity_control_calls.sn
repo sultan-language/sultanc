@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/interpreter_parity_control_calls.sn
 def step(value: i32): i32 {
     return value * 2 + 1;
 }

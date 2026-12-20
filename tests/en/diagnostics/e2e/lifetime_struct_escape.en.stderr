@@ -1,0 +1,16 @@
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `v`. A reference outlives the value it points to.
+  --> tests/en/diagnostics/e2e/lifetime_struct_escape.sn:20:5..20:6
+    |
+ 20 |     };
+    |     ^
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_struct_escape.sn:18:9..18:24
+    |
+ 18 |         let b: int = 9;
+    |         ^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_struct_escape.sn:21:13..21:14
+    |
+ 21 |     return *v.at;
+    |             ^ invalid use
+    |

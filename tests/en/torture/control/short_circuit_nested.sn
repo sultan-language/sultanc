@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: control
+// نظير: tests/ar/torture/control/short_circuit_nested.sn
 def safe(flag: bool): bool {
     return flag && ((84 / 2) == 42);
 }

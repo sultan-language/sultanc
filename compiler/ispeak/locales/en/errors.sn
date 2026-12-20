@@ -12,6 +12,7 @@
 عام عرف نص_خطأ_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «`@@c_abi` needs an ordinary function with C-compatible parameters and result, called directly or by address through `c_function_address`»; }
 عام عرف نص_خطأ_حجة_موقع_المستدعي_صريحة(): نص { أرجع «this location is filled by the call: a `@@track_caller` function takes every argument but its last»; }
 عام عرف نص_خطأ_سمة_تصريح_غير_مدعومة(): نص { أرجع «this annotation cannot be applied: declaration decorator processing is not yet supported»; }
+عام عرف نص_خطأ_محلي_خيط_غير_صالح(): نص { أرجع «`@@thread_local` marks a module-level `let` that is not external and has no other annotation»; }
 
 عام عرف رسالة_خطأ_إنجليزية(المفتاح: معرف_تشخيص): نص {
     طابق المفتاح مع
@@ -108,6 +109,7 @@
     | معرف_تشخيص.سي_محرف_معرف_غير_صالح -> { أرجع «character not allowed in a C identifier»; }
     | معرف_تشخيص.سي_تعارض_اسم_متخطى -> { أرجع «C declaration skipped: its name is taken»; }
     | معرف_تشخيص.سي_ترويسة_مقروءة_غير_مترجمة -> { أرجع «a declaration of a header the import only reads was not translated»; }
+    | معرف_تشخيص.سي_جسم_دالة_غير_مترجم -> { أرجع «a function the header defines is not imported: its body was not compiled»; }
     | معرف_تشخيص.اشتقاق_جسون_نوع_حقل_غير_مدعوم -> { أرجع «`@@json` cannot derive this field type»; }
     | معرف_تشخيص.مكتبة_تفسير_ساكنة_فقط -> { أرجع «a static library cannot be loaded into a running program»; }
     | معرف_تشخيص.اعتمادية_جت_غير_محلولة -> { أرجع «git dependency is not resolved»; }
@@ -219,6 +221,7 @@
     | معرف_تشخيص.تنفيذ_يتيم_غير_مغطى -> { أرجع «a type parameter is uncovered before the first local type»; }
     | معرف_تشخيص.حد_مفقود -> { أرجع «an operation on a type parameter needs a bound that provides it»; }
     | معرف_تشخيص.مساواة_مرتبطة_غير_محققة -> { أرجع «an associated type is not the one a bound requires»; }
+    | معرف_تشخيص.نوع_إغلاق_غير_مطابق -> { أرجع «the closure's call kind is greater than the one expected»; }
     | معرف_تشخيص.تجاوز_عمق_القيود -> { أرجع «proving a bound did not finish within 64 steps»; }
     | معرف_تشخيص.قيمة_بلا_حجم -> { أرجع «a type that may have no size is used by value»; }
     | معرف_تشخيص.قيد_سمة_مجهولة -> { أرجع «a bound names no trait»; }
@@ -235,9 +238,14 @@
     | معرف_تشخيص.نسخ_مع_تحرير -> { أرجع «a type that owns memory cannot be `Copy`»; }
     | معرف_تشخيص.اشتقاق_مفقود -> { أرجع «a value is copied whose type does not implement `Copy`»; }
     | معرف_تشخيص.اشتقاق_مجهول -> { أرجع «this trait cannot be derived»; }
+    | معرف_تشخيص.اشتقاق_افتراضي_بلا_منشئ -> { أرجع «deriving Default on an enum needs exactly one unit variant marked @@default»; }
     | معرف_تشخيص.اشتقاق_عضو_غير_منفذ -> { أرجع «a member of the type does not implement the derived trait»; }
     | معرف_تشخيص.اشتقاق_يتطلب -> { أرجع «a derived trait requires another trait the type does not implement»; }
     | معرف_تشخيص.هدف_اشتقاق_غير_صالح -> { أرجع «`@@derive` applies to a struct or an enum»; }
+    | معرف_تشخيص.مجمل_بلا_قاعدة -> { أرجع «no rule of this macro matches the call»; }
+    | معرف_تشخيص.جزء_مجمل_غير_صالح -> { أرجع «these tokens are not the fragment the rule captures»; }
+    | معرف_تشخيص.حد_تكرار_مجمل -> { أرجع «macro expansions nest more than 128 levels deep»; }
+    | معرف_تشخيص.تعريف_مجمل_غير_صالح -> { أرجع «this macro rule cannot be expanded»; }
     | معرف_تشخيص.ديناميكي_غير_آمن -> { أرجع «the trait cannot be used as `dyn`»; }
     | معرف_تشخيص.ديناميكي_مرتبط_غير_محدد -> { أرجع «a `dyn` type does not give an associated type of its trait»; }
     | معرف_تشخيص.ديناميكي_بالقيمة -> { أرجع «a `dyn` type or `str` has no size»; }
@@ -257,6 +265,11 @@
     | معرف_تشخيص.لكل_غير_قابل_للتكرار -> { أرجع «a value is iterated whose type implements neither `IntoIterator` nor `Iterator`»; }
     | معرف_تشخيص.لكل_نص_مباشر -> { أرجع «text is iterated through `s.chars()` or `s.bytes()`»; }
     | معرف_تشخيص.نمط_لكل_غير_صالح -> { أرجع «a `for` pattern is a name, `_` or a tuple of them»; }
+    | معرف_تشخيص.مسند_تكوين_غير_معروف -> { أرجع «unknown configuration predicate: expected `all`, `any` or `not`»; }
+    | معرف_تشخيص.مسند_تكوين_مشوه -> { أرجع «malformed configuration predicate»; }
+    | معرف_تشخيص.إزالة_تعبير_غير_مدعومة -> { أرجع «a false `cfg` cannot remove an expression in this position»; }
+    | معرف_تشخيص.اختيار_تكوين_بلا_ذراع -> { أرجع «no arm of this `cfg_select!` holds»; }
+    | معرف_تشخيص.تكوين_غير_متوقع -> { أرجع «unexpected configuration name or value»; }
     | معرف_تشخيص.نمط_لكل_عبر_مرجع -> { أرجع «a tuple pattern takes apart items that are references»; }
     | معرف_تشخيص.حدا_مدى_مختلفان -> { أرجع «the two ends of a range have different types»; }
     | معرف_تشخيص.حرفي_عامل_ملتبس -> { أرجع «a literal operand could be of more than one type here»; }
@@ -267,6 +280,7 @@
     | معرف_تشخيص.مورد_محرر -> { أرجع «resource was already released»; }
     | معرف_تشخيص.تعارض_استعارة -> { أرجع «borrow conflict»; }
     | معرف_تشخيص.هروب_مرجع -> { أرجع «reference escapes its valid scope»; }
+    | معرف_تشخيص.هروب_إغلاق -> { أرجع «closure outlives a local it borrows»; }
     | معرف_تشخيص.التقاط_خيط_مؤشر_خام -> { أرجع «a closure sent to another thread captures a raw pointer»; }
     | معرف_تشخيص.التقاط_خيط_مرجع -> { أرجع «a closure sent to another thread captures a borrowed reference»; }
     | معرف_تشخيص.التقاط_خيط_مشترك_غير_ذري -> { أرجع «a closure sent to another thread shares a writable module variable without synchronization»; }
@@ -300,6 +314,7 @@
     | معرف_تشخيص.رمز_إل_إل_في_إم_غير_محلول -> { أرجع نص_خطأ_رمز_إل_إل_في_إم_غير_محلول(); }
     | معرف_تشخيص.فشل_وقت_الترجمة_مطلوب -> { أرجع نص_خطأ_فشل_وقت_الترجمة_مطلوب(); }
     | معرف_تشخيص.سمة_تصريح_غير_مدعومة -> { أرجع نص_خطأ_سمة_تصريح_غير_مدعومة(); }
+    | معرف_تشخيص.محلي_خيط_غير_صالح -> { أرجع نص_خطأ_محلي_خيط_غير_صالح(); }
     | معرف_تشخيص.توقيع_يتتبع_المستدعي_غير_صالح -> { أرجع نص_خطأ_توقيع_يتتبع_المستدعي_غير_صالح(); }
     | معرف_تشخيص.استعمال_اتفاقية_سي_غير_صالح -> { أرجع نص_خطأ_استعمال_اتفاقية_سي_غير_صالح(); }
     | معرف_تشخيص.حجة_موقع_المستدعي_صريحة -> { أرجع نص_خطأ_حجة_موقع_المستدعي_صريحة(); }
@@ -345,6 +360,14 @@
     | معرف_تشخيص.نقل_من_ذي_إسقاط -> { أرجع «a member cannot be moved out of a value whose type implements `Drop`»; }
     | معرف_تشخيص.سمة_تلقائية_محجوزة -> { أرجع «`auto trait` is reserved to core»; }
     | معرف_تشخيص.عالمي_متغير_خارج_الخطر -> { أرجع «a writable module variable is used outside `unsafe`»; }
+    | معرف_تشخيص.ناتج_مطلوب_غير_مستعمل -> { أرجع «the result of a `@@must_use` function or value of a `@@must_use` type is discarded»; }
+    | معرف_تشخيص.استعمال_مهمل -> { أرجع «a `@@deprecated` item is used»; }
+    | معرف_تشخيص.لائحة_مجهولة -> { أرجع «an `@@allow` names a lint that does not exist»; }
+    | معرف_تشخيص.فترة_حياة_مفقودة -> { أرجع «missing lifetime»; }
+    | معرف_تشخيص.فترة_حياة_غير_معلنة -> { أرجع «use of an undeclared lifetime»; }
+    | معرف_تشخيص.فترة_حياة_قصيرة -> { أرجع «lifetime may not live long enough»; }
+    | معرف_تشخيص.مرجع_حقل_معبأ -> { أرجع «a reference to a field of a packed record may be misaligned»; }
+    | معرف_تشخيص.سمة_مدمجة_غير_صالحة -> { أرجع «this built-in attribute does not apply to this declaration, or its arguments are not valid»; }
     | معرف_تشخيص.خيط_نطاق_هارب -> { أرجع «a scope's handle leaves the `scope` call»; }
 }
 

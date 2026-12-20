@@ -1,4 +1,5 @@
-def bad(): & i32 {
+// نظير: tests/ar/diagnostics/semantic/lifetime_escape.sn
+def bad(): &'static i32 {
     let value: i32 = 42;
     return &value;
 }

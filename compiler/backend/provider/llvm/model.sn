@@ -51,7 +51,10 @@
 عام بنية قيد_عام_إل_إل_في_إم {
     المعرف: معرف_عام_مسير,
     القيمة: مرجع_قيمة_إل_إل_في_إم,
-    النوع: معرف_نوع
+    النوع: معرف_نوع,
+    // LLVM's thread_local is set on it (module.sn): its address is the
+    // calling thread's (llvm.threadlocal.address), not a constant.
+    محلي_الخيط: منطقي
 }
 
 عام بنية حالة_دالة_إل_إل_في_إم {
@@ -65,7 +68,11 @@
     عنوان_الناتج_غير_المباشر: اختياري مرجع_قيمة_إل_إل_في_إم,
     // مخازن_ثابتة_للنداء_مسير (compiler/msir/transformations/scalar/memory_copy_optimizer.sn): the values a
     // hidden reference may pass by the address of their own storage.
-    الثابتة: متجه منطقي
+    الثابتة: متجه منطقي,
+    // By MSIR value: the alignment an address in a packed structure is
+    // known to have, below its pointee's own (0: its own), which the loads
+    // and stores through it carry (محاذاة_عنوان_عنصر_مسير).
+    محاذيات_العناوين: متجه ط32
 }
 
 @@اشتق(نسخ، استنساخ)

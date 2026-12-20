@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CLOSURE-ESCAPE
+// نظير: tests/ar/language/closures/reject_return_borrowing_closure.sn
+// A closure that borrows a local cannot be returned past it; `move` would
+// take the string by value.
+def make(): fn(): int {
+    let s: string = "abc";
+    return fn(): int -> length(s) as int;
+}
+def main(): int { return make()(); }

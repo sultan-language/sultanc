@@ -1,0 +1,45 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: statements.formatted
+// نظير: tests/ar/format/cases/statements.sn
+// Every statement: declarations, a tuple taken apart, assignment, calls,
+// if chains, while, both for loops, match, break, continue, return, unsafe
+// and compile-time blocks, nested blocks.
+import std.io.println;
+
+def classify(n:int):string{
+if(n<0){return "negative";}else if(n==0){return "zero";}else{return "positive";};
+}
+
+def main():int{
+let total:mutable int=0;
+let v:vector int=[1,2,3,4];
+let (a,(b,_)):(int,(int,int))=(1,(2,3));
+let later:int;
+later:=a+b;
+total:=total+later;
+println(&classify(total));
+while(total<100){
+total:=total*2;
+if(total==12){continue;};
+if(total>50){break;}
+}
+for(let i:mutable int=0;i<length(v);i:=i+1){total:=total+v[i];}
+for x in &v{
+total:=total-*x;
+}
+match total with
+|0->{total:=1;}
+|n if n>10->{
+total:=n-10;
+}
+|_->{ };
+unsafe{let p:*int=(&total) as *int;}
+let k:int=comptime{6*7};
+if(k>0){
+if(k<100){
+let inner:int=k;
+total:=total+inner;
+};
+};
+return total;
+}

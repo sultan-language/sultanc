@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `s`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/e2e/payload_move_uses.sn:24:23..24:24
+    |
+ 24 |     return take_shape(s);
+    |                       ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:20:5..20:27
+    |
+ 20 |     let s: shape = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:22:17..22:18
+    |
+ 22 |     | shape.two(x, _) -> { let n: int = take(x); }
+    |                 ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `s`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/e2e/payload_move_uses.sn:32:11..32:12
+    |
+ 32 |     match s with
+    |           ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:28:5..28:27
+    |
+ 28 |     let s: shape = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:30:17..30:18
+    |
+ 30 |     | shape.two(x, _) -> { let n: int = take(x); }
+    |                 ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `h`. The value is used whole after a part of it was moved out.
+  --> tests/en/diagnostics/e2e/payload_move_uses.sn:42:11..42:12
+    |
+ 42 |     match h with
+    |           ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:38:5..38:68
+    |
+ 38 |     let h: holder = { inner: make(), other: { id: 3, name: "c" } };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/payload_move_uses.sn:40:26..40:27
+    |
+ 40 |     | { inner: shape.two(x, _), other: _ } -> { let n: int = take(x); }
+    |                          ^ value moved here
+    |

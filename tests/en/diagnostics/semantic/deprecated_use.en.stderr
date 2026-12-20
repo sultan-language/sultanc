@@ -1,0 +1,41 @@
+warning[SULTANC-DEPRECATED]: use of deprecated `OldPoint`: use `Point`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:36:12..36:20
+    |
+ 36 |     let q: OldPoint = { x: 1 };
+    |            ^^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `old_add` since 1.2: use `add`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:37:32..37:39
+    |
+ 37 |     let f: fn(int, int): int = old_add;
+    |                                ^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `old_add` since 1.2: use `add`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:38:12..38:19
+    |
+ 38 |     return old_add(1, 1) + LIMIT + p.peek() + q.x + countdown(2) + f(0, 0) - 10 + add(0, 0);
+    |            ^^^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `LIMIT`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:38:28..38:33
+    |
+ 38 |     return old_add(1, 1) + LIMIT + p.peek() + q.x + countdown(2) + f(0, 0) - 10 + add(0, 0);
+    |                            ^^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `peek`: read `x`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:38:38..38:42
+    |
+ 38 |     return old_add(1, 1) + LIMIT + p.peek() + q.x + countdown(2) + f(0, 0) - 10 + add(0, 0);
+    |                                      ^^^^
+    |
+
+warning[SULTANC-DEPRECATED]: use of deprecated `countdown`
+  --> tests/en/diagnostics/semantic/deprecated_use.sn:38:53..38:62
+    |
+ 38 |     return old_add(1, 1) + LIMIT + p.peek() + q.x + countdown(2) + f(0, 0) - 10 + add(0, 0);
+    |                                                     ^^^^^^^^^
+    |

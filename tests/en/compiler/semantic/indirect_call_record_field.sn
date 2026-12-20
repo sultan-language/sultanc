@@ -2,6 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/indirect_call_record_field.sn
 struct Holder { callback: fn(i32): i32 }
 
 def twice(x: i32): i32 {

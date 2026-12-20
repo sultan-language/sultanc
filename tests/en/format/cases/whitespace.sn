@@ -1,0 +1,28 @@
+
+
+	  
+// اختبار: تنسيق
+// تنسيق-متوقع: whitespace.formatted
+// نظير: tests/ar/format/cases/whitespace.sn
+// Whitespace the layout replaces: blank lines and spaces before the first
+// line, tab indentation, tabs and runs of spaces between tokens, spaces at
+// the end of lines, blank lines inside a block and after the last line.   
+
+import	std.io.println;   
+
+
+
+def	main():	int	{
+	let	x:  int	=  1;	
+		let y: int = x	+	2;	// a comment after a tab
+
+
+
+	if (y > 2) {
+			return	y - 3;   
+	};
+	return 1;
+}
+	
+
+   

@@ -24,6 +24,7 @@
 استورد compiler.interpreter.interpreter;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.format.command;
+استورد compiler.frontend.conditional.configuration;
 
 // Driver-level models only. CLI syntax, rendering and compiler execution stay
 // in their canonical owners.
@@ -94,6 +95,13 @@
     // cache (compile_cache.sn); SULTANC_CACHE=off does the same for every
     // compilation.
     بلا_خزن: منطقي,
+    // --cfg NAME, --cfg 'NAME="VALUE"': options `@@cfg` predicates see set
+    // (frontend/conditional/configuration.sn); Supax passes each enabled
+    // feature as --cfg 'feature="NAME"'.
+    التكوينات: متجه خيار_تكوين,
+    // --check-cfg 'cfg(NAME, values(...))': names and values the compilation
+    // expects besides the target's and the command line's.
+    التكوينات_المعلنة: متجه تكوين_متوقع,
     // --msir-lang=ar: --emit=msir writes the program's text in Arabic
     // (msir/intermediate_representation/assembly_vocabulary.sn); English
     // otherwise. A .msir file is read in either.
@@ -111,6 +119,8 @@
         ميزانية_وقت_الترجمة: 0,
         رسم_الحزم: «»,
         بلا_خزن: خطأ,
+        التكوينات: [],
+        التكوينات_المعلنة: [],
         مسير_بالعربية: خطأ
     };
     أرجع الناتج;
@@ -137,6 +147,8 @@
         ميزانية_وقت_الترجمة: (*الإعداد).ميزانية_وقت_الترجمة,
         رسم_الحزم: انسخ_نص(&(*الإعداد).رسم_الحزم),
         بلا_خزن: (*الإعداد).بلا_خزن,
+        التكوينات: استنسخ(&(*الإعداد).التكوينات),
+        التكوينات_المعلنة: استنسخ(&(*الإعداد).التكوينات_المعلنة),
         مسير_بالعربية: (*الإعداد).مسير_بالعربية
     };
     أرجع الناتج;
@@ -230,7 +242,7 @@
 
 // A library `run` or `interpret` loads into the running program: an -l the
 // command line named, resolved as a build resolves it
-// (process_driver.sn حل_مكتبات_تحميل_تفسير_عملية).
+// (compiler_driver.sn حل_مكتبات_تحميل_تفسير_عملية).
 عام بنية مكتبة_تحميل_تفسير {
     // The -l name as given («sqlite3»), for the loader's diagnostics.
     الاسم: نص,
@@ -250,11 +262,15 @@
 }
 
 عام تعداد طلب_تجميع_مترجم {
-    // `check` for a registered target: target guards select its declarations.
+    // `check` for a registered target: `@@cfg` selects its declarations.
     تحقق بنوع معرف_هدف,
-    // The libraries to load, in command-line order (none without -l), and
+    // `expand`: `check`, then the root source's text as its macro
+    // expansion left it (frontend/macros/expansion.sn).
+    توسيع بنوع معرف_هدف,
+    // The -l libraries to load, in command-line order (none without -l),
+    // the -L directories the link clauses' libraries are searched in, and
     // how a failure during the run is written.
-    تفسير بنوع (معرف_هدف, متجه مكتبة_تحميل_تفسير, عرض_فشل_تفسير, وضع_اختبار_تفسير),
+    تفسير بنوع (معرف_هدف, متجه مكتبة_تحميل_تفسير, متجه نص, عرض_فشل_تفسير, وضع_اختبار_تفسير),
     // The last field asks for target assembly text or LLVM IR instead of an object.
     كائن بنوع (معرف_هدف, هوية_مزود_خلفية, نص_مخرج_كائن_مترجم),
     // The link inputs (files, the -l libraries already resolved), the -L
@@ -297,6 +313,8 @@
 
 عام تعداد نتيجة_تجميع_مترجم {
     تحقق_مكتمل,
+    // `expand`: the root source's text after its macros are expanded.
+    توسيع_مكتمل بنوع نص,
     نتيجة_تفسير بنوع نتيجة_تفسير_مسير,
     // `run` of a program with imported C translation units: their code
     // exists only as compiled C, so the program runs as an executable.
@@ -353,6 +371,8 @@
     // The last field is the -O level: compile-time evaluation runs the
     // functions the optimization pipeline gives it at that level.
     تحقق بنوع (نص, متجه نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية, مستوى_تحسين_مزود_إل_إل_في_إم),
+    // `expand`: prints the source with its macros expanded.
+    توسيع بنوع (نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية),
     // The -l library names and -L search directories, as for تجميع, then
     // the -O level: the interpreters run the program the optimization
     // pipeline gives them at that level.

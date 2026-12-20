@@ -1,0 +1,10 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/language/macros/generator_function.sn
+// يحل ناتج مولد النداء محل النداء.
+استورد "modules/double.sn";
+
+عرف الرئيسية(): عدد {
+    أرجع ضاعف!(20 + 1);
+}

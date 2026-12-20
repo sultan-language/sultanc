@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: collections
+// نظير: tests/ar/torture/collections/vector_record_mix.sn
 struct Bucket { values: vector int }
 
 def sum(bucket: Bucket): int {

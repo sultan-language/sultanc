@@ -1,0 +1,84 @@
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`n`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/safety/borrow_conflict_spans.sn:19:5..19:6
+    |
+ 19 |     n := 2;
+    |     ^ أُسند إليه هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:18:19..18:21
+    |
+ 18 |     let r: &int = &n;
+    |                   ^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:20:13..20:14
+    |
+ 20 |     return *r;
+    |             ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`s`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/safety/borrow_conflict_spans.sn:26:21..26:22
+    |
+ 26 |     let t: string = s;
+    |                     ^ نُقل هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:25:22..25:24
+    |
+ 25 |     let r: &string = &s;
+    |                      ^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:27:20..27:21
+    |
+ 27 |     return length(*r) as int;
+    |                    ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`n`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/safety/borrow_conflict_spans.sn:33:10..33:20
+    |
+ 33 |     bump(&mutable n);
+    |          ^^^^^^^^^^ استُعير مرة أخرى هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:32:19..32:21
+    |
+ 32 |     let r: &int = &n;
+    |                   ^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:34:13..34:14
+    |
+ 34 |     return *r;
+    |             ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`v`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/safety/borrow_conflict_spans.sn:40:12..40:13
+    |
+ 40 |     append(v, 2);
+    |            ^ غُيّر هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:39:19..39:24
+    |
+ 39 |     let r: &int = &v[0];
+    |                   ^^^^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:41:13..41:14
+    |
+ 41 |     return *r;
+    |             ^ تُستخدم الاستعارة لاحقا هنا
+    |
+
+خطأ[SULTANC-BORROW-CONFLICT]: تعارض استعارة — القيمة ذات الاستعارة المتعارضة هي ⁨`p`⁩. القيمة مستعارة للقراءة، لذا لا يمكن تغييرها أو نقلها أو استعارتها استعارة متغيرة ما دامت تلك الاستعارة حية.
+  --> tests/en/diagnostics/safety/borrow_conflict_spans.sn:47:26..47:27
+    |
+ 47 |     let n: int = consume(p);
+    |                          ^ نُقل هنا وهو مستعار
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:46:26..46:57
+    |
+ 46 |     let get: fn(): int = fn(): int -> length(p.a) as int;
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ استُعير هنا
+    |
+  ::: tests/en/diagnostics/safety/borrow_conflict_spans.sn:48:12..48:15
+    |
+ 48 |     return get() + n;
+    |            ^^^ تُستخدم الاستعارة لاحقا هنا
+    |

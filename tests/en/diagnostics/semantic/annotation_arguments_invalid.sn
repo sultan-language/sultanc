@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/ar/diagnostics/semantic/annotation_arguments_invalid.sn
+// خرج-تشخيص-عربي: annotation_arguments_invalid.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_arguments_invalid.en.stderr
+// A built-in attribute with arguments it does not take is an error:
+// `@@inline` takes no argument, `always` or `never`.
+@@inline(sometimes)
+def small(): int { return 2; }
+
+def main(): int {
+    return small() - 2;
+}

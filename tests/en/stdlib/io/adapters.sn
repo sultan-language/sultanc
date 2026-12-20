@@ -86,7 +86,7 @@ def main(): int {
     match open_read(&a_path) with | option.none -> { return 4; } | option.some(h) -> { a := h; };
     let limited: mutable take_reader<file_handle> = take(a, file_handle_read, 9000);
     let first: vector u8;
-    match take_read_to_end(&mutable limited) with
+    match read_to_end(&limited, take_read<file_handle>, 0) with
     | result.err(_) -> { return 5; }
     | result.ok(got) -> { first := got; };
     if (length(first) != 9000 || take_limit(&limited) != 0) { return 6; };
@@ -97,7 +97,7 @@ def main(): int {
     | _ -> { return 8; };
     take_set_limit(&mutable limited, 5000);
     let second: vector u8;
-    match take_read_to_end(&mutable limited) with
+    match read_to_end(&limited, take_read<file_handle>, 0) with
     | result.err(_) -> { return 9; }
     | result.ok(got) -> { second := got; };
     if (length(second) != 1000 || second[0] != a_bytes[9000]) { return 10; };

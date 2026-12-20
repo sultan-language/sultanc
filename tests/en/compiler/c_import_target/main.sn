@@ -13,18 +13,26 @@
 // aarch64-windows-msvc and i686-linux-gnu.
 import "target.h";
 
-if (target.triple == "aarch64-apple-darwin") {
-    def expected_platform(): i32 { return 1; }
-    def expected_probe(): i32 { return 24; }
-}
-if (target.triple == "x86_64-unknown-linux-gnu") {
-    def expected_platform(): i32 { return 3; }
-    def expected_probe(): i32 { return 24; }
-}
-if (target.triple != "aarch64-apple-darwin" && target.triple != "x86_64-unknown-linux-gnu") {
-    def expected_platform(): i32 { return PLATFORM; }
-    def expected_probe(): i32 { return PROBE_BYTES; }
-}
+@@cfg(all(target_os = "macos", target_arch = "aarch64"))
+def expected_platform(): i32 { return 1; }
+@@cfg(all(target_os = "macos", target_arch = "aarch64"))
+def expected_probe(): i32 { return 24; }
+
+@@cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))
+def expected_platform(): i32 { return 3; }
+@@cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))
+def expected_probe(): i32 { return 24; }
+
+@@cfg(not(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")
+)))
+def expected_platform(): i32 { return PLATFORM; }
+@@cfg(not(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")
+)))
+def expected_probe(): i32 { return PROBE_BYTES; }
 
 def main(): int {
     if (PLATFORM != expected_platform() || PLATFORM == 0) { return 1; };

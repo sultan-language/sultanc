@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/reject_string_oob.sn
 def main(): u8 {
     let text: string = "*";
     return text[1];

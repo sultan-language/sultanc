@@ -1,0 +1,6 @@
+خطأ[SULTANC-LIFETIME-UNDECLARED]: استعمال فترة حياة غير معلنة
+  --> tests/en/diagnostics/e2e/lifetime_struct_undeclared.sn:8:24..8:26
+   |
+ 8 | struct view<'a> { at: &'b int }
+   |                        ^^
+   |

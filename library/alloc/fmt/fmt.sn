@@ -38,11 +38,11 @@ module fmt { ar: تنسيق };
 
 // ---- Public types --------------------------------------------------------
 
-// One argument. Text and vectors are borrowed: formatting copies nothing.
+// One argument. Text and vectors are borrowed, for `'a`: formatting copies nothing.
 // A named argument owns its name, so an argument moves; `clone` copies one
 // for a second call.
 @@اشتق(استنساخ)
-عام تعداد قيمة_تنسيق {
+عام تعداد قيمة_تنسيق<'a> {
     عدد بنوع عدد,
     طبيعي بنوع طبيعي,
     ص8 بنوع ص8,
@@ -57,26 +57,26 @@ module fmt { ar: تنسيق };
     ع64 بنوع ع64,
     منطقي بنوع منطقي,
     حرف بنوع حرف,
-    نص بنوع &نصي,
-    بايتات بنوع &متجه ط8,
-    أعداد بنوع &متجه عدد,
-    نصوص بنوع &متجه نص,
-    قائمة بنوع &متجه قيمة_تنسيق,
+    نص بنوع &'a نصي,
+    بايتات بنوع &'a متجه ط8,
+    أعداد بنوع &'a متجه عدد,
+    نصوص بنوع &'a متجه نص,
+    قائمة بنوع &'a متجه قيمة_تنسيق<'a>,
     مخصص بنوع دالة(&متغير منسق): نتيجة طبيعي, خطأ_تنسيق,
     // Last, so the compile-time check's kind numbers of the others stay.
     ص128 بنوع ص128,
     ط128 بنوع ط128,
     // A borrowed value written through its Debug impl (`{:?}`, `{:#?}`) or
     // its Display impl (`{}`): `fmt_arg.debug(&x)`, `fmt_arg.display(&x)`.
-    بتصحيح بنوع &ديناميكي تصحيح,
-    بعرض بنوع &ديناميكي عرض,
+    بتصحيح بنوع &'a ديناميكي تصحيح,
+    بعرض بنوع &'a ديناميكي عرض,
     // An argument a placeholder names (`{name}`, `{:w$}`): its name and its
     // value, made by `fmt_arg.named(name, value)` (قيمة_تنسيق.مسمى) and by
     // the compiler for a captured local (`{x}`, docs/en/reference/formatting.md).
-    بمسمى بنوع (نص, صندوق قيمة_تنسيق),
+    بمسمى بنوع (نص, صندوق قيمة_تنسيق<'a>),
     // A captured value placeholders write both ways (`{x} {x:?}`): its
     // Display impl and its Debug impl.
-    بعرض_وتصحيح بنوع (&ديناميكي عرض, &ديناميكي تصحيح),
+    بعرض_وتصحيح بنوع (&'a ديناميكي عرض, &'a ديناميكي تصحيح),
 }
 
 // A format-string or formatting error. Offsets are byte offsets into the

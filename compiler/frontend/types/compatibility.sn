@@ -6,6 +6,7 @@
 استورد compiler.runtime.wide_integer;
 
 استورد compiler.frontend.types.type_context;
+استورد compiler.frontend.types.call_traits;
 // Compatibility and conversion policy operates only on canonical Type IDs.
 // Parsing spellings and target ABI/layout are deliberately outside this layer.
 عرف نوع_بدائي_عند(
@@ -777,8 +778,9 @@
 
 // A function value of Type المصدر where Type الهدف is expected, when both
 // are function types with the same parameters and result and differ only in
-// their auto traits: the auto traits الهدف names that المصدر does not
-// (empty when the conversion only drops some). لا_شيء for any other pair.
+// their auto traits and call kinds, the source's kind no greater than the
+// target's: the auto traits الهدف names that المصدر does not (empty when
+// the conversion only drops some). لا_شيء for any other pair.
 عام عرف سمات_تحويل_دالة_تلقائي(
     سجل_الأنواع: &سجل_أنواع,
     المصدر: معرف_نوع,
@@ -806,10 +808,15 @@
                             && !هل_مرجع_نص_كعرض(سجل_الأنواع, معاملات_ب[ف], معاملات_أ[ف])) { أرجع اختياري.لا_شيء(); };
                         ف := ف + 1;
                     }
+                    // A value of a call kind converts to a type of the same or
+                    // a greater one (types/call_traits.sn): an `Fn` is an `FnMut`.
+                    إذا (نوع_استدعاء_سمات(سجل_الأنواع, &سمات_أ) > نوع_استدعاء_سمات(سجل_الأنواع, &سمات_ب)) {
+                        أرجع اختياري.لا_شيء();
+                    };
                     ليكن الناقصة: متغير متجه معرف_رمز = [];
                     ف := 0;
                     طالما (ف < (الطول(سمات_ب) مثل طبيعي)) {
-                        ليكن موجودة: متغير منطقي = خطأ;
+                        ليكن موجودة: متغير منطقي = هل_سمة_استدعاء(سجل_الأنواع, سمات_ب[ف]);
                         ليكن ع: متغير طبيعي = 0;
                         طالما (ع < (الطول(سمات_أ) مثل طبيعي)) {
                             إذا (معرفا_رمز_متساويان(سمات_أ[ع], سمات_ب[ف])) { موجودة := صواب; };

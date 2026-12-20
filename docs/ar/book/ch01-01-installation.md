@@ -10,18 +10,22 @@
 > **الأوامر في هذا الكتاب.** السطر الذي يبدأ بـ `$` أمر تكتبه في الطرفية، دون `$`. والأسطر التي بلا `$` هي ما يطبعه
 > الأمر.
 
-وللبناء طريقان، ويحدد نظامك أيهما تستخدم:
+ويحدد نظامك ما تحتاجه:
 
 | نظامك | الطريق | ما تحتاجه |
 | --- | --- | --- |
-| لينكس على x86_64 | seed الـ WebAssembly | ‏Git ومترجم C |
-| ماك على Apple silicon (‏M1 وما بعده) | seed الـ WebAssembly | ‏Git ومترجم C |
-| ويندوز، ولينكس على ARM، وماك على Intel | أرشيف إصدار، أو مترجم مبني بالترجمة المتقاطعة على لينكس x86_64 أو Apple silicon | ‏LLVM من 19 إلى 23 على الجهاز الذي يبنيه |
+| لينكس على x86_64 أو ARM64 | seed الـ WebAssembly | ‏Git ومترجم C |
+| ماك على Apple silicon (‏M1 وما بعده) أو Intel | seed الـ WebAssembly | ‏Git ومترجم C |
+| ويندوز على x64 أو ARM64 | seed الـ WebAssembly | ‏Git ومترجم C ‏(MSVC) |
+| أي نظام آخر | seed الـ WebAssembly، ثم مترجم بخلفية LLVM | ‏Git ومترجم C و‏LLVM من 19 إلى 23 |
 
-والفرق بينهما هو الـ backend: الجزء من المترجم الذي ينتج شيفرة الآلة. فللسلطان backend خاص به اسمه Native، يعمل على لينكس
-x86_64 وماك Apple silicon. وعلى كل نظام آخر ينتج المترجم الشيفرة عبر LLVM، فيجب تثبيت LLVM قبل البناء.
+والفرق هو الـ backend: الجزء من المترجم الذي ينتج شيفرة الآلة. فللسلطان backend خاص به اسمه Native، يعمل على لينكس
+وماك وويندوز على x86_64 وARM64. وعلى أي نظام آخر ينتج المترجم الشيفرة عبر LLVM، فيجب تثبيت LLVM قبل البناء.
 
-## لينكس (x86_64)
+والمترجمات التي يبنيها ماك على Intel وويندوز لأنفسها لم تُشغَّل على تلك الأنظمة بعد؛ وستكون مشغّلات التكامل المستمر
+للمشروع أول تشغيل لها.
+
+## لينكس (x86_64 وARM64)
 
 ثبّت الأدوات بمدير الحزم في توزيعتك:
 
@@ -58,7 +62,7 @@ $ cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap
 ولفحص المترجم، يبنيه `./build.sh verify` ثم يبنيه مرة أخرى بنفسه، ويشترط أن يتطابق الاثنان (و`./build-bootstrap --verify`
 بلا shell). وأوامر المشرفين (`./build.sh seed-update` و`seed-check` و`chain`) في [الإقلاع الذاتي](../internals/bootstrap.md).
 
-## ماك (Apple silicon)
+## ماك (Apple silicon وIntel)
 
 يأتي مترجم C مع أدوات سطر الأوامر من Apple:
 
@@ -74,24 +78,28 @@ $ cd sultanc
 $ ./build.sh
 ```
 
-## ويندوز وكل نظام آخر
+## ويندوز (x64 وARM64)
 
-لا backend أصليًا لهذه الأنظمة. ويظل `./build.sh` (أو `build-bootstrap`، الذي لا يحتاج إلا مترجم C، وعلى ويندوز أيضًا)
-ينتهي بـ `build/sultanc`، لكنه هناك مترجم الـ seed: يعمل على نظامك ولا يولّد الشيفرة إلا لـ x86_64-linux وarm64-darwin
-وwasm32-wasi، ويقول البناء ذلك في سطر واحد.
+يحتاج `build.sh` إلى shell من نوع POSIX، فيبني ملف C الواحد المترجمَ على ويندوز. افتح موجّه أوامر المطورين في Visual
+Studio (فهو يضع `cl` في `PATH`)، وانسخ المستودع وابنِ:
 
-أما مترجم هذه الأنظمة نفسها فيُبنى على لينكس x86_64 أو Apple silicon: يبنيه بالترجمة المتقاطعة مترجمٌ بخلفية LLVM من
-البذرة. وهكذا تُصنع أرشيفات الإصدار للينكس على ARM وماك على Intel وويندوز، فأبسط طريق تثبيت إصدار
-(`curl -fsSL https://sultanc.dev/install.sh | sh`). ولتبنيه بنفسك، على لينكس x86_64 أو Apple silicon مع LLVM من 19 إلى 23:
-
-```console
-$ ./build.sh --enable-llvm
-$ ./build.sh --target=x86_64-windows-msvc --backend=llvm --with=build/sultanc
+```bat
+> git clone https://github.com/sultan-language/sultanc.git
+> cd sultanc
+> cl /Fe:build-bootstrap.exe bootstrap-wasm/bootstrap.c
+> build-bootstrap.exe --cc=cl
 ```
 
-ويضع الأمر الثاني مترجم النظام الآخر (هنا ويندوز) في `build/cross/`؛ والأهداف هي `aarch64-linux-gnu` و`x86_64-darwin`
-و`x86_64-windows-msvc`. وهو لا يحوي إلا الـ backend الأصلي، ويبني به البرامج لنظامه. انسخه مع مجلد `library/` من
-المستودع إلى ذلك النظام.
+والمترجم هو `build\sultanc.exe`.
+
+## كل نظام آخر
+
+لا backend أصليًا لهذه الأنظمة. ويظل `./build.sh` (أو `build-bootstrap`، الذي لا يحتاج إلا مترجم C) ينتهي بـ
+`build/sultanc`، لكنه هناك مترجم الـ seed: يعمل على نظامك ولا يولّد الشيفرة إلا للأهداف الأصلية الستة ولـ wasm32-wasi،
+ويقول البناء ذلك في سطر واحد.
+
+والمترجم الذي يولّد الشيفرة لهذا النظام نفسه يمرّ عبر LLVM؛ ويصف [الإقلاع الذاتي](../internals/bootstrap.md#المضيفات)
+طريقة بنائه.
 
 ## النتيجة
 

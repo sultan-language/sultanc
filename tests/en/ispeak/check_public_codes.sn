@@ -99,6 +99,7 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-OWNERSHIP-RESOURCE-RELEASED");
     append(result, "SULTANC-BORROW-CONFLICT");
     append(result, "SULTANC-BORROW-REFERENCE-ESCAPE");
+    append(result, "SULTANC-BORROW-CLOSURE-ESCAPE");
     append(result, "SULTANC-SAFETY-UNSAFE-OPERATION");
     append(result, "SULTANC-THREAD-CAPTURE-RAW-POINTER");
     append(result, "SULTANC-THREAD-CAPTURE-REFERENCE");
@@ -213,6 +214,7 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-C-INVALID-IDENTIFIER-CHARACTER");
     append(result, "SULTANC-C-NAME-CONFLICT-SKIPPED");
     append(result, "SULTANC-C-READ-HEADER-UNTRANSLATED");
+    append(result, "SULTANC-C-FUNCTION-BODY-UNTRANSLATED");
     append(result, "SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE");
     append(result, "SULTANC-RUN-LIBRARY-STATIC-ONLY");
     append(result, "SULTANC-RUN-LIBRARY-NO-INSTALL-NAME");
@@ -289,6 +291,7 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-IMPL-ORPHAN-UNCOVERED");
     append(result, "SULTANC-BOUND-MISSING");
     append(result, "SULTANC-BOUND-ASSOCIATED-MISMATCH");
+    append(result, "SULTANC-BOUND-CLOSURE-KIND");
     append(result, "SULTANC-BOUND-OVERFLOW");
     append(result, "SULTANC-BOUND-UNSIZED-VALUE");
     append(result, "SULTANC-BOUND-UNKNOWN-TRAIT");
@@ -308,6 +311,10 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-DERIVE-MEMBER-NOT-IMPLEMENTED");
     append(result, "SULTANC-DERIVE-REQUIRES");
     append(result, "SULTANC-DERIVE-TARGET");
+    append(result, "SULTANC-MACRO-NO-RULE");
+    append(result, "SULTANC-MACRO-FRAGMENT");
+    append(result, "SULTANC-MACRO-RECURSION-LIMIT");
+    append(result, "SULTANC-MACRO-DEFINITION");
     append(result, "SULTANC-DYN-NOT-OBJECT-SAFE");
     append(result, "SULTANC-DYN-ASSOCIATED-TYPE-UNSPECIFIED");
     append(result, "SULTANC-DYN-BY-VALUE");
@@ -335,6 +342,11 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-FOR-NOT-ITERABLE");
     append(result, "SULTANC-FOR-TEXT-DIRECT");
     append(result, "SULTANC-PARSE-FOR-PATTERN");
+    append(result, "SULTANC-CFG-PREDICATE");
+    append(result, "SULTANC-CFG-MALFORMED");
+    append(result, "SULTANC-CFG-REMOVAL");
+    append(result, "SULTANC-CFG-UNEXPECTED");
+    append(result, "SULTANC-CFG-SELECT-NONE");
     append(result, "SULTANC-FOR-PATTERN-THROUGH-REFERENCE");
     append(result, "SULTANC-TYPE-RANGE-BOUNDS");
     append(result, "SULTANC-TYPE-OPERATOR-AMBIGUOUS-LITERAL");
@@ -344,6 +356,16 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-IMPL-DROP-TARGET");
     append(result, "SULTANC-DROP-EXPLICIT-CALL");
     append(result, "SULTANC-DROP-MOVE-OUT");
+    append(result, "SULTANC-UNUSED-MUST-USE");
+    append(result, "SULTANC-DEPRECATED");
+    append(result, "SULTANC-ANNOTATION-INVALID");
+    append(result, "SULTANC-THREAD-LOCAL-INVALID");
+    append(result, "SULTANC-PACKED-FIELD-REFERENCE");
+    append(result, "SULTANC-DERIVE-DEFAULT-VARIANT");
+    append(result, "SULTANC-UNKNOWN-LINT");
+    append(result, "SULTANC-LIFETIME-MISSING");
+    append(result, "SULTANC-LIFETIME-UNDECLARED");
+    append(result, "SULTANC-LIFETIME-TOO-SHORT");
     return result;
 }
 
@@ -435,6 +457,7 @@ def pinned_kinds(): vector string {
     append(result, "released-resource");
     append(result, "borrow-conflict");
     append(result, "reference-escape");
+    append(result, "closure-escape");
     append(result, "unsafe-operation");
     append(result, "thread-capture-raw-pointer");
     append(result, "thread-capture-reference");
@@ -549,6 +572,7 @@ def pinned_kinds(): vector string {
     append(result, "c-invalid-identifier-character");
     append(result, "c-name-conflict-skipped");
     append(result, "c-read-header-untranslated");
+    append(result, "c-function-body-untranslated");
     append(result, "json-derive-unsupported-field-type");
     append(result, "run-library-static-only");
     append(result, "run-library-no-install-name");
@@ -625,6 +649,7 @@ def pinned_kinds(): vector string {
     append(result, "impl-orphan-uncovered");
     append(result, "bound-missing");
     append(result, "bound-associated-mismatch");
+    append(result, "closure-kind-mismatch");
     append(result, "bound-overflow");
     append(result, "bound-unsized-value");
     append(result, "bound-unknown-trait");
@@ -644,6 +669,10 @@ def pinned_kinds(): vector string {
     append(result, "derive-member-not-implemented");
     append(result, "derive-requires");
     append(result, "derive-target");
+    append(result, "macro-no-rule");
+    append(result, "macro-fragment");
+    append(result, "macro-recursion-limit");
+    append(result, "macro-definition");
     append(result, "dyn-not-object-safe");
     append(result, "dyn-associated-type-unspecified");
     append(result, "dyn-by-value");
@@ -671,6 +700,11 @@ def pinned_kinds(): vector string {
     append(result, "for-not-iterable");
     append(result, "for-text-direct");
     append(result, "for-pattern");
+    append(result, "cfg-predicate");
+    append(result, "cfg-malformed");
+    append(result, "cfg-removal");
+    append(result, "cfg-unexpected");
+    append(result, "cfg-select-none");
     append(result, "for-pattern-through-reference");
     append(result, "range-bounds");
     append(result, "operator-ambiguous-literal");
@@ -680,6 +714,16 @@ def pinned_kinds(): vector string {
     append(result, "impl-drop-target");
     append(result, "drop-explicit-call");
     append(result, "drop-move-out");
+    append(result, "unused-must-use");
+    append(result, "deprecated");
+    append(result, "annotation-invalid");
+    append(result, "thread-local-invalid");
+    append(result, "packed-field-reference");
+    append(result, "derive-default-variant");
+    append(result, "unknown-lint");
+    append(result, "lifetime-missing");
+    append(result, "lifetime-undeclared");
+    append(result, "lifetime-too-short");
     return result;
 }
 

@@ -1,5 +1,6 @@
 // اختبار: رفض
 // تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/torture/slices/reject_mutate_viewed_vector.sn
 // A slice viewing a vector borrows it: the vector cannot be changed while
 // the view is alive.
 def main(): int {

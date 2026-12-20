@@ -111,12 +111,16 @@ SULTANC__TOKEN__(LIT_INT, "حرفي_عدد_صحيح", Value, Active, Integer)
 SULTANC__TOKEN__(LIT_FLO, "حرفي_عدد_عشري", Value, Active, None)
 SULTANC__TOKEN__(LIT_STR, "حرفي_نص", Value, Active, Text)
 SULTANC__TOKEN__(LIT_CHAR, "حرفي_حرف", Value, Active, Character)
+/* `'a`: a lifetime name, a quote and an identifier with no closing quote. */
+SULTANC__TOKEN__(LIFETIME, "فترة_حياة", Value, Active, None)
 SULTANC__TOKEN__(LIT_BOOL, "حرفي_منطقي", Keyword, Active, Boolean)
 SULTANC__TOKEN__(EOF, "نهاية_الملف", Eof, Active, None)
 /* Propagation `EXPR؟` (docs/en/reference/errors.md): the last postfix of a statement right-hand side. */
 SULTANC__TOKEN__(QUESTION_OPERATOR, "استفهام", Operator, Active, None)
 /* Borrowed text `str` / `نصي` (docs/en/reference/type-system.md, "Text"). */
 SULTANC__TOKEN__(STR, "نصي", Keyword, Active, None)
+/* `$name` and `$( ... )` in a macro's rules (docs/en/reference/macros.md): a capture or a repetition. */
+SULTANC__TOKEN__(DOLLAR_OPERATOR, "علامة_استبدال", Operator, Active, None)
 
 /* Canonical bilingual keyword spellings: exactly one English and one Arabic spelling. */
 SULTANC__KEYWORD__(COMPTIME, "comptime", "ترجمة")
@@ -205,12 +209,15 @@ SULTANC__KEYWORD_RENAMED__(FLOAT, "عدد_عائم", "عائم")
  * everywhere today (a local named `in` or `في` stays legal), named here so no
  * new compiler or library code takes them as names in the places they will
  * mean something: `self` / `هذا` (a method's value), `Self` / `الذات` (the
- * implementing type) and `in` / `في` (`for x in v` / `لكل س في م`).
+ * implementing type), `in` / `في` (`for x in v` / `لكل س في م`) and
+ * `macro` / `مجمل` (a pattern macro's declaration, `macro NAME { ... }`,
+ * docs/en/reference/macros.md).
  *   SULTANC__CONTEXTUAL_RESERVED__("English", "Arabic")
  */
 SULTANC__CONTEXTUAL_RESERVED__("self", "هذا")
 SULTANC__CONTEXTUAL_RESERVED__("Self", "الذات")
 SULTANC__CONTEXTUAL_RESERVED__("in", "في")
+SULTANC__CONTEXTUAL_RESERVED__("macro", "مجمل")
 
 /* Operator spellings are ordered longest-first for deterministic maximal munch. */
 SULTANC__OPERATOR__(ARITHMETIC_RIGHT_SHIFT_OPERATOR, ">>>")
@@ -252,3 +259,4 @@ SULTANC__OPERATOR__(RIGHT_PARENTHESIS_OPERATOR, ")")
 SULTANC__OPERATOR__(LEFT_BRACKET_OPERATOR, "[")
 SULTANC__OPERATOR__(RIGHT_BRACKET_OPERATOR, "]")
 SULTANC__OPERATOR__(QUESTION_OPERATOR, "?")
+SULTANC__OPERATOR__(DOLLAR_OPERATOR, "$")

@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
+// نظير: tests/ar/stdlib/behavior/sha256.sn
 import std.crypto.sha256;
 
 def main(): int {

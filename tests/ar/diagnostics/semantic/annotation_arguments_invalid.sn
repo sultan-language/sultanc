@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/en/diagnostics/semantic/annotation_arguments_invalid.sn
+// خرج-تشخيص-عربي: annotation_arguments_invalid.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_arguments_invalid.en.stderr
+// السمة المدمجة بحجج لا تأخذها خطأ: `@@تضمين` تأخذ لا شيء أو `دائما` أو
+// `أبدا`.
+@@تضمين(أحيانا)
+عرف صغيرة(): عدد { أرجع 2; }
+
+عرف الرئيسية(): عدد {
+    أرجع صغيرة() - 2;
+}

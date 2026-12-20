@@ -1,0 +1,29 @@
+// Hashed maps and sets over `Hash + Eq` keys with random hash keys
+// (docs/en/reference/traits.md, "Hash and Hasher"): each map or set hashes
+// with a std.hash.random_state builder of its own, so keys chosen to collide
+// cannot be prepared in advance. alloc's أنشئ_خريطة_بباني takes any other
+// builder (a deterministic one, or a faster unkeyed one) by name.
+استورد مجموعات.خريطة;
+استورد مجموعات.مجموعة;
+استورد تجزئة.المجزئ;
+استورد تجزئة.حالة_عشوائية;
+
+// A map whose keys hash with their Hash impl through a random-keyed default
+// hasher, and compare with their equality.
+عام عرف أنشئ_خريطة_مجزأة<م: تجزئة + تساوي, ق>(): الخريطة<م, ق> {
+    أرجع أنشئ_خريطة_بباني_وسعة(0, الحالة_العشوائية.جديد());
+}
+
+// The same, with room for السعة_المتوقعة entries.
+عام عرف أنشئ_خريطة_مجزأة_بسعة<م: تجزئة + تساوي, ق>(السعة_المتوقعة: طبيعي): الخريطة<م, ق> {
+    أرجع أنشئ_خريطة_بباني_وسعة(السعة_المتوقعة, الحالة_العشوائية.جديد());
+}
+
+// A set whose elements hash the same way.
+عام عرف أنشئ_مجموعة_مجزأة<ق: تجزئة + تساوي>(): مجموعة<ق> {
+    أرجع أنشئ_مجموعة_بباني(الحالة_العشوائية.جديد());
+}
+
+عام مرادف new_hashed_map = أنشئ_خريطة_مجزأة;
+عام مرادف new_hashed_map_with_capacity = أنشئ_خريطة_مجزأة_بسعة;
+عام مرادف new_hashed_set = أنشئ_مجموعة_مجزأة;

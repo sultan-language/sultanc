@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: functions
+// نظير: tests/ar/torture/functions/nested_call_reuse.sn
 def add(a: int, b: int): int { return a + b; }
 def mul(a: int, b: int): int { return a * b; }
 def mix(a: int, b: int, c: int): int { return add(mul(a, b), c); }

@@ -1,0 +1,34 @@
+تحذير[SULTANC-DEPRECATED]: استعمال ⁨`بطيء`⁩ المهمل
+  --> tests/ar/diagnostics/semantic/deprecated_member.sn:20:11..20:15
+    |
+ 20 |     | نمط.بطيء -> { أرجع 2; };
+    |           ^^^^
+    |
+
+تحذير[SULTANC-DEPRECATED]: استعمال ⁨`بطيء`⁩ المهمل
+  --> tests/ar/diagnostics/semantic/deprecated_member.sn:31:23..31:27
+    |
+ 31 |     ليكن ن: نمط = نمط.بطيء();
+    |                       ^^^^
+    |
+
+تحذير[SULTANC-DEPRECATED]: استعمال ⁨`الأقصى`⁩ المهمل: استعمل ⁨`الحد`⁩
+  --> tests/ar/diagnostics/semantic/deprecated_member.sn:30:23..30:29
+    |
+ 30 |     ليكن ك: إعداد = { الأقصى: 3، الحد: 4 };
+    |                       ^^^^^^
+    |
+
+تحذير[SULTANC-DEPRECATED]: استعمال ⁨`الأقصى`⁩ المهمل: استعمل ⁨`الحد`⁩
+  --> tests/ar/diagnostics/semantic/deprecated_member.sn:32:12..32:18
+    |
+ 32 |     أرجع ك.الأقصى + حد_من(ك) + اختر(ن) - 9;
+    |            ^^^^^^
+    |
+
+تحذير[SULTANC-DEPRECATED]: استعمال ⁨`الأقصى`⁩ المهمل: استعمل ⁨`الحد`⁩
+  --> tests/ar/diagnostics/semantic/deprecated_member.sn:25:9..25:15
+    |
+ 25 |     | { الأقصى: 0، الحد } -> { أرجع الحد; }
+    |         ^^^^^^
+    |

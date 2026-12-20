@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 16
+// نظير: tests/ar/language/macros/square.sn
+// An expression capture stays one operand: square!(3 + 1) is
+// (3 + 1) * (3 + 1), never 3 + 1 * 3 + 1.
+macro square {
+    ($x: expr) -> { $x * $x };
+}
+
+def main(): int {
+    let n: int = square!(3 + 1);
+    return n;
+}

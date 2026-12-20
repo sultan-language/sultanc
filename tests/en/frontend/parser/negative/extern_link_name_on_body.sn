@@ -1,4 +1,5 @@
 // اختبار: رفض
 // تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/frontend/parser/negative/extern_link_name_on_body.sn
 def answer(): int = "answer" { return 42; }
 def main(): int { return answer(); }

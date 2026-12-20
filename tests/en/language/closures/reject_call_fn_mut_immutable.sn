@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/language/closures/reject_call_fn_mut_immutable.sn
+// Calling an FnMut closure changes it, so its binding must be `mutable`.
+def main(): int {
+    let n: mutable int = 0;
+    let c: fn(): int + FnMut = fn(): int -> match 0 with | _ -> { n := n + 1; n };
+    return c();
+}

@@ -128,6 +128,10 @@
     // every load ("not created by gdb"), and lldb indexes the DWARF itself.
     // Mach-O keeps it for lldb.
     إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.إلف()) { الخيارات.توليد_أسماء := خطأ; };
+    // A thread-local's location ends with the GNU TLS opcode on ELF, which
+    // tunes for gdb, and with DW_OP_form_tls_address on Mach-O, which tunes
+    // for lldb (LLVM's debugger tuning).
+    إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.إلف()) { الخيارات.محلي_خيط_جنو := صواب; };
     أرجع ابن_حزمة_دوارف_من_سياقات_بخيارات(
         الخريطة, سجل_الأصول, المواضع, مواضع_العوام, التصحيح, تصحيح_الآلة, سياق_الفك,
         الأنواع, الهدف, سجل_التخطيط, الأصول_المشفرة, حجم_النص, &الخيارات

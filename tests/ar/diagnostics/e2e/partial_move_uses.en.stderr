@@ -1,0 +1,84 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/partial_move_uses.sn:20:18..20:19
+    |
+ 20 |     أرجع خذ_زوجا(ز);
+    |                  ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:18:5..18:26
+    |
+ 18 |     ليكن ز: زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:19:26..19:33
+    |
+ 19 |     ليكن الأول: عدد = خذ(ز.الأول);
+    |                          ^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/partial_move_uses.sn:26:16..26:17
+    |
+ 26 |     أرجع اطلع(&ز);
+    |                ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:24:5..24:26
+    |
+ 24 |     ليكن ز: زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:25:26..25:33
+    |
+ 25 |     ليكن الأول: عدد = خذ(ز.الأول);
+    |                          ^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/partial_move_uses.sn:32:13..32:14
+    |
+ 32 |     أرجع خذ(ز.الأول);
+    |             ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:30:5..30:26
+    |
+ 30 |     ليكن ز: زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:31:26..31:33
+    |
+ 31 |     ليكن الأول: عدد = خذ(ز.الأول);
+    |                          ^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/partial_move_uses.sn:38:10..38:11
+    |
+ 38 |     أرجع ز.الأول.المعرف;
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:36:5..36:26
+    |
+ 36 |     ليكن ز: زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:37:26..37:33
+    |
+ 37 |     ليكن الأول: عدد = خذ(ز.الأول);
+    |                          ^^^^^^^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ز`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/partial_move_uses.sn:44:13..44:14
+    |
+ 44 |     أرجع خذ(ز.الأول);
+    |             ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:42:5..42:26
+    |
+ 42 |     ليكن ز: زوج = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/partial_move_uses.sn:43:40..43:47
+    |
+ 43 |     إذا (العلم) { ليكن الأول: عدد = خذ(ز.الأول); };
+    |                                        ^^^^^^^ value moved here
+    |

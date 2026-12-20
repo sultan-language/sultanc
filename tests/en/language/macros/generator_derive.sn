@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 2
+// نظير: tests/ar/language/macros/generator_derive.sn
+// A derive generator writes its output after the declaration it names.
+import "modules/field_count.sn";
+
+@@derive(FieldCount)
+struct point { x: int, y: int }
+
+def main(): int {
+    return point_field_count();
+}

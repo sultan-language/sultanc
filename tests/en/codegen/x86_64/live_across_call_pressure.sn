@@ -1,6 +1,7 @@
 // اختبار: تشغيل
 // أهداف: x86_64-linux
 // خروج: 42
+// نظير: tests/ar/codegen/x86_64/live_across_call_pressure.sn
 def identity(v: int): int {
     return v;
 }

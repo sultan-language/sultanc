@@ -1,0 +1,128 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [one] take 12 end 11 13 [ret] 21 22 got 23 [cond] take 31 end 32 33 [cond] end 31 32 33 [again] take 41 end 49 42 43 [other] take 51 52 end 59 53 [nested] take 62 end 61 63 64 [loop] take 73 71 72 take 83 81 82 end [param] take 101 end 102 103 [whole] take 91 whole 99 92 93 end [moved in] take 111 end 119 112 113 [done]
+// نظير: tests/ar/language/destructors/partial_moves.sn
+// A member can be moved out of a struct on its own. Only the members still
+// held are destroyed at the end of the scope, in declaration order: after a
+// move of one member, a returned member, a move on one path only, a member
+// assigned again after its move, another member assigned, a member of a
+// member, a move in each loop pass, a move out of a parameter, a member
+// assigned again before the whole value moves, and a parameter moved into a
+// local first (docs/en/reference/ownership.md, "Partial moves").
+import std.io.print;
+import std.text.number;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct trio { a: noisy, b: noisy, c: noisy }
+struct nest { inner: trio, d: noisy }
+
+def take(n: noisy): unit { say("take"); }
+def take_trio(t: trio): unit { say("whole"); }
+def make(x: int): trio { return { a: { id: x + 1 }, b: { id: x + 2 }, c: { id: x + 3 } }; }
+
+def one(): unit {
+    say("[one]");
+    let t: trio = make(10);
+    take(t.b);
+    say("end");
+}
+
+def returned(): noisy {
+    let t: trio = make(20);
+    return t.c;
+}
+
+def keep_returned(): unit {
+    say("[ret]");
+    let kept: noisy = returned();
+    say("got");
+}
+
+def conditional(flag: bool): unit {
+    say("[cond]");
+    let t: trio = make(30);
+    if (flag) { take(t.a); };
+    say("end");
+}
+
+def assigned_again(): unit {
+    say("[again]");
+    let t: mutable trio = make(40);
+    take(t.a);
+    t.a := { id: 49 };
+    say("end");
+}
+
+def other_assigned(): unit {
+    say("[other]");
+    let t: mutable trio = make(50);
+    take(t.a);
+    t.b := { id: 59 };
+    say("end");
+}
+
+def nested(): unit {
+    say("[nested]");
+    let n: nest = { inner: make(60), d: { id: 64 } };
+    take(n.inner.b);
+    say("end");
+}
+
+def in_loop(): unit {
+    say("[loop]");
+    let i: mutable int = 0;
+    while (i < 2) {
+        let t: trio = make(70 + (i * 10));
+        take(t.c);
+        i := i + 1;
+    };
+    say("end");
+}
+
+def parameter(t: trio): unit {
+    take(t.a);
+    say("end");
+}
+
+def moved_in(t: trio): unit {
+    say("[moved in]");
+    let own: mutable trio = t;
+    take(own.a);
+    own.a := { id: 119 };
+    say("end");
+}
+
+def whole_again(): unit {
+    say("[whole]");
+    let t: mutable trio = make(90);
+    take(t.a);
+    t.a := { id: 99 };
+    take_trio(t);
+    say("end");
+}
+
+def main(): int {
+    one();
+    keep_returned();
+    conditional(true);
+    conditional(false);
+    assigned_again();
+    other_assigned();
+    nested();
+    in_loop();
+    say("[param]");
+    parameter(make(100));
+    whole_again();
+    moved_in(make(110));
+    let finished: result int, int = print("[done]");
+    return 0;
+}

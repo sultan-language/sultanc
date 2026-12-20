@@ -17,11 +17,10 @@ def consume(items: vector int): int {
     return length(items) as int;
 }
 
-if (target.platform == "plan9") {
-    def platform_score(): int { return 1; }
-} else {
-    def platform_score(): int { return 2; }
-}
+@@cfg(target_os = "none")
+def platform_score(): int { return 1; }
+@@cfg(not(target_os = "none"))
+def platform_score(): int { return 2; }
 
 def main(): int {
     let total: mutable int = 0;

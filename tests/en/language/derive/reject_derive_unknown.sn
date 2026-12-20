@@ -1,8 +1,8 @@
 // اختبار: رفض
 // تشخيص: SULTANC-DERIVE-UNKNOWN
 // نظير: tests/ar/language/derive/reject_derive_unknown.sn
-// @@derive implements the derivable traits only: Copy and Clone.
-@@derive(Hash)
-struct hashed_cell { k: int }
+// @@derive implements the derivable traits only: Iterator is not one.
+@@derive(Iterator)
+struct iterated_cell { k: int }
 
 def main(): int { return 0; }

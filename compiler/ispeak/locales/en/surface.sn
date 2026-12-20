@@ -18,6 +18,7 @@
     | مفتاح_نص_مترجم.أمر_الأهداف -> { أرجع "    targets                List supported targets\n"; }
     | مفتاح_نص_مترجم.أمر_الشرح -> { أرجع "    explain <code>         Explain a SultanC diagnostic\n"; }
     | مفتاح_نص_مترجم.أمر_التنسيق -> { أرجع "    fmt [<path>...|-]      Format SultanC sources in place (a directory: its .sn files;\n                           - or no path: standard input to standard output)\n"; }
+    | مفتاح_نص_مترجم.أمر_التوسيع -> { أرجع "    expand <source>        Print the source with its macros expanded\n"; }
     | مفتاح_نص_مترجم.أمر_المساعدة -> { أرجع "    help                   Show help\n"; }
     | مفتاح_نص_مترجم.أمر_الإصدار -> { أرجع "    version                Show version\n\n"; }
     | مفتاح_نص_مترجم.عنوان_الخيارات_الشائعة -> { أرجع "Common options:\n"; }

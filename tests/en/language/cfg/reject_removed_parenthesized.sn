@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CFG-REMOVAL
+// نظير: tests/ar/language/cfg/reject_removed_parenthesized.sn
+// A parenthesized expression is one value: a false cfg cannot remove it.
+def main(): int {
+    let x: int = (@@cfg(any()) 1);
+    return x;
+}

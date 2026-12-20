@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: floats
+// نظير: tests/ar/torture/floats/float_branch_arithmetic.sn
 struct PairF { left: f64, right: f64 }
 
 def combine(value: PairF): f64 {

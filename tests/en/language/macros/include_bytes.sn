@@ -1,0 +1,9 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 101
+// نظير: tests/ar/language/macros/include_bytes.sn
+// include_bytes! is a file's bytes: the second byte of "hello" is 101.
+def main(): int {
+    let b: vector u8 = include_bytes!("data/hello.txt");
+    return b[1] as int;
+}

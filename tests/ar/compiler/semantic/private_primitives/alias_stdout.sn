@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/compiler/semantic/private_primitives/alias_stdout.sn
+مرادف خرج_خفي = بدائي_كتابة_خرج;
+
+عرف الرئيسية(): عدد {
+    خرج_خفي(«لا»);
+    أرجع 0;
+}

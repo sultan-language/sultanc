@@ -1,3 +1,4 @@
+// نظير: tests/ar/compiler/semantic/imports/canonical_relative_named.sn
 // اختبار: قبول
 // خروج: 0
 // مرحلة0: نعم
@@ -5,5 +6,5 @@ import "helper.sn";
 import tests.en.compiler.semantic.imports.helper;
 
 def main(): int {
-    return helper();
+    return helper() - 42;
 }

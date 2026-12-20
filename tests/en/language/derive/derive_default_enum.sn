@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/derive/derive_default_enum.sn
+// @@derive(Default) on an enum returns the constructor marked @@default, and
+// a struct deriving Default gives such an enum field that constructor
+// (docs/en/reference/traits.md, "Derived implementations").
+@@derive(Default, Copy, Clone)
+enum level { low, @@default middle, high }
+
+@@derive(Default)
+struct setting { l: level, n: int }
+
+def score(l: level): int {
+    match l with
+    | level.low -> { return 1; }
+    | level.middle -> { return 40; }
+    | level.high -> { return 3; };
+}
+
+def main(): int {
+    let l: level = Default.default();
+    let s: setting = Default.default();
+    return score(l) + score(s.l) + s.n - 38;
+}

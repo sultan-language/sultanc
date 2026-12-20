@@ -1,0 +1,50 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ش`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/payload_move_uses.sn:22:18..22:19
+    |
+ 22 |     أرجع خذ_شكلا(ش);
+    |                  ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:18:5..18:26
+    |
+ 18 |     ليكن ش: شكل = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:20:17..20:18
+    |
+ 20 |     | شكل.اثنان(س, _) -> { ليكن ن: عدد = خذ(س); }
+    |                 ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ش`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/payload_move_uses.sn:30:10..30:11
+    |
+ 30 |     طابق ش مع
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:26:5..26:26
+    |
+ 26 |     ليكن ش: شكل = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:28:17..28:18
+    |
+ 28 |     | شكل.اثنان(س, _) -> { ليكن ن: عدد = خذ(س); }
+    |                 ^ value moved here
+    |
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `ح`. The value is used whole after a part of it was moved out.
+  --> tests/ar/diagnostics/e2e/payload_move_uses.sn:40:10..40:11
+    |
+ 40 |     طابق ح مع
+    |          ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:36:5..36:73
+    |
+ 36 |     ليكن ح: حامل = { الداخل: اصنع(), الآخر: { المعرف: 3, الاسم: «ج» } };
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/payload_move_uses.sn:38:27..38:28
+    |
+ 38 |     | { الداخل: شكل.اثنان(س, _), الآخر: _ } -> { ليكن ن: عدد = خذ(س); }
+    |                           ^ value moved here
+    |

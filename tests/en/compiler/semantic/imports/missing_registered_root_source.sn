@@ -1,6 +1,7 @@
 // اختبار: رفض
 // خروج: 1
 // مرحلة0: نعم
+// نظير: tests/ar/compiler/semantic/imports/missing_registered_root_source.sn
 import std.definitely_missing;
 
 def main(): int {

@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/en/diagnostics/semantic/annotation_invalid_statement.sn
+// خرج-تشخيص-عربي: annotation_invalid_statement.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_invalid_statement.en.stderr
+// تأخذ العبارة `@@اسمح` ولا تأخذ سمة غيرها: لا توضع `@@مهمل` على عبارة.
+عرف الرئيسية(): عدد {
+    @@مهمل
+    ليكن س: عدد = 1;
+    أرجع س - 1;
+}

@@ -1,0 +1,16 @@
+خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`r`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
+  --> tests/en/diagnostics/e2e/lifetime_call_both.sn:16:5..16:6
+    |
+ 16 |     };
+    |     ^
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_call_both.sn:14:9..14:24
+    |
+ 14 |         let b: int = 2;
+    |         ^^^^^^^^^^^^^^^ المالك الأصلي
+    |
+  ::: tests/en/diagnostics/e2e/lifetime_call_both.sn:17:13..17:14
+    |
+ 17 |     return *r;
+    |             ^ الاستخدام غير الصالح
+    |

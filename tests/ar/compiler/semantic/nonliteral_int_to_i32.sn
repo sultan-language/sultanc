@@ -1,0 +1,6 @@
+// نظير: tests/en/compiler/semantic/nonliteral_int_to_i32.sn
+عرف الرئيسية(): ص32 {
+    ليكن أ: عدد = 42;
+    ليكن ب: ص32 = أ;
+    أرجع ب;
+}

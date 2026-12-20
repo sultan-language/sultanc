@@ -3,7 +3,10 @@
 // use either name; both name one module.
 
 module adapters { ar: محولات };
+module buffered_reader { ar: قارئ_مؤقت };
 module buffered_writer { ar: كاتب_مؤقت };
+module codecs { ar: مرمزات };
+module cursor { ar: مؤشر };
 module log { ar: سجل };
 module print { ar: اطبع };
 module print_failure { ar: اطبع_فشل };

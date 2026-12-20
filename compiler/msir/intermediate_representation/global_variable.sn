@@ -33,7 +33,13 @@
     التهيئة: ثابت_مسير,
     قابل_للكتابة: منطقي,
     // Nonempty only for imported linker storage. No initializer is emitted.
-    الاسم_الخارجي: اختياري متجه ط8
+    الاسم_الخارجي: اختياري متجه ط8,
+    // LLVM's `thread_local`: each thread has its own instance, and the
+    // global's address is the running thread's (docs/en/internals/
+    // thread-local-storage.md). Only a writable global the program defines
+    // is thread-local; its initializer is the template each thread's copy
+    // starts from.
+    محلي_الخيط: منطقي
 }
 
 عام عرف انسخ_مملوكا_عام_مسير(القيمة: &عام_مسير): عام_مسير {
@@ -42,7 +48,8 @@
         النوع: (*القيمة).النوع,
         التهيئة: انسخ_مملوكا_ثابت_مسير(&(*القيمة).التهيئة),
         قابل_للكتابة: (*القيمة).قابل_للكتابة,
-        الاسم_الخارجي: انسخ_اختيار_بايتات(&(*القيمة).الاسم_الخارجي)
+        الاسم_الخارجي: انسخ_اختيار_بايتات(&(*القيمة).الاسم_الخارجي),
+        محلي_الخيط: (*القيمة).محلي_الخيط
     };
     أرجع الناتج;
 }

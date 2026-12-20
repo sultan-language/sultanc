@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/compiler/semantic/private_primitives/read_file.sn
+عرف الرئيسية(): عدد {
+    ليكن المسار: نص = «x»; اقرأ_الملف(المسار);
+    أرجع 0;
+}

@@ -1,0 +1,12 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: commas.formatted
+// نظير: tests/ar/format/cases/commas.sn
+// Both commas mean the same: a source whose first line of code starts with
+// a Latin letter is English, and its commas are written `,`, the Arabic
+// comma among them. Commas in comments and literals are text and stay.
+def pick(a:int،b:int،c:int):int{return a+b-c;}
+def main():int{
+let v:vector int=[1،2,3];
+let s:string="one، two, three";   // a comment، with both, commas
+return pick(v[0]،v[1],v[2]);
+}

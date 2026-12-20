@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/compiler/semantic/private_primitives/write_executable_bytes.sn
+عرف الرئيسية(): عدد {
+    ليكن المسار: نص = «x»; ليكن البيانات: متجه ط8 = []; اكتب_بايتات_تنفيذية(المسار، البيانات);
+    أرجع 0;
+}

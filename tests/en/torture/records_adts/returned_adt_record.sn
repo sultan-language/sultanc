@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: records-adts
+// نظير: tests/ar/torture/records_adts/returned_adt_record.sn
 struct Payload { base: int, delta: int }
 enum ResultValue { Failed of int, Ready of Payload }
 

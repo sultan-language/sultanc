@@ -4,7 +4,7 @@
 // نظير: tests/ar/language/surface/reject_vector_literal_escape.sn
 // A vector literal carries the borrows of its elements: returning one that
 // holds a reference to a local is an escape.
-def leak(): vector &int {
+def leak(): vector &'static int {
     let x: int = 3;
     return [&x];
 }

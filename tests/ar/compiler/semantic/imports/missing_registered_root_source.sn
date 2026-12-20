@@ -1,0 +1,9 @@
+// اختبار: رفض
+// خروج: 1
+// مرحلة0: نعم
+// نظير: tests/en/compiler/semantic/imports/missing_registered_root_source.sn
+استورد المكتبة.غير_موجودة_قطعا;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

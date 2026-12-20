@@ -1,3 +1,4 @@
+// نظير: tests/ar/runtime/ffi/ffi_socket.sn
 extern def socket(domain: i32, kind: i32, protocol: i32): i32;
 extern def close(fd: i32): i32;
 

@@ -1,0 +1,6 @@
+خطأ[SULTANC-LIFETIME-UNDECLARED]: استعمال فترة حياة غير معلنة
+  --> tests/ar/diagnostics/e2e/lifetime_undeclared.sn:8:14..8:16
+   |
+ 8 | عرف نفسه(س: &'a عدد): &'a عدد { أرجع س; }
+   |              ^^
+   |

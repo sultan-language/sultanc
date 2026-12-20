@@ -1,0 +1,3 @@
+// نظير: tests/en/compiler/semantic/literal_u8_overflow.sn
+عرف خذ(س: ط8): ص32 { أرجع 42; }
+عرف الرئيسية(): ص32 { أرجع خذ(256); }

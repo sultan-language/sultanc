@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/macros/generator_attribute.sn
+// An attribute generator's output takes the place of the declaration.
+import "modules/twice.sn";
+
+@@twice
+def half(): int { return 21; }
+
+def main(): int {
+    return half_twice();
+}

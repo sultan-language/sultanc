@@ -58,7 +58,8 @@ the manifest could have decided it:
 - it showed warnings (a hit would show none);
 - a source is a C import (`.h`, `.c`): the C bridge reads headers the source map does not hold;
 - a source uses `ضمن_ملف` / `embed_file` (the embedded file is read by the parser, outside the source map;
-  any source containing the word is excluded);
+  any source containing the word is excluded), or `include_text!` / `include_bytes!` (`ضمن_نصا!` /
+  `ضمن_بايتات!`, read by the macro expansion, likewise);
 - the output was linked by an external linker;
 - a source's text is not its file's (an editor's overlay); the one generated source accepted is std's
   `process/failure_text.sn`, whose text is a function of the language in the request key;

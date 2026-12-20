@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: control
+// نظير: tests/ar/torture/control/loop_record_state.sn
 struct State { value: int, steps: int }
 
 def main(): int {

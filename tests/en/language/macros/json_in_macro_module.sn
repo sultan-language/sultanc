@@ -1,0 +1,18 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 13
+// نظير: tests/ar/language/macros/json_in_macro_module.sn
+// A module that calls a macro is completed after its imports, and the imports
+// `@@json` adds are loaded then: to_json__Point is the derived encoder.
+macro twice {
+    ($x: expr) -> { $x + $x };
+}
+
+@@json
+struct Point { x: int, y: int }
+
+def main(): int {
+    let p: Point = { x: twice!(1), y: 3 };
+    let j: string = to_json__Point(&p);
+    return length(j) as int;
+}

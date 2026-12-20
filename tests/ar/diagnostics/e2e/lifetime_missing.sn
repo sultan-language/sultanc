@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-MISSING
+// نظير: tests/en/diagnostics/e2e/lifetime_missing.sn
+// خرج-تشخيص-عربي: lifetime_missing.ar.stderr
+// خرج-تشخيص-إنجليزي: lifetime_missing.en.stderr
+// مرجع في الناتج لا تعطيه قواعد الحذف فترة حياة: لكل من المعاملين فترة،
+// وليس أحدهما `هذا` (docs/ar/reference/ownership.md، «فترات الحياة»).
+عرف اختر(س: &عدد, ص: &عدد): &عدد { أرجع س; }
+عرف الرئيسية(): عدد {
+    ليكن أ: عدد = 1;
+    أرجع *اختر(&أ, &أ);
+}

@@ -1,0 +1,64 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: comments.formatted
+// نظير: tests/ar/format/cases/comments.sn
+// Comments in every position keep their bytes and their lines: leading,
+// trailing (with the spaces before them, at least one), inside expressions
+// and argument lists, before closing brackets, between items and match arms,
+// stacked above a declaration as its documentation. Blank lines: at most
+// one in a row, none at the end of the file.
+
+
+
+import std.io.println;      // trailing after an import
+import std.text.number;// glued to the semicolon
+
+
+// Documentation of a record:
+//   two lines of it, the second indented inside the comment.
+struct Point{
+    x:int,   // the first field
+// at the left margin
+          y:int
+            // before the closing brace
+}
+def sum(
+// before the first parameter
+a:int, // after a parameter
+b:int
+    // after the last parameter
+):int{
+        // first in the body
+let s:int=a   // trailing in a continuation
+        // between continuation lines
++b;
+
+
+    // after two blank lines
+
+return s;// no space before
+}
+def pick(n:int):int{
+match n with
+    // before the first arm
+|0->{return 0;}  // after an arm
+// between arms
+|_->{
+return n;
+// last in an arm
+};
+}
+def main():int{
+let p:Point={
+x:1, // field one
+// between fields
+y:2
+};
+let t:int=sum(p.x,  // first argument
+p.y);
+println(&int_to_text(t));
+return pick(t)-3;
+}
+// the last comment, with trailing spaces   
+
+
+

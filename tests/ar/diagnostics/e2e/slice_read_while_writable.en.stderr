@@ -1,6 +1,11 @@
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيم`. The value is borrowed for reading, so it cannot be borrowed mutably.
-  --> tests/ar/diagnostics/e2e/slice_read_while_writable.sn:8:5..8:44
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيم`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
+  --> tests/ar/diagnostics/e2e/slice_read_while_writable.sn:10:23..10:28
+    |
+ 10 |     ليكن الأول: عدد = القيم[0];
+    |                       ^^^^^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/slice_read_while_writable.sn:9:32..9:48
    |
- 8 |     ليكن القيم: متغير متجه عدد = [1، 2، 3];
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |     ليكن الجزء: متغير [] عدد = &متغير القيم[..];
+   |                                ^^^^^^^^^^^^^^^^ borrowed here
    |

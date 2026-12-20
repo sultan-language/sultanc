@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/ar/diagnostics/semantic/annotation_invalid_member.sn
+// خرج-تشخيص-عربي: annotation_invalid_member.ar.stderr
+// خرج-تشخيص-إنجليزي: annotation_invalid_member.en.stderr
+// A struct field takes `@@deprecated` and no other attribute: `@@inline` asks
+// about a function's calls, so a field cannot carry it.
+struct Pair {
+    @@inline
+    a: int,
+    b: int
+}
+
+def main(): int {
+    let p: Pair = { a: 1, b: 2 };
+    return p.a + p.b - 3;
+}

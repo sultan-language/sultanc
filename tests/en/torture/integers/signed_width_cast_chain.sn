@@ -3,6 +3,7 @@
 // خروج: 42
 // تفاضلي: نعم
 // فئة: integers
+// نظير: tests/ar/torture/integers/signed_width_cast_chain.sn
 def normalize(value: i64): i32 {
     let narrow: i8 = value as i8;
     let widened: i64 = narrow;

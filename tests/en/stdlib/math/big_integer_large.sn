@@ -1,0 +1,103 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/math/big_integer_large.sn
+// std.math.big_integer on numbers of hundreds of limbs, where products take
+// Karatsuba's split and text is converted a chunk of digits at a time.
+// Pseudo-random products just below, at and above the threshold, balanced
+// and lopsided, are checked against long division (p / b = a, p % b = 0)
+// and against the schoolbook identity (a + b)² = a² + 2ab + b²;
+// (2^n - 1)(2^n + 1) = 2^2n - 1; 1000! has 2568 decimal digits, 249 of them
+// trailing zeros; and a 300-limb number survives text in bases 2, 7, 10, 16
+// and 36.
+import std.math.big_integer;
+import std.text.compare;
+import std.text.from_bytes;
+
+def random_big(seed: &mutable uint, limbs: uint, negative: bool): big_int {
+    let bytes: mutable vector u8 = [];
+    let i: mutable uint = 0;
+    while (i < limbs * 4) {
+        *seed := (*seed * 1103515245 + 12345) & 0x7FFFFFFF;
+        append(bytes, ((*seed >> 16) & 0xFF) as u8);
+        i := i + 1;
+    }
+    bytes[0] := bytes[0] | 1;
+    return big_from_bytes(&bytes, negative);
+}
+
+def check_product(a: &big_int, b: &big_int): bool {
+    let p: big_int = big_mul(a, b);
+    let (q, r): (big_int, big_int) = big_div_rem(&p, b);
+    if (big_cmp(&q, a) != 0 || !big_is_zero(&r)) { return false; };
+    // (a + b)² = a² + 2ab + b².
+    let s: big_int = big_add(a, b);
+    let s2: big_int = big_mul(&s, &s);
+    let a2: big_int = big_mul(a, a);
+    let b2: big_int = big_mul(b, b);
+    let two_p: big_int = big_shl(&p, 1);
+    let sum1: big_int = big_add(&a2, &two_p);
+    let sum: big_int = big_add(&sum1, &b2);
+    return big_cmp(&s2, &sum) == 0;
+}
+
+def main(): int {
+    let seed: mutable uint = 2024;
+    let sizes: vector uint = [95, 96, 97, 150, 260];
+    let k: mutable uint = 0;
+    while (k < (length(sizes) as uint)) {
+        let a: big_int = random_big(&mutable seed, sizes[k], k % 2 == 1);
+        let b: big_int = random_big(&mutable seed, sizes[k] + k, false);
+        if (!check_product(&a, &b)) { return 1 + k as int; };
+        k := k + 1;
+    }
+    // Lopsided: 100 limbs by 370.
+    let short: big_int = random_big(&mutable seed, 100, true);
+    let long: big_int = random_big(&mutable seed, 370, true);
+    if (!check_product(&long, &short)) { return 10; };
+    if (!check_product(&short, &long)) { return 11; };
+
+    let one: big_int = big_from_int(1);
+    let top: big_int = big_shl(&one, 10000);
+    let below: big_int = big_sub(&top, &one);
+    let above: big_int = big_add(&top, &one);
+    let p: big_int = big_mul(&below, &above);
+    let top2: big_int = big_shl(&one, 20000);
+    let want: big_int = big_sub(&top2, &one);
+    if (big_cmp(&p, &want) != 0) { return 12; };
+
+    let f: mutable big_int = big_from_int(1);
+    let i: mutable int = 2;
+    while (i <= 1000) {
+        let m: big_int = big_from_int(i);
+        f := big_mul(&f, &m);
+        i := i + 1;
+    }
+    let text: string = big_to_text(&f);
+    let digits: vector u8 = bytes_from_text(text);
+    if (length(digits) != 2568) { return 13; };
+    let zeros: mutable uint = 0;
+    let j: mutable uint = length(digits) as uint;
+    while (j > 0 && digits[j - 1] == 48) { zeros := zeros + 1; j := j - 1; }
+    if (zeros != 249) { return 14; };
+
+    let n: big_int = random_big(&mutable seed, 300, true);
+    let bases: vector uint = [2, 7, 10, 16, 36];
+    let b: mutable uint = 0;
+    while (b < (length(bases) as uint)) {
+        let t: string = big_to_text_radix(&n, bases[b]);
+        match parse_big_radix(&t, bases[b]) with
+        | option.some(back) -> { if (big_cmp(&back, &n) != 0) { return 20 + b as int; }; }
+        | option.none -> { return 30 + b as int; };
+        b := b + 1;
+    }
+    // A chunk of zero digits inside a number keeps its zeros.
+    let ten: big_int = big_from_int(10);
+    let e30: big_int = big_pow(&ten, 30);
+    let e30_plus_7: big_int = big_add(&e30, &big_from_int(7));
+    let t30: string = big_to_text(&e30_plus_7);
+    let want30: string = "1000000000000000000000000000007";
+    if (!texts_equal(&t30, &want30)) { return 40; };
+    return 0;
+}

@@ -402,6 +402,51 @@ def main(): int {
 }
 ```
 
+## Type layout
+
+A struct lays its fields out in the order they are written, each at the next offset its type's alignment
+allows; its alignment is its largest field's, and its size is rounded up to that alignment. An enum holds a
+tag, the smallest unsigned integer that counts its constructors, then the payload area, aligned for the
+largest constructor; each constructor's payloads are laid out in it as a struct of them. The layout is the
+same in the interpreter, the native backends (x86-64 and ARM64) and LLVM: all of them read it from MSIR's
+data layout (`compiler/msir/intermediate_representation/data_layout.sn`), and compile-time `size_of` and
+`align_of` read the same rules (`compiler/backend/layout/layout_resolution.sn`).
+
+`@@repr(…)` / `@@تمثيل(…)` fixes a type's layout where other code depends on it
+([Built-in attributes](comptime.md#repr)):
+
+| Hint | Layout |
+| --- | --- |
+| `C` on a struct | the fields in order with C's padding, as a C compiler lays out the same struct; this is the default layout, now promised |
+| `C` on an enum | the tag is a 4-byte `int`, as a C enum, followed by the payload area aligned for its largest constructor |
+| `u8` … `i64` on an enum | the tag has that type, and each constructor is laid out as a struct whose first field is the tag and whose other fields are the payloads; the enum is the largest such struct |
+| `C` with `u8` … `i64` on an enum | the tag has that type, followed by the payload area, as with `C` alone |
+| `transparent` on a struct | the struct has the layout and the alignment of its one field that takes room |
+| `transparent` on an enum | the enum has no tag: it has the layout and the alignment of its one constructor's one payload that takes room |
+| `packed` on a struct | no padding: every field at the next byte, alignment 1 |
+| `packed(N)` on a struct | each field aligned to at most `N`; the struct's alignment is at most `N` |
+| `align(N)` | the type's alignment is at least `N`, and its size a multiple of it |
+
+```sultan
+@@repr(C)
+struct header { tag: u8, length: u32 }      // size 8, alignment 4
+
+@@repr(packed)
+struct wire { tag: u8, length: u32 }        // size 5, alignment 1
+
+@@repr(u8)
+enum opcode { halt, push of u32 }           // constructor `push`: { u8, u32 }, size 8
+
+@@repr(align(64))
+struct line { bytes: u64 }                  // size 64, alignment 64
+```
+
+A field of a packed struct may sit at an address its type does not allow. Reading and writing it by value is
+always allowed; the backends load and store it with the struct's real alignment. A reference to it, `&w.length`
+or a method call that borrows it, is `SULTANC-PACKED-FIELD-REFERENCE` when the field's type may need more
+alignment than the packing gives, wherever the field is reached through fields of the packed struct before a
+dereference. Copy the field into a local and borrow the local instead.
+
 ## `dyn` types
 
 `dyn Tr` / `ديناميكي سمة` is the type of a value whose type implements the trait `Tr` and is known only when

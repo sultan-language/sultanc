@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/ar/language/layout/reject_repr_invalid.sn
+// align and packed do not go together on one struct.
+@@repr(packed, align(8))
+struct header { tag: u8, length: u32 }
+
+def main(): int { return 0; }

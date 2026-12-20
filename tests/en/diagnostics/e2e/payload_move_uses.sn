@@ -1,0 +1,56 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/e2e/payload_move_uses.sn
+// خرج-تشخيص-عربي: payload_move_uses.ar.stderr
+// خرج-تشخيص-إنجليزي: payload_move_uses.en.stderr
+// After a match arm moves a payload out of a local enum, the enum is
+// partially moved: moving it whole, matching on it again (which reads its
+// tag) and moving the payload again are each rejected; a match that binds
+// another member of a record holding the enum stays legal. Each function
+// reports its first error.
+struct item { id: int, name: string }
+enum shape { two of (item, item), none }
+struct holder { inner: shape, other: item }
+
+def take(i: item): int { return i.id; }
+def take_shape(s: shape): int { return 0; }
+def make(): shape { return shape.two({ id: 1, name: "a" }, { id: 2, name: "b" }); }
+
+def whole_after(): int {
+    let s: shape = make();
+    match s with
+    | shape.two(x, _) -> { let n: int = take(x); }
+    | shape.none -> { };
+    return take_shape(s);
+}
+
+def match_again(): int {
+    let s: shape = make();
+    match s with
+    | shape.two(x, _) -> { let n: int = take(x); }
+    | shape.none -> { };
+    match s with
+    | shape.two(_, y) -> { return take(y); }
+    | shape.none -> { return 0; };
+}
+
+def payload_twice(): int {
+    let h: holder = { inner: make(), other: { id: 3, name: "c" } };
+    match h with
+    | { inner: shape.two(x, _), other: _ } -> { let n: int = take(x); }
+    | _ -> { };
+    match h with
+    | { inner: shape.two(x, _), other: _ } -> { return take(x); }
+    | _ -> { return 0; };
+}
+
+def other_member(): int {
+    let h: holder = { inner: make(), other: { id: 3, name: "c" } };
+    match h with
+    | { inner: shape.two(x, _), other: _ } -> { let n: int = take(x); }
+    | _ -> { };
+    match h with
+    | { inner: _, other: o } -> { return take(o); };
+}
+
+def main(): int { return 0; }

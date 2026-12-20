@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/closures/reject_call_fn_once_parameter_twice.sn
+// A parameter bounded by FnOnce is moved by its first call.
+def run<F>(f: F): int where F: FnOnce(): int {
+    let a: int = f();
+    return a + f();
+}
+def main(): int { return run(fn(): int -> 2); }

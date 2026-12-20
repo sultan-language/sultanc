@@ -1,0 +1,26 @@
+// اختبار: تنسيق
+// نظير: tests/ar/format/cases/formatted.sn
+// A source already in the canonical layout is its own expected output:
+// `fmt` leaves it byte for byte and `fmt --check` reports nothing.
+import std.io.println;
+
+struct Counter { count: int, step: int }
+
+impl Counter {
+    def next(self: &mutable Self): int {
+        self.count := self.count + self.step;
+        return self.count;
+    }
+}
+
+def main(): int {
+    let c: mutable Counter = { count: 0, step: 2 };
+    let total: mutable int = 0;
+    while (total < 10) {
+        total := total + c.next();
+    }
+    match total with
+    | 12 -> { println("twelve"); }
+    | _ -> { return 1; };
+    return 0;
+}

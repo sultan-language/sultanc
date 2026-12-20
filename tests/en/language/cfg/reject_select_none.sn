@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-CFG-SELECT-NONE
+// نظير: tests/ar/language/cfg/reject_select_none.sn
+// A `cfg_select!` none of whose arms holds, with no `_` arm, has no body.
+def main(): int {
+    return cfg_select! { any() -> 1, not(all()) -> 2 };
+}

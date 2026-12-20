@@ -160,6 +160,22 @@
     أرجع عضوية_بث_آيبي6(المقبس, المجموعة, الفهرس, خطأ);
 }
 
+// The OS descriptor (a Winsock SOCKET on Windows), for std.os.poll; the
+// socket still owns it.
+عام عرف واصف_يو_دي_بي(المقبس: &مقبس_يو_دي_بي): عدد { أرجع قيمة_مقبس_يو_دي_بي(المقبس); }
+
+// Non-blocking mode: a send or receive that would wait fails with the
+// platform's would-block error instead.
+عام عرف اضبط_يو_دي_بي_غير_حاصر(المقبس: &مقبس_يو_دي_بي, مفعل: منطقي): نتيجة عدد, عدد {
+    أرجع اضبط_غير_حاصر_داخليا(قيمة_مقبس_يو_دي_بي(المقبس), مفعل);
+}
+
+// The error pending on the socket (SO_ERROR, such as an ICMP refusal on a
+// connected socket), as a negative native code, cleared by the read.
+عام عرف اسحب_خطأ_يو_دي_بي(المقبس: &مقبس_يو_دي_بي): نتيجة اختياري عدد, عدد {
+    أرجع اسحب_خطأ_مقبس_داخليا(قيمة_مقبس_يو_دي_بي(المقبس));
+}
+
 عام عرف أغلق_يو_دي_بي(المقبس: مقبس_يو_دي_بي): نتيجة عدد, عدد {
     ليكن القيمة: عدد = *المقبس;
     ليكن الحالة: عدد = أغلق_مقبس_يو_دي_بي_خام(القيمة);
@@ -176,6 +192,9 @@
 عام مرادف udp_recv = استقبل_يو_دي_بي;
 عام مرادف udp_set_option = اضبط_خيار_يو_دي_بي;
 عام مرادف udp_close = أغلق_يو_دي_بي;
+عام مرادف udp_raw_descriptor = واصف_يو_دي_بي;
+عام مرادف udp_set_nonblocking = اضبط_يو_دي_بي_غير_حاصر;
+عام مرادف udp_take_error = اسحب_خطأ_يو_دي_بي;
 عام مرادف udp_join_multicast_v4 = انضم_لبث_آيبي4;
 عام مرادف udp_leave_multicast_v4 = غادر_بث_آيبي4;
 عام مرادف udp_join_multicast_v6 = انضم_لبث_آيبي6;

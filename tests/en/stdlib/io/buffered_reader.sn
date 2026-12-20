@@ -1,0 +1,134 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/io/buffered_reader.sn
+// std.io.buffered_reader over a file handle: fill_buf, buffer and consume
+// show and drop buffered bytes; read answers from the buffer, and a large
+// read with an empty buffer goes to the file directly; read_until,
+// skip_until and read_line stop after the delimiter; lines drop "\n" and
+// "\r\n"; split drops the delimiter and gives no empty last piece; bytes
+// gives every byte; a line that is not UTF-8 fails with -22; into_inner
+// gives the handle back.
+import std.io.buffered_reader;
+import std.fs.handle;
+import std.fs.write_bytes;
+import std.fs.mutation;
+import std.fs.temporary;
+import std.fs.path;
+import std.text.from_bytes;
+
+def open_reader(path: &string, capacity: uint): option buffered_reader<file_handle> {
+    match open_file_handle_read(path) with
+    | result.ok(h) -> { return option.some(buffered_reader_with_capacity(capacity, h, file_handle_read)); }
+    | result.err(_) -> { return option.none(); };
+}
+
+def close(r: buffered_reader<file_handle>): bool {
+    match file_handle_close(buffered_reader_into_inner(r)) with
+    | result.ok(_) -> { return true; }
+    | result.err(_) -> { return false; };
+}
+
+def main(): int {
+    let prefix: string = "sultanc-io-buffered-reader-";
+    let dir: string;
+    match create_temp_dir(&prefix) with
+    | result.err(_) -> { return 1; }
+    | result.ok(made) -> { dir := made; };
+    let name: string = "lines.txt";
+    let path: string = join(&dir, &name);
+    let text: vector u8 = bytes_from_text("alpha\r\nbeta\n\ngamma,delta");
+    match write_bytes(&path, &text) with | result.err(_) -> { return 2; } | result.ok(_) -> {};
+
+    // fill_buf, buffer, consume, has_data_left.
+    let r: mutable buffered_reader<file_handle>;
+    match open_reader(&path, 4) with | option.none -> { return 3; } | option.some(x) -> { r := x; };
+    if (buffered_reader_capacity(&r) != 4) { return 4; };
+    match r.fill_buf() with | result.ok(4) -> {} | _ -> { return 5; };
+    let seen: [] u8 = r.buffer();
+    if (seen[0] != 97 || seen[3] != 104) { return 6; };
+    r.consume(2);
+    if (length(r.buffer()) != 2) { return 7; };
+    // read: the two buffered bytes first.
+    let buf: mutable vector u8 = [0, 0, 0, 0, 0, 0, 0, 0];
+    match buffered_read(&mutable r, &mutable buf, 0, 8) with | result.ok(2) -> {} | _ -> { return 8; };
+    if (buf[0] != 112 || buf[1] != 104) { return 9; };
+    // A read of 8 >= capacity with an empty buffer reads the file directly.
+    match buffered_read(&mutable r, &mutable buf, 0, 8) with | result.ok(8) -> {} | _ -> { return 10; };
+    if (buf[0] != 97 || buf[3] != 98 || buf[7] != 10) { return 11; };   // "a\r\nbeta\n"
+    match r.has_data_left() with | result.ok(true) -> {} | _ -> { return 12; };
+    if (!close(r)) { return 13; };
+
+    // read_until, skip_until, read_line.
+    let r2: mutable buffered_reader<file_handle>;
+    match open_reader(&path, 3) with | option.none -> { return 14; } | option.some(x) -> { r2 := x; };
+    let got: mutable vector u8 = [];
+    match r2.read_until(10, &mutable got) with | result.ok(7) -> {} | _ -> { return 15; };
+    if (got[6] != 10 || got[5] != 13) { return 16; };
+    match r2.skip_until(10) with | result.ok(5) -> {} | _ -> { return 17; };
+    let line: mutable string = "x";
+    match r2.read_line(&mutable line) with | result.ok(1) -> {} | _ -> { return 18; };
+    if (line != "x\n") { return 19; };
+    match r2.read_line(&mutable line) with | result.ok(11) -> {} | _ -> { return 20; };
+    if (line != "x\ngamma,delta") { return 21; };
+    match r2.read_line(&mutable line) with | result.ok(0) -> {} | _ -> { return 22; };
+    match r2.has_data_left() with | result.ok(false) -> {} | _ -> { return 23; };
+    if (!close(r2)) { return 24; };
+
+    // lines.
+    let r3: buffered_reader<file_handle>;
+    match open_reader(&path, 5) with | option.none -> { return 25; } | option.some(x) -> { r3 := x; };
+    let want: vector string = ["alpha", "beta", "", "gamma,delta"];
+    let i: mutable uint = 0;
+    for item in r3.lines() {
+        match item with
+        | result.err(_) -> { return 26; }
+        | result.ok(l) -> {
+            if (i >= 4) { return 27; };
+            if (l != want[i]) { return 28; };
+            i := i + 1;
+        };
+    }
+    if (i != 4) { return 29; };
+
+    // split at ',' (and input ending with the delimiter has no empty last piece).
+    let csv: vector u8 = bytes_from_text("a,,bc,");
+    match write_bytes(&path, &csv) with | result.err(_) -> { return 30; } | result.ok(_) -> {};
+    let r4: buffered_reader<file_handle>;
+    match open_reader(&path, 2) with | option.none -> { return 31; } | option.some(x) -> { r4 := x; };
+    let sizes: mutable vector uint = [];
+    for piece in r4.split(44) {
+        match piece with
+        | result.err(_) -> { return 32; }
+        | result.ok(p) -> { append(sizes, length(p) as uint); };
+    }
+    if (length(sizes) != 3 || sizes[0] != 1 || sizes[1] != 0 || sizes[2] != 2) { return 33; };
+
+    // bytes.
+    let r5: buffered_reader<file_handle>;
+    match open_reader(&path, 4) with | option.none -> { return 34; } | option.some(x) -> { r5 := x; };
+    let sum: mutable uint = 0;
+    let count: mutable uint = 0;
+    for b in r5.bytes() {
+        match b with
+        | result.err(_) -> { return 35; }
+        | result.ok(x) -> { sum := sum + (x as uint); count := count + 1; };
+    }
+    if (count != 6 || sum != 97 + 44 + 44 + 98 + 99 + 44) { return 36; };
+
+    // A line that is not UTF-8.
+    let bad: vector u8 = [104, 255, 10, 111, 107];
+    match write_bytes(&path, &bad) with | result.err(_) -> { return 37; } | result.ok(_) -> {};
+    let r6: mutable buffered_reader<file_handle>;
+    match open_reader(&path, 16) with | option.none -> { return 38; } | option.some(x) -> { r6 := x; };
+    let kept: mutable string = "";
+    match r6.read_line(&mutable kept) with | result.err(-22) -> {} | _ -> { return 39; };
+    if (kept != "") { return 40; };
+    match r6.read_line(&mutable kept) with | result.ok(2) -> {} | _ -> { return 41; };
+    if (kept != "ok") { return 42; };
+    if (!close(r6)) { return 43; };
+
+    match remove_file(&path) with | result.err(_) -> { return 44; } | result.ok(_) -> {};
+    match remove_directory(&dir) with | result.err(_) -> { return 45; } | result.ok(_) -> {};
+    return 0;
+}

@@ -100,7 +100,8 @@ SHIM_ONLY = {
 ALIASING_RESULTS = {"getcwd"}
 
 DECL = re.compile(r"خارجي «([^»]*)» عرف (\w+)\s*\((.*?)\)\s*:\s*([^;{]+);", re.S)
-RECORD = re.compile(r"نوع (\w+) = \{(.*?)\};", re.S)
+# A record: a structure (`بنية NAME { ... }`) or a record type alias.
+RECORD = re.compile(r"(?:بنية (\w+) |نوع (\w+) = )\{(.*?)\}", re.S)
 
 
 def records():
@@ -108,10 +109,10 @@ def records():
     for f in sorted(STD.rglob("*.sn")):
         for m in RECORD.finditer(f.read_text(encoding="utf-8")):
             fields = []
-            for part in m.group(2).split(","):
+            for part in m.group(3).split(","):
                 if ":" in part:
                     fields.append(" ".join(part.split(":", 1)[1].split()))
-            found[m.group(1)] = fields
+            found[m.group(1) or m.group(2)] = fields
     return found
 
 
@@ -138,7 +139,7 @@ def kind(t, recs):
 
 
 # std modules outside os/platform/ whose externs are audited with a
-# platform's (their declarations sit in that platform's `إذا` block).
+# platform's (their declarations carry that platform's `@@تكوين`).
 EXTRA_SOURCES = {
     "macos": ["os/poll.sn"],
     # The allocator's thread-local cache slot (TlsAlloc, TlsGetValue,
@@ -149,21 +150,20 @@ EXTRA_SOURCES = {
 
 
 def arch_condition(text, pos):
-    """The architecture condition of the innermost enclosing `إذا (الهدف.المعمارية
-    == «a») {` / `!= «a»` block at pos: ("==", a), ("!=", a), or None."""
-    stack = []
-    line_start = 0
-    for i, ch in enumerate(text[:pos]):
-        if ch == "\n":
-            line_start = i + 1
-        elif ch == "{":
-            stack.append(text[line_start:i])
-        elif ch == "}" and stack:
-            stack.pop()
-    for header in reversed(stack):
-        m = re.search(r"الهدف\.المعمارية\s*(==|!=)\s*«([^»]+)»", header)
-        if m:
-            return (m.group(1), m.group(2))
+    """The architecture condition of the `@@تكوين` attributes right above the
+    declaration at pos: ("==", a) for `معمارية_الهدف = «a»`, ("!=", a) for
+    `ليس(معمارية_الهدف = «a»)`, or None."""
+    lines = text[:pos].split("\n")[:-1]
+    attributes = []
+    while lines and lines[-1].lstrip().startswith("@@"):
+        attributes.append(lines.pop())
+    header = " ".join(attributes)
+    m = re.search(r"ليس\(معمارية_الهدف\s*=\s*«([^»]+)»\)", header)
+    if m:
+        return ("!=", m.group(1))
+    m = re.search(r"معمارية_الهدف\s*=\s*«([^»]+)»", header)
+    if m:
+        return ("==", m.group(1))
     return None
 
 
@@ -210,8 +210,8 @@ def collect(platform_dir, plat, recs, errors, per_arch):
                 # The same symbol with another signature: std declares it per
                 # architecture (open and fcntl pass the variadic mode at a
                 # different position on Apple arm64). One table entry cannot
-                # hold both, and target conditions do not reach inside the
-                # dispatch function, so the interpreter resolves it at run
+                # hold both, and the dispatch function is one for every
+                # architecture, so the interpreter resolves it at run
                 # time and calls it with the program's own declaration.
                 if [t for t, _ in seen[link][1]] != [t for t, _ in ps] or seen[link][2] != ret:
                     variants.add(link)
@@ -222,7 +222,7 @@ def collect(platform_dir, plat, recs, errors, per_arch):
     # Per-architecture declarations of one symbol (open and fcntl pass the
     # variadic mode on the stack on Apple arm64): each architecture's table
     # gets its own declaration and a same-named caller that takes the
-    # program's words, so the dispatch needs no target condition and the
+    # program's words, so the dispatch needs no `@@cfg` and the
     # compiled compiler calls the symbol natively with the right arguments
     # (the dynamic path has no stack arguments).
     for f in sorted((STD / platform_dir).rglob("*.sn")) + extra:
@@ -303,21 +303,35 @@ def call_lines(callee, ps, rk, indent):
     return out
 
 
-def emit_platform(cond, entries, per_arch=None, unhosted=None):
+def cfg(predicate):
+    return f"@@تكوين({predicate})"
+
+
+def arch_predicate(op, arch):
+    atom = f"معمارية_الهدف = «{arch}»"
+    return atom if op == "==" else f"ليس({atom})"
+
+
+def emit_platform(plat, entries, per_arch=None, unhosted=None):
+    """The platform's declarations at module level, each under the
+    platform's `@@تكوين` (and an architecture's, for a per-architecture
+    one)."""
     per_arch = per_arch or {}
     unhosted = unhosted or set()
-    out = [f"إذا ({cond}) {{"]
+    os_ = f"نظام_تشغيل_الهدف = «{plat}»"
+    out = []
     for link, by_cond in sorted(per_arch.items()):
         for c_op, c_arch in [("==", "aarch64"), ("!=", "aarch64")]:
             lib, ps, ret, rk = by_cond[(c_op, c_arch)]
             params = ", ".join(f"م{i}: {word_type(t, k)}" for i, (t, k) in enumerate(ps))
             result = "*ط8" if rk[0] == "ptr" else ret
-            out.append(f"    إذا (الهدف.المعمارية {c_op} «{c_arch}») {{")
-            out.append(f"        خارجي «{lib}» عرف مضيف_{local(link)}({params}): {result} = «{link}»;")
-            out.append(f"        عرف نادي_مضيف_{local(link)}(الكلمات: &متجه ط64): اختياري ط64 {{")
-            out += call_lines(f"مضيف_{local(link)}", ps, rk, 12)
-            out.append("        }")
-            out.append("    }")
+            both = cfg(f"كل({os_}, {arch_predicate(c_op, c_arch)})")
+            out.append(both)
+            out.append(f"خارجي «{lib}» عرف مضيف_{local(link)}({params}): {result} = «{link}»;")
+            out.append(both)
+            out.append(f"عرف نادي_مضيف_{local(link)}(الكلمات: &متجه ط64): اختياري ط64 {{")
+            out += call_lines(f"مضيف_{local(link)}", ps, rk, 4)
+            out.append("}")
     for link, (lib, ps, ret, rk) in sorted(entries.items()):
         if link in unhosted:
             continue
@@ -329,33 +343,35 @@ def emit_platform(cond, entries, per_arch=None, unhosted=None):
             # link_name = "stat$INODE64" behind not(target_arch = "aarch64")).
             # arm64 has only the 64-bit-inode ABI, under the plain name.
             plain = link.replace("$INODE64", "")
-            out.append("    إذا (الهدف.المعمارية == «x86_64») {")
-            out.append(f"        {decl} = «{link}»;")
-            out.append("    } وإلا {")
-            out.append(f"        {decl} = «{plain}»;")
-            out.append("    }")
+            out.append(cfg(f"كل({os_}, {arch_predicate('==', 'x86_64')})"))
+            out.append(f"{decl} = «{link}»;")
+            out.append(cfg(f"كل({os_}, {arch_predicate('!=', 'x86_64')})"))
+            out.append(f"{decl} = «{plain}»;")
             continue
-        out.append(f"    {decl} = «{link}»;")
+        out.append(cfg(os_))
+        out.append(f"{decl} = «{link}»;")
     out.append("")
-    out.append("    عام عرف دالة_خارجية_مضيف_معروفة(الاسم: &متجه ط8): منطقي {")
+    out.append(cfg(os_))
+    out.append("عام عرف دالة_خارجية_مضيف_معروفة(الاسم: &متجه ط8): منطقي {")
     for link in sorted(list(entries) + list(per_arch)):
-        out.append(f"        إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع صواب; }};")
-    out.append("        أرجع خطأ;")
-    out.append("    }")
+        out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع صواب; }};")
+    out.append("    أرجع خطأ;")
+    out.append("}")
     out.append("")
-    out.append("    // Calls the extern named الاسم with one word per argument (an integer")
-    out.append("    // extended to 64 bits, or a host address) and returns its result word")
-    out.append("    // (0 for فراغ); لا_شيء for an unknown name or a wrong argument count.")
-    out.append("    عام عرف نفذ_دالة_خارجية_مضيف(الاسم: &متجه ط8, الكلمات: &متجه ط64): اختياري ط64 {")
+    out.append("// Calls the extern named الاسم with one word per argument (an integer")
+    out.append("// extended to 64 bits, or a host address) and returns its result word")
+    out.append("// (0 for فراغ); لا_شيء for an unknown name or a wrong argument count.")
+    out.append(cfg(os_))
+    out.append("عام عرف نفذ_دالة_خارجية_مضيف(الاسم: &متجه ط8, الكلمات: &متجه ط64): اختياري ط64 {")
     for link in sorted(per_arch):
-        out.append(f"        إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع نادي_مضيف_{local(link)}(الكلمات); }};")
+        out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع نادي_مضيف_{local(link)}(الكلمات); }};")
     for link, (lib, ps, ret, rk) in sorted(entries.items()):
-        out.append(f"        إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{")
-        out.append(f"            إذا ((الطول(*الكلمات) مثل طبيعي) != {len(ps)}) {{ أرجع اختياري.لا_شيء(); }};")
+        out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{")
+        out.append(f"        إذا ((الطول(*الكلمات) مثل طبيعي) != {len(ps)}) {{ أرجع اختياري.لا_شيء(); }};")
         if link in unhosted:
-            out.append("            // Not imported: the seed's WASI host (bootstrap-wasm/runtime/wasi.c) lacks it.")
-            out.append(f"            أرجع اختياري.موجود({WASI_ENOSYS} مثل ط64);")
-            out.append("        };")
+            out.append("        // Not imported: the seed's WASI host (bootstrap-wasm/runtime/wasi.c) lacks it.")
+            out.append(f"        أرجع اختياري.موجود({WASI_ENOSYS} مثل ط64);")
+            out.append("    };")
             continue
         args = []
         for i, (t, k) in enumerate(ps):
@@ -365,18 +381,17 @@ def emit_platform(cond, entries, per_arch=None, unhosted=None):
                 args.append(f"مؤشر_من_عنوان_مضيف((*الكلمات)[{i}])")
         call = f"مضيف_{local(link)}({', '.join(args)})"
         if rk[0] == "void":
-            out.append(f"            {call};")
-            out.append("            أرجع اختياري.موجود(0 مثل ط64);")
+            out.append(f"        {call};")
+            out.append("        أرجع اختياري.موجود(0 مثل ط64);")
         else:
             if rk[0] == "ptr":
-                out.append(f"            ليكن الناتج: *ط8 = {call};")
-                out.append("            أرجع اختياري.موجود(عنوان_من_مؤشر_مضيف(الناتج));")
+                out.append(f"        ليكن الناتج: *ط8 = {call};")
+                out.append("        أرجع اختياري.موجود(عنوان_من_مؤشر_مضيف(الناتج));")
             else:
-                out.append(f"            ليكن الناتج: {rk[1]} = {call};")
-                out.append("            أرجع اختياري.موجود(الناتج مثل ط64);")
-        out.append("        };")
-    out.append("        أرجع اختياري.لا_شيء();")
-    out.append("    }")
+                out.append(f"        ليكن الناتج: {rk[1]} = {call};")
+                out.append("        أرجع اختياري.موجود(الناتج مثل ط64);")
+        out.append("    };")
+    out.append("    أرجع اختياري.لا_شيء();")
     out.append("}")
     return out
 
@@ -435,17 +450,18 @@ def main():
         "}",
         "",
     ]
-    lines += emit_platform("الهدف.المنصة == «windows»", win, win_arch)
+    lines += emit_platform("windows", win, win_arch)
     lines.append("")
-    lines += emit_platform("الهدف.المنصة == «macos»", mac, mac_arch)
+    lines += emit_platform("macos", mac, mac_arch)
     lines.append("")
-    lines += emit_platform("الهدف.المنصة == «wasi»", wasi, unhosted=wasi_unhosted)
+    lines += emit_platform("wasi", wasi, unhosted=wasi_unhosted)
     lines.append("")
-    lines.append("إذا (الهدف.المنصة != «windows» && الهدف.المنصة != «macos» && الهدف.المنصة != «wasi») {")
-    lines.append("    عام عرف دالة_خارجية_مضيف_معروفة(الاسم: &متجه ط8): منطقي { أرجع خطأ; }")
-    lines.append("    عام عرف نفذ_دالة_خارجية_مضيف(الاسم: &متجه ط8, الكلمات: &متجه ط64): اختياري ط64 {")
-    lines.append("        أرجع اختياري.لا_شيء();")
-    lines.append("    }")
+    others = cfg("ليس(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))")
+    lines.append(others)
+    lines.append("عام عرف دالة_خارجية_مضيف_معروفة(الاسم: &متجه ط8): منطقي { أرجع خطأ; }")
+    lines.append(others)
+    lines.append("عام عرف نفذ_دالة_خارجية_مضيف(الاسم: &متجه ط8, الكلمات: &متجه ط64): اختياري ط64 {")
+    lines.append("    أرجع اختياري.لا_شيء();")
     lines.append("}")
     text = "\n".join(lines) + "\n"
     if "--check" in sys.argv:

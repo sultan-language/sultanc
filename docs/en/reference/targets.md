@@ -2,7 +2,7 @@
 
 # Targets
 
-`sultanc targets` lists the 34 registered compilation targets. This page records, for each one,
+`sultanc targets` lists the 38 registered compilation targets. This page records, for each one,
 which backend generates its code, what standard library support it has, how its executable is
 linked and how it is verified. It also describes where target-specific code lives in the
 repository, for contributors who add or port a target.
@@ -98,6 +98,10 @@ depend on an operating system.
 | `riscv32-unknown-elf` | riscv32 | objects, assembly |
 | `avr-unknown-unknown` | avr | objects, assembly |
 | `msp430-unknown-elf` | msp430 | objects, assembly |
+| `thumbv6m-none-eabi` | arm (Cortex-M0/M0+) | objects with a Cortex-M entry, assembly |
+| `thumbv7m-none-eabi` | arm (Cortex-M3) | objects with a Cortex-M entry, assembly |
+| `thumbv7em-none-eabi` | arm (Cortex-M4/M7, soft-float calls) | objects with a Cortex-M entry, assembly |
+| `thumbv7em-none-eabihf` | arm (Cortex-M4F/M7F, hardware-float calls) | objects with a Cortex-M entry, assembly |
 | `hexagon-unknown-elf` | hexagon | objects, assembly |
 | `lanai-unknown-unknown` | lanai | objects, assembly |
 | `bpfel-unknown-none` | bpf | objects, assembly |
@@ -109,6 +113,11 @@ depend on an operating system.
 These targets cannot be linked into an executable by SultanC: requesting `exe` reports
 `SULTANC-LINK-OUTPUT-UNSUPPORTED`. Use `-c` or `--emit=obj` for objects and `--emit=asm` for
 assembly.
+
+The Cortex-M targets (`thumbv*-none-eabi[hf]`) use the LLVM backend only. The object of every program
+with an entry carries the vector table and the reset handler (`compiler/backend/provider/llvm/cortex_m_entry.sn`),
+and is linked outside the compiler with the linker script
+`library/std/os/platform/none/arm/cortex_m/cortex_m.ld`.
 
 ### Not yet supported: ve-linux-gnu
 
@@ -142,7 +151,7 @@ Each target is verified at the strongest level its environment allows.
 | Wine | `x86_64-windows-msvc` | the PE executable runs under Wine |
 | FreeBSD VM | `x86_64-freebsd`; `aarch64-freebsd` and `riscv64-freebsd` under qemu system emulation | examples run in a FreeBSD guest |
 | WASI runner | `wasm32-wasi` | a wasmtime-compatible runner |
-| CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler cross-built for the host runs there in the full CI tier (`.github/workflows/host.yml`): it builds and runs a program, interprets one, and runs every test module, the runner's live TLS loopback included (std.tls client and server over the host's sockets, with the Windows CryptoAPI trust store on Windows); `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |
+| CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler the host builds for itself runs there in the full CI tier (`.github/workflows/host.yml`; these runners are its first run on those systems): it builds and runs a program, interprets one, and runs every test module, the runner's live TLS loopback included (std.tls client and server over the host's sockets, with the Windows CryptoAPI trust store on Windows); `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |
 | Objects and assembly | freestanding and accelerator targets | the compiler produces objects or assembly |
 
 On the 12-example qemu comparison for riscv64, loongarch64, powerpc64le, s390x, mips64el and

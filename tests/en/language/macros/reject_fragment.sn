@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MACRO-FRAGMENT
+// نظير: tests/ar/language/macros/reject_fragment.sn
+// `+` cannot start a type.
+macro sized {
+    ($t: type) -> { 0 };
+}
+
+def main(): int { return sized!(+); }

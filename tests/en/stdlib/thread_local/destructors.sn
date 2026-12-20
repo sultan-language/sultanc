@@ -1,0 +1,69 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 0
+// خرج-قياسي: عمل 1 2 | إسقاط 2: الأول حي، الثاني مدمر | إسقاط 1 | انضم
+// نظير: tests/ar/stdlib/thread_local/destructors.sn
+// A thread's thread-local values are destroyed when the thread ends, after
+// its closure returned, the last made first. While a value's destructor
+// runs, its own key reaches nothing (`try_with_value` answers the error) and
+// the thread's other keys still work. The main thread's values are not
+// destroyed: the process ends when `main` returns (docs/en/reference/
+// concurrency.md, "Thread-local values").
+import std.io.print;
+import std.text.number;
+import std.thread.thread;
+import std.thread.local;
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+}
+
+struct noisy { id: int }
+
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit {
+        say(&"إسقاط ");
+        say(&int_to_text(self.id));
+        if (self.id == 2) {
+            match first.try_with_value(fn(value: &noisy): int -> value.id) with
+            | result.ok(_) -> { say(&": الأول حي"); }
+            | result.err(_) -> { say(&": الأول مدمر"); };
+            match second.try_with_value(fn(value: &noisy): int -> value.id) with
+            | result.ok(_) -> { say(&"، الثاني حي"); }
+            | result.err(_) -> { say(&"، الثاني مدمر"); };
+        };
+        say(&" | ");
+    }
+}
+
+def make(id: int): noisy {
+    let value: noisy = { id: id };
+    return value;
+}
+
+@@thread_local
+let first: noisy = make(1);
+
+@@thread_local
+let second: noisy = make(2);
+
+def work(): unit {
+    say(&"عمل ");
+    say(&int_to_text(first.with_value(fn(value: &noisy): int -> value.id)));
+    say(&" ");
+    say(&int_to_text(second.with_value(fn(value: &noisy): int -> value.id)));
+    say(&" | ");
+}
+
+def main(): int {
+    // The main thread's value: never destroyed.
+    let mine: int = first.with_value(fn(value: &noisy): int -> value.id);
+    match spawn(fn(): unit -> work()) with
+    | result.ok(handle) -> {
+        let joined: mutable join_handle = handle;
+        join(&mutable joined);
+        say(&"انضم");
+    }
+    | result.err(_) -> { return 1; };
+    return mine - 1;
+}

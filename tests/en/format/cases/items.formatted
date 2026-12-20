@@ -1,0 +1,65 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: items.formatted
+// نظير: tests/ar/format/cases/items.sn
+// Every kind of item, written carelessly: imports, constants, globals,
+// attributes, records, enums, aliases, traits, implementations, generics,
+// bounds and `where` clauses, items under `@@cfg`, a macro and its call.
+import std.io.println;
+from std.text.number import int_to_text as to_text, int_to_text;
+let LIMIT: int = 10;
+let counter: mutable int = 0;
+@@thread_local
+let per_thread: mutable int = 0;
+@@derive(Copy, Clone)
+struct Point { x: int, y: int }
+struct Pair<A, B> { first: A,
+    second: B
+}
+@@deprecated("use Point")
+struct Old { v: int }
+enum Shape { Circle of int, Rect of (int, int), Empty }
+type Meters = int;
+trait Area { def area(self: &Self): int;
+    def double(self: &Self): int { return self.area() * 2; }
+}
+trait Named: Area { def name(self: &Self): string; }
+impl Area for Shape {
+    def area(self: &Self): int {
+        match *self with
+        | Shape.Circle(r) -> { return 3 * r * r; }
+        | Shape.Rect(w, h) -> { return w * h; }
+        | Shape.Empty -> { return 0; };
+    }
+}
+impl Point {
+    public def sum(self: &Self): int { return self.x + self.y; }
+    def shift(self: &mutable Self, d: int): unit { self.x := self.x + d; }
+}
+def first<A: Copy, B>(p: &Pair<A, B>): A { return p.first; }
+def total<T>(items: &vector T): int where T: Area {
+    let n: mutable int = 0;
+    for item in items { n := n + item.area(); }
+    return n;
+}
+@@cfg(unix)
+def only_unix(): int { return 1; }
+@@cfg(not(unix))
+def only_unix(): int { return 1; }
+@@inline
+public def add(a: int, b: int): int { return a + b; }
+macro twice { ($e: expr) -> { $e + $e }; }
+macro constants { ($($name: ident = $value: literal),*) -> { $(def $name(): int { return $value; })* }; }
+constants!(port = 8080, retries = 3);
+@@cfg(target_os = "linux")
+def plat(): int { return 1; }
+@@cfg(not(target_os = "linux"))
+def plat(): int { return 1; }
+def main(): int {
+    let p: Point = { x: 1, y: 2 };
+    let s: Shape = Shape.Rect(2, 3);
+    let shapes: vector Shape = [Shape.Circle(1), Shape.Empty()];
+    unsafe { counter := twice!(p.x); }
+    let q: Pair<int, string> = { first: LIMIT, second: to_text(retries()) };
+    println(&q.second);
+    return total(&shapes) + s.area() + first(&q) + add(only_unix(), plat()) - port() + 8080 - 39 + p.sum() - 3;
+}

@@ -1,0 +1,18 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_link_clause/main.sn
+// A link clause names the libraries an import needs: `link "m"` links the
+// math library into the program (no -l on the command line), and `run`
+// loads it, found as -l finds a name. A name repeated across clauses is
+// linked once.
+import "math.h" link "m";
+import "stdlib.h" link "c", "m";
+
+def main(): int {
+    let root: f64 = sqrt(16.0);
+    let size: f64 = hypot(3.0, 4.0);
+    if (root != 4.0) { return 1; };
+    if (size != 5.0) { return 2; };
+    return 42 + (labs(-7) as int) - 7;
+}
