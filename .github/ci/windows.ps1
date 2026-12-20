@@ -1,21 +1,26 @@
-# Windows CI (x64 and ARM64). PowerShell. Windows has no SultanC Native
-# backend: the nightly tiers build Stage1 from the seed here and run the
-# compiler cross-built for Windows on linux-x86_64; the release check builds an
-# LLVM-enabled Windows compiler from the frozen C Stage0. One job per workflow
-# step (as linux.sh and macos.sh):
+# Windows CI (x64 and ARM64). PowerShell. Windows is a Native host: the
+# compiler is built here with SultanC's Native backend, as on Linux and macOS,
+# through bootstrap.c (build.sh and the build driver are POSIX). One job per
+# workflow step (as linux.sh and macos.sh):
 #
+#   build         pull-request tier: one build of the compiler with the
+#                 previous compiler: $env:SULTANC_PREVIOUS (the cached compiler
+#                 of the base commit) when it exists, else as seed-compiler
+#                 -> build\sultanc.exe
+#   seed-compiler the full tier: seed -> Stage1 -> S2 (bootstrap.c with MSVC)
+#                 -> build\sultanc.exe; the fixpoint job checks it apart
+#   fixpoint      S2 ($env:SULTANC_FIXPOINT_COMPILER) builds S3, S3 == S2
 #   seed          Stage1 from the seed (bootstrap.c, no LLVM) with every C
 #                 toolchain: MSVC (cl), clang-cl, and MinGW gcc (x64). The
 #                 MSVC Stage1 of the seed's commit (the last to change
 #                 bootstrap-wasm/seed) rebuilds the committed seed from that
 #                 commit's sources, which must match byte for byte.
-#   cross-run     the compiler cross-built for this host on linux-x86_64 runs
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $env:LLVM_SDK, unless cached
-#   chain         (release check) bootstrap/chain.ps1: the frozen C Stage0 ->
+#   chain         (manual only) bootstrap/chain.ps1: the frozen C Stage0 ->
 #                 the pinned commit's compiler -> the current compiler, equal
 #                 to the seed route's; the LLVM-enabled result -> build\sultanc.exe
-#   release       (release.yml) the chain's LLVM-enabled compiler (chain, run
-#                 before) builds the current sources once more with LLVM and
+#   release       (release.yml) the compiler of a release: Stage1 from the seed
+#                 builds the current sources once with the Native backend and
 #                 the version the release reports ($env:SULTANC_RELEASE_VERSION)
 #                 -> build\sultanc.exe
 #   test          the test suite on build\sultanc.exe, reported to the job summary
@@ -23,7 +28,7 @@
 # LLVM: the upstream Windows archive builds only some targets, so the SDK
 # (LLVM-C.dll + LLVM-C.lib) is built from the pinned source with the pinned
 # archive's clang-cl, once, and cached by the workflow in $env:LLVM_SDK.
-param([Parameter(Mandatory)][ValidateSet('seed', 'cross-run', 'llvm-sdk', 'chain', 'release', 'test')][string]$Job)
+param([Parameter(Mandatory)][ValidateSet('build', 'seed-compiler', 'fixpoint', 'seed', 'llvm-sdk', 'chain', 'release', 'test')][string]$Job)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -57,16 +62,10 @@ function Get-HostLlvm {
     return $bin
 }
 
-# The compiler cross-built for this host on linux-x86_64 (nightly, ci.yml
-# cross-run; downloaded into build\cross): it runs, checks and interprets.
-if ($Job -eq 'cross-run') {
-    $t = if ($arm) { 'aarch64-windows-msvc' } else { 'x86_64-windows-msvc' }
-    $sc = "build\cross\$t\sultanc.exe"
-    & $sc version; Check "$sc version"
-    & $sc check examples/en/basics/hello.sn; Check "$sc check"
-    & $sc run examples/en/basics/hello.sn; Check "$sc run"
-    exit 0
-}
+$hostTarget = if ($arm) { 'aarch64-windows-msvc' } else { 'x86_64-windows-msvc' }
+# A compiler build runs at most this long (as SULTANC_COMPILE_TIMEOUT in
+# build.sh); it takes minutes.
+$compileTimeout = if ($env:SULTANC_CI_COMPILE_TIMEOUT) { [int]$env:SULTANC_CI_COMPILE_TIMEOUT } else { 5400 }
 
 # Native MSVC developer environment of the runner's Visual Studio.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -133,6 +132,72 @@ if ($Job -eq 'seed') {
         & "$out\sultanc-stage1.exe" version; Check 'MinGW Stage1 run'
     }
     exit 0
+}
+
+# --- the compiler -----------------------------------------------------------------
+
+# One build of compiler/main.sn by $producer, as the build driver and
+# bootstrap.c build it: -O2, the Native backend, this host's target, Native-only
+# (the LLVM provider bound to its stub); $extra adds module sources.
+function Invoke-CompilerBuild([string]$producer, [string]$output, [string[]]$extra = @()) {
+    New-Item -ItemType Directory -Force (Split-Path $output) | Out-Null
+    $env:SULTANC_CACHE = 'off'
+    $arguments = @('compiler/main.sn', '-O2', '--backend=native', "--target=$hostTarget",
+        '--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn') +
+        $extra + @('-o', $output)
+    $process = Start-Process -FilePath $producer -ArgumentList $arguments -NoNewWindow -PassThru
+    $null = $process.Handle # keeps the exit code readable after the wait
+    if (-not $process.WaitForExit($compileTimeout * 1000)) {
+        $process.Kill()
+        throw "the compiler build by $producer ran longer than $compileTimeout seconds (hung)"
+    }
+    if ($process.ExitCode -ne 0) { throw "the compiler build by $producer failed with exit code $($process.ExitCode)" }
+}
+
+# bootstrap.c, built with MSVC: the seed translated to C and compiled.
+function Get-BuildBootstrap {
+    New-Item -ItemType Directory -Force build | Out-Null
+    cl /nologo /Fe:build\build-bootstrap.exe bootstrap-wasm/bootstrap.c; Check 'bootstrap.c'
+    return 'build\build-bootstrap.exe'
+}
+
+# From the seed: Stage1 builds S2 -> build\sultanc.exe (bootstrap.c's default).
+function Invoke-SeedCompiler {
+    $driver = Get-BuildBootstrap
+    & $driver --cc=cl --jobs=4; Check 'seed -> Stage1 -> compiler'
+    & build\sultanc.exe version; Check 'compiler run'
+}
+
+# The previous compiler of a pull request: the cached compiler of its base
+# commit, when the cache has it (an N-1 compiler); else the seed.
+function Invoke-Build {
+    $previous = $env:SULTANC_PREVIOUS
+    if ($previous -and (Test-Path $previous)) {
+        Write-Host "previous compiler: $previous (the base commit's)"
+        New-Item -ItemType Directory -Force build | Out-Null
+        Copy-Item -Force $previous build\ci-previous.exe
+        Invoke-CompilerBuild 'build\ci-previous.exe' 'build\sultanc.exe'
+        & build\sultanc.exe version; Check 'compiler run'
+    } else {
+        Write-Host 'previous compiler: Stage1 from the seed'
+        Invoke-SeedCompiler
+    }
+}
+
+# The self-host fixpoint of a compiler built earlier, with no rebuild of it:
+# S2 builds S3, and S3 must equal S2 byte for byte.
+function Invoke-Fixpoint {
+    $s2 = $env:SULTANC_FIXPOINT_COMPILER
+    if (-not $s2 -or -not (Test-Path $s2)) { throw 'SULTANC_FIXPOINT_COMPILER: the compiler under test' }
+    $out = 'build\ci-fixpoint'
+    if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+    New-Item -ItemType Directory -Force $out | Out-Null
+    Copy-Item $s2 "$out\sultanc-s2.exe"
+    Invoke-CompilerBuild "$out\sultanc-s2.exe" "$out\sultanc-s3.exe"
+    if ((Get-FileHash "$out\sultanc-s2.exe").Hash -ne (Get-FileHash "$out\sultanc-s3.exe").Hash) {
+        throw 'fixpoint failed: S2 and S3 differ'
+    }
+    Write-Host 'fixpoint: S2 == S3'
 }
 
 # --- LLVM SDK and the release check ----------------------------------------------
@@ -214,19 +279,18 @@ function Invoke-Chain {
     & build\sultanc.exe version; Check 'chain compiler run'
 }
 
-# The compiler of a release (release.yml): the chain's LLVM-enabled compiler
-# builds the current sources as the chain's step A does, with the release
-# version bound as the module compiler.version. The build driver's
-# --release-version (tools/build/steps.sn) writes the same module; the driver
-# does not run here (build.sh is POSIX, and its LLVM selection knows no
-# LLVM-C.dll), so this writes it.
+# The compiler of a release (release.yml), as linux.sh and macos.sh build it
+# (./build.sh --bootstrap=wasm --release-version): Stage1 from the seed builds
+# the current sources once with the Native backend, the release version bound
+# as the module compiler.version. The build driver's --release-version
+# (tools/build/steps.sn) writes the same module; the driver does not run here
+# (build.sh is POSIX), so this writes it. The self-host fixpoint is the
+# nightly full tier's.
 function Invoke-Release {
     $version = $env:SULTANC_RELEASE_VERSION
     if (-not $version -or $version -cnotmatch '^[A-Za-z0-9.+_-]+$') {
         throw 'set SULTANC_RELEASE_VERSION (letters, digits and . + _ - only)'
     }
-    $a = 'build\chain\sultanc-a.exe'
-    if (-not (Test-Path $a)) { throw "no $a (run: windows.ps1 chain)" }
     $generated = 'build\bootstrap\generated'
     New-Item -ItemType Directory -Force $generated, 'build\release' | Out-Null
     $module = "$generated\compiler_version.sn"
@@ -235,24 +299,19 @@ function Invoke-Release {
         "عام عرف إصدار_السلطان(): اختياري نص {`n" +
         "    أرجع اختياري.موجود(«${version}»);`n}`n"
     [IO.File]::WriteAllText((Join-Path $root $module), $source, (New-Object Text.UTF8Encoding $false))
-    $hostTarget = if ($arm) { 'aarch64-windows-msvc' } else { 'x86_64-windows-msvc' }
-    $env:SULTANC_CACHE = 'off'
-    & $a compiler/main.sn -O2 --backend=llvm "--target=$hostTarget" `
-        "--module-source=compiler.version=$($module -replace '\\', '/')" -o build\release\sultanc.exe
-    Check 'release compiler'
+    $driver = Get-BuildBootstrap
+    & $driver --cc=cl --jobs=4 --stage1-only; Check 'Stage1 from the seed'
+    Invoke-CompilerBuild 'build\bootstrap\seed\sultanc-stage1.exe' 'build\release\sultanc.exe' `
+        @("--module-source=compiler.version=$($module -replace '\\', '/')")
     Copy-Item -Force build\release\sultanc.exe build\sultanc.exe
-    if (-not (Test-Path build\LLVM-C.dll)) { Copy-Item "$sdk\bin\LLVM-C.dll" build\LLVM-C.dll }
     & build\sultanc.exe version; Check 'release compiler run'
 }
 
 function Invoke-Tests {
     # The test suite is a bash script; Git for Windows provides bash on the runner.
     $env:PATH = "$sdk\bin;$env:PATH"
-    # The compiler under test was generated by LLVM (the chain): the runner
-    # builds the compiler the same way for its fixpoint check.
-    $env:SULTANC_TEST_STAGE2_BACKEND = 'llvm'
-    # The suite's target is the machine's own, as the chain built the
-    # compiler for it. ci_run.sh runs in Git for
+    # The suite's target is the machine's own, as the compiler under test was
+    # built for it. ci_run.sh runs in Git for
     # Windows' bash, an x64 program that runs emulated on an ARM64 runner and
     # sees an x64 machine: the ARM64 job tested x86_64 code, and its
     # convergence check ran an x86_64 Stage3 under emulation.
@@ -267,6 +326,9 @@ function Invoke-Tests {
 }
 
 switch ($Job) {
+    'build' { Step 'Compiler from the previous compiler' { Invoke-Build } }
+    'seed-compiler' { Step 'Compiler from the seed' { Invoke-SeedCompiler } }
+    'fixpoint' { Step 'Fixpoint' { Invoke-Fixpoint } }
     'llvm-sdk' { Step "LLVM $version SDK" { Invoke-LlvmSdk } }
     'chain' { Step 'C Stage0 chain' { Invoke-Chain } }
     'release' { Step 'Release compiler' { Invoke-Release } }

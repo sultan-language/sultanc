@@ -4,25 +4,21 @@
 #
 #   build         pull-request tier: one build of the compiler with the
 #                 previous compiler ($SULTANC_PREVIOUS, else the seed)
-#                   arm64  (Native backend): -> build/sultanc
-#                   x86_64 (no Native backend): Stage1 from the seed only
-#   seed-build    main and nightly: arm64: seed -> Stage1 -> S2 -> S3, S2 == S3;
-#                 x86_64: seed -> Stage1
+#                 -> build/sultanc
+#   seed-build    main and nightly: seed -> Stage1 -> S2 -> S3, S2 == S3
+#   seed-compiler full tier: one build of the compiler from the seed
+#   fixpoint      full tier: the compiler built earlier builds itself, S2 == S3
 #   seed-check    the committed seed equals what the sources of its commit rebuild
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $LLVM_SDK, unless cached
 #   llvm-build    (arm64) one build of an LLVM-enabled compiler from the previous compiler
 #   llvm-verify   (arm64, nightly) LLVM-enabled S2 == S3, the LLVM fixpoint and
 #                 cross-backend equality
-#   cross-run     (x86_64, nightly) the compiler cross-built for this host on
-#                 linux-x86_64 runs: version, check, run under the interpreter
 #   chain         (manual only; no workflow runs it) bootstrap/chain.sh: the frozen C Stage0 ->
 #                 the pinned commit's compiler -> the current compiler, equal
-#                 to the seed route's; on a host without a Native backend its
-#                 LLVM-enabled compiler becomes build/sultanc
-#   release       (release.yml, arm64) the compiler of a release, reporting
+#                 to the seed route's
+#   release       (release.yml) the compiler of a release, reporting
 #                 $SULTANC_RELEASE_VERSION (./build.sh --release-version): one
-#                 build from the seed's Stage1; x86_64's is cross-built on
-#                 linux-x86_64 (linux.sh release-cross)
+#                 build from the seed's Stage1
 #   test          the test suite on build/sultanc, reported to the job summary
 #   seed | llvm   every step of that route in order (for local runs)
 #
@@ -36,7 +32,7 @@
 #           once, in its own job; then cached).
 set -eu
 
-job=${1:?usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm}
+job=${1:?usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|chain|release|test|seed|llvm}
 # shellcheck source=.github/ci/common.sh
 . "$(dirname "$0")/common.sh"
 cd "$ci_root"
@@ -48,9 +44,9 @@ sdk=${LLVM_SDK:-$HOME/llvm-sdk-$version}
 SULTANC_COMPILE_TIMEOUT=${SULTANC_CI_COMPILE_TIMEOUT_SECONDS:-5400}
 export SULTANC_COMPILE_TIMEOUT
 
-case "$(uname -m)" in
-arm64) native=yes ;;
-x86_64) native=no ;;
+machine=$(uname -m)
+case "$machine" in
+arm64 | x86_64) ;;
 *)
     echo "macos.sh: unsupported machine $(uname -m)" >&2
     exit 2
@@ -70,7 +66,7 @@ llvm_sdk() {
     rm -rf "$work" "$sdk"
     mkdir -p "$work" "$sdk/bin" "$sdk/lib"
     base=https://github.com/llvm/llvm-project/releases/download/llvmorg-$version
-    if [ "$native" = yes ]; then
+    if [ "$machine" = arm64 ]; then
         asset=LLVM-$version-macOS-ARM64
         fetch "$base/$asset.tar.xz" "$work/$asset.tar.xz"
         # Only what the build uses: headers, component archives, tools.
@@ -157,11 +153,6 @@ llvm_env() {
 }
 
 build_compiler() {
-    if [ "$native" = no ]; then
-        ./build.sh bootstrap
-        build/bootstrap/sultanc-stage1 version
-        return
-    fi
     if [ -n "${SULTANC_PREVIOUS:-}" ] && [ -x "$SULTANC_PREVIOUS" ]; then
         echo "previous compiler: $SULTANC_PREVIOUS (the base commit's)"
         ./build.sh "--with=$SULTANC_PREVIOUS"
@@ -173,25 +164,14 @@ build_compiler() {
 }
 
 seed_build() {
-    if [ "$native" = yes ]; then
-        ./build.sh verify
-    else
-        ./build.sh bootstrap
-        build/bootstrap/sultanc-stage1 version
-    fi
+    ./build.sh verify
 }
 
 # One build of the compiler from the seed (full tier): Stage1, then S2 by
-# Stage1, with no second compile; the fixpoint job checks it apart. On a host
-# without a Native backend, Stage1 only.
+# Stage1, with no second compile; the fixpoint job checks it apart.
 seed_compiler() {
-    if [ "$native" = yes ]; then
-        ./build.sh --bootstrap=wasm
-        build/sultanc version
-    else
-        ./build.sh bootstrap
-        build/bootstrap/sultanc-stage1 version
-    fi
+    ./build.sh --bootstrap=wasm
+    build/sultanc version
 }
 
 # The self-host fixpoint of a compiler built earlier (the full tier's compiler
@@ -273,56 +253,27 @@ llvm_verify() {
     ./build.sh verify --enable-llvm
 }
 
-cross_run() {
-    sc=build/cross/x86_64-darwin/sultanc
-    chmod 0755 "$sc"
-    "$sc" version
-    "$sc" check examples/en/basics/hello.sn
-    "$sc" run examples/en/basics/hello.sn
-}
-
 # The frozen C Stage0 chain (bootstrap/chain.sh), kept for a run by hand: no
 # workflow runs it (the bootstrap audit is the wasm chain, wasm_chain.sh). The
 # frozen C Stage0 builds the pinned commit's compiler, the chain climbs to the
-# current sources, and the result must equal the seed route's compiler. On a
-# Native host the build driver runs it (./build.sh chain); on a host without
-# one only Stage1 from the seed exists before the chain, and the driver
-# cannot be built with it, so the POSIX script runs it.
+# current sources, and the result must equal the seed route's compiler. The
+# build driver runs it (./build.sh chain).
 chain() {
     llvm_env
-    if [ "$native" = yes ]; then
-        ./build.sh chain
-    else
-        sh bootstrap/chain.sh
-        cp build/chain/sultanc-a build/sultanc
-    fi
+    ./build.sh chain
 }
 
-# The compiler of a release (release.yml) on arm64: one build from the seed's
-# Stage1, with the version the release reports. The self-host fixpoint
-# (S2 == S3) runs apart (verify.yml). x86_64's release compiler is
-# cross-built on linux-x86_64 (linux.sh release-cross).
+# The compiler of a release (release.yml): one build from the seed's Stage1,
+# with the version the release reports. The self-host fixpoint (S2 == S3)
+# runs apart (verify.yml).
 release_compiler() {
     v=${SULTANC_RELEASE_VERSION:?macos.sh release: set SULTANC_RELEASE_VERSION}
-    if [ "$native" = no ]; then
-        echo "macos.sh: x86_64 has no Native backend; its release compiler is cross-built (linux.sh release-cross)" >&2
-        exit 2
-    fi
     ./build.sh --bootstrap=wasm "--release-version=$v"
     build/sultanc version
 }
 
 run_tests() {
     if [ -x "$sdk/bin/llvm-config" ]; then llvm_env; fi
-    if [ "$native" = no ]; then
-        if [ ! -x build/sultanc ]; then
-            echo "macos.sh: x86_64 has no Native backend and no compiler here (its release compiler is cross-built)" >&2
-            return 0
-        fi
-        # The chain's compiler was generated by LLVM: the runner builds the
-        # compiler the same way for its fixpoint check.
-        export SULTANC_TEST_STAGE2_BACKEND=llvm
-    fi
     ci_run_tests build/sultanc
 }
 
@@ -335,14 +286,13 @@ seed-check) ci_step "Seed reproducible" seed_check ;;
 llvm-sdk) ci_step "LLVM $version SDK" llvm_sdk ;;
 llvm-build) ci_step "LLVM-enabled compiler" llvm_build ;;
 llvm-verify) ci_step "LLVM fixpoint and cross-backend" llvm_verify ;;
-cross-run) ci_step "Cross-built compiler runs" cross_run ;;
 chain) ci_step "C Stage0 chain" chain ;;
 release) ci_step "Release compiler" release_compiler ;;
 test) ci_step "Tests" run_tests ;;
 seed)
     ci_step "Seed bootstrap, S2 == S3" seed_build
     ci_step "Seed reproducible" seed_check
-    if [ "$native" = yes ]; then ci_step "Tests" run_tests; fi
+    ci_step "Tests" run_tests
     ;;
 llvm)
     ci_step "LLVM $version SDK" llvm_sdk
@@ -350,7 +300,7 @@ llvm)
     ci_step "Tests" run_tests
     ;;
 *)
-    echo "usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|cross-run|chain|release|test|seed|llvm" >&2
+    echo "usage: macos.sh build|seed-build|seed-compiler|fixpoint|seed-check|llvm-sdk|llvm-build|llvm-verify|chain|release|test|seed|llvm" >&2
     exit 2
     ;;
 esac

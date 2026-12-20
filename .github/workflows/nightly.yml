@@ -1,10 +1,10 @@
 # Nightly: ci.yml on the head of main, with the opt-in RSS and allocation
 # checks on (on Linux hosts; on macOS in the weekly full run). After lint and
 # the plan it splits into the
-# native root (one job per host with a Native backend) and the llvm root (one
-# job per host; the root builds linux-x86_64's compiler, the hosts without
-# one cross-build theirs with it as a release does, macos-arm64 builds its
-# own). Each host's job then runs at once its two test branches, compiled and
+# native root (one job per host, each building its compiler with the Native
+# backend) and the llvm root (one job per host; the root builds
+# linux-x86_64's compiler, the other hosts but macos-arm64 cross-build
+# theirs with it on the root's runner, macos-arm64 builds its own). Each host's job then runs at once its two test branches, compiled and
 # interp, each one job per test module (the folders of tests/, the same on
 # every host), and its fixpoint. Pull requests and pushes to main build once
 # and run the modules their changes reach, so this is where the whole matrix

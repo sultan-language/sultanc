@@ -11,7 +11,7 @@
 # ./build.sh with no command builds the compiler: build/sultanc, the last line
 # printed (`build: compiler: build/sultanc`). ./build.sh --help lists the
 # commands and options; --verbose shows each command as it runs. A host
-# without a Native backend (Linux arm64, macOS x86_64) builds the driver only
+# without a Native backend (Linux riscv64, FreeBSD, ...) builds the driver only
 # with a compiler that has LLVM (build/sultanc, or --with=PATH); with the seed
 # compiler (Stage1) alone this script still gives `build` (build/sultanc is
 # then Stage1), `bootstrap` and `seed-check` itself.
@@ -60,7 +60,9 @@ command=${1:-build}
 # seed's Stage1) would otherwise build for wasm32-wasi.
 case "$(uname -s)/$(uname -m)" in
     Linux/x86_64|Linux/amd64) native_host=yes; host_target=x86_64-linux ;;
+    Linux/aarch64|Linux/arm64) native_host=yes; host_target=aarch64-linux-gnu ;;
     Darwin/arm64|Darwin/aarch64) native_host=yes; host_target=arm64-darwin ;;
+    Darwin/x86_64) native_host=yes; host_target=x86_64-darwin ;;
     *) native_host=no; host_target= ;;
 esac
 
@@ -167,7 +169,7 @@ if [ "$plain" = yes ] && { [ ! -e build/sultanc ] || [ "$(cat build/sultanc.stam
         mv -f build/sultanc.new build/sultanc
     fi
     printf '%s\n' "seed compiler" > build/sultanc.stamp
-    say "no native backend for this host; build/sultanc is the seed compiler (targets x86_64-linux, arm64-darwin, wasm32-wasi)"
+    say "no native backend for this host; build/sultanc is the seed compiler (targets x86_64-linux, aarch64-linux-gnu, arm64-darwin, x86_64-darwin, x86_64-windows-msvc, aarch64-windows-msvc, wasm32-wasi)"
     say "compiler: build/sultanc"
     exit 0
 fi

@@ -1,6 +1,7 @@
 # Verify: the self-host fixpoint, and nothing else, run by hand (for a
-# diagnosis). On each Native host the seed's Stage1 builds S2, S2 builds S3,
-# and S2 must equal S3 byte for byte (./build.sh verify). No test runs and no
+# diagnosis). On each POSIX host the seed's Stage1 builds S2, S2 builds S3,
+# and S2 must equal S3 byte for byte (./build.sh verify); the Windows hosts
+# check it in the nightly and full tiers (windows.ps1 fixpoint). No test runs and no
 # commit is qualified. The nightly and full tiers check the same fixpoint
 # from the compiler they test (ci.yml, fixpoint job).
 #
@@ -27,7 +28,9 @@ jobs:
       matrix:
         include:
           - {host: linux-x86_64, runner: ubuntu-24.04, script: linux}
+          - {host: linux-arm64, runner: ubuntu-24.04-arm, script: linux}
           - {host: macos-arm64, runner: macos-15, script: macos}
+          - {host: macos-x86_64, runner: macos-15-intel, script: macos}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Seed bootstrap, S2 == S3
