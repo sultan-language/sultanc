@@ -154,10 +154,12 @@ function Invoke-CompilerBuild([string]$producer, [string]$output, [string[]]$ext
     if ($process.ExitCode -ne 0) { throw "the compiler build by $producer failed with exit code $($process.ExitCode)" }
 }
 
-# bootstrap.c, built with MSVC: the seed translated to C and compiled.
+# bootstrap.c, built with MSVC: the seed translated to C and compiled. What
+# cl prints goes to the log: anything else a function writes is part of what
+# it returns, and the caller runs the returned path.
 function Get-BuildBootstrap {
     New-Item -ItemType Directory -Force build | Out-Null
-    cl /nologo /Fe:build\build-bootstrap.exe bootstrap-wasm/bootstrap.c; Check 'bootstrap.c'
+    cl /nologo /Fe:build\build-bootstrap.exe bootstrap-wasm/bootstrap.c | Out-Host; Check 'bootstrap.c'
     return 'build\build-bootstrap.exe'
 }
 
