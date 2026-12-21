@@ -3,7 +3,6 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_c_typed_diagnostics.sn
 import std.text.compare;
-import std.text.from_bytes;
 import std.io.print;
 import compiler.diagnostics.identity;
 import compiler.diagnostics.reason;
@@ -11,7 +10,6 @@ import compiler.diagnostics.record;
 import compiler.diagnostics.schema;
 import compiler.diagnostics.message;
 import compiler.diagnostics.foreign_c;
-import compiler.source.source_file;
 
 // Typed C diagnostics (diagnostics/foreign_c.sn): Jisr hands over an
 // identity, a C reason, typed facts and BYTE columns with the source line;

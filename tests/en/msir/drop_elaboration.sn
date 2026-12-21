@@ -10,15 +10,9 @@
 // flag, the owner held on every path is released unconditionally, and its
 // second obligation, which follows the first, is dead and removed.
 import compiler.msir.intermediate_representation.constants;
-import compiler.msir.intermediate_representation.global_variable;
 import compiler.msir.intermediate_representation.instruction_types;
-import compiler.msir.intermediate_representation.debug_location;
 import compiler.msir.intermediate_representation.instructions;
-import compiler.msir.intermediate_representation.instruction;
 import compiler.msir.intermediate_representation.basic_block;
-import compiler.msir.intermediate_representation.function;
-import compiler.msir.intermediate_representation.attributes;
-import compiler.msir.intermediate_representation.metadata;
 import compiler.msir.intermediate_representation.module;
 import compiler.msir.intermediate_representation.value;
 import compiler.msir.intermediate_representation.instruction_builder;
@@ -28,7 +22,6 @@ import compiler.runtime.primitive_identity;
 import compiler.frontend.types.type_identity;
 import compiler.frontend.types.type_context;
 import compiler.frontend.types.type_registry;
-import compiler.frontend.types.type_model;
 import compiler.frontend.types.builtins_generated;
 
 def test_block(outcome: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {

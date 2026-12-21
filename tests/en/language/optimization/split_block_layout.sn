@@ -11,7 +11,6 @@
 // a third behind a branch, and growth past several capacities give the same
 // results optimized as not, compiled and interpreted.
 
-import std.collections.vector;
 
 def pairs(n: int): int {
     let v: mutable vector int = [];

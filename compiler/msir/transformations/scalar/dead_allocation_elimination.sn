@@ -1,7 +1,6 @@
 استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.type;
@@ -41,7 +40,7 @@
     طابق (*العنوان).الفهارس[0] مع
     | فهرس_عنصر_مسير.ثابت(ص) -> { إذا (ص != 0) { أرجع اختياري.لا_شيء(); }; }
     | فهرس_عنصر_مسير.قيمة(_) -> { أرجع اختياري.لا_شيء(); };
-    ليكن العضو: متغير طبيعي = 0;
+    ليكن العضو: متغير طبيعي;
     طابق (*العنوان).الفهارس[1] مع
     | فهرس_عنصر_مسير.ثابت(ك) -> { العضو := ك; }
     | فهرس_عنصر_مسير.قيمة(_) -> { أرجع اختياري.لا_شيء(); };

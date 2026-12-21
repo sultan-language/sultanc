@@ -19,7 +19,7 @@ def divide(a: int, b: int): int {
 }
 
 def main(): int {
-    let owned: string = "قبل الإيقاف";
-    let ignored: result int, int = print("قبل الإيقاف");
+    let _owned: string = "قبل الإيقاف";
+    let _ignored: result int, int = print("قبل الإيقاف");
     return divide(10, 0);
 }

@@ -14,6 +14,7 @@ macro swap {
 
 def main(): int {
     let temp: mutable int = 1;
+    @@allow(unused_assignments)
     let other: mutable int = 2;
     swap!(temp, other);
     return temp;

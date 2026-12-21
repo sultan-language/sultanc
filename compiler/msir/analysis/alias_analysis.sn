@@ -1,10 +1,7 @@
 استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.module;
-استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.analysis.memory_dependence_analysis;
 استورد compiler.frontend.types.type_identity;
@@ -305,7 +302,7 @@
         إذا (الصنف != 2) { أرجع أصل_عنوان_مسير.مجهول(); };
         ليكن ك: طبيعي = (*الحقائق).موضع_أ[الحالية];
         ليكن ت: طبيعي = (*الحقائق).موضع_ب[الحالية];
-        ليكن التالية: متغير طبيعي = الحالية;
+        ليكن التالية: متغير طبيعي;
         طابق (*الدالة).الكتل[ك].التعليمات[ت].العملية مع
         | عملية_مسير.مكان_محلي(_) -> { أرجع أصل_عنوان_مسير.خانة(الحالية); }
         | عملية_مسير.مكان_عام(م) -> {
@@ -487,8 +484,8 @@
         }
         ك := ك + 1;
     }
-    ليكن المجمدة: متغير متجه منطقي = [];
-    ليكن الفريدة: متغير متجه منطقي = [];
+    ليكن المجمدة: متجه منطقي = [];
+    ليكن الفريدة: متجه منطقي = [];
     ليكن الحقائق: متغير حقائق_تسمية_مسير = {
         صنف_التعريف: الأصناف, موضع_أ: أ, موضع_ب: ب,
         الملتقطة: الملتقطة, المجمدة: المجمدة, الفريدة: الفريدة

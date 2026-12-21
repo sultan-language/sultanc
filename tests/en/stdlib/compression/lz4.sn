@@ -16,9 +16,7 @@
 import std.compression.lz4;
 import std.hash.xxh32;
 import std.encoding.hex;
-import std.text.compare;
 import std.text.from_bytes;
-import std.io.print;
 
 def joined(parts: &vector string): string {
     let all: mutable vector u8 = [];

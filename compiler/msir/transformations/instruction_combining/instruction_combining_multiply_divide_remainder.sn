@@ -1,20 +1,11 @@
 استورد compiler.frontend.types.type_identity;
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
-استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.control_flow_graph;
-استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
-استورد compiler.msir.analysis.memory_dependence_analysis;
 
 // Integer strength reduction on MSIR (pass_builder_pipelines.sn runs it
 // at every level but بلا, then flow simplification drops what it leaves

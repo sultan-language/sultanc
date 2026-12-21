@@ -1,17 +1,8 @@
-استورد compiler.source.span;
 استورد compiler.source.source_file;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
@@ -34,13 +25,11 @@
 استورد compiler.frontend.types.trait_solver;
 استورد compiler.frontend.types.semantic_pipeline;
 استورد compiler.frontend.types.expression_types;
-استورد compiler.frontend.memory.memory_model;
 استورد compiler.frontend.memory.semantic_pipeline;
 استورد compiler.frontend.pattern.pattern_registry;
 استورد compiler.frontend.pattern.type_validation;
 استورد compiler.frontend.ownership_errors;
 استورد compiler.frontend.names.name_context;
-استورد compiler.frontend.semantic_pipeline;
 
 // The ownership legality of generic templates
 // (docs/en/internals/ownership-analysis.md, "Generic templates"). A template
@@ -120,7 +109,7 @@
         طابق رمز_معامل_نوع_عند(الأنواع, الموضوع) مع
         | اختياري.موجود(_) -> {
             إذا (نوع_نسخ(الأنواع, البيئة, الموضوع)) {
-                ليكن صار_عاديا: منطقي = قيد_معامل_عاديا_قالب(سياق_الذاكرة, الأنواع, الموضوع);
+                ليكن _صار_عاديا: منطقي = قيد_معامل_عاديا_قالب(سياق_الذاكرة, الأنواع, الموضوع);
             };
         }
         | اختياري.لا_شيء -> { };

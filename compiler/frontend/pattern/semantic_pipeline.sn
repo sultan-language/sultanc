@@ -5,17 +5,12 @@
 استورد compiler.frontend.pattern.type_validation;
 استورد compiler.frontend.pattern.exhaustiveness;
 استورد compiler.frontend.names.name_context;
-استورد compiler.frontend.names.symbols;
 استورد compiler.frontend.names.resolved_bindings;
 استورد compiler.source.source_file;
 استورد compiler.source.source_map;
 استورد compiler.source.span;
-استورد compiler.frontend.ast.types;
-استورد compiler.frontend.ast.expressions;
-استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.patterns;
 استورد compiler.frontend.ast.statements;
-استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.ast.unit;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_identity;
@@ -284,8 +279,8 @@
     التحذيرات: &متغير متجه نطاق,
     الإلغاء: &حالة_إلغاء_واجهة
 ): نتيجة_أنماط_وحدة {
-    ليكن سجل_الأنماط: متغير سجل_أنماط = سجل_أنماط_جديد();
-    ليكن التحققات: متغير متجه ربط_تحقق_نمط_وحدة = [];
+    ليكن سجل_الأنماط: متغير سجل_أنماط;
+    ليكن التحققات: متغير متجه ربط_تحقق_نمط_وحدة;
     طابق الأساس مع
     | { الأنماط: الأنماط_الأساس, التحققات: تحققات_الأساس } -> {
         سجل_الأنماط := الأنماط_الأساس;

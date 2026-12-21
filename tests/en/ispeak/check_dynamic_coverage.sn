@@ -2,7 +2,6 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_dynamic_coverage.sn
-import compiler.diagnostics.identity;
 import std.text.from_bytes;
 import compiler.diagnostics.reason;
 import compiler.ispeak.format.facts;
@@ -57,6 +56,6 @@ def main(): int {
         count := count + 1;
         number := number + 1;
     }
-    if (count != 1055) { return 3; };
+    if (count != 1060) { return 3; };
     return 0;
 }

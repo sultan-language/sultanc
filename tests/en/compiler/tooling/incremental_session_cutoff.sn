@@ -23,9 +23,6 @@ import compiler.frontend.semantic_pipeline;
 import compiler.frontend.incremental_analysis;
 import compiler.frontend.cancellation;
 import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.symbols;
-import compiler.frontend.names.name_context;
 import compiler.backend.target.target_model;
 import compiler.backend.target.target_registry;
 import std.text.search;
@@ -338,7 +335,7 @@ def main(): int {
             } else {
                 ضع_تراكب_مصدر_في_البيئة(&mutable env, انسخ_نص(&user), انسخ_نص(&y));
             }
-            let lines: mutable vector string = [];
+            let lines: mutable vector string;
             if (round < 2) { lines := step(&mutable session, &env, &key, &mutable results); }
             else { lines := session_step(&mutable session, &env, &key, &mutable results); }
             if ((length(lines) as uint) == 0) { return 43; }

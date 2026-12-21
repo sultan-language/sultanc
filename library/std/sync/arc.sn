@@ -39,7 +39,7 @@
 
 // The closure body: the environment keeps the box alive (it is captured by
 // move, so the environment owns it) and answers the boxed value's address.
-عرف عنوان_حمولة_مشترك<ق>(الصندوق: &صندوق متغير ق, المؤشر: *متغير ق): *متغير ق {
+عرف عنوان_حمولة_مشترك<ق>(_الصندوق: &صندوق متغير ق, المؤشر: *متغير ق): *متغير ق {
     أرجع المؤشر;
 }
 

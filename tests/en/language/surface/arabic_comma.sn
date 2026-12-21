@@ -13,7 +13,7 @@ enum Shape { Circle of int, Line of (int، int), Nothing }
 
 def add(a: int، b: int, c: int): int { return a + b + c; }
 
-def first<T>(a: T، b: T): T { return a; }
+def first<T>(a: T، _b: T): T { return a; }
 
 def measure(s: Shape): int {
     match s with

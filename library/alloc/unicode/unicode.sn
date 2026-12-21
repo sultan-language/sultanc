@@ -19,17 +19,6 @@ module unicode { ar: يونيكود };
 module word_boundary { ar: حدود_الكلمات };
 module algorithms { ar: خوارزميات };
 
-استورد يونيكود.قيم_قياسية;
-استورد يونيكود.الفئة_العامة;
-استورد يونيكود.خصائص;
-استورد يونيكود.تحويل_الحالة;
-استورد يونيكود.طي_الحالة;
-استورد يونيكود.تطبيع;
-استورد يونيكود.عناقيد;
-استورد يونيكود.حدود_الكلمات;
-استورد يونيكود.حدود_الجمل;
-استورد يونيكود.إصدار;
-استورد يونيكود.نص_نقطة;
 
 // Re-exported: these children are modules and folders of core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.

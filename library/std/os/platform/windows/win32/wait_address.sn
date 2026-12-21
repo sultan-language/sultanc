@@ -9,7 +9,6 @@
 //                      SIZE_T AddressSize, DWORD dwMilliseconds);
 //   VOID WakeByAddressSingle(PVOID Address);
 //   VOID WakeByAddressAll(PVOID Address);
-استورد نظام_التشغيل.أخطاء;
 استورد نظام_التشغيل.منصات.ويندوز.وين32.أخطاء;
 
 خارجي «api-ms-win-core-synch-l1-2-0.dll» عرف WaitOnAddress(العنوان: &ط32, المقارنة: &ط32, الحجم: ط64, المهلة: ط32): ص32;

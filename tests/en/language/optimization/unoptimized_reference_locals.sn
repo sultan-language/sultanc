@@ -70,6 +70,7 @@ def write_through(c: bool): int {
 
 def from_global(c: bool): int {
     let mine: vector int = [9, 1];
+    @@allow(unused_assignments)
     let r: mutable &vector int = &primes;
     r := &mine;
     if (c) {
@@ -90,6 +91,7 @@ def view(c: bool): int {
 
 def letter(c: bool): int {
     let n: char = 'n';
+    @@allow(unused_assignments)
     let ch: mutable char = 'a';
     ch := n;
     if (c) {

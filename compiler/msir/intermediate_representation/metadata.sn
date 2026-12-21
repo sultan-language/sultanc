@@ -1,24 +1,5 @@
-استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.frontend.types.type_identity;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.runtime.primitive_identity;
-استورد compiler.runtime.primitive_semantic_contract;
-استورد compiler.source.provenance;
 استورد compiler.source.span;
-استورد compiler.debuginfo.model;
-استورد compiler.msir.intermediate_representation.debug_information_metadata;
-استورد المكتبة.عمليات.انهيار;
-استورد compiler.runtime.wide_integer;
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
 
 // One use of a source place that the ownership legality analysis
 // (ssf/ownership_legality.sn) may report, recorded by lowering where it emits the
@@ -69,6 +50,12 @@
 // it checks nothing, and each member an arm reads is a read of its own
 // (statement.sn, اقرأ_مميزا_بالأعضاء_خفض).
 عام عرف صنف_استخدام_فحص_مسير(): ط32 { أرجع 6; }
+
+// The store of an assignment to a whole local declared `mutable`, its
+// declaration's initialization included: SULTANC-UNUSED-ASSIGNMENT when
+// nothing reads the value it stores (ssf/dead_assignments.sn). The
+// ownership analysis checks nothing for it.
+عام عرف صنف_استخدام_إسناد_مسير(): ط32 { أرجع 7; }
 
 // One borrow event of the source (docs/en/internals/ownership-analysis.md,
 // "Borrows"), recorded by lowering where the source states it: it applies

@@ -24,7 +24,7 @@ def grow(target: &mutable vector int): int {
 def write_then_grow(source: &mutable vector int): int {
     let item: &mutable int = first(source);
     *item := 5;
-    let ignored: int = grow(source);
+    let _ignored: int = grow(source);
     return (*source)[0];
 }
 
@@ -32,7 +32,7 @@ def write_then_grow(source: &mutable vector int): int {
 def read_then_grow(source: &mutable vector int): int {
     let item: &mutable int = first(source);
     let seen: int = *item;
-    let ignored: int = grow(source);
+    let _ignored: int = grow(source);
     let again: &mutable int = first(source);
     return seen + *again;
 }
@@ -46,7 +46,7 @@ def shared(source: &vector int): int {
 
 // The first result is not used again: 5.
 def replaced(source: &mutable vector int): int {
-    let item: &mutable int = first(source);
+    let _item: &mutable int = first(source);
     let other: &mutable int = first(source);
     return *other;
 }

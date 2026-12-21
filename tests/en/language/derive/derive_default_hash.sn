@@ -30,7 +30,7 @@ def main(): int {
     if (hash_one(&shape.dot()) == hash_one(&shape.circle(0))) { return 6; };
     let counts: mutable map<settings, int> = new_hashed_map();
     map_insert(&mutable counts, b, 40);
-    let found: mutable int = 0;
+    let found: mutable int;
     match map_get(&counts, &a) with | option.some(n) -> { found := n; } | option.none -> { return 7; };
     let seen: mutable set<shape> = new_hashed_set();
     set_insert(&mutable seen, shape.rect(1, 2));

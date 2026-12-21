@@ -1,6 +1,5 @@
 استورد compiler.backend.target.target_model;
 استورد compiler.frontend.module_loading.module_paths;
-استورد compiler.frontend.module_loading.library_root_identity;
 استورد compiler.frontend.module_loading.logical_environment;
 استورد compiler.frontend.module_loading.import_resolution;
 استورد compiler.frontend.module_loading.source_locator;
@@ -16,7 +15,6 @@
 استورد compiler.source.span;
 استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.unit;
-استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.من_بايتات;
 // Loader owns the one-to-one Canonical Module Key -> dense Module ID binding.
 // Physical source location is retained only as downstream source metadata.
@@ -487,7 +485,7 @@
     سياق_المصادر: &متغير خريطة_مصادر,
     سياق_الأسماء: &متغير سياق_أسماء,
     الرسم: &متغير رسم_وحدات,
-    البيئة: &بيئة_وحدات_منطقية,
+    _البيئة: &بيئة_وحدات_منطقية,
     المحدد: مصدر_محدد
 ): نتيجة_تحميل_وحدة {
     طابق وحدة_محملة_بالمفتاح(المحمل, &المحدد.المفتاح) مع

@@ -179,12 +179,12 @@ def main(): int {
                     let server: mutable http2_connection = new_http2_connection(http_transport.tcp(server_stream), true, &server_limits, nothing1);
                     let client: mutable http2_connection = new_http2_connection(http_transport.tcp(client_stream), false, &client_limits, nothing2);
                     let status: int = run(&mutable server, &mutable client);
-                    let closed_client: result int, int = http2_close(client);
-                    let closed_server: result int, int = http2_close(server);
+                    let _closed_client: result int, int = http2_close(client);
+                    let _closed_server: result int, int = http2_close(server);
                     if (status != 0) { return status; };
                 };
             };
-            let closed: result int, int = tcp_listener_close(listener);
+            let _closed: result int, int = tcp_listener_close(listener);
         };
     };
     return 42;

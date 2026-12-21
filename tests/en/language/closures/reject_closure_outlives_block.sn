@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_closure_outlives_block.sn
+// A closure that borrows a block's text may not be kept past the block: it
+// is stored in an outer local and called after the text is destroyed.
+def main(): int {
+    let total: mutable int = 0;
+    let reader: mutable fn(): int = fn(): int -> 0;
+    if (total == 0) {
+        let text: string = "abc";
+        reader := fn(): int -> length(text) as int;
+    };
+    return reader();
+}

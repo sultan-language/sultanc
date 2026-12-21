@@ -14,7 +14,7 @@ import std.io.print;
 import std.sync.atomic;
 
 def main(): i32 {
-    let a: mutable atomic_u64 = atomic_u64_new(0 as u64);
+    let a: atomic_u64 = atomic_u64_new(0 as u64);
     atomic_u64_store(&a, 1 as u64, memory_ordering.relaxed());
     if (atomic_u64_load(&a, memory_ordering.relaxed()) != (1 as u64)) { return 1; };
     atomic_u64_store(&a, 2 as u64, memory_ordering.release());
@@ -52,14 +52,14 @@ def main(): i32 {
     let single: u64 = atomic_u64_compare_exchange(&a, 16 as u64, 17 as u64, memory_ordering.release());
     if (single != (16 as u64)) { return 12; };
 
-    let b: mutable atomic_u32 = atomic_u32_new(0 as u32);
+    let b: atomic_u32 = atomic_u32_new(0 as u32);
     atomic_u32_store(&b, 4 as u32, memory_ordering.release());
     let b_old: u32 = atomic_u32_fetch_add(&b, 1 as u32, memory_ordering.relaxed());
     let b_cas: u32 = atomic_u32_compare_exchange_with(&b, 5 as u32, 6 as u32, memory_ordering.acquire(), memory_ordering.acquire());
     if (b_old != (4 as u32) || b_cas != (5 as u32)) { return 13; };
     if (atomic_u32_load(&b, memory_ordering.acquire()) != (6 as u32)) { return 14; };
 
-    let c: mutable atomic_usize = atomic_usize_new(0 as uint);
+    let c: atomic_usize = atomic_usize_new(0 as uint);
     let c_old: uint = atomic_usize_fetch_add(&c, 7 as uint, memory_ordering.acq_rel());
     atomic_usize_store(&c, 8 as uint, memory_ordering.relaxed());
     if (c_old != (0 as uint) || atomic_usize_load(&c, memory_ordering.relaxed()) != (8 as uint)) { return 15; };

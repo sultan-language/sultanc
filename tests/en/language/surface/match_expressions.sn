@@ -67,7 +67,7 @@ def main(): int {
     let product: int = (match n with | 2 -> 5 | _ -> 6) * 3;
     if (product != 15) { return 4; };
     // An assignment.
-    let changed: mutable int = 0;
+    let changed: mutable int;
     changed := match n with | 0 -> 7 | k -> k * 100;
     if (changed != 200) { return 5; };
     // Text.

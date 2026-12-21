@@ -1,0 +1,27 @@
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للبنية ⁨`Lonely`⁩
+  --> tests/en/diagnostics/semantic/dead_code.sn:15:8..15:14
+    |
+ 15 | struct Lonely { a: int }
+    |        ^^^^^^
+    |
+
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للثابت ⁨`LIMIT`⁩
+  --> tests/en/diagnostics/semantic/dead_code.sn:17:5..17:10
+    |
+ 17 | let LIMIT: int = 3;
+    |     ^^^^^
+    |
+
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للدالة ⁨`never_called`⁩
+  --> tests/en/diagnostics/semantic/dead_code.sn:19:5..19:17
+    |
+ 19 | def never_called(): int { return 1; }
+    |     ^^^^^^^^^^^^
+    |
+
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للدالة ⁨`spin`⁩
+  --> tests/en/diagnostics/semantic/dead_code.sn:21:5..21:9
+    |
+ 21 | def spin(n: int): int { return spin(n); }
+    |     ^^^^
+    |

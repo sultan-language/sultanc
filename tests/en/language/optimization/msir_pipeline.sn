@@ -29,7 +29,7 @@ def filled(n: int): vector int {
 // Moves the vector only when take is true; otherwise it is dropped at the end.
 def maybe_take(take: bool, n: int): int {
     let v: vector int = filled(n);
-    let unused: int = (n & 255) | 3;
+    let _unused: int = (n & 255) | 3;
     if (take) { return consume(v); };
     return 1;
 }

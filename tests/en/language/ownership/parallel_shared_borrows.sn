@@ -1,0 +1,15 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/parallel_shared_borrows.sn
+// Any number of shared borrows of one value may be live at once: two of the
+// whole vector, passed together to a call, and one of an element.
+def sum(a: &vector int, b: &vector int): int { return (*a)[0] + (*b)[1]; }
+
+def main(): int {
+    let items: vector int = [20, 22];
+    let first: &vector int = &items;
+    let second: &vector int = &items;
+    let third: &int = &items[0];
+    return sum(first, second) + *third - 20;
+}

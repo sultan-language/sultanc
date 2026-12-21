@@ -7,7 +7,6 @@
 // (compiler/msir/transformations/interprocedural/static_closure_environments.sn): building, copying, passing,
 // returning and calling it allocates nothing. 10^5 rounds leave this
 // thread's allocation count where it was.
-import std.os.allocation;
 import std.os.allocation_cache;
 
 def square(x: int): int { return x * x; }

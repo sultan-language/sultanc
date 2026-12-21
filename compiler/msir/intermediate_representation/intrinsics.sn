@@ -1,19 +1,13 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
-استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
-استورد compiler.msir.analysis.memory_dependence_analysis;
 // Checked arithmetic with an overflow exit: the one MSIR reading every code
 // generator shares of how runtime_checks.sn reports an overflowing add,
 // subtract or multiply. That pass leaves the checked operation, which traps,
@@ -186,7 +180,7 @@
 // Whether القيمة is the signed integer constant القيمة_المطلوبة.
 عرف ثابت_موقع_مخرج(
     الدالة: &دالة_مسير,
-    التعريفات: &تعريفات_مخرج,
+    _التعريفات: &تعريفات_مخرج,
     القيمة: معرف_قيمة_مسير,
     القيمة_المطلوبة: عدد
 ): منطقي {
@@ -296,7 +290,7 @@
         طابق حساب_معرف_مخرج(الدالة, التعريفات, المقارنة.اليسار) مع
         | اختياري.موجود(و_) -> {
             إذا (رقم_حساب_مخرج(و_.العملية) == 6) {
-                ليكن مطابق: متغير منطقي = خطأ;
+                ليكن مطابق: متغير منطقي;
                 إذا (جمع) {
                     مطابق := جمع_موقع_مخرج(الدالة, التعريفات, و_.اليسار, و_.اليمين, أ, ب)
                         || جمع_موقع_مخرج(الدالة, التعريفات, و_.اليمين, و_.اليسار, أ, ب);
@@ -528,8 +522,8 @@
 ): اختياري حساب_بمخرج_تجاوز_مسير {
     ليكن عدد_الكتل: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
     ليكن الشرط: معرف_قيمة_مسير;
-    ليكن هدف_الصواب: متغير طبيعي = 0;
-    ليكن هدف_الخطأ: متغير طبيعي = 0;
+    ليكن هدف_الصواب: متغير طبيعي;
+    ليكن هدف_الخطأ: متغير طبيعي;
     طابق (*الدالة).الكتل[ك].المنهي مع
     | اختياري.موجود(المنهي) -> {
         طابق المنهي مع
@@ -735,7 +729,7 @@
 عام عرف حسابات_بمخرج_تجاوز_مسير_في(البرنامج: &برنامج_مسير, الدالة: &دالة_مسير): حسابات_بمخرج_تجاوز_مسير {
     ليكن عدد_الكتل: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
     ليكن عدد_القيم: طبيعي = الطول((*الدالة).القيم) مثل طبيعي;
-    ليكن الحسابات: متغير متجه حساب_بمخرج_تجاوز_مسير = [];
+    ليكن الحسابات: متجه حساب_بمخرج_تجاوز_مسير = [];
     ليكن اختبار_الكتلة: متغير متجه طبيعي = [];
     ليكن متابعة_الكتلة: متغير متجه طبيعي = [];
     ليكن قيم_الاختبار: متغير متجه منطقي = [];

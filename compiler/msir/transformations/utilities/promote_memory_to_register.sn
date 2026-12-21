@@ -1,22 +1,15 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.address_type;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
-استورد compiler.msir.analysis.memory_dependence_analysis;
 استورد compiler.msir.transformations.utilities.value_mapper;
-استورد compiler.msir.transformations.utilities.cloning;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
 استورد compiler.frontend.types.type_identity;
@@ -25,8 +18,6 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.frontend.types.compatibility;
-استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.type_model;
 
 // Promotion of scalar local places to SSA values (LLVM's mem2reg, after
 // Cytron et al., "Efficiently Computing Static Single Assignment Form and the
@@ -744,7 +735,7 @@
         ألحق(الحالية, قيمة_الصفر);
         // A single-store local is read only after its store: no zero.
         إذا (المرشحون[ف].صالح && المرشحون[ف].الصنف != صنف_تخزين_مفرد()) {
-            ليكن المضاف: معرف_قيمة_مسير = أضف_ثابتا_لدالة_مسير(الدالة, ثابت_صفر_للترقية(المرشحون[ف].الصنف), المرشحون[ف].النوع);
+            ليكن _المضاف: معرف_قيمة_مسير = أضف_ثابتا_لدالة_مسير(الدالة, ثابت_صفر_للترقية(المرشحون[ف].الصنف), المرشحون[ف].النوع);
         };
         ف := ف + 1;
     }

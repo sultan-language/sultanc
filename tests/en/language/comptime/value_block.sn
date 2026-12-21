@@ -25,7 +25,7 @@ def main(): int {
         }
         acc
     };
-    let result: mutable int = 0;
+    let result: mutable int;
     result := comptime {
         let extra: int = 22;
         extra

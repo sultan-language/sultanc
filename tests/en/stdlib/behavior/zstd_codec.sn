@@ -67,7 +67,7 @@ def sample_b(): vector u8 {
         append(out, 32);
         i := i + 1;
     }
-    while ((length(out) as uint) > 1200) { let dropped: option u8 = pop(out); }
+    while ((length(out) as uint) > 1200) { let _dropped: option u8 = pop(out); }
     return out;
 }
 
@@ -149,7 +149,7 @@ def main(): int {
     let bit: mutable uint = 5;
     while (flips < 8) {
         let flipped: vector u8 = fuzz_flip_bit(&a1, bit % ((length(a1) as uint) * 8));
-        let ignored: bool = is_error(&flipped, 100000);
+        let _ignored: bool = is_error(&flipped, 100000);
         bit := bit + 977;
         flips := flips + 1;
     }

@@ -1,23 +1,14 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
-استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.transformations.utilities.value_mapper;
-استورد compiler.msir.transformations.utilities.cloning;
-استورد compiler.msir.transformations.utilities.promote_memory_to_register;
-استورد compiler.msir.transformations.utilities.memory_to_register;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
 استورد compiler.debuginfo.inlining;
-استورد compiler.runtime.primitive_identity;
 
 // Inlining of small functions (every consumer receives the result: native
 // and LLVM code generation and the interpreters). A direct
@@ -112,7 +103,7 @@
     ف := 0;
     طالما (ف < عدد_القيم) {
         ليكن القديم: معرف_قيمة_مسير = معرف_قيمة_مسير_من((*المستدعى).المعرف, ف);
-        ليكن الجديد: متغير معرف_قيمة_مسير = القديم;
+        ليكن الجديد: متغير معرف_قيمة_مسير;
         إذا (معامل_رقم[ف] != 0) {
             الجديد := الحجج[معامل_رقم[ف] - 1];
         } وإلا {
@@ -176,7 +167,7 @@
     طابق قيمة_ناتج_تعليمة_مسير(&(*الدالة), &النداء_المأخوذ) مع
     | اختياري.موجود(الناتج) -> { ألحق(معاملات_الباقي, الناتج); حجج_العودة := صواب; }
     | اختياري.لا_شيء -> { };
-    ليكن الباقي: متغير كتلة_مسير = {
+    ليكن الباقي: كتلة_مسير = {
         المعرف: معرف_كتلة_مسير_من(معرف_الدالة, موقع_الباقي),
         المعاملات: معاملات_الباقي,
         التعليمات: البقية,
@@ -240,7 +231,7 @@
             ألحق(التعليمات, المنسوخة);
             ف := ف + 1;
         }
-        ليكن المنهي: متغير اختياري منهي_مسير = أعد_كتابة_منهي_اختياري_قيم(&(*الأصلية).المنهي, &الخريطة);
+        ليكن المنهي: اختياري منهي_مسير = أعد_كتابة_منهي_اختياري_قيم(&(*الأصلية).المنهي, &الخريطة);
         ليكن المنهي_الجديد: متغير اختياري منهي_مسير = اختياري.لا_شيء();
         طابق المنهي مع
         | اختياري.موجود(م) -> {

@@ -21,22 +21,22 @@ import std.time.duration;
 def bump(x: &mutable int): int { *x := *x + 1; return *x; }
 def peek(x: &int): int { return *x; }
 def below_five(x: &int): bool { return *x < 5; }
-def never(x: &int): bool { return false; }
+def never(_x: &int): bool { return false; }
 
-def try_write_inside(rw: &rwlock<int>, x: &int): bool {
+def try_write_inside(rw: &rwlock<int>, _x: &int): bool {
     match try_write(rw, bump) with
     | option.some(_) -> { return false; }
     | option.none -> { return true; };
 }
 
-def try_read_inside(rw: &rwlock<int>, x: &mutable int): bool {
+def try_read_inside(rw: &rwlock<int>, _x: &mutable int): bool {
     match try_read(rw, peek) with
     | option.some(_) -> { return false; }
     | option.none -> { return true; };
 }
 
 def make(made: &atomic_u32): int {
-    let before: u32 = atomic_u32_fetch_add(made, 1 as u32, memory_ordering.seq_cst());
+    let _before: u32 = atomic_u32_fetch_add(made, 1 as u32, memory_ordering.seq_cst());
     return 41;
 }
 
@@ -60,7 +60,7 @@ def main(): int {
     if (!with_read(&rw, fn(x: &int): bool -> try_write_inside(&rw, x))) { return 7; };
     if (!with_write(&rw, fn(x: &mutable int): bool -> try_read_inside(&rw, x))) { return 8; };
     // Readers share: try_read succeeds while another read is held.
-    match with_read(&rw, fn(x: &int): option int -> try_read(&rw, peek)) with
+    match with_read(&rw, fn(_x: &int): option int -> try_read(&rw, peek)) with
     | option.some(v) -> { if (v != 4) { return 9; }; }
     | option.none -> { return 10; };
     let rv: &mutable int = rwlock_get_mut(&mutable rw);
@@ -108,10 +108,10 @@ def main(): int {
     // one times out.
     let c: condvar = condvar_new();
     let lk: mutex<int> = mutex_new(0);
-    if (with_lock(&lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(1000000000), never))) {
+    if (with_lock(&lk, fn(_v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(1000000000), never))) {
         return 28;
     };
-    if (!with_lock(&lk, fn(v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(20000000), below_five))) {
+    if (!with_lock(&lk, fn(_v: &mutable int): bool -> condvar_wait_timeout_while(&c, &lk, duration_from_nanoseconds(20000000), below_five))) {
         return 29;
     };
     return 0;

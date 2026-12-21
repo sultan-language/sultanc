@@ -1,0 +1,71 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNUSED-ASSIGNMENT
+// نظير: tests/ar/diagnostics/semantic/unused_assignments.sn
+// خرج-تشخيص-عربي: unused_assignments.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_assignments.en.stderr
+// A value assigned to a local, by its initializer or by `:=`, that no path
+// reads before the next assignment or the end of the function is reported.
+// A loop condition, a later branch, a read through `&mutable`, a write by
+// an `FnMut` closure the function reads after and a write to a member read
+// later are reads; a move reads, a drop does not. `@@allow(unused_assignments)`
+// on the declaration or the function turns the warning off for the local.
+struct point { x: int, y: int }
+
+def callm<F>(f: mutable F): int where F: FnMut(): int { return f(); }
+
+def sink(v: vector int): int { return length(v) as int; }
+
+def overwritten(n: int): int {
+    let a: mutable int = 1;
+    a := n;
+    a := a + 1;
+    return a;
+}
+
+def last_unread(n: int): int {
+    let c: mutable int = n;
+    let d: int = c + 1;
+    c := 7;
+    return d;
+}
+
+def reads(n: int): int {
+    let running: mutable bool = true;
+    let i: mutable int = 0;
+    while (running) {
+        i := i + 1;
+        if (i > n) { running := false; }
+    }
+    let r: int;
+    if (n > 0) { r := 1; } else { r := 2; }
+    let e: mutable int = 0;
+    let p: &mutable int = &mutable e;
+    *p := 4;
+    let k: mutable int = 0;
+    let t: int = callm(fn(): int -> match 0 with | _ -> { k := 5; 1 });
+    let q: mutable point = { x: 1, y: 2 };
+    q.x := 5;
+    return i + r + e + k + t + q.x + q.y;
+}
+
+def moved(): int {
+    let v: mutable vector int = [1];
+    let n: int = sink(v);
+    v := [1, 2];
+    return n;
+}
+
+@@allow(unused_assignments)
+def allowed_function(): int {
+    let w: mutable int = 1;
+    w := 2;
+    return w;
+}
+
+def main(): int {
+    @@allow(unused_assignments)
+    let h: mutable int = 1;
+    h := 2;
+    h := 3;
+    return overwritten(1) + last_unread(1) + reads(3) + moved() + allowed_function() + h - 32;
+}

@@ -8,7 +8,7 @@
 // assignment, a return, an expression statement, and each of them nested in
 // if, while and match bodies, on a result and on an option. Every instance of
 // a generic function lowers the expansion with its own types.
-def check<T>(x: &T, ok: bool, n: int): result int, int {
+def check<T>(_x: &T, ok: bool, n: int): result int, int {
     if (ok) { return result.ok(n); };
     return result.err(7);
 }
@@ -17,7 +17,7 @@ def wrap<T>(x: &T, ok: bool): result result int, int, int {
     return result.ok(check(x, ok, 5));
 }
 
-def pick<T>(x: &T, ok: bool): option int {
+def pick<T>(_x: &T, ok: bool): option int {
     if (ok) { return option.some(4); };
     return option.none();
 }
@@ -28,7 +28,7 @@ def let_position<T>(x: &T, ok: bool): result int, int {
 }
 
 def assign_position<T>(x: &T, ok: bool): result int, int {
-    let v: mutable int = 0;
+    let v: mutable int;
     v := check(x, ok, 5)?;
     return result.ok(v);
 }
@@ -69,7 +69,7 @@ def nested<T>(x: &T, ok: bool, n: int): result int, int {
 def option_positions<T>(x: &T, ok: bool): option int {
     let a: int = pick(x, ok)?;
     pick(x, true)?;
-    let b: mutable int = 0;
+    let b: mutable int;
     b := pick(x, true)?;
     return option.some(a + b);
 }

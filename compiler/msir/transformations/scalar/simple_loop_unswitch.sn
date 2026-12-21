@@ -1,4 +1,3 @@
-استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
@@ -6,7 +5,6 @@
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
-استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.transformations.scalar.loop_rotation;
@@ -119,7 +117,7 @@
     ليكن العمل: متغير متجه طبيعي = [الخروج];
     طالما ((الطول(العمل) مثل طبيعي) > 0) {
         ليكن ك: طبيعي = العمل[(الطول(العمل) مثل طبيعي) - 1];
-        ليكن تجاهل: اختياري طبيعي = أزل_الأخير(العمل);
+        ليكن _تجاهل: اختياري طبيعي = أزل_الأخير(العمل);
         إذا (ك >= العدد || المزورة[ك] || (*الحلقة).الكتل[ك]) { استمر; };
         المزورة[ك] := صواب;
         ليكن المقروءة: متغير متجه طبيعي = [];
@@ -198,7 +196,7 @@
 ): منطقي {
     ليكن العدد: طبيعي = الطول((*الدالة).الكتل[الكتلة].التعليمات) مثل طبيعي;
     إذا (العدد < 2) { أرجع خطأ; };
-    ليكن الزوج: متغير طبيعي = 0;
+    ليكن الزوج: متغير طبيعي;
     طابق (*الدالة).الكتل[الكتلة].التعليمات[العدد - 2].العملية مع
     | عملية_مسير.حساب_بتجاوز(ح) -> {
         إذا (من_الحلقة_فك(القيم, ح.اليسار) || من_الحلقة_فك(القيم, ح.اليمين)) { أرجع خطأ; };
@@ -273,7 +271,7 @@
     ليكن معرف_الدالة: معرف_دالة_مسير = (*الدالة).المعرف;
     ليكن العدد: طبيعي = الطول((*الدالة).الكتل) مثل طبيعي;
     // The arguments the preheader enters the header with.
-    ليكن الحجج: متغير متجه معرف_قيمة_مسير = [];
+    ليكن الحجج: متغير متجه معرف_قيمة_مسير;
     طابق (*الدالة).الكتل[المسبق].المنهي مع
     | اختياري.موجود(منهي_مسير.فرع(الحافة)) -> { الحجج := انسخ_مملوكا_حافة_مسير(&الحافة).الحجج; }
     | _ -> { أرجع; };
@@ -504,7 +502,7 @@
                 // A block left with a jump alone merges into the block it
                 // enters, as LLVM simplifies the loop's control flow after
                 // unswitching; the values are in definition order again.
-                ليكن تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
+                ليكن _تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
             };
         };
         د := د + 1;

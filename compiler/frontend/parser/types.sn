@@ -1,12 +1,6 @@
 استورد compiler.source.source_file;
 استورد compiler.frontend.lexer.token;
 استورد compiler.frontend.ast.name;
-استورد compiler.frontend.ast.operators;
-استورد compiler.frontend.ast.literals;
-استورد compiler.frontend.ast.expressions;
-استورد compiler.frontend.ast.patterns;
-استورد compiler.frontend.ast.statements;
-استورد compiler.frontend.ast.unit;
 استورد compiler.source.span;
 استورد compiler.frontend.lexer.values;
 استورد compiler.frontend.ast.types;
@@ -136,7 +130,7 @@
             ألحق(العناصر, القيمة);
         };
         إذا (!اقبل(الرموز, المؤشر, رمز.فاصلة())) {
-            ليكن مهمل: عدد = 0;
+            ليكن _مهمل: عدد = 0;
         };
     }
     إذا (!توقع(الرموز, المؤشر, رمز.قوس_يمين())) {

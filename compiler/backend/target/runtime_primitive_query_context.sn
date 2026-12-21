@@ -9,16 +9,8 @@
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.frontend.types.type_semantic_shape_queries;
 
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.address_type;
 استورد compiler.msir.intermediate_representation.value;
@@ -105,7 +97,7 @@
 
 عرف أضف_اعتمادات_بدائي_جوهري(
     الهدف: &واصف_هدف,
-    الاعتمادات: &متغير متجه اعتماد_ربط_بدائي_هدف,
+    _الاعتمادات: &متغير متجه اعتماد_ربط_بدائي_هدف,
     البدائي: هوية_بدائي_مترجم
 ): منطقي {
     طابق البدائي مع
@@ -267,7 +259,7 @@
     | اختياري.موجود(_) -> { };
     ليكن الاعتمادات_الأولية: متجه اعتماد_ربط_بدائي_هدف = [];
     ليكن الاعتمادات: متغير متجه اعتماد_ربط_بدائي_هدف = الاعتمادات_الأولية;
-    ليكن مدعوم: متغير منطقي = خطأ;
+    ليكن مدعوم: متغير منطقي;
 
     طابق علاقة_تشغيل_للبدائي(البدائي) مع
     | علاقة_بدائي_بالتشغيل.جوهري -> {

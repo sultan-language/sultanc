@@ -20,9 +20,6 @@
 استورد compiler.frontend.incremental_analysis;
 استورد compiler.frontend.cancellation;
 استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.names.symbols;
-استورد compiler.frontend.names.name_context;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.target_registry;
 استورد المكتبة.نصوص.بحث;
@@ -331,7 +328,7 @@
             } وإلا {
                 ضع_تراكب_مصدر_في_البيئة(&متغير البيئة, انسخ_نص(&المستعمل), انسخ_نص(&ص));
             }
-            ليكن الأسطر: متغير متجه نص = [];
+            ليكن الأسطر: متغير متجه نص;
             إذا (الجولة < 2) { الأسطر := خطوة(&متغير الجلسة, &البيئة, &المفتاح, &متغير النواتج); }
             وإلا { الأسطر := خطوة_الجلسة(&متغير الجلسة, &البيئة, &المفتاح, &متغير النواتج); }
             إذا ((الطول(الأسطر) مثل طبيعي) == 0) { أرجع 43; }

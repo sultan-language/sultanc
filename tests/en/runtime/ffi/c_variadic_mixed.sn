@@ -33,7 +33,7 @@ def main(): int {
     while (i < 128) { append(buffer, 0); i := i + 1; }
     let format: vector u8 = nul_terminated_bytes_from_text("%d|%s|%.2f|%lld|%c|%.3f|%u|%g|%g|%g|%g|%g|%g|%g|%g|%g");
     let word: vector u8 = nul_terminated_bytes_from_text("hello");
-    let written: mutable i32 = 0;
+    let written: mutable i32;
     unsafe {
         written := format_mixed(
             &mutable buffer[0], 128, &format[0],

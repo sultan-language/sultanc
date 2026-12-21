@@ -13,7 +13,7 @@ import std.time.duration;
 def main(): int {
     let program: string = "/bin/sleep";
     let arguments: vector string = ["5"];
-    let child: mutable child_process = { المعرف: 0 };
+    let child: mutable child_process;
     match spawn(&program, &arguments) with
     | result.err(_) -> { return 1; }
     | result.ok(started) -> { child := started; };
@@ -31,7 +31,7 @@ def main(): int {
     | result.ok(_) -> { return 7; };
     let quick: string = "/bin/sh";
     let quick_arguments: vector string = ["-c", "exit 3"];
-    let other: mutable child_process = { المعرف: 0 };
+    let other: mutable child_process;
     match spawn(&quick, &quick_arguments) with
     | result.err(_) -> { return 8; }
     | result.ok(started) -> { other := started; };

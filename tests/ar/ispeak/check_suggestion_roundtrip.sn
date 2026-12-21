@@ -8,7 +8,6 @@
 استورد المكتبة.ملفات.مؤقت;
 استورد المكتبة.ملفات.كتابة_ملف;
 استورد المكتبة.ملفات.اجتياز;
-استورد المكتبة.ترميز.مواضع;
 استورد compiler.driver.source_inputs;
 استورد compiler.driver.ownership_diagnostics;
 استورد compiler.frontend.semantic_pipeline;
@@ -16,7 +15,6 @@
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.target_registry;
 استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.diagnostics.identity;
 استورد compiler.diagnostics.registry;
 استورد compiler.diagnostics.record;
 استورد compiler.diagnostics.engine;
@@ -144,11 +142,11 @@
 
 عرف الرئيسية(): عدد {
     ليكن البادئة: نص = "sultanc-suggest-ar-";
-    ليكن الدليل: متغير نص = "";
+    ليكن الدليل: متغير نص;
     طابق أنشئ_دليلا_مؤقتا(&البادئة) مع
     | نتيجة.فشل(_) -> { أرجع 1; }
     | نتيجة.نجح(المصنوع) -> { الدليل := المصنوع; };
-    ليكن ر: متغير عدد = 0;
+    ليكن ر: متغير عدد;
     ر := افحص_حالة(&الدليل, "mutable", "عرف الرئيسية(): ص32 {\n    ليكن العدد: ص32 = 3;\n    العدد := 4;\n    أرجع العدد;\n}\n",
         "SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE", "declare-mutable", "machine-applicable", 1, 16);
     إذا (ر == 0) { ر := افحص_حالة(&الدليل, "import", "استورد std.text.format;\nعرف الرئيسية(): ص32 {\n    ليكن النص_الناتج: نص = طبيعي_إلى_نص(3);\n    أرجع 0;\n}\n",

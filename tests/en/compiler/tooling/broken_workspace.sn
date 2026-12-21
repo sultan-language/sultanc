@@ -14,13 +14,10 @@ import compiler.frontend.tooling_queries;
 import compiler.frontend.tooling_facts;
 import compiler.frontend.cancellation;
 import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.resolved_bindings;
 import compiler.frontend.names.reference_queries;
 import compiler.frontend.names.import_queries;
 import compiler.backend.target.target_model;
 import compiler.backend.target.target_registry;
-import compiler.diagnostics.engine;
 import compiler.source.span;
 import std.text.search;
 import std.text.substring;
@@ -108,7 +105,7 @@ def main(): int {
         // whose other import failed.
         let text_a: string = content_of(&frontend, a);
         let needle: string = "shared_value";
-        let at: mutable uint = 0;
+        let at: mutable uint;
         match ابحث_نصا(&text_a, &needle) with
         | اختياري.موجود(offset) -> { at := offset; }
         | اختياري.لا_شيء -> { return 2; };

@@ -10,7 +10,6 @@
 // returns an empty list. When the whole tree is removed every path is
 // reported removed, and watching a missing path fails.
 import std.fs.watch;
-import std.fs.directory;
 import std.fs.write_file;
 import std.fs.mutation;
 import std.fs.temporary;

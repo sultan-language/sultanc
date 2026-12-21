@@ -1,0 +1,46 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNUSED-MUT
+// نظير: tests/ar/diagnostics/semantic/unused_mut.sn
+// خرج-تشخيص-عربي: unused_mut.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_mut.en.stderr
+// A variable or a parameter declared `mutable` that nothing writes is
+// reported. An assignment after the initializing one, `&mutable`, a method
+// that borrows it `&mutable`, a primitive that changes it and a call of it
+// as an `FnMut` function, generic ones included, are writes; a
+// view `mutable [] T` is a type, not a writable variable.
+// `@@allow(unused_mut)` before a statement turns the warning off for it.
+struct counter { n: int }
+
+impl counter {
+    def bump(self: &mutable counter): unit { self.n := self.n + 1; }
+}
+
+def keep(x: mutable int): int { return x; }
+
+def grow(x: mutable int): int {
+    x := x + 1;
+    return x;
+}
+
+def twice<F>(f: mutable F): int where F: FnMut(): int { return f() + f(); }
+
+def main(): int {
+    let a: mutable int = 1;
+    let b: mutable int = 2;
+    b := b + 1;
+    let v: mutable vector int = [];
+    append(v, 4);
+    let c: mutable counter = { n: 0 };
+    c.bump();
+    let e: mutable int = 0;
+    let r: &mutable int = &mutable e;
+    *r := 5;
+    let w: mutable vector int = [6, 7];
+    let s: mutable [] int = &mutable w[..];
+    s[0] := 0;
+    let k: mutable int = 0;
+    let t: int = twice(fn(): int -> match 0 with | _ -> { k := k + 1; k });
+    @@allow(unused_mut)
+    let h: mutable int = 0;
+    return a + b + length(v) as int + c.n + e + keep(1) + grow(1) + h + t - 17;
+}

@@ -9,7 +9,6 @@
 import compiler.driver.source_inputs;
 import compiler.frontend.semantic_pipeline;
 import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
 import std.thread.thread;
 import std.sync.arc;
 

@@ -7,7 +7,6 @@
 // and call shapes call them there, one with a fixed signature (`*`) and one
 // variadic (`*...4`: the address and three fixed parameters). The
 // interpreter calls a run-time address as the compiled call does.
-import std.io.print;
 import std.io.println;
 import std.text.number;
 import std.text.from_bytes;
@@ -36,8 +35,8 @@ def main(): int {
     let buffer: mutable vector u8 = [];
     let i: mutable int = 0;
     while (i < 64) { append(buffer, 0); i := i + 1; }
-    let absolute: mutable i64 = 0;
-    let written: mutable i32 = 0;
+    let absolute: mutable i64;
+    let written: mutable i32;
     unsafe {
         let absolute_address: u64 = dlsym(default_images(), &absolute_name[0]);
         let format_address: u64 = dlsym(default_images(), &format_name[0]);

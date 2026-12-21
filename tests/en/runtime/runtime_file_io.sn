@@ -12,7 +12,7 @@ def main(): int {
     let written: result int, int = write_file(&path, &content);
     match written with
     | result.err(e) -> { return e; }
-    | result.ok(n) -> {
+    | result.ok(_n) -> {
         let loaded: result string, int = read_file(&path);
         match loaded with
         | result.err(e) -> { return e; }

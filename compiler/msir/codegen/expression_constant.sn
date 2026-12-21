@@ -1,21 +1,9 @@
 استورد compiler.source.span;
-استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
-استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.decimal_float_bits;
 استورد compiler.interpreter.instructions.float_software;
 استورد compiler.msir.codegen.value;
 استورد compiler.msir.codegen.code_generation_module;
-استورد compiler.frontend.ast.expressions;
 استورد compiler.frontend.ast.statements;
 استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.ast.literals;
@@ -338,7 +326,7 @@
     إذا (العامل == عامل_ثنائي.أصغر_أو_يساوي()) { أرجع نتيجة_تقييم_ثابت_خفض.ثابت(ثابت_مسير.منطق(!أصغر_عريض(ب, أ, موقع))); };
     إذا (العامل == عامل_ثنائي.أكبر()) { أرجع نتيجة_تقييم_ثابت_خفض.ثابت(ثابت_مسير.منطق(أصغر_عريض(ب, أ, موقع))); };
     إذا (العامل == عامل_ثنائي.أكبر_أو_يساوي()) { أرجع نتيجة_تقييم_ثابت_خفض.ثابت(ثابت_مسير.منطق(!أصغر_عريض(أ, ب, موقع))); };
-    ليكن الناتج: متغير عدد_عريض = عريض_صفر();
+    ليكن الناتج: متغير عدد_عريض;
     // The signed minimum divided by -1 overflows.
     ليكن أدنى_على_سالب_واحد: منطقي = موقع && عريضان_متساويان(أ, أدنى_عريض_موقع())
         && عريضان_متساويان(ب, أقصى_عريض_طبيعي());
@@ -471,7 +459,7 @@
     | اختياري.موجود(القيمة) -> { أرجع نتيجة_تقييم_ثابت_خفض.ثابت(ثابت_مسير.منطق(القيمة)); }
     | اختياري.لا_شيء -> { };
 
-    ليكن الناتج: متغير طبيعي = 0;
+    ليكن الناتج: متغير طبيعي;
     طابق العامل مع
     | عامل_ثنائي.جمع -> {
         الناتج := جمع_خام_ثابت(أ, ب, الوصف.البتات);
@@ -906,8 +894,8 @@
     نوع_الهدف: معرف_نوع,
     الأنواع: &سجل_أنواع
 ): نتيجة_تقييم_ثابت_خفض {
-    ليكن الخام: متغير طبيعي = 0;
-    ليكن بتات_المصدر: متغير طبيعي = 0;
+    ليكن الخام: متغير طبيعي;
+    ليكن بتات_المصدر: متغير طبيعي;
     ليكن مصدر_موقع: متغير منطقي = خطأ;
     ليكن مصدر_عائم: منطقي = هل_نوع_عشري_للخفض(الأنواع, نوع_المصدر);
     إذا (مصدر_عائم) {
@@ -946,7 +934,7 @@
     إذا (هل_نوع_عشري_للخفض(الأنواع, نوع_الهدف)) {
         ليكن بتات_الهدف: متغير طبيعي = 64;
         إذا (هل_نوع_بدائي_للخفض(الأنواع, نوع_الهدف, نوع_بدائي_مقنن.ع32())) { بتات_الهدف := 32; };
-        ليكن الناتج: متغير طبيعي = 0;
+        ليكن الناتج: متغير طبيعي;
         إذا (مصدر_عائم) {
             الناتج := عائم_إلى_عائم_برمجي(الخام, وصف_عائم_برمجي_من(بتات_المصدر), وصف_عائم_برمجي_من(بتات_الهدف));
         } وإلا {
@@ -1136,7 +1124,7 @@
                 ليكن الحمولات: متغير متجه حمولة_ثابت_موسوم_خفض = [];
                 ليكن ف: متغير طبيعي = 0;
                 طالما (ف < الوصف.عدد_الحمولات) {
-                    ليكن نوع_الحمولة: متغير معرف_نوع = النوع;
+                    ليكن نوع_الحمولة: متغير معرف_نوع;
                     طابق نوع_حمولة_منشئ_دلالي_بالهوية_عند(الأنواع, النوع, الهوية, ف) مع
                     | اختياري.لا_شيء -> { أرجع نتيجة_قيمة_عليا_موسومة_خفض.مرفوضة(خطأ_خفض_مسير.قيمة_عليا_منشئ_غير_ثابتة(النطاق)); }
                     | اختياري.موجود(المعرف) -> { نوع_الحمولة := المعرف; };

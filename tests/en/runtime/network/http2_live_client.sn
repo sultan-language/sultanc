@@ -5,7 +5,6 @@
 // http2_live_server, then a second request on the same connection, and
 // exits 42 when every response is the expected one.
 import std.text.from_bytes;
-import std.text.compare;
 import std.fs.read_file;
 import std.process.argument;
 import std.http.model;

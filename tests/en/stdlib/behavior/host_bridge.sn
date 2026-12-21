@@ -15,7 +15,6 @@ import std.fs.directory;
 import std.fs.write_file;
 import std.fs.mutation;
 import std.fs.path;
-import std.fs.canonical;
 import std.env.environment;
 import std.env.variables;
 import std.net.dns;
@@ -39,7 +38,7 @@ def main(): int {
     | result.ok(variables) -> { if (length(variables) == 0) { return 6; }; };
 
     let prefix: string = "sultanc-bridge-";
-    let directory: mutable string = "";
+    let directory: mutable string;
     match create_temp_dir(&prefix) with
     | result.err(_) -> { return 7; }
     | result.ok(made) -> { directory := made; };

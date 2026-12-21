@@ -35,7 +35,7 @@ def run_child(mode: &string, path: &string): int {
     let exclusive: string = "try-exclusive";
     let shared: string = "try-shared";
     if (texts_equal(mode, &exclusive) || texts_equal(mode, &shared)) {
-        let attempt: mutable result int, try_lock_error = result.ok(0);
+        let attempt: mutable result int, try_lock_error;
         if (texts_equal(mode, &exclusive)) { attempt := file_try_lock(&handle); }
         else { attempt := file_try_lock_shared(&handle); };
         match attempt with

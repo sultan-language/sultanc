@@ -17,7 +17,6 @@
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.instruction_builder;
-استورد compiler.msir.intermediate_representation.assembly_writer;
 استورد compiler.msir.intermediate_representation.assembly_writer_metadata;
 استورد compiler.runtime.wide_integer;
 استورد compiler.frontend.types.type_identity;
@@ -28,7 +27,6 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.frontend.names.identifiers;
-استورد compiler.runtime.primitive_identity;
 استورد compiler.runtime.primitive_semantic_contract;
 استورد compiler.diagnostics.primitive_names;
 
@@ -1131,7 +1129,7 @@
     // `@msir.dyn(...)` then `, table N` or `, table of %v`.
     إذا (اسم_يساوي(&الاسم.النص, «msir.dyn»)) {
         توقع(ق, «,»); توقع(ق, «table»);
-        ليكن الجدول: متغير جدول_مرجع_ديناميكي_مسير = جدول_مرجع_ديناميكي_مسير.ثابت(0);
+        ليكن الجدول: متغير جدول_مرجع_ديناميكي_مسير;
         إذا (خذ_إن_كان(ق, «of»)) {
             الجدول := جدول_مرجع_ديناميكي_مسير.من_قيمة(قيمة_مقروءة(ق, خذ_معاملا_بلا_نوع(ق)));
         } وإلا { الجدول := جدول_مرجع_ديناميكي_مسير.ثابت(خذ_عددا(ق) مثل طبيعي); };
@@ -1206,11 +1204,6 @@
 }
 
 // ---- Functions ----
-
-// An edge as written: its target (its arguments come from the target's phis).
-بنية حافة_مقروءة {
-    الهدف: طبيعي
-}
 
 // A block as read: its phis (parameters, with the incoming value of each
 // predecessor edge), instructions and terminator.
@@ -1460,7 +1453,7 @@
                         الناتج_المسير := اختياري.موجود(القيمة);
                     }
                     | اختياري.لا_شيء -> { };
-                    ليكن التعليمة: متغير تعليمة_مسير = تعليمة_مسير_بلا_تصحيح(الناتج_المسير, العملية);
+                    ليكن التعليمة: تعليمة_مسير = تعليمة_مسير_بلا_تصحيح(الناتج_المسير, العملية);
                     ألحق(الكتلة.التعليمات, التعليمة);
                 };
             };
@@ -2133,7 +2126,7 @@
                     ليكن الموضع: متغير طبيعي = م;
                     طابق نوع_مسير_من_رموز(الرموز, &متغير الموضع, &متغير (*البرنامج).الأنواع) مع
                     | اختياري.موجود(النوع) -> {
-                        ليكن التعليمة: متغير تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&(*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت]);
+                        ليكن التعليمة: تعليمة_مسير = انسخ_مملوكا_تعليمة_مسير(&(*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت]);
                         ليكن الجديدة: متغير اختياري عملية_مسير = اختياري.لا_شيء();
                         طابق التعليمة.العملية مع
                         | عملية_مسير.عنوان_عنصر(العنوان) -> {

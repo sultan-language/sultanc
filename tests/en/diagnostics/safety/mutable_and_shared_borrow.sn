@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/mutable_and_shared_borrow.sn
+// A shared borrow may not be taken while a mutable borrow of the same local
+// is live: the writer is used after the reader is taken.
+def main(): int {
+    let value: mutable int = 1;
+    let writer: &mutable int = &mutable value;
+    let reader: &int = &value;
+    *writer := 2;
+    return *reader;
+}

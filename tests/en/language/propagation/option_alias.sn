@@ -21,7 +21,7 @@ def increment(x: int): MaybeInt {
 }
 
 def twice(x: int): Lookup {
-    let v: mutable int = 0;
+    let v: mutable int;
     v := increment(x)?;
     choose(v)?;
     return option.some(v * 2);

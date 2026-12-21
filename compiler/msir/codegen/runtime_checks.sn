@@ -9,22 +9,18 @@
 استورد compiler.frontend.types.type_registry;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.user;
 استورد compiler.runtime.wide_integer;
 استورد compiler.msir.intermediate_representation.instruction_builder;
 استورد compiler.msir.transformations.utilities.inline_function;
-استورد compiler.msir.transformations.interprocedural.inliner;
 استورد compiler.msir.passes.pass_builder_pipelines;
 استورد compiler.msir.codegen.value;
 استورد compiler.msir.codegen.code_generation_module;
@@ -430,7 +426,7 @@
     ليكن الملتف_ناتج: معرف_قيمة_مسير = ناتج_فحص(أصدر_حسابا_صحيحا_مسير(
         البرنامج, البناء, الدالة, الكتلة, عملية_الملتف, أ, ب, النوع
     ), الدالة, أخفق);
-    ليكن التجاوز: متغير معرف_قيمة_مسير = الملتف_ناتج;
+    ليكن التجاوز: متغير معرف_قيمة_مسير;
     إذا (الوصف.موقع) {
         // Signed: the result's sign differs from both operands' (add), or
         // from the left's while the operands' signs differ (subtract).
@@ -543,7 +539,7 @@
     ليكن الجداء: معرف_قيمة_مسير = ناتج_فحص(أصدر_حسابا_صحيحا_مسير(
         البرنامج, البناء, الدالة, الكتلة, عملية_حساب_صحيح.ضرب_ملتف(), أ, ب, الواسع
     ), الدالة, أخفق);
-    ليكن الأعلى_القيمة: متغير عدد = 0;
+    ليكن الأعلى_القيمة: متغير عدد;
     إذا (الوصف.موقع) {
         الأعلى_القيمة := 0 - (أدنى_موقع_فحص(الوصف.البتات) + 1);
     } وإلا {
@@ -659,7 +655,7 @@
         الطبيعي := نوع_بدائي_فحص(نوع_بدائي_مقنن.ط128());
         وصف_الطبيعي.البتات := 128;
     };
-    ليكن المجموع: متغير معرف_قيمة_مسير = أ;
+    ليكن المجموع: متغير معرف_قيمة_مسير;
     ليكن نوع_المجموع: متغير معرف_نوع = النوع;
     إذا (الوصف.موقع) {
         ليكن أ_ط: معرف_قيمة_مسير = ناتج_فحص(أصدر_تحويل_صحيح_مسير(
@@ -1046,7 +1042,7 @@
     ليكن المنطق: معرف_نوع = نوع_بدائي_فحص(نوع_بدائي_مقنن.منطقي());
     ف := 0;
     طالما (ف < (الطول(الصحيحة) مثل طبيعي)) {
-        ليكن الزوج: معرف_نوع = قنن_نوعا(الأنواع, نوع_مقنن.صف([الصحيحة[ف], المنطق]));
+        ليكن _الزوج: معرف_نوع = قنن_نوعا(الأنواع, نوع_مقنن.صف([الصحيحة[ف], المنطق]));
         ف := ف + 1;
     }
 }
@@ -1226,7 +1222,7 @@
                     طابق نوع_قيمة_فحص(البرنامج, د, ح.اليسار) مع
                     | اختياري.موجود(ن) -> { النوع := ن; }
                     | اختياري.لا_شيء -> { أرجع نتيجة.فشل(«overflow intrinsic: an operand has no type»); };
-                    ليكن البتات: متغير طبيعي = 64;
+                    ليكن البتات: متغير طبيعي;
                     طابق وصف_صحيح_للخفض(الأنواع, النوع) مع
                     | اختياري.موجود(و) -> { البتات := و.البتات; }
                     | اختياري.لا_شيء -> { أرجع نتيجة.فشل(«overflow intrinsic: an operand is not an integer»); };
@@ -1358,8 +1354,8 @@
         }
         إذا (!دفع) {
             ألحق(اللاحق, العضو);
-            ليكن تجاهل_ع: اختياري طبيعي = أزل_الأخير(الكومة);
-            ليكن تجاهل_ت: اختياري طبيعي = أزل_الأخير(التالي);
+            ليكن _تجاهل_ع: اختياري طبيعي = أزل_الأخير(الكومة);
+            ليكن _تجاهل_ت: اختياري طبيعي = أزل_الأخير(التالي);
         };
     }
     م := الطول(اللاحق) مثل طبيعي;

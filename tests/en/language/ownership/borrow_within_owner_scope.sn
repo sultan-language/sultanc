@@ -12,6 +12,7 @@
 // declared before the text it holds, destroyed after it and read before.
 def read_in_branch(flag: bool): int {
     let fallback: string = "x";
+    @@allow(unused_assignments)
     let reader: mutable &string = &fallback;
     let seen: mutable int = 0;
     if (flag) {
@@ -36,6 +37,7 @@ def copied_out(): int {
 
 def set_before_read(): int {
     let fallback: string = "xy";
+    @@allow(unused_assignments)
     let reader: mutable &string = &fallback;
     let total: mutable int = 0;
     let i: mutable uint = 0;
@@ -52,6 +54,7 @@ def set_before_read(): int {
 def held_before_owner(flag: bool): int {
     let count: mutable int = 0;
     if (flag) {
+        @@allow(unused_assignments)
         let held: mutable vector &string = [];
         let text: string = "abcdefg";
         held := [&text];

@@ -1,0 +1,44 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNUSED-VARIABLE
+// نظير: tests/ar/diagnostics/semantic/unused_variables.sn
+// خرج-تشخيص-عربي: unused_variables.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_variables.en.stderr
+// A local, a parameter of a private function and a closure parameter that are
+// never read are reported. A name that starts with `_` is not, nor is a
+// parameter of a public function or of a trait's method, whose name callers
+// may write as a named argument, nor a method's receiver.
+// `@@allow(unused_variables)` turns the warning off over `quiet`.
+def helper(used: int, unused: int): int {
+    return used;
+}
+
+public def api(value: int, name: int): int {
+    return value;
+}
+
+struct Cell { a: int }
+
+trait Measure { def measure(self: &Self, scale: int): int; }
+
+impl Measure for Cell {
+    def measure(self: &Self, scale: int): int { return 0; }
+}
+
+impl Cell {
+    def zero(self: &Self, ignored: int): int { return 0; }
+}
+
+@@allow(unused_variables)
+def quiet(): int {
+    let hidden: int = 3;
+    return 0;
+}
+
+def main(): int {
+    let total: int = 1;
+    let extra: int = 2;
+    let _skipped: int = 3;
+    let pick: fn(int): int = fn(q: int): int -> 7;
+    let b: Cell = { a: 0 };
+    return helper(total, 0) + api(0, 0) + quiet() + pick(0) + b.measure(0) + b.zero(0) - 8;
+}

@@ -43,7 +43,7 @@ def main(): int {
     | result.err(_) -> { return 5; }
     | result.ok(text) -> { if (!texts_equal(&text, &content)) { return 6; }; };
 
-    let before: mutable int = 0;
+    let before: mutable int;
     match monotonic_time_ns() with
     | result.ok(t) -> { before := t; }
     | result.err(_) -> { return 7; };

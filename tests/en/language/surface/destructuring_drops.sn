@@ -152,7 +152,7 @@ def literal_part(i: int): int {
 def through_reference(i: int): int {
     let r: Rec = make(i);
     let p: &Rec = &r;
-    let seen: mutable int = 0;
+    let seen: mutable int;
     match *p with
     | { name: n, tags: _ } -> { seen := length(n) as int; };
     return seen + (length(r.name) as int);

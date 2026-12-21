@@ -7,7 +7,7 @@
 // ABI packs them by size (an i8 at offset 0, an i16 at 2, an i32 at 4, the next i8 at 8),
 // and each must keep its value, in the executable and under `run` alike.
 def tail(
-    a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64,
+    a0: i64, _a1: i64, _a2: i64, _a3: i64, _a4: i64, _a5: i64, _a6: i64, a7: i64,
     s0: i8, s1: i16, s2: i32, s3: i8, s4: u8, s5: u16, s6: i64
 ): i64 {
     if (s0 != -3) { return 1; };

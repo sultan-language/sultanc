@@ -2,7 +2,6 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/en/ispeak/check_dynamic_coverage.sn
-استورد compiler.diagnostics.identity;
 استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.diagnostics.reason;
 استورد compiler.ispeak.format.facts;
@@ -57,6 +56,6 @@
         العدد := العدد + 1;
         الرقم := الرقم + 1;
     }
-    إذا (العدد != 1055) { أرجع 3; };
+    إذا (العدد != 1060) { أرجع 3; };
     أرجع 0;
 }

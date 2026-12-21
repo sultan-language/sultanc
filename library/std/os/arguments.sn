@@ -4,6 +4,7 @@
 // Validate a zero-based index before converting to an unsigned vector offset.
 // The Windows provider supplies owned text; Linux requires the compiler's
 // source-level external-data access to the process-lifetime argv symbol.
+@@تكوين(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «wasi»))
 عرف موضع_وسيطة_نظام_صالح(الموضع: عدد, العدد: طبيعي): منطقي {
     إذا (الموضع < 0) { أرجع خطأ; };
     أرجع (الموضع مثل طبيعي) < العدد;

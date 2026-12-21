@@ -7,9 +7,7 @@
 // indices (below); derived types (pointers, arrays, functions, qualified
 // copies) are appended as they are built. Struct, union and enum types point
 // at a tag record, which holds the members and the computed layout.
-استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.backend.layout.alignment;
-استورد compiler.jisr.core;
 استورد compiler.jisr.target;
 
 // الصنف: 0 an error (unknown) type, 1 void, 2 _Bool, 3 integer, 4 real
@@ -486,7 +484,7 @@
 
 عرف نوعان_متوافقان_بلا_مؤهل_جسر(ج: &جدول_أنواع_جسر, أ: طبيعي, ب: طبيعي): منطقي {
     إذا ((*ج).الأنواع[أ].ثابت != (*ج).الأنواع[ب].ثابت) {
-        ليكن س: متغير نوع_سي_جسر = (*ج).الأنواع[أ];
+        ليكن س: نوع_سي_جسر = (*ج).الأنواع[أ];
         ليكن ص: نوع_سي_جسر = (*ج).الأنواع[ب];
         إذا (س.الصنف != ص.الصنف) { أرجع خطأ; };
         إذا (س.الصنف == 5) { أرجع نوعان_متوافقان_جسر(ج, س.الأساس, ص.الأساس); };

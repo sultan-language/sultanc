@@ -62,11 +62,11 @@ def tcp_round_trip(): option string {
                     let parts: vector string = ["tcp ", from_bytes(&got), "/", from_bytes(&back)];
                     let nothing: string = "";
                     line := option.some(join(&parts, &nothing));
-                    let closed_server: result int, int = tcp_stream_close(server);
+                    let _closed_server: result int, int = tcp_stream_close(server);
                 };
-                let closed_client: result int, int = tcp_stream_close(client);
+                let _closed_client: result int, int = tcp_stream_close(client);
             };
-            let closed: result int, int = tcp_listener_close(listener);
+            let _closed: result int, int = tcp_listener_close(listener);
             return line;
         };
     };
@@ -99,9 +99,9 @@ def udp_round_trip(): int {
                         count := n;
                         if (buffer[0] != 83 || buffer[5] != 110) { count := -6; };
                     };
-                    let closed_b: result int, int = udp_close(b);
+                    let _closed_b: result int, int = udp_close(b);
                 };
-                let closed_a: result int, int = udp_close(a);
+                let _closed_a: result int, int = udp_close(a);
                 return count;
             };
         };

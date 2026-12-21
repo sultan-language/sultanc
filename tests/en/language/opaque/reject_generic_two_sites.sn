@@ -10,7 +10,7 @@
 type Db = opaque;
 struct Rec { x: int }
 def peek<A>(p: *A): int {
-    unsafe { let copy: A = *p; };
+    unsafe { let _copy: A = *p; };
     return 0;
 }
 def main(): int {

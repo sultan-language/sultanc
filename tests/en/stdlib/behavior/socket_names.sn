@@ -58,9 +58,9 @@ def main(): int {
                 | result.ok(_) -> {};
                 let status: int = exchange(&a, &b);
                 if (status != 0) { return status; };
-                let closed_b: result int, int = udp_close(b);
+                let _closed_b: result int, int = udp_close(b);
             };
-            let closed_a: result int, int = udp_close(a);
+            let _closed_a: result int, int = udp_close(a);
         };
         match tcp_bind(&address, 16) with
         | result.err(_) -> { return 14; }
@@ -77,10 +77,10 @@ def main(): int {
                     match tcp_local_addr(&stream) with
                     | result.err(_) -> { return 19; }
                     | result.ok(local) -> { if (socket_addr_port(&local) == 0) { return 20; }; };
-                    let closed_stream: result int, int = tcp_stream_close(stream);
+                    let _closed_stream: result int, int = tcp_stream_close(stream);
                 };
             };
-            let closed_listener: result int, int = tcp_listener_close(listener);
+            let _closed_listener: result int, int = tcp_listener_close(listener);
         };
     };
     return 42;

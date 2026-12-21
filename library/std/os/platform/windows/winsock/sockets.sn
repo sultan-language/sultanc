@@ -163,7 +163,7 @@
     };
     // A zero-byte send on a datagram socket transmits a real empty
     // datagram; do not turn it into a no-op. Keep a valid source pointer.
-    ليكن المؤقت: متغير متجه ط8 = [0];
+    ليكن المؤقت: متجه ط8 = [0];
     ليكن المؤشر: متغير *ط8 = &المؤقت[0];
     إذا (المطلوب > 0) {
         المؤشر := &(*المحتوى)[الإزاحة مثل طبيعي];
@@ -355,7 +355,7 @@
     };
     // Zero-byte datagrams are real datagrams and must reach the provider.
     // Supply a valid address even when the caller's byte vector is empty.
-    ليكن المؤقت: متغير متجه ط8 = [0];
+    ليكن المؤقت: متجه ط8 = [0];
     ليكن المؤشر: متغير *ط8 = &المؤقت[0];
     إذا (المطلوب > 0) { المؤشر := &(*المحتوى)[الإزاحة مثل طبيعي]; };
     ليكن المرسل: ص32 = sendto(

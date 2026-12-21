@@ -1,6 +1,5 @@
 استورد compiler.source.span;
 استورد compiler.source.provenance;
-استورد compiler.frontend.ast.operators;
 استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.names.identifiers;
 استورد compiler.frontend.types.type_identity;
@@ -8,15 +7,6 @@
 استورد compiler.frontend.pattern.pattern_model;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.frontend.semantic_pipeline;
 استورد compiler.frontend.types.compile_time.results;
@@ -24,7 +14,6 @@
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد المكتبة.مجموعات.خريطة;
 استورد compiler.frontend.memory.semantic_pipeline;
-استورد compiler.frontend.memory.memory_model;
 
 // مفردات داخلية موحدة لمحرك خفض MSIR. لا يملك هذا الملف Diagnostics المقننة.
 عام تعداد خطأ_خفض_مسير {
@@ -174,6 +163,19 @@
 @@اشتق(نسخ، استنساخ)
 عام بنية ربط_نوع_رمز_خفض { الرمز: معرف_رمز, النوع: معرف_نوع }
 
+// One change of a lowering state's locals, as the undo log keeps it: the
+// change that takes back the one made (code_generation_module.sn,
+// طبق_تغيير_محليات_خفض).
+@@اشتق(نسخ، استنساخ)
+عام تعداد تغيير_محليات_خفض {
+    // Put this binding back at this position.
+    ربط_عند بنوع (طبيعي, ربط_محلي_خفض),
+    // Remove the last binding.
+    حذف_الأخير,
+    // Add this binding back at the end.
+    إلحاق بنوع ربط_محلي_خفض,
+}
+
 عام بنية حالة_خفض_دالة {
     الدالة: معرف_دالة_مسير,
     الكتلة: معرف_كتلة_مسير,
@@ -185,8 +187,11 @@
     له_هدف_متابعة_حلقة: منطقي,
     هدف_متابعة_حلقة: معرف_كتلة_مسير,
     عدد_محليات_متابعة_حلقة: طبيعي,
-    // Branch snapshots share immutable lowering indexes until local mutation occurs.
-    المحليات_مشتركة: منطقي,
+    // The undo log of المحليات (code_generation_module.sn, علامة_حالة_خفض):
+    // every change of the locals records here the change that takes it
+    // back, so that a branch returns to the locals of its mark instead of
+    // working on a copy of them.
+    سجل_المحليات: متجه تغيير_محليات_خفض,
     // Absent for code without drop elaboration (closure bodies, compile-time blocks).
     إطار_الإسقاط: اختياري إطار_إسقاط_خفض,
     // The body's borrowed views, found as the values that make them are
@@ -497,39 +502,6 @@
         الهدف: (*القيمة).الهدف,
         المعاملات: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).المعاملات),
         الناتج: (*القيمة).الناتج
-    };
-    أرجع الناتج;
-}
-
-عام عرف انسخ_مملوكا_متجه_ربط_محلي_خفض(القيمة: &متجه ربط_محلي_خفض): متجه ربط_محلي_خفض {
-    ليكن الناتج: متغير متجه ربط_محلي_خفض = [];
-    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
-        ألحق(الناتج, (*القيمة)[ف]);
-        ف := ف + 1;
-    }
-    أرجع الناتج;
-}
-
-عام عرف انسخ_مملوكا_حالة_خفض_دالة(القيمة: &حالة_خفض_دالة): حالة_خفض_دالة {
-    ليكن الناتج: حالة_خفض_دالة = {
-        الدالة: (*القيمة).الدالة,
-        الكتلة: (*القيمة).الكتلة,
-        نشطة: (*القيمة).نشطة,
-        البناء: (*القيمة).البناء,
-        المحليات: انسخ_مملوكا_متجه_ربط_محلي_خفض(&(*القيمة).المحليات),
-        له_هدف_خروج_حلقة: (*القيمة).له_هدف_خروج_حلقة,
-        هدف_خروج_حلقة: (*القيمة).هدف_خروج_حلقة,
-        له_هدف_متابعة_حلقة: (*القيمة).له_هدف_متابعة_حلقة,
-        هدف_متابعة_حلقة: (*القيمة).هدف_متابعة_حلقة,
-        عدد_محليات_متابعة_حلقة: (*القيمة).عدد_محليات_متابعة_حلقة,
-        المحليات_مشتركة: (*القيمة).المحليات_مشتركة,
-        إطار_الإسقاط: (*القيمة).إطار_الإسقاط,
-        العروض: انسخ_عروض_خفض(&(*القيمة).العروض),
-        يجد_العروض: (*القيمة).يجد_العروض,
-        للتحليل: (*القيمة).للتحليل,
-        مثيل_وقت_الترجمة: (*القيمة).مثيل_وقت_الترجمة
     };
     أرجع الناتج;
 }

@@ -14,8 +14,6 @@
 استورد compiler.backend.codegen.debug.variable_tracker;
 استورد compiler.backend.codegen.debug.lowering;
 استورد compiler.backend.codegen.debug.value_ranges;
-استورد compiler.backend.codegen.debug.location;
-استورد compiler.backend.architectures.arm64.instruction_model;
 استورد compiler.backend.architectures.arm64.selected_code;
 استورد compiler.backend.architectures.arm64.allocated_code;
 استورد compiler.backend.architectures.arm64.encoded_code;
@@ -27,10 +25,8 @@
 استورد compiler.backend.architectures.x86_64.encoded_code;
 استورد compiler.backend.architectures.x86_64.encoder;
 استورد compiler.backend.abi.abi_model;
-استورد compiler.backend.object.macho.macho_model;
 استورد compiler.backend.object.object_reference_model;
 استورد compiler.backend.object.object_emission;
-استورد compiler.backend.object.dwarf.dwarf_model;
 استورد compiler.backend.object.elf.elf_format;
 استورد compiler.backend.object.coff.coff_format;
 استورد compiler.backend.architectures.x86_64.systems.windows.process_entry;
@@ -40,26 +36,17 @@
 استورد compiler.backend.architectures.x86_64.selector;
 استورد compiler.backend.object.macho.macho_writer;
 استورد compiler.backend.object.wasm.wasm_object;
-استورد compiler.backend.architectures.wasm32.encoder;
 استورد compiler.backend.architectures.wasm32.encoded_code;
 استورد compiler.backend.architectures.wasm32.selector;
-استورد compiler.backend.target.runtime_symbol_query_context;
 
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
-استورد compiler.runtime.wide_integer;
 استورد compiler.msir.intermediate_representation.intrinsics;
 استورد compiler.msir.decimal_float_bits;
 استورد compiler.frontend.types.type_model;
@@ -67,13 +54,12 @@
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.builtins_generated;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
-استورد compiler.diagnostics.output.writer;
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.مجموعات.متجهات;
 
 // B8 هو حد تركيب فقط: Target يقرر اكتمال القدرة، وكل مرحلة لاحقة تبقى عند مالكها.
 // كل طبقة تضيف سياقها ولا تحذف خطأ المالك الأدنى.
@@ -1045,6 +1031,7 @@
 
 عرف انسخ_عناوين_إطار_تصحيح(القيمة: &متجه طبيعي): متجه طبيعي {
     ليكن الناتج: متغير متجه طبيعي = [];
+    احجز_في_المتجه(&متغير الناتج, الطول(*القيمة) مثل طبيعي);
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*القيمة) مثل طبيعي)) { ألحق(الناتج, (*القيمة)[ف]); ف := ف + 1; }
     أرجع الناتج;
@@ -1102,11 +1089,14 @@
         &متغير بدايات_المواضع, &متغير نهايات_المواضع
     );
     ليكن التخزين: متغير متجه تخزين_قيمة_آلة_تصحيح = [];
+    احجز_في_المتجه(&متغير التخزين, الطول(*مقاطع_الحياة) مثل طبيعي);
     ليكن المقاطع: متغير متجه متجه طبيعي = [];
+    احجز_في_المتجه(&متغير المقاطع, الطول(*مقاطع_الحياة) مثل طبيعي);
     ليكن ع: متغير طبيعي = 0;
     طالما (ع < (الطول(*مقاطع_الحياة) مثل طبيعي)) {
         ألحق(التخزين, تخزين_قيمة_آلة_تصحيح.بلا());
         ليكن المقطع: متغير متجه طبيعي = [];
+        احجز_في_المتجه(&متغير المقطع, الطول((*مقاطع_الحياة)[ع]) مثل طبيعي);
         ليكن ن: متغير طبيعي = 0;
         طالما (ن < (الطول((*مقاطع_الحياة)[ع]) مثل طبيعي)) { ألحق(المقطع, (*مقاطع_الحياة)[ع][ن]); ن := ن + 1; }
         ألحق(المقاطع, المقطع);

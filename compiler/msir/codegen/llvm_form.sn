@@ -2,7 +2,6 @@
 استورد compiler.frontend.types.type_registry;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_model;
-استورد compiler.frontend.types.type_semantic_shape;
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.runtime.primitive_identity;
@@ -18,11 +17,9 @@
 استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.type;
 استورد compiler.msir.intermediate_representation.data_layout;
-استورد compiler.msir.intermediate_representation.address_type;
 استورد compiler.msir.intermediate_representation.verifier;
 استورد compiler.msir.codegen.code_generation_types;
 استورد compiler.msir.transformations.utilities.value_mapper;
-استورد compiler.msir.transformations.utilities.local;
 استورد compiler.msir.transformations.utilities.promote_memory_to_register;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.debuginfo.model;
@@ -287,7 +284,7 @@
     النوع: معرف_نوع,
     الناتج: اختياري معرف_قيمة_مسير
 ): معرف_قيمة_مسير {
-    ليكن المعرف: متغير معرف_قيمة_مسير = الأساس;
+    ليكن المعرف: متغير معرف_قيمة_مسير;
     طابق الناتج مع
     | اختياري.موجود(م) -> { المعرف := م; }
     | اختياري.لا_شيء -> { المعرف := قيمة_صورة(البرنامج, الحالة, النوع); };
@@ -406,8 +403,8 @@
 // local's alloca): nothing runs between the two, so building it there is
 // the same. None otherwise.
 عرف وجهة_بناء_تعداد_صورة(
-    البرنامج: &برنامج_مسير,
-    د: طبيعي,
+    _البرنامج: &برنامج_مسير,
+    _د: طبيعي,
     القديمة: &متجه تعليمة_مسير,
     ت: طبيعي,
     الأماكن_المحلية: &متجه منطقي
@@ -610,7 +607,7 @@
                 // In the local slot the next instruction stores it to (an
                 // aggregate built in its destination place); else in a slot
                 // of its own.
-                ليكن الخانة: متغير معرف_قيمة_مسير = ن;
+                ليكن الخانة: متغير معرف_قيمة_مسير;
                 طابق (*الحالة).وجهة_البناء مع
                 | اختياري.موجود(الوجهة) -> { الخانة := الوجهة; (*الحالة).بني_في_الوجهة := صواب; }
                 | اختياري.لا_شيء -> { الخانة := خانة_صورة(البرنامج, الحالة, نوع_المعرف_صورة(البرنامج, الحالة, ن)); };
@@ -1026,7 +1023,7 @@
 // likewise, one `insertelement` per lane.
 عرف ابن_تجميعا_صورة(
     البرنامج: &متغير برنامج_مسير,
-    السياق: &سياق_صورة_إل_إل_في_إم,
+    _السياق: &سياق_صورة_إل_إل_في_إم,
     الحالة: &متغير حالة_صورة_إل_إل_في_إم,
     الناتج: معرف_قيمة_مسير,
     الأعضاء: &متجه معرف_قيمة_مسير

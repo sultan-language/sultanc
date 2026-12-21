@@ -363,6 +363,11 @@
     | معرف_تشخيص.ناتج_مطلوب_غير_مستعمل -> { أرجع «the result of a `@@must_use` function or value of a `@@must_use` type is discarded»; }
     | معرف_تشخيص.استعمال_مهمل -> { أرجع «a `@@deprecated` item is used»; }
     | معرف_تشخيص.لائحة_مجهولة -> { أرجع «an `@@allow` names a lint that does not exist»; }
+    | معرف_تشخيص.متغير_غير_مستعمل -> { أرجع «a local or parameter is declared and never used»; }
+    | معرف_تشخيص.شيفرة_ميتة -> { أرجع «an item of the program is declared and never used»; }
+    | معرف_تشخيص.إسناد_غير_مستعمل -> { أرجع «a value assigned to a local that nothing reads»; }
+    | معرف_تشخيص.قابلية_تغيير_غير_مستعملة -> { أرجع «a variable written mutable that nothing writes»; }
+    | معرف_تشخيص.استيراد_غير_مستعمل -> { أرجع «an import nothing in the module uses»; }
     | معرف_تشخيص.فترة_حياة_مفقودة -> { أرجع «missing lifetime»; }
     | معرف_تشخيص.فترة_حياة_غير_معلنة -> { أرجع «use of an undeclared lifetime»; }
     | معرف_تشخيص.فترة_حياة_قصيرة -> { أرجع «lifetime may not live long enough»; }

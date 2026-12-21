@@ -57,7 +57,7 @@ def check(): int {
     return 42;
 }
 
-def stop(message: string): unit { let z: int = 0; let x: int = 1 / z; }
+def stop(_message: string): unit { let z: int = 0; let _x: int = 1 / z; }
 
 def decode(j: &str): int {
     match from_json__User(j) with

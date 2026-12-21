@@ -18,8 +18,8 @@ impl Job for counter {
     def run(self: &Self): int { return self.start + self.steps[0]; }
 }
 
-def needs_send<T: Send>(x: &T): int { return 1; }
-def needs_detached<T: Detached>(x: &T): int { return 1; }
+def needs_send<T: Send>(_x: &T): int { return 1; }
+def needs_detached<T: Detached>(_x: &T): int { return 1; }
 def shared_run(j: &dyn Job + Sync): int { return j.run(); }
 
 def main(): int {

@@ -12,28 +12,9 @@
 
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.source.provenance;
-استورد compiler.debuginfo.model;
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
-استورد compiler.msir.intermediate_representation.module;
 
-استورد compiler.msir.intermediate_representation.verifier;
-استورد compiler.frontend.types.type_context;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
-استورد compiler.frontend.types.type_semantic_shape_queries;
-استورد compiler.frontend.types.type_identity;
-استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.interpreter.code.code_object;
 استورد compiler.interpreter.instructions.definitions;
 استورد compiler.interpreter.instructions.integer;
@@ -1155,7 +1136,7 @@
 // it.
 عرف نفذ_رجوع_مضيف(الخانة: ط64, ص: &متجه ط64, ع: &متجه ط64, م: &متجه ط64): ط64 {
     ليكن الدالة: متغير ط64 = 0;
-    ليكن البرنامج: متغير ط64 = 0;
+    ليكن البرنامج: متغير ط64;
     خطر {
         إذا ((الخانة مثل طبيعي) < (الطول(روابط_الرجوع_مضيف) مثل طبيعي)) { الدالة := روابط_الرجوع_مضيف[الخانة مثل طبيعي]; };
         البرنامج := برنامج_الرجوع_مضيف;
@@ -1236,7 +1217,7 @@
             أنه_بفشل_خيط_مضيف(&الفشل);
         } وإلا {
             // Callbacks on this thread find its state (threads.sn).
-            ليكن عنوان_الحالة: متغير ط64 = 0;
+            ليكن عنوان_الحالة: متغير ط64;
             خطر { عنوان_الحالة := ((&متغير الخيط_المحلي.الحالة) مثل *متغير حالة_خيط_مضيف) مثل ط64; }
             سجل_حالة_خيط_مضيف(عنوان_في_مكدس_المضيف(), عنوان_الحالة);
             خطر {
@@ -1361,7 +1342,7 @@
         || المحلية + (*الدالة_م).المحلية > (*السياق).نهاية_المحلية) {
         أرجع خطأ;
     };
-    ليكن س: متغير *متغير ط64 = 0 مثل *متغير ط64;
+    ليكن س: متغير *متغير ط64;
     خطر { س := (*السياق).المنطقة مثل *متغير ط64; }
     خطر {
         ليكن ف: متغير طبيعي = 0;
@@ -1425,12 +1406,12 @@
     };
     // The code and the registers as raw pointers held in host registers
     // (promoted: every store a raw pointer of their own Type).
-    ليكن ك: متغير *متغير ط64 = 0 مثل *متغير ط64;
+    ليكن ك: متغير *متغير ط64;
     خطر { ك := (&متغير (*ب).الشفرة[0]) مثل *متغير ط64; }
     ليكن لا: ط64 = لا_سجل_مضيف();
     // The running frame, cached: its registers (س + ق), its local memory
     // (مح), its function's registers, local bytes and environment register.
-    ليكن س: متغير *متغير ط64 = 0 مثل *متغير ط64;
+    ليكن س: متغير *متغير ط64;
     خطر { س := (*ح).السياق.المنطقة مثل *متغير ط64; }
     // The loop's cold state, in memory: the frame bookkeeping a call or a
     // return changes, a call's operands, how the loop ended. A named
@@ -1458,9 +1439,9 @@
         نداء_التالي: 0,
         قيمة_العودة: 0
     };
-    ليكن ق: متغير ط64 = 0;
-    ليكن مح: متغير ط64 = 0;
-    ليكن pc: متغير ط64 = 0;
+    ليكن ق: متغير ط64;
+    ليكن مح: متغير ط64;
+    ليكن pc: متغير ط64;
     خطر {
         ليكن الأعلى: إطار_مضيف = (*ح).السياق.الأطر[القاع];
         ق := الأعلى.القاعدة; مح := الأعلى.المحلية; pc := الأعلى.pc;
@@ -2053,7 +2034,7 @@
             | 92 -> {
                 ليكن البيئة_: ط64 = س[جمع_ت(ق, ك[جمع_ت(pc, 2)])];
                 ليكن العملية: ط64 = ك[جمع_ت(pc, 3)];
-                إذا (العملية == 0) { ليكن تجاهل: ط64 = ذري_مضيف(البيئة_ + 8, 8, 1, 1, 0); }
+                إذا (العملية == 0) { ليكن _تجاهل: ط64 = ذري_مضيف(البيئة_ + 8, 8, 1, 1, 0); }
                 وإلا إذا (العملية == 1) {
                     ليكن القديم: ط64 = ذري_مضيف(البيئة_ + 8, 8, 1, ~(0 مثل ط64), 0);
                     إذا (القديم == 1) { س[جمع_ت(ق, ك[جمع_ت(pc, 1)])] := 1; } وإلا { س[جمع_ت(ق, ك[جمع_ت(pc, 1)])] := 0; };

@@ -9,6 +9,6 @@ def main(): int {
     let path: string = "stage0-file-that-does-not-exist.tmp";
     let loaded: result string, int = read_file(&path);
     match loaded with
-    | result.err(e) -> { return 42; }
-    | result.ok(text) -> { return 0; }
+    | result.err(_e) -> { return 42; }
+    | result.ok(_text) -> { return 0; }
 }

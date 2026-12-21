@@ -1,7 +1,6 @@
 استورد المكتبة.جسون.هروب;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
-استورد compiler.source.span;
 استورد compiler.diagnostics.identity;
 استورد compiler.diagnostics.reason;
 استورد compiler.diagnostics.record;
@@ -20,7 +19,7 @@
 
 عرف اكتب_نص_جيسون(القيمة: &نص): فراغ {
     ليكن الناتج: متغير متجه ط8 = [];
-    ليكن تجاهل: منطقي = ألحق_سلسلة_جسون_بنمط(
+    ليكن _تجاهل: منطقي = ألحق_سلسلة_جسون_بنمط(
         &متغير الناتج, القيمة, نمط_هروب_سلسلة_جسون.تشخيص()
     );
     // Diagnostic mode is byte-preserving, so it cannot reject the input.

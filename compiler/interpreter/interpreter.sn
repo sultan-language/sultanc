@@ -1,27 +1,11 @@
 استورد compiler.interpreter.runtime_failures;
-استورد compiler.source.provenance;
-استورد compiler.debuginfo.model;
-استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 
-استورد compiler.msir.intermediate_representation.verifier;
-استورد compiler.frontend.types.type_context;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.target_registry;
-استورد compiler.frontend.types.type_semantic_shape_queries;
-استورد compiler.frontend.types.type_identity;
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.interpreter.eval;
 استورد compiler.interpreter.diagnostic_translation;
 استورد compiler.interpreter.code.code_object;
@@ -237,7 +221,7 @@
     ليكن الدخول: ط64 = (*ب).دالة_الدخول;
     ليكن له_ناتج: منطقي = (*ب).له_ناتج;
     // Callbacks on the main thread find its state (threads.sn).
-    ليكن عنوان_الحالة: متغير ط64 = 0;
+    ليكن عنوان_الحالة: متغير ط64;
     خطر { عنوان_الحالة := ((&متغير الحالة) مثل *متغير حالة_خيط_مضيف) مثل ط64; }
     سجل_حالة_خيط_مضيف(عنوان_في_مكدس_المضيف(), عنوان_الحالة);
     ليكن النتيجة: نتيجة_مضيف = شغل_مضيف(ب, &متغير الحالة, الدخول, 0, &بلا_حجج);

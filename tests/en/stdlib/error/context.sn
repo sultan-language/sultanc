@@ -64,7 +64,7 @@ def main(): int {
         let domain: string = "config";
         let kind: string = "فارغ";
         if (!error_is(&failure, &domain, &kind)) { return 9; };
-        let ignored: result int, int = println(description);
+        let _ignored: result int, int = println(description);
     };
     match port("8x") with
     | result.ok(_) -> { return 10; }

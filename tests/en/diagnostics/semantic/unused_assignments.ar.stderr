@@ -1,0 +1,20 @@
+تحذير[SULTANC-UNUSED-ASSIGNMENT]: القيمة المسندة إلى ⁨`a`⁩ لا يقرؤها شيء
+  --> tests/en/diagnostics/semantic/unused_assignments.sn:19:9..19:10
+    |
+ 19 |     let a: mutable int = 1;
+    |         ^
+    |
+
+تحذير[SULTANC-UNUSED-ASSIGNMENT]: القيمة المسندة إلى ⁨`c`⁩ لا يقرؤها شيء
+  --> tests/en/diagnostics/semantic/unused_assignments.sn:28:5..28:6
+    |
+ 28 |     c := 7;
+    |     ^
+    |
+
+تحذير[SULTANC-UNUSED-ASSIGNMENT]: القيمة المسندة إلى ⁨`v`⁩ لا يقرؤها شيء
+  --> tests/en/diagnostics/semantic/unused_assignments.sn:54:5..54:6
+    |
+ 54 |     v := [1, 2];
+    |     ^
+    |

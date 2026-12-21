@@ -157,7 +157,12 @@
 عام عرف نص_شرح_عالمي_متغير_خارج_الخطر(): نص { أرجع «Any thread may reach a writable module variable through any call. Access it inside unsafe, saying why it is single-threaded, or make it an atomic.»; }
 عام عرف نص_شرح_ناتج_مطلوب_غير_مستعمل(): نص { أرجع «A function or type marked @@must_use returns a value the caller is expected to use. Use the result, or bind it to a name if it is not needed.»; }
 عام عرف نص_شرح_استعمال_مهمل(): نص { أرجع «The item is marked @@deprecated: it may be removed or changed later. The note, when given, names what to use instead.»; }
-عام عرف نص_شرح_لائحة_مجهولة(): نص { أرجع «@@allow turns off deprecated, unused_must_use and unknown_lints only. Any other name turns nothing off. Fix its spelling or remove it; @@allow(unknown_lints) silences this.»; }
+عام عرف نص_شرح_لائحة_مجهولة(): نص { أرجع «This name is no lint @@allow knows, so it turns nothing off. Fix its spelling or remove it; the reference lists the names under allow.»; }
+عام عرف نص_شرح_متغير_غير_مستعمل(): نص { أرجع «A local or parameter is never used. Remove it, or start its name with _ to keep it; @@allow(unused_variables) silences this.»; }
+عام عرف نص_شرح_شيفرة_ميتة(): نص { أرجع «A function, type or constant of the program is never used. Remove it, or start its name with _; @@allow(dead_code) silences this.»; }
+عام عرف نص_شرح_إسناد_غير_مستعمل(): نص { أرجع «A value is assigned to a local, then overwritten or dropped before anything reads it. Remove the assignment; @@allow(unused_assignments) silences this.»; }
+عام عرف نص_شرح_قابلية_تغيير_غير_مستعملة(): نص { أرجع «A local or parameter is declared mutable but nothing writes it. Remove `mutable`; @@allow(unused_mut) silences this.»; }
+عام عرف نص_شرح_استيراد_غير_مستعمل(): نص { أرجع «An import of the module is never used. Remove it; @@allow(unused_imports) silences this.»; }
 عام عرف نص_شرح_فترة_حياة_مفقودة(): نص { أرجع «A reference in the result needs a lifetime. Elision gives one only when the parameters have exactly one, or the first is a `self` reference. Otherwise declare `'a` and write `&'a T`.»; }
 عام عرف نص_شرح_فترة_حياة_غير_معلنة(): نص { أرجع «Declare a lifetime before a type names it (`&'a T`): in the `<...>` list of the function, the impl, or the struct or enum that holds the field. Or use `'static`.»; }
 عام عرف نص_شرح_فترة_حياة_قصيرة(): نص { أرجع «The function returns a borrow of a parameter whose lifetime the result does not have, so a caller may end it too soon. Give both the same lifetime (`&'a T`).»; }
@@ -552,6 +557,11 @@
     | مفتاح_شرح.سمة_مدمجة_غير_صالحة -> { أرجع نص_شرح_سمة_مدمجة_غير_صالحة(); }
     | مفتاح_شرح.مرجع_حقل_معبأ -> { أرجع نص_شرح_مرجع_حقل_معبأ(); }
     | مفتاح_شرح.لائحة_مجهولة -> { أرجع نص_شرح_لائحة_مجهولة(); }
+    | مفتاح_شرح.متغير_غير_مستعمل -> { أرجع نص_شرح_متغير_غير_مستعمل(); }
+    | مفتاح_شرح.شيفرة_ميتة -> { أرجع نص_شرح_شيفرة_ميتة(); }
+    | مفتاح_شرح.إسناد_غير_مستعمل -> { أرجع نص_شرح_إسناد_غير_مستعمل(); }
+    | مفتاح_شرح.قابلية_تغيير_غير_مستعملة -> { أرجع نص_شرح_قابلية_تغيير_غير_مستعملة(); }
+    | مفتاح_شرح.استيراد_غير_مستعمل -> { أرجع نص_شرح_استيراد_غير_مستعمل(); }
     | مفتاح_شرح.فترة_حياة_مفقودة -> { أرجع نص_شرح_فترة_حياة_مفقودة(); }
     | مفتاح_شرح.فترة_حياة_غير_معلنة -> { أرجع نص_شرح_فترة_حياة_غير_معلنة(); }
     | مفتاح_شرح.فترة_حياة_قصيرة -> { أرجع نص_شرح_فترة_حياة_قصيرة(); }

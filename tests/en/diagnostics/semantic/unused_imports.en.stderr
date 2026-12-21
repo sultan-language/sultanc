@@ -1,0 +1,6 @@
+warning[SULTANC-UNUSED-IMPORT]: unused import: `import std.text.compare;`
+  --> tests/en/diagnostics/semantic/unused_imports.sn:10:1..10:25
+    |
+ 10 | import std.text.compare;
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    |

@@ -25,6 +25,7 @@ def round(i: int): int {
     append(fs, a);
     append(fs, fn(x: int): int -> x + 2);
     let o: option fn(int): int = option.some(keep(a));
+    @@allow(unused_assignments)
     let r: mutable fn(int): int = a;
     r := fn(x: int): int -> x * 2;
     r := c;

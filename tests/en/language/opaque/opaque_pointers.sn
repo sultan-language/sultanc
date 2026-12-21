@@ -22,7 +22,7 @@ def first_db(holder: &Holder): *Db { return (*holder).db; }
 def main(): int {
     let none: *Db = 0 as *Db;
     let db: *Db = open_at(4096);
-    let writable: mutable *mutable Db = 0 as *mutable Db;
+    let writable: mutable *mutable Db;
     unsafe { writable := 8192 as *mutable Db; };
     let holder: Holder = { db: db, stmts: [0 as *Stmt], count: 1 };
     let all: mutable vector *Db = [];

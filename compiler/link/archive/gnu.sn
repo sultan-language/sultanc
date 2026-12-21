@@ -1,6 +1,5 @@
 استورد compiler.link.context;
 استورد compiler.link.model;
-استورد compiler.link.resolution;
 استورد compiler.link.archive.index_policy;
 استورد compiler.link.archive_model;
 استورد compiler.link.symbol_model;
@@ -241,7 +240,7 @@
         الموضع := الموضع + 1;
     }
     إذا ((الطول(الاسم) مثل طبيعي) > 0 && الاسم[(الطول(الاسم) مثل طبيعي) - 1] == 0x2F) {
-        ليكن تجاهل: اختياري ط8 = أزل_الأخير(الاسم);
+        ليكن _تجاهل: اختياري ط8 = أزل_الأخير(الاسم);
     };
     إذا ((الطول(الاسم) مثل طبيعي) == 0) {
         أرجع اختياري.لا_شيء();

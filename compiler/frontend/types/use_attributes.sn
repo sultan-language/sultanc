@@ -2,15 +2,12 @@
 استورد compiler.frontend.ast.unit;
 استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.ast.statements;
-استورد compiler.frontend.ast.expressions;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_model;
-استورد compiler.frontend.types.type_registry;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.expression_types;
 استورد compiler.frontend.names.identifiers;
 استورد compiler.frontend.names.name_context;
-استورد compiler.frontend.names.symbols;
 استورد compiler.frontend.names.resolved_bindings;
 
 // The uses `@@must_use` and `@@deprecated` warn about

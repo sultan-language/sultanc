@@ -4,8 +4,6 @@
 استورد compiler.backend.target.target_model;
 استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.types;
-استورد compiler.frontend.ast.expressions;
-استورد compiler.frontend.ast.statements;
 استورد compiler.frontend.ast.declarations;
 استورد compiler.frontend.ast.unit;
 استورد compiler.frontend.lexer.lexer;
@@ -488,7 +486,7 @@
     ع := 0;
     طالما (ع < (الطول((*الشجرة).العناصر) مثل طبيعي)) {
         ليكن مرجع_العنصر: &عنصر_وحدة = &(*الشجرة).العناصر[ع];
-        ليكن النسخة: متغير عنصر_وحدة = انسخ_مملوكا_عنصر_وحدة(مرجع_العنصر);
+        ليكن النسخة: عنصر_وحدة = انسخ_مملوكا_عنصر_وحدة(مرجع_العنصر);
         طابق النسخة مع
         | عنصر_وحدة.نوع(التصريح) -> {
             ليكن المعدل: متغير تصريح_نوع = انسخ_مملوكا_تصريح_نوع(&التصريح);

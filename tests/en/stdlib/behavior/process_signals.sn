@@ -46,7 +46,7 @@ def main(): int {
     | _ -> { return 5; };
 
     // This process's group.
-    let own_group: mutable int = 0;
+    let own_group: mutable int;
     match process_group_of(0) with
     | result.err(_) -> { return 6; }
     | result.ok(g) -> { own_group := g as int; };

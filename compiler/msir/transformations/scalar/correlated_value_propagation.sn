@@ -1,22 +1,15 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
-استورد compiler.msir.analysis.memory_dependence_analysis;
 استورد compiler.msir.intermediate_representation.intrinsics;
-استورد compiler.msir.codegen.value;
-استورد compiler.msir.codegen.code_generation_module;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.msir.analysis.lazy_value_information;
@@ -336,7 +329,7 @@
 // An empty function holding a place while one is taken out.
 عام عرف دالة_فارغة_فحص(المعرف: معرف_دالة_مسير): دالة_مسير {
     ليكن بلا_قيم: متجه قيمة_مسير = [];
-    ليكن بلا_منطق: متجه منطقي = [];
+    ليكن _بلا_منطق: متجه منطقي = [];
     ليكن بلا_أنواع: متجه معرف_نوع = [];
     ليكن بلا_كتل: متجه كتلة_مسير = [];
     ليكن بلا_معاملات: متجه قيمة_مسير = [];

@@ -1,0 +1,13 @@
+warning[SULTANC-UNUSED-MUT]: variable does not need to be mutable: `س`
+  --> tests/ar/diagnostics/semantic/unused_mut.sn:16:9..16:10
+    |
+ 16 | عرف أبق(س: متغير عدد): عدد { أرجع س; }
+    |         ^
+    |
+
+warning[SULTANC-UNUSED-MUT]: variable does not need to be mutable: `أ`
+  --> tests/ar/diagnostics/semantic/unused_mut.sn:26:10..26:11
+    |
+ 26 |     ليكن أ: متغير عدد = 1;
+    |          ^
+    |

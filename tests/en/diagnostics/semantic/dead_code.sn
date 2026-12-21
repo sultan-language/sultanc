@@ -1,0 +1,39 @@
+// اختبار: قبول
+// تشخيص: SULTANC-DEAD-CODE
+// نظير: tests/ar/diagnostics/semantic/dead_code.sn
+// خرج-تشخيص-عربي: dead_code.ar.stderr
+// خرج-تشخيص-إنجليزي: dead_code.en.stderr
+// A private item no path from `main` or from a public item reaches is
+// reported: `never_called`, `Lonely` and `LIMIT`. A call of a function to
+// itself is not a use, so `spin` is reported too. `chain_end` is reached
+// through `chain_start`, and public items are reached from outside the
+// module. A name that starts with `_` is not reported, and
+// `@@allow(dead_code)` turns the warning off over `kept`, which is a root:
+// `kept_helper`, which only `kept` calls, is not reported either.
+struct Used { a: int }
+
+struct Lonely { a: int }
+
+let LIMIT: int = 3;
+
+def never_called(): int { return 1; }
+
+def spin(n: int): int { return spin(n); }
+
+def chain_end(): int { return 2; }
+
+def chain_start(): int { return chain_end(); }
+
+public def api(): int { return chain_start(); }
+
+def _private_ok(): int { return 0; }
+
+@@allow(dead_code)
+def kept(): int { return kept_helper(); }
+
+def kept_helper(): int { return 0; }
+
+def main(): int {
+    let u: Used = { a: 0 };
+    return u.a;
+}

@@ -2,6 +2,7 @@ def keep(value: int): int {
     return value;
 }
 
+@@allow(unused_mut)
 def main(): int {
     let v0: mutable int = 0;
     let v1: mutable int = 1;

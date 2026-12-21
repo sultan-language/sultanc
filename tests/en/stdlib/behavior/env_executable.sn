@@ -8,11 +8,10 @@
 import std.env.executable;
 import std.fs.metadata;
 import std.fs.path;
-import std.fs.canonical;
 import std.text.compare;
 
 def main(): int {
-    let first: mutable string = "";
+    let first: mutable string;
     match current_executable() with
     | result.err(_) -> { return 1; }
     | result.ok(path) -> { first := path; };

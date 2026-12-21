@@ -3,7 +3,6 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_roundtrip.sn
 import std.text.compare;
-import std.text.from_bytes;
 import compiler.diagnostics.identity;
 import compiler.diagnostics.reason;
 import compiler.diagnostics.registry;
@@ -72,7 +71,7 @@ def main(): int {
         | _ -> { };
         number := number + 1;
     }
-    if (public_count != 353 || (length(all_keys) as uint) != 1055) { return 6; };
+    if (public_count != 358 || (length(all_keys) as uint) != 1060) { return 6; };
     let unknown_code: string = "SULTANC-E0001";
     match معرف_تشخيص_من_كود(&unknown_code) with
     | option.none -> { }

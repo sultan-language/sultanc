@@ -117,8 +117,8 @@ def main(): int {
     let local: mutable Big = big(10);
     if (through_reference(local, &mutable local) != 23 || local.a != 77 || local.d != 88) { return 3; };
 
-    let from_global: mutable int = 0;
-    let after: mutable int = 0;
+    let from_global: mutable int;
+    let after: mutable int;
     unsafe {
         append(pool, big(1));
         from_global := through_global(pool[0]);

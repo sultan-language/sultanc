@@ -11,12 +11,9 @@ import compiler.frontend.tooling_queries;
 import compiler.frontend.tooling_facts;
 import compiler.frontend.cancellation;
 import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
 import compiler.frontend.names.resolved_bindings;
 import compiler.backend.target.target_model;
 import compiler.backend.target.target_registry;
-import compiler.diagnostics.engine;
-import compiler.source.span;
 import std.text.search;
 import std.text.transform;
 
@@ -66,7 +63,7 @@ def source_named(frontend: &نتيجة_واجهة_وحدة, name: string): uint 
 }
 
 def main(): int {
-    let tooling_errors: mutable uint = 0;
+    let tooling_errors: mutable uint;
     match analyse(true) with
     | نتيجة_بناء_واجهة_قابلة_للإلغاء.مكتملة(frontend) -> {
         let a: uint = source_named(&frontend, "partial/a.sn");
@@ -74,12 +71,12 @@ def main(): int {
         let c: uint = source_named(&frontend, "partial/c.sn");
         if (a == 1000000 || b == 1000000 || c == 1000000) { return 1; }
         // `f` at its declaration, then its uses everywhere.
-        let text_a: mutable string = "";
+        let text_a: mutable string;
         match مصدر_واجهة_بمعرف(&frontend, a) with
         | اختياري.موجود(found_source) -> { text_a := استنسخ(&found_source.المحتوى); }
         | اختياري.لا_شيء -> { return 12; };
         let needle: string = "f()";
-        let at: mutable uint = 0;
+        let at: mutable uint;
         match ابحث_نصا(&text_a, &needle) with
         | اختياري.موجود(offset) -> { at := offset; }
         | اختياري.لا_شيء -> { return 13; };

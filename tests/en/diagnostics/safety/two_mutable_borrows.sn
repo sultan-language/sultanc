@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/two_mutable_borrows.sn
+// Two mutable borrows of one local may not be live at once: the first is
+// written after the second is taken.
+def main(): int {
+    let value: mutable int = 1;
+    let first: &mutable int = &mutable value;
+    let second: &mutable int = &mutable value;
+    *second := 2;
+    *first := 3;
+    return value;
+}

@@ -1,0 +1,27 @@
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`unused`⁩
+  --> tests/en/diagnostics/semantic/unused_variables.sn:11:23..11:29
+    |
+ 11 | def helper(used: int, unused: int): int {
+    |                       ^^^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`ignored`⁩
+  --> tests/en/diagnostics/semantic/unused_variables.sn:28:27..28:34
+    |
+ 28 |     def zero(self: &Self, ignored: int): int { return 0; }
+    |                           ^^^^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`extra`⁩
+  --> tests/en/diagnostics/semantic/unused_variables.sn:39:9..39:14
+    |
+ 39 |     let extra: int = 2;
+    |         ^^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`q`⁩
+  --> tests/en/diagnostics/semantic/unused_variables.sn:41:33..41:34
+    |
+ 41 |     let pick: fn(int): int = fn(q: int): int -> 7;
+    |                                 ^
+    |

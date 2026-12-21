@@ -3,7 +3,6 @@
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
@@ -14,7 +13,6 @@
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.frontend.names.identifiers;
 استورد compiler.runtime.primitive_semantic_contract;
-استورد compiler.runtime.wide_integer;
 
 // The module's metadata (llvm/IR/AsmWriter.cpp writes a module's named
 // metadata after its functions): what a reader needs to rebuild the
@@ -169,7 +167,7 @@
             إذا (ف > 0) { ألحق_بايتات_نص(الناتج, «, »); };
             // !{identity, symbol, name + 1 (0: none), !{payloads}}; identity
             // 0 none, 1 some, 2 ok, 3 error, 4 a named enum's constructor.
-            ليكن الهوية: متغير طبيعي = 0;
+            ليكن الهوية: متغير طبيعي;
             ليكن الرمز: متغير طبيعي = 0;
             طابق المنشئات[ف].الهوية مع
             | هوية_منشئ_نوع.اختيار_لا_شيء -> { الهوية := 0; }

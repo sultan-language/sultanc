@@ -2,26 +2,19 @@
 استورد compiler.frontend.annotations.definition_decorators;
 استورد compiler.msir.codegen.ownership_markers;
 استورد compiler.frontend.memory.semantic_pipeline;
-استورد compiler.frontend.memory.memory_model;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.بحث;
 استورد compiler.frontend.semantic_pipeline;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.diagnostics.identity;
 استورد compiler.diagnostics.record;
 استورد compiler.diagnostics.engine;
-استورد compiler.diagnostics.builder;
 استورد compiler.msir.codegen.value;
 استورد compiler.frontend.types.compile_time.results;
 استورد compiler.msir.codegen.code_generation_function;
@@ -31,8 +24,6 @@
 استورد compiler.msir.codegen.diagnostics;
 استورد compiler.frontend.ast.unit;
 استورد compiler.frontend.ast.name;
-استورد compiler.frontend.ast.operators;
-استورد compiler.frontend.ast.expressions;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.semantic_pipeline;
 استورد compiler.frontend.types.expression_types;
@@ -42,8 +33,6 @@
 استورد compiler.frontend.pattern.type_validation;
 استورد compiler.msir.intermediate_representation.instruction_builder;
 استورد compiler.ssf.drop_elaboration;
-استورد compiler.msir.intermediate_representation.verifier;
-استورد compiler.msir.intermediate_representation.diagnostic_information;
 استورد compiler.ssf.template_legality;
 استورد compiler.frontend.ownership_errors;
 استورد compiler.ssf.ownership_legality;
@@ -54,16 +43,9 @@
 استورد compiler.source.provenance;
 استورد compiler.source.span;
 استورد compiler.frontend.ast.declarations;
-استورد compiler.frontend.identifier_identity;
-استورد compiler.frontend.ast.statements;
-استورد compiler.frontend.ast.literals;
-استورد compiler.frontend.ast.types;
-استورد compiler.frontend.pattern.pattern_model;
-استورد compiler.frontend.pattern.pattern_construction;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.type_semantic_shape;
 استورد compiler.frontend.types.type_semantic_shape_queries;
 استورد compiler.frontend.types.compatibility;
 استورد compiler.frontend.types.trait_table;
@@ -73,7 +55,6 @@
 استورد compiler.frontend.names.identifiers;
 استورد compiler.frontend.names.symbols;
 استورد compiler.msir.codegen.code_generation_module;
-استورد compiler.msir.codegen.statement;
 استورد compiler.msir.codegen.caller_location;
 استورد compiler.msir.codegen.expression_constant;
 استورد compiler.frontend.names.modules;
@@ -863,7 +844,7 @@
         ليكن م: متغير طبيعي = 0;
         طالما (م < (الطول(الطرق) مثل طبيعي)) {
             ليكن الرمز: معرف_رمز = الطرق[م].الدالة;
-            ليكن الاستبدالات: متغير متجه ربط_استبدال_نوع = [];
+            ليكن الاستبدالات: متغير متجه ربط_استبدال_نوع;
             طابق استبدالات_طريقة_ديناميكية(الأنواع, &بلا_بيئة, الرمز, السمة, &الحجج, الملموس) مع
             | اختياري.موجود(القيم) -> { الاستبدالات := القيم; }
             | اختياري.لا_شيء -> { أرجع اختياري.موجود(خطأ_خفض_مسير.دالة_دلالية_مفقودة(الرمز)); };
@@ -2465,7 +2446,7 @@
         الوحدات_المختارة
     ) مع
     | نتيجة_خفض_مسير.ناجح(البرنامج, _, _) -> {
-        ليكن المسير: متغير برنامج_مسير = البرنامج;
+        ليكن المسير: برنامج_مسير = البرنامج;
         الأخطاء := حلل_شرعية_دوال_مع_النقول_من_مسير(
             &المسير, &(*الواجهة).سياقات_الأنواع.الأنواع, 0, &متغير النقول
         );
@@ -2529,7 +2510,7 @@
     ليكن عدد_الأخطاء: طبيعي = الطول(*الأخطاء) مثل طبيعي;
     م := 0;
     طالما (م < عدد_الأخطاء + (الطول((*القوالب).الأخطاء) مثل طبيعي)) {
-        ليكن الرمز: متغير طبيعي = 0;
+        ليكن الرمز: متغير طبيعي;
         إذا (م < عدد_الأخطاء) { الرمز := (*الأخطاء)[م].الرمز.القيمة مثل طبيعي; } وإلا {
             الرمز := (*القوالب).الأخطاء[م - عدد_الأخطاء].الرمز.القيمة مثل طبيعي;
         };

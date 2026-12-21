@@ -7,15 +7,7 @@
 // a corrupted function in the mask, and with every function marked it gives
 // what the full verifier gives.
 import compiler.msir.intermediate_representation.constants;
-import compiler.msir.intermediate_representation.global_variable;
-import compiler.msir.intermediate_representation.instruction_types;
-import compiler.msir.intermediate_representation.debug_location;
-import compiler.msir.intermediate_representation.instructions;
-import compiler.msir.intermediate_representation.instruction;
 import compiler.msir.intermediate_representation.basic_block;
-import compiler.msir.intermediate_representation.function;
-import compiler.msir.intermediate_representation.attributes;
-import compiler.msir.intermediate_representation.metadata;
 import compiler.msir.intermediate_representation.module;
 import compiler.msir.intermediate_representation.value;
 import compiler.msir.intermediate_representation.instruction_builder;

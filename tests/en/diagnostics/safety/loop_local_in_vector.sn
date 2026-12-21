@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/diagnostics/safety/loop_local_in_vector.sn
+// Each iteration appends a reference to its own `text`, which is destroyed at
+// the end of the iteration. The vector is used again by the next append and
+// after the loop, so it would hold a reference to freed storage.
+import std.io.println;
+import std.text.number;
+
+def main(): int {
+    let held: mutable vector &string = [];
+    let i: mutable int = 0;
+    while (i < 3) {
+        let text: string = int_to_text(1000000 + i);
+        append(held, &text);
+        i := i + 1;
+    }
+    println(held[0]);
+    return 0;
+}

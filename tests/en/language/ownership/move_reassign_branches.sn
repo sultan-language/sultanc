@@ -1,0 +1,22 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 31
+// نظير: tests/ar/language/ownership/move_reassign_branches.sn
+// One branch moves the text and gives it a new value, the other only gives
+// it a new value: after the join it is held on every path and may move again
+// (3 + 8 for the first call, 2 for the second).
+def consume(text: string): int { return length(text) as int; }
+
+def pick(flag: bool): int {
+    let text: mutable string = "abc";
+    let total: mutable int = 0;
+    if (flag) {
+        total := consume(text);
+        text := "abcdefgh";
+    } else {
+        text := "ab";
+    };
+    return total + consume(text);
+}
+
+def main(): int { return pick(true) + pick(false) * 10; }

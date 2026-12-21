@@ -8,7 +8,6 @@ import std.io.print;
 import std.fs.temporary;
 import std.fs.write_file;
 import std.fs.walk;
-import std.encoding.positions;
 import compiler.driver.source_inputs;
 import compiler.driver.ownership_diagnostics;
 import compiler.frontend.semantic_pipeline;
@@ -16,7 +15,6 @@ import compiler.frontend.cancellation;
 import compiler.backend.target.target_model;
 import compiler.backend.target.target_registry;
 import compiler.frontend.module_loading.logical_environment;
-import compiler.diagnostics.identity;
 import compiler.diagnostics.registry;
 import compiler.diagnostics.record;
 import compiler.diagnostics.engine;
@@ -164,11 +162,11 @@ def check_case(dir: &string, name: string, source: string, code: string, kind: s
 
 def main(): int {
     let prefix: string = "sultanc-suggest-";
-    let dir: mutable string = "";
+    let dir: mutable string;
     match أنشئ_دليلا_مؤقتا(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(made) -> { dir := made; };
-    let r: mutable int = 0;
+    let r: mutable int;
     // `mutable` for a written `let` (insertion before its Type).
     r := check_case(&dir, "mutable", "def main(): i32 {\n    let count: i32 = 3;\n    count := 4;\n    return count;\n}\n",
         "SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE", "declare-mutable", "machine-applicable", 1, 15);

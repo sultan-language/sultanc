@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/diagnostics/safety/branch_move_use_after.sn
+// The text moves on one branch only: after the join it is not definitely
+// held, so moving it again is a use after move.
+def consume(text: string): int { return length(text) as int; }
+
+def pick(flag: bool): int {
+    let text: string = "abc";
+    if (flag) {
+        let used: int = consume(text);
+    };
+    return consume(text);
+}
+
+def main(): int { return pick(true); }

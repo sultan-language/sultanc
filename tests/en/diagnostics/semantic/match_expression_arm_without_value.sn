@@ -8,6 +8,6 @@ def main(): int {
     let n: int = 1;
     let x: int = match n with
     | 1 -> 10
-    | _ -> { let y: int = 2; };
+    | _ -> { let _y: int = 2; };
     return x;
 }

@@ -363,6 +363,11 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-PACKED-FIELD-REFERENCE");
     append(result, "SULTANC-DERIVE-DEFAULT-VARIANT");
     append(result, "SULTANC-UNKNOWN-LINT");
+    append(result, "SULTANC-UNUSED-VARIABLE");
+    append(result, "SULTANC-DEAD-CODE");
+    append(result, "SULTANC-UNUSED-ASSIGNMENT");
+    append(result, "SULTANC-UNUSED-MUT");
+    append(result, "SULTANC-UNUSED-IMPORT");
     append(result, "SULTANC-LIFETIME-MISSING");
     append(result, "SULTANC-LIFETIME-UNDECLARED");
     append(result, "SULTANC-LIFETIME-TOO-SHORT");
@@ -721,6 +726,11 @@ def pinned_kinds(): vector string {
     append(result, "packed-field-reference");
     append(result, "derive-default-variant");
     append(result, "unknown-lint");
+    append(result, "unused-variable");
+    append(result, "dead-code");
+    append(result, "unused-assignment");
+    append(result, "unused-mut");
+    append(result, "unused-import");
     append(result, "lifetime-missing");
     append(result, "lifetime-undeclared");
     append(result, "lifetime-too-short");

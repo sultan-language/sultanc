@@ -59,7 +59,7 @@ def serve_once(): int {
     | result.err(_) -> { return 2; }
     | result.ok(s) -> { stream := s; };
     let buffer: mutable vector u8 = zeros(16);
-    let n: mutable int = 0;
+    let n: mutable int;
     match tcp_read_async(&stream, &mutable buffer, 0, 16) with
     | result.err(_) -> { return 3; }
     | result.ok(k) -> { n := k; };

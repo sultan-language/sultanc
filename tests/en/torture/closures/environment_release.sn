@@ -54,6 +54,7 @@ def round(i: int): int {
     match o with
     | option.some(g) -> { total := total + g(0); }
     | option.none -> { };
+    @@allow(unused_assignments)
     let r: mutable fn(int): int = a;
     r := adder(2);
     r := c;

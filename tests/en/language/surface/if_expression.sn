@@ -57,7 +57,7 @@ def main(): int {
     if (kind != 1) { return 9; };
     let pick: fn(int): int = fn(x: int): int -> if (x > 0) x else -x;
     if (pick(-4) != 4 || sign(pick(-2)) != 1) { return 10; };
-    let changed: mutable int = 0;
+    let changed: mutable int;
     changed := if (n == 7) 2 else 3;
     return 40 + changed;
 }

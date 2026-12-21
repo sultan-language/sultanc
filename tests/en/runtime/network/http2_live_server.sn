@@ -47,7 +47,7 @@ def handle(state: &int, request: &buffered_http_request): buffered_http_response
 
 def main(): int {
     let port_text: string = arg(1);
-    let count: mutable uint = 0;
+    let count: mutable uint;
     let count_text: string = arg(2);
     match parse_uint(&count_text) with
     | result.ok(v) -> { count := v; }

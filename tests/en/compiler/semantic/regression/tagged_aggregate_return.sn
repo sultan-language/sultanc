@@ -44,6 +44,7 @@ def make_owned(): option Holder {
 
 def extracted_payload_survives_parent_reuse(): int {
     let original: Node = node(27);
+    @@allow(unused_assignments)
     let parent: mutable option Node = option.some(original);
     match parent with
     | option.some(extracted) -> {

@@ -1,16 +1,11 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
@@ -176,7 +171,7 @@
     ألحق(المكدس, الهدف);
     طالما ((الطول(المكدس) مثل طبيعي) > 0) {
         ليكن الكتلة: طبيعي = المكدس[(الطول(المكدس) مثل طبيعي) - 1];
-        ليكن تجاهل: اختياري طبيعي = أزل_الأخير(المكدس);
+        ليكن _تجاهل: اختياري طبيعي = أزل_الأخير(المكدس);
         ليكن الخلفاء: متجه معرف_كتلة_مسير = خلفاء_كتلة_مسير(&(*الدالة).الكتل[الكتلة]);
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول(الخلفاء) مثل طبيعي)) {
@@ -190,7 +185,7 @@
 
 // The first entry of the function to thread, if any.
 عام عرف ابحث_تمرير_كتلة_مسير(الدالة: &دالة_مسير): اختياري تمرير_كتلة_مسير {
-    ليكن المدخل: متغير طبيعي = 0;
+    ليكن المدخل: متغير طبيعي;
     طابق (*الدالة).المدخل مع
     | اختياري.موجود(م) -> { المدخل := م.القيمة مثل طبيعي; }
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
@@ -391,7 +386,7 @@
         };
         ف := ف + 1;
     }
-    ليكن رقم_الحافة: متغير طبيعي = 0;
+    ليكن رقم_الحافة: متغير طبيعي;
     طابق قرر_كتلة_تمرير(&(*الدالة), الكتلة, &متغير الأصناف, &متغير البتات) مع
     | اختياري.موجود((_, الرقم)) -> { رقم_الحافة := الرقم; }
     | اختياري.لا_شيء -> { أرجع; };
@@ -481,7 +476,7 @@
             ليكن مطوية: منطقي = اطو_مقارنات_حواف_التفرع_مسير(&متغير (*البرنامج).الدوال[د]);
             ليكن ممررة: منطقي = مرر_عبر_كتل_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح);
             إذا (مطوية || ممررة) {
-                ليكن تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
+                ليكن _تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
                 المتغيرة[د] := صواب;
             } وإلا إذا (مكررة) {
                 أعد_تقنين_دالة_مرقاة(&متغير (*البرنامج).الدوال[د], التصحيح);

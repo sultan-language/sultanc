@@ -1,7 +1,4 @@
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.frontend.ast.literals;
-استورد compiler.frontend.ast.expressions;
-استورد compiler.frontend.ast.patterns;
 استورد compiler.source.span;
 استورد compiler.frontend.ast.name;
 استورد compiler.frontend.ast.types;
@@ -259,13 +256,24 @@
 // Where `@@allow(...)` (`@@اسمح`) turns warnings off: the span of the
 // declaration, statement or expression it is written on, and the lints it
 // names: `deprecated` (`مهمل`, SULTANC-DEPRECATED), `unused_must_use`
-// (`ناتج_غير_مستعمل`, SULTANC-UNUSED-MUST-USE) and `unknown_lints`
-// (`لوائح_مجهولة`, SULTANC-UNKNOWN-LINT).
+// (`ناتج_غير_مستعمل`, SULTANC-UNUSED-MUST-USE), `unused_variables`
+// (`متغيرات_غير_مستعملة`, SULTANC-UNUSED-VARIABLE), `dead_code`
+// (`شيفرة_ميتة`, SULTANC-DEAD-CODE), `unused_imports`
+// (`استيرادات_غير_مستعملة`, SULTANC-UNUSED-IMPORT), `unused_mut`
+// (`قابلية_تغيير_غير_مستعملة`, SULTANC-UNUSED-MUT), `unused_assignments`
+// (`إسنادات_غير_مستعملة`, SULTANC-UNUSED-ASSIGNMENT) and `unknown_lints`
+// (`لوائح_مجهولة`, SULTANC-UNKNOWN-LINT). The group `unused` (`غير_مستعمل`)
+// names the unused lints.
 @@اشتق(نسخ، استنساخ)
 عام بنية سماح_موضع {
     النطاق: نطاق,
     مهمل: منطقي,
     ناتج: منطقي,
+    متغيرات: منطقي,
+    ميتة: منطقي,
+    استيرادات: منطقي,
+    قابلية: منطقي,
+    إسنادات: منطقي,
     مجهولة: منطقي
 }
 

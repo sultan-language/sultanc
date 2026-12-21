@@ -1,4 +1,3 @@
-استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
@@ -8,11 +7,9 @@
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.analysis.lazy_value_information;
 استورد compiler.msir.transformations.scalar.block_placement;
 استورد compiler.frontend.types.type_context;
-استورد compiler.frontend.types.type_identity;
 استورد compiler.runtime.primitive_identity;
 
 // Index checks proven by the branches that dominate them, as LLVM's
@@ -227,7 +224,7 @@
     طالما (الخطوات < 64) {
         الخطوات := الخطوات + 1;
         إذا (الحالية >= (الطول((*السياق).الهيمنة.المهيمن_المباشر) مثل طبيعي)) { أرجع خطأ; };
-        ليكن المهيمن: متغير طبيعي = 0;
+        ليكن المهيمن: متغير طبيعي;
         طابق (*السياق).الهيمنة.المهيمن_المباشر[الحالية] مع
         | اختياري.موجود(د) -> { المهيمن := د.القيمة مثل طبيعي; }
         | اختياري.لا_شيء -> { أرجع خطأ; };

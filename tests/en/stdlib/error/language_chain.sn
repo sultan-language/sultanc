@@ -97,7 +97,7 @@ def main(): int {
     if (!texts_equal(&untagged, &expected_arabic)) { return 6; };
 
     // The same texts on standard output; native and interpreter must agree.
-    let ignored: result int, int = println(describe_for_tag(&top, "en"));
-    let ignored_second: result int, int = println(describe_for_tag(&top, "ar"));
+    let _ignored: result int, int = println(describe_for_tag(&top, "en"));
+    let _ignored_second: result int, int = println(describe_for_tag(&top, "ar"));
     return 42;
 }

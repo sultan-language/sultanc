@@ -66,7 +66,7 @@
 عام مرادف strongest_failure_ordering = أقوى_ترتيب_فشل;
 
 // Panics unless a compare-exchange may pair these orderings.
-عرف تحقق_ترتيبي_المقارنة(النجاح: ترتيب_ذاكرة, الفشل: ترتيب_ذاكرة): فراغ {
+عرف تحقق_ترتيبي_المقارنة(_النجاح: ترتيب_ذاكرة, الفشل: ترتيب_ذاكرة): فراغ {
     طابق الفشل مع
     | ترتيب_ذاكرة.إطلاق -> { إنهيار(«there is no such thing as a release failure ordering»); }
     | ترتيب_ذاكرة.اكتساب_وإطلاق -> { إنهيار(«there is no such thing as an acquire-release failure ordering»); }

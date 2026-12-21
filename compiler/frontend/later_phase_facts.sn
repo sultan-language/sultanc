@@ -1,8 +1,6 @@
 استورد compiler.frontend.types.semantic_pipeline;
-استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.pattern.semantic_pipeline;
 استورد compiler.frontend.memory.semantic_pipeline;
-استورد compiler.frontend.names.identifiers;
 استورد compiler.diagnostics.record;
 استورد compiler.diagnostics.engine;
 
@@ -16,7 +14,10 @@
     سياق_الأنماط: سياق_أنماط_وحدة,
     الأخطاء_السابقة: مجموعة_تشخيصات,
     // The Memory facts of every Type, for the ownership analysis on MSIR.
-    الذاكرة: سياق_ذاكرة_وحدة
+    الذاكرة: سياق_ذاكرة_وحدة,
+    // The locals SULTANC-UNUSED-ASSIGNMENT may name, by SymbolID
+    // (ssf/dead_assignments.sn).
+    محليات_الإسناد: متجه منطقي
 }
 
 عام عرف حقائق_لاحقة_مرحلية_فارغة(): حقائق_لاحقة_مرحلية {
@@ -24,7 +25,8 @@
         سياقات_الأنواع: سياقات_أنواع_وحدة_فارغة(),
         سياق_الأنماط: سياق_أنماط_وحدة_فارغ(),
         الأخطاء_السابقة: مجموعة_تشخيصات_جديدة(),
-        الذاكرة: سياق_ذاكرة_وحدة_فارغ()
+        الذاكرة: سياق_ذاكرة_وحدة_فارغ(),
+        محليات_الإسناد: []
     };
     أرجع الفارغة;
 }

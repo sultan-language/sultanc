@@ -15,7 +15,7 @@ import std.fs.mutation;
 import std.text.compare;
 import std.text.from_bytes;
 
-def refuse(target: &int, bytes: &vector u8, offset: int, count: int): result int, int {
+def refuse(_target: &int, _bytes: &vector u8, _offset: int, _count: int): result int, int {
     return result.err(-5);
 }
 
@@ -47,14 +47,14 @@ def run(file: temp_file): int {
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };
     let path: string = copy_text(&file.المسار);
-    let closed: result string, int = close_temp_file(file);
+    let _closed: result string, int = close_temp_file(file);
     match read_file(&path) with
     | result.ok(text) -> {
         let wanted: string = "سلمى  |  3\n1:001:0.25\n2:004:0.50\n3:009:0.75\n";
         if (!texts_equal(&text, &wanted)) { failures := failures + 1; };
     }
     | result.err(_) -> { failures := failures + 1; };
-    let removed: result int, int = أزل_ملفا(&path);
+    let _removed: result int, int = أزل_ملفا(&path);
 
     // A failing writer.
     let target: int = 0;

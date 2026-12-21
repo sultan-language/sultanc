@@ -9,9 +9,7 @@
 import std.sync.cancel;
 import std.time.time;
 import std.http.model;
-import std.http.headers;
 import std.http.deadline;
-import std.text.from_bytes;
 
 struct State { delay: int }
 

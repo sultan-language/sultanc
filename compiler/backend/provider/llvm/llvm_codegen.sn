@@ -7,7 +7,6 @@
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
-استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.backend.provider.llvm.target;
 استورد compiler.backend.provider.llvm.module;
 استورد compiler.backend.provider.llvm.lowering;
@@ -79,7 +78,7 @@
     ليكن حالة_التصحيح: متغير حالة_تصحيح_إل_إل_في_إم = أنشئ_حالة_تصحيح_إل_إل_في_إم(&الحالة, التصحيح, المصادر,
         محسن);
 
-    ليكن الدوال_المطلوبة: متغير متجه منطقي = دوال_مسير_مطلوبة_لمخرج(
+    ليكن الدوال_المطلوبة: متجه منطقي = دوال_مسير_مطلوبة_لمخرج(
         المسير, مخرج_تنفيذي, *دالة_الدخول
     );
     طابق أعلن_وحدة_إل_إل_في_إم(

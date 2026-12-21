@@ -22,8 +22,8 @@ extern "/usr/lib/libSystem.B.dylib" def sort_reals(base: *mutable f64, count: u6
 
 @@c_abi
 def ascending(left: *i32, right: *i32): i32 {
-    let a: mutable i32 = 0;
-    let b: mutable i32 = 0;
+    let a: mutable i32;
+    let b: mutable i32;
     unsafe {
         a := *left;
         b := *right;
@@ -35,8 +35,8 @@ def ascending(left: *i32, right: *i32): i32 {
 
 @@c_abi
 def descending(left: *f64, right: *f64): i32 {
-    let a: mutable f64 = 0.0;
-    let b: mutable f64 = 0.0;
+    let a: mutable f64;
+    let b: mutable f64;
     unsafe {
         a := *left;
         b := *right;

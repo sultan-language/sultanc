@@ -15,7 +15,6 @@
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.backend.codegen.debug.model;
 استورد compiler.backend.codegen.call_frame_information;
-استورد compiler.frontend.types.type_registry;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.frontend.types.type_context;
 
@@ -594,7 +593,7 @@
     | اختياري.لا_شيء -> { }
     | اختياري.موجود(_) -> { له_منشئ := صواب; };
     ليكن له_قالب: منطقي = (الطول(عوام_محلية_للخيط) مثل طبيعي) > 0;
-    ليكن ترتيب_القالب: متغير طبيعي = 0;
+    ليكن ترتيب_القالب: متغير طبيعي;
     ليكن ترتيب_الواصفات: متغير طبيعي = 0;
     ليكن الواصفات: متغير متجه ط8 = [];
     ليكن إزاحات_الواصفات: متغير متجه إزاحة_ماتشو_إكس = [];

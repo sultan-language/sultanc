@@ -16,7 +16,7 @@ import std.thread.local;
 let total: int = 1;
 
 def read_again(value: &mutable int): int {
-    let written: result int, int = print("في الداخل");
+    let _written: result int, int = print("في الداخل");
     return total.get() + *value;
 }
 

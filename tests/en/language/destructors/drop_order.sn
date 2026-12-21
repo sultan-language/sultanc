@@ -83,6 +83,7 @@ def sec_conditional(i: int): unit {
 }
 
 def sec_assign(): unit {
+    @@allow(unused_assignments)
     let q: mutable noisy = { id: 60 };
     q := { id: 61 };
     say("assigned");

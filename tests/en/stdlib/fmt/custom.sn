@@ -15,7 +15,6 @@
 // is reused across writes.
 import std.fmt.fmt;
 import std.text.compare;
-import std.text.number;
 import std.io.print;
 
 struct Point { x: int, y: int }
@@ -34,7 +33,7 @@ def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
 def show_stars(count: int, f: &mutable formatter): result uint, fmt_error {
     let stars: mutable formatter = new_formatter();
     let i: mutable int = 0;
-    while (i < count) { let w: result uint, fmt_error = write_char(&mutable stars, '★'); i := i + 1; }
+    while (i < count) { let _w: result uint, fmt_error = write_char(&mutable stars, '★'); i := i + 1; }
     let text: string = take_formatter_text(&mutable stars);
     return pad(f, &text);
 }
@@ -75,7 +74,7 @@ def show_spec(f: &mutable formatter): result uint, fmt_error {
 
 // Writes a character and a text directly.
 def show_raw(f: &mutable formatter): result uint, fmt_error {
-    let a: result uint, fmt_error = write_char(f, 'ب');
+    let _a: result uint, fmt_error = write_char(f, 'ب');
     let t: string = "-x";
     return write_str(f, &t);
 }
@@ -84,11 +83,11 @@ def check(template: string, args: vector fmt_arg, expected: string): int {
     match format(template, args) with
     | result.ok(got) -> {
         if (texts_equal(&got, &expected)) { return 0; };
-        let r: result int, int = eprint(got);
-        let r2: result int, int = eprint("\n");
+        let _r: result int, int = eprint(got);
+        let _r2: result int, int = eprint("\n");
         return 1;
     }
-    | result.err(_) -> { let r: result int, int = eprint("error\n"); return 1; };
+    | result.err(_) -> { let _r: result int, int = eprint("error\n"); return 1; };
 }
 
 def main(): int {

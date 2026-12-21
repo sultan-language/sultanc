@@ -1,16 +1,13 @@
 استورد compiler.frontend.types.type_context;
-استورد المكتبة.نصوص.من_بايتات;
 استورد compiler.source.span;
 استورد compiler.runtime.wide_integer;
 استورد compiler.frontend.names.identifiers;
 استورد compiler.frontend.ast.statements;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_model;
-استورد compiler.frontend.types.type_registry;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.layout.layout_model;
-استورد compiler.backend.layout.layout_resolution;
 
 // Compile-time evaluation in the type checker (docs/en/reference/comptime.md):
 // the values it computes with. A value is typed by what it is, as the
@@ -24,7 +21,7 @@
 // The kind of an integer: its width as a power of two (3 for 8 bits up to 7
 // for 128) and, at 0x10, that it is signed.
 عام عرف صنف_صحيح_ترجمة(البتات: طبيعي, موقع: منطقي): ط8 {
-    ليكن الأس: متغير ط8 = 6;
+    ليكن الأس: متغير ط8;
     إذا (البتات <= 8) { الأس := 3; }
     وإلا إذا (البتات <= 16) { الأس := 4; }
     وإلا إذا (البتات <= 32) { الأس := 5; }
@@ -414,7 +411,7 @@
 
 عام عرف اقتطع_خلايا_ترجمة(س: &متغير حالة_تقييم_ترجمة, العدد: طبيعي): فراغ {
     طالما ((الطول((*س).الخلايا) مثل طبيعي) > العدد) {
-        ليكن المزالة: اختياري قيمة_ترجمة = أزل_الأخير((*س).الخلايا);
+        ليكن _المزالة: اختياري قيمة_ترجمة = أزل_الأخير((*س).الخلايا);
     }
 }
 
@@ -526,7 +523,7 @@
 
 عرف انسخ_كائنا_ترجمة(س: &متغير حالة_تقييم_ترجمة, المقبض: طبيعي): طبيعي {
     إذا (المقبض >= (الطول((*س).الكومة) مثل طبيعي)) { أرجع المقبض; };
-    ليكن الكائن: متغير كائن_ترجمة = كائن_ترجمة.خانة(قيمة_ترجمة.فراغ());
+    ليكن الكائن: متغير كائن_ترجمة;
     الكائن := استنسخ(&(*س).الكومة[المقبض]);
     طابق الكائن مع
     | كائن_ترجمة.قيم(العناصر) -> {

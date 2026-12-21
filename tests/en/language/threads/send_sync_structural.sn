@@ -10,10 +10,10 @@
 // a raw pointer is only `Detached`; a function type holds what it names; a
 // recursive type holds them when nothing in it breaks one. Each bound below
 // is proved when the program is compiled; the program only counts the calls.
-def sends<T: Send>(x: &T): int { return 1; }
-def syncs<T: Sync>(x: &T): int { return 1; }
-def detached<T: Detached>(x: &T): int { return 1; }
-def all_three<T: Send + Sync + Detached>(x: &T): int { return 3; }
+def sends<T: Send>(_x: &T): int { return 1; }
+def syncs<T: Sync>(_x: &T): int { return 1; }
+def detached<T: Detached>(_x: &T): int { return 1; }
+def all_three<T: Send + Sync + Detached>(_x: &T): int { return 3; }
 
 @@derive(Copy, Clone)
 struct point { x: int, y: int }

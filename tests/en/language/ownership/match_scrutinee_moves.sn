@@ -47,7 +47,7 @@ def wildcard(n: uint): int {
 
 def falls_through(n: uint): int {
     let kind: Kind = make(n);
-    let total: mutable int = 6;
+    let total: mutable int;
     match kind with
     | Kind.named(_) -> { total := 9; }
     | rest -> { total := keep(rest); };

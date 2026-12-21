@@ -34,7 +34,6 @@
 استورد compiler.interpreter.memory.host;
 استورد compiler.interpreter.runtime_failures;
 استورد compiler.interpreter.execution.host_dynamic;
-استورد compiler.interpreter.execution.host_externs_generated;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
@@ -44,7 +43,6 @@
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.user;
@@ -56,7 +54,6 @@
 استورد compiler.msir.decimal_float_bits;
 استورد compiler.runtime.primitive_identity;
 استورد compiler.runtime.vector_memory_policy;
-استورد compiler.runtime.wide_integer;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.selection_query_context;
 استورد compiler.backend.target.target_abi_resolution;
@@ -64,13 +61,9 @@
 استورد compiler.backend.target.host_environment_query_context;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.frontend.types.type_identity;
-استورد compiler.frontend.types.type_context;
-استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.builtins_generated;
 استورد compiler.frontend.types.type_semantic_shape;
 استورد compiler.frontend.types.type_semantic_shape_queries;
-استورد compiler.source.provenance;
-استورد compiler.debuginfo.model;
 استورد المكتبة.نصوص.من_بايتات;
 
 عام تعداد نتيجة_تجميع_مضيف {
@@ -910,8 +903,8 @@
     الحجة: ط64, النوع: ط64, الإزاحة: ط64, الحجم: ط64,
     الموضع: &موضع_جزء_واجهة
 ): منطقي {
-    ليكن الوجهة: متغير ط64 = 0;
-    ليكن المكان: متغير ط64 = 0;
+    ليكن الوجهة: متغير ط64;
+    ليكن المكان: متغير ط64;
     طابق *الموضع مع
     | موضع_جزء_واجهة.سجل(المرجع) -> {
         إذا (المرجع.الفئة == فئة_سجل_واجهة.عدد_صحيح()) { الوجهة := 0; }
@@ -1650,7 +1643,7 @@
     المسير: &سياق_مستهلك_مسير,
     الحقائق: &سياق_استعلام_اختيار_خلفية, الهدف: &واصف_هدف, سجل_التخطيط: &متغير سجل_تخطيط,
     الدالة: &دالة_مسير, التعليمة: &تعليمة_مسير,
-    مدمجة: &متغير منطقي
+    _مدمجة: &متغير منطقي
 ): منطقي {
     ليكن الناتج: اختياري طبيعي = موضع_ناتج_تعليمة_مسير(التعليمة);
     ليكن ن: متغير ط64 = لا_سجل_مضيف();
@@ -1673,7 +1666,7 @@
         ليكن الجانب: ط64 = جانب_فوري_حساب_مضيف(ح, &الحساب);
         إذا (الجانب != 0) {
             ليكن السجل: متغير ط64 = أ;
-            ليكن الفوري: متغير ط64 = 0;
+            ليكن الفوري: متغير ط64;
             إذا (الجانب == 1) { الفوري := كلمة_فورية_مضيف(ح, الحساب.اليمين); }
             وإلا { السجل := ب_; الفوري := كلمة_فورية_مضيف(ح, الحساب.اليسار); };
             ليكن التعليمة: متغير ط64 = تع_جمع_فوري64();
@@ -1852,7 +1845,7 @@
         طابق حقول_تسلسل_مضيف_لنوع(الحقائق, الهدف, سجل_التخطيط, نوع_الشريحة) مع
         | اختياري.موجود(ح_) -> { الحقول := ح_; }
         | اختياري.لا_شيء -> { أرجع خطأ; };
-        ليكن حجم_العنصر: متغير ط64 = 0;
+        ليكن حجم_العنصر: متغير ط64;
         طابق نوع_عنصر_مضيف(الحقائق, نوع_الشريحة) مع
         | اختياري.موجود(ع) -> {
             طابق حجم_نوع_مصدر_مضيف(الحقائق, الهدف, سجل_التخطيط, ع) مع
@@ -1948,7 +1941,7 @@
         طابق خطط_بيئة_إغلاق_للاختيار(الحقائق, المسير, الهدف, سجل_التخطيط, البناء.الدالة, عدد_الالتقاطات) مع
         | نتيجة_تخطيط_بيئة_إغلاق_اختيار.مكتمل(خ) -> { الخطة := خ; }
         | _ -> { أرجع خطأ; };
-        ليكن المدمر: متغير ط64 = 0;
+        ليكن المدمر: متغير ط64;
         طابق البناء.المدمر مع
         | اختياري.موجود(م) -> { المدمر := مقبض_دالة_مضيف(م.القيمة مثل ط64); }
         | اختياري.لا_شيء -> { أرجع خطأ; };
@@ -2056,7 +2049,7 @@
     | اختياري.لا_شيء -> { };
     ليكن الحجج: متجه ط64 = سجلات_معرفات_مضيف(&(*النداء).الحجج);
     ليكن عدد_الحجج: طبيعي = الطول(الحجج) مثل طبيعي;
-    ليكن مزودات: اختياري مزودات_تخصيص_ذاكرة_مسير = (*المسير).المسير.مزودات_تخصيص_الذاكرة;
+    ليكن _مزودات: اختياري مزودات_تخصيص_ذاكرة_مسير = (*المسير).المسير.مزودات_تخصيص_الذاكرة;
     طابق (*النداء).الهدف مع
     | هدف_نداء_مسير.دالة_سلطان(المعرف) -> {
         ليكن الدالة_المدعوة: ط64 = المعرف.القيمة مثل ط64;
@@ -2971,7 +2964,7 @@
             طالما (ز < (الطول(أزواج_الكتل[رقم_الكتلة]) مثل طبيعي)) { أصدر_مضيف(ب, أزواج_الكتل[رقم_الكتلة][ز]); ز := ز + 1; }
         };
         أصدر_مداخل_سي_مضيف(ب, &مداخل_الكتل[رقم_الكتلة]);
-        ليكن تم: منطقي = أصدر_نصوص_كتلة_مضيف(ب, &متغير ح, الحقائق, الهدف, سجل_التخطيط, الدالة, رقم_الكتلة, &الجدول);
+        ليكن _تم: منطقي = أصدر_نصوص_كتلة_مضيف(ب, &متغير ح, الحقائق, الهدف, سجل_التخطيط, الدالة, رقم_الكتلة, &الجدول);
         ليكن عدد_التعليمات: طبيعي = الطول((*الكتلة).التعليمات) مثل طبيعي;
         // A compare whose only use is this block's conditional branch, as the
         // block's last instruction, is fused with it (no edge arguments).

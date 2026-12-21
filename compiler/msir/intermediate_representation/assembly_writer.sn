@@ -5,21 +5,15 @@
 استورد compiler.msir.intermediate_representation.constants;
 استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
-استورد compiler.debuginfo.model;
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_registry;
 استورد compiler.frontend.types.type_model;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.runtime.primitive_identity;
 استورد compiler.diagnostics.primitive_names;
 استورد compiler.msir.intermediate_representation.type;
 استورد compiler.msir.intermediate_representation.data_layout;
@@ -136,7 +130,7 @@
 
 // The written form of each constant of الدالة, by value position (empty:
 // no constant), as LLVM's slot tracker keeps per function.
-عرف جدول_ثوابت_نص_مسير(الكاتب: &متغير كاتب_نص_مسير, الدالة: &دالة_مسير): متجه متجه ط8 {
+عرف جدول_ثوابت_نص_مسير(_الكاتب: &متغير كاتب_نص_مسير, الدالة: &دالة_مسير): متجه متجه ط8 {
     ليكن الجدول: متغير متجه متجه ط8 = [];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*الدالة).القيم) مثل طبيعي)) { ليكن فارغ: متجه ط8 = []; ألحق(الجدول, فارغ); ف := ف + 1; }
@@ -237,7 +231,7 @@
 // The identified structures and opaque types the program's values use,
 // each once, before the code, as LLVM writes `%T = type { i64, ptr }` at
 // the top of a module; members before the structures that hold them.
-عرف ألحق_تعريفات_أنواع_نص_مسير(الناتج: &متغير متجه ط8, الكاتب: &متغير كاتب_نص_مسير, البرنامج: &برنامج_مسير): فراغ {
+عرف ألحق_تعريفات_أنواع_نص_مسير(الناتج: &متغير متجه ط8, _الكاتب: &متغير كاتب_نص_مسير, البرنامج: &برنامج_مسير): فراغ {
     ليكن السياق: &سياق_أنواع_مسير = &(*البرنامج).الأنواع;
     ليكن العدد: طبيعي = الطول((*السياق).الأنواع) مثل طبيعي;
     ليكن مستخدم: متغير متجه منطقي = [];
@@ -265,7 +259,7 @@
     // The types a used type holds are used too.
     طالما ((الطول(المعلقة) مثل طبيعي) > 0) {
         ليكن ن: طبيعي = المعلقة[(الطول(المعلقة) مثل طبيعي) - 1];
-        ليكن المأخوذ: اختياري طبيعي = أزل_الأخير(المعلقة);
+        ليكن _المأخوذ: اختياري طبيعي = أزل_الأخير(المعلقة);
         إذا (ن < العدد && !مستخدم[ن]) {
             مستخدم[ن] := صواب;
             طابق (*السياق).الأنواع[ن] مع
@@ -490,18 +484,6 @@
     ألحق(*الناتج, 0x22);
 }
 
-
-// `(t1, t2)`
-عرف ألحق_أنواعا_نص_مسير(الناتج: &متغير متجه ط8, الكاتب: &متغير كاتب_نص_مسير, الأنواع: &متجه معرف_نوع): فراغ {
-    ألحق_بايتات_نص(الناتج, «(»);
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول(*الأنواع) مثل طبيعي)) {
-        إذا (ف > 0) { ألحق_بايتات_نص(الناتج, «, »); };
-        ألحق_نوع_نص_مسير(الناتج, الكاتب, (*الأنواع)[ف]);
-        ف := ف + 1;
-    }
-    ألحق_بايتات_نص(الناتج, «)»);
-}
 
 
 عام عرف ألحق_ثابتا_نص_مسير(الناتج: &متغير متجه ط8, الثابت: &ثابت_مسير): فراغ {
@@ -877,10 +859,6 @@
         إذا (ق < (الطول((*الكاتب).أنواع_القيم) مثل طبيعي) && !(ق < (الطول((*الكاتب).الأماكن) مثل طبيعي) && (*الكاتب).الأماكن[ق])) {
             المصدر_صحيح := موضع_صحيح_نص_مسير(الكاتب, (*الكاتب).أنواع_القيم[ق]);
         };
-        ليكن الناتج_صحيح: متغير منطقي = خطأ;
-        طابق (*الكاتب).نوع_الناتج مع
-        | اختياري.موجود(ن) -> { الناتج_صحيح := موضع_صحيح_نص_مسير(الكاتب, ن); }
-        | اختياري.لا_شيء -> { };
         إذا (المصدر_صحيح) { ألحق_أحاديا_نص_مسير(الناتج, الكاتب, «inttoptr», م.المرجع); }
         وإلا { ألحق_أحاديا_نص_مسير(الناتج, الكاتب, «ptrtoint», م.المرجع); };
     }

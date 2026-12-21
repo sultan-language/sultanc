@@ -12,13 +12,10 @@
 استورد compiler.frontend.tooling_facts;
 استورد compiler.frontend.cancellation;
 استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.names.resolved_bindings;
 استورد compiler.frontend.names.reference_queries;
 استورد compiler.frontend.names.import_queries;
 استورد compiler.backend.target.target_model;
 استورد compiler.backend.target.target_registry;
-استورد compiler.diagnostics.engine;
 استورد compiler.source.span;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.مقطع;
@@ -104,7 +101,7 @@
         إذا (أ == 1000000 || ب == 1000000 || الاستيراد == 1000000 || الرموز == 1000000) { أرجع 1; }
         ليكن نص_أ: نص = محتوى(&الواجهة, أ);
         ليكن المطلوب: نص = «القيمة_المشتركة»;
-        ليكن الموضع: متغير طبيعي = 0;
+        ليكن الموضع: متغير طبيعي;
         طابق ابحث_نصا(&نص_أ, &المطلوب) مع
         | اختياري.موجود(القيمة) -> { الموضع := القيمة; }
         | اختياري.لا_شيء -> { أرجع 2; };

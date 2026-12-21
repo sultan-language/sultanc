@@ -21,7 +21,7 @@ import std.text.compare;
 
 def main(): int {
     let prefix: string = "sultanc-fs-";
-    let dir: mutable string = "";
+    let dir: mutable string;
     match create_temp_dir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(created) -> { dir := created; };
@@ -101,7 +101,7 @@ def main(): int {
     | result.ok(time) -> { if (time / 1000000000 != 1600000000) { return 29; }; };
 
     // A temporary file, written, shortened through its handle and closed.
-    let temp_path: mutable string = "";
+    let temp_path: mutable string;
     match create_temp_file_in(&dir, &prefix) with
     | result.err(_) -> { return 30; }
     | result.ok({ المسار: path, المقبض: handle }) -> {

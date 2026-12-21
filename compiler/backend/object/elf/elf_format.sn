@@ -1,20 +1,13 @@
-استورد compiler.backend.target.register_query_context;
-استورد compiler.backend.target.executable_symbol_query_context;
-استورد compiler.backend.target.dynamic_link_query_context;
 استورد compiler.backend.target.runtime_primitive_symbol_query_context;
-استورد compiler.backend.target.runtime_symbol_query_context;
 استورد compiler.backend.object.object_reference_model;
 استورد compiler.backend.object.elf.elf_model;
 استورد compiler.backend.object.dwarf.dwarf_writer;
 استورد compiler.backend.object.dwarf.dwarf_model;
-استورد compiler.backend.object.dwarf.dwarf_constants;
-استورد compiler.backend.object.debug_payload;
 استورد compiler.source.source_map;
 استورد compiler.source.provenance;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.backend.codegen.debug.model;
 استورد compiler.backend.codegen.call_frame_information;
-استورد compiler.frontend.types.type_registry;
 استورد compiler.backend.layout.layout_model;
 استورد compiler.backend.architectures.x86_64.encoded_code;
 استورد compiler.backend.architectures.arm64.encoded_code;
@@ -802,45 +795,6 @@
     أرجع الملاحظة;
 }
 
-عرف ابن_حزمة_دوارف_فارغة_إلف(): حزمة_دوارف {
-    ليكن معلومات: متجه ط8 = [];
-    ليكن اختصارات: متجه ط8 = [];
-    ليكن سطور: متجه ط8 = [];
-    ليكن سلاسل_سطور: متجه ط8 = [];
-    ليكن سلاسل: متجه ط8 = [];
-    ليكن عناوين: متجه ط8 = [];
-    ليكن مواقع: متجه ط8 = [];
-    ليكن قوائم_مواقع: متجه ط8 = [];
-    ليكن إطار: متجه ط8 = [];
-    ليكن نطاقات_عناوين: متجه ط8 = [];
-    ليكن قوائم_نطاقات: متجه ط8 = [];
-    ليكن أسماء_عامة: متجه ط8 = [];
-    ليكن فهرس_أسماء: متجه ط8 = [];
-    ليكن رقع_العناوين: متجه رقعة_عنوان_دوارف = [];
-    ليكن رقع_الأقسام: متجه رقعة_قسم_دوارف = [];
-    ليكن الحزمة: حزمة_دوارف = {
-        الإصدار: إصدار_دوارف.خمسة(),
-        صيغة_الإزاحة: صيغة_إزاحة_دوارف.دوارف32(),
-        حجم_العنوان: 8,
-        معلومات: معلومات,
-        اختصارات: اختصارات,
-        سطور: سطور,
-        سلاسل_سطور: سلاسل_سطور,
-        سلاسل: سلاسل,
-        عناوين: عناوين,
-        مواقع: مواقع,
-        قوائم_مواقع: قوائم_مواقع,
-        إطار: إطار,
-        نطاقات_عناوين: نطاقات_عناوين,
-        قوائم_نطاقات: قوائم_نطاقات,
-        أسماء_عامة: أسماء_عامة,
-        فهرس_أسماء: فهرس_أسماء,
-        رقع_العناوين: رقع_العناوين,
-        رقع_الأقسام: رقع_الأقسام
-    };
-    أرجع الحزمة;
-}
-
 // Compute .strtab positions from canonical symbol-name lengths without
 // materializing a second copy of their bytes before ELF output exists.
 عرف احسب_إزاحات_نصوص_رموز_إلف(
@@ -1120,7 +1074,7 @@
     طالما (ف < (الطول((*دوارف).رقع_العناوين) مثل طبيعي)) {
         ليكن الرقعة: رقعة_عنوان_دوارف = (*دوارف).رقع_العناوين[ف];
         إذا (رقعة_دوارف_لقسم_إلف(&الرقعة, النوع)) {
-            ليكن فهرس_رمز_القسم: متغير طبيعي = 1;
+            ليكن فهرس_رمز_القسم: متغير طبيعي;
             طابق الرقعة.المرجع.القاعدة مع | قاعدة_عنوان_دوارف.نص -> { فهرس_رمز_القسم := 1;
             } | قاعدة_عنوان_دوارف.بيانات -> { فهرس_رمز_القسم := 2;
             } | قاعدة_عنوان_دوارف.محلي_الخيط -> {
@@ -1430,7 +1384,7 @@
                 طابق ابحث_في_الخريطة(&فهرس_الهوية, &الإزاحة.الرمز) مع
                 | اختياري.لا_شيء -> { أرجع نتيجة_تسلسل_إلف.خطأ(خطأ_إلف.رمز_إزاحة_مفقود()); }
                 | اختياري.موجود(فهرس_الرمز) -> {
-                    ليكن فهرس_إلف: طبيعي = فهرس_الرمز + أول_رمز_عام; ليكن نوع_إلف: متغير طبيعي = 4;
+                    ليكن فهرس_إلف: طبيعي = فهرس_الرمز + أول_رمز_عام; ليكن نوع_إلف: متغير طبيعي;
                     ليكن طول_القسم_المصدر: طبيعي;
                     إذا (الإزاحة.في_البيانات) {
                         طول_القسم_المصدر := الطول((*الكائن).البيانات) مثل طبيعي;

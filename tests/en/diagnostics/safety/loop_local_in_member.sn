@@ -1,0 +1,25 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/diagnostics/safety/loop_local_in_member.sn
+// Each iteration gives the record's member a reference to its own `text`,
+// which is destroyed at the end of the iteration; the member is read after
+// the loop, so it would read freed storage. Writing the member keeps the
+// record's other borrows, so the borrow carried over the back edge must not
+// hide the new one.
+import std.io.println;
+import std.text.number;
+
+struct holder<'a> { at: &'a string }
+
+def main(): int {
+    let fallback: string = "x";
+    let h: mutable holder = { at: &fallback };
+    let i: mutable int = 0;
+    while (i < 2) {
+        let text: string = int_to_text(1000000 + i);
+        h.at := &text;
+        i := i + 1;
+    }
+    println(h.at);
+    return 0;
+}

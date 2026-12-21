@@ -15,7 +15,7 @@ let base: mutable int = 0;
 
 def main(): int {
     if (!cfg!(target_thread_local)) { return 1; };
-    let value: mutable int = 0;
+    let value: mutable int;
     unsafe {
         base := base + 2;
         value := base;

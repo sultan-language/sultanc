@@ -7,7 +7,6 @@ import std.text.builder;
 import std.text.from_bytes;
 import std.text.search;
 import std.io.print;
-import compiler.diagnostics.identity;
 import compiler.diagnostics.reason;
 import compiler.diagnostics.registry;
 import compiler.diagnostics.schema;
@@ -24,7 +23,7 @@ import compiler.ispeak.keys.surface;
 def متغيرات_نوع(المصدر: &string, الترويسة: &string): vector string {
     let الناتج: mutable vector string = [];
     let العدد: uint = length(*المصدر) as uint;
-    let ف: mutable uint = 0;
+    let ف: mutable uint;
     match ابحث_نصا(المصدر, الترويسة) with
     | option.none -> { return الناتج; }
     | option.some(الموضع) -> { ف := الموضع; };

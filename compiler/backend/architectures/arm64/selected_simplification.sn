@@ -6,7 +6,6 @@
 استورد compiler.backend.codegen.selected_code_core;
 استورد compiler.backend.codegen.virtual_registers;
 استورد compiler.backend.target.target_model;
-استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.intrinsics;
 
 // Simplifies a selected AArch64 function before register allocation (as on
@@ -709,7 +708,7 @@
     }
     | _ -> { أرجع; };
     إذا ((*المحذوفة)[العدد - 3]) { أرجع; };
-    ليكن غير_صفري: متغير منطقي = خطأ;
+    ليكن غير_صفري: متغير منطقي;
     طابق (*الكتلة).التعليمات[العدد - 2] مع
     | تعليمة_ذراع_أربعة_وستون.فرع_ذراع_شرطي_مع_نقلات(الشرط, _) -> {
         طابق شرط_مساواة_ذراع(الشرط) مع
@@ -934,7 +933,7 @@
     ليكن ت: متغير طبيعي = 0;
     طالما (ت < (الطول((*الكتلة).التعليمات) مثل طبيعي)) {
         ليكن ميتة: متغير منطقي = خطأ;
-        ليكن الوجهة: متغير اختياري معرف_سجل_افتراضي = اختياري.لا_شيء();
+        ليكن الوجهة: متغير اختياري معرف_سجل_افتراضي;
         الوجهة := وجهة_تعريف_بلا_أثر_ذراع(&(*الكتلة).التعليمات[ت]);
         // A parameter's capture nothing reads (its copy gone): as LLVM
         // erases a dead COPY from a live-in argument register.

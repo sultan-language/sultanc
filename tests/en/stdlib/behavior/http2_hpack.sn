@@ -10,7 +10,6 @@
 // large size update, bad Huffman padding, an oversized integer, truncation)
 // and a header list over the limit are refused. Also the frame header layout.
 import std.encoding.hex;
-import std.text.from_bytes;
 import std.http.model;
 import std.http.http2.hpack;
 import std.http.http2.frame;

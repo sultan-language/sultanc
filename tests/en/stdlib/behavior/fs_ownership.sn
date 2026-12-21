@@ -16,7 +16,7 @@ import std.fs.error;
 
 def main(): int {
     let prefix: string = "sultanc-own-";
-    let dir: mutable string = "";
+    let dir: mutable string;
     match create_temp_dir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(created) -> { dir := created; };

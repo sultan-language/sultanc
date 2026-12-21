@@ -27,6 +27,6 @@ def main(): int {
     if (!texts_equal(&description, &expected)) { return 2; };
 
     // The same text on standard output; native and interpreter must agree.
-    let ignored: result int, int = println(error_describe(&top));
+    let _ignored: result int, int = println(error_describe(&top));
     return 42;
 }

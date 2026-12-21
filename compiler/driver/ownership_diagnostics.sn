@@ -1,6 +1,4 @@
 استورد compiler.diagnostics.record;
-استورد compiler.source.span;
-استورد compiler.diagnostics.engine;
 استورد compiler.frontend.semantic_pipeline;
 استورد compiler.frontend.names.name_context;
 استورد compiler.frontend.types.type_context;
@@ -9,15 +7,6 @@
 استورد compiler.ssf.template_legality;
 استورد compiler.frontend.ownership_errors;
 استورد compiler.msir.codegen.module_builder;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.diagnostics.schema;
-استورد compiler.diagnostics.builder;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.types.type_identity;
-استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.diagnostic_types;
-استورد compiler.frontend.suggestion_edits;
 
 // The diagnostics of a compilation's ownership (ssf/ownership_legality.sn,
 // ssf/template_legality.sn): one error per rejected function, the

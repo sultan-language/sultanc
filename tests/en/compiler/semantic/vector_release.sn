@@ -1,6 +1,6 @@
 // نظير: tests/ar/compiler/semantic/vector_release.sn
 def main(): int {
-    let values: mutable vector int = [40, 2];
+    let values: vector int = [40, 2];
     release(values);
     return 42;
 }

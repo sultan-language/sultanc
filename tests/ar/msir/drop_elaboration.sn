@@ -8,15 +8,9 @@
 // المعتمد البرنامج، وللمالك المحمول على بعض المسارات فقط العلم الوحيد، ويُحرر
 // المالك المحمول على كل المسارات دون شرط، والتزامه الثاني الذي يلي الأول ميت ويُزال.
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.instruction_builder;
@@ -26,7 +20,6 @@
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.type_model;
 استورد compiler.frontend.types.builtins_generated;
 
 عرف كتلة_اختبار(الناتج: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {

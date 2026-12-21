@@ -7,6 +7,7 @@
 // so it cannot be storage a program writes: a user diagnostic at the
 // declaration, never an internal lowering error.
 enum Color { Red, Green }
+@@allow(dead_code)
 let current: mutable Color = Color.Red();
 def main(): i32 {
     return 0;

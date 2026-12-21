@@ -36,6 +36,6 @@ def main(): int {
     let counter: countdown = { left: 3 };
     for step in counter { total := total + step; }
     let span: range<int> = 0..0;
-    for never in span { total := total + 100; }
+    for _never in span { total := total + 100; }
     return total;
 }

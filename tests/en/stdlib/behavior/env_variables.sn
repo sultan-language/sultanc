@@ -24,7 +24,7 @@ def main(): int {
     | result.err(_) -> { return 3; }
     | result.ok(option.some(home)) -> { if (length(home) == 0) { return 4; }; }
     | result.ok(option.none) -> {};
-    let original: mutable string = "";
+    let original: mutable string;
     match current_directory() with
     | result.err(_) -> { return 5; }
     | result.ok(directory) -> { original := directory; };

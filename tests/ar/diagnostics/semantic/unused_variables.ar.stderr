@@ -1,0 +1,27 @@
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`مهمل`⁩
+  --> tests/ar/diagnostics/semantic/unused_variables.sn:10:25..10:29
+    |
+ 10 | عرف مساعدة(مستعمل: عدد، مهمل: عدد): عدد {
+    |                         ^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`متجاهل`⁩
+  --> tests/ar/diagnostics/semantic/unused_variables.sn:27:26..27:32
+    |
+ 27 |     عرف صفر(هذا: &الذات، متجاهل: عدد): عدد { أرجع 0; }
+    |                          ^^^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`زائد`⁩
+  --> tests/ar/diagnostics/semantic/unused_variables.sn:38:10..38:14
+    |
+ 38 |     ليكن زائد: عدد = 2;
+    |          ^^^^
+    |
+
+تحذير[SULTANC-UNUSED-VARIABLE]: متغير غير مستعمل: ⁨`ق`⁩
+  --> tests/ar/diagnostics/semantic/unused_variables.sn:40:38..40:39
+    |
+ 40 |     ليكن اختر: دالة(عدد): عدد = دالة(ق: عدد): عدد -> 7;
+    |                                      ^
+    |

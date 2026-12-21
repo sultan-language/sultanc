@@ -52,7 +52,7 @@ def main(): int {
     | result.err(_) -> { return 7; }
     | result.ok(_) -> {};
     let buf: mutable vector u8 = [0, 0, 0, 0];
-    let passed_fd: mutable int = -1;
+    let passed_fd: mutable int;
     match unix_recv_with_fds(&b, &mutable buf, 0, 4, 4) with
     | result.err(_) -> { return 8; }
     | result.ok(got) -> {

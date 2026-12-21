@@ -18,6 +18,7 @@ struct Holder<'a> { item: &'a int }
 
 def read_in_branch(flag: bool): int {
     let outer: int = 0;
+    @@allow(unused_assignments)
     let r: mutable &int = &outer;
     let seen: mutable int = 0;
     if (flag) {
@@ -42,6 +43,7 @@ def copied_out(): int {
 
 def set_before_read(): int {
     let outer: int = 2;
+    @@allow(unused_assignments)
     let r: mutable &int = &outer;
     let total: mutable int = 0;
     let i: mutable uint = 0;
@@ -57,6 +59,7 @@ def set_before_read(): int {
 
 def read_before_break(): int {
     let outer: int = 1;
+    @@allow(unused_assignments)
     let r: mutable &int = &outer;
     let seen: mutable int = 0;
     while (true) {

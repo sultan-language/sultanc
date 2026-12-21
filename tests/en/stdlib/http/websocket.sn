@@ -17,7 +17,6 @@
 // UTF-8. Close payloads parse and the close code rules hold.
 import std.http.model;
 import std.http.headers;
-import std.http.body;
 import std.http.websocket;
 import std.encoding.websocket;
 import std.encoding.hex;

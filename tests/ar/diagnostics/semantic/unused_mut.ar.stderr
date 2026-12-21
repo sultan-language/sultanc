@@ -1,0 +1,13 @@
+تحذير[SULTANC-UNUSED-MUT]: المتغير لا يحتاج أن يكون قابلا للتغيير: ⁨`س`⁩
+  --> tests/ar/diagnostics/semantic/unused_mut.sn:16:9..16:10
+    |
+ 16 | عرف أبق(س: متغير عدد): عدد { أرجع س; }
+    |         ^
+    |
+
+تحذير[SULTANC-UNUSED-MUT]: المتغير لا يحتاج أن يكون قابلا للتغيير: ⁨`أ`⁩
+  --> tests/ar/diagnostics/semantic/unused_mut.sn:26:10..26:11
+    |
+ 26 |     ليكن أ: متغير عدد = 1;
+    |          ^
+    |

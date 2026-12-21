@@ -433,6 +433,13 @@
     مرجع_حقل_معبأ,
     // A name `@@allow(...)` gives that names no lint.
     لائحة_مجهولة,
+    // Names the program declares and never uses (frontend/names/unused_names.sn):
+    // a local or parameter, and a function, type or constant.
+    متغير_غير_مستعمل,
+    شيفرة_ميتة,
+    إسناد_غير_مستعمل,
+    قابلية_تغيير_غير_مستعملة,
+    استيراد_غير_مستعمل,
     // Lifetimes (frontend/parser/lifetime_elision.sn): a result lifetime the
     // elision rules cannot give, a lifetime no list declares, and a result
     // that borrows from a parameter the signature does not link to it

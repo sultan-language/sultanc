@@ -48,7 +48,7 @@
     };
     ليكن المطلوب: متغير متجه ص64 = [الثواني, النانو];
     ليكن الباقي: متغير متجه ص64 = [0, 0];
-    ليكن الخام: متغير ط64 = 0;
+    ليكن الخام: متغير ط64;
     إذا (نوم_بالساعة_لينكس()) {
         // clock_nanosleep_time64(CLOCK_MONOTONIC, 0, req, rem): nanosleep's
         // clock, and the only relative sleep that takes timespec64 there.

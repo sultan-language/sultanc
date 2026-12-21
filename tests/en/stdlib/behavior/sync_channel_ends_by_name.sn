@@ -12,7 +12,7 @@ def main(): int {
     match send(channel_ends_sender(&ends), 42) with
     | result.err(_) -> { return 1; }
     | result.ok(_) -> { };
-    let received: mutable int = 0;
+    let received: mutable int;
     match recv(channel_ends_receiver(&ends)) with
     | result.err(_) -> { return 2; }
     | result.ok(value) -> { received := value; };

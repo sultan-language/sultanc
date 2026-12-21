@@ -61,15 +61,15 @@
 عام عرف انضم_خيط_ويندوز(المقبض: ط64): فراغ {
     ليكن الرمز: متغير متجه ط32 = [259];
     طالما (الرمز[0] == 259) {
-        ليكن تجاهل_الانتظار: ط32 = WaitForSingleObject(المقبض, 0xFFFFFFFF);
+        ليكن _تجاهل_الانتظار: ط32 = WaitForSingleObject(المقبض, 0xFFFFFFFF);
         إذا (GetExitCodeThread(المقبض, &متغير الرمز[0]) == 0) { الرمز[0] := 0; };
     }
-    ليكن تجاهل: ص32 = CloseHandle(المقبض);
+    ليكن _تجاهل: ص32 = CloseHandle(المقبض);
 }
 
 عام عرف معرف_الخيط_الحالي_ويندوز(): ط64 { أرجع GetCurrentThreadId() مثل ط64; }
 
-عام عرف تنازل_ويندوز(): فراغ { ليكن تجاهل: ص32 = SwitchToThread(); }
+عام عرف تنازل_ويندوز(): فراغ { ليكن _تجاهل: ص32 = SwitchToThread(); }
 
 // SYSTEM_INFO is 48 bytes on the 64-bit ABIs; dwNumberOfProcessors is the
 // DWORD at byte 32 (the low half of the fifth word).

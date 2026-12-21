@@ -1,0 +1,20 @@
+warning[SULTANC-UNUSED-ASSIGNMENT]: value assigned to `أ` is never read
+  --> tests/ar/diagnostics/semantic/unused_assignments.sn:18:10..18:11
+    |
+ 18 |     ليكن أ: متغير عدد = 1;
+    |          ^
+    |
+
+warning[SULTANC-UNUSED-ASSIGNMENT]: value assigned to `ج` is never read
+  --> tests/ar/diagnostics/semantic/unused_assignments.sn:27:5..27:6
+    |
+ 27 |     ج := 7;
+    |     ^
+    |
+
+warning[SULTANC-UNUSED-ASSIGNMENT]: value assigned to `و` is never read
+  --> tests/ar/diagnostics/semantic/unused_assignments.sn:53:5..53:6
+    |
+ 53 |     و := [1, 2];
+    |     ^
+    |

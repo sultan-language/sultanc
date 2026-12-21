@@ -6,7 +6,6 @@
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
-استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.analysis.memory_dependence_analysis;
@@ -16,7 +15,6 @@
 استورد compiler.frontend.types.type_identity;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_semantic_shape_queries;
-استورد compiler.runtime.primitive_identity;
 
 // Loop-invariant code motion, as LLVM's LICM: an instruction of a loop
 // whose operands the loop does not change, and that may run where the loop

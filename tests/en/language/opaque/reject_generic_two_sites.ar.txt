@@ -4,9 +4,9 @@
  19 |     return fine + peek(0 as *Db);
     |                   ^^^^^^^^^^^^^^
     |
-  ::: tests/en/language/opaque/reject_generic_two_sites.sn:13:14..13:31
+  ::: tests/en/language/opaque/reject_generic_two_sites.sn:13:14..13:32
     |
- 13 |     unsafe { let copy: A = *p; };
-    |              ^^^^^^^^^^^^^^^^^ سياق مرتبط
+ 13 |     unsafe { let _copy: A = *p; };
+    |              ^^^^^^^^^^^^^^^^^^ سياق مرتبط
     |
   = مساعدة: مرر نوع المؤشر ⁨`*T`⁩ حجةَ نوع بدلا منه

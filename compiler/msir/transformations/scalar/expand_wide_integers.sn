@@ -1,23 +1,16 @@
 استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.global_variable;
 استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
-استورد compiler.msir.intermediate_representation.attributes;
-استورد compiler.msir.intermediate_representation.metadata;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.control_flow_graph;
-استورد compiler.msir.intermediate_representation.dominators;
 استورد compiler.msir.intermediate_representation.user;
-استورد compiler.msir.analysis.memory_dependence_analysis;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.msir.intermediate_representation.instruction_builder;
 استورد compiler.msir.transformations.utilities.promote_memory_to_register;
-استورد compiler.msir.transformations.utilities.memory_to_register;
 استورد compiler.debuginfo.model;
 استورد compiler.frontend.types.type_context;
 استورد compiler.frontend.types.type_identity;
@@ -754,7 +747,7 @@
 
 // The constant of a 128-bit Type as its two words.
 عرف وسع_ثابتا_عريضا(
-    ب: &متغير برنامج_مسير, ح: &حالة_تفكيك_عريض, الثابت: &ثابت_مسير, موقع: منطقي
+    ب: &متغير برنامج_مسير, ح: &حالة_تفكيك_عريض, الثابت: &ثابت_مسير, _موقع: منطقي
 ): زوج_تفكيك_عريض {
     ليكن القيمة: متغير عدد_عريض = عريض_صفر();
     طابق *الثابت مع
@@ -1096,7 +1089,7 @@
 عرف وسع_عائما_إلى_عريض(
     ب: &متغير برنامج_مسير,
     ح: &متغير حالة_تفكيك_عريض,
-    الأنواع: &سجل_أنواع,
+    _الأنواع: &سجل_أنواع,
     المصدر: معرف_قيمة_مسير,
     موقع: منطقي
 ): زوج_تفكيك_عريض {
@@ -1218,7 +1211,7 @@
     ليكن المقطوع: معرف_قيمة_مسير = أو_تفكيك(ب, ح, أو_تفكيك(ب, ح, من_المنخفض, من_المرتفع), اللزج);
     ليكن المقرب_المقطوع: معرف_قيمة_مسير = حول_عائما_تفكيك(ب, ح, عملية_تحويل_عائم.طبيعي_إلى_عائم(), المقطوع, نوع_العائم);
     // 2^k as a float, from its bits.
-    ليكن المعامل: متغير معرف_قيمة_مسير = المقرب_المقطوع;
+    ليكن المعامل: متغير معرف_قيمة_مسير;
     إذا (عائم32) {
         ليكن البتات: معرف_قيمة_مسير = يسار_ثابت_تفكيك(ب, ح, جمع_تفكيك(ب, ح, ك, كلمة_تفكيك(ب, ح, 127)), 23);
         ليكن بتات32: معرف_قيمة_مسير = حول_تفكيك(ب, ح, عملية_تحويل_صحيح.اقتطاع(), البتات, (*ح).الأنواع.الكلمة_32);

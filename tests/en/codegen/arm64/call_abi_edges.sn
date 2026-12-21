@@ -48,6 +48,7 @@ def bump(reference: & mutable i64): i64 {
     return *reference;
 }
 
+@@allow(unused_mut)
 def main(): i32 {
     let small_original: mutable SmallValue = { first: 40, second: 2 };
     let changed_small: i64 = mutate_small(small_original);

@@ -38,6 +38,7 @@ def move_after_borrow(n: uint): int {
 }
 
 def conditional_then_reassigned(n: uint): int {
+    @@allow(unused_assignments)
     let text: mutable string;
     if ((n % 3) == 0) { text := payload(n); };
     text := payload(n + 1);

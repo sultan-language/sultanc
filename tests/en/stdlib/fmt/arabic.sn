@@ -18,7 +18,7 @@ def check(template: string, args: vector fmt_arg, expected: string): bool {
     match format(template, args) with
     | result.ok(got) -> {
         if (texts_equal(&got, &expected)) { return true; };
-        let r: result int, int = eprint(got);
+        let _r: result int, int = eprint(got);
         return false;
     }
     | result.err(_) -> { return false; };

@@ -20,7 +20,7 @@ def double(x: int): result int, string {
 }
 
 def assign(x: int): result int, string {
-    let v: mutable int = 0;
+    let v: mutable int;
     v := parse(x)?;
     parse(x - 3)?;
     let kept: result int, string = parse(v - 4);
@@ -51,7 +51,7 @@ def result_code(r: result int, string): int {
     match r with
     | result.ok(v) -> { return v; }
     | result.err(e) -> {
-        let ignored: result int, int = println(&e);
+        let _ignored: result int, int = println(&e);
         return 0 - 1;
     };
 }

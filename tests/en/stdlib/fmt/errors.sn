@@ -53,7 +53,7 @@ def expect(template: string, args: vector fmt_arg, wanted: string): int {
 
 def fail_custom(f: &mutable formatter): result uint, fmt_error {
     let t: string = "partial";
-    let r: result uint, fmt_error = write_str(f, &t);
+    let _r: result uint, fmt_error = write_str(f, &t);
     return result.err(خطأ_تنسيق.فشل_مخصص());
 }
 
@@ -102,7 +102,7 @@ def main(): int {
     failures := failures + expect("[{}]", [custom.clone()], "custom");
     let out: mutable formatter = new_formatter();
     let start: string = "abc";
-    let w: result uint, fmt_error = write_str(&mutable out, &start);
+    let _w: result uint, fmt_error = write_str(&mutable out, &start);
     match format_into(&mutable out, "x{}y", [custom]) with
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };

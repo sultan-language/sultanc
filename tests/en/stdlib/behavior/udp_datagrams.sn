@@ -7,7 +7,6 @@
 // datagram each way.
 from std.net import
     parse_socket_addr,
-    udp_socket,
     udp_bind,
     udp_connect,
     udp_send,
@@ -59,9 +58,9 @@ def main(): int {
                     match udp_recv(&a, &mutable small, 0, 1) with
                     | result.err(_) -> { return 14; }
                     | result.ok(count) -> { if (count != 1 || small[0] != 33) { return 15; }; };
-                    let closed_b: result int, int = udp_close(b);
+                    let _closed_b: result int, int = udp_close(b);
                 };
-                let closed_a: result int, int = udp_close(a);
+                let _closed_a: result int, int = udp_close(a);
             };
         };
     };

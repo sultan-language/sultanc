@@ -46,16 +46,16 @@ extern "msvcrt.dll" def strlen(text: *u8): u64;
 extern "msvcrt.dll" def snprintf(buffer: *mutable u8, size: u64, format: *u8): i32 = "_snprintf";
 
 def main(): int {
-    let power: mutable f64 = 0.0;
-    let scaled: mutable f64 = 0.0;
-    let fraction: mutable f64 = 0.0;
+    let power: mutable f64;
+    let scaled: mutable f64;
+    let fraction: mutable f64;
     let exponent: mutable i32 = 0;
-    let root: mutable f32 = 0.0;
+    let root: mutable f32;
     let text: mutable vector u8 = [104, 101, 108, 108, 111, 0];
-    let text_length: mutable u64 = 0;
+    let text_length: mutable u64;
     let buffer: mutable vector u8 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     let format: mutable vector u8 = [83, 117, 108, 116, 97, 110, 0];
-    let written: mutable i32 = 0;
+    let written: mutable i32;
     unsafe {
         power := pow(2.0, 10.0);
         scaled := ldexp(0.75, 4);

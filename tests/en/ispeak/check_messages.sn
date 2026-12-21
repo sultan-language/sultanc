@@ -3,7 +3,6 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_messages.sn
 import std.text.compare;
-import compiler.diagnostics.identity;
 import compiler.diagnostics.reason;
 import compiler.diagnostics.schema;
 import compiler.ispeak.ispeak;
@@ -58,6 +57,6 @@ def main(): int {
         | _ -> { };
         number_value := number_value + 1;
     }
-    if (explanation_count != 353) { return 6; };
+    if (explanation_count != 358) { return 6; };
     return 0;
 }

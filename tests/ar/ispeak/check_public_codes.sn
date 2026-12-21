@@ -363,6 +363,11 @@
     ألحق(الناتج, «SULTANC-PACKED-FIELD-REFERENCE»);
     ألحق(الناتج, «SULTANC-DERIVE-DEFAULT-VARIANT»);
     ألحق(الناتج, «SULTANC-UNKNOWN-LINT»);
+    ألحق(الناتج, «SULTANC-UNUSED-VARIABLE»);
+    ألحق(الناتج, «SULTANC-DEAD-CODE»);
+    ألحق(الناتج, «SULTANC-UNUSED-ASSIGNMENT»);
+    ألحق(الناتج, «SULTANC-UNUSED-MUT»);
+    ألحق(الناتج, «SULTANC-UNUSED-IMPORT»);
     ألحق(الناتج, «SULTANC-LIFETIME-MISSING»);
     ألحق(الناتج, «SULTANC-LIFETIME-UNDECLARED»);
     ألحق(الناتج, «SULTANC-LIFETIME-TOO-SHORT»);
@@ -721,6 +726,11 @@
     ألحق(الناتج, «packed-field-reference»);
     ألحق(الناتج, «derive-default-variant»);
     ألحق(الناتج, «unknown-lint»);
+    ألحق(الناتج, «unused-variable»);
+    ألحق(الناتج, «dead-code»);
+    ألحق(الناتج, «unused-assignment»);
+    ألحق(الناتج, «unused-mut»);
+    ألحق(الناتج, «unused-import»);
     ألحق(الناتج, «lifetime-missing»);
     ألحق(الناتج, «lifetime-undeclared»);
     ألحق(الناتج, «lifetime-too-short»);

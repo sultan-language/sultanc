@@ -1,0 +1,108 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// خرج-قياسي: [inner_break] 100 101 10 110 111 11 [outer_break] 200 201 202 20 200 201 21 after 1 [return] 33 consume 31 33 32 30 [continue] pass 40 41 pass 42 [done]
+// نظير: tests/ar/language/destructors/nested_loop_drops.sn
+// Drops in nested loops run once each, innermost first (docs/en/reference/
+// ownership.md, "Destructors"): a break of the inner loop drops the inner
+// pass's value and leaves the outer one to its pass; a break of the outer
+// loop from inside the inner one drops both; a return from the inner loop
+// drops every value in scope but one moved before it; continue drops the
+// pass's value.
+import std.io.print;
+import std.text.number;
+
+struct noisy { id: int }
+
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def consume(n: noisy): unit { say("consume"); }
+
+// The inner break leaves the inner loop only: the inner value drops at the
+// break, the outer value at the end of each outer pass.
+def inner_break(): unit {
+    let i: mutable int = 0;
+    while (i < 2) {
+        let outer: noisy = { id: 10 + i };
+        let j: mutable int = 0;
+        while (j < 3) {
+            let inner: noisy = { id: 100 + 10 * i + j };
+            if (j == 1) { break; };
+            j := j + 1;
+        }
+        i := i + 1;
+    }
+}
+
+// A break of the outer loop from inside the inner one: both values drop,
+// the inner first.
+def outer_break(): unit {
+    let keep: noisy = { id: 1 };
+    let i: mutable int = 0;
+    let done: mutable bool = false;
+    while (!done) {
+        let outer: noisy = { id: 20 + i };
+        let j: mutable int = 0;
+        while (j < 3) {
+            let inner: noisy = { id: 200 + j };
+            if (i == 1 && j == 1) { done := true; break; };
+            j := j + 1;
+        }
+        if (done) { break; };
+        i := i + 1;
+    }
+    say("after");
+}
+
+// A return from the inner loop drops the inner, the outer and the function's
+// values, innermost first; a value moved before the return is not dropped.
+def nested_return(): int {
+    let first: noisy = { id: 30 };
+    let moved: noisy = { id: 31 };
+    let i: mutable int = 0;
+    while (i < 3) {
+        let outer: noisy = { id: 32 };
+        let j: mutable int = 0;
+        while (j < 3) {
+            let inner: noisy = { id: 33 };
+            if (j == 1) {
+                consume(moved);
+                return j;
+            };
+            j := j + 1;
+        }
+        i := i + 1;
+    }
+    return 0;
+}
+
+// continue in the inner loop drops the pass's value, once per pass.
+def inner_continue(): unit {
+    let j: mutable int = 0;
+    while (j < 3) {
+        let inner: noisy = { id: 40 + j };
+        j := j + 1;
+        if (j == 2) { continue; };
+        say("pass");
+    }
+}
+
+def main(): int {
+    say("[inner_break]");
+    inner_break();
+    say("[outer_break]");
+    outer_break();
+    say("[return]");
+    let r: int = nested_return();
+    say("[continue]");
+    inner_continue();
+    let finished: result int, int = print("[done]");
+    return r - 1;
+}

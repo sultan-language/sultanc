@@ -1,12 +1,10 @@
 استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.debug_location;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.msir.transformations.utilities.value_mapper;
@@ -55,7 +53,7 @@
 عرف كتلة_بنداء_ذيلي(الدالة: &دالة_مسير, ك: طبيعي): منطقي {
     ليكن العدد: طبيعي = الطول((*الدالة).الكتل[ك].التعليمات) مثل طبيعي;
     إذا (العدد == 0) { أرجع خطأ; };
-    ليكن المرجع: متغير اختياري معرف_قيمة_مسير = اختياري.لا_شيء();
+    ليكن المرجع: متغير اختياري معرف_قيمة_مسير;
     طابق (*الدالة).الكتل[ك].المنهي مع
     | اختياري.موجود(المنهي) -> {
         طابق المنهي مع
@@ -93,7 +91,7 @@
 
 // Turns the function's self tail calls into a loop. True when it changed.
 عام عرف احذف_نداءات_ذيلية_دالة_مسير(الدالة: &متغير دالة_مسير, التصحيح: &متغير بيانات_تصحيح_مسير): منطقي {
-    ليكن المدخل: متغير طبيعي = 0;
+    ليكن المدخل: متغير طبيعي;
     طابق (*الدالة).المدخل مع
     | اختياري.موجود(م) -> { المدخل := م.القيمة مثل طبيعي; }
     | اختياري.لا_شيء -> { أرجع خطأ; };
@@ -221,7 +219,7 @@
     }
     رتب_كتل_دوران(الدالة, &الترتيب);
     // The calls' results leave the function's values.
-    ليكن تجاهل: منطقي = بسط_تدفق_دالة_مسير(الدالة, التصحيح, صواب);
+    ليكن _تجاهل: منطقي = بسط_تدفق_دالة_مسير(الدالة, التصحيح, صواب);
     أرجع صواب;
 }
 

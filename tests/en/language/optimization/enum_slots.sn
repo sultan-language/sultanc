@@ -81,7 +81,7 @@ def run(n: int): int {
 
 def twice(i: int): int {
     let m: Maybe = pick(i);
-    let a: mutable int = 0;
+    let a: mutable int;
     match m with
     | Maybe.Some(x) -> { a := x; }
     | Maybe.None -> { a := 100; };

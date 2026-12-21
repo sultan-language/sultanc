@@ -363,10 +363,6 @@
     | اختياري.لا_شيء -> { };
 }
 
-عرف اكتب_مقتطف_مصدر(المصدر: &نطاق_مصدر_تشخيص): فراغ {
-    اكتب_مقتطف_مصدر_بتسمية(المصدر, اختياري.لا_شيء());
-}
-
 // Terminal layout for right-to-left messages: every quoted fact (`x86_64-linux`,
 // `i32`, a path) is wrapped in a Unicode first-strong isolate (U+2068 … U+2069),
 // so a left-to-right fact keeps its own order inside an Arabic sentence and the

@@ -23,7 +23,7 @@ def platform_score(): int { return 1; }
 def platform_score(): int { return 2; }
 
 def main(): int {
-    let total: mutable int = 0;
+    let total: mutable int;
     let factor: int = 3;
     total := scale(2, factor);
     let doubled: int = مقياس(total, 2);

@@ -1,8 +1,5 @@
 استورد compiler.source.source_file;
-استورد compiler.source.span;
 استورد compiler.frontend.lexer.token;
-استورد compiler.frontend.lexer.payload;
-استورد compiler.frontend.lexer.values;
 استورد compiler.frontend.lexer.cursor;
 استورد compiler.frontend.lexer.result;
 استورد المكتبة.حروف.أسكي;
@@ -248,7 +245,7 @@
     إذا (!متاح_في_المصدر(المصدر, الحالي.البايت, 1)) {
         أرجع رفض_مصنف(أصل.المعرف, البداية, الحالي, فئة_خطأ_معجمي.بناء());
     };
-    ليكن القيمة: متغير ط32 = 0;
+    ليكن القيمة: متغير ط32;
 
     إذا (بايت_المصدر(المصدر, الحالي.البايت) == 0x5C) {
         الحالي := تقدم_المؤشر(المصدر, الحالي, 1);

@@ -1,4 +1,3 @@
-استورد compiler.msir.intermediate_representation.instruction_types;
 استورد compiler.msir.intermediate_representation.instructions;
 استورد compiler.msir.intermediate_representation.instruction;
 استورد compiler.msir.intermediate_representation.basic_block;
@@ -6,11 +5,9 @@
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.type;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.user;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.msir.intermediate_representation.debug_location;
-استورد compiler.debuginfo.model;
 استورد compiler.msir.transformations.scalar.dead_code_elimination;
 استورد compiler.msir.transformations.scalar.loop_rotation;
 استورد compiler.msir.transformations.utilities.simplify_control_flow_graph;
@@ -226,7 +223,7 @@
     ليكن الجولة: متغير طبيعي = 0;
     طالما (الجولة < العدد && حول_فرعا_دالة_مسير(البرنامج, د)) { تغير := صواب; الجولة := الجولة + 1; }
     إذا (تغير) {
-        ليكن تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
+        ليكن _تجاهل: منطقي = بسط_تدفق_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح, صواب);
     };
     أرجع تغير;
 }

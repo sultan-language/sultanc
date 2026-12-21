@@ -3,8 +3,10 @@
 // externs for this host, re-declared with their libraries and C types,
 // dispatched by link name (see the generator for the contract).
 
+@@تكوين(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))
 استورد compiler.interpreter.execution.host_memory;
 
+@@تكوين(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))
 عرف بايتات_تساوي_نص_خارجية(الأولى: &متجه ط8, الثاني: نص): منطقي {
     إذا ((الطول(*الأولى) مثل طبيعي) != (الطول(الثاني) مثل طبيعي)) { أرجع خطأ; };
     ليكن ف: متغير طبيعي = 0;

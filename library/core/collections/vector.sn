@@ -174,15 +174,19 @@
 }
 
 // Room for at least الإضافي more elements. When the
-// buffer grows, it at least doubles, so repeated reserves stay amortized
-// O(1) per element, as appends are.
+// buffer grows, it doubles from its capacity (from 1 when it has none) until
+// the elements fit: the capacities appends reach, so repeated reserves stay
+// amortized O(1) per element, as appends are, and a vector reserved up front
+// gets in one reallocation the buffer its appends would have grown to.
 عام عرف احجز_في_المتجه<ق>(القيم: &متغير متجه ق, الإضافي: طبيعي): فراغ {
     ليكن العدد: طبيعي = الطول(*القيم) مثل طبيعي;
     ليكن السعة_الحالية: طبيعي = سعة(*القيم) مثل طبيعي;
     إذا (السعة_الحالية - العدد >= الإضافي) { أرجع; };
-    ليكن المطلوب: متغير طبيعي = العدد + الإضافي;
-    إذا (المطلوب < السعة_الحالية * 2) { المطلوب := السعة_الحالية * 2; };
-    احجز_سعة(*القيم, المطلوب - العدد);
+    ليكن المطلوب: طبيعي = العدد + الإضافي;
+    ليكن السعة_الجديدة: متغير طبيعي = السعة_الحالية;
+    إذا (السعة_الجديدة == 0) { السعة_الجديدة := 1; };
+    طالما (السعة_الجديدة < المطلوب) { السعة_الجديدة := السعة_الجديدة * 2; }
+    احجز_سعة(*القيم, السعة_الجديدة - العدد);
 }
 
 // Gives back the capacity beyond the length: the

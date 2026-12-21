@@ -1,0 +1,27 @@
+warning[SULTANC-DEAD-CODE]: struct `وحيدة` is never used
+  --> tests/ar/diagnostics/semantic/dead_code.sn:14:6..14:11
+    |
+ 14 | بنية وحيدة { أ: عدد }
+    |      ^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: constant `الحد` is never used
+  --> tests/ar/diagnostics/semantic/dead_code.sn:16:6..16:10
+    |
+ 16 | ليكن الحد: عدد = 3;
+    |      ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `لا_تستدعى` is never used
+  --> tests/ar/diagnostics/semantic/dead_code.sn:18:5..18:14
+    |
+ 18 | عرف لا_تستدعى(): عدد { أرجع 1; }
+    |     ^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `دوران` is never used
+  --> tests/ar/diagnostics/semantic/dead_code.sn:20:5..20:10
+    |
+ 20 | عرف دوران(ن: عدد): عدد { أرجع دوران(ن); }
+    |     ^^^^^
+    |

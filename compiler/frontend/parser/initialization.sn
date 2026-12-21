@@ -1,13 +1,6 @@
 استورد compiler.frontend.lexer.token;
-استورد compiler.frontend.lexer.payload;
 استورد compiler.frontend.ast.name;
-استورد compiler.frontend.ast.operators;
-استورد compiler.frontend.ast.types;
-استورد compiler.frontend.ast.literals;
-استورد compiler.frontend.ast.expressions;
-استورد compiler.frontend.ast.patterns;
 استورد compiler.frontend.ast.declarations;
-استورد compiler.frontend.ast.unit;
 استورد compiler.source.source_file;
 استورد compiler.source.span;
 استورد compiler.frontend.lexer.values;
@@ -65,7 +58,7 @@
             ارفض(الرموز, المؤشر, فئة_خطأ_نحوي.متوقع(), رمز.معقوف_يمين());
             أرجع اختياري.لا_شيء();
         };
-        ليكن سمات_الحقل: متغير متجه سمة_تصريح = [];
+        ليكن سمات_الحقل: متغير متجه سمة_تصريح;
         ليكن بداية_الحقل: نطاق = نطاق_الحالي(الرموز, المؤشر);
         ليكن مفعل_الحقل: متغير منطقي = صواب;
         طابق حلل_سمات_موضع(المصدر, الرموز, المؤشر, &متغير مفعل_الحقل) مع

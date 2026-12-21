@@ -24,7 +24,7 @@ def clamp(x: int, lo: int, hi: int): int {
 }
 
 def pick(flag: bool, p: int, q: int): int {
-    let r: mutable int = 0;
+    let r: mutable int;
     if (flag) { r := p ^ 5; } else { r := q | 2; };
     return r;
 }

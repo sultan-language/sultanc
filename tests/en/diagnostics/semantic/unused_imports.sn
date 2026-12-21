@@ -1,0 +1,19 @@
+// اختبار: قبول
+// تشخيص: SULTANC-UNUSED-IMPORT
+// نظير: tests/ar/diagnostics/semantic/unused_imports.sn
+// خرج-تشخيص-عربي: unused_imports.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_imports.en.stderr
+// An import nothing in the module uses is reported; one whose names the
+// module uses is not. `@@allow(unused_imports)` written before an import
+// turns the warning off for it.
+import std.text.number;
+import std.text.compare;
+@@allow(unused_imports)
+import std.text.transform;
+
+def main(): int {
+    let text: string = "7";
+    match parse_int(&text) with
+    | result.ok(v) -> { return v - 7; }
+    | result.err(_) -> { return 1; };
+}
