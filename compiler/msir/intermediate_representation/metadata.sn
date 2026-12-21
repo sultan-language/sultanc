@@ -176,7 +176,8 @@
 // carries a borrow).
 عام عرف صنف_استعارة_هروب_محلي_مسير(): ط32 { أرجع 12; }
 
-// A value with the origins of الحدود leaves the function.
+// A value with the origins of الحدود leaves the function (الأعلام bit 64: a
+// function value; bit 128: to a scoped thread, not the result).
 عام عرف صنف_استعارة_هروب_مسير(): ط32 { أرجع 13; }
 
 // A closure captures local الرمز (الأعلام: bit 1 its Type owns storage,

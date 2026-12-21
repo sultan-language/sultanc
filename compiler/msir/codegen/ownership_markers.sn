@@ -1711,8 +1711,11 @@
                 ح := ح + 1;
             }
             إذا ((الطول(الحدود) مثل طبيعي) > 0) {
+                // Bit 128: the origins go to a scoped thread, which the scope
+                // joins before its caller's borrows end; the result's
+                // lifetimes say nothing of them.
                 سجل_حدث_استعارة_خفض(
-                    البرنامج, الحالة, صنف_استعارة_هروب_مسير(), 0xFFFFFFFF, 0xFFFFFFFF, 0, النطاق, الحدود
+                    البرنامج, الحالة, صنف_استعارة_هروب_مسير(), 0xFFFFFFFF, 0xFFFFFFFF, 128, النطاق, الحدود
                 );
                 سجل_أصول_استعارة_خفض(البرنامج, الحالة, حدود_الحامل, خطأ);
                 // Bit 64: each spawn of the closure (a loop) adds to what the
