@@ -1,7 +1,6 @@
 // A timeout with a watchdog task: the watchdog finishes first while the slow work is still
 // running, and the work is then awaited so nothing is left behind.
 import std.io.println;
-import std.text.number;
 import std.async.runtime;
 
 def slow_work(): int {

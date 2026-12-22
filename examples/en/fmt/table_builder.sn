@@ -5,6 +5,6 @@ import std.io.print_formatted;
 
 def main(): int {
     let text: string = "Sultan";
-    let r: result uint, fmt_error = println_fmt("{0:^12}", [fmt_arg.text(&text)]);
+    let _r: result uint, fmt_error = println_fmt("{0:^12}", [fmt_arg.text(&text)]);
     return 0;
 }

@@ -8,7 +8,7 @@ import std.text.number;
 extern def labs(value: i64): i64;
 
 def main(): int {
-    let distance: mutable i64 = 0;
+    let distance: mutable i64;
     unsafe {
         distance := labs(-1234);
     }

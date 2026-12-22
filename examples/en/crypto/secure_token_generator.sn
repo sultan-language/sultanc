@@ -1,7 +1,6 @@
 // A secure random token: fill 32 bytes from the operating system's random source and print
 // them as 64 hexadecimal digits.
 import std.io.println;
-import std.text.number;
 import std.os.entropy;
 import std.encoding.hex;
 

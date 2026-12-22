@@ -4,7 +4,7 @@ import std.io.println;
 import std.text.number;
 
 def main(): int {
-    let defaults: int = 3;
+    let _defaults: int = 3;
     let file_value: int = 7;
     let cli_value: int = 9;
     let selected: mutable int = file_value;

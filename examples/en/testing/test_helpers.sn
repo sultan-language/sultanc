@@ -1,6 +1,5 @@
 // Self-checking example: test_helpers.
 import std.io.println;
-import std.text.number;
 import std.debug.assert;
 
 def check_positive(n: int): unit { assert(n > 0); }

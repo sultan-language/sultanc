@@ -30,7 +30,7 @@ def main(): int {
         // the lookup moves on to English.
         let header: string = "fr-CH, fr;q=0.9, en;q=0.8, ar;q=0.5";
         let request: Locale = locale_from_accept_language(&header);
-        let ignored: result int, int = println(error_describe_in(&failure, &request));
+        let _ignored: result int, int = println(error_describe_in(&failure, &request));
         return 1;
     };
 }

@@ -328,11 +328,14 @@ enum mode { fast, @@deprecated slow }
 
 ### allow
 
-`@@allow(...)` (`@@اسمح(...)`) names warnings to turn off: `deprecated` (`مهمل`) for `SULTANC-DEPRECATED` and
-`unused_must_use` (`ناتج_غير_مستعمل`) for `SULTANC-UNUSED-MUST-USE`, and `unknown_lints` (`لوائح_مجهولة`) for
-`SULTANC-UNKNOWN-LINT`. Any other name is the warning `SULTANC-UNKNOWN-LINT`, and the other names in the list
+`@@allow(...)` (`@@اسمح(...)`) names warnings to turn off: `deprecated` (`مهمل`) for `SULTANC-DEPRECATED`,
+`unused_must_use` (`ناتج_غير_مستعمل`) for `SULTANC-UNUSED-MUST-USE`, `unused_variables` (`متغيرات_غير_مستعملة`) for
+`SULTANC-UNUSED-VARIABLE`, `dead_code` (`شيفرة_ميتة`) for `SULTANC-DEAD-CODE`, `unused_imports`
+(`استيرادات_غير_مستعملة`) for `SULTANC-UNUSED-IMPORT`, `unused_mut` (`قابلية_تغيير_غير_مستعملة`) for
+`SULTANC-UNUSED-MUT`, `unused_assignments` (`إسنادات_غير_مستعملة`) for `SULTANC-UNUSED-ASSIGNMENT`, the group
+`unused` (`غير_مستعمل`) for those six, and `unknown_lints` (`لوائح_مجهولة`) for `SULTANC-UNKNOWN-LINT`. Any other name is the warning `SULTANC-UNKNOWN-LINT`, and the other names in the list
 still apply; a name given twice is the same as once. It covers what it precedes: a declaration, with everything
-inside it, a trait or `impl` block, a method of either, or a statement or an expression. An expression takes
+inside it, a trait or `impl` block, a method of either, an import, or a statement or an expression. An expression takes
 attributes where it is an element of a vector or tuple literal, an argument of a call, or the value of a field in
 a struct literal (the attributes go before the field name); a statement takes them before it in a block. A binary
 expression takes none, since an attribute before it would read as applying to its left operand only.
@@ -343,6 +346,56 @@ def main(): int {
     let c: config = { max: 3, limit: 3 };
     return show(@@allow(deprecated) c.max);
 }
+```
+
+### Unused names
+
+Once names are resolved, the compiler warns about names the program declares and never uses:
+
+- `SULTANC-UNUSED-VARIABLE`: a local binding, a pattern binding, a `for` variable or a parameter of a function
+  or closure with a body that nothing names. Writing to it counts as using it. The parameter names of a public
+  function, and of a method of a trait or of a trait's `impl`, are part of an interface (a call may name them), so
+  they are not reported, and neither is a method's receiver (`self`).
+- `SULTANC-DEAD-CODE`: a private function, struct, enum, type alias, trait or module value that nothing
+  reachable names. Reachable starts from the program's entry, every public item (any module can be imported by
+  another program), every `impl` block, every function that carries an attribute (`@@test`, `@@c_abi`, a link
+  name and so on), every item `@@allow(dead_code)` covers (so what it names is not reported either) and the
+  language items the compiler calls. A function that only calls itself is still dead. Methods are not reported.
+- `SULTANC-UNUSED-IMPORT`: an import statement through which no name of the module resolves, or a name a used
+  `from ... import` selects that nothing names. An import of a module that declares a trait counts as used,
+  since a dot call may call that trait's methods, and so does an import of a module that registers a function
+  when it is loaded (a definition-time decorator). A second import of the same module is not reported: under
+  another `@@cfg` it may be the one a different target keeps. A C import (`import "x.c";`) is not reported
+  either: it compiles and links its C code whether or not the program names what it declares. An import used
+  only under one target's `@@cfg` takes the same `@@cfg`.
+- `SULTANC-UNUSED-MUT`: a local or a parameter declared `mutable` (`let x: mutable T`) that nothing writes. A
+  write is an assignment to it, or to a field or an element of it, after the one that initializes it where it is
+  declared; `&mutable` of it or of a part of it; a method call, index or operator that borrows it `&mutable`; a
+  primitive that changes its argument (`append`, `pop`, `swap` and the like); and a call of it as an `FnMut`
+  function. A view `mutable [] T` is a type, not a writable variable, and is not reported. Remove `mutable`.
+- `SULTANC-UNUSED-ASSIGNMENT`: a value assigned to a local, by its initializer or by `:=`, that no path reads
+  before the next assignment to the local or the end of the function. Reading it, moving it, borrowing it, reading
+  a member of it, a closure that refers to it, and a write through `&mutable` or by an `FnMut` closure that the
+  function reads after all count as reads; dropping it does not. An initializer that every path overwrites is
+  written as a declaration without a value (`let x: int;`), and an assignment no one reads is removed. A parameter's
+  value is not reported. `@@allow(unused_assignments)` on the declaration of the local, or on the function, turns the
+  warning off for every assignment to it.
+
+A name that starts with `_` says it is unused on purpose and is not reported. Only the root module's package is
+checked: the standard library and other packages report their own. Names a macro or a derive writes are not
+reported, nor the declarations an imported C header is translated to, and no warning is given for a module the
+compiler rejects before its names are resolved.
+
+```sultan
+def area(w: int, _h: int): int {   // `_h`: unused on purpose
+    let unused: int = 0;           // SULTANC-UNUSED-VARIABLE
+    return w * w;
+}
+
+def old_area(w: int): int { return w; }   // SULTANC-DEAD-CODE
+
+@@allow(dead_code)
+def kept(): unit { }
 ```
 
 ## std.debug.assert

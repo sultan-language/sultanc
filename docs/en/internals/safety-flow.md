@@ -166,6 +166,51 @@ its first error and for tooling, which runs no MSIR, but leaves their diagnostic
 Generic templates, borrows, lifetimes and escapes are SSF's alone. The native backends and the
 interpreter consume the already-decided legality; they do not rerun source-level borrow analysis.
 
+## Soundness catalogue
+
+Each SSF rule, the tests that check it and what the compiler does. Paths are under `tests/en/` and
+`tests/ar/` (one test of each pair is named); a function name in parentheses picks the case out of a
+file that holds several. "Rejected" and "accepted" were checked with the compiler built from the
+current sources; a run test also gives the same result natively and in the interpreter.
+
+### Programs that must be rejected
+
+| Rule | Tests | Result |
+|---|---|---|
+| use after move | `diagnostics/e2e/use_after_move_not_copy.sn`, `diagnostics/safety/record_argument_use_after_move.sn` | rejected, `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| use after a move on one branch | `diagnostics/safety/branch_move_use_after.sn`; a member: `diagnostics/e2e/partial_move_uses.sn` (`on_one_path`) | rejected, `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| move in a loop without a new value | `diagnostics/safety/loop_backedge_move.sn` | rejected, `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| two live mutable borrows | `diagnostics/safety/two_mutable_borrows.sn`, `diagnostics/safety/overlapping_place_borrows.sn` (`call_borrows_member_twice`), `language/closures/reject_two_mutable_captures.sn` | rejected, `SULTANC-BORROW-CONFLICT` |
+| a live mutable borrow and a shared one | `diagnostics/safety/mutable_and_shared_borrow.sn`, `diagnostics/e2e/borrow_conflicts_in_order.sn` (`call_borrows_twice`), `diagnostics/safety/overlapping_place_borrows.sn` (`whole_while_member`) | rejected, `SULTANC-BORROW-CONFLICT` |
+| changing a value while it is borrowed for reading | `diagnostics/e2e/borrow_conflicts_in_order.sn` (`assign_while_borrowed`), `diagnostics/safety/borrow_conflict_spans.sn` (`assigned`, `changed`) | rejected, `SULTANC-BORROW-CONFLICT` |
+| moving a value while it is borrowed | `diagnostics/e2e/borrow_conflicts_in_order.sn` (`pass_while_borrowed`), `diagnostics/safety/borrow_conflict_spans.sn` (`moved`) | rejected, `SULTANC-BORROW-CONFLICT` |
+| returning a reference to a local | `diagnostics/e2e/borrow_escapes_in_order.sn` (`borrow_of_local`, `holder_of_local`) | rejected, `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| a reference outliving its owner | `diagnostics/e2e/borrow_outlives_owner_in_order.sn`, `diagnostics/e2e/borrow_outlives_plain_value_in_order.sn` | rejected, `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| a reference to a loop body's local, kept in a vector or a record member and used after the iteration | `diagnostics/safety/loop_local_in_vector.sn`, `diagnostics/safety/loop_local_in_member.sn` | rejected, `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| using a partly moved record whole | `diagnostics/e2e/partial_move_uses.sn` (`whole_after`, `borrow_after`) | rejected, `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| a closure that borrows a value outliving it | `language/closures/reject_return_borrowing_closure.sn`, `language/closures/reject_closure_outlives_block.sn`, `diagnostics/e2e/borrow_escapes_in_order.sn` (`captured_reference`) | rejected, `SULTANC-BORROW-CLOSURE-ESCAPE` or `SULTANC-BORROW-REFERENCE-ESCAPE` |
+
+### Programs that must be accepted
+
+| Rule | Tests | Result |
+|---|---|---|
+| a borrow ends at its last use, then the value changes | `language/ownership/borrow_early_end.sn`, `language/ownership/borrow_regions.sn` | accepted |
+| borrows of different members | `language/ownership/disjoint_place_borrows.sn` | accepted |
+| a new value after a move | `language/ownership/legality_paths.sn`, `language/destructors/partial_moves.sn` | accepted |
+| a move on one branch, a new value on the other | `language/ownership/move_reassign_branches.sn` | accepted |
+| a call that borrows a place exclusively and reads it in a later argument (`append(v, length(v))`) | `language/ownership/reserved_argument_reads.sn` (`append_read`, `receiver_read`) | accepted |
+| several shared borrows at once | `language/ownership/parallel_shared_borrows.sn` | accepted |
+| a `&mutable` reference passed to a call and used after it | `language/ownership/reborrow_not_copy.sn` | accepted |
+
+### Destruction
+
+| Rule | Tests | Result |
+|---|---|---|
+| destructors run once, in reverse declaration order, at an early return, a `break` and a move on one path only | `language/destructors/drop_order.sn` | exact order and count |
+| `break`, `continue` and `return` in nested loops | `language/destructors/nested_loop_drops.sn` | exact order and count |
+| partial moves: only the members still held are destroyed | `language/destructors/partial_moves.sn` | exact order and count |
+| every owner destroyed exactly once on every path (allocator counters) | `language/ownership/drop_elaboration_paths.sn`, `language/ownership/drop_chain_returns.sn` | no leak, no double free |
+
 ## See also
 
 - [Ownership and Destruction](../reference/ownership.md)

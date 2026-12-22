@@ -31,9 +31,9 @@ def main(): int {
         if (n != 5 || received[0] != 104 as u8) { return 6; };
     }
     | result.err(_) -> { return 7; };
-    let a: result int, int = unix_stream_close(client);
-    let b: result int, int = unix_stream_close(server);
-    let c: result int, int = unix_listener_close(listener);
+    let _a: result int, int = unix_stream_close(client);
+    let _b: result int, int = unix_stream_close(server);
+    let _c: result int, int = unix_listener_close(listener);
     match remove_file(&path) with
     | result.ok(_) -> { }
     | result.err(_) -> { return 8; };

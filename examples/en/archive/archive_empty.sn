@@ -5,7 +5,7 @@ import std.archive.tar;
 
 
 def main(): int {
-    let entries: mutable vector tar_entry = [];
+    let entries: vector tar_entry = [];
     match tar_encode(&entries) with
     | result.err(_) -> { return 1; }
     | result.ok(data) -> {

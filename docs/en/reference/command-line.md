@@ -129,8 +129,7 @@ linked with the program, which is how a routine written in a separate assembly f
 ## Optimization levels
 
 `-O0`, `-O1`, `-O2` and `-O3` (also `--opt-level=N`) choose how much the compiler optimizes. Without
-any of them a build is not optimized: it behaves exactly as with `-O0`. `sultanc run` without `-O`
-optimizes as with `-O2`, since a program run directly is run for its speed. When `-O` is
+any of them nothing is optimized: a build and `sultanc run` behave exactly as with `-O0`. When `-O` is
 given more than once, the last one counts. The level applies to both backends, to `sultanc run` and to
 `sultanc test`. Compile-time evaluation runs in the type checker, before any optimization, so the level does not
 change it, and `sultanc check` optimizes nothing:

@@ -1809,9 +1809,11 @@ module fmt { ar: تنسيق };
 // ---- Display and Debug --------------------------------------------------------
 // The traits of a value written as text (docs/en/reference/traits.md,
 // "Display and Debug"). The compiler knows both by this module's key and
-// their names (compiler/frontend/types/language_traits.sn): every module
-// names them without an import, `@@derive(Debug)` implements Debug from a
-// type's members, and no other module may declare a type of either name.
+// their names (compiler/frontend/types/language_traits.sn): this module joins
+// a program through an import, or when a module derives Debug
+// (`@@derive(Debug)` implements Debug from a type's members); once it is
+// loaded every module names them without an import, and no other module may
+// declare a type of either name.
 // Each writes the value's bytes after المخرج's; Debug's المستوى is -1 for
 // the compact form (`{:?}`) and the indentation level of the pretty form
 // (`{:#?}`, each member on a line of its own, four spaces a level).

@@ -1,6 +1,5 @@
 // Parsing an INI-style setting: split name=value at "=" and print the value.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

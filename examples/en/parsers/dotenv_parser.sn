@@ -1,6 +1,5 @@
 // Parsing a .env file: split it into lines, then split a line at "=" into a key and a value.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

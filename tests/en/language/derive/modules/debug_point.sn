@@ -1,0 +1,9 @@
+// A module of derive_debug_without_import.sn: it derives Debug and imports
+// nothing, as a Rust module that derives Debug needs no `use std::fmt`.
+@@derive(Clone, Debug)
+public struct point { x: int, y: int }
+
+// Generic: the derived impl's bound `T: Debug` names the trait as the impl
+// header does.
+@@derive(Debug)
+public struct duo<T> { left: T, right: T }

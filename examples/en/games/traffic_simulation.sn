@@ -1,7 +1,6 @@
 // One step of a traffic simulation: each car moves one cell forward when the cell ahead is
 // free, otherwise it stays.
 import std.io.println;
-import std.text.number;
 
 def main(): int {
     let road: vector int = [1, 0, 0, 1, 0, 1, 0, 0];

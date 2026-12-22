@@ -65,25 +65,11 @@
 // the module initializer is neither inlined into nor simplified, and debug
 // variables follow the values they are bound to.
 //
-// Only the functions that will run are optimized: those the consumer keeps.
-// An executable and `run` keep the closure msir/intermediate_representation/module.sn
-// computes for executables (the entry, the process-exit and allocation
-// providers, function-valued globals and everything they call); objects and
-// libraries keep every function; `check` keeps none (compile-time evaluation
-// is the type checker's, frontend/types/compile_time). The rest of the
-// program (most of std for a small program) stays as lowered and still
-// verifies.
-
-// The functions a request's consumer keeps.
-@@اشتق(نسخ، استنساخ)
-عام تعداد نطاق_تحسين_مسير {
-    // `check`: nothing runs.
-    بلا_دوال,
-    // `run` and executables.
-    ما_يبلغه_البدء,
-    // Objects, shared libraries, relocatable objects and target modules.
-    كل_الدوال,
-}
+// Every function of the program is optimized: a program that runs or links
+// as an executable holds only what its entry reaches, the dead functions
+// erased before it is first verified (driver/compiler_driver.sn,
+// msir/transformations/interprocedural/global_dead_code_elimination.sn);
+// objects and libraries keep every function.
 
 // How much the pipeline does, one level per -O of the command line (the
 // same for the Native backend, LLVM, `run` and `check`; no -O is -O0):
@@ -115,23 +101,13 @@
 }
 
 // Which functions (by position) the pipeline optimizes (and the runtime
-// checks, runtime_checks.sn, are added to).
-عام عرف دوال_محسنة_مسير(البرنامج: &برنامج_مسير, النطاق: نطاق_تحسين_مسير): متجه منطقي {
+// checks, runtime_checks.sn, are added to): every one.
+عام عرف دوال_محسنة_مسير(البرنامج: &برنامج_مسير): متجه منطقي {
     ليكن العدد: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
     ليكن الناتج: متغير متجه منطقي = [];
-    طابق النطاق مع
-    | نطاق_تحسين_مسير.ما_يبلغه_البدء -> {
-        الناتج := دوال_برنامج_مسير_تنفيذية_مطلوبة(البرنامج, معرف_دالة_بدء_برنامج_مسير(البرنامج));
-    }
-    | نطاق_تحسين_مسير.كل_الدوال -> {
-        ليكن ف: متغير طبيعي = 0;
-        طالما (ف < العدد) { ألحق(الناتج, صواب); ف := ف + 1; }
-        أرجع الناتج;
-    }
-    | نطاق_تحسين_مسير.بلا_دوال -> {
-        ليكن ف: متغير طبيعي = 0;
-        طالما (ف < العدد) { ألحق(الناتج, خطأ); ف := ف + 1; }
-    };
+    احجز_سعة(الناتج, العدد);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) { ألحق(الناتج, صواب); ف := ف + 1; }
     أرجع الناتج;
 }
 
@@ -145,7 +121,6 @@
     البرنامج: &متغير برنامج_مسير,
     الأنواع: &سجل_أنواع,
     التصحيح: &متغير بيانات_تصحيح_مسير,
-    النطاق: نطاق_تحسين_مسير,
     المستوى: مستوى_تحسين_مسير
 ): متجه منطقي {
     // The program is in the LLVM form already (msir/codegen/llvm_form.sn,
@@ -160,7 +135,7 @@
         اجعل_الخانات_مواقع_المحليات_تصحيح_مسير(البرنامج, الأنواع, التصحيح);
         // No optimization, but capture-free closures still get static
         // environments (a function without an allocator relies on it).
-        ليكن المبقاة: متجه منطقي = دوال_محسنة_مسير(البرنامج, النطاق);
+        ليكن المبقاة: متجه منطقي = دوال_محسنة_مسير(البرنامج);
         ليكن الساكنة_فقط: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المبقاة);
         ضع_أنواع_قيم_مسير(البرنامج);
         أرجع الساكنة_فقط;
@@ -174,7 +149,7 @@
     // A parameter kept in a frame slot is the slot where its incoming value
     // is gone (debug_information_metadata.sn, مكان_معامل_تصحيح_مسير).
     اربط_أماكن_معاملات_تصحيح_مسير(التصحيح);
-    ليكن المحسنة: متجه منطقي = دوال_محسنة_مسير(البرنامج, النطاق);
+    ليكن المحسنة: متجه منطقي = دوال_محسنة_مسير(البرنامج);
     ليكن المرقاة: متجه منطقي = رقّ_محليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     ليكن المضمن_فيها: متجه منطقي = ضمّن_الدوال_الصغيرة_مسير_بجولات(

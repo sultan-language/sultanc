@@ -1,7 +1,6 @@
 // Merging two JSON objects: join their members into one object, parse it and look up a key
 // from each side.
 import std.io.println;
-import std.text.number;
 import std.text.substring;
 import std.text.transform;
 import std.json.parse;

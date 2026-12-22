@@ -22,7 +22,7 @@ def main(): int {
     match write_file(&path, &html) with
     | result.ok(_) -> { }
     | _ -> { return 1; };
-    let good: mutable bool = false;
+    let good: mutable bool;
     match read_file(&path) with
     | result.ok(text) -> { good := texts_equal(&text, &html); }
     | _ -> { return 2; };

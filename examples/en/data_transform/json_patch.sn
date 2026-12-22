@@ -1,7 +1,6 @@
 // A simple JSON patch: change a value in the source text, then parse the result and print
 // it in canonical form.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 import std.json.parse;
 import std.json.stringify;

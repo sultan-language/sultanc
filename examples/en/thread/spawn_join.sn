@@ -1,6 +1,5 @@
 // Start and join an OS thread: spawn_join.
 import std.io.println;
-import std.text.number;
 import std.thread.thread;
 
 def report_worker(): unit { println("worker 1"); }

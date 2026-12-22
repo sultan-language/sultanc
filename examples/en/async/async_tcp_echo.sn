@@ -1,7 +1,6 @@
 // An asynchronous TCP echo on 127.0.0.1: a server task and a client task in one program
 // exchange three bytes.
 import std.io.println;
-import std.text.number;
 import std.async.runtime;
 import std.async.net;
 import std.net.socket_address;
@@ -40,8 +39,8 @@ def serve_once(): int {
     match tcp_write_all_async(&stream, &reply) with
     | result.ok(_) -> { }
     | result.err(_) -> { return 7; };
-    let closed: result int, int = tcp_close_async(stream);
-    let stopped: result int, int = tcp_listener_close_async(listener);
+    let _closed: result int, int = tcp_close_async(stream);
+    let _stopped: result int, int = tcp_listener_close_async(listener);
     return 0;
 }
 
@@ -70,7 +69,7 @@ def client_once(): int {
         | result.err(_) -> { return 12; };
     };
     if (buffer[0] != 66 as u8 || buffer[2] != 68 as u8) { return 13; };
-    let closed: result int, int = tcp_close_async(stream);
+    let _closed: result int, int = tcp_close_async(stream);
     return 0;
 }
 

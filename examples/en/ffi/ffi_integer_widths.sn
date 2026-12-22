@@ -6,7 +6,7 @@ import std.text.number;
 extern def abs(value: i32): i32 = «abs»;
 
 def main(): int {
-    let n: mutable i32 = 0 as i32;
+    let n: mutable i32;
     unsafe { n := abs(-2147483647 as i32); };
     if (n != 2147483647 as i32) { return 1; };
     println(int_to_text(n as int));

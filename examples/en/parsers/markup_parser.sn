@@ -1,7 +1,6 @@
 // Pulling text out of markup: split at the opening tag, then at the closing tag, to get the
 // text between them.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

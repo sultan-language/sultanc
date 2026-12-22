@@ -1,6 +1,5 @@
 // Checking a four-queens solution: no two queens share a row or a diagonal.
 import std.io.println;
-import std.text.number;
 
 def safe(positions: &vector int, column: int, row: int): bool {
     let c: mutable int = 0;

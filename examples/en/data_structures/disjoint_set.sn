@@ -1,7 +1,6 @@
 // A disjoint set (union-find) with parent links: two elements are connected when they
 // share a root.
 import std.io.println;
-import std.text.number;
 
 def find_root(parents: &vector int, x: int): int {
     let at: mutable int = x;

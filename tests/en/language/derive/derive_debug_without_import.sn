@@ -1,0 +1,25 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/derive/derive_debug_without_import.sn
+// A module derives Debug without importing std.fmt (modules/debug_point.sn):
+// the derived impl names the trait by its place in the library, as rustc's
+// derive writes `::core::fmt::Debug`. This module names Debug itself, so it
+// imports std.fmt.
+import std.fmt.fmt;
+import std.text.from_bytes;
+import "modules/debug_point.sn";
+
+def main(): int {
+    let p: point = { x: 1, y: 2 };
+    let out: mutable vector u8 = [];
+    Debug.fmt_debug(&p, &mutable out, -1);
+    let written: string = from_bytes(&out);
+    let d: duo<int> = { left: 3, right: 4 };
+    let duo_out: mutable vector u8 = [];
+    Debug.fmt_debug(&d, &mutable duo_out, -1);
+    let duo_text: string = from_bytes(&duo_out);
+    if (written == "point { x: 1, y: 2 }" && duo_text == "duo { left: 3, right: 4 }") { return 42; };
+    return 1;
+}

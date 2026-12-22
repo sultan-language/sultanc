@@ -1,6 +1,5 @@
 // Following a path into JSON: take the root object, then the string stored under "name".
 import std.io.println;
-import std.text.number;
 import std.json.parse;
 import std.json.value;
 

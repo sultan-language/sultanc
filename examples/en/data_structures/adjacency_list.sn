@@ -5,7 +5,7 @@ import std.text.number;
 
 def main(): int {
     let offsets: vector int = [0, 2, 3, 5, 5];
-    let neighbors: vector int = [1, 2, 2, 0, 3];
+    let _neighbors: vector int = [1, 2, 2, 0, 3];
     let node: int = 2;
     let degree: int = offsets[node + 1] - offsets[node];
     if (degree != 2) { return 1; };

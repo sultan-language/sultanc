@@ -1,7 +1,5 @@
 // X.509 parsing before any expiry check: a malformed certificate is rejected at parse time.
 import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
 import std.tls.x509;
 
 def main(): int {

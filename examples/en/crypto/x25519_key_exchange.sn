@@ -1,8 +1,6 @@
 // X25519 key exchange: two parties each combine their private key with the other's public
 // key and arrive at the same shared secret.
 import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
 import std.crypto.x25519;
 
 def main(): int {

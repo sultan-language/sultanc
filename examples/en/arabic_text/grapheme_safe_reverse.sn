@@ -1,7 +1,6 @@
 // Reversing Arabic text by grapheme cluster, so each letter keeps its diacritics, using the
 // Unicode cluster boundaries.
 import std.io.println;
-import std.text.number;
 import std.unicode.grapheme;
 import std.text.substring;
 import std.text.transform;

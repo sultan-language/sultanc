@@ -2390,6 +2390,28 @@
     أرجع الرتب;
 }
 
+// The modules the ownership analysis takes: those المطلوبة marks (all when
+// empty) that الخاصة marks as the request's own (all when empty); empty when
+// both are, which is every module.
+عرف وحدات_ملكية_مختارة_خاصة_مسير(
+    المطلوبة: &متجه منطقي,
+    الخاصة: &متجه منطقي,
+    العدد: طبيعي
+): متجه منطقي {
+    ليكن الناتج: متغير متجه منطقي = [];
+    ليكن كل_المطلوبة: منطقي = (الطول(*المطلوبة) مثل طبيعي) == 0;
+    ليكن كل_الخاصة: منطقي = (الطول(*الخاصة) مثل طبيعي) == 0;
+    إذا (كل_المطلوبة && كل_الخاصة) { أرجع الناتج; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) {
+        ليكن مطلوبة: منطقي = كل_المطلوبة || (ف < (الطول(*المطلوبة) مثل طبيعي) && (*المطلوبة)[ف]);
+        ليكن خاصة: منطقي = كل_الخاصة || (ف < (الطول(*الخاصة) مثل طبيعي) && (*الخاصة)[ف]);
+        ألحق(الناتج, مطلوبة && خاصة);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
 // Lowers a tooling request's program for the ownership legality analysis
 // only (every function that lowers; instances, initializers and the entry's
 // bindings are not made), analyzes it with its generic templates, and leaves
@@ -2404,11 +2426,19 @@
 // errors, left-out functions and moved names stated. A function's legality
 // reads its own body (and its enclosing function's, in the same module) and
 // the signatures it calls, never another module's bodies, so a module's
-// result does not depend on which others are selected.
+// result does not depend on which others are selected. Of a tooling
+// request, only its own modules are analysed (حقائق_الأدوات.الخاصة): the
+// standard library's bodies were checked when it was validated, as rustc's
+// borrow check runs over the bodies of the crate it compiles only
+// (rustc_interface/src/passes.rs, "MIR_checking").
 عام عرف حلل_ملكية_وحدات_مختارة_للأدوات_مسير(
     الواجهة: &متغير نتيجة_واجهة_وحدة,
-    الوحدات_المختارة: &متجه منطقي
+    الوحدات_المختارة_المطلوبة: &متجه منطقي
 ): ملكية_أدوات_مسير {
+    ليكن المختارة: متجه منطقي = وحدات_ملكية_مختارة_خاصة_مسير(
+        الوحدات_المختارة_المطلوبة, &(*الواجهة).حقائق_الأدوات.الخاصة, الطول((*الواجهة).الوحدات) مثل طبيعي
+    );
+    ليكن الوحدات_المختارة: &متجه منطقي = &المختارة;
     ليكن الناتج: متغير ملكية_أدوات_مسير = { الأخطاء: [], النقول: [], المتروكة: [] };
     ليكن الذاكرة: متغير سياق_ذاكرة_وحدة = سياق_ذاكرة_وحدة_فارغ();
     ليكن م: متغير طبيعي = 0;

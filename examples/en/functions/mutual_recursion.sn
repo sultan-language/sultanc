@@ -1,6 +1,5 @@
 // Two mutually recursive predicates.
 import std.io.println;
-import std.text.number;
 
 def even(n: int): bool { if (n == 0) { return true; }; return odd(n - 1); }
 def odd(n: int): bool { if (n == 0) { return false; }; return even(n - 1); }

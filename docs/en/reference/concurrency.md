@@ -442,7 +442,10 @@ A thread spawned through a scope may borrow what lives outside the `scope` call:
 and need not be `Detached`. The ownership analysis holds every borrow such a closure captures until the
 end of the function that spawns it, joined or not, as a use of its own: an exclusive borrow is exclusive
 to that thread, so two scoped threads cannot write through one reference and nothing writes what a
-scoped thread may still read (`SULTANC-BORROW-CONFLICT`). The threads end before `scope` returns, so
+scoped thread may still read (`SULTANC-BORROW-CONFLICT`). What the closure borrows through a parameter
+does not reach the function's result, so the signature's lifetimes do not limit it (a
+`def store(s: &mutable thread_scope, r: &mutable int): unit` may spawn a thread that writes through `r`).
+The threads end before `scope` returns, so
 neither the scope handle nor a scoped handle may be its result (`SULTANC-THREAD-SCOPE-ESCAPE`). A
 spawned closure that captures a value that is not `Send` is `SULTANC-THREAD-NOT-SEND`. On a target
 without threads (WASI) `spawn` runs its closure at once, with the same result.

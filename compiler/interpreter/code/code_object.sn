@@ -51,10 +51,7 @@
     // plan for any other.
     خطة_سي: خطة_نداء_سي_مضيف,
     // The register its closure environment arrives in.
-    سجل_البيئة: ط64,
-    // Whether the program needs it (دوال_مسير_تنفيذية_مطلوبة) and it was
-    // assembled.
-    مجمعة: منطقي
+    سجل_البيئة: ط64
 }
 
 // One C function of the program, as the foreign-call bridge calls it

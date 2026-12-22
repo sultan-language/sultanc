@@ -223,21 +223,28 @@
     أرجع الأحكام;
 }
 
-// For a tooling request: the diagnostics of the invalid tests of every
-// module (the modules whose text holds `@@`, parsed again for الهدف as
-// discovery does). Empty when there is no test.
+// For a tooling request: the diagnostics of the invalid tests of its own
+// modules, those الخاصة marks (every module when it is empty): the modules
+// whose text holds `@@`, parsed again for الهدف as discovery does. The
+// standard library's tests are not the request's, as rustc's test harness
+// collects the tests of the crate it compiles only
+// (rustc_builtin_macros/src/test_harness.rs). Empty when there is no test.
 عام عرف تشخيصات_اختبارات_للأدوات(
     الخريطة: &خريطة_مصادر,
     الوحدات: &متجه وحدة_مصدر,
     الروابط: &متجه سياق_روابط_أسماء,
     الأنواع: &سياقات_أنواع_وحدة,
     الاستعلامات: &اختياري سياق_استعلامات_أسماء,
-    الهدف: &اختياري واصف_هدف
+    الهدف: &اختياري واصف_هدف,
+    الخاصة: &متجه منطقي
 ): مجموعة_تشخيصات {
+    ليكن الكل: منطقي = (الطول(*الخاصة) مثل طبيعي) == 0;
     ليكن المعرفات: متغير متجه طبيعي = [];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*الوحدات) مثل طبيعي)) {
-        ألحق(المعرفات, (*الوحدات)[ف].معرف_المصدر);
+        إذا (الكل || (ف < (الطول(*الخاصة) مثل طبيعي) && (*الخاصة)[ف])) {
+            ألحق(المعرفات, (*الوحدات)[ف].معرف_المصدر);
+        };
         ف := ف + 1;
     }
     ليكن المكتشفة: متجه اختبار_مكتشف = اكتشف_اختبارات(الخريطة, &المعرفات, الهدف);

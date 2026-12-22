@@ -5,7 +5,6 @@
 استورد compiler.msir.intermediate_representation.function;
 استورد compiler.msir.intermediate_representation.module;
 استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.type;
 استورد compiler.msir.intermediate_representation.control_flow_graph;
 استورد compiler.msir.intermediate_representation.debug_information_metadata;
 استورد compiler.msir.transformations.utilities.value_mapper;
@@ -33,11 +32,11 @@
 // calls of the function itself and stay. A call whose result feeds anything
 // but the return (`n * f(n - 1)`, LLVM's accumulator recursion) stays.
 //
-// A parameter becomes a block parameter, which MSIR gives only a value held
-// in registers (promote_memory_to_register.sn makes no other): a function
-// with a parameter of a structure or array type (a slice, a tuple, a
-// record, an enum) is left alone, since its loop would carry a value the
-// backends hold in memory while the next one is written there.
+// A parameter of a structure or array type becomes an aggregate block
+// parameter; the interpreter and the native backends give it storage of its
+// own and copy its argument's bytes into it, as LLVM's code generator gives
+// a PHI its own storage (docs/en/internals/msir-and-codegen.md,
+// "Tail-call elimination").
 
 // Whether the function has a stack slot.
 عرف فيها_خانة_مكدس_ذيلي(الدالة: &دالة_مسير): منطقي {
@@ -53,22 +52,6 @@
         ك := ك + 1;
     }
     أرجع خطأ;
-}
-
-// Whether every parameter of the function has a type a block parameter may
-// carry: neither a structure nor an array.
-عرف معاملات_قابلة_للحلقة_ذيلي(الدالة: &دالة_مسير, الأنواع: &سياق_أنواع_مسير): منطقي {
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول((*الدالة).المعاملات) مثل طبيعي)) {
-        طابق نوع_مسير_عند(الأنواع, (*الدالة).المعاملات[ف].النوع) مع
-        | نوع_مسير.بنية_مسماة(_, _) -> { أرجع خطأ; }
-        | نوع_مسير.بنية_حرفية(_) -> { أرجع خطأ; }
-        | نوع_مسير.مصفوفة(_, _) -> { أرجع خطأ; }
-        | نوع_مسير.غير_معروف -> { أرجع خطأ; }
-        | _ -> { };
-        ف := ف + 1;
-    }
-    أرجع صواب;
 }
 
 // Whether block ك ends with a call of the function itself whose result (or
@@ -263,9 +246,6 @@
         طابق (*البرنامج).دالة_تهيئة_الوحدة مع
         | اختياري.موجود(م) -> { إذا ((م.القيمة مثل طبيعي) == د) { مستثناة := صواب; }; }
         | اختياري.لا_شيء -> { };
-        إذا (!مستثناة && !معاملات_قابلة_للحلقة_ذيلي(&(*البرنامج).الدوال[د], &(*البرنامج).الأنواع)) {
-            مستثناة := صواب;
-        };
         إذا (!مستثناة) {
             إذا (احذف_نداءات_ذيلية_دالة_مسير(&متغير (*البرنامج).الدوال[د], التصحيح)) { المغيرة[د] := صواب; };
         };

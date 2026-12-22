@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/en/language/traits/reject_display_without_import.sn
+// عرض اسم من المكتبة.تنسيق، لا من كل وحدة: استيراد وحدة أخرى للمكتبة.تنسيق
+// (modules/fmt_user.sn) لا يأتي به هنا. يرفض رست `T: Display` دون
+// `use std::fmt::Display` (E0405)، كما يرفض `T: Debug` (E0404).
+استورد "modules/fmt_user.sn";
+
+عرف معروض_مرتين<ق: عرض>(س: &ق): عدد { أرجع 0; }
+
+عرف الرئيسية(): عدد { أرجع معروض(); }

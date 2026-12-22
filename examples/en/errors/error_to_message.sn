@@ -1,6 +1,5 @@
 // Turning an error code into a message the user can read.
 import std.io.println;
-import std.text.number;
 
 def check(x: int): result int, int {
     if (x < 0) { return result.err(10); };

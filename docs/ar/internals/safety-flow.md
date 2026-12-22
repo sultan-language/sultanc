@@ -106,6 +106,48 @@
 
 SSF تحليل دلالي، وليس مرحلة من مراحل الخلفية. ففي الترجمة تُحسم مشروعية النقل والتهيئة في الدوال المصرح بها بلا معاملات أنواع على MSIR أولي متحقق منه، بتحليل شرعية الملكية ([تحليل الملكية](ownership-analysis.md#الشرعية))، الذي يذكر التشخيصات نفسها: وما زال SSF يقيّم هذه القواعد ليوقف تحليل كل دالة عند أول خطأ فيها وللأدوات التي لا تشغل MSIR، لكنه يترك تشخيصاتها لذلك التحليل. أما القوالب العامة والاستعارات ومدد الحياة والهروب فلـSSF وحده. وتستهلك الخلفيات الأصلية والمفسر ما حُسم مسبقًا من المشروعية، ولا تعيد تشغيل تحليل الاستعارة على مستوى المصدر.
 
+## فهرس السلامة
+
+كل قاعدة من قواعد SSF، والاختبارات التي تتحقق منها، وما يفعله المترجم. المسارات تحت `tests/en/` و`tests/ar/` (يُذكر اختبار واحد من كل زوج)؛ واسم الدالة بين قوسين يعين الحالة في ملف يجمع عدة حالات. وقد تُحقق من «مرفوض» و«مقبول» بالمترجم المبني من المصادر الحالية؛ واختبار التشغيل يعطي النتيجة نفسها أصليا وفي المفسر.
+
+### برامج يجب رفضها
+
+| القاعدة | الاختبارات | النتيجة |
+|---|---|---|
+| الاستعمال بعد النقل | `diagnostics/e2e/use_after_move_not_copy.sn`، `diagnostics/safety/record_argument_use_after_move.sn` | مرفوض، `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| الاستعمال بعد نقل في فرع واحد | `diagnostics/safety/branch_move_use_after.sn`؛ وللعضو: `diagnostics/e2e/partial_move_uses.sn` (`on_one_path`) | مرفوض، `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| النقل في حلقة بلا قيمة جديدة | `diagnostics/safety/loop_backedge_move.sn` | مرفوض، `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| استعارتان قابلتان للتغيير حيتان معا | `diagnostics/safety/two_mutable_borrows.sn`، `diagnostics/safety/overlapping_place_borrows.sn` (`call_borrows_member_twice`)، `language/closures/reject_two_mutable_captures.sn` | مرفوض، `SULTANC-BORROW-CONFLICT` |
+| استعارة قابلة للتغيير حية مع استعارة مشتركة | `diagnostics/safety/mutable_and_shared_borrow.sn`، `diagnostics/e2e/borrow_conflicts_in_order.sn` (`call_borrows_twice`)، `diagnostics/safety/overlapping_place_borrows.sn` (`whole_while_member`) | مرفوض، `SULTANC-BORROW-CONFLICT` |
+| تغيير قيمة مستعارة للقراءة | `diagnostics/e2e/borrow_conflicts_in_order.sn` (`assign_while_borrowed`)، `diagnostics/safety/borrow_conflict_spans.sn` (`assigned`، `changed`) | مرفوض، `SULTANC-BORROW-CONFLICT` |
+| نقل قيمة مستعارة | `diagnostics/e2e/borrow_conflicts_in_order.sn` (`pass_while_borrowed`)، `diagnostics/safety/borrow_conflict_spans.sn` (`moved`) | مرفوض، `SULTANC-BORROW-CONFLICT` |
+| إرجاع مرجع إلى محلي | `diagnostics/e2e/borrow_escapes_in_order.sn` (`borrow_of_local`، `holder_of_local`) | مرفوض، `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| مرجع يعيش أطول من مالكه | `diagnostics/e2e/borrow_outlives_owner_in_order.sn`، `diagnostics/e2e/borrow_outlives_plain_value_in_order.sn` | مرفوض، `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| مرجع إلى محلي في جسم حلقة يحفظ في متجه أو في عضو سجل ويستعمل بعد الدورة | `diagnostics/safety/loop_local_in_vector.sn`، `diagnostics/safety/loop_local_in_member.sn` | مرفوض، `SULTANC-BORROW-REFERENCE-ESCAPE` |
+| استعمال سجل منقول جزئيا بكامله | `diagnostics/e2e/partial_move_uses.sn` (`whole_after`، `borrow_after`) | مرفوض، `SULTANC-OWNERSHIP-USE-AFTER-MOVE` |
+| إغلاق يستعير قيمة ويعيش بعدها | `language/closures/reject_return_borrowing_closure.sn`، `language/closures/reject_closure_outlives_block.sn`، `diagnostics/e2e/borrow_escapes_in_order.sn` (`captured_reference`) | مرفوض، `SULTANC-BORROW-CLOSURE-ESCAPE` أو `SULTANC-BORROW-REFERENCE-ESCAPE` |
+
+### برامج يجب قبولها
+
+| القاعدة | الاختبارات | النتيجة |
+|---|---|---|
+| تنتهي الاستعارة عند آخر استعمال ثم تتغير القيمة | `language/ownership/borrow_early_end.sn`، `language/ownership/borrow_regions.sn` | مقبول |
+| استعارات أعضاء مختلفة | `language/ownership/disjoint_place_borrows.sn` | مقبول |
+| قيمة جديدة بعد النقل | `language/ownership/legality_paths.sn`، `language/destructors/partial_moves.sn` | مقبول |
+| نقل في فرع وقيمة جديدة في الآخر | `language/ownership/move_reassign_branches.sn` | مقبول |
+| نداء يستعير مكانا استعارة حصرية ويقرؤه في وسيط لاحق (`ألحق(م، الطول(م))`) | `language/ownership/reserved_argument_reads.sn` (`append_read`، `receiver_read`) | مقبول |
+| عدة استعارات مشتركة معا | `language/ownership/parallel_shared_borrows.sn` | مقبول |
+| مرجع `&متغير` يمرر إلى نداء ويستعمل بعده | `language/ownership/reborrow_not_copy.sn` | مقبول |
+
+### الإتلاف
+
+| القاعدة | الاختبارات | النتيجة |
+|---|---|---|
+| تجري الهوادم مرة واحدة، بعكس ترتيب التصريح، عند الرجوع المبكر و`اخرج` والنقل في مسار واحد | `language/destructors/drop_order.sn` | الترتيب والعدد بالضبط |
+| `اخرج` و`استمر` و`أرجع` في حلقات متداخلة | `language/destructors/nested_loop_drops.sn` | الترتيب والعدد بالضبط |
+| النقل الجزئي: لا يتلف إلا ما بقي محمولا من الأعضاء | `language/destructors/partial_moves.sn` | الترتيب والعدد بالضبط |
+| يتلف كل مالك مرة واحدة بالضبط في كل مسار (عدادات المخصص) | `language/ownership/drop_elaboration_paths.sn`، `language/ownership/drop_chain_returns.sn` | لا تسرب ولا تحرير مزدوج |
+
 ## انظر أيضًا
 
 - [الملكية والإتلاف](../reference/ownership.md)

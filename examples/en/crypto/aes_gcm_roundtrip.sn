@@ -1,7 +1,6 @@
 // AES-256-GCM round trip: seal a message with a key, a nonce and associated data, then
 // open it again and print the recovered text.
 import std.io.println;
-import std.text.number;
 import std.text.from_bytes;
 import std.crypto.aes_gcm;
 

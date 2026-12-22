@@ -11,7 +11,7 @@ def connect_probe(): int {
     match parse_socket_addr(&text) with
     | result.ok(address) -> {
         match tcp_connect_async(&address) with
-        | result.ok(stream) -> { let close_result: result int, int = tcp_close_async(stream); return 1; }
+        | result.ok(stream) -> { let _close_result: result int, int = tcp_close_async(stream); return 1; }
         | result.err(_) -> { return 0; };
     }
     | result.err(_) -> { return 2; };

@@ -33,6 +33,7 @@
 
 استورد compiler.msir.intermediate_representation.verifier;
 استورد compiler.msir.passes.pass_builder_pipelines;
+استورد compiler.msir.transformations.interprocedural.global_dead_code_elimination;
 استورد compiler.msir.codegen.runtime_checks;
 استورد compiler.msir.transformations.utilities.break_critical_edges;
 استورد compiler.msir.codegen.pre_selection_intrinsic_lowering;
@@ -660,9 +661,6 @@
     }
 }
 
-// Only an executable may drop functions its entry does not reach; libraries,
-// relocatable objects and target modules keep every definition
-// (msir/intermediate_representation/module.sn, دوال_مسير_مطلوبة_لمخرج). Both backends receive this.
 // The program declares no entry function (`الرئيسية` or `main`): a user error,
 // for `run` and for an executable alike.
 عام عرف تشخيصات_نقطة_دخول_مفقودة(): مجموعة_تشخيصات {
@@ -1056,11 +1054,6 @@
     أرجع من_بايتات(&البايتات);
 }
 
-// Whether the request generates code with the native backend.
-// The functions the request's consumer keeps, which the MSIR optimization
-// pipeline optimizes (msir/intermediate_representation/module.sn, دوال_مسير_مطلوبة_لمخرج): `check`
-// none (only compile-time evaluation runs), `run` and an executable what the
-// program entry reaches, objects and libraries every function.
 // Whether the request is for the Native backend (an object or a link): its
 // frame slots are colored (stack_coloring.sn); LLVM colors its own frames.
 عرف مستوى_مسير_بلا_تحسين(المستوى: &مستوى_تحسين_مسير): منطقي {
@@ -1078,16 +1071,17 @@
     | _ -> { أرجع خطأ; };
 }
 
-عرف نطاق_تحسين_طلب(الطلب: &طلب_تجميع_مترجم): نطاق_تحسين_مسير {
+// Whether the request's program keeps only what its entry reaches, the rest
+// erased (msir/transformations/interprocedural/global_dead_code_elimination.sn):
+// `check`, `run` and an executable. Objects and shared libraries keep
+// everything, as LLVM keeps every definition that is not discardable.
+عرف يحذف_القيم_العامة_الميتة_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
     طابق *الطلب مع
-    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع نطاق_تحسين_مسير.بلا_دوال(); }
-    | طلب_تجميع_مترجم.توسيع(_) -> { أرجع نطاق_تحسين_مسير.بلا_دوال(); }
-    | طلب_تجميع_مترجم.تفسير(_, _, _, _, _) -> { أرجع نطاق_تحسين_مسير.ما_يبلغه_البدء(); }
-    | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع نطاق_تحسين_مسير.كل_الدوال(); }
-    | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> {
-        إذا (مخرج_تنفيذي_لربط(النوع)) { أرجع نطاق_تحسين_مسير.ما_يبلغه_البدء(); };
-        أرجع نطاق_تحسين_مسير.كل_الدوال();
-    };
+    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع صواب; }
+    | طلب_تجميع_مترجم.توسيع(_) -> { أرجع صواب; }
+    | طلب_تجميع_مترجم.تفسير(_, _, _, _, _) -> { أرجع صواب; }
+    | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع خطأ; }
+    | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> { أرجع مخرج_تنفيذي_لربط(النوع); };
 }
 
 // Whether this compiler contains the provider at all. The native provider is
@@ -1562,19 +1556,24 @@
     //      then its ownership is finalized (أتمم_ملكية_مسير_مخفض: drop
     //      elaboration from the initialization dataflow, then ownership
     //      glue), so nothing below receives unchecked or unfinalized MSIR;
-    //   1. the finalized program is verified (the canonical verifier, which
-    //      rejects any ownership operation left);
-    //   2. the target's facts in run-time code are folded
+    //   1. `sultanc test`'s harness becomes the entry;
+    //   2. the target's facts in run-time code are folded in every function
     //      (target_folding.sn): the type facts of std.meta.reflect, and the
     //      compile_error and comptime_budget calls removed (the compile-time
     //      work itself was the type checker's, so the lowered program holds
     //      its constants and the instances of functions with compile-time
     //      parameters already);
-    //   3. a program that folding changed is verified again, whole;
+    //   3. for `check`, `run` and an executable, the functions, globals,
+    //      static environments and tables the entry does not reach are
+    //      erased (global_dead_code_elimination.sn, LLVM's GlobalDCE), and
+    //      what is left is verified (the canonical verifier, which rejects
+    //      any ownership operation left);
     //   4. the one optimization pipeline (msir/passes/pass_builder_pipelines.sn)
-    //      runs at the request's level (-O0: no pass);
+    //      runs at the request's level (-O0: no pass), and above -O0 what
+    //      its inlining left unreached is erased as in 3;
     //   5. the functions it changed are verified, with the program-level
-    //      facts and their callers (the rest is unchanged since 1 or 3);
+    //      facts and their callers (the rest is unchanged since 3; every
+    //      function when 4 erased anything);
     //   6. it is handed to `check`, the interpreter or code generation.
     // `check` keeps no function, so it stops after 3.
     طابق تحقق_برنامج_مسير_أولي(&الحمولة_المخفضة.المسير, &الحمولة_المخفضة.الأنواع) مع
@@ -1618,11 +1617,6 @@
         أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_مسير(التشخيصات));
     }
     | اختياري.لا_شيء -> { };
-    طابق تحقق_مسير_التجميع(&الحمولة_المخفضة.المسير, &الحمولة_المخفضة.الأنواع) مع
-    | اختياري.موجود(التشخيصات) -> {
-        أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
-    }
-    | اختياري.لا_شيء -> { };
 
     ليكن مسير_وقت_الترجمة: متغير برنامج_مسير;
     ليكن أنواع_وقت_الترجمة: متغير سجل_أنواع;
@@ -1640,7 +1634,8 @@
 
     // `sultanc test`: the discovered tests are validated against what was
     // lowered from them and the program's entry becomes the synthesized
-    // harness (test_mode/harness.sn), verified like everything lowered.
+    // harness (test_mode/harness.sn), before the erasure below, which keeps
+    // what the harness reaches.
     ليكن أسماء_الاختبارات: متغير متجه نص = [];
     ليكن مواقع_الاختبارات: متغير متجه نص = [];
     إذا (طلب_اختبار_مترجم(&الطلب)) {
@@ -1667,20 +1662,17 @@
                 ف_اختبار := ف_اختبار + 1;
             }
         };
-        طابق تحقق_مسير_التجميع(&مسير_وقت_الترجمة, &أنواع_وقت_الترجمة) مع
-        | اختياري.موجود(التشخيصات) -> {
-            أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
-        }
-        | اختياري.لا_شيء -> { };
     };
-    // The target's facts in run-time code (driver/target_folding.sn); the
-    // compile-time work itself was the type checker's, before lowering.
-    ليكن عدلها_وقت_الترجمة: متغير منطقي = خطأ;
+    // The target's facts in run-time code (driver/target_folding.sn), in
+    // every function the program defines, reached or not, before the
+    // erasure below: a size the target cannot answer is an error in the
+    // source wherever it is written. The compile-time work itself was the
+    // type checker's, before lowering. The first verification below covers
+    // what folding changed.
     طابق أتمم_حقائق_الهدف_مسير(
         &متغير مسير_وقت_الترجمة,
         &أنواع_وقت_الترجمة,
-        الهدف_المحدد.المعرف,
-        &متغير عدلها_وقت_الترجمة
+        الهدف_المحدد.المعرف
     ) مع
     | اختياري.موجود(السبب) -> {
         ليكن التشخيص: متغير تشخيص = ابدأ_تشخيصا(
@@ -1694,14 +1686,18 @@
         );
     }
     | اختياري.لا_شيء -> { };
-
-    إذا (عدلها_وقت_الترجمة) {
-        طابق تحقق_مسير_التجميع(&مسير_وقت_الترجمة, &أنواع_وقت_الترجمة) مع
-        | اختياري.موجود(التشخيصات) -> {
-            أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
-        }
-        | اختياري.لا_شيء -> { };
+    // What the entry does not reach is erased before anything verifies,
+    // optimizes or emits it (global_dead_code_elimination.sn).
+    إذا (يحذف_القيم_العامة_الميتة_لطلب(&الطلب)) {
+        ليكن _المحذوفة: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
+            &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+        );
     };
+    طابق تحقق_مسير_التجميع(&مسير_وقت_الترجمة, &أنواع_وقت_الترجمة) مع
+    | اختياري.موجود(التشخيصات) -> {
+        أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
+    }
+    | اختياري.لا_شيء -> { };
 
     طابق الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { }
@@ -1722,10 +1718,10 @@
         // The checks of 64-bit and narrower arithmetic return (T, bool)
         // pairs (LLVM's overflow intrinsics): their Types first.
         سجل_أزواج_التجاوز_مسير(&متغير أنواع_وقت_الترجمة);
-        ليكن المفحوصة: متجه منطقي;
+        ليكن المفحوصة: متغير متجه منطقي;
         طابق أضف_فحوص_التشغيل_مسير(
             &متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &مصادر_وقت_الترجمة, &أصول_وقت_الترجمة,
-            نطاق_تحسين_طلب(&الطلب), للتنفيذي
+            للتنفيذي
         ) مع
         | نتيجة_فحوص_تشغيل_مسير.أضيفت(المتغيرة_بالفحوص) -> { المفحوصة := المتغيرة_بالفحوص; }
         | نتيجة_فحوص_تشغيل_مسير.أخفقت -> { أرجع نتيجة_خطأ_سياق_تجميع(); };
@@ -1741,15 +1737,31 @@
         // The pipeline answers which functions it changed: only those (and
         // the program-level facts) are verified again.
         ليكن يلون_الإطارات: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && طلب_بالخلفية_الأصلية(&الطلب);
+        ليكن يحذف_بعد_التحسين: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && يحذف_القيم_العامة_الميتة_لطلب(&الطلب);
         ليكن المتغيرة: متغير متجه منطقي = حسن_برنامج_مسير(
             &متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة,
-            نطاق_تحسين_طلب(&الطلب), مستوى_المسار
+            مستوى_المسار
         );
+        // Above -O0 the inlining may leave functions no call reaches: they
+        // are erased, as LLVM runs GlobalDCE after its inliner
+        // (llvm/lib/Passes/PassBuilderPipelines.cpp,
+        // buildModuleSimplificationPipeline). The erasure renumbers the
+        // global values after each erased one, so all are verified again.
+        إذا (يحذف_بعد_التحسين) {
+            ليكن بعد_التحسين: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
+                &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+            );
+            إذا (بعد_التحسين.حذف) {
+                المتغيرة := دوال_محسنة_مسير(&مسير_وقت_الترجمة);
+                المفحوصة := انقل_قناع_دوال_مسير(&المفحوصة, &بعد_التحسين.الدوال);
+                بالصورة := انقل_قناع_دوال_مسير(&بالصورة, &بعد_التحسين.الدوال);
+            };
+        };
         // Native frames: slots whose lifetimes never meet share one
         // (msir/transformations/scalar/stack_coloring.sn), after every pass
         // that reads slots.
         إذا (يلون_الإطارات) {
-            ليكن المحسنة_للتلوين: متجه منطقي = دوال_محسنة_مسير(&مسير_وقت_الترجمة, نطاق_تحسين_طلب(&الطلب));
+            ليكن المحسنة_للتلوين: متجه منطقي = دوال_محسنة_مسير(&مسير_وقت_الترجمة);
             ليكن الملونة: متجه منطقي = لون_مواضع_برنامج_مسير(
                 &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة, &المحسنة_للتلوين
             );
@@ -2195,7 +2207,6 @@
                             سياسة_تموضع_شفرة_إل_إل_في_إم.افتراضية(),
                             نص_الوحدة_مطلوب,
                             خطأ,
-                            خطأ,
                             نص_التجميع
                         );
                     طابق نتيجة_الخلفية مع
@@ -2346,7 +2357,6 @@
                         &هدف_الخلفية,
                         &متغير سجل_التخطيط,
                         دالة_الدخول,
-                        مخرج_تنفيذي_لربط(نوع_المخرج),
                         مخرج_مستقل_الموضع_لربط(نوع_المخرج),
                         متغيرات_كاملة_لمستوى(مستوى_التحسين)
                     ) مع
@@ -2380,7 +2390,6 @@
                             ),
                             خطأ,
                             بدء_عملية_ذاتي_لربط(نوع_المخرج, &هدف_الخلفية),
-                            مخرج_تنفيذي_لربط(نوع_المخرج),
                             خطأ
                         );
                     طابق نتيجة_الخلفية مع

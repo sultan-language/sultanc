@@ -1,6 +1,5 @@
 // TLS certificate validation: handshake_failure; rejects malformed DER input.
 import std.io.println;
-import std.text.number;
 import std.tls.x509;
 
 

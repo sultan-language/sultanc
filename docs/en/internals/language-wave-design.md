@@ -1135,8 +1135,8 @@ trait table of (Shape, Circle)                       read-only data, one per (tr
 The data address is read with `استخراج_حقل` at index 0. Drop elaboration (`compiler/ssf/drop_elaboration.sn`)
 destroys a `box dyn T` by calling entry 0, then freeing the storage with the size and alignment where the
 allocator takes them. The verifier (`compiler/msir/intermediate_representation/verifier.sn`) checks table and entry indices, the
-trait of the value and the call's signature; the output policy (`compiler/msir/intermediate_representation/module.sn`,
-`دوال_مسير_مطلوبة_لمخرج`) treats functions named by a reachable table as reachable;
+trait of the value and the call's signature; global dead code elimination (`compiler/msir/transformations/interprocedural/global_dead_code_elimination.sn`)
+keeps a table a live function makes a `dyn` value with, and the functions that table names;
 `compiler/msir/intermediate_representation/assembly_writer.sn` prints both additions; the inliner may turn a call through a known table into
 a direct call.
 

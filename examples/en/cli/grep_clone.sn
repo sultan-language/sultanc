@@ -2,8 +2,6 @@
 import std.io.println;
 import std.process.argument_count;
 import std.process.argument;
-import std.text.number;
-import std.text.transform;
 import std.text.search;
 
 def read_input(default: string): string {

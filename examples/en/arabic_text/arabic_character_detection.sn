@@ -1,6 +1,5 @@
 // Detecting Arabic letters in UTF-8 text by their lead bytes 0xD8 and 0xD9.
 import std.io.println;
-import std.text.number;
 
 def has_arabic(text: &string): bool {
     let i: mutable int = 0;

@@ -1,6 +1,5 @@
 // Synchronization primitive: once_init.
 import std.io.println;
-import std.text.number;
 import std.sync.once;
 
 def report(): unit { println("initialize once"); }

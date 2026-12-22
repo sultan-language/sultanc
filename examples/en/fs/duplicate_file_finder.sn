@@ -1,13 +1,8 @@
 // Finding duplicate files: two files whose contents are equal are reported as duplicates.
 import std.io.println;
-import std.text.number;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.fs.metadata;
-import std.fs.walk;
-import std.fs.path;
-import std.text.transform;
 import std.text.compare;
 
 def main(): int {

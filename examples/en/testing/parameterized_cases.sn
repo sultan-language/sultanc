@@ -1,6 +1,5 @@
 // Self-checking example: parameterized_cases.
 import std.io.println;
-import std.text.number;
 import std.debug.assert;
 
 def sum_to(n: int): int { let i: mutable int = 1; let sum: mutable int = 0; while (i <= n) { sum := sum + i; i := i + 1; }; return sum; }

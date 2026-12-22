@@ -1,6 +1,5 @@
 // OS thread example: many_threads.
 import std.io.println;
-import std.text.number;
 import std.thread.thread;
 
 def worker(): unit { println("worker running"); }

@@ -13,7 +13,7 @@ def main(): int {
     match write_file(&path, &tasks) with
     | result.ok(_) -> { }
     | result.err(_) -> { return 1; };
-    let count: mutable int = 0;
+    let count: mutable int;
     match read_file(&path) with
     | result.ok(text) -> {
         let lines: vector string = split(&text, &"\n");

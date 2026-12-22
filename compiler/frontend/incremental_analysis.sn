@@ -1832,9 +1832,11 @@
     | ناتج_مرحلة_واجهة.مرفوضة(_) -> { أرجع ناتج_طلب_مرحلي.كامل(); };
     إذا (هل_واجهة_ملغاة(الإلغاء)) { أرجع ناتج_طلب_مرحلي.مكتمل(نتيجة_بناء_واجهة_قابلة_للإلغاء.ملغاة()); };
     // A module a kept state holds that the roots no longer reach would not be
-    // in a full analysis. std's implicit modules count as roots.
+    // in a full analysis. std's implicit modules a full analysis of this
+    // program loads count as roots (a tooling request's: no runtime module,
+    // and std.fmt only when a module derives Debug).
     ليكن معرفات_الجذور: متغير متجه معرف_وحدة = [];
-    ليكن مفاتيح_ضمنية: متجه مفتاح_وحدة_مقنن = مفاتيح_جذور_المكتبة_الضمنية(البيئة);
+    ليكن مفاتيح_ضمنية: متجه مفتاح_وحدة_مقنن = مفاتيح_جذور_المكتبة_الضمنية(البيئة, &الحالة, صواب);
     ف := 0;
     طالما (ف < (الطول(مفاتيح_ضمنية) مثل طبيعي)) {
         طابق معرف_وحدة_لمفتاح(&الحالة, &مفاتيح_ضمنية[ف]) مع

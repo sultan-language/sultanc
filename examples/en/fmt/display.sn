@@ -35,10 +35,10 @@ def money(m: Money): fmt_arg {
 def main(): int {
     let price: Money = { cents: 1250, currency: Currency.Riyal() };
     let tip: Money = { cents: 305, currency: Currency.Dollar() };
-    let r1: result uint, fmt_error = println_fmt("price: {}", [money(price)]);
-    let r2: result uint, fmt_error = println_fmt("[{0:>12}] [{0:<12}]", [money(price)]);
-    let r3: result uint, fmt_error = println_fmt("{:?}", [money(price)]);
+    let _r1: result uint, fmt_error = println_fmt("price: {}", [money(price)]);
+    let _r2: result uint, fmt_error = println_fmt("[{0:>12}] [{0:<12}]", [money(price)]);
+    let _r3: result uint, fmt_error = println_fmt("{:?}", [money(price)]);
     let both: vector fmt_arg = [money(price), money(tip)];
-    let r4: result uint, fmt_error = println_fmt("{:#?}", [fmt_arg.list(&both)]);
+    let _r4: result uint, fmt_error = println_fmt("{:#?}", [fmt_arg.list(&both)]);
     return 0;
 }

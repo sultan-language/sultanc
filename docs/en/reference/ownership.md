@@ -259,6 +259,10 @@ lifetime of the result one of the parameters':
   reference's (`def get(self: &Self, key: &int): &int`);
 - otherwise an elided lifetime in the result is `SULTANC-LIFETIME-MISSING`: name it.
 
+A view (`[] T`) is a borrow whose lifetime is always elided: in the result it takes the receiver's lifetime, or the
+parameters' one lifetime, by the same rules (`def rest(self: &Self): [] u8`). With neither, nothing can be written on
+it, and every parameter stays linked to the result.
+
 The lifetimes say which arguments a call's result borrows from. A parameter none of whose lifetimes is the
 result's lends it nothing, so that argument may go out of scope while the result is still used:
 
@@ -578,8 +582,9 @@ has capacity 4 in every backend.
   selection"), and wasm32 and LLVM use the same guarded realloc. It writes its first argument, a mutable place, as
   append does, and the ownership analysis checks it as a write.
 - `std.collections.vector` builds on them: `with_capacity`,
-  `reserve` (when it grows, it grows to at least twice the capacity, so
-  repeated reserves stay amortized) and `shrink_to_fit` (the elements move in order into a buffer of
+  `reserve` (when it grows, it doubles the capacity, from 1 when there is none, until the elements fit: the
+  capacities appends reach, so repeated reserves stay amortized and a vector reserved up front gets the buffer its
+  appends would have grown to, in one reallocation) and `shrink_to_fit` (the elements move in order into a buffer of
   exactly their count, and an empty vector releases its buffer).
 
 The interpreter keeps the same capacity in each buffer (`مخزن_مفسر.السعة`): the growth policy's capacity when a

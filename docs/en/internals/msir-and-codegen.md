@@ -32,6 +32,9 @@ initial MSIR  -->  structural verification
 drop elaboration + ownership glue   (ownership-analysis.md)
   |
   v
+global dead code elimination
+  |
+  v
 runtime checks
   |
   v
@@ -88,6 +91,37 @@ LLVM takes the same level for its own `default<On>` pass pipeline and its code g
 Native backend keeps every source variable readable at `-O0` (`متغيرات_كاملة_لمستوى`). The
 compiler builds itself at an explicit `-O2`, so its bytes, the seed and the self-host fixpoint do
 not depend on the default.
+
+### Global dead code elimination
+
+For `check`, `run` and an executable, the functions, globals, static closure environments and `dyn`
+tables the program entry does not reach are erased before the program is first verified, and again
+after the pipeline's inlining above `-O0`
+(`compiler/msir/transformations/interprocedural/global_dead_code_elimination.sn`). It follows LLVM's
+GlobalDCE (`llvm/lib/Transforms/IPO/GlobalDCE.cpp`), which LLVM also runs after its inliner
+(`llvm/lib/Passes/PassBuilderPipelines.cpp`). The tables are LLVM's vtables, and a static
+environment is a global the program defines for a closure that captures nothing:
+
+- The roots are the entry and the functions the program's facts name: the process exit, the
+  allocation providers and counters, the runtime-check and stack-overflow reports, the task context
+  switch, the caller-context capture, the interpreter's frame query and the module initializer.
+- A live function makes live what it calls, the function constants it holds, the closures it builds
+  with their destructors and, for a closure that captures nothing, its static environment, the
+  globals it addresses, and the tables of the `dyn` values it makes.
+- A live global makes live the functions its initializer names; a live table its drop function and
+  its methods; a live static environment its function and destructor.
+- Everything else is erased. Functions, globals and tables are referred to by position, so those
+  after an erased one are renumbered. Their Value and Block IDs, every call, constant, closure, kernel
+  selector, global place and `dyn` construction that names them, the program's facts and the debug
+  contract are rewritten. The data identities of static environments and tables follow from the
+  counts.
+
+The test harness becomes the entry before the first erasure, so that the erasure keeps what it runs.
+The target's facts (`size_of`, `align_of`, `field_count`, `constructor_count`) are folded in every
+function before the first erasure (`compiler/driver/target_folding.sn`), so a size the target cannot
+answer is reported wherever it is written, reached or not. Objects and shared libraries keep
+everything, as LLVM keeps every definition that is not discardable. Every backend and the
+interpreter then compile everything they receive.
 
 ## MSIR text form
 
@@ -356,10 +390,9 @@ Several rules follow from sharing one verifier between consumers.
   and recorded by the driver in the link plan together with the compiler's registered host
   target. The link applies it only to outputs for that host target
   (`compiler/link/dependency/llvm.sn`).
-- Which functions an output defines is one MSIR policy shared by both backends
-  (`compiler/msir/intermediate_representation/module.sn`, `دوال_مسير_مطلوبة_لمخرج`). An executable keeps only what its
-  entry and startup roots reach; objects, shared libraries, relocatable objects and target modules
-  keep every function.
+- Which functions an output defines is decided in MSIR, before any backend: the program of an
+  executable holds only what its entry and roots reach (Global dead code elimination, above);
+  objects, shared libraries, relocatable objects and target modules keep everything.
 
 ## What MSIR owns
 
@@ -735,8 +768,14 @@ function's (LLVM's `tailrecurse` block and its PHIs); the entry jumps there with
 each such call with its arguments. The loop it makes is then rotated and hoisted from like any
 other. As LLVM marks a call a tail call only when no stack slot of the caller reaches it, a function
 with a stack slot is left alone, and so is a call whose result feeds anything but the return
-(`n * f(n - 1)`, LLVM's accumulator case). The test is
-`tests/*/language/optimization/tail_call_loop.sn`.
+(`n * f(n - 1)`, LLVM's accumulator case). A parameter of a structure or array type (a slice, a
+tuple, a record, an enum) becomes an aggregate block parameter. The interpreter and the native
+backends hold an aggregate by the address of its storage, which the instruction that made it writes
+again on the next iteration, so, as LLVM's code generator gives a PHI its own storage, an aggregate
+block parameter has storage of its own and receives its argument's bytes: the interpreter and the
+WebAssembly backend copy them on the edge, x86-64 and ARM64 at the block's start, each through a
+temporary slot when the block has more than one aggregate parameter. The tests are
+`tests/*/language/optimization/tail_call_loop.sn` and `tests/*/language/patterns/rest_patterns.sn`.
 
 ### Dead allocation removal
 
@@ -1060,6 +1099,40 @@ and a move of a register onto itself encodes nothing. A bit test is one TBZ or T
 already laid out within its 32 KiB reach, else TST and B.EQ or B.NE (B.cond reaches 1 MiB, like
 every other branch the encoder makes). The object check `تحقق_أنماط_التحسين` looks for `cmp #0` then
 B.cond, CBZ/CBNZ and the bit test.
+
+### Tail duplication of jump-table blocks
+
+Above -O0, the last step of selected-code simplification on x86-64 and on ARM64 duplicates a block
+that ends in a jump table into each predecessor that leaves by one unconditional jump to it
+(`backend/codegen/tail_duplication.sn`). It follows LLVM's `TailDuplicator`
+(`llvm/lib/CodeGen/TailDuplicator.cpp`):
+
+- the block has at most 20 instructions (`tail-dup-indirect-size` in
+  `llvm/lib/CodeGen/CodeGenOptions.td`), no call and no return, is not the entry block and is not its
+  own successor;
+- the predecessor has that block as its only successor;
+- a duplicated block that no block reaches any more is removed.
+
+Each instruction handler of the interpreter ends with a jump back to its dispatch, so each handler gets
+its own indirect branch, which the processor predicts from that handler alone. The interpreter's run
+loop is written for it: the inner loop tests nothing per instruction, and an instruction that ends it
+leaves it at once.
+
+Selected code keeps block arguments as the edge moves of a jump until register allocation, where LLVM
+has removed its PHIs. So the predecessor keeps its jump, with its moves, to a copy of the block of its
+own placed right after it, and the encoders drop a jump to the next block. For the same reason
+LLVM's limit for blocks with many predecessors and successors, which exists for the PHI nodes
+duplication adds, does not apply. Each copy of a jump table has its own table, where LLVM's copies
+share one.
+
+The copies keep the virtual registers of the block they copy. LLVM gives each copied definition a new
+virtual register and merges them with PHIs, because its pass runs on SSA form; this pass runs right
+before allocation, where a virtual register may already be defined in several places (a block
+argument by each edge into its block), as in LLVM after `PHIElimination`
+(`llvm/lib/CodeGen/PHIElimination.cpp`). Afterwards the blocks are numbered again in their order,
+because the allocator's liveness reads a block's number as its position (`liveness.sn`); LLVM's
+`MachineFunction::RenumberBlocks` keeps its block numbers sequential, dense and in block order the
+same way.
 
 ### AArch64 constants
 
@@ -1646,9 +1719,14 @@ per-function working data is sized and reused deliberately.
   compressed arrays (offset plus flat) filled by a stable counting sort, the layout LLVM's
   linear-scan allocators use for start-ordered interval lists. Iteration order is the order of the
   start positions.
-- MSIR lowering scope exits (`اقصر_محليات_حالة_خفض`, `compiler/msir/codegen/code_generation_module.sn`) make
-  one private prefix copy of the locals table, and none when the table is already private and no
-  longer than the prefix.
+- MSIR lowering keeps one locals table per function (`حالة_خفض_دالة.المحليات`,
+  `compiler/msir/codegen/code_generation_module.sn`) with an undo log (`سجل_المحليات`), as a scoped
+  symbol table does. A branch, a loop, a match arm or a pattern alternative marks the state
+  (`علّم_حالة_خفض`) and returns to the mark when it ends (`ارجع_إلى_علامة_خفض`), and a scope exit
+  removes its locals from the end (`اقصر_محليات_حالة_خفض`), so control flow costs the changes it makes
+  and not the size of the table. When a single branch goes on after the others end, its changes are
+  redone from the mark (`احفظ_فرعا_وارجع_خفض`, `أعد_فرعا_خفض`). A match expression, lowered after its
+  statement, works on the one independent copy of the state (`لقطة_حالة_خفض`).
 
 ## Object emission
 

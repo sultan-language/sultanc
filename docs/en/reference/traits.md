@@ -535,6 +535,17 @@ For a generic type each derived impl takes the type's parameters, each bounded b
 unit before names are bound (`compiler/frontend/annotations/derive.sn`), and checked and analyzed as written
 impls are: a diagnostic about one is at the trait's name in the derive list. A derived `Clone` reads its
 members through `&Self` and never moves out of it; it calls each member's `clone`.
+
+`Display` and `Debug` are declared by std.fmt (`library/alloc/fmt/fmt.sn`), which joins a program only
+through an import, or when one of its modules derives `Debug`: the derived impl calls the impls std.fmt
+holds for the built-in types, as Rust's derive writes `::core::fmt` paths. Unlike `Copy` or `Eq`, they are
+not names of every module: a module that names `Display` or `Debug` imports `std.fmt.fmt` itself, as a
+Rust module imports `std::fmt::Display`, and another module's import does not bring them
+(`SULTANC-BOUND-UNKNOWN-TRAIT` for a bound). A module that only derives `Debug` imports nothing: the
+derived impl names the trait by its place in std.fmt, as `::core::fmt::Debug` does in Rust. Tests:
+`tests/{ar,en}/language/derive/derive_debug_without_import.sn` and
+`tests/{ar,en}/language/traits/reject_display_without_import.sn`.
+
 ## Comparison traits
 
 ```sultan

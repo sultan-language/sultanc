@@ -1,6 +1,5 @@
 // Compute a SHA-256 content fingerprint, without touching disk.
 import std.io.println;
-import std.text.number;
 import std.crypto.sha256;
 import std.encoding.hex;
 import std.text.from_bytes;

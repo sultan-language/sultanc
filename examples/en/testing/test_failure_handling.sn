@@ -1,6 +1,5 @@
 // Self-checking example: test_failure_handling.
 import std.io.println;
-import std.text.number;
 import std.debug.assert;
 
 def parse_positive(n: int): result int, int { if (n < 0) { return result.err(1); }; return result.ok(n); }

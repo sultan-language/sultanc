@@ -185,7 +185,7 @@ def accepted(program: &برنامج_مسير, types: &سجل_أنواع): bool {
 def optimized(program: &mutable برنامج_مسير, types: &سجل_أنواع): bool {
     let debug: mutable بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
     let changed: vector bool = حسن_برنامج_مسير(
-        program, types, &mutable debug, نطاق_تحسين_مسير.كل_الدوال(), مستوى_تحسين_مسير.افتراضي()
+        program, types, &mutable debug, مستوى_تحسين_مسير.افتراضي()
     );
     return length(changed) == length((*program).الدوال) && accepted(program, types);
 }

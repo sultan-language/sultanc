@@ -1,6 +1,5 @@
 // Removing Arabic diacritics: strip the fatha, sukun and tanwin from a word.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

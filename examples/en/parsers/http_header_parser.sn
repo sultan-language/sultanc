@@ -1,6 +1,5 @@
 // Parsing an HTTP header line: split it at ": " into a name and a value.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

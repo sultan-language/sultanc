@@ -1,7 +1,6 @@
 // JSON to CSV: read a string and a number from a JSON object, write them as a CSV row under
 // a header and check that the CSV parses.
 import std.io.println;
-import std.text.number;
 import std.json.parse;
 import std.json.value;
 import std.csv.csv;
@@ -9,8 +8,8 @@ import std.text.transform;
 
 def main(): int {
     let source: string = "{\"name\":\"Ali\",\"age\":31}";
-    let name: mutable string = "";
-    let age: mutable string = "";
+    let name: mutable string;
+    let age: mutable string;
     match parse_json(&source) with
     | result.err(_) -> { return 1; }
     | result.ok(doc) -> {

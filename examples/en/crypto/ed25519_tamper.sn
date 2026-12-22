@@ -1,6 +1,5 @@
 // Ed25519 signature verification rejects modified messages.
 import std.io.println;
-import std.text.number;
 import std.crypto.ed25519;
 import std.text.from_bytes;
 

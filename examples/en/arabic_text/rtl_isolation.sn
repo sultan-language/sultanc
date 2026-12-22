@@ -1,7 +1,6 @@
 // Isolating mixed Arabic and Latin text with Unicode direction marks so it displays in the
 // right order inside other text.
 import std.io.println;
-import std.text.number;
 import std.text.bidi;
 
 def main(): int {

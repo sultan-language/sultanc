@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/ar/language/traits/reject_display_without_import.sn
+// Display is a name of std.fmt, not of every module: another module's import
+// of std.fmt (modules/fmt_user.sn) does not bring it here. Rust rejects
+// `T: Display` without `use std::fmt::Display` (E0405), as it does
+// `T: Debug` (E0404).
+import "modules/fmt_user.sn";
+
+def shown_twice<T: Display>(x: &T): int { return 0; }
+
+def main(): int { return shown(); }

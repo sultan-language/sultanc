@@ -58,8 +58,8 @@ The target, the optimization level, the request and the command line set the opt
 | `feature` | `ميزة` | each `--cfg 'feature="name"'`; Supax passes the package's enabled features this way |
 | any other name | as written | each `--cfg NAME` or `--cfg 'NAME="value"'` |
 
-`sultanc run` without `-O` optimizes as with `-O2` ([the `sultanc` command](command-line.md)), so
-`debug_assertions` is not set there unless `-O0` is given.
+`sultanc run` without `-O` optimizes nothing, as a build does ([the `sultanc` command](command-line.md)), so
+`debug_assertions` is set there unless an `-O` above `-O0` is given.
 
 ### Architecture names
 

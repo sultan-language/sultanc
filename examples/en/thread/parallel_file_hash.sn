@@ -30,7 +30,7 @@ def main(): int {
     match spawn_value(fn(): int -> fingerprint()) with
     | result.ok(h) -> { worker := h; }
     | result.err(_) -> { return 2; };
-    let value: mutable int = -1;
+    let value: mutable int;
     match join_value(&mutable worker) with
     | option.some(n) -> { value := n; }
     | option.none -> { return 3; };

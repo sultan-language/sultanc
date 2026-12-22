@@ -89,21 +89,21 @@ def main(): int {
     if (calls_in(&program, 0) != 1) { return 1; };
     // بلا: nothing runs, nothing changes, the call stays.
     let none_changed: vector bool = حسن_برنامج_مسير(
-        &mutable program, &types, &mutable debug, نطاق_تحسين_مسير.كل_الدوال(), مستوى_تحسين_مسير.بلا()
+        &mutable program, &types, &mutable debug, مستوى_تحسين_مسير.بلا()
     );
     if (length(none_changed) != 2 || none_changed[0] || none_changed[1]) { return 2; };
     if (calls_in(&program, 0) != 1) { return 3; };
     if (!accepted(&program, &types)) { return 4; };
     // منخفض (-O1): locals are promoted and flow simplified, no call is inlined.
     let low_changed: vector bool = حسن_برنامج_مسير(
-        &mutable program, &types, &mutable debug, نطاق_تحسين_مسير.كل_الدوال(), مستوى_تحسين_مسير.منخفض()
+        &mutable program, &types, &mutable debug, مستوى_تحسين_مسير.منخفض()
     );
     if (length(low_changed) != 2) { return 9; };
     if (calls_in(&program, 0) != 1) { return 10; };
     if (!accepted(&program, &types)) { return 11; };
     // افتراضي: the callee is inlined and the caller reported changed.
     let changed: vector bool = حسن_برنامج_مسير(
-        &mutable program, &types, &mutable debug, نطاق_تحسين_مسير.كل_الدوال(), مستوى_تحسين_مسير.افتراضي()
+        &mutable program, &types, &mutable debug, مستوى_تحسين_مسير.افتراضي()
     );
     if (length(changed) != 2 || !changed[0]) { return 5; };
     if (calls_in(&program, 0) != 0) { return 6; };

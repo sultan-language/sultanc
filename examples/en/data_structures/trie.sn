@@ -1,7 +1,6 @@
 // A trie kept in a vector of nodes: follow child links from the root and check that the
 // last node ends a word.
 import std.io.println;
-import std.text.number;
 
 struct Node { terminal: bool, first: int, second: int }
 

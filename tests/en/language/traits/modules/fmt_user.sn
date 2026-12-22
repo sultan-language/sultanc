@@ -1,0 +1,4 @@
+// A module of reject_display_without_import.sn: it imports std.fmt.
+import std.fmt.fmt;
+
+public def shown(): int { return 0; }

@@ -11,7 +11,7 @@ def main(): int {
     log(&logger, log_level.info(), &starting);
     log(&logger, log_level.debug(), &detail);
     let file: string = "data.csv";
-    let w: result uint, fmt_error = log_fmt(&logger, log_level.warn(), "{} has {} rows, {:.1}% empty", [fmt_arg.text(&file), fmt_arg.int(1280), fmt_arg.f64(43.75)]);
+    let _w: result uint, fmt_error = log_fmt(&logger, log_level.warn(), "{} has {} rows, {:.1}% empty", [fmt_arg.text(&file), fmt_arg.int(1280), fmt_arg.f64(43.75)]);
     println("done");
     return 0;
 }

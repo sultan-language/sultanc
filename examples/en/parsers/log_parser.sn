@@ -1,6 +1,5 @@
 // Parsing a log line: split it at "|" into a level, a date and a message.
 import std.io.println;
-import std.text.number;
 import std.text.transform;
 
 def main(): int {

@@ -1,6 +1,5 @@
 // TLS certificate validation: cert_chain; rejects malformed DER input.
 import std.io.println;
-import std.text.number;
 import std.tls.x509;
 
 

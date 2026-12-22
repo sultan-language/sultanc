@@ -173,7 +173,11 @@
     نوع_الذات: اختياري معرف_رمز,
     // A blanket impl: TYPE is one of the impl's type parameters
     // (`impl<T> Show for T`), so the impl is a candidate for every type.
-    شامل: منطقي
+    شامل: منطقي,
+    // The language trait an impl a derive wrote implements
+    // (annotations/derive.sn): names inside it reach that trait as the
+    // derive wrote them, with or without an import.
+    المشتقة: اختياري معرف_رمز
 }
 
 // A type alias whose written type is a named type: the Symbol that type's
@@ -209,7 +213,11 @@
 عام بنية سمة_لغوية_أسماء {
     الموضع: طبيعي,
     الرمز: معرف_رمز,
-    الاسم: اختياري معرف_اسم
+    الاسم: اختياري معرف_اسم,
+    // Whether every module names it by الاسم (types/language_traits.sn,
+    // سمة_لغوية_بلا_استيراد); otherwise only a derived impl of it does
+    // (رمز_سمة_تنفيذ_مشتق).
+    بلا_استيراد: منطقي
 }
 
 // The Symbol of the language trait at الموضع, when the loaded modules
@@ -225,6 +233,44 @@
 
 // The language trait a bound names by الهوية without an import.
 عام عرف سمة_لغوية_بلا_استيراد_بهوية(السمات: &متجه سمة_لغوية_أسماء, الهوية: معرف_اسم): اختياري معرف_رمز {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا ((*السمات)[ف].بلا_استيراد) {
+            طابق (*السمات)[ف].الاسم مع
+            | اختياري.موجود(الاسم) -> {
+                إذا (معرفا_اسم_متساويان(الاسم, الهوية)) { أرجع اختياري.موجود((*السمات)[ف].الرمز); };
+            }
+            | اختياري.لا_شيء -> { };
+        };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The language trait a derived impl implements (رمز), when the impl names
+// it by الهوية: one of the names the compiler wrote it by.
+عام عرف سمة_لغوية_مشتقة_بهوية(
+    السمات: &متجه سمة_لغوية_أسماء,
+    الرمز: معرف_رمز,
+    الهوية: معرف_اسم
+): منطقي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*السمات) مثل طبيعي)) {
+        إذا (معرفا_رمز_متساويان((*السمات)[ف].الرمز, الرمز)) {
+            طابق (*السمات)[ف].الاسم مع
+            | اختياري.موجود(الاسم) -> {
+                إذا (معرفا_اسم_متساويان(الاسم, الهوية)) { أرجع صواب; };
+            }
+            | اختياري.لا_شيء -> { };
+        };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
+// The language trait one of whose names is الهوية, whether or not every
+// module names it so: the trait a derived impl's header names.
+عام عرف سمة_لغوية_مسماة_بهوية(السمات: &متجه سمة_لغوية_أسماء, الهوية: معرف_اسم): اختياري معرف_رمز {
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*السمات) مثل طبيعي)) {
         طابق (*السمات)[ف].الاسم مع

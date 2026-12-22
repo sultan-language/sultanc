@@ -1,6 +1,5 @@
 // A task scheduler: pick the task with the nearest due time.
 import std.io.println;
-import std.text.number;
 import std.text.compare;
 
 struct Task { label: string, due: int }

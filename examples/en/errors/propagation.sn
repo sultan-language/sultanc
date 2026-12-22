@@ -37,7 +37,7 @@ def main(): result int, Error {
     match first_written_port(&values) with
     | option.some(text) -> {
         let port: int = with_context(read_port(text), "أثناء بدء الخادم")?;
-        let ignored: result int, int = println(int_to_text(port));
+        let _ignored: result int, int = println(int_to_text(port));
     }
     | option.none -> { };
     return result.ok(0);

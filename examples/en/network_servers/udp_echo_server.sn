@@ -28,7 +28,7 @@ def main(): int {
         if (n != 3 || buf[0] != 65 as u8) { return 6; };
     }
     | result.err(_) -> { return 7; };
-    let done: result int, int = udp_close(sock);
+    let _done: result int, int = udp_close(sock);
     println("udp loopback");
     return 0;
 }

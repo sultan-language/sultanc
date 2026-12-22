@@ -1,7 +1,5 @@
 // Cleaning up a resource: a temporary file that was written is always removed afterwards.
 import std.io.println;
-import std.text.number;
-import std.fs.read_file;
 import std.fs.write_file;
 import std.fs.mutation;
 

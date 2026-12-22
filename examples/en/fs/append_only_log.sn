@@ -5,9 +5,6 @@ import std.text.number;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.fs.metadata;
-import std.fs.walk;
-import std.fs.path;
 import std.text.transform;
 
 def main(): int {
@@ -16,7 +13,7 @@ def main(): int {
     match write_file(&path, &first) with
     | result.err(_) -> { return 1; }
     | _ -> { };
-    let lines: mutable int = 0;
+    let lines: mutable int;
     match read_file(&path) with
     | result.ok(previous) -> {
         let next: string = "second\n";

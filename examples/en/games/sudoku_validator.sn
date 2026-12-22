@@ -1,6 +1,5 @@
 // Validating a Sudoku row: every digit from 1 to 9 must appear exactly once.
 import std.io.println;
-import std.text.number;
 
 def main(): int {
     let row: vector int = [5, 3, 4, 6, 7, 8, 9, 1, 2];

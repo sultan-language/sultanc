@@ -1,7 +1,6 @@
 // A cancellation flag in an atomic: store 1 with sequentially consistent ordering and read
 // it back.
 import std.io.println;
-import std.text.number;
 import std.sync.atomic;
 
 def main(): int {

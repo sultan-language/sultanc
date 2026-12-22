@@ -59,9 +59,9 @@ def main(): int {
     | result.err(_) -> { return 12; };
     if (length(received) != length(answer)) { return 13; };
     if (received[0] != answer[0]) { return 14; };
-    let closed1: result int, int = tcp_stream_close(server);
-    let closed2: result int, int = tcp_stream_close(client);
-    let closed3: result int, int = tcp_listener_close(listener);
+    let _closed1: result int, int = tcp_stream_close(server);
+    let _closed2: result int, int = tcp_stream_close(client);
+    let _closed3: result int, int = tcp_listener_close(listener);
     println(int_to_text(length(received)));
     return 0;
 }

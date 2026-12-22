@@ -4,7 +4,7 @@ import std.io.println;
 import std.text.number;
 
 def main(): int {
-    let free: mutable vector int = [0, 1, 2, 3];
+    let free: vector int = [0, 1, 2, 3];
     let allocated: mutable vector bool = [false, false, false, false];
     let slot: int = free[3];
     allocated[slot] := true;

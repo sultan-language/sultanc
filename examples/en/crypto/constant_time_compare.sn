@@ -1,7 +1,6 @@
 // Comparing secrets in constant time: OR together the XOR of every byte pair, so the time
 // taken does not depend on where the first difference is.
 import std.io.println;
-import std.text.number;
 import std.text.from_bytes;
 
 def equal_bytes(a: &vector u8, b: &vector u8): bool {

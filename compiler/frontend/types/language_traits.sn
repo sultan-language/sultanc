@@ -274,15 +274,19 @@
 
 // Whether every module names it without an import, in a bound, an impl's
 // header and a dot call: `Sized`, the bound every type parameter has, which
-// `?Sized` removes, `Copy` and `Clone`, which every type's values need, and
-// the auto traits `Send`, `Sync` and `Detached`, which function and `dyn`
-// types carry. A name the module declares or imports comes first.
 // `?Sized` removes; `Copy` and `Clone`, which every type's values need; the
-// comparison traits, Display and Debug (compiler-owned), Iterator and
-// IntoIterator, which `for … in` and the comparison operators stand for, and
-// the text iterators. The operator traits, Index and Step are named through
-// their module (std.ops, std.iter). A name the module declares or imports
-// comes first.
+// auto traits `Send`, `Sync` and `Detached`, which function and `dyn` types
+// carry; the comparison traits, Iterator and IntoIterator, which the
+// comparison operators and `for … in` stand for, and the text iterators;
+// Drop, Default, the call traits, and Hash and Hasher. Display and Debug
+// are not among them: as in Rust, whose prelude has the traits above but
+// of std.fmt only the Debug derive (library/core/src/prelude/v1.rs:13-55 at
+// bd0fb336), a module names them through an import of std.fmt. A derived
+// impl names its trait as the compiler wrote it, by its place in the
+// library, not by the module's names (names/name_resolution.sn,
+// رمز_سمة_تنفيذ_مشتق). The operator traits, Index and Step are named
+// through their module (std.ops, std.iter). A name the module declares or
+// imports comes first.
 عام عرف سمة_لغوية_بلا_استيراد(السمة: سمة_لغوية): منطقي {
     طابق السمة مع
     | سمة_لغوية.محدد_الحجم -> { أرجع صواب; }
@@ -295,8 +299,6 @@
     | سمة_لغوية.ترتيب -> { أرجع صواب; }
     | سمة_لغوية.تساوي_جزئي -> { أرجع صواب; }
     | سمة_لغوية.ترتيب_جزئي -> { أرجع صواب; }
-    | سمة_لغوية.عرض -> { أرجع صواب; }
-    | سمة_لغوية.تصحيح -> { أرجع صواب; }
     | سمة_لغوية.مكرر -> { أرجع صواب; }
     | سمة_لغوية.قابل_للتكرار -> { أرجع صواب; }
     | سمة_لغوية.نص_مكرر -> { أرجع صواب; }
@@ -400,6 +402,17 @@
         سمة_لغوية.تجزئة()
     ];
     أرجع الناتج;
+}
+
+// Whether a derive writes impls of it (سمات_قابلة_للاشتقاق).
+عام عرف سمة_لغوية_قابلة_للاشتقاق(السمة: سمة_لغوية): منطقي {
+    ليكن الكل: متجه سمة_لغوية = سمات_قابلة_للاشتقاق();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الكل) مثل طبيعي)) {
+        إذا (الكل[ف] == السمة) { أرجع صواب; };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
 }
 
 // The trait a binary operator on a type parameter needs once its traits

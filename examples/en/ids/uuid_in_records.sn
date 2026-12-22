@@ -1,6 +1,5 @@
 // Worked ids example: uuid_in_records.
 import std.io.println;
-import std.text.number;
 import std.uuid.uuid;
 
 struct Account { id: uuid, name: string }
