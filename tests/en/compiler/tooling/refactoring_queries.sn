@@ -1,24 +1,25 @@
 // اختبار: تشغيل
 // خروج: 42
 // نظير: tests/ar/compiler/tooling/refactoring_queries.sn
-// The read-only refactoring queries of compiler/frontend/tooling_queries.sn on
+// The read-only refactoring queries of compiler/sultanc_ide/src/tooling_queries.sn on
 // the canonical Frontend result: reference roles (with SSF moves), the same
 // Symbol through an English and an Arabic spelling, exact byte and UTF-16
 // ranges, rename conflicts, top-level symbols, declarations a false cfg removed,
 // inline-variable facts, the exact-found_range expression Type and extract function.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_queries;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.tooling_queries;
-import compiler.frontend.names.reference_queries;
-import compiler.frontend.names.extract_queries;
-import compiler.frontend.names.import_queries;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
-import compiler.source.span;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.navigation;
+import sultanc_ide.tooling_queries;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_span.names.identifiers;
+import sultanc_ide.names.tooling_queries;
+import sultanc_ide.names.reference_queries;
+import sultanc_ide.names.extract_queries;
+import sultanc_middle.names.import_queries;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
+import sultanc_span.span;
 import std.text.search;
 import std.text.substring;
 import std.text.compare;

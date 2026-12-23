@@ -1,0 +1,10 @@
+// Single compiler-facing version owner. This source is a development build:
+// لا_شيء, whose status the driver prints in the selected language (iSpeak
+// حالة_إصدار_تطويري). A release build replaces this module with one that
+// returns its version: the build driver's --release-version=VERSION
+// (./build.sh, tools/build/steps.sn) writes it and binds sultanc_driver.version to it
+// with --module-source, as the LLVM capability is bound.
+// Stage0 always compiles this source.
+عام عرف إصدار_السلطان(): اختياري نص {
+    أرجع اختياري.لا_شيء();
+}

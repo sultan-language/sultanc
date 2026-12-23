@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/loop_rotation.sn
-// تدوير الحلقات (compiler/msir/transformations/scalar/loop_rotation.sn): الحلقة
+// تدوير الحلقات (compiler/sultanc_msir_transform/src/scalar/loop_rotation.sn): الحلقة
 // التي يختبر رأسها ويخرج منها تُحوَّل لتختبر في أسفلها. عداد يُقرأ بعد الحلقة
 // (عبر مخرجها المخصص)، وحلقة تُدخَل من موضعين (فتنال كتلة دخول خاصة بها)،
 // وحلقتان متداخلتان، وخروج من وسط الحلقة، ورأس يضرب في اختباره ضربًا مفحوص

@@ -2,9 +2,9 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/bench/bench_lookup.sn
-import compiler.diagnostics.reason;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // A mixed-ID benchmark: direct typed message lookup in both locales.
 // Deliberately does not decode numeric IDs or render JSON; the checksum

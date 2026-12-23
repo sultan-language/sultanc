@@ -1,0 +1,7 @@
+// The root file of library/core/net: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings"). Addresses
+// are values and need neither the heap nor the OS, so they are core's
+// (core/src/net/mod.rs @834b3b6309a8); sockets are std's (std.net).
+
+module ip { ar: آيبي };
+module socket_address { ar: عنوان_مقبس };

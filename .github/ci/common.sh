@@ -5,6 +5,10 @@
 #   ci_step NAME CMD...     runs CMD in a log group, times it, and records
 #                           "NAME: ok|FAILED (exit N), M:SS" in the job summary
 #   ci_summary TEXT         appends a line to the job summary (or stdout)
+#   ci_fixpoint_stages OUT [OPTION...]
+#                           the self-host fixpoint of OUT/sultanc-s2, built with
+#                           ./build.sh OPTION...; leaves OUT/sultanc-s3, which
+#                           the current sources generate
 #   ci_report_tests         test results (build/tests-result.json) to the summary
 #
 # Outside GitHub Actions the groups are plain banners and the summary goes to
@@ -78,6 +82,31 @@ ci_step() { # name command...
     fi
 }
 
+# The self-host fixpoint, a three-stage build (LLVM, "3-Stage Non-Determinism",
+# llvm/docs/AdvancedBuilds.rst): a previous compiler builds S2, S2 builds S3,
+# S3 builds S4, and S3 must equal S4 byte for byte. S2 is the code the previous
+# compiler generates for the current sources, S3 the code they generate for
+# themselves. When S2 already equals S3, S4 is the same build again and is
+# left out.
+ci_fixpoint_stages() { # out option...
+    ci_fixpoint_out=$1
+    shift
+    ./build.sh "$@" --with="$ci_fixpoint_out/sultanc-s2" --rebuild
+    cp build/sultanc "$ci_fixpoint_out/sultanc-s3"
+    if cmp -s "$ci_fixpoint_out/sultanc-s2" "$ci_fixpoint_out/sultanc-s3"; then
+        echo "fixpoint: S2 == S3"
+        return
+    fi
+    echo "S2 and S3 differ (the previous compiler generates other code); S3 builds S4"
+    ./build.sh "$@" --with="$ci_fixpoint_out/sultanc-s3" --rebuild
+    cp build/sultanc "$ci_fixpoint_out/sultanc-s4"
+    cmp "$ci_fixpoint_out/sultanc-s3" "$ci_fixpoint_out/sultanc-s4" || {
+        echo "fixpoint failed: S3 and S4 differ" >&2
+        return 1
+    }
+    echo "fixpoint: S3 == S4"
+}
+
 ci_python() {
     if command -v python3 > /dev/null 2>&1; then
         python3 "$@"
@@ -94,6 +123,8 @@ ci_report_tests() {
 # is the suite's.
 ci_run_tests() { # compiler
     rm -f "$ci_root/build/tests-failures.txt"
+    # The compiler may come from another job: its packages are fetched here.
+    (cd "$ci_root" && ./build.sh packages)
     set +e
     SC=$1 bash "$ci_root/tools/tests/ci_run.sh"
     ci_tests_status=$?

@@ -9,7 +9,7 @@
 // call of the other file's compiled function (MSIR binds a C import's
 // extern to the compiled definition of its symbol), not a linker symbol.
 // struct pt from link.h is one record in the program: right.c's module
-// takes it from left.c's (compiler/jisr/shared.sn), and the frontend makes
+// takes it from left.c's (compiler/sultanc_jisr/src/units/shared.sn), and the frontend makes
 // it visible to every importer of either. This module also imports the
 // header: its prototypes call the same compiled functions, and a name the
 // header declares and a .c file defines is that one function.

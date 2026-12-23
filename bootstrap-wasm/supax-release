@@ -1,0 +1,15 @@
+# The released Supax that fetches the packages the compiler imports
+# (Supax.toml, Supax.lock) before the first build. bootstrap.c downloads the
+# archive of its host, checks its SHA-256 and takes only the package manager
+# from it (docs/en/internals/bootstrap.md, "Packages").
+#
+# To move to another release, change the address and the lines below it: the
+# hashes are those of its SHA256SUMS.txt.
+url https://github.com/sultan-language/sultanc/releases/download/0.1.2
+# host, archive, SHA-256. Windows on ARM64 runs the x86_64 program.
+x86_64-linux sultanc-0.1.2-x86_64-linux.tar.gz 11f034b581b39d586a40741bd50c12e58fb5d4615c8072e1be856ede25406348
+aarch64-linux-gnu sultanc-0.1.2-aarch64-linux-gnu.tar.gz 8962d8db8112d819a1c9dea61d3ec8398215681994be0d7e001d18aeb70b9ceb
+arm64-darwin sultanc-0.1.2-arm64-darwin.tar.gz 6cf1c355d6f415962fba961248394f939fcec486272d8c773c8a3787d8bd06d9
+x86_64-darwin sultanc-0.1.2-x86_64-darwin.tar.gz e970de9203a8a8be96c0945a5d98555f424b7d8d565742f61a0dfd51a5e28346
+x86_64-windows-msvc sultanc-0.1.2-x86_64-windows-msvc.zip 47bcca14635f322f8ccaeb2092e5a78746f4e877ffd11d6c6eecc301358e3677
+aarch64-windows-msvc sultanc-0.1.2-x86_64-windows-msvc.zip 47bcca14635f322f8ccaeb2092e5a78746f4e877ffd11d6c6eecc301358e3677

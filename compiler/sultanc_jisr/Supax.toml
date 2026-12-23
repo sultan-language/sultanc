@@ -1,0 +1,15 @@
+[package]
+name = "sultanc_jisr"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+data_encoding = "0.1.2"
+sultanc_error_codes = { path = "../sultanc_error_codes" }
+sultanc_errors = { path = "../sultanc_errors" }
+sultanc_lexer = { path = "../sultanc_lexer" }
+sultanc_span = { path = "../sultanc_span" }
+sultanc_target = { path = "../sultanc_target" }
+unicode_algorithms = "0.1.2"

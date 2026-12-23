@@ -13,8 +13,8 @@ CONSTRUCTION = PATTERN / "pattern_construction.sn"
 ANALYSIS = PATTERN / "pattern_analysis.sn"
 TYPE_VALIDATION = PATTERN / "type_validation.sn"
 TYPES = ROOT / "compiler/frontend/types"
-AST_PATTERNS = ROOT / "compiler/frontend/ast/patterns.sn"
-NAME_CONTEXT = ROOT / "compiler/frontend/names/name_context.sn"
+AST_PATTERNS = ROOT / "compiler/sultanc_ast/src/patterns.sn"
+NAME_CONTEXT = ROOT / "compiler/sultanc_middle/src/names/name_context.sn"
 
 
 def read(path: Path) -> str:
@@ -122,7 +122,7 @@ def main() -> int:
                 )
             if path == TYPE_VALIDATION and target.endswith("/types/type_registry.sn"):
                 problems.append(
-                    "compiler/frontend/pattern/type_validation.sn: private Type registry import forbidden; "
+                    "compiler/sultanc_pattern_analysis/src/type_validation.sn: private Type registry import forbidden; "
                     "consume public Type semantic queries"
                 )
 
@@ -143,7 +143,7 @@ def main() -> int:
     type_validation_code = codes[TYPE_VALIDATION]
     for token in (".الأنواع", ".المسماة"):
         if token in type_validation_code:
-            problems.append(f"compiler/frontend/pattern/type_validation.sn: Type private state accessed via {token!r}")
+            problems.append(f"compiler/sultanc_pattern_analysis/src/type_validation.sn: Type private state accessed via {token!r}")
     for query in (
         "معرف_نوع_دلالي_صالح",
         "عدد_عناصر_صف_دلالي",
@@ -158,7 +158,7 @@ def main() -> int:
     ):
         if f"{query}(" not in type_validation_code:
             problems.append(
-                f"compiler/frontend/pattern/type_validation.sn: canonical Type query not consumed: {query}"
+                f"compiler/sultanc_pattern_analysis/src/type_validation.sn: canonical Type query not consumed: {query}"
             )
     for hardcoded in (
         "هوية_منشئ_نوع.اختيار_لا_شيء",
@@ -168,7 +168,7 @@ def main() -> int:
     ):
         if hardcoded in type_validation_code:
             problems.append(
-                f"compiler/frontend/pattern/type_validation.sn: builtin constructor special-case forbidden: {hardcoded}"
+                f"compiler/sultanc_pattern_analysis/src/type_validation.sn: builtin constructor special-case forbidden: {hardcoded}"
             )
 
     # Name owns normalization and lookup. Pattern may only consume canonical identity APIs.
@@ -179,13 +179,13 @@ def main() -> int:
         if token in all_code:
             problems.append(f"compiler/frontend/pattern: Name private state accessed via {token!r}")
     if "قنن_اسما_مصدريا" not in codes[CONSTRUCTION]:
-        problems.append("compiler/frontend/pattern/pattern_construction.sn: canonical Name identity contract not consumed")
+        problems.append("compiler/sultanc_pattern_analysis/src/pattern_construction.sn: canonical Name identity contract not consumed")
     public_name_contract = re.findall(
         r"(?<!\w)عام\s+عرف\s+قنن_اسما_مصدريا\s*\(", code_only(read(NAME_CONTEXT))
     )
     if len(public_name_contract) != 1:
         problems.append(
-            "compiler/frontend/names/name_context.sn: Pattern requires exactly one public canonical source-name identity query"
+            "compiler/sultanc_middle/src/names/name_context.sn: Pattern requires exactly one public canonical source-name identity query"
         )
 
     # Representation separation: AST is consumed only at the construction boundary.
@@ -193,17 +193,17 @@ def main() -> int:
         if "/ast/" in texts[path] or "../frontend/ast/" in texts[path]:
             problems.append(f"{path.relative_to(ROOT)}: semantic Pattern owner depends on AST representation")
     if "../ast/patterns.sn" not in texts[CONSTRUCTION]:
-        problems.append("compiler/frontend/pattern/pattern_construction.sn: AST-to-semantic boundary missing")
+        problems.append("compiler/sultanc_pattern_analysis/src/pattern_construction.sn: AST-to-semantic boundary missing")
 
     # Source owns bytes/text; semantic Pattern records hold only spans and canonical IDs.
     if "source/source.sn" in texts[MODEL] or re.search(r"(?<!\w)مصدر(?!\w)", codes[MODEL]):
-        problems.append("compiler/frontend/pattern/pattern_model.sn: semantic Pattern model must not own Source objects")
+        problems.append("compiler/sultanc_middle/src/patterns/pattern_model.sn: semantic Pattern model must not own Source objects")
     model_code = codes[MODEL]
     for field in ("الاسم: معرف_اسم", "نطاق_الاسم: نطاق", "النمط: معرف_نمط", "النطاق: نطاق"):
         if field not in model_code:
-            problems.append(f"compiler/frontend/pattern/pattern_model.sn: coherent record-field semantic member missing: {field}")
+            problems.append(f"compiler/sultanc_middle/src/patterns/pattern_model.sn: coherent record-field semantic member missing: {field}")
     if "سجل من (نطاق, متجه حقل_نمط_دلالي)" not in model_code:
-        problems.append("compiler/frontend/pattern/pattern_model.sn: record Pattern must use one coherent field-record vector")
+        problems.append("compiler/sultanc_middle/src/patterns/pattern_model.sn: record Pattern must use one coherent field-record vector")
     parallel_vectors = ("أسماء_الحقول", "أنماط_الحقول", "نطاقات_الحقول")
     for token in parallel_vectors:
         if token in all_code:
@@ -214,9 +214,9 @@ def main() -> int:
     if len(gather_defs) != 1 or gather_defs[0] != ANALYSIS:
         problems.append("compiler/frontend/pattern: recursive binding extraction must have exactly one analysis owner")
     if codes[ANALYSIS].count("اجمع_روابط_من(") < 4:
-        problems.append("compiler/frontend/pattern/pattern_analysis.sn: canonical recursive binding traversal is incomplete")
+        problems.append("compiler/sultanc_pattern_analysis/src/pattern_analysis.sn: canonical recursive binding traversal is incomplete")
     if "ربط_مكرر" not in codes[ANALYSIS]:
-        problems.append("compiler/frontend/pattern/pattern_analysis.sn: duplicate-binding classification missing")
+        problems.append("compiler/sultanc_pattern_analysis/src/pattern_analysis.sn: duplicate-binding classification missing")
 
     # Untyped analysis still defers Type facts; the integration owner completes them
     # through one recursive Type-directed traversal rather than guessing structure.
@@ -225,7 +225,7 @@ def main() -> int:
     for variant in ("صف", "سجل", "منشئ"):
         pattern = rf"نمط_دلالي\.{variant}\([^\n]*\).*?يتطلب_دلالات_نوع"
         if not re.search(pattern, codes[ANALYSIS], re.DOTALL):
-            problems.append(f"compiler/frontend/pattern/pattern_analysis.sn: untyped structural {variant} must defer Type facts")
+            problems.append(f"compiler/sultanc_pattern_analysis/src/pattern_analysis.sn: untyped structural {variant} must defer Type facts")
 
     recursive_type_defs = definitions(files, "تحقق_عقدة_نوعيا")
     if len(recursive_type_defs) != 1 or recursive_type_defs[0] != TYPE_VALIDATION:
@@ -234,7 +234,7 @@ def main() -> int:
         )
     if codes[TYPE_VALIDATION].count("تحقق_عقدة_نوعيا(") < 4:
         problems.append(
-            "compiler/frontend/pattern/type_validation.sn: recursive Type propagation is incomplete"
+            "compiler/sultanc_pattern_analysis/src/type_validation.sn: recursive Type propagation is incomplete"
         )
     for public_api in ("تحقق_نمط_مع_نوع", "هل_نمط_غير_قابل_للدحض_مع_نوع"):
         found = definitions(files, public_api)
@@ -253,7 +253,7 @@ def main() -> int:
     # Exact source association must be retained on every semantic variant.
     for variant in ("بدل", "ربط", "صف", "سجل", "منشئ"):
         if not re.search(rf"\|\s*{variant}\s+من\s+(?:نطاق|\(نطاق,)", model_code):
-            problems.append(f"compiler/frontend/pattern/pattern_model.sn: {variant} semantic Pattern lacks exact span")
+            problems.append(f"compiler/sultanc_middle/src/patterns/pattern_model.sn: {variant} semantic Pattern lacks exact span")
 
     # LOC is a final cohesion review, not the primary architecture criterion.
     # type_validation.sn intentionally centralizes the entire Type↔Pattern boundary so

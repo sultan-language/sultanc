@@ -1,10 +1,10 @@
 استورد std.process.argument;
 استورد std.process.argument_count;
 استورد std.text.compare;
-استورد compiler.format.command;
+استورد sultanc_format.command;
 
 // format_files [--check] <path>...: runs the formatter command
-// (compiler/format/command.sn) as `sultanc fmt` does, for the corpus check
+// (compiler/sultanc_format/src/command.sn) as `sultanc fmt` does, for the corpus check
 // of tools/tests/format_corpus.sh. Exit 0: formatted; 1: --check found files
 // to format; 2: an input could not be read, parsed or written. The
 // diagnostics are the command's; this tool reports only the status.

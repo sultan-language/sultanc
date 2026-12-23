@@ -10,14 +10,12 @@ value from the key. A *set* stores keys alone, each once.
 
 | Collection | Module | What it is for |
 | --- | --- | --- |
-| `text_index_map` | `std.collections.text_index_map` | text keys to `uint` values: counting, numbering |
-| `text_set` | `std.collections.text_index_map` | distinct texts |
 | `btree_map<K, V>` | `std.collections.btree_map` | any keys, kept in sorted order |
 | `map<K, V>` | `std.collections.map` | any keys, by hash: the fastest lookup |
 | `set<T>` | `std.collections.set` | distinct values of any type, by hash |
 | `deque<T>` | `std.collections.deque` | a queue to add to and take from at both ends |
 
-The functions of each are named after it: `text_index_map_get`, `set_insert`, `deque_pop_front`.
+The functions of each are named after it: `map_get`, `set_insert`, `deque_pop_front`.
 
 Two patterns repeat in all of them. Looking a key up returns an `option`, because the key may be
 missing. Adding returns a `result`, because adding may need more memory, and memory can run out. The
@@ -25,31 +23,32 @@ examples here end the program with status 1 in that case.
 
 ## Counting words
 
-`text_index_map` maps text to a `uint`, which makes it the tool for counting:
+A `map<string, uint>` maps text to a count. `new_hashed_map`, from `std.collections.hashed`, makes one
+that hashes its keys with their own `Hash` and compares them with their own `Eq`; `string` has both:
 
 ```sultan
 import std.io.println;
 import std.text.number;
 import std.text.transform;
-import std.collections.text_index_map;
+from std.collections import map, new_hashed_map, map_get, map_insert, map_length;
 
 def main(): int {
     let text: string = "the cat saw the dog and the bird";
     let words: vector string = split(&text, &" ");
-    let counts: mutable text_index_map = new_text_index_map();
+    let counts: mutable map<string, uint> = new_hashed_map();
     for (let i: mutable int = 0; i < length(words); i := i + 1) {
         let so_far: mutable uint = 0;
-        match text_index_map_get(&counts, &words[i]) with
+        match map_get(&counts, &words[i]) with
         | option.some(n) -> { so_far := n; }
         | option.none -> { };
-        match text_index_map_insert(&mutable counts, clone(&words[i]), so_far + 1) with
+        match map_insert(&mutable counts, clone(&words[i]), so_far + 1) with
         | result.ok(_) -> { }
         | result.err(_) -> { return 1; };
     }
-    match text_index_map_get(&counts, &"the") with
+    match map_get(&counts, &"the") with
     | option.some(n) -> { println(uint_to_text(n)); }
     | option.none -> { println("0"); };
-    println(uint_to_text(text_index_map_length(&counts)));
+    println(uint_to_text(map_length(&counts)));
     return 0;
 }
 ```
@@ -65,37 +64,33 @@ its own copy of the word: `clone(&words[i])`.
 
 ## Distinct values, in order
 
-A `text_set` keeps each text once. With the map and `sort_texts`, it gives the word count in
-alphabetical order:
+A map keeps each key once, in no useful order. To print the counts in alphabetical order, the program
+also keeps each word the first time it meets it, and sorts those words with `sort_texts`:
 
 ```sultan
 import std.io.println;
 import std.text.number;
 import std.text.transform;
-import std.collections.text_index_map;
+from std.collections import map, new_hashed_map, map_get, map_insert;
 import std.collections.sort;
 
 def main(): int {
     let text: string = "the cat saw the dog and the bird saw the cat";
     let words: vector string = split(&text, &" ");
-    let counts: mutable text_index_map = new_text_index_map();
-    let unique: mutable text_set = new_text_set();
+    let counts: mutable map<string, uint> = new_hashed_map();
+    let sorted: mutable vector string = [];
     for (let i: mutable int = 0; i < length(words); i := i + 1) {
         let so_far: mutable uint = 0;
-        match text_index_map_get(&counts, &words[i]) with
+        match map_get(&counts, &words[i]) with
         | option.some(n) -> { so_far := n; }
-        | option.none -> { };
-        match text_index_map_insert(&mutable counts, clone(&words[i]), so_far + 1) with
-        | result.ok(_) -> { }
-        | result.err(_) -> { return 1; };
-        match text_set_insert(&mutable unique, clone(&words[i])) with
+        | option.none -> { append(sorted, clone(&words[i])); };
+        match map_insert(&mutable counts, clone(&words[i]), so_far + 1) with
         | result.ok(_) -> { }
         | result.err(_) -> { return 1; };
     }
-    let sorted: mutable vector string = text_set_values(&unique);
     sort_texts(&mutable sorted);
     for (let i: mutable int = 0; i < length(sorted); i := i + 1) {
-        match text_index_map_get(&counts, &sorted[i]) with
+        match map_get(&counts, &sorted[i]) with
         | option.some(n) -> { println(concat3(&sorted[i], &": ", &uint_to_text(n))); }
         | option.none -> { };
     }
@@ -233,7 +228,6 @@ def main(): int {
 ## Choosing a collection
 
 - Values in order, found by position: `vector`.
-- Text to a number: `text_index_map`. Distinct texts: `text_set`.
 - Keys kept in sorted order: `btree_map`. The fastest lookup by key: `map`.
 - Distinct values of any type: `set`. Work waiting its turn: `deque`.
 

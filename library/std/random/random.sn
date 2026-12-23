@@ -1,0 +1,8 @@
+// The root file of std.random: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings").
+
+module system { ar: النظام };
+
+// Re-exported: this child is a module of core, at the same path. One file,
+// one module.
+module distribution = core.random.distribution { ar: توزيع };

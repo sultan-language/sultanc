@@ -3,11 +3,11 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_count_agreement.sn
 import std.text.compare;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Exact count agreement in both languages for counts that select every rule:
 // 0, 1, 2, 3-10, 11-99, hundreds, and last-two-digit cases 102/103/110/111.

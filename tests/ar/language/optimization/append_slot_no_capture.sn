@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/append_slot_no_capture.sn
-// تتبع الالتقاط (compiler/msir/analysis/alias_analysis.sn
+// تتبع الالتقاط (compiler/sultanc_msir_dataflow/src/alias_analysis.sn
 // بدائي_في_مكان_لا_يلتقط_مسير): الإلحاق بمتجه، وحجز سعة فيه، وإلحاق نطاق به
 // لا تبقي عنوانًا لرأسه، فيبقى المتجه في خانة لا يبلغها عنوان آخر، وتقرأ
 // الحلقة اللاحقة رأسه مرة واحدة قبلها. والبدائي يكتب الرأس مع ذلك: فقراءة

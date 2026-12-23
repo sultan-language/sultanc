@@ -1,0 +1,83 @@
+استورد sultanc_span.span;
+استورد sultanc_lexer.tokens.token;
+
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد فئة_خطأ_نحوي {
+    متوقع,
+    فاصلة_منقوطة_في_غير_موضعها,
+    تهجئة_كلمة_محجوزة_محتملة,
+    عبارة_بلا_عملية,
+    نوع_ناتج_دالة_مفقود,
+    تعبير,
+    نوع,
+    نمط,
+    عنصر,
+    // Brackets and prefix operators nested past حد_تعشيش_المحلل.
+    تعشيش_عميق_جدا,
+    // `ضمن_ملف(«path»)` names a file that cannot be read.
+    ملف_مضمن_غير_مقروء,
+    // A top-level `let` initialized with a record, tuple or box literal.
+    تهيئة_قيمة_عليا_غير_مدعومة,
+    // A half-open pattern range that holds no value (`range 5..5`).
+    مدى_نمط_فارغ,
+    // An `if` used as a value without its `else`.
+    إذا_تعبيرية_بلا_وإلا,
+    // A tuple `let` whose pattern is not a tuple of names, `_` and nested
+    // tuples, or one outside a block's statements.
+    ربط_صف_غير_صالح,
+    // `asm` / `تجميع`: reserved, never part of the language (no inline
+    // assembly); SULTANC-ASM-UNSUPPORTED at the keyword.
+    تجميع_مرفوض,
+    داخلي,
+    // A `for … in` pattern that is not a name, `_` or a tuple of them
+    // (SULTANC-PARSE-FOR-PATTERN), at the part that tests a value.
+    نمط_لكل_غير_صالح,
+    // A configuration predicate `NAME(...)` whose NAME is not `all`, `any`
+    // or `not` (SULTANC-CFG-PREDICATE), at the predicate.
+    مسند_تكوين_غير_معروف,
+    // A `@@cfg`, `@@cfg_attr` or `cfg!` argument that is not one
+    // predicate, or a predicate that is not well formed: `cfg()`,
+    // `not(a, b)`, `name = 1` (SULTANC-CFG-MALFORMED).
+    مسند_تكوين_مشوه,
+    // `@@cfg` before an expression whose place cannot drop it, such as a
+    // parenthesized one (SULTANC-CFG-REMOVAL).
+    إزالة_تعبير_غير_مدعومة,
+    // A `cfg_select!` none of whose arms holds and that has no `_` arm
+    // (SULTANC-CFG-SELECT-NONE), at the call.
+    اختيار_تكوين_بلا_ذراع,
+    // A match all of whose arms a false `@@cfg` removed: no type is empty,
+    // so it covers no value (SULTANC-PATTERN-NON-EXHAUSTIVE), at the match.
+    مطابقة_أذرعها_مزالة,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد تهجئة_كلمة_مقترحة {
+    بلا_اقتراح,
+    عربية,
+    إنجليزية,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية خطأ_نحوي {
+    الفئة: فئة_خطأ_نحوي,
+    النطاق: نطاق,
+    نطاق_الإدراج: اختياري نطاق,
+    نطاق_الفاصلة_المنقوطة_في_غير_موضعها: اختياري نطاق,
+    التهجئة_المقترحة: تهجئة_كلمة_مقترحة,
+    المتوقع: رمز,
+    الموجود: رمز
+}
+
+// Deep copies of owned values (one per Type; read the source through a
+// reference and allocate independent storage).
+
+عام عرف انسخ_مملوكا_متجه_خطأ_نحوي(القيمة: &متجه خطأ_نحوي): متجه خطأ_نحوي {
+    ليكن الناتج: متغير متجه خطأ_نحوي = [];
+    احجز_سعة(الناتج, الطول(*القيمة) مثل طبيعي);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ألحق(الناتج, (*القيمة)[ف]);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}

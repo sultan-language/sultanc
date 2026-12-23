@@ -131,9 +131,9 @@ and with the defaults in place, before the foreign call.
 ## How a call is compiled
 
 The Type pass maps each call that names an argument or leaves one out to the callee's parameters
-(`compiler/frontend/types/named_arguments.sn`) and records the mapping. The frontend then rewrites the
+(`compiler/sultanc_typeck/src/expressions/named_arguments.sn`) and records the mapping. The frontend then rewrites the
 call to the positional call in parameter order, with each default in place
-(`compiler/frontend/desugar/implicit_places.sn`), and types the rebuilt body again. Pattern analysis, the
+(`compiler/sultanc_typeck/src/expressions/implicit_places.sn`), and types the rebuilt body again. Pattern analysis, the
 unsafe check, MSIR lowering and the ownership analysis see ordinary positional calls only, so the moves
 and borrows of a call are those of its written arguments, and the rules for calls apply unchanged.
 

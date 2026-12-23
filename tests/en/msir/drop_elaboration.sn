@@ -2,27 +2,27 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/msir/drop_elaboration.sn
-// Drop elaboration (compiler/ssf/drop_elaboration.sn) on initial MSIR made
+// Drop elaboration (compiler/sultanc_msir_transform/src/drop_elaboration.sn) on initial MSIR made
 // with the builder: two text owners, one given up on one branch only. The
 // initial-MSIR verifier accepts the ownership operations and the canonical
 // verifier rejects them; after elaboration none is left, the canonical
 // verifier accepts the program, the owner held on some paths only has the one
 // flag, the owner held on every path is released unconditionally, and its
 // second obligation, which follows the first, is dead and removed.
-import compiler.msir.intermediate_representation.constants;
-import compiler.msir.intermediate_representation.instruction_types;
-import compiler.msir.intermediate_representation.instructions;
-import compiler.msir.intermediate_representation.basic_block;
-import compiler.msir.intermediate_representation.module;
-import compiler.msir.intermediate_representation.value;
-import compiler.msir.intermediate_representation.instruction_builder;
-import compiler.msir.intermediate_representation.verifier;
-import compiler.ssf.drop_elaboration;
-import compiler.runtime.primitive_identity;
-import compiler.frontend.types.type_identity;
-import compiler.frontend.types.type_context;
-import compiler.frontend.types.type_registry;
-import compiler.frontend.types.builtins_generated;
+import sultanc_middle.msir.constants;
+import sultanc_middle.msir.instruction_types;
+import sultanc_middle.msir.instructions;
+import sultanc_middle.msir.basic_block;
+import sultanc_middle.msir.module;
+import sultanc_middle.msir.value;
+import sultanc_middle.msir.instruction_builder;
+import sultanc_msir_transform.validate.verifier;
+import sultanc_msir_transform.drop_elaboration;
+import sultanc_runtime.primitives.primitive_identity;
+import sultanc_middle.types.type_identity;
+import sultanc_middle.types.type_context;
+import sultanc_middle.types.type_registry;
+import sultanc_middle.types.builtins_generated;
 
 def test_block(outcome: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
     match outcome with

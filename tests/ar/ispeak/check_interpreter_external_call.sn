@@ -5,16 +5,16 @@
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.دخ.اطبع;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.record;
-استورد compiler.diagnostics.schema;
-استورد compiler.diagnostics.message;
-استورد compiler.interpreter.runtime_failures;
-استورد compiler.interpreter.diagnostic_translation;
-استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.debug_information_metadata;
-استورد compiler.source.source_map;
-استورد compiler.source.provenance;
+استورد sultanc_error_codes.identity;
+استورد sultanc_errors.record;
+استورد sultanc_error_codes.schema;
+استورد sultanc_errors.message;
+استورد sultanc_interpreter.runtime_failures;
+استورد sultanc_interpreter.diagnostic_translation;
+استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.debug_information_metadata;
+استورد sultanc_span.source_map.source_map;
+استورد sultanc_span.source_map.provenance;
 
 // An external function the interpreter cannot call is reported under
 // SULTANC-INTERPRETER-UNSUPPORTED-EXTERNAL-CALL and named by its symbol in

@@ -4,12 +4,13 @@
 // The tooling Frontend entry points: the type-alias hierarchy, recovery from a
 // syntax error (the remaining declarations still answer queries), and a
 // cancellation requested before the analysis starts.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.cancellation;
-import compiler.frontend.types.semantic_pipeline;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.symbols;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.navigation;
+import sultanc_span.cancellation;
+import sultanc_middle.types.typeck_results;
+import sultanc_span.names.identifiers;
+import sultanc_middle.names.symbols;
 
 def request_for(path: string): اختياري طلب_واجهة_وحدة {
     let extras: vector string = [];

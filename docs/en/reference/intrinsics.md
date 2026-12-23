@@ -110,7 +110,7 @@ The fallbacks keep every result defined where an instruction alone would not:
 - On ARMv6-M (Cortex-M0, LLVM only), which has no `CLZ` and no 64-bit shift instruction, the counts are
   population counts of masked values and the rotations explicit shifts, so no run-time routine is called.
 
-The interpreter runs each operation as the LLVM provider lowers it (`compiler/interpreter/code/assembler.sn`).
+The interpreter runs each operation as the LLVM provider lowers it (`compiler/sultanc_interpreter/src/code/assembler.sn`).
 
 ## Compile-time evaluation
 
@@ -144,9 +144,9 @@ in a shared library named with `-l`, so a program that calls an assembled routin
 ## Sources and tests
 
 The primitives are `هوية_بدائي_مترجم.عملية_بتية`, `تلميح_انتظار` and `عداد_الدورات`
-(`compiler/runtime/primitive_identity.sn`), typed in `compiler/frontend/types/primitive_call.sn` and lowered in
-each selector (`compiler/backend/architectures/{x86_64,arm64,wasm32}/`) and in
-`compiler/backend/provider/llvm/lowering.sn`. `tests/{ar,en}/stdlib/intrinsics/` holds the differential tests
+(`compiler/sultanc_runtime/src/primitives/primitive_identity.sn`), typed in `compiler/sultanc_trait_selection/src/intrinsics/primitive_call.sn` and lowered in
+each selector (`compiler/sultanc_codegen_native/src/{x86_64,arm64,wasm32}/`) and in
+`compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`. `tests/{ar,en}/stdlib/intrinsics/` holds the differential tests
 (`bit_operations.sn` checks every operation for every type at its boundaries, generated with values computed
 independently; `bit_operations_comptime.sn`, `spin_and_fences.sn`, `cycle_counter.sn`) and the rejections.
 

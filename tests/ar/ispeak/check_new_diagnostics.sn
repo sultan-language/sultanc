@@ -3,11 +3,11 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_new_diagnostics.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 عرف نفس_الرسالة(اللغة: لغة_تشخيص, المفتاح: مفتاح_رسالة_تشخيص, المتوقع: نص): منطقي {
     ليكن الفعلي: نص = رسالة_تشخيص(اللغة, المفتاح);

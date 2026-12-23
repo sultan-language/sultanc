@@ -7,7 +7,7 @@
 // The optimization attributes: `@@inline(never)` keeps a call the inliner
 // would take, `@@inline(always)` inlines a callee above its limits, `@@inline`
 // raises them, and `@@cold` keeps a rare call out of line and lays its block
-// out after the hot path (msir/transformations/interprocedural/inliner.sn,
+// out after the hot path (sultanc_msir_transform/src/interprocedural/inliner.sn,
 // scalar/block_placement.sn). None of them changes what the program computes:
 // compiled and interpreted give the same results.
 @@inline(never)

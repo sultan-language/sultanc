@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/en/language/optimization/copy_coalescing.sn
 // دمج النسخ في مخصص السجلات
-// (compiler/backend/codegen/register_allocator.sn ادمج_مجالات_النقلات): القيم
+// (compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn ادمج_مجالات_النقلات): القيم
 // التي تصل بينها نسخة تتشارك سجلا واحدا إذا لم تلتق أعمارها. حلقة يصنع
 // فرعاها كلاهما القيمة التالية، وقيمتا حلقة تتبادلان، ونسخة يبقى مصدرها حيا
 // بعدها، وقسمة على ثابت يحل خارجها محل مقسومها: كلها تعطي النتائج نفسها

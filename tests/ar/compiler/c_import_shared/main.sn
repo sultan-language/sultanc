@@ -7,7 +7,7 @@
 // تصرح عدة استيرادات سي في برنامج واحد بالأشياء نفسها: يضمن geometry.c
 // وscale.c كلاهما common.h (البنية point والنوع point_t والثابت SHARED_LIMIT
 // والنماذج) و<stdint.h>، ويصرح stdio.h وstdlib.h كلاهما بـ size_t وNULL.
-// يكتب كل تصريح مشترك مرة واحدة (compiler/jisr/shared.sn)، فلا غموض في أي
+// يكتب كل تصريح مشترك مرة واحدة (compiler/sultanc_jisr/src/units/shared.sn)، فلا غموض في أي
 // استعمال أدناه، والنقطة التي تعيدها scale_point هي السجل الذي تأخذه
 // point_sum.
 استورد "geometry.c";

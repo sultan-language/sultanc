@@ -4,9 +4,9 @@
 // نظير: tests/ar/compiler/link/text_stub.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.link.macho.text_stub;
+import sultanc_link.macho.text_stub;
 
-// The one reader of text-based dylib stubs (.tbd, compiler/link/macho/
+// The one reader of text-based dylib stubs (.tbd, compiler/sultanc_link/src/macho/
 // text_stub.sn): the install name the driver resolves `-l X` to, and the
 // symbols a Mach-O link binds to that dylib for one architecture.
 

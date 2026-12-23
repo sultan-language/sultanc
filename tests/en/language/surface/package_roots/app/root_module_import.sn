@@ -1,0 +1,16 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/surface/package_roots/app/root_module_import.sn
+// A dependency's name alone names its root module: `import units;` brings its
+// public names into scope and `from units import ...` selects one, as a crate
+// name names the crate root. Its child modules keep their two-part paths.
+import units;
+from units import meters as m;
+import units.length;
+
+def main(): int {
+    return meters() + m() - 40 + centimeters();
+}

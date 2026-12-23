@@ -3,13 +3,12 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/stdlib/behavior/fs_links_attributes.sn
-// std.fs links, permissions, sizes, times, canonical paths and temporary
-// files in a fresh temporary directory, removed at the end.
+// std.fs links, permissions, sizes, times, canonical paths and a file
+// handle in a fresh temporary directory, removed at the end.
 import std.fs.links;
 import std.fs.permissions;
 import std.fs.attributes;
 import std.fs.canonical;
-import std.fs.temporary;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.metadata;
@@ -18,11 +17,33 @@ import std.fs.handle;
 import std.fs.path;
 import std.fs.error;
 import std.text.compare;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
+
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
 
 def main(): int {
     let prefix: string = "sultanc-fs-";
     let dir: mutable string;
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(created) -> { dir := created; };
     let name: string = "a.txt";
@@ -100,12 +121,12 @@ def main(): int {
     | result.err(_) -> { return 28; }
     | result.ok(time) -> { if (time / 1000000000 != 1600000000) { return 29; }; };
 
-    // A temporary file, written, shortened through its handle and closed.
-    let temp_path: mutable string;
-    match create_temp_file_in(&dir, &prefix) with
+    // A file written, shortened through its handle and closed.
+    let handle_name: string = "handle.bin";
+    let temp_path: string = join(&dir, &handle_name);
+    match create_file_handle_write(&temp_path) with
     | result.err(_) -> { return 30; }
-    | result.ok({ المسار: path, المقبض: handle }) -> {
-        temp_path := path;
+    | result.ok(handle) -> {
         let data: vector u8 = [1, 2, 3, 4];
         match file_handle_write(&handle, &data, 0, 4) with
         | result.err(_) -> { return 31; }
@@ -120,11 +141,6 @@ def main(): int {
     match path_size(&temp_path) with
     | result.err(_) -> { return 34; }
     | result.ok(size) -> { if (size != 2) { return 35; }; };
-    let bad_prefix: string = "a/b";
-    match create_temp_file_in(&dir, &bad_prefix) with
-    | result.err(os_error_class.invalid_input) -> {}
-    | result.err(_) -> { return 36; }
-    | result.ok(_) -> { return 37; };
 
     match remove_file(&temp_path) with
     | result.err(_) -> { return 38; }

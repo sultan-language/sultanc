@@ -1,0 +1,20 @@
+[package]
+name = "sultanc_driver"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_codegen_llvm = { path = "../sultanc_codegen_llvm" }
+sultanc_error_codes = { path = "../sultanc_error_codes" }
+sultanc_error_messages = { path = "../sultanc_error_messages" }
+sultanc_errors = { path = "../sultanc_errors" }
+sultanc_format = { path = "../sultanc_format" }
+sultanc_interface = { path = "../sultanc_interface" }
+sultanc_interpreter = { path = "../sultanc_interpreter" }
+sultanc_jisr = { path = "../sultanc_jisr" }
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_target = { path = "../sultanc_target" }
+tempfile = "0.1.2"
+unicode_algorithms = "0.1.2"

@@ -84,7 +84,7 @@
 عام مرادف atomic_fence = سياج_ذاكرة;
 
 // 64-bit atomics exist where the target has them inline
-// (compiler/backend/target/target_model.sn عرض_الذريات_للهدف): not on the
+// (compiler/sultanc_target/src/spec/target_model.sn عرض_الذريات_للهدف): not on the
 // Cortex-M targets (32-bit Arm bare metal: `معمارية_الهدف = «arm»` and
 // `نظام_تشغيل_الهدف = «none»`), where LLVM would call __atomic_*_8 routines
 // SultanC does not provide.
@@ -237,7 +237,7 @@
 // ARMv6-M (thumbv6m-none-eabi) lacks. ARMv7-M has them, but std offers only
 // atomic loads and stores (and fences) on every Cortex-M target; the LLVM
 // provider rejects any wider use
-// (compiler/backend/provider/llvm/freestanding_check.sn).
+// (compiler/sultanc_codegen_llvm/src/freestanding/freestanding_check.sn).
 @@تكوين(ليس(كل(معمارية_الهدف = «arm», نظام_تشغيل_الهدف = «none»)))
 عام عرف بدّل_ط32(الذرة: &ذرة_ط32, القيمة: ط32, الترتيب: ترتيب_ذاكرة): ط32 {
     طابق الترتيب مع

@@ -7,7 +7,7 @@
 // Several C imports of one program declare the same things: geometry.c and
 // scale.c both include common.h (struct point, point_t, SHARED_LIMIT and
 // the prototypes) and <stdint.h>; stdio.h and stdlib.h both declare size_t
-// and NULL. Each shared declaration is written once (compiler/jisr/
+// and NULL. Each shared declaration is written once (compiler/sultanc_jisr/
 // shared.sn), so no use below is ambiguous, and the point scale_point
 // returns is the record point_sum takes.
 import "geometry.c";

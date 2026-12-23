@@ -1,0 +1,18 @@
+[package]
+name = "sultanc_const_eval"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_abi = { path = "../sultanc_abi" }
+sultanc_apfloat = { path = "../sultanc_apfloat" }
+sultanc_ast = { path = "../sultanc_ast" }
+sultanc_errors = { path = "../sultanc_errors" }
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_pattern_analysis = { path = "../sultanc_pattern_analysis" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }
+sultanc_target = { path = "../sultanc_target" }
+sultanc_trait_selection = { path = "../sultanc_trait_selection" }

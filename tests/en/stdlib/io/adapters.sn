@@ -15,8 +15,12 @@ import std.fs.handle;
 import std.fs.write_bytes;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.fs.temporary;
 import std.fs.path;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
 
 def bytes_equal(a: &vector u8, b: &vector u8): bool {
     if (length(*a) != length(*b)) { return false; };
@@ -62,10 +66,27 @@ def read_back(path: &string): vector u8 {
     };
 }
 
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
+
 def main(): int {
     let prefix: string = "sultanc-io-adapters-";
     let dir: string;
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(made) -> { dir := made; };
     let a_name: string = "a.bin";

@@ -53,19 +53,19 @@ a binary if any import is missing, and this check catches that without a Mac.
 ### How the library reaches the binary
 
 The parser stores the library and the link name in the declaration
-(`compiler/frontend/ast/declarations.sn`: `تصريح_دالة.المكتبة_الخارجية` and `اسم_الربط`). Lowering
+(`compiler/sultanc_ast/src/declarations.sn`: `تصريح_دالة.المكتبة_الخارجية` and `اسم_الربط`). Lowering
 carries them into MSIR as `دالة_خارجية_مسير.الاسم` (the linker symbol) and `.المكتبة`. Each target
 then uses them as follows.
 
 | Target format | Behavior |
 |---|---|
 | WebAssembly | Both the native wasm writer and the LLVM provider (`wasm-import-module` and `wasm-import-name`) import the function from the declared module, with an explicit import name. A declaration with no module imports from `env`, the default of wasm-ld and of the C toolchains for wasm. The wasm linker imports undefined functions from the module their object names; wasm objects carry their modules themselves. |
-| PE/COFF | The driver records each declared (symbol, DLL) pair in the link plan (`compiler/link/model.sn`, `استيراد_مكتبة_مصرح_ربط`). The COFF linker turns every undefined symbol with a declared DLL into an import of that DLL (`استورد_رموز_مصرحة_كوف_في_السياق`, `compiler/link/coff/directives.sn`). This needs no import library. |
-| Mach-O | An undefined symbol binds to the ordinal of the dylib its declaration names (`ترتيب_مكتبة_رمز_ماتشو`, `compiler/link/macho/final_image.sn`). A declared dylib is loaded only when one of its functions is imported. Without a declared library a symbol binds to libSystem, always ordinal 1, which is sound because libSystem is the macOS system interface. |
+| PE/COFF | The driver records each declared (symbol, DLL) pair in the link plan (`compiler/sultanc_link/src/model.sn`, `استيراد_مكتبة_مصرح_ربط`). The COFF linker turns every undefined symbol with a declared DLL into an import of that DLL (`استورد_رموز_مصرحة_كوف_في_السياق`, `compiler/sultanc_link/src/coff/directives.sn`). This needs no import library. |
+| Mach-O | An undefined symbol binds to the ordinal of the dylib its declaration names (`ترتيب_مكتبة_رمز_ماتشو`, `compiler/sultanc_link/src/macho/final_image.sn`). A declared dylib is loaded only when one of its functions is imported. Without a declared library a symbol binds to libSystem, always ordinal 1, which is sound because libSystem is the macOS system interface. |
 | ELF | The declared library has no effect. Externals resolve against the link inputs (`-l c` and so on). std declares no extern on Linux, Android or FreeBSD. |
 
 The compiler names one library itself: LLVM's (`LLVM-C.dll`, `مكتبة_إل_إل_في_إم_باسم_للهدف` in
-`compiler/backend/target/runtime_symbol_query_context.sn`), because LLVM is a dependency of the
+`compiler/sultanc_target/src/symbols/runtime_symbol_query_context.sn`), because LLVM is a dependency of the
 compiler, not of std. Adding an extern to std never requires editing the compiler.
 
 ### Calls and `unsafe`
@@ -111,7 +111,7 @@ interpreter signatures. Their numbers are generated for every Linux ABI and for 
 | `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`, then `sysctl hw.ncpu` | `std.thread.available_parallelism` |
 | `مالك_مسار_عند` | `fchownat` (`AT_SYMLINK_NOFOLLOW` for lchown) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes` chown, lchown) |
 | `مالك_واصف` | `fchown` (`fchown32` on i386 and ARM) | `fchown` | `linux/file_attributes.sn` (fchown) |
-| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | same | `linux/signals.sn` (`std.os.signal`); the child of `شغل_طفلا_لينكس_بإعداد` (a command's process group) |
+| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | same | `linux/signals.sn`; the child of `شغل_طفلا_لينكس_بإعداد` (a command's process group) |
 | `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (`std.net.unix` socket pairs) |
 | `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (`MSG_CMSG_CLOEXEC`) | same | `linux/sockets.sn` (SCM_RIGHTS descriptor passing); no interpreter signature, since `struct msghdr` holds pointers |
 
@@ -192,7 +192,7 @@ are under `library/std/os/platform/windows/`.
 
 | Area (module under `win32/`) | Functions |
 |---|---|
-| Files (`file_handles.sn`, `file_paths.sn`, `directory_streams.sn`) | `GetStdHandle`, `CreateFileW`, `ReadFile`, `WriteFile`, `CloseHandle`, `FlushFileBuffers`, `GetFileTime`, `GetFileSizeEx`, `SetFilePointerEx`, `CreateDirectoryW`, `DeleteFileW`, `GetFileAttributesW`, `GetFileAttributesExW`, `RemoveDirectoryW`, `MoveFileExW`, `FindFirstFileW`, `FindNextFileW`, `FindClose`. Files are opened with `FILE_SHARE_READ \| WRITE \| DELETE`, so another process can open (and lock) a file this one has open. |
+| Files (`file_handles.sn`, `file_paths.sn`, `directory_streams.sn`) | `GetStdHandle`, `CreateFileW`, `ReadFile`, `WriteFile`, `GetFileType`, `CreateEventW`, `GetOverlappedResult`, `CloseHandle`, `FlushFileBuffers`, `GetFileTime`, `GetFileSizeEx`, `SetFilePointerEx`, `CreateDirectoryW`, `DeleteFileW`, `GetFileAttributesW`, `GetFileAttributesExW`, `RemoveDirectoryW`, `MoveFileExW`, `FindFirstFileW`, `FindNextFileW`, `FindClose`. Files are opened with `FILE_SHARE_READ \| WRITE \| DELETE`, so another process can open (and lock) a file this one has open. A transfer on a standard handle that is a pipe has an `OVERLAPPED` and an event of its own: the parent may have opened the pipe with `FILE_FLAG_OVERLAPPED`, and threads and processes share it. |
 | Links and attributes (`file_attributes.sn`) | `BOOLEAN CreateSymbolicLinkW(LPCWSTR, LPCWSTR, DWORD)`, `CreateHardLinkW`, `SetFileAttributesW`, `DeviceIoControl` (`FSCTL_GET_REPARSE_POINT`), `SetFileInformationByHandle` (`FileEndOfFileInfo`), `SetFileTime`, `GetFinalPathNameByHandleW` |
 | File locks (`file_locks.sn`) | `LockFileEx`, `UnlockFileEx` over the whole file |
 | Processes (`process_control.sn`) | `CreateProcessW`, `WaitForSingleObject`, `GetExitCodeProcess`, `TerminateProcess`, `ExitProcess`, `GetCommandLineW`, `LocalFree`, `GetProcessId` (a child's ID). try_wait is `WaitForSingleObject(h, 0)` and kill is `TerminateProcess(h, 1)`. |
@@ -201,6 +201,7 @@ are under `library/std/os/platform/windows/`.
 | Time (`clocks.sn`) | `GetSystemTimePreciseAsFileTime`, `QueryPerformanceCounter`, `QueryPerformanceFrequency`, `GetTickCount64`, `Sleep`, `CreateWaitableTimerW`, `SetWaitableTimer` |
 | Environment (`environment.sn`, `environment_block.sn`) | `GetEnvironmentVariableW`, `SetEnvironmentVariableW`, `GetCurrentDirectoryW`, `GetTempPathW`, `SetCurrentDirectoryW`, `GetEnvironmentStringsW`, `FreeEnvironmentStringsW` |
 | Errors (`error.sn`) | `GetLastError`, `SetLastError` |
+| Thread cache of the allocator (`os/allocation.sn`) | `TlsAlloc`, `TlsGetValue` (between a saved and restored last error, which it clears), `TlsSetValue` |
 | Threads (`threads.sn`) | `CreateThread` (2 MiB `STACK_SIZE_PARAM_IS_A_RESERVATION`; the start routine is a closure's C entry), `WaitForSingleObject`, `GetExitCodeThread`, `CloseHandle`, `SwitchToThread`, `GetCurrentThreadId`, `GetSystemInfo` (`dwNumberOfProcessors`) |
 
 ### Other DLLs
@@ -242,10 +243,8 @@ None of these call the platform.
 | Memory copy and fill | Compiled code. The LLVM provider emits `llvm.memcpy.inline` so that no call to libc `memcpy` appears ([MSIR and code generation](../internals/msir-and-codegen.md)). |
 | Text formatting and parsing (numbers, radix, UTF-8) | `std/text/**`, `std/unicode` |
 | Floating-point and integer math (`sqrt`, `hypot`, …) | `std/math/**` |
-| Cryptography and TLS 1.3 | `std/crypto/**`, `std/tls/**` ([TLS](../internals/tls.md)) |
 | DNS on Linux | `os/platform/unix/linux/name_resolution.sn` implements the DNS protocol over UDP and TCP to the configured nameserver. It does not use the libc resolver. |
 | Process start-up on Unix | `_start` and the argument and environment vectors come from the backend (`sultanc.bootstrap.*` data symbols), with no crt1.o |
-| Compression, JSON, TOML, CSV, HTTP, URI, UUID | `std/**` |
 
 A grep confirms that no libc or CRT language function is imported. Among the externs declared
 under `library/`, none is `memcpy`, `memmove`, `memset`, `memcmp`, `strlen`, `strcmp`, `printf`,
@@ -265,7 +264,7 @@ Two dependencies remain outside the rule above, and neither is std.
 
 - The C Stage0 bootstrap compiler (`bootstrap/`) is a C program. The Stage1 it produces uses the
   host C library (`malloc`, `memcpy`); Stage2 and later stages do not.
-- The compiler's LLVM provider imports the LLVM C API (`compiler/backend/provider/llvm/ffi`),
+- The compiler's LLVM provider imports the LLVM C API (`compiler/sultanc_codegen_llvm/src/ffi`),
   including `LLVMBuildFPExt`, `LLVMBuildFPTrunc` and the `LLVMBuildFPToSI` family, and uses the
   `llvm.fptosi.sat` and `llvm.fptoui.sat` intrinsics.
 

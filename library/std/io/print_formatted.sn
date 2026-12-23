@@ -6,7 +6,7 @@
 // process stream and no OS. Writing to the process's standard streams is
 // output, so it is here, in std.io, next to print and println. A literal
 // format string given to these functions is checked at compile time like
-// std.fmt's own (compiler/frontend/semantic_pipeline.sn lists this file).
+// std.fmt's own (compiler/sultanc_interface/src/analysis/semantic_pipeline.sn lists this file).
 
 استورد تنسيق.تنسيق;
 استورد دخ.اطبع;

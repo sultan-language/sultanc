@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/loop_invariant_motion.sn
-// Loop-invariant code motion (compiler/msir/transformations/scalar/loop_invariant_code_motion.sn):
+// Loop-invariant code motion (compiler/sultanc_msir_transform/src/scalar/loop_invariant_code_motion.sn):
 // what a loop does not change runs once, before it. Reads through a shared
 // reference and arithmetic on loop-invariant values, a loop that never
 // runs, a loop that appends to the vector it reads (its length changes, so

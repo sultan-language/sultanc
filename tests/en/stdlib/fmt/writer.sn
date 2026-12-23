@@ -8,34 +8,64 @@
 // one reused formatter, write_fmt_with, then read back; a writer's failure is
 // write_failed with the writer's status, and a format error writes nothing.
 import std.fmt.fmt;
-import std.fs.temporary;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
+import std.fs.path;
 import std.fs.handle;
 import std.fs.read_file;
 import std.fs.mutation;
 import std.text.compare;
-import std.text.from_bytes;
 
 def refuse(_target: &int, _bytes: &vector u8, _offset: int, _count: int): result int, int {
     return result.err(-5);
 }
 
-def main(): int {
-    let prefix: string = "sultanc-fmt-";
-    match create_temp_file(&prefix) with
-    | result.ok(file) -> { return run(file); }
-    | result.err(_) -> { return 2; };
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
 }
 
-def run(file: temp_file): int {
+def main(): int {
+    let prefix: string = "sultanc-fmt-";
+    let dir: string;
+    match tmpdir(&prefix) with
+    | result.ok(made) -> { dir := made; }
+    | result.err(_) -> { return 2; };
+    let name: string = "out.txt";
+    let path: string = join(&dir, &name);
+    let status: int;
+    match create_file_handle_write(&path) with
+    | result.ok(handle) -> { status := run(handle, &path); }
+    | result.err(_) -> { status := 3; };
+    let _removed: result int, int = remove_directory(&dir);
+    return status;
+}
+
+def run(handle: file_handle, path: &string): int {
     let failures: mutable int = 0;
     let name: string = "سلمى";
-    match write_fmt(&file.المقبض, file_handle_write, "{:<6}|{:>3}\n", [fmt_arg.text(&name), fmt_arg.int(3)]) with
+    match write_fmt(&handle, file_handle_write, "{:<6}|{:>3}\n", [fmt_arg.text(&name), fmt_arg.int(3)]) with
     | result.ok(n) -> { if (n != 15) { failures := failures + 1; }; }
     | result.err(_) -> { failures := failures + 1; };
     let out: mutable formatter = new_formatter();
     let i: mutable int = 1;
     while (i <= 3) {
-        match write_fmt_with(&mutable out, &file.المقبض, file_handle_write, "{}:{:03}:{:.2}\n", [fmt_arg.int(i), fmt_arg.int(i * i), fmt_arg.f64((i as f64) / 4.0)]) with
+        match write_fmt_with(&mutable out, &handle, file_handle_write, "{}:{:03}:{:.2}\n", [fmt_arg.int(i), fmt_arg.int(i * i), fmt_arg.f64((i as f64) / 4.0)]) with
         | result.ok(n) -> { if (n != 11) { failures := failures + 1; }; }
         | result.err(_) -> { failures := failures + 1; };
         i := i + 1;
@@ -43,18 +73,17 @@ def run(file: temp_file): int {
     // A format error writes nothing. A format string that is not a literal
     // is checked at run time.
     let missing: string = "{}\n";
-    match write_fmt_with(&mutable out, &file.المقبض, file_handle_write, missing, []) with
+    match write_fmt_with(&mutable out, &handle, file_handle_write, missing, []) with
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };
-    let path: string = copy_text(&file.المسار);
-    let _closed: result string, int = close_temp_file(file);
-    match read_file(&path) with
+    let _closed: result int, int = file_handle_close(handle);
+    match read_file(path) with
     | result.ok(text) -> {
         let wanted: string = "سلمى  |  3\n1:001:0.25\n2:004:0.50\n3:009:0.75\n";
         if (!texts_equal(&text, &wanted)) { failures := failures + 1; };
     }
     | result.err(_) -> { failures := failures + 1; };
-    let _removed: result int, int = أزل_ملفا(&path);
+    let _removed_file: result int, int = remove_file(path);
 
     // A failing writer.
     let target: int = 0;

@@ -4,7 +4,7 @@
 // نظير: tests/en/compiler/c_import_header_inline/macros.sn
 // الماكرو الذي يشبه الدالة وجسمه نداء واحد لدالة من سي، وكل معامل من معاملاته
 // وسيط كامل فيه، دالة بأنواع نموذج الدالة المناداة
-// (compiler/jisr/macro_functions.sn): يأخذ ADD_TEN عددين صحيحين، ويأخذ STORE
+// (compiler/sultanc_jisr/src/preprocessor/macro_functions.sn): يأخذ ADD_TEN عددين صحيحين، ويأخذ STORE
 // مؤشر `int *` وعددا صحيحا، وينادي ABS_OF مكتبة سي، ولا معاملات لـFORTY. ويبقى
 // NOT_A_CALL خارج الوحدة (SULTANC-C-MACRO-NOT-CONSTANT).
 استورد "macros.h" اربط "c";

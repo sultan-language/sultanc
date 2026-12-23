@@ -13,7 +13,7 @@ library lay out and reach the storage. The user-facing description is in the ref
 `@@thread_local` (`@@محلي_الخيط`) marks a module-level `let NAME: T = INIT;` that has a type and an
 initializer, is not external, and carries no other annotation (`SULTANC-THREAD-LOCAL-INVALID`
 otherwise). A declaration that is not `mutable` becomes a key; a `mutable` one stays a thread-local
-variable (below). `compiler/frontend/annotations/thread_local.sn` expands it,
+variable (below). `compiler/sultanc_expand/src/builtin/thread_local.sn` expands it,
 before names are bound, into:
 
 - two module variables marked thread-local in the AST: a state word (`int`) and a `vector T` that holds
@@ -67,7 +67,7 @@ writable module variable would otherwise get at program start, is rejected with
 
 ## MSIR
 
-A global carries the flag `محلي_الخيط` (`compiler/msir/intermediate_representation/global_variable.sn`),
+A global carries the flag `محلي_الخيط` (`compiler/sultanc_middle/src/msir/global_variable.sn`),
 printed as `thread_local global` in MSIR assembly and read back by the parser. Instructions reach the
 global through the ordinary `global address` operation: each code generator decides how a
 thread-local address is formed. `برنامج_فيه_محليات_خيط` (module.sn) answers whether a program has any,
@@ -75,7 +75,7 @@ which decides whether the process entry installs a thread pointer.
 
 ## Supported targets
 
-`هدف_يدعم_محليات_الخيط` (`compiler/backend/target/target_model.sn`) is the one policy:
+`هدف_يدعم_محليات_الخيط` (`compiler/sultanc_target/src/spec/target_model.sn`) is the one policy:
 
 | Target | Storage |
 |---|---|
@@ -125,7 +125,7 @@ rejected.
 
 ### The linker
 
-`compiler/link/elf/final_image.sn` lays out the TLS sections together, the `SHT_PROGBITS` ones first
+`compiler/sultanc_link/src/elf/final_image.sn` lays out the TLS sections together, the `SHT_PROGBITS` ones first
 and then the `SHT_NOBITS` ones, with alignment P = max(section alignments, 16), and emits `PT_TLS` over
 them: `p_filesz` covers the initial bytes and `p_memsz` the whole template. The thread-pointer layout
 of each architecture is one fact, `نسق_محلي_خيط_إلف_للهدف` (target_model.sn), and the offset of a
@@ -298,7 +298,7 @@ the clone flags, because the interpreter's own thread pointer must not change.
 
 ## The C bridge
 
-The C bridge (`compiler/jisr/lower.sn`) puts a `_Thread_local` or `__thread` object on this same
+The C bridge (`compiler/sultanc_jisr/src/translate/lower.sn`) puts a `_Thread_local` or `__thread` object on this same
 storage:
 
 - a scalar with a constant initializer (none, an integer or a float) becomes a thread-local

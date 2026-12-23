@@ -4,15 +4,15 @@
 // مشروع لا يمكن ربط أسماء c.sn منه (اسم مجهول): طلب الأدوات يربط a.sn وb.sn مع
 // ذلك فتوجد استعمالات `ف` في b.sn، ويبلغ أي المصادر ناقص. وترجمة المشروع نفسه
 // تُرفض بعدد الأخطاء نفسه كما كانت.
-استورد compiler.driver.source_inputs;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.tooling_queries;
-استورد compiler.frontend.tooling_facts;
-استورد compiler.frontend.cancellation;
-استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.resolved_bindings;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_ide.tooling_queries;
+استورد sultanc_middle.tooling_facts;
+استورد sultanc_span.cancellation;
+استورد sultanc_metadata.locator.logical_environment;
+استورد sultanc_middle.names.resolved_bindings;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.تحويل;
 

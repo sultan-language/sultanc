@@ -1,0 +1,72 @@
+// اختبار: تفاضلي
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/future/future.sn
+// std.future and std.task.poll: a future polled until it is ready, one made
+// from itself, one behind a reference and one in a box; ready, pending and
+// poll_fn; poll's map, map_ok and map_err (core/src/future, core/src/task/poll.rs
+// @834b3b6309a8).
+import std.future.future;
+from std.future.ready import ready;
+from std.future.pending import pending, pending_future;
+from std.future.poll_fn import poll_fn;
+from std.task.poll import poll;
+from std.task.waker import waker, context;
+
+struct countdown { left: int }
+
+impl Future for countdown {
+    type Output = string;
+    def poll(self: &mutable countdown, cx: &mutable context): poll<string> {
+        if (self.left == 0) { return poll.ready("done"); };
+        self.left := self.left - 1;
+        cx.waker().wake_by_ref();
+        return poll.pending();
+    }
+}
+
+def run<F: IntoFuture>(source: F): F.Output {
+    let future: mutable F.IntoFuture = source.into_future();
+    let noop: waker = waker.noop();
+    let cx: mutable context = context.from_waker(&noop);
+    while (true) {
+        match Future.poll(&mutable future, &mutable cx) with
+        | poll.ready(value) -> { return value; }
+        | poll.pending -> { };
+    }
+}
+
+def step(n: &mutable int): poll<int> {
+    *n := *n + 1;
+    if (*n == 5) { return poll.ready(*n); };
+    return poll.pending();
+}
+
+def main(): int {
+    let three: countdown = { left: 3 };
+    if (run(three) != "done") { return 1; };
+    let one: countdown = { left: 1 };
+    let boxed: box mutable countdown = box one;
+    if (run(boxed) != "done") { return 2; };
+    let two: mutable countdown = { left: 2 };
+    if (run(&mutable two) != "done" || two.left != 0) { return 3; };
+    if (run(ready(7)) != 7 || ready("x").into_inner() != "x") { return 4; };
+    let n: mutable int = 0;
+    if (run(poll_fn(fn(_cx: &mutable context): poll<int> -> step(&mutable n))) != 5) { return 5; };
+    let noop: waker = waker.noop();
+    let cx: mutable context = context.from_waker(&noop);
+    let never: mutable pending_future<int> = pending();
+    if (!never.poll(&mutable cx).is_pending()) { return 6; };
+    let ten: poll<int> = poll.ready(10);
+    if (ten.map(fn(x: int): int -> x + 1) != poll.ready(11)) { return 7; };
+    let good: poll<result int, string> = poll.ready(result.ok(2));
+    match good.map_ok(fn(x: int): int -> x * 3) with
+    | poll.ready(answer) -> { match answer with | result.ok(x) -> { if (x != 6) { return 8; }; } | result.err(_) -> { return 9; }; }
+    | poll.pending -> { return 10; };
+    let bad: poll<result int, int> = poll.ready(result.err(4));
+    match bad.map_err(fn(e: int): int -> e + 1) with
+    | poll.ready(answer) -> { match answer with | result.err(e) -> { if (e != 5) { return 11; }; } | result.ok(_) -> { return 12; }; }
+    | poll.pending -> { return 13; };
+    return 42;
+}

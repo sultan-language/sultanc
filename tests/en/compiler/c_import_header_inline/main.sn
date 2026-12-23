@@ -3,7 +3,7 @@
 // خروج: 42
 // نظير: tests/ar/compiler/c_import_header_inline/main.sn
 // The static and inline functions a header defines are compiled with the
-// import (compiler/jisr/lower.sn): a header has no object file, so they
+// import (compiler/sultanc_jisr/src/translate/lower.sn): a header has no object file, so they
 // have no symbol to link against. A recursive one, an inline definition
 // calling a static one, one with a static local, and one calling the C
 // library (linked by the clause) are called like any C function.

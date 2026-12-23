@@ -1,0 +1,12 @@
+[package]
+name = "sultanc_abi"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_target = { path = "../sultanc_target" }
+sultanc_trait_selection = { path = "../sultanc_trait_selection" }

@@ -12,7 +12,7 @@ share one program, how C diagnostics reach the user, and the limits. The user-fa
 ## Pipeline
 
 ```text
-import "x.c"  (module loading: compiler/frontend/module_loading/source_locator.sn)
+import "x.c"  (module loading: compiler/sultanc_metadata/src/locator/source_locator.sn)
     |
     v
 translate.sn   file lookup per target, preprocessor choice, a.c+b.c units, SULTANC_C_DUMP
@@ -35,21 +35,21 @@ backends and the interpreter) sees no C.
 
 | Concern | File |
 |---|---|
-| Spelling interner, tokens, hide sets, the diagnostic record handed to `compiler/diagnostics/foreign_c.sn`, the quoted-include directory rule | `compiler/jisr/core.sn` |
-| Translation phases 1-3: UTF-8 source (std.encoding.utf8), C23 identifiers (XID_Start/XID_Continue through std.unicode), universal character names, pp-numbers, digraphs, splices, comments | `compiler/jisr/lexer.sn` |
-| Integer, floating, character and string literals (C17 6.4.4, 6.4.5), escapes, u/U/L/u8 encodings | `compiler/jisr/literals.sn` |
-| The C data model of a registered target (pointer width, LLP64/LP64/ILP32, 16-bit int, char and wchar_t signedness, long double, va_list kind) and its predefined macros | `compiler/jisr/target.sn` |
-| The compiler's own freestanding headers (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...) | `compiler/jisr/headers.sn` |
-| `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `#error`/`#warning`, the `cc -E -dD` reader | `compiler/jisr/preprocessor.sn` |
-| C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/jisr/types.sn` |
-| Declarations, declarators, extensions, `_Static_assert`, integer constant expressions | `compiler/jisr/parser.sn` |
-| Typed expression and statement trees of function bodies and initializers | `compiler/jisr/body.sn` |
-| Lowering compiled C to SultanC (memory, control flow, va_list, 128-bit and `_BitInt` arithmetic, thread-locals) | `compiler/jisr/lower.sn` |
-| The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/jisr/emit.sn` |
-| One declaration per program across C imports | `compiler/jisr/shared.sn` |
-| Several translation units in one import (`a.c+b.c`) | `compiler/jisr/units.sn` |
-| Driver: data model, include search, the module for one file | `compiler/jisr/jisr.sn` |
-| Entry from module loading, file lookup, external preprocessor or compiler on request | `compiler/jisr/translate.sn` |
+| Spelling interner, tokens, hide sets, the diagnostic record handed to `compiler/sultanc_errors/src/foreign_c.sn`, the quoted-include directory rule | `compiler/sultanc_jisr/src/core.sn` |
+| Translation phases 1-3: UTF-8 source (std.encoding.utf8), C23 identifiers (XID_Start/XID_Continue through std.unicode), universal character names, pp-numbers, digraphs, splices, comments | `compiler/sultanc_jisr/src/parser/lexer.sn` |
+| Integer, floating, character and string literals (C17 6.4.4, 6.4.5), escapes, u/U/L/u8 encodings | `compiler/sultanc_jisr/src/parser/literals.sn` |
+| The C data model of a registered target (pointer width, LLP64/LP64/ILP32, 16-bit int, char and wchar_t signedness, long double, va_list kind) and its predefined macros | `compiler/sultanc_jisr/src/units/target.sn` |
+| The compiler's own freestanding headers (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...) | `compiler/sultanc_jisr/src/preprocessor/headers.sn` |
+| `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
+| C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/sultanc_jisr/src/translate/types.sn` |
+| Declarations, declarators, extensions, `_Static_assert`, integer constant expressions | `compiler/sultanc_jisr/src/parser/parser.sn` |
+| Typed expression and statement trees of function bodies and initializers | `compiler/sultanc_jisr/src/translate/body.sn` |
+| Lowering compiled C to SultanC (memory, control flow, va_list, 128-bit and `_BitInt` arithmetic, thread-locals) | `compiler/sultanc_jisr/src/translate/lower.sn` |
+| The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/sultanc_jisr/src/translate/emit.sn` |
+| One declaration per program across C imports | `compiler/sultanc_jisr/src/units/shared.sn` |
+| Several translation units in one import (`a.c+b.c`) | `compiler/sultanc_jisr/src/units/units.sn` |
+| Driver: data model, include search, the module for one file | `compiler/sultanc_jisr/src/jisr.sn` |
+| Entry from module loading, file lookup, external preprocessor or compiler on request | `compiler/sultanc_jisr/src/translate/translate.sn` |
 
 Generic text, ASCII, UTF-8, Unicode and path work comes from std (std.text, std.chars.ascii, std.encoding.utf8,
 std.unicode, std.fs.path). Only C's own rules stay in Jisr: what an identifier may contain, escape sequences, integer
@@ -228,7 +228,7 @@ file might be the one called, that call still traps.
 ## Link clauses
 
 `import "x.h" link "z", "m";` names the libraries an import needs. The parser reads the clause as part of
-the text import (`compiler/frontend/parser/declarations.sn`; `link` and `اربط` are contextual words, so neither
+the text import (`compiler/sultanc_parse/src/parser/declarations.sn`; `link` and `اربط` are contextual words, so neither
 is reserved) and keeps each name with its span (`مكتبة_بند_ربط`). Module loading records every library once, in
 the order it meets them, in the source map (`خريطة_مصادر.مكتبات_الربط`, with the span of the first clause naming
 each). The driver is the one consumer: a build resolves each name as it resolves an `-l` name
@@ -240,10 +240,10 @@ name to load (`حل_مكتبات_تحميل_تفسير_عملية`) and loads it
 
 - **One declaration per program** (`shared.sn`): a declaration another C import of the same source root and target
   already exports with the same SultanC text is imported from it instead of written again. The frontend makes the names
-  a C module takes from another C module part of its own (`compiler/frontend/names/modules.sn`), so every importer sees
+  a C module takes from another C module part of its own (`compiler/sultanc_middle/src/names/modules.sn`), so every importer sees
   one symbol and one type.
 - **Linkage between imports**: a C extern whose symbol names exactly one public function compiled from a `.c` import,
-  with the same parameter and result types, is bound to it by MSIR (`compiler/msir/codegen/code_generation_function.sn`), so separately
+  with the same parameter and result types, is bound to it by MSIR (`compiler/sultanc_msir_build/src/functions/code_generation_function.sn`), so separately
   imported `.c` files call each other.
 - **Variadic calls between files**: a compiled variadic function with external linkage also has a public slot entry,
   `ج_متغيرة_NAME`, which takes the variadic arguments as 8-byte slots. A C variadic call shape `X` of a function
@@ -264,7 +264,7 @@ name to load (`حل_مكتبات_تحميل_تفسير_عملية`) and loads it
 
 ## Diagnostics
 
-A C problem is a typed diagnostic: an identity (`SULTANC-C-*`), a C reason (`compiler/diagnostics/reason.sn`), the C
+A C problem is a typed diagnostic: an identity (`SULTANC-C-*`), a C reason (`compiler/sultanc_error_codes/src/reason.sn`), the C
 location as a byte column and length with the source line, typed facts (C name, C type, expected and found token,
 counts, value, size, target), related locations (an earlier declaration) and the `#include` chain, innermost first.
 iSpeak words it in English and Arabic; Jisr never writes message text. An error in the imported file's family fails the

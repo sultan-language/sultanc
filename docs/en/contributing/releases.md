@@ -84,9 +84,8 @@ the same way (`std.env.executable`).
 ## Versions
 
 One number covers the toolchain: `sultanc`, Supax and sultanc-analyzer of a release all have it. The
-compiler's version is written once, as `version` in `Supax.toml` (the package `sultanc`) and
-`compiler/Supax.toml` (the library package `compiler`), and both must equal the tag: `0.1.2` and the
-candidate `0.1.2-rc.1` both need `0.1.2`. Tags carry no `v` (as Rust's), and the release is named
+compiler's version is the `version` of each of its packages (`compiler/*/Supax.toml`), and every one must equal
+the tag: `0.1.2` and the candidate `0.1.2-rc.1` both need `0.1.2`. Tags carry no `v` (as Rust's), and the release is named
 `SultanC 0.1.2`. A release build stamps the version through the build driver's
 `--release-version` ([Bootstrap](../internals/bootstrap.md#buildsh)); `sultanc --version` then prints the
 tag's version, the first 12 hex digits of the commit and the backends:
@@ -122,7 +121,7 @@ The files it may change are `.github/ci/components.toml`, `docs/`, the top-level
 `.gitignore`, and the files that only gate or package a release, which the full tier never runs:
 `.github/ci/evidence.sh`, `.github/ci/release.py` and the workflows `release`, `promote`, `beta`, `stable` and
 `security` (every run, a push to `main` included, lints them). The compiler, the standard library, the tests, both
-bootstraps, `tools/`, `examples/`, `build.sh`, `Supax.toml` and the CI that builds and tests them (`ci.yml`,
+bootstraps, `tools/`, `examples/`, `build.sh`, `Supax.toml`, `Supax.lock` and the CI that builds and tests them (`ci.yml`,
 `plan.py`, the host scripts, `llvm.lock`, the `nightly` and `verify` schedules) are then the earlier commit's own,
 which its full tier tested.
 

@@ -4,8 +4,8 @@
 // نظير: tests/en/ispeak/check_public_codes.sn
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.registry;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.registry;
 
 // Wire-identity regression: every public diagnostic keeps its public code and
 // its machine kind ("id" and "kind" in JSON), in registry order. A renamed,
@@ -215,7 +215,6 @@
     ألحق(الناتج, «SULTANC-C-NAME-CONFLICT-SKIPPED»);
     ألحق(الناتج, «SULTANC-C-READ-HEADER-UNTRANSLATED»);
     ألحق(الناتج, «SULTANC-C-FUNCTION-BODY-UNTRANSLATED»);
-    ألحق(الناتج, «SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE»);
     ألحق(الناتج, «SULTANC-RUN-LIBRARY-STATIC-ONLY»);
     ألحق(الناتج, «SULTANC-RUN-LIBRARY-NO-INSTALL-NAME»);
     ألحق(الناتج, «SULTANC-C-COMPILER-HOST-ONLY»);

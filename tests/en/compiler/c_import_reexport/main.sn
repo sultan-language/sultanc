@@ -6,9 +6,9 @@
 // and second.h both include item.h, and only_first.sn imports first.h,
 // only_second.sn second.h, both.sn the two. struct item, item_t and
 // ITEM_LIMIT are declared once, by the C import written first; the other
-// imports that module (compiler/jisr/shared.sn), and the frontend counts
+// imports that module (compiler/sultanc_jisr/src/units/shared.sn), and the frontend counts
 // the names a C module imports from another C module among its own
-// (compiler/frontend/names/modules.sn). So only_second.sn sees item_t
+// (compiler/sultanc_middle/src/names/modules.sn). So only_second.sn sees item_t
 // although it does not import first.h, both.sn's item_t is one name, not
 // two ambiguous ones, and the item only_first.sn makes is the record
 // only_second.sn takes. items.c defines the functions both headers declare:

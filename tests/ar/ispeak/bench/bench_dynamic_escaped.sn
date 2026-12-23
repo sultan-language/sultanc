@@ -3,11 +3,11 @@
 // خروج: 0
 // نظير: tests/en/ispeak/bench/bench_dynamic_escaped.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // 200,000 exact-match calls; direct, specialized backtick-quoted facts.
 عرف الحقائق_الاسم(): حقائق_اسم_غير_معروف {

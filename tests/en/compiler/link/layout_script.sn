@@ -4,10 +4,10 @@
 // نظير: tests/ar/compiler/link/layout_script.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.link.elf.layout_script;
-import compiler.link.elf.script_image;
+import sultanc_link.elf.layout_script;
+import sultanc_link.elf.script_image;
 
-// The linker-script reader of bare-metal images (compiler/link/elf/
+// The linker-script reader of bare-metal images (compiler/sultanc_link/src/elf/
 // layout_script.sn): the subset the Cortex-M scripts use, parsed into
 // regions, the entry and the SECTIONS commands in order.
 

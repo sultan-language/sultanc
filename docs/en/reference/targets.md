@@ -30,7 +30,7 @@ each new top, then sets RSP back before the prologue allocates the frame (`أل�
 keeps its `__chkstk`-style loop, `ألحق_مسبار_مكدس_ويندوز_إكس`). The native AArch64 backend moves SP by at most 4080
 bytes per step and stores to each new top (`ألحق_طرح_مكدس_بمسبار_ذراع`). The LLVM backend marks every function it
 defines for an operating-system target other than Windows, whose code generator already calls `__chkstk`, with
-`"probe-stack"="inline-asm"` and `"stack-probe-size"="4096"` (`compiler/backend/provider/llvm/optimization.sn`); an
+`"probe-stack"="inline-asm"` and `"stack-probe-size"="4096"` (`compiler/sultanc_codegen_llvm/src/back/optimization.sn`); an
 architecture whose LLVM code generator has no inline probe keeps its frames unprobed. WebAssembly and freestanding
 targets have no guard pages and no probes. A frame smaller than a page needs none, as it cannot step over a guard of
 a page or more. The runner checks the probe in the object of `tests/{en,ar}/object/source/large_frame.sn`
@@ -115,7 +115,7 @@ These targets cannot be linked into an executable by SultanC: requesting `exe` r
 assembly.
 
 The Cortex-M targets (`thumbv*-none-eabi[hf]`) use the LLVM backend only. The object of every program
-with an entry carries the vector table and the reset handler (`compiler/backend/provider/llvm/cortex_m_entry.sn`),
+with an entry carries the vector table and the reset handler (`compiler/sultanc_codegen_llvm/src/back/cortex_m_entry.sn`),
 and is linked outside the compiler with the linker script
 `library/std/os/platform/none/arm/cortex_m/cortex_m.ld`.
 
@@ -133,9 +133,9 @@ control block (`tcbhead_t.shm_offset`, glibc-ve `sysdeps/unix/sysv/linux/ve/sysd
 |---|---|---|
 | Kernel ABI (syscall numbers, flags, record layouts, byte order) | std: `library/std/os/platform/**` | Linux tables are generated from each architecture's kernel UAPI headers (`tools/generate/generate_linux_syscalls.py`, `generate_linux_uapi.py`). The 32-bit ABIs take the `ilp32:` rows of `tools/generate/registry/linux_syscalls.def` (clock_gettime64, ppoll_time64, mmap2, _llseek, fcntl64). FreeBSD's are generated from its headers (releng/14.2) into `platform/unix/freebsd`: one system-call table for every architecture (`generate_freebsd_syscalls.py`, `registry/freebsd_syscalls.def`, each row with its `syscalls.master` prototype), and the flag values, `struct stat` offsets and errno classification (`generate_freebsd_uapi.py`, read with a cross-targeting C preprocessor (`-E -dM`) and `offsetof`). |
 | OS providers (files, processes, sockets, memory, clocks) | std | One guarded branch per OS in `library/std/os/*.sn`. The direct-kernel provider in `platform/unix/linux` also serves FreeBSD: it takes its numbers from the selected table (`syscalls/selection.sn`) and its constants from the selected kernel's values (`linux/uapi.sn` or `freebsd/uapi.sn`, same function names). Where FreeBSD's call differs, a FreeBSD block handles it: `fstatat` for `statx`, `getdirentries` records, `__getcwd`, `wait4` for `waitid`, `fork` for `clone`, `getrlimit`/`setrlimit` for `prlimit64`, and the `__sysctl` `hw.pagesize` for the procfs auxv. |
-| Kernel entry instruction, `_start`, error-flag normalization | backend (`compiler/backend/provider/llvm/{lowering,entry}.sn`) | The only per-architecture code outside std. i386 passes the number and sixth argument through a stack block so EBP can be saved. FreeBSD flags errors with the carry flag (amd64, arm64) or t0 (riscv) and a positive errno, which the sequence turns into -errno. Its `_start` takes the argument block from rdi, x0 or a0, and the executable carries the `.note.tag` ABI note (osrel 1402000) besides `ELFOSABI_FREEBSD`. |
-| Arithmetic the target lacks | backend (`compiler/backend/provider/llvm/wide_division.sn`; checked multiply in `lowering.sn`) | Expanded in IR so no compiler-rt is linked. 64-bit division on 32- and 16-bit targets is expanded, and so is division of every width on targets with no divide instruction (ARMv7-A, which does not guarantee SDIV/UDIV; AVR; MSP430; Hexagon; Lanai), by one restoring shift-and-subtract function per width (`sultanc.udivmodN`). SPARC V9 divides 8-, 16- and 32-bit operands in 64 bits (`SDIVX`/`UDIVX`) instead of the deprecated Y-register `SDIV`/`UDIV`, because QEMU 8.2's `sdiv` also divides by the zero-extended divisor and returns wrong narrow signed quotients. |
-| Linking | built-in linkers (ELF for x86_64 and aarch64 Linux, Mach-O, COFF, wasm); `ld.lld` for the other Linux ELF targets and FreeBSD (`compiler/driver/external_linker.sn`, `$SULTANC_LINKER`) | Static executables, no libc. |
+| Kernel entry instruction, `_start`, error-flag normalization | backend (`compiler/sultanc_codegen_llvm/{lowering,entry}.sn`) | The only per-architecture code outside std. i386 passes the number and sixth argument through a stack block so EBP can be saved. FreeBSD flags errors with the carry flag (amd64, arm64) or t0 (riscv) and a positive errno, which the sequence turns into -errno. Its `_start` takes the argument block from rdi, x0 or a0, and the executable carries the `.note.tag` ABI note (osrel 1402000) besides `ELFOSABI_FREEBSD`. |
+| Arithmetic the target lacks | backend (`compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`; checked multiply in `lowering.sn`) | Expanded in IR so no compiler-rt is linked. 64-bit division on 32- and 16-bit targets is expanded, and so is division of every width on targets with no divide instruction (ARMv7-A, which does not guarantee SDIV/UDIV; AVR; MSP430; Hexagon; Lanai), by one restoring shift-and-subtract function per width (`sultanc.udivmodN`). SPARC V9 divides 8-, 16- and 32-bit operands in 64 bits (`SDIVX`/`UDIVX`) instead of the deprecated Y-register `SDIV`/`UDIV`, because QEMU 8.2's `sdiv` also divides by the zero-extended divisor and returns wrong narrow signed quotients. |
+| Linking | built-in linkers (ELF for x86_64 and aarch64 Linux, Mach-O, COFF, wasm); `ld.lld` for the other Linux ELF targets and FreeBSD (`compiler/sultanc_interface/src/output/external_linker.sn`, `$SULTANC_LINKER`) | Static executables, no libc. |
 
 A native backend for a new architecture needs only the kernel entry and `_start`; the std layer is
 shared with the LLVM backend.
@@ -151,7 +151,7 @@ Each target is verified at the strongest level its environment allows.
 | Wine | `x86_64-windows-msvc` | the PE executable runs under Wine |
 | FreeBSD VM | `x86_64-freebsd`; `aarch64-freebsd` and `riscv64-freebsd` under qemu system emulation | examples run in a FreeBSD guest |
 | WASI runner | `wasm32-wasi` | a wasmtime-compatible runner |
-| CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler the host builds for itself runs there in the full CI tier (`.github/workflows/host.yml`; these runners are its first run on those systems): it builds and runs a program, interprets one, and runs every test module, the runner's live TLS loopback included (std.tls client and server over the host's sockets, with the Windows CryptoAPI trust store on Windows); `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |
+| CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler the host builds for itself runs there in the full CI tier (`.github/workflows/host.yml`; these runners are its first run on those systems): it builds and runs a program, interprets one, and runs every test module; `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |
 | Objects and assembly | freestanding and accelerator targets | the compiler produces objects or assembly |
 
 On the 12-example qemu comparison for riscv64, loongarch64, powerpc64le, s390x, mips64el and

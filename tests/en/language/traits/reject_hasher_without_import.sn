@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/ar/language/traits/reject_hasher_without_import.sn
+// Hash and Hasher are names of std.hash, not of every module: another
+// module's import of std.hash (modules/hash_user.sn) does not bring them
+// here. Rust rejects `H: Hasher` without `use std::hash::Hasher` (E0405) and
+// `T: Hash` without `use std::hash::Hash` (E0404).
+import "modules/hash_user.sn";
+
+def hash_into<T: Hash, H: Hasher>(x: &T, state: &mutable H): int { return 0; }
+
+def main(): int { return hashed(); }

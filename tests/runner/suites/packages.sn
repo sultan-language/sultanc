@@ -1,9 +1,8 @@
 استورد "../common.sn";
 استورد std.text.search;
-استورد std.text.compare;
 استورد std.env.environment;
 
-// Package graphs (--package-graph, compiler/driver/package_graph.sn), in
+// Package graphs (--package-graph, compiler/sultanc_interface/src/packages/package_graph.sn), in
 // English and Arabic (tests/runner/fixtures/packages): a graph's packages,
 // names in both languages, module spellings in a package's root file
 // (app/src/app.sn) and edges with local names; each invalid graph reported

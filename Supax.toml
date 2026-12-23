@@ -1,3 +1,13 @@
-[package]
-name = "sultanc"
-version = "0.1.2"
+# The compiler's packages (compiler/*), the build driver, the tests and the
+# formatter's corpus check. Supax.lock pins what all of them depend on, and the
+# build fetches it into build/packages/.
+[workspace]
+members = [
+    "compiler/*",
+    "tests",
+    "tools/build",
+    "tools/tests",
+]
+# A release builds Supax and sultanc-analyzer in build/release/src
+# (.github/workflows/release.yml); each is a package of its own.
+exclude = ["build"]

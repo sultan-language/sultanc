@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPORT-INVALID-REFERENCE
+// رسم-الحزم: ../graph.toml
+// نظير: tests/en/language/surface/package_roots/app/reject_single_component.sn
+// خرج-تشخيص-عربي: reject_single_component.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_single_component.en.stderr
+// المكون الواحد الذي لا يسمي حزمة ليس وحدة: تستورد وحدة المشروع بمسارها
+// الكامل.
+استورد مساعدات;
+
+عرف الرئيسية(): عدد {
+    أرجع 0;
+}

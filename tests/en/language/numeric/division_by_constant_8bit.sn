@@ -5,7 +5,7 @@
 // Division and remainder by every u8 and i8 constant (0 and -1 keep the
 // trapping divide) over every dividend, against the same division by a
 // value only known at run time. The native selectors replace a constant
-// divisor by a multiply (backend/codegen/division_by_constant.sn); LLVM does
+// divisor by a multiply (sultanc_codegen_ssa/src/selection/division_by_constant.sn); LLVM does
 // it itself. Generated; each function checks one divisor.
 import std.process.argument_count;
 

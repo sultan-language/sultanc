@@ -7,7 +7,7 @@
 // function. sort.c passes cmp_int, which cmp.c defines, to the C library's
 // qsort, which calls it at that address; it takes twice's and abs's
 // addresses and calls them through a pointer. sort.c's &cmp_int and cmp.c's
-// own are the same address, the function's C entry (compiler/jisr/lower.sn,
+// own are the same address, the function's C entry (compiler/sultanc_jisr/src/translate/lower.sn,
 // له_مدخل_سي_جسر); abs's is its symbol's.
 import "sort.c" link "c";
 import "cmp.c";

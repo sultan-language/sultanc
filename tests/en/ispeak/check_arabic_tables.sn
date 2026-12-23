@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_arabic_tables.sn
 import std.io.print;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.registry;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
-import compiler.ispeak.keys.surface;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.registry;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
+import sultanc_error_messages.keys.surface;
 
 // Every Arabic table string is Arabic: a string with an ASCII letter and no
 // non-ASCII byte is English left in the `ar` locale. Codes, triples and

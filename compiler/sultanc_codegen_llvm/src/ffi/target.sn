@@ -1,0 +1,355 @@
+استورد sultanc_codegen_llvm.ffi.types;
+
+// Exact exported target-registration and triple symbols.
+// Higher-level target policy belongs to SultanC Target, not this FFI layer.
+
+عام خارجي عرف LLVMInitializeX86TargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeX86Target(): فراغ;
+عام خارجي عرف LLVMInitializeX86TargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeX86AsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeX86AsmParser(): فراغ;
+
+عام خارجي عرف LLVMInitializeAArch64TargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeAArch64Target(): فراغ;
+عام خارجي عرف LLVMInitializeAArch64TargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeAArch64AsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeAArch64AsmParser(): فراغ;
+
+عام خارجي عرف LLVMInitializeARMTargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeARMTarget(): فراغ;
+عام خارجي عرف LLVMInitializeARMTargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeARMAsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeARMAsmParser(): فراغ;
+
+عام خارجي عرف LLVMInitializeBPFTargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeBPFTarget(): فراغ;
+عام خارجي عرف LLVMInitializeBPFTargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeBPFAsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeBPFAsmParser(): فراغ;
+
+عام خارجي عرف LLVMInitializeNVPTXTargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeNVPTXTarget(): فراغ;
+عام خارجي عرف LLVMInitializeNVPTXTargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeNVPTXAsmPrinter(): فراغ;
+
+عام خارجي عرف LLVMInitializeRISCVTargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeRISCVTarget(): فراغ;
+عام خارجي عرف LLVMInitializeRISCVTargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeRISCVAsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeRISCVAsmParser(): فراغ;
+
+عام خارجي عرف LLVMInitializeWebAssemblyTargetInfo(): فراغ;
+عام خارجي عرف LLVMInitializeWebAssemblyTarget(): فراغ;
+عام خارجي عرف LLVMInitializeWebAssemblyTargetMC(): فراغ;
+عام خارجي عرف LLVMInitializeWebAssemblyAsmPrinter(): فراغ;
+عام خارجي عرف LLVMInitializeWebAssemblyAsmParser(): فراغ;
+
+عام خارجي عرف LLVMGetDefaultTargetTriple(): مؤشر_محرف_متغير_إل_إل_في_إم;
+عام خارجي عرف LLVMNormalizeTargetTriple(
+    الثلاثي: مؤشر_محرف_ثابت_إل_إل_في_إم
+): مؤشر_محرف_متغير_إل_إل_في_إم;
+عام خارجي عرف LLVMGetHostCPUName(): مؤشر_محرف_متغير_إل_إل_في_إم;
+عام خارجي عرف LLVMGetHostCPUFeatures(): مؤشر_محرف_متغير_إل_إل_في_إم;
+
+عام خارجي عرف LLVMGetFirstTarget(): مرجع_هدف_إل_إل_في_إم;
+عام خارجي عرف LLVMGetNextTarget(الهدف: مرجع_هدف_إل_إل_في_إم): مرجع_هدف_إل_إل_في_إم;
+عام خارجي عرف LLVMGetTargetFromName(
+    الاسم: مؤشر_محرف_ثابت_إل_إل_في_إم
+): مرجع_هدف_إل_إل_في_إم;
+عام خارجي عرف LLVMGetTargetFromTriple(
+    الثلاثي: مؤشر_محرف_ثابت_إل_إل_في_إم,
+    الناتج: *متغير مرجع_هدف_إل_إل_في_إم,
+    رسالة_الخطأ: *متغير مؤشر_محرف_متغير_إل_إل_في_إم
+): منطق_إل_إل_في_إم;
+عام خارجي عرف LLVMGetTargetName(
+    الهدف: مرجع_هدف_إل_إل_في_إم
+): مؤشر_محرف_ثابت_إل_إل_في_إم;
+عام خارجي عرف LLVMGetTargetDescription(
+    الهدف: مرجع_هدف_إل_إل_في_إم
+): مؤشر_محرف_ثابت_إل_إل_في_إم;
+عام خارجي عرف LLVMTargetHasTargetMachine(
+    الهدف: مرجع_هدف_إل_إل_في_إم
+): منطق_إل_إل_في_إم;
+عام خارجي عرف LLVMTargetHasAsmBackend(
+    الهدف: مرجع_هدف_إل_إل_في_إم
+): منطق_إل_إل_في_إم;
+
+// واجهة عربية للمزود؛ أسماء LLVM المصدرة تبقى محصورة في ملف FFI.
+// Every target whose LLVM backend has an assembly parser initializes it with
+// its printer: object emission must parse inline assembly (Linux lowers
+// بدائي_نداء_نواة_خام to it). NVPTX and XCore have no LLVM assembly parser.
+عام عرف هيئ_هدف_إكس_إل_إل_في_إم(): فراغ {
+    LLVMInitializeX86TargetInfo(); LLVMInitializeX86Target(); LLVMInitializeX86TargetMC();
+    LLVMInitializeX86AsmPrinter(); LLVMInitializeX86AsmParser();
+}
+عام عرف هيئ_هدف_ذراع64_إل_إل_في_إم(): فراغ {
+    LLVMInitializeAArch64TargetInfo(); LLVMInitializeAArch64Target(); LLVMInitializeAArch64TargetMC();
+    LLVMInitializeAArch64AsmPrinter(); LLVMInitializeAArch64AsmParser();
+}
+عام عرف هيئ_هدف_ذراع_إل_إل_في_إم(): فراغ {
+    LLVMInitializeARMTargetInfo(); LLVMInitializeARMTarget(); LLVMInitializeARMTargetMC();
+    LLVMInitializeARMAsmPrinter(); LLVMInitializeARMAsmParser();
+}
+عام عرف هيئ_هدف_بي_بي_إف_إل_إل_في_إم(): فراغ {
+    LLVMInitializeBPFTargetInfo(); LLVMInitializeBPFTarget(); LLVMInitializeBPFTargetMC();
+    LLVMInitializeBPFAsmPrinter(); LLVMInitializeBPFAsmParser();
+}
+عام عرف هيئ_هدف_إن_في_بي_تي_إكس_إل_إل_في_إم(): فراغ {
+    LLVMInitializeNVPTXTargetInfo(); LLVMInitializeNVPTXTarget(); LLVMInitializeNVPTXTargetMC();
+    LLVMInitializeNVPTXAsmPrinter();
+}
+عام عرف هيئ_هدف_رايسك_في_إل_إل_في_إم(): فراغ {
+    LLVMInitializeRISCVTargetInfo(); LLVMInitializeRISCVTarget(); LLVMInitializeRISCVTargetMC();
+    LLVMInitializeRISCVAsmPrinter(); LLVMInitializeRISCVAsmParser();
+}
+عام عرف هيئ_هدف_ويب_أسمبلي_إل_إل_في_إم(): فراغ {
+    LLVMInitializeWebAssemblyTargetInfo(); LLVMInitializeWebAssemblyTarget();
+    LLVMInitializeWebAssemblyTargetMC(); LLVMInitializeWebAssemblyAsmPrinter(); LLVMInitializeWebAssemblyAsmParser();
+}
+// LLVM backends that LLVM's Windows C API library (`LLVM-C.dll`, imported by
+// name on Windows: runtime_symbol_query_context.sn
+// مكتبة_إل_إل_في_إم_باسم_للهدف) does not contain: the LLVM Windows release
+// builds it for AArch64, ARM, BPF, NVPTX, RISCV, WebAssembly and X86 only. A
+// compiler built for Windows references none of their registration symbols
+// (a missing import would stop the Windows loader before the compiler
+// starts); their initialization does nothing there and LLVMGetTargetFromTriple
+// reports the target as unavailable, as for SPIR-V below. Every other host
+// links a libLLVM with all of them.
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAMDGPUTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAMDGPUTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAMDGPUTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAMDGPUAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAMDGPUAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAVRTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAVRTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAVRTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAVRAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeAVRAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeHexagonTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeHexagonTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeHexagonTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeHexagonAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeHexagonAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLanaiTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLanaiTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLanaiTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLanaiAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLanaiAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLoongArchTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLoongArchTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLoongArchTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLoongArchAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeLoongArchAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMipsTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMipsTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMipsTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMipsAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMipsAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMSP430TargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMSP430Target(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMSP430TargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMSP430AsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeMSP430AsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializePowerPCTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializePowerPCTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializePowerPCTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializePowerPCAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializePowerPCAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSparcTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSparcTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSparcTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSparcAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSparcAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSystemZTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSystemZTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSystemZTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSystemZAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSystemZAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeVETargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeVETarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeVETargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeVEAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeVEAsmParser(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeXCoreTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeXCoreTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeXCoreTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeXCoreAsmPrinter(): فراغ;
+
+// SPIR-V is one of the 20 required LLVM families (every LLVM target the compiler can emit);
+// it has no assembly parser.
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSPIRVTargetInfo(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSPIRVTarget(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSPIRVTargetMC(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام خارجي عرف LLVMInitializeSPIRVAsmPrinter(): فراغ;
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_سبير_في_إل_إل_في_إم(): فراغ {
+    LLVMInitializeSPIRVTargetInfo(); LLVMInitializeSPIRVTarget(); LLVMInitializeSPIRVTargetMC();
+    LLVMInitializeSPIRVAsmPrinter();
+}
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_إيه_إم_دي_جي_بي_يو_إل_إل_في_إم(): فراغ {
+    LLVMInitializeAMDGPUTargetInfo(); LLVMInitializeAMDGPUTarget(); LLVMInitializeAMDGPUTargetMC();
+    LLVMInitializeAMDGPUAsmPrinter(); LLVMInitializeAMDGPUAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_إيه_في_آر_إل_إل_في_إم(): فراغ {
+    LLVMInitializeAVRTargetInfo(); LLVMInitializeAVRTarget(); LLVMInitializeAVRTargetMC();
+    LLVMInitializeAVRAsmPrinter(); LLVMInitializeAVRAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_هيكساغون_إل_إل_في_إم(): فراغ {
+    LLVMInitializeHexagonTargetInfo(); LLVMInitializeHexagonTarget(); LLVMInitializeHexagonTargetMC();
+    LLVMInitializeHexagonAsmPrinter(); LLVMInitializeHexagonAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_لاناي_إل_إل_في_إم(): فراغ {
+    LLVMInitializeLanaiTargetInfo(); LLVMInitializeLanaiTarget(); LLVMInitializeLanaiTargetMC();
+    LLVMInitializeLanaiAsmPrinter(); LLVMInitializeLanaiAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_لونغ_آرتش_إل_إل_في_إم(): فراغ {
+    LLVMInitializeLoongArchTargetInfo(); LLVMInitializeLoongArchTarget(); LLVMInitializeLoongArchTargetMC();
+    LLVMInitializeLoongArchAsmPrinter(); LLVMInitializeLoongArchAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_ميبس_إل_إل_في_إم(): فراغ {
+    LLVMInitializeMipsTargetInfo(); LLVMInitializeMipsTarget(); LLVMInitializeMipsTargetMC();
+    LLVMInitializeMipsAsmPrinter(); LLVMInitializeMipsAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_إم_إس_بي_أربعمئة_وثلاثون_إل_إل_في_إم(): فراغ {
+    LLVMInitializeMSP430TargetInfo(); LLVMInitializeMSP430Target(); LLVMInitializeMSP430TargetMC();
+    LLVMInitializeMSP430AsmPrinter(); LLVMInitializeMSP430AsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_باور_بي_سي_إل_إل_في_إم(): فراغ {
+    LLVMInitializePowerPCTargetInfo(); LLVMInitializePowerPCTarget(); LLVMInitializePowerPCTargetMC();
+    LLVMInitializePowerPCAsmPrinter(); LLVMInitializePowerPCAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_سبارك_إل_إل_في_إم(): فراغ {
+    LLVMInitializeSparcTargetInfo(); LLVMInitializeSparcTarget(); LLVMInitializeSparcTargetMC();
+    LLVMInitializeSparcAsmPrinter(); LLVMInitializeSparcAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_سيستم_زد_إل_إل_في_إم(): فراغ {
+    LLVMInitializeSystemZTargetInfo(); LLVMInitializeSystemZTarget(); LLVMInitializeSystemZTargetMC();
+    LLVMInitializeSystemZAsmPrinter(); LLVMInitializeSystemZAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_في_إي_إل_إل_في_إم(): فراغ {
+    LLVMInitializeVETargetInfo(); LLVMInitializeVETarget(); LLVMInitializeVETargetMC();
+    LLVMInitializeVEAsmPrinter(); LLVMInitializeVEAsmParser();
+}
+
+@@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
+عام عرف هيئ_هدف_إكس_كور_إل_إل_في_إم(): فراغ {
+    LLVMInitializeXCoreTargetInfo(); LLVMInitializeXCoreTarget(); LLVMInitializeXCoreTargetMC();
+    LLVMInitializeXCoreAsmPrinter();
+}
+
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_إيه_إم_دي_جي_بي_يو_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_سبير_في_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_إيه_في_آر_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_هيكساغون_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_لاناي_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_لونغ_آرتش_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_ميبس_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_إم_إس_بي_أربعمئة_وثلاثون_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_باور_بي_سي_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_سبارك_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_سيستم_زد_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_في_إي_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام عرف هيئ_هدف_إكس_كور_إل_إل_في_إم(): فراغ { ليكن لا_تشغيل: عدد = 0; }
+
+عام عرف طبع_ثلاثي_إل_إل_في_إم(الثلاثي: مؤشر_محرف_ثابت_إل_إل_في_إم): مؤشر_محرف_متغير_إل_إل_في_إم { أرجع
+        LLVMNormalizeTargetTriple(الثلاثي); }
+عام عرف ابحث_هدف_إل_إل_في_إم(الثلاثي: مؤشر_محرف_ثابت_إل_إل_في_إم, الهدف: *متغير مرجع_هدف_إل_إل_في_إم, الرسالة:
+    *متغير مؤشر_محرف_متغير_إل_إل_في_إم): منطق_إل_إل_في_إم { أرجع LLVMGetTargetFromTriple(الثلاثي, الهدف,
+        الرسالة); }

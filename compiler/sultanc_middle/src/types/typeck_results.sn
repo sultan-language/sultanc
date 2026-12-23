@@ -1,0 +1,585 @@
+استورد sultanc_middle.types.builtins_generated;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_model;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.expression_types;
+استورد sultanc_span.names.identifiers;
+استورد sultanc_runtime.primitives.primitive_identity;
+استورد sultanc_span.span;
+استورد sultanc_ast.operators;
+استورد sultanc_ast.statements;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.trait_table;
+استورد sultanc_middle.types.impl_selection;
+استورد sultanc_middle.types.language_traits;
+استورد sultanc_middle.types.implicit_copy_facts;
+استورد sultanc_middle.types.named_argument_table;
+
+// Canonical Type pipeline result consumed by the real driver. It contains exactly
+// the three Type-owned contexts expected by semantic lowering.
+// Canonical declaration/signature Symbol -> Type facts are Type-owned and survive the
+// whole-unit pass. Downstream consumers query this table; they never re-resolve AST Type syntax.
+@@اشتق(استنساخ)
+عام بنية سياق_أنواع_رموز {
+    // SymbolID is already a dense canonical identity. Type owns one direct slot per Symbol;
+    // no secondary Symbol→Type fact list is searched during expression inference.
+    الأنواع: متجه اختياري معرف_نوع,
+    // Per Symbol: the length of an immutable local initialized from a text or
+    // vector literal, for constant-index bounds checks.
+    الأطوال_المعروفة: متجه اختياري طبيعي,
+    // The declared type parameters of each generic function, in order, for
+    // explicit type arguments (`f<A, B>(..)`).
+    معاملات_الدوال: متجه معاملات_نوع_دالة_مسجلة,
+    // Per Symbol: a function marked `@@track_caller` (its last parameter, a
+    // source location, is filled at each call: يتتبع_المستدعي).
+    يتتبع_المستدعي: متجه منطقي,
+    // The return Type of the code being typed (its function, closure or
+    // compile-time block), for a `return` in an arm of a match expression,
+    // which is typed with the expression and not as a statement of the body.
+    نوع_الإرجاع_الجاري: معرف_نوع,
+    // The Type expected of the expression being typed with an expectation
+    // (ابن_نوع_تعبير_بتوقع_أساسي_داخلي), for a closure: one expected as a
+    // function type that holds no borrow (it names `Detached`) takes its
+    // captures by value (sultanc_typeck/src/expressions/closure_captures.sn). 0 when none.
+    المتوقع_الجاري: معرف_نوع,
+    // The bounds of each function and of each impl (sultanc_trait_selection/src/solver/trait_solver.sn).
+    قيود_الدوال: متجه قيود_دالة_مسجلة,
+    قيود_التنفيذات: متجه قيود_تنفيذ_مسجلة,
+    // Where a body is typed: the bounds in scope, with the bounds they imply,
+    // and the type parameters written `?Sized`.
+    القيود_الجارية: متجه قيد_سمة_مسجل,
+    غير_محددة_الحجم_الجارية: متجه معرف_رمز,
+    // Operations on type parameters no bound provides
+    // (SULTANC-BOUND-MISSING (an operator)).
+    العمليات_بلا_قيد: متجه عملية_معامل_بلا_قيد,
+    // An impl of Copy whose members are not all Copy: its error, reported
+    // with the later phases' while the impl stays, so a copy of the type
+    // is not reported again.
+    أخطاء_تنفيذ_نسخ: متجه خطأ_بناء_سياقات_أنواع,
+    // Per Symbol: a function whose first parameter is the receiver `self` /
+    // `هذا`, which a dot call `x.f()` may call (علم_له_مستقبل).
+    لها_مستقبل: متجه منطقي,
+    // The copies and clones the migration to explicit `Copy` keeps
+    // (SULTANC-DERIVE-MISSING, sultanc_typeck/src/expressions/implicit_copies.sn), with the
+    // declarations each one's fix derives the trait for.
+    النسخ_الضمنية: متجه نسخ_ضمني,
+    أنواع_الاشتقاق: متجه نوع_اشتقاق_مطلوب,
+    // Each function's parameter names, aliases and defaults, which named
+    // and default arguments use (sultanc_typeck/src/expressions/named_arguments.sn).
+    المعاملات_المسماة: جدول_معاملات_مسماة
+}
+
+// An operator applied to a value whose type is a type parameter (or a
+// projection) that declares no bound providing it: the operation, its
+// operator, the type parameter, and the trait whose bound would
+// (sultanc_middle/src/types/language_traits.sn). Each is the error
+// SULTANC-BOUND-MISSING (an operator).
+@@اشتق(نسخ، استنساخ)
+عام بنية عملية_معامل_بلا_قيد {
+    النطاق: نطاق,
+    العامل: عامل_ثنائي,
+    المعامل: معرف_رمز,
+    السمة: سمة_لغوية
+}
+
+// A function's bounds (sultanc_trait_selection/src/solver/trait_solver.sn): its own and those of the impl
+// it is a method of, which a call proves for what it gives the type
+// parameters; what its body may assume beside them (a trait's method assumes
+// `Self: Tr` and the bounds of the trait's parameters); and its type
+// parameters written `?Sized`, with its impl's.
+@@اشتق(استنساخ)
+عام بنية قيود_دالة_مسجلة {
+    الرمز: معرف_رمز,
+    القيود: متجه قيد_سمة_مسجل,
+    الضمنية: متجه قيد_سمة_مسجل,
+    غير_محددة_الحجم: متجه معرف_رمز
+}
+
+// An impl's bounds and its type parameters written `?Sized`, by the impl's
+// declaration span (an inherent impl's methods take them too).
+@@اشتق(استنساخ)
+عام بنية قيود_تنفيذ_مسجلة {
+    النطاق: نطاق,
+    القيود: متجه قيد_سمة_مسجل,
+    غير_محددة_الحجم: متجه معرف_رمز
+}
+
+@@اشتق(استنساخ)
+عام بنية معاملات_نوع_دالة_مسجلة {
+    الرمز: معرف_رمز,
+    المعاملات: متجه معرف_رمز
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية علاقة_هرم_نوع {
+    النوع_الفرعي: معرف_رمز,
+    النوع_العلوي: معرف_رمز
+}
+
+@@اشتق(استنساخ)
+عام بنية سياقات_أنواع_وحدة {
+    الأنواع: سجل_أنواع,
+    أنواع_التعبيرات: متجه سياق_أنواع_تعبيرات,
+    أنواع_الرموز: سياق_أنواع_رموز,
+    علاقات_هرم_الأنواع: متجه علاقة_هرم_نوع
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد خطأ_بناء_سياقات_أنواع {
+    ربط_اسم_مفقود بنوع نطاق,
+    هوية_اسم_مفقودة بنوع نطاق,
+    نوع_غير_محلول بنوع نطاق,
+    تعريف_نوع_غير_صالح بنوع نطاق,
+    نوع_رمز_مفقود بنوع (معرف_رمز, نطاق),
+    // A built-in (append, length, ...) read as a value: it has no value
+    // type and is only called. The user's error, not a missing fact.
+    بدائي_غير_مستدعى بنوع نطاق,
+    // A type-table invariant failed (always a compiler bug); which one.
+    نوع_تعبير_غير_مدعوم بنوع (نطاق, ثابت_أنواع_مكسور),
+    سمة_تصريح_غير_مدعومة بنوع نطاق,
+    // A built-in attribute on a declaration it does not apply to, repeated,
+    // or with arguments it does not take (سمات_مدمجة_تصريح.الخاطئة).
+    سمة_مدمجة_غير_صالحة بنوع نطاق,
+    // `&p.f` where p is `repr(packed(N))` and f may need more than N bytes
+    // of alignment.
+    مرجع_حقل_معبأ بنوع نطاق,
+    // `@@track_caller` on a function that is generic, external, has
+    // compile-time parameters, or whose last parameter is no source location.
+    توقيع_يتتبع_المستدعي_غير_صالح بنوع نطاق,
+    // A result lifetime the elision rules cannot give, and a lifetime no
+    // list declares (sultanc_parse/src/parser/lifetime_elision.sn).
+    فترة_حياة_مفقودة بنوع نطاق,
+    فترة_حياة_غير_معلنة بنوع نطاق,
+    // A `@@c_abi` function without a body, with type or compile-time
+    // parameters, or with a parameter or result C has no form for.
+    استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
+    // A call of a track-caller function that passes its location argument.
+    حجة_موقع_المستدعي_صريحة بنوع نطاق,
+    حقل_سجل_غير_معروف بنوع نطاق,
+    نمط_غير_صالح بنوع نطاق,
+    عدد_حجج_استدعاء_غير_مطابق بنوع (نطاق, طبيعي, طبيعي),
+    // A constructor pattern binding another number of payloads than the
+    // constructor carries: (pattern, carried, bound).
+    عدد_حمولات_نمط_غير_مطابق بنوع (نطاق, طبيعي, طبيعي),
+    نوع_حجة_استدعاء_غير_مطابق بنوع (نطاق, طبيعي, معرف_نوع, معرف_نوع),
+    نوع_إرجاع_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع),
+    عدد_حجج_بدائية_غير_مطابق بنوع (نطاق, هوية_بدائي_مترجم, طبيعي, طبيعي),
+    نوع_حجة_بدائية_غير_مطابق بنوع (نطاق, هوية_بدائي_مترجم, طبيعي, معرف_نوع, معرف_نوع),
+    نوع_حجة_بدائية_غير_صالح بنوع (نطاق, هوية_بدائي_مترجم, طبيعي, معرف_نوع),
+    دلالة_بدائي_غير_متاحة بنوع (نطاق, هوية_بدائي_مترجم),
+    // A constant memory ordering an atomic primitive's operand (the index)
+    // cannot have: a release load, an acquire store, a relaxed fence, a
+    // release failure ordering or one stronger than the success ordering
+    // (sultanc_runtime/src/policies/atomic_ordering.sn).
+    ترتيب_ذري_غير_صالح بنوع (نطاق, هوية_بدائي_مترجم, طبيعي),
+    تعبير_غير_قابل_للاستدعاء بنوع (نطاق, معرف_نوع),
+    // User type errors. The context names the rule that was broken; the
+    // expected and found Types are attached when they are known.
+    أنواع_غير_متوافقة بنوع (نطاق, سياق_عدم_توافق_نوع, اختياري معرف_نوع, اختياري معرف_نوع),
+    أخذ_عنوان_غير_موضع بنوع نطاق,
+    كتابة_إلى_غير_قابل_للتغيير بنوع نطاق,
+    // A closure whose call kind (sultanc_middle/src/types/call_traits.sn) is greater than the
+    // one expected of it: the closure, the kind expected, its own kind, and
+    // the capture that gives it that kind.
+    نوع_إغلاق_غير_مطابق بنوع (نطاق, ط8, ط8, اختياري سبب_نوع_إغلاق),
+    // A vector or slice given to a `mutable [] T` without `&mutable`.
+    عرض_بلا_علامة بنوع نطاق,
+    إسناد_إلى_غير_موضع بنوع نطاق,
+    // The literal's span and, when known, the first field it leaves out.
+    حقل_سجل_مفقود بنوع (نطاق, اختياري معرف_اسم),
+    // The repeated field name and its first occurrence.
+    حقل_سجل_مكرر بنوع (نطاق, نطاق),
+    فك_غير_مؤشر بنوع (نطاق, معرف_نوع),
+    // A binary operator its operand Type does not define (`a > b` on records,
+    // `a == b` on vectors): the operation, the operator, the operand Type.
+    عامل_غير_معرف بنوع (نطاق, عامل_ثنائي, معرف_نوع),
+    // The index and the tuple's element count.
+    فهرس_صف_خارج_الحدود بنوع (نطاق, طبيعي, طبيعي),
+    // A constant index and the known length of a text or vector local.
+    فهرس_خارج_طول_معروف بنوع (نطاق, طبيعي, طبيعي),
+    قفز_خارج_حلقة بنوع نطاق,
+    // A match expression none of whose arms gives a value: the match.
+    مطابقة_تعبيرية_بلا_قيمة بنوع نطاق,
+    // The same for an `if` used as a value.
+    إذا_تعبيرية_بلا_قيمة بنوع نطاق,
+    // A tuple `let` whose written Type is not a tuple of one element for each
+    // name, at every level of its pattern: the written Type.
+    ربط_صف_بنوع_غير_مطابق بنوع نطاق,
+    // A tuple `let` whose written Type makes a name (or the whole tuple)
+    // `mutable`, other than a writable view `mutable [] T`: the written Type.
+    ربط_صف_قابل_للتغيير بنوع نطاق,
+    // A bare `none`, `ok(x)` or `err(e)` where nothing gives it its option or
+    // result Type (no expected Type): the constructor as written.
+    منشئ_تمهيدي_بلا_نوع بنوع نطاق,
+    // A slice of text not written `&s[a..b]`: `&mutable s[a..b]` (a slice of
+    // text is read-only) or `s[a..b]` without `&`. The slice as written.
+    مقطع_نص_غير_صالح بنوع نطاق,
+    // An opaque type used where it has no meaning: which use, and the
+    // opaque Type. The span is the written type, the operation, or (for a
+    // field) the field name as written.
+    استعمال_نوع_معتم بنوع (نطاق, صنف_استعمال_معتم, معرف_نوع),
+    // A generic call whose instantiated signature holds an opaque type
+    // argument by value: the call, the generic's name, the opaque Type.
+    معتم_في_توقيع_مثيل بنوع (نطاق, اختياري نطاق, معرف_نوع),
+    // A trait or impl rule (sultanc_trait_selection/src/solver/traits.sn): where, which rule, the names
+    // its message gives as written (a method, then a trait) and its Type.
+    خطأ_سمة بنوع (نطاق, صنف_خطأ_سمة_أنواع, اختياري نطاق, اختياري نطاق, اختياري معرف_نوع),
+}
+
+// A bound that keeps two overlapping impls apart only until another
+// package adds an impl (sultanc_trait_selection/src/solver/trait_solver.sn): that package and the bound's
+// trait.
+@@اشتق(نسخ، استنساخ)
+عام بنية حزمة_قيد_تداخل {
+    الحزمة: طبيعي,
+    السمة: معرف_رمز
+}
+
+// The trait and impl rules the Type pass checks. The diagnostic adapter maps
+// each to its identity (sultanc_interface/src/analysis/semantic_pipeline.sn).
+@@اشتق(نسخ، استنساخ)
+عام تعداد صنف_خطأ_سمة_أنواع {
+    // A trait declares a method twice: the method, the trait.
+    عضو_مكرر,
+    // A `self` parameter that is not first or not `Self`, `&Self` or
+    // `&mutable Self`.
+    مستقبل_غير_صالح,
+    // `public` on a trait's method or a trait impl's method.
+    علنية,
+    // `impl Tr for T` leaves out a method Tr has no default for: the method,
+    // the trait, T.
+    دالة_مفقودة,
+    // `impl Tr for T` defines a method Tr does not declare: the method, the
+    // trait, T.
+    دالة_مجهولة,
+    // An impl's method whose signature is not the trait's with `Self` as T:
+    // the method, the trait, the expected function Type.
+    توقيع_غير_مطابق,
+    // A second impl of a trait with the same header (its type parameters
+    // renamed): the trait, the type.
+    تنفيذ_مكرر,
+    // Inherent methods outside the package that declares the type's head
+    // (a built-in type's: the standard library): the type, and that package
+    // (none for a type parameter).
+    تنفيذ_ذاتي_يتيم بنوع اختياري طبيعي,
+    // An inherent method named like a field of its type: the method, the type.
+    تعارض_اسم,
+    // A call of a trait method whose `Self` does not implement the trait:
+    // the method, the trait, the type.
+    قيد_غير_محقق,
+    // A trait reference with too many or too few type arguments: the trait,
+    // and the most (or, when too few, the fewest) it takes and how many
+    // were given.
+    عدد_حجج_سمة بنوع (طبيعي, طبيعي),
+    // A trait's type parameter with no default after one with a default.
+    ترتيب_افتراضي,
+    // An associated type the trait does not declare: its name, the trait (or
+    // the type of an inherent impl, which has none).
+    نوع_مرتبط_مجهول,
+    // `impl Tr for T` leaves out an associated type: its name, the trait, T.
+    نوع_مرتبط_مفقود,
+    // An impl's type parameter that neither the trait's arguments nor the
+    // type name: the parameter.
+    معامل_غير_مستعمل,
+    // Two impls of a trait whose headers unify: this impl's header, the
+    // other's; and when only a bound kept them apart, a bound that another
+    // package could still make hold: that package and the bound's trait,
+    // with its type.
+    تنفيذان_متداخلان بنوع اختياري حزمة_قيد_تداخل,
+    // An impl of a foreign trait with no local type among its types: the
+    // header.
+    تنفيذ_يتيم,
+    // An impl of a foreign trait whose type parameter stands uncovered before
+    // the first local type: the parameter, the header.
+    تنفيذ_يتيم_غير_مغطى,
+    // Bounds and the obligation solver (sultanc_trait_selection/src/solver/trait_solver.sn).
+    // A trait's method called for a type parameter whose bounds do not give
+    // it the trait: the method, the trait, the type.
+    حد_مفقود,
+    // An operator on a type parameter with bounds, none of which provides
+    // it (design: a parameter with any bound is checked at definition): the
+    // operator and the trait it needs; the parameter's declared name (none
+    // for a projection or a trait's or impl's `Self`), the type.
+    حد_مفقود_لعامل بنوع (عامل_ثنائي, سمة_لغوية),
+    // A call whose types do not satisfy a bound of the generic function:
+    // the function, the trait, the type, and the type parameter.
+    قيد_مستدعى_غير_محقق بنوع اختياري نطاق,
+    // A call whose type defines an associated type other than the one a bound
+    // fixes: the function, the type parameter, the type it defines; the
+    // associated type's name and the type the bound fixes.
+    مساواة_مرتبطة_غير_محققة بنوع (اختياري نطاق, معرف_نوع),
+    // A proof that did not end within 64 steps: the trait, the type.
+    تجاوز_عمق,
+    // A type parameter written `?Sized` held by value: the parameter, and a
+    // trait of its bounds.
+    قيمة_بلا_حجم,
+    // A call that fixes no type for a bounded type parameter: the parameter.
+    أنواع_تحتاج_تصريحا,
+    // A trait among its own supertraits: the trait, the supertrait through
+    // which it comes back.
+    دورة_سمات_أم,
+    // An impl for a type that does not implement a supertrait of the trait:
+    // the trait, the supertrait, the type.
+    سمة_أم_غير_منفذة,
+    // An impl's associated type that does not satisfy the trait's bound on it:
+    // its name, the bound as written.
+    قيد_نوع_مرتبط_غير_محقق,
+    // Methods and dot calls.
+    // `x.f()` where the type of x gives no method f: the method, a trait that
+    // gives it and is not in scope (if one does), the type.
+    طريقة_مجهولة,
+    // `x.f()` where two traits in scope give the type a method f: the method
+    // and the receiver; the two traits, and whether the receiver is written
+    // `&x` as an argument.
+    طريقة_غامضة بنوع (نطاق, نطاق, منطقي),
+    // `x.f` without a call, where f is a method: the method and the receiver;
+    // the trait that gives it (none for the type's own method), and the type.
+    طريقة_غير_مستدعاة بنوع اختياري نطاق,
+    // A method whose receiver is `self: Self` called through a reference to a
+    // value that owns memory: the method, the receiver, the type.
+    نقل_مستقبل_طريقة,
+    // Copy and Clone (design: Copy and Clone, Derived implementations). A
+    // member of a type an impl of `Copy` is for (written or derived) that is
+    // not Copy: the member's name (a field's; for a payload, its
+    // constructor's), its type, and whether it is a payload; the type is the
+    // impl's.
+    نسخ_حقل_غير_منسوخ بنوع (معرف_اسم, معرف_نوع, منطقي),
+    // The same, for a member that owns memory: the type would own it.
+    نسخ_مع_تحرير بنوع (معرف_اسم, معرف_نوع, منطقي),
+    // Copy for a type with an impl of Drop: a copy would run its destructor twice.
+    نسخ_مع_إسقاط,
+    // A member of a type a derive implements a trait for that does not
+    // implement the trait: the trait, then the member as above.
+    اشتقاق_عضو_غير_منفذ بنوع (سمة_لغوية, معرف_اسم, معرف_نوع, منطقي),
+    // A derived trait that needs another trait the type does not implement:
+    // the derived trait, the one it needs.
+    اشتقاق_يتطلب بنوع (سمة_لغوية, سمة_لغوية),
+    // A call that needs a language trait of a type parameter with bounds,
+    // none of which gives it (`clone(&x)` and Clone): the trait and the type
+    // parameter; the function as written, the type.
+    قيد_سمة_لغوية_غير_محقق بنوع (سمة_لغوية, اختياري نطاق),
+    // `dyn` types (docs/en/reference/traits.md, "Dynamic dispatch").
+    // A trait no `dyn` type can name: the trait, the method that keeps it
+    // from it (none when the trait itself requires `Self: Sized`), and why:
+    // 1 the method names `Self` beside its receiver, 2 it has no `&self` or
+    // `&mutable self` receiver, 3 it has type parameters of its own, 4 the
+    // trait requires `Self: Sized`.
+    ديناميكي_غير_آمن بنوع ط8,
+    // A `dyn` type that does not give an associated type of its trait (or of
+    // a supertrait): the trait, the associated type.
+    ديناميكي_مرتبط_غير_محدد,
+    // A `dyn` type held by value: the `dyn` type.
+    ديناميكي_بالقيمة,
+    // A conversion to a `dyn` value from a value whose type does not
+    // implement the trait: the trait, the expression; the value's type, and
+    // the Type the conversion asks for.
+    ديناميكي_غير_منفذ بنوع معرف_نوع,
+    // A method stated `where Self: Sized` called on a `dyn` value: the
+    // method; the `dyn` type.
+    ديناميكي_طريقة_محددة_الحجم,
+    // A trait after `+` in a `dyn` type that is not an auto trait: that
+    // trait.
+    ديناميكي_سمة_غير_تلقائية,
+    // A `dyn` type given to a type parameter that is `Sized` (every one not
+    // written `?Sized`): the function, and the type parameter; the `dyn` type
+    // (SULTANC-BOUND-NOT-SATISFIED, naming `Sized` in the message's language).
+    قيد_حجم_غير_محقق بنوع اختياري نطاق,
+    // Named and default arguments (sultanc_typeck/src/expressions/named_arguments.sn).
+    // A named argument that names no parameter: the function (none when the
+    // callee declares no parameter names), the name as written; the closest
+    // spelling of a parameter.
+    اسم_حجة_مجهول بنوع اختياري نطاق,
+    // A parameter given twice: its name as written.
+    حجة_مكررة,
+    // A positional argument after a named one.
+    حجة_موضعية_بعد_مسماة,
+    // A parameter without a default that no argument fills: the function,
+    // the parameter's name; another spelling of it.
+    حجة_مفقودة بنوع اختياري نطاق,
+    // A default that is not a constant: the parameter.
+    افتراضي_غير_ثابت,
+    // A default for a parameter whose type depends on a type parameter: the
+    // parameter and the type parameter; the written type.
+    افتراضي_عام بنوع نطاق,
+    // A named argument given to a function value.
+    حجة_مسماة_لقيمة_دالة,
+    // A default declared on the method of a trait impl.
+    افتراضي_في_تنفيذ,
+    // An alias that is a spelling of another parameter: the alias.
+    تعارض_مرادف,
+    // A named argument written after one whose parameter comes later: its
+    // name, the other's.
+    ترتيب_حجة_مسماة,
+    // Auto traits (docs/en/reference/traits.md, "Send, Sync and Detached").
+    // A function value where a function type with an auto trait is expected
+    // that does not give it: the captured name (or the value's expression),
+    // its Type, and the form of the message (1 a closure literal's capture,
+    // 2 a capture that is a shared reference to a Type that is not `Sync`,
+    // the Type being that referent, 3 a function value that is neither a
+    // closure literal nor a named function). SULTANC-THREAD-NOT-SEND,
+    // SULTANC-THREAD-NOT-SYNC, SULTANC-THREAD-BORROW-CAPTURE.
+    خيط_غير_مرسل بنوع ط8,
+    خيط_غير_متزامن بنوع ط8,
+    خيط_التقاط_استعارة بنوع ط8,
+    // An impl of an auto trait written without `unsafe`: the trait's kind
+    // (0 Send, 1 Sync, 2 Detached), named in the message's language.
+    تنفيذ_سمة_تلقائية بنوع ط8,
+    // `unsafe impl` of a trait not declared `unsafe trait` (1), or an impl of
+    // an `unsafe trait` written without `unsafe` (2): the trait.
+    تنفيذ_خطر_غير_مطابق بنوع ط8,
+    // A call of a destructor by name (خطأ_استدعاء_إسقاط_صريح).
+    استدعاء_إسقاط_صريح,
+    // An impl of Drop for what it cannot be for: which (شكل_خطأ_تنفيذ_إسقاط).
+    تنفيذ_إسقاط_غير_صالح بنوع ط8,
+    // `auto trait` outside core's Send, Sync and Detached: the trait.
+    سمة_تلقائية_محجوزة,
+    // A `thread_scope` or a `scoped_handle` that leaves the `scope` call
+    // (the scope closure's result, a module variable): the value or the
+    // declaration, and its Type.
+    خيط_نطاق_هارب,
+    // Operators, ranges and `for … in` (design: Operator traits; Ranges,
+    // iterators and `for … in`).
+    // `v[k] := x` or `&mutable v[k]` on a type whose Index has no
+    // IndexMutable: the key's type; the base as written, the base's type.
+    فهرسة_غير_قابلة_للكتابة بنوع معرف_نوع,
+    // A literal operand that two impls of the operator's trait could take:
+    // the operator, the two types; the type of the other operand.
+    حرفي_عامل_ملتبس بنوع (عامل_ثنائي, معرف_نوع, معرف_نوع),
+    // A call that needs Ord of a type that is only PartialOrd (a float): the
+    // function as written, the type.
+    ترتيب_جزئي_فقط,
+    // `for p in e` where e's type implements neither IntoIterator nor
+    // Iterator: the type.
+    لكل_غير_قابل_للتكرار,
+    // `for c in s` with s text: the type.
+    لكل_نص_مباشر,
+    // A tuple pattern over items that are references to tuples: the item type.
+    نمط_لكل_عبر_مرجع,
+    // The two ends of a range of different types: the second end as written,
+    // its type; the first end's type.
+    حدا_مدى_مختلفان بنوع معرف_نوع,
+}
+
+// The rule an opaque-type error breaks. The diagnostic adapter maps each one
+// to its identity; no wording lives here.
+@@اشتق(نسخ، استنساخ)
+عام تعداد صنف_استعمال_معتم {
+    // A value of it: local, field, payload, parameter, result, global,
+    // cast target, reference, element of a container.
+    بالقيمة,
+    // A type argument: `f<T>(...)`, a generic call inferring T, `G<T>`.
+    حجة_نوع,
+    // `*p` where p: *T, inside unsafe too.
+    فك,
+    // `p.f` where p: *T (or a T place).
+    حقل,
+    // `p[i]` where p: *T: pointer arithmetic by the element size.
+    فهرسة,
+}
+
+// Which typing rule a mismatched-types error breaks. The diagnostic adapter
+// maps each one to a typed reason; no wording lives here.
+// The type-table invariant an internal type error reports. A user mistake is
+// never one of these: it has its own error with expected/found types.
+@@اشتق(نسخ، استنساخ)
+عام تعداد ثابت_أنواع_مكسور {
+    تسجيل_نوع_تعبير,
+    تسجيل_نوع_منشئ,
+    نوع_حمولة_منشئ,
+    نوع_عنصر_صف,
+    حجة_بلا_نوع,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد سياق_عدم_توافق_نوع {
+    طرفا_عامل_مختلفان,
+    عامل_يتطلب_منطقيا,
+    عامل_يتطلب_عددا,
+    عامل_يتطلب_عددا_صحيحا,
+    شرط_غير_منطقي,
+    قيمة_لا_تطابق_الوجهة,
+    فهرس_ليس_عددا_صحيحا,
+    نوع_غير_قابل_للفهرسة,
+    فهرس_صف_غير_ثابت,
+    عدد_عناصر_صف,
+    فارغ_بلا_مؤشر,
+    حرفي_لا_يناسب_الوجهة,
+    عدد_حرفي_خارج_المدى,
+    // `x as T` between two scalar types that no conversion joins.
+    تحويل_غير_صالح,
+    // Unary minus on a value of an unsigned integer type.
+    سالب_عدد_طبيعي,
+    // An arm of a match expression gives a value of another Type than its
+    // first arm (expected: the first arm's Type).
+    أذرع_مطابقة_مختلفة,
+    // The branches of an `if` used as a value.
+    فروع_إذا_مختلفة,
+}
+
+عام عرف رمز_يتتبع_المستدعي(السياق: &سياق_أنواع_رموز, الرمز: معرف_رمز): منطقي {
+    إذا ((الرمز.القيمة مثل طبيعي) >= (الطول((*السياق).يتتبع_المستدعي) مثل طبيعي)) { أرجع خطأ; };
+    أرجع (*السياق).يتتبع_المستدعي[الرمز.القيمة];
+}
+
+عام عرف نوع_رمز_دلالي_عند(
+    السياق: &سياق_أنواع_رموز,
+    الرمز: معرف_رمز
+): اختياري معرف_نوع {
+    إذا ((الرمز.القيمة مثل طبيعي) >= (الطول((*السياق).الأنواع) مثل طبيعي)) {
+        أرجع اختياري.لا_شيء();
+    };
+    أرجع (*السياق).الأنواع[الرمز.القيمة];
+}
+
+عام عرف هل_نوع_بدائي_دلالي(
+    الأنواع: &سجل_أنواع,
+    النوع: معرف_نوع,
+    البدائي: نوع_بدائي_مقنن
+): منطقي {
+    طابق معرف_نوع_أساس_عند(الأنواع, النوع) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(الأساس) -> {
+        طابق (*الأنواع).الأنواع[الأساس.القيمة] مع
+        | نوع_مقنن.بدائي(الموجود) -> { أرجع الموجود == البدائي; }
+        | _ -> { أرجع خطأ; };
+    };
+}
+
+عام عرف هل_تعبير_موضع_دلالي(التعبير: &تعبير): منطقي {
+    ليكن القيمة: تعبير = *التعبير;
+    طابق القيمة مع
+    | تعبير.اسم(_, _) -> { أرجع صواب; }
+    | تعبير.حقل(_, _, _) -> { أرجع صواب; }
+    | تعبير.فهرس(_, _, _) -> { أرجع صواب; }
+    | تعبير.فك_موضع(_, _) -> { أرجع صواب; }
+    | تعبير.أحادي(_, عامل_أحادي.فك, _) -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// The arguments a primitive writes, which must be places the program may
+// write: 1 the first (append, pop, truncate, reserve, extend), 2 every one
+// (swap), 0 none.
+عام عرف حجج_بدائي_مكتوبة(الهوية: هوية_بدائي_مترجم): ط8 {
+    طابق الهوية مع
+    | هوية_بدائي_مترجم.إلحاق -> { أرجع 1; }
+    | هوية_بدائي_مترجم.إزالة_الأخير -> { أرجع 1; }
+    | هوية_بدائي_مترجم.اقتطاع_متجه -> { أرجع 1; }
+    | هوية_بدائي_مترجم.حجز_سعة_متجه -> { أرجع 1; }
+    | هوية_بدائي_مترجم.إلحاق_نطاق_متجه -> { أرجع 1; }
+    | هوية_بدائي_مترجم.تبديل_موضعين -> { أرجع 2; }
+    | _ -> { أرجع 0; };
+}
+
+// Whether `x as char` at النطاق, x a `u32`, is the one std.iter accepts
+// (core/iter/iterator.sn, حرف_من_رمز__: a Unicode scalar value its decoder
+// gives): no other `u32 as char` is a conversion of the language.
+عام عرف تحويل_حرف_موثوق(الأنواع: &سجل_أنواع, النطاق: نطاق, المصدر: معرف_نوع, الهدف: معرف_نوع): منطقي {
+    إذا (!(*الأنواع).له_تحويل_حرف) { أرجع خطأ; };
+    إذا (النطاق.البداية.المصدر != (*الأنواع).مصدر_تحويل_الحرف
+        || النطاق.البداية.البايت < (*الأنواع).بداية_تحويل_الحرف
+        || النطاق.النهاية.البايت > (*الأنواع).نهاية_تحويل_الحرف) {
+        أرجع خطأ;
+    };
+    أرجع هل_نوع_بدائي_دلالي(الأنواع, نوع_اختيار_تنفيذ(الأنواع, المصدر), نوع_بدائي_مقنن.ط32())
+        && هل_نوع_بدائي_دلالي(الأنواع, نوع_اختيار_تنفيذ(الأنواع, الهدف), نوع_بدائي_مقنن.حرف());
+}

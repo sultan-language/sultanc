@@ -11,7 +11,7 @@
 ## المسار
 
 ```text
-import "x.c"  (تحميل الوحدات: compiler/frontend/module_loading/source_locator.sn)
+import "x.c"  (تحميل الوحدات: compiler/sultanc_metadata/src/locator/source_locator.sn)
     |
     v
 translate.sn   البحث عن الملف لكل هدف، واختيار المعالج المسبق، ووحدات a.c+b.c، وSULTANC_C_DUMP
@@ -34,21 +34,21 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 
 | المسؤولية | الملف |
 |---|---|
-| مخزن التهجئات، والرموز، ومجموعات الإخفاء (hide sets)، وسجل التشخيص الذي يُسلَّم إلى `compiler/diagnostics/foreign_c.sn`، وقاعدة دليل التضمين بين علامتي تنصيص | `compiler/jisr/core.sn` |
-| مراحل الترجمة 1-3: مصدر UTF-8 (عبر std.encoding.utf8)، ومعرفات C23 (XID_Start/XID_Continue عبر std.unicode)، وأسماء المحارف العالمية، وpp-numbers، والـdigraphs، ووصل الأسطر، والتعليقات | `compiler/jisr/lexer.sn` |
-| الحرفيات الصحيحة والعشرية والمحرفية والنصية (C17 6.4.4 و6.4.5)، وتسلسلات الهروب، وترميزات u وU وL وu8 | `compiler/jisr/literals.sn` |
-| نموذج بيانات سي لهدف مسجل (عرض المؤشر، وLLP64 وLP64 وILP32، وint بعرض 16 بتا، وإشارة char وwchar_t، وlong double، ونوع va_list) وماكروهاته المعرفة مسبقا | `compiler/jisr/target.sn` |
-| ترويسات المترجم المستقلة (`stddef.h` و`stdarg.h` و`stdint.h` و`limits.h` و`float.h`، ...) | `compiler/jisr/headers.sn` |
-| `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/jisr/preprocessor.sn` |
-| أنواع سي، وتخطيط السجلات (حقول البتات بقواعد System V وMicrosoft، وpacked، وaligned، والمصفوفات المرنة)، والتوافق | `compiler/jisr/types.sn` |
-| التصريحات والمصرحات (declarators) والامتدادات و`_Static_assert` والتعابير الثابتة الصحيحة | `compiler/jisr/parser.sn` |
-| أشجار التعابير والعبارات المنمَّطة لأجسام الدوال والمهيئات | `compiler/jisr/body.sn` |
-| خفض شيفرة سي المترجمة إلى السلطان (الذاكرة، وتدفق التحكم، وva_list، وحساب 128 بتا و`_BitInt`، والكائنات المحلية للخيط) | `compiler/jisr/lower.sn` |
-| الوحدة السلطانية: السجلات، والأنواع المعتمة، والأسماء البديلة، والتصريحات الخارجية، والثوابت، والتصريحات المتروكة | `compiler/jisr/emit.sn` |
-| تصريح واحد في البرنامج عبر استيرادات سي | `compiler/jisr/shared.sn` |
-| وحدات ترجمة عدة في استيراد واحد (`a.c+b.c`) | `compiler/jisr/units.sn` |
-| المشغل: نموذج البيانات، ومسارات التضمين، ووحدة الملف الواحد | `compiler/jisr/jisr.sn` |
-| المدخل من تحميل الوحدات، والبحث عن الملف، والمعالج أو المترجم الخارجي عند طلبه | `compiler/jisr/translate.sn` |
+| مخزن التهجئات، والرموز، ومجموعات الإخفاء (hide sets)، وسجل التشخيص الذي يسلم إلى `compiler/sultanc_errors/src/foreign_c.sn`، وقاعدة دليل التضمين بين علامتي تنصيص | `compiler/sultanc_jisr/src/core.sn` |
+| مراحل الترجمة 1-3: مصدر UTF-8 (عبر std.encoding.utf8)، ومعرفات C23 (XID_Start/XID_Continue عبر std.unicode)، وأسماء المحارف العالمية، وpp-numbers، والـdigraphs، ووصل الأسطر، والتعليقات | `compiler/sultanc_jisr/src/parser/lexer.sn` |
+| الحرفيات الصحيحة والعشرية والمحرفية والنصية (C17 6.4.4 و6.4.5)، وتسلسلات الهروب، وترميزات u وU وL وu8 | `compiler/sultanc_jisr/src/parser/literals.sn` |
+| نموذج بيانات سي لهدف مسجل (عرض المؤشر، وLLP64 وLP64 وILP32، وint بعرض 16 بتا، وإشارة char وwchar_t، وlong double، ونوع va_list) وماكروهاته المعرفة مسبقا | `compiler/sultanc_jisr/src/units/target.sn` |
+| ترويسات المترجم المستقلة (`stddef.h` و`stdarg.h` و`stdint.h` و`limits.h` و`float.h`، ...) | `compiler/sultanc_jisr/src/preprocessor/headers.sn` |
+| `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
+| أنواع سي، وتخطيط السجلات (حقول البتات بقواعد System V وMicrosoft، وpacked، وaligned، والمصفوفات المرنة)، والتوافق | `compiler/sultanc_jisr/src/translate/types.sn` |
+| التصريحات والمصرحات (declarators) والامتدادات و`_Static_assert` والتعابير الثابتة الصحيحة | `compiler/sultanc_jisr/src/parser/parser.sn` |
+| أشجار التعابير والعبارات المنمطة لأجسام الدوال والمهيئات | `compiler/sultanc_jisr/src/translate/body.sn` |
+| خفض شيفرة سي المترجمة إلى السلطان (الذاكرة، وتدفق التحكم، وva_list، وحساب 128 بتا و`_BitInt`، والكائنات المحلية للخيط) | `compiler/sultanc_jisr/src/translate/lower.sn` |
+| الوحدة السلطانية: السجلات، والأنواع المعتمة، والأسماء البديلة، والتصريحات الخارجية، والثوابت، والتصريحات المتروكة | `compiler/sultanc_jisr/src/translate/emit.sn` |
+| تصريح واحد في البرنامج عبر استيرادات سي | `compiler/sultanc_jisr/src/units/shared.sn` |
+| وحدات ترجمة عدة في استيراد واحد (`a.c+b.c`) | `compiler/sultanc_jisr/src/units/units.sn` |
+| المشغل: نموذج البيانات، ومسارات التضمين، ووحدة الملف الواحد | `compiler/sultanc_jisr/src/jisr.sn` |
+| المدخل من تحميل الوحدات، والبحث عن الملف، والمعالج أو المترجم الخارجي عند طلبه | `compiler/sultanc_jisr/src/translate/translate.sn` |
 
 عمليات النصوص وASCII وUTF-8 ويونيكود والمسارات العامة كلها من المكتبة القياسية (std.text وstd.chars.ascii
 وstd.encoding.utf8 وstd.unicode وstd.fs.path). ولا يبقى في جسر إلا قواعد سي الخاصة: ما يجوز في المعرف، وتسلسلات الهروب،
@@ -209,7 +209,7 @@ r := خ_7_عنوان((bn as u64), b);
 ## بنود الربط
 
 `استورد "x.h" اربط "z", "m";` يسمي المكتبات التي يحتاجها الاستيراد. يقرأ المحلل البند جزءا من الاستيراد النصي
-(`compiler/frontend/parser/declarations.sn`؛ و`اربط` و`link` كلمتان سياقيتان فلا تحجز أي منهما) ويحفظ كل اسم مع
+(`compiler/sultanc_parse/src/parser/declarations.sn`؛ و`اربط` و`link` كلمتان سياقيتان فلا تحجز أي منهما) ويحفظ كل اسم مع
 نطاقه (`مكتبة_بند_ربط`). ويسجل تحميل الوحدات كل مكتبة مرة واحدة، بالترتيب الذي يلقاها به، في خريطة المصادر
 (`خريطة_مصادر.مكتبات_الربط`، مع نطاق أول بند يسمي كلا منها). والمشغل هو المستهلك الوحيد: البناء يحل كل اسم كما يحل اسم
 `-l` (`حل_مكتبات_الربط`) ويربطه بعد البرنامج ومكتبات `-l`؛ و`run` يحله كما يحل اسم `-l` للتحميل
@@ -220,9 +220,9 @@ r := خ_7_عنوان((bn as u64), b);
 
 - **تصريح واحد في البرنامج** (`shared.sn`): التصريح الذي يصدّره استيراد سي آخر من جذر المصادر نفسه وللهدف نفسه بنص
   سلطاني مطابق يُستورد منه ولا يُكتب ثانية. وتجعل الواجهة الأمامية الأسماء التي تأخذها وحدة سي من وحدة سي أخرى من أسمائها
-  (`compiler/frontend/names/modules.sn`)، فيرى كل مستورِد رمزا واحدا ونوعا واحدا.
+  (`compiler/sultanc_middle/src/names/modules.sn`)، فيرى كل مستورد رمزا واحدا ونوعا واحدا.
 - **الربط بين الاستيرادات**: التصريح الخارجي في سي الذي يسمي رمزُه دالةً عامة واحدة مترجمة من استيراد `.c`، بأنواع
-  المعاملات والناتج نفسها، يربطه MSIR بها (`compiler/msir/codegen/code_generation_function.sn`)، فتتنادى ملفات `.c` المستوردة كلٌّ على
+  المعاملات والناتج نفسها، يربطه MSIR بها (`compiler/sultanc_msir_build/src/functions/code_generation_function.sn`)، فتتنادى ملفات `.c` المستوردة كل على
   حدة.
 - **النداءات المتغيرة المعاملات بين الملفات**: للدالة المتغيرة المعاملات المترجمة ذات الربط الخارجي مدخل خانات عام أيضا،
   `ج_متغيرة_NAME`، يأخذ المعاملات المتغيرة خانات من 8 بايتات. ويأتي مع شكل النداء المتغير `X` لدالة مصرح بها في ملفات
@@ -240,7 +240,7 @@ r := خ_7_عنوان((bn as u64), b);
 
 ## التشخيصات
 
-مشكلة سي تشخيصٌ منمَّط: هوية (`SULTANC-C-*`)، وسبب في سي (`compiler/diagnostics/reason.sn`)، وموضع سي عمودا بالبايت
+مشكلة سي تشخيص منمط: هوية (`SULTANC-C-*`)، وسبب في سي (`compiler/sultanc_error_codes/src/reason.sn`)، وموضع سي عمودا بالبايت
 وطولا مع سطر المصدر، وحقائق منمطة (اسم سي ونوعه، والرمز المتوقع والموجود، والأعداد، والقيمة، والحجم، والهدف)، ومواضع
 مرتبطة (تصريح سابق)، وسلسلة `#include` الأعمق أولا. وتصوغه iSpeak بالعربية والإنجليزية؛ ولا يكتب جسر نص رسالة أبدا.
 والخطأ في عائلة الملف المستورَد يُفشل الاستيراد؛ والخطأ في ترويسة لا يقرؤها الاستيراد إلا قراءةً هو التحذير

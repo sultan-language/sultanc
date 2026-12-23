@@ -2,7 +2,7 @@
 import std.io.println;
 import std.fs.write_file;
 import std.fs.metadata;
-import std.fs.walk;
+import std.fs.mutation;
 
 def main(): int {
     let left: string = "sultanc-left-dir";

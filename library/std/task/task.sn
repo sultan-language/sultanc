@@ -1,0 +1,9 @@
+// The root file of std.task: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings").
+
+module wake { ar: إيقاظ };
+
+// Re-exported: these children are modules of core, at the same paths. One
+// file, one module.
+module poll = core.task.poll { ar: استطلاع };
+module waker = core.task.waker { ar: موقظ };

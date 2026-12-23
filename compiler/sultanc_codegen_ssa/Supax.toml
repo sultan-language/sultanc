@@ -1,0 +1,13 @@
+[package]
+name = "sultanc_codegen_ssa"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_abi = { path = "../sultanc_abi" }
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }
+sultanc_target = { path = "../sultanc_target" }

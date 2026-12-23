@@ -1,0 +1,13 @@
+warning[SULTANC-DEAD-CODE]: function `نقطة_عدد_الحقول` is never used
+  --> tests/ar/language/macros/generator_unused_function.sn:14:6..14:10
+    |
+ 14 | بنية نقطة { س: عدد, ص: عدد }
+    |      ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `لا_تستدعى` is never used
+  --> tests/ar/language/macros/generator_unused_function.sn:16:5..16:14
+    |
+ 16 | عرف لا_تستدعى(): عدد { أرجع 1; }
+    |     ^^^^^^^^^
+    |

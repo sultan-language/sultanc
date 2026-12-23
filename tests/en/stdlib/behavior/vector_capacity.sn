@@ -6,7 +6,7 @@
 // Vector capacity as a vector keeps it: capacity, reserve_exact,
 // with_capacity, reserve and shrink_to_fit; truncate(0), pop to empty and
 // clear_vector keep the buffer, which the next appends reuse; on integers
-// and on owned text. The growth policy (compiler/runtime/vector_memory_policy.sn)
+// and on owned text. The growth policy (compiler/sultanc_runtime/src/policies/vector_memory_policy.sn)
 // starts the first buffer at 8 elements of 1 byte, 2 of
 // 2 to 1024 bytes, 1 above 1 KiB, then the capacity doubles.
 // extend_from grows by the same policy, amortized: to the larger of length +

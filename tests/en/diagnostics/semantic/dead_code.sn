@@ -33,6 +33,12 @@ def kept(): int { return kept_helper(); }
 
 def kept_helper(): int { return 0; }
 
+// A test is in use without a caller, and so is what it calls.
+@@test
+def checked(): unit { let _r: int = only_tested(); }
+
+def only_tested(): int { return 4; }
+
 def main(): int {
     let u: Used = { a: 0 };
     return u.a;

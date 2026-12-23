@@ -1,4 +1,4 @@
-/* Compiled by Jisr (compiler/jisr/lower.sn) into the program that imports it
+/* Compiled by Jisr (compiler/sultanc_jisr/src/translate/lower.sn) into the program that imports it
    (`import "calls.c"`); SULTANC_C_COMPILER=cc compiles it with the system C
    compiler instead. */
 #include <stdarg.h>

@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/value_numbering.sn
-// ترقيم القيم الشامل (compiler/msir/transformations/scalar/global_value_numbering.sn):
+// ترقيم القيم الشامل (compiler/sultanc_msir_transform/src/scalar/global_value_numbering.sn):
 // القيمة المحسوبة ثانية، والتحميل من ذاكرة معروفة، هي السابقة حتى يأتي ما قد يكتبها.
 // قراءات متكررة عبر مرجع مشترك، وقراءة بعد نداء أُعطي المتجه `&متغير` (فيجب إعادة
 // تحميله)، وحقل مخزَّن يُقرأ ثانية، وحقل يُكتب بين قراءتين، ومتجه محلي يُقرأ في حلقة: كلها

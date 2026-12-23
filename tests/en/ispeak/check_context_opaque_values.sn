@@ -5,11 +5,11 @@
 import std.text.compare;
 import std.text.builder;
 import std.text.from_bytes;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Dynamic inputs must remain opaque when inserted into localized sentences.
 // A fact must not break out of the fact boundary or change the surrounding

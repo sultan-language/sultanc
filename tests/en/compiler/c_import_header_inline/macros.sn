@@ -4,7 +4,7 @@
 // نظير: tests/ar/compiler/c_import_header_inline/macros.sn
 // A function-like macro whose body is one call of a C function, each of its
 // parameters a whole argument, is a function typed by the callee's
-// prototype (compiler/jisr/macro_functions.sn): ADD_TEN takes two ints,
+// prototype (compiler/sultanc_jisr/src/preprocessor/macro_functions.sn): ADD_TEN takes two ints,
 // STORE an `int *` and an int, ABS_OF calls the C library, FORTY has no
 // parameters. NOT_A_CALL stays out (SULTANC-C-MACRO-NOT-CONSTANT).
 import "macros.h" link "c";

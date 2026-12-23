@@ -3,10 +3,9 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/stdlib/fmt/arabic.sn
-// std.fmt and Arabic text: width and precision count extended grapheme
-// clusters (UAX #29), so a letter with its harakat is one character and a
-// precision never separates a letter from its marks; counting Unicode scalar
-// values would give these texts less padding. Debug keeps the
+// std.fmt and Arabic text: width and precision count characters (Unicode
+// scalar values), so a letter and each of its harakat count as one
+// character each and a precision never cuts a character. Debug keeps the
 // harakat and escapes direction marks. No direction
 // marks are inserted. Bytes format as text (ill-formed UTF-8 as U+FFFD) or
 // as hex digits.
@@ -28,49 +27,49 @@ def check(template: string, args: vector fmt_arg, expected: string): bool {
 def case_0(): bool {
     let v0: string = "مُحَمَّد";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:>6}]", args, "[  مُحَمَّد]");
+    return check("[{:>10}]", args, "[  مُحَمَّد]");
 }
 
 def case_1(): bool {
     let v0: string = "مُحَمَّد";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:<6}]", args, "[مُحَمَّد  ]");
+    return check("[{:<10}]", args, "[مُحَمَّد  ]");
 }
 
 def case_2(): bool {
     let v0: string = "سَلَام";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:^8}]", args, "[  سَلَام  ]");
+    return check("[{:^10}]", args, "[  سَلَام  ]");
 }
 
 def case_3(): bool {
     let v0: string = "مُحَمَّد";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:.2}]", args, "[مُحَ]");
+    return check("[{:.2}]", args, "[مُ]");
 }
 
 def case_4(): bool {
     let v0: string = "مُحَمَّد";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:5.3}]", args, "[مُحَمَّ  ]");
+    return check("[{:5.3}]", args, "[مُح  ]");
 }
 
 def case_5(): bool {
     let v0: string = "عَلِيّ";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:ـ>7}]", args, "[ــــعَلِيّ]");
+    return check("[{:ـ>10}]", args, "[ــــعَلِيّ]");
 }
 
 def case_6(): bool {
     let v0: string = "👨\u200d👩\u200d👧";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:>3}]", args, "[  👨\u200d👩\u200d👧]");
+    return check("[{:>7}]", args, "[  👨\u200d👩\u200d👧]");
 }
 
 def case_7(): bool {
     let v0: string = "a\r\nb";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:>4}]", args, "[ a\r\nb]");
+    return check("[{:>5}]", args, "[ a\r\nb]");
 }
 
 def case_8(): bool {
@@ -113,7 +112,7 @@ def case_13(): bool {
 def case_14(): bool {
     let v0: string = "فَاطِمَة";
     let args: vector fmt_arg = [fmt_arg.text(&v0), fmt_arg.int(7)];
-    return check("{:<8}|{:>5}", args, "فَاطِمَة   |    7");
+    return check("{:<11}|{:>5}", args, "فَاطِمَة   |    7");
 }
 
 def case_15(): bool {
@@ -166,7 +165,7 @@ def case_22(): bool {
 def case_23(): bool {
     let v0: string = "نَصّ";
     let args: vector fmt_arg = [fmt_arg.text(&v0)];
-    return check("[{:-^9}]", args, "[---نَصّ----]");
+    return check("[{:-^11}]", args, "[---نَصّ----]");
 }
 
 def main(): int {

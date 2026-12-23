@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/copy_coalescing.sn
 // Copy coalescing in the register allocator
-// (compiler/backend/codegen/register_allocator.sn ادمج_مجالات_النقلات): the
+// (compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn ادمج_مجالات_النقلات): the
 // values a copy joins share one register when their lifetimes do not meet.
 // A loop whose two arms both make the next value, two loop values that
 // swap, a copy whose source stays live after it, and a division by a

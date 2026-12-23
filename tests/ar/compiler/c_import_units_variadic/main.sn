@@ -6,7 +6,7 @@
 // الدوال vsum وvmix وvlen التي يعرفها sum.c. يصير كل شكل نداء مرتبا
 // يخزن المعاملات المتغيرة (بعد ترقيتها: unsigned char إلى int، وdouble،
 // ومؤشر) في خانات من 8 بايتات ويستدعي مدخل الخانات لتلك الدالة في sum.c
-// (compiler/jisr/lower.sn، اكتب_مرتب_خانات_جسر)، الذي تقرؤه va_arg؛ بلا
+// (compiler/sultanc_jisr/src/translate/lower.sn، اكتب_مرتب_خانات_جسر)، الذي تقرؤه va_arg؛ بلا
 // مترجم سي ولا نداء سي متغير.
 استورد "calls.c+sum.c";
 

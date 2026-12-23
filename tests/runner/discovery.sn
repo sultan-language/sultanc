@@ -65,7 +65,8 @@
     التحسين: نص,
     // `// رسم-الحزم: <file>`: a package graph beside the test
     // (--package-graph) for every compiler command the test runs, so a test
-    // can import other packages. Its Arabic twin names its own graph.
+    // can import other packages. Its Arabic twin names its own graph. A test
+    // that imports the compiler's modules has the compiler's (رسم_حزم_الاختبار).
     رسم_الحزم: اختياري نص,
     // `// تكوين: --cfg feature="x" --check-cfg ...`: configuration options,
     // separated by spaces, for every compiler command the test runs.
@@ -99,6 +100,19 @@
     ليكن أجزاء: متجه نص = [«// », استنسخ(الاسم), «: »];
     ليكن العلامة: نص = اجمع_نصوص(&أجزاء);
     أرجع قيمة_بعد_علامة(المصدر, &العلامة);
+}
+
+// The package graph of a test: the one it names, else the tests' own when it
+// imports the compiler's packages.
+عرف رسم_حزم_الاختبار(المصدر: &نص, المسمى: اختياري نص): اختياري نص {
+    طابق المسمى مع
+    | اختياري.موجود(المسار) -> { أرجع اختياري.موجود(المسار); }
+    | اختياري.لا_شيء -> { };
+    ليكن العبارات: متجه نص = [«استورد sultanc_», «import sultanc_», «من sultanc_», «from sultanc_»];
+    لكل العبارة في &العبارات {
+        إذا (يحتوي_نصا(المصدر, العبارة)) { أرجع اختياري.موجود(رسم_حزم_الاختبارات()); };
+    }
+    أرجع اختياري.لا_شيء();
 }
 
 // A header's words, separated by spaces.
@@ -302,7 +316,7 @@
                 ملف_الخطأ_المتوقع: ملف_بجوار_اختبار(المسار, قيمة_توجيه(المصدر, &اسم_ملف_الخطأ)),
                 ملف_الخرج_المتوقع: ملف_بجوار_اختبار(المسار, قيمة_توجيه(المصدر, &اسم_ملف_الخرج)),
                 التحسين: التحسين,
-                رسم_الحزم: ملف_بجوار_اختبار(المسار, قيمة_توجيه(المصدر, &اسم_رسم_الحزم)),
+                رسم_الحزم: رسم_حزم_الاختبار(المصدر, ملف_بجوار_اختبار(المسار, قيمة_توجيه(المصدر, &اسم_رسم_الحزم))),
                 التكوين: التكوين,
                 المهلة: المهلة,
                 ملف_التنسيق_المتوقع: ملف_بجوار_اختبار(المسار, قيمة_توجيه(المصدر, &اسم_تنسيق_متوقع))

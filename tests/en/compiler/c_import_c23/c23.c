@@ -1,4 +1,4 @@
-/* C23 features and extensions, compiled by Jisr (compiler/jisr). Each
+/* C23 features and extensions, compiled by Jisr (compiler/sultanc_jisr). Each
    part returns 0 when it behaves as C23 defines it, else the line that
    failed. */
 #define CHECK(c) do { if (!(c)) return __LINE__; } while (0)

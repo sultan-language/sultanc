@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/code_alignment.sn
-// Code alignment (compiler/backend/codegen/code_alignment.sn): functions
+// Code alignment (compiler/sultanc_codegen_ssa/src/emit/code_alignment.sn): functions
 // start aligned, and a loop block entered from outside the loop, or only by
 // jumps, starts aligned after no-op padding. Nested loops, a loop entered by
 // a jump, a loop with a slow path laid out after it and a self loop give the

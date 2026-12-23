@@ -45,12 +45,14 @@ by an hour while you measure, the difference becomes negative.
 
 ## Dates
 
-`std.time.calendar` answers questions about the calendar:
+std has clocks and durations, but no calendar. The `datetime` package from the package index has one;
+add it with `supax add datetime@0.1.2` ([Dependencies](ch14-01-dependencies.md)). Its `calendar`
+module answers questions about the calendar:
 
 ```sultan
 import std.io.println;
 import std.text.number;
-import std.time.calendar;
+import datetime.calendar;
 
 def main(): int {
     println(uint_to_text(days_in_month(2028, 2)));
@@ -66,8 +68,8 @@ def main(): int {
 2028 is a leap year
 ```
 
-`std.time` also has durations, dates, times of day, time zones and ISO 8601 text; the `examples/en/time`
-folder has a program for each.
+`datetime` also has dates, times of day, time zones, ISO 8601 text and durations as text; its
+`examples` folder has a program for each.
 
 ## Summary
 

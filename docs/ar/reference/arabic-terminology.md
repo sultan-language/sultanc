@@ -71,7 +71,7 @@
 | `f32`, `f64` | `ع32`, `ع64` |
 
 تُقرأ `طبيعي` أيضًا بمعنى «عادي» (normal) في نصوص الأعداد العائمة، ولذلك يسمّي تحويل الأعداد العائمة العشرية
-أصغر قيمة عادية باسم `أصغر_عادي_عائم` (`compiler/msir/decimal_float_bits.sn`)؛ أما `أصغر_طبيعي` فلا يدل
+أصغر قيمة عادية باسم `أصغر_عادي_عائم` (`compiler/sultanc_apfloat/src/decimal_float_bits.sn`)؛ أما `أصغر_طبيعي` فلا يدل
 إلا على دالة المكتبة القياسية التي تعيد الأصغر من عددين طبيعيين.
 
 ### أنواع الحاويات المدمجة
@@ -166,7 +166,7 @@
 | `std.debug` | `المكتبة.تصحيح` | `المكتبة.تدقيق` | `تصحيح` اسم السمة الأساسية Debug. |
 | `std.sync` | `المكتبة.تزامن` | `المكتبة.مزامنة` | `تزامن` اسم السمة الأساسية Sync. |
 
-تهجئات الكلمات المفتاحية المعاد تسميتها صفوف في `tools/generate/registry/token_registry.def` (`SULTANC__KEYWORD_RENAMED__`)، وتهجئات الأنواع السياقية المعاد تسميتها صفوف في `tools/generate/registry/type_registry.def` (`SULTANC__TYPE_CONTEXTUAL_RENAMED__`)؛ وتُطابَق تهجئات المنشئات في `compiler/frontend/types/type_semantic_shape_queries.sn`، ويجد `compiler/frontend/former_syntax.sn` التهجئات والصيغ السابقة في رموز الوحدة. أعد كتابة المصادر بالأداة المبنية على المحلل المعجمي، التي لا تغيّر إلا الرموز المعاد تسميتها (لا تمس النصوص الحرفية ولا التعليقات ولا المعرّفات الأطول)، ونتيجتها لا تتغير إذا شُغّلت أكثر من مرة:
+تهجئات الكلمات المفتاحية المعاد تسميتها صفوف في `tools/generate/registry/token_registry.def` (`SULTANC__KEYWORD_RENAMED__`)، وتهجئات الأنواع السياقية المعاد تسميتها صفوف في `tools/generate/registry/type_registry.def` (`SULTANC__TYPE_CONTEXTUAL_RENAMED__`)؛ وتطابق تهجئات المنشئات في `compiler/sultanc_middle/src/types/type_semantic_shape_queries.sn`، ويجد `compiler/sultanc_lexer/src/names/former_syntax.sn` التهجئات والصيغ السابقة في رموز الوحدة. أعد كتابة المصادر بالأداة المبنية على المحلل المعجمي، التي لا تغير إلا الرموز المعاد تسميتها (لا تمس النصوص الحرفية ولا التعليقات ولا المعرفات الأطول)، ونتيجتها لا تتغير إذا شغلت أكثر من مرة:
 
 <div dir="ltr">
 
@@ -300,7 +300,6 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | `error_from_io_error` | `فشل_من_خطأ_دخل_خرج` | من حالة في std.io |
 | `error_from_process_error` | `فشل_من_خطأ_عملية` | من حالة في std.process |
 | `error_from_integer_parse_error` | `فشل_من_خطأ_تحليل_عدد` | من خطأ تحليل في std.text.number |
-| `error_from_json_error` | `فشل_من_خطأ_جسون` | من خطأ في std.json |
 | `error_from_ip_parse_error` | `فشل_من_خطأ_تحليل_آيبي` | من خطأ تحليل عنوان IP في std.net |
 | `error_from_socket_address_parse_error` | `فشل_من_خطأ_تحليل_عنوان_مقبس` | من خطأ تحليل عنوان مقبس في std.net |
 | `with_context` | `مع_سياق` | يُطبَّق على خطأ فيغلّفه بوصفه سببًا لخطأ جديد (`std.error.context`) |
@@ -368,10 +367,6 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | std.fs.canonical | `absolute` | `حول_إلى_مسار_مطلق` | جعل المسار مطلقًا (معجميًا) |
 | | `canonicalize` | `مسار_قانوني` | حل الوصلات و`.` و`..` |
 | | `host_path_flavor` | `صيغة_مسار_المضيف` | صيغة المسارات في نظام المضيف |
-| std.fs.temporary | `temp_file` | `ملف_مؤقت` | ملف مؤقت أُنشئ (مساره ومقبضه) |
-| | `create_temp_dir / create_temp_dir_in` | `أنشئ_دليلا_مؤقتا / أنشئ_دليلا_مؤقتا_في` | مجلد مؤقت جديد |
-| | `create_temp_file / create_temp_file_in` | `أنشئ_ملفا_مؤقتا / أنشئ_ملفا_مؤقتا_في` | ملف مؤقت جديد |
-| | `close_temp_file` | `أغلق_ملفا_مؤقتا` | إغلاقه مع الإبقاء على المسار |
 
 | std.fs.lock | `file_lock / file_lock_shared` | `اقفل_الملف / اقفل_الملف_مشتركا` | قفل الملف كله، حصريًا / مشتركًا |
 | | `file_try_lock / file_try_lock_shared` | `حاول_قفل_الملف / حاول_قفل_الملف_مشتركا` | `try_lock` / `try_lock_shared` |
@@ -444,10 +439,7 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | | `buffered_write_all / flush / buffered_writer_into_parts` | `اكتب_الكل_مخزنا / أفرغ_الكاتب_المخزن / أجزاء_الكاتب_المخزن` | الكتابة والإفراغ والتفكيك |
 | std.io.cursor | `cursor_read / cursor_write / cursor_seek` | `اقرأ_من_مؤشر / اكتب_في_مؤشر / حرك_مؤشر` | تدفقات فوق بايتات في الذاكرة |
 | std.io.adapters | `empty / repeat / sink` | `أنشئ_مصدرا_فارغا / كرر_بايتا / أنشئ_مصبا` | المصدر الفارغ، والمصدر المتكرر، والمصب |
-| std.io.codecs | `StreamCodec` | `مرمز_تدفقي` | مرمز يأخذ مدخله أجزاء |
-| | `codec_reader / codec_writer` | `قارئ_مرمز / كاتب_مرمز` | قارئ يفك، وكاتب يرمز |
-| std.encoding | `utf8_decoder / base64_encoder / base64_decoder / hex_decoder` | `مفكك_يوتيف8 / مرمز_قاعدة64 / مفكك_قاعدة64 / مفكك_سداسي` | مرمزات تدريجية |
-| std.compression | `deflate_encoder / deflate_decoder / gzip_encoder / gzip_decoder` | `مرمز_ديفليت / مفكك_ديفليت / مرمز_جي_زيب / مفكك_جي_زيب` | الضغط على أجزاء |
+| std.encoding | `utf8_decoder` | `مفكك_يوتيف8` | مفكك تدريجي |
 | std.io.writer | `copy` | `انسخ_المحتوى` | نسخ قارئ كامل إلى كاتب |
 
 ### الشبكات (std.net)
@@ -461,17 +453,14 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | | `tcp_local_addr / tcp_peer_addr / tcp_listener_local_addr` | `العنوان_المحلي_تي_سي_بي / عنوان_نظير_تي_سي_بي / العنوان_المحلي_لمستمع_تي_سي_بي` | أسماء المقابس |
 | std.net.tcp | `tcp_connect_timeout` | `اتصل_تي_سي_بي_بمهلة` | الاتصال خلال مدة |
 | std.net | `…_set_nonblocking / …_raw_descriptor / …_take_error` | `اضبط_…_غير_حاصر / واصف_… / اسحب_خطأ_…` | الوضع غير الحاصر، وواصف النظام، والخطأ المعلق (`سحب` يأخذه ويمحوه) |
+| std.net.ip | `ipv6_from_segments / ipv6_segment / ipv4_to_bits / ipv4_from_bits` | `عنوان_آيبي6_من_مقاطع / مقطع_عنوان_آيبي6 / بتات_عنوان_آيبي4 / عنوان_آيبي4_من_بتات` | العنوان من أجزائه وإليها |
+| | `ipv4_is_private / …_is_link_local / …_is_multicast / …_is_broadcast / …_is_documentation` | `هل_عنوان_آيبي4_خاص / …_محلي_للوصلة / …_متعدد_البث / …_بث_عام / …_للتوثيق` | أصناف العنوان |
+| | `ipv4_to_ipv6_mapped / ipv6_to_ipv4_mapped / ip_to_canonical` | `عنوان_آيبي4_إلى_آيبي6_مطابق / عنوان_آيبي6_إلى_آيبي4_مطابق / عنوان_آيبي_قياسي` | عنوان آيبي4 داخل عنوان آيبي6 |
 
 `استطلاع` هو السؤال عن المصادر الجاهزة؛ و`مستطلع` هو من يسأل.
 
 | الوحدة | الإنجليزية | العربية | المعنى |
 | --- | --- | --- | --- |
-| std.net.poll | `socket_poll` | `مستطلع_مقابس` | سجل للمقابس وجاهزيتها |
-| | `event_token / event_token_new` | `رمز_حدث / أنشئ_رمز_حدث` | اسم المستدعي للمصدر |
-| | `EventSource` | `مصدر_استطلاع` | كل ما له واصف |
-| | `socket_poll_register / socket_poll_reregister / socket_poll_deregister` | `سجل_مصدرا / أعد_تسجيل_مصدر / ألغ_تسجيل_مصدر` | مراقبة مصدر، وتغييرها، وإيقافها |
-| | `socket_poll_wait` | `استطلع_المقابس` | انتظار الأحداث |
-| | `socket_event / socket_events` | `حدث_مقبس / أحداث_مقابس` | مصدر جاهز واحد / أحداث انتظار واحد |
 | std.os.poll | `poll_interest (read, write, both)` | `اهتمام_مستطلع (قراءة، كتابة، كلاهما)` | الاتجاهات التي يراقب لها المصدر |
 
 `يونكس` يسمّي عائلة المقابس، كما يسمّي `تي_سي_بي` بروتوكول TCP.
@@ -496,6 +485,8 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | | `duration_error (invalid_format, unknown_unit, overflow)` | `خطأ_مدة (صيغة_غير_صالحة، وحدة_مجهولة، تجاوز)` | أخطاء التحليل |
 | | `duration_abs / duration_divide` | `مطلق_المدة / اقسم_المدة` | القيمة المطلقة والقسمة مع التحقق |
 | std.time.duration_float | `duration_seconds_f64 / duration_from_seconds_f64` (وكذلك f32) | `ثواني_المدة_ع64 / مدة_من_ثواني_ع64` (وكذلك ع32) | الثواني عددًا عائمًا |
+| std.time.instant | `instant (now, elapsed, duration_since)` | `لحظة (الآن، المنقضي، المدة_منذ)` | لحظة من الساعة الرتيبة |
+| std.time.system_time | `system_time (now, unix_epoch) / system_time_error` | `وقت_النظام (الآن، بداية_يونكس) / خطأ_وقت_النظام` | لحظة من ساعة النظام |
 
 ### الأعداد والرياضيات
 
@@ -504,18 +495,16 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | الوحدة | الإنجليزية | العربية | المعنى |
 | --- | --- | --- | --- |
 | std.math.trigonometry | `sin_f64 / cos_f64 / tan_f64` | `جيب64 / جيب_تمام64 / ظل64` | الجيب وجيب التمام والظل (وكذلك …32) |
-| std.math.big_integer | `big_int`, `big_zero`, `big_from_int`, `big_from_uint`, `big_to_int`, `big_to_uint`, `big_from_bytes`, `big_to_bytes` | `عدد_كبير`, `كبير_صفر`, `كبير_من_عدد`, `كبير_من_طبيعي`, `كبير_إلى_عدد`, `كبير_إلى_طبيعي`, `كبير_من_بايتات`, `بايتات_الكبير` | عدد صحيح بإشارة بدقة اعتباطية؛ الإنشاء والتحويل |
-| | `big_from_T`, `big_to_T` (T = `i8`…`i128`, `u8`…`u128`) | `كبير_من_T`, `كبير_إلى_T` (T = `ص8`…`ص128`, `ط8`…`ط128`) | من عدد صحيح بعرض ثابت؛ والعودة إليه، ولا شيء حين لا يتسع |
-| | `parse_big`, `parse_big_radix`, `big_to_text`, `big_to_text_radix` | `حلل_كبيرا`, `حلل_كبيرا_بأساس`, `كبير_إلى_نص`, `كبير_إلى_نص_بأساس` | النص بالأساس 10 أو بأي أساس من 2 إلى 36 |
-| | `big_add`, `big_sub`, `big_mul`, `big_div`, `big_rem`, `big_div_rem`, `big_rem_euclid`, `big_neg`, `big_abs`, `big_pow`, `big_gcd`, `big_sqrt` | `اجمع_كبيرين`, `اطرح_كبيرين`, `اضرب_كبيرين`, `اقسم_كبيرين`, `باقي_الكبيرين`, `اقسم_كبيرين_مع_باق`, `باقي_إقليدي_للكبير`, `سالب_الكبير`, `مطلق_الكبير`, `قوة_الكبير`, `القاسم_المشترك_الأكبر_للكبيرين`, `جذر_الكبير` | الحساب؛ القسمة المبتورة، والباقي الإقليدي، والقوة، والقاسم المشترك الأكبر، والجذر التربيعي الصحيح |
-| | `big_shl`, `big_shr`, `big_and`, `big_or`, `big_xor`, `big_not` | `ازح_الكبير_يسارا`, `ازح_الكبير_يمينا`, `و_بتي_للكبيرين`, `أو_بتي_للكبيرين`, `أو_حصري_للكبيرين`, `تمم_الكبير` | الإزاحات والعمليات البتية على متمم الاثنين |
-| | `big_cmp`, `big_is_zero`, `big_is_negative`, `big_signum`, `big_bits` | `قارن_كبيرين`, `هل_الكبير_صفر`, `هل_الكبير_سالب`, `إشارة_الكبير`, `بتات_الكبير` | المقارنة، والإشارة، وطول البتات |
 | اللغة | `x as f64`, `y as i32` | `س مثل ع64`, `ص مثل ص32` | التحويل بين الأعداد العائمة والصحيحة (انظر [نظام الأنواع](type-system.md)، قسم «التحويلات العددية») |
 | std.math.float | `f64_to_bits / f64_from_bits` | `بتات_ع64 / ع64_من_بتات` | أنماط بتات IEEE 754 (وكذلك `…ع32`) |
 | std.math.wrapping | `wrapping_add_T / wrapping_sub_T / wrapping_mul_T` | `جمع_T_ملتف / طرح_T_ملتف / ضرب_T_ملتف` | بباقي القسمة على 2^N |
 | | `wrapping_shl_T / wrapping_shr_T` | `إزاحة_يسرى_T_ملتفة / إزاحة_يمنى_T_ملتفة` | الإزاحة بمقدار يؤخذ بباقي القسمة على العرض |
 | | `checked_add_T / checked_sub_T / checked_mul_T` | `جمع_T_متحقق / طرح_T_متحقق / ضرب_T_متحقق` | لا شيء عند الفيضان |
 | | `saturating_add_T / saturating_sub_T / saturating_mul_T` | `جمع_T_مشبع / طرح_T_مشبع / ضرب_T_مشبع` | محصورة بحدود النوع |
+| std.math.carrying | `carrying_add_T / borrowing_sub_T / carrying_mul_T / carrying_mul_add_T` | `جمع_T_بحمل / طرح_T_باستلاف / ضرب_T_بحمل / ضرب_وجمع_T_بحمل` | رقم واحد من عدد أطول، مع الحمل أو الاستلاف |
+| std.math.complex | `complex<T> (new, re, im, conjugate)` | `عدد_مركب<ق> (جديد، الجزء_الحقيقي، الجزء_التخيلي، المرافق)` | الأعداد المركبة |
+| std.random.distribution | `Rng (fill_bytes) / Distribution (sample)` | `مصدر_عشوائية (املأ_بايتات) / توزيع (اسحب)` | مصدر بايتات عشوائية، وما يسحب منه القيم |
+| std.random.system | `random / system_rng` | `عشوائي / عشوائية_النظام` | قيمة من نظام التشغيل، ومصدرها |
 | الدوال الداخلية للمترجم | — | `بدائي_جمع_ملتف`, `بدائي_طرح_ملتف`, `بدائي_ضرب_ملتف`, `بدائي_إزاحة_يسرى_ملتفة`, `بدائي_إزاحة_يمنى_ملتفة` | يُوصَل إليها عبر أسماء بديلة خاصة، مثل `بدائي_بتات_ع64` |
 | std.math.float | `copysign_f64 / round_ties_even_f64 / mul_add_f64` (وكذلك f32) | `نسخ_إشارة64 / تقريب_زوجي64 / ضرب_جمع_مدمج64` (وكذلك …32) | copysign وroundToIntegralTiesToEven والضرب والجمع المدمج في IEEE (انظر [نظام الأنواع](type-system.md)، قسم «عمليات الفاصلة العائمة») |
 | الدوال الداخلية للمترجم | — | `بدائي_جذر_تربيعي_عائم`, `بدائي_قيمة_مطلقة_عائمة`, `بدائي_أرضية_عائمة`, `بدائي_سقف_عائم`, `بدائي_بتر_عائم`, `بدائي_تقريب_زوجي_عائم`, `بدائي_أدنى_عائم`, `بدائي_أقصى_عائم`, `بدائي_نسخ_إشارة_عائمة`, `بدائي_ضرب_جمع_مدمج_عائم` | العمليات البدائية للأعداد العائمة التي تقوم عليها std.math.float؛ و`أدنى`/`أقصى` هما minimum/maximum في IEEE |
@@ -573,41 +562,9 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | | `write_str` / `write_char` / `pad` | `اكتب_نصا_في_المنسق` / `اكتب_حرفا_في_المنسق` / `احش_نصا` | `Formatter::write_str`، `write_char`، `pad` |
 | | `formatter_width` / `formatter_precision` / `formatter_fill` / `formatter_align` | `عرض_المنسق` / `دقة_المنسق` / `حشو_المنسق` / `محاذاة_المنسق` | عرض العنصر النائب ودقته وحرف ملئه ومحاذاته |
 | | `formatter_alternate` / `formatter_sign_plus` / `formatter_sign_aware_zero_pad` / `formatter_kind` / `formatter_debug` | `المنسق_بديل` / `المنسق_بإشارة` / `المنسق_بأصفار` / `صيغة_المنسق` / `المنسق_للتصحيح` | `#`، `+`، `0`، والنوع، وهل هو للتصحيح (Debug) |
-| std.io.log | `log_fmt` | `سجل_منسقا` | مدخل سجل منسّق |
 | std.error.from_fmt | `error_from_fmt_error` | `فشل_من_خطأ_تنسيق` | `خطأ_تنسيق` في صورة `فشل` |
 | std.text.float | `float_digits` / `f64_shortest_digits` / `f64_exact_digits` (وكذلك f32) | `أرقام_عائم` / `أرقام_ع64_الأقصر` / `أرقام_ع64_الدقيقة` (وكذلك ع32) | الأرقام العشرية لعدد عائم لاستعمال المنسِّقات |
 | | `f64_fixed_digits` / `f64_significant_digits` (وكذلك f32) | `أرقام_ع64_بخانات_كسرية` / `أرقام_ع64_بخانات_معنوية` (وكذلك ع32) | أرقام مقرّبة (عند التساوي إلى الزوجي) إلى N خانة بعد الفاصلة / إلى N رقمًا معنويًا |
-
-### الضغط ومجاميع التحقق والتجزئة
-
-تُكتب أسماء الصيغ بحروف عربية، كما تكتب المكتبة القياسية أصلًا `جي_زيب` (gzip) و`تي_إل_إس` (TLS): `زد_ستد` (zstd)، و`إكس_زد` (xz)، و`إل_زد_إم_إيه` (LZMA)، و`إتش_باك` (HPACK)؛ ويُكتب HTTP/2 بالاسم `ويب2` إلى جانب `ويب1` لـ HTTP/1. ويستعمل الضغط فعلي `std.compression.gzip`: `اضغط` (compress) و`فك_ضغط` (decompress).
-
-| الوحدة | الإنجليزية | العربية | المعنى |
-| --- | --- | --- | --- |
-| std.compression.zstd | `zstd_compress` / `zstd_compress_with_options` | `اضغط_زد_ستد` / `اضغط_زد_ستد_بخيارات` | إطار zstd واحد (RFC 8878)، مع مجموع التحقق أو دونه |
-| | `zstd_decompress` / `zstd_decompress_limited` / `zstd_decompress_with_dictionary` / `zstd_decompress_with_options` | `فك_ضغط_زد_ستد` / `…_بحد` / `…_بقاموس` / `…_بخيارات` | فك ترميز كل الإطارات؛ مع حد للخرج، أو قاموس، أو حد للنافذة |
-| std.compression.xz | `xz_compress`, `xz_decompress`, `xz_decompress_limited` | `اضغط_إكس_زد`, `فك_ضغط_إكس_زد`, `فك_ضغط_إكس_زد_بحد` | حاوية .xz |
-| std.compression.lzma | `lzma_compress`, `lzma_decompress`, `lzma2_compress`, `lzma2_decompress` | `اضغط_إل_زد_إم_إيه`, `فك_ضغط_إل_زد_إم_إيه`, `اضغط_إل_زد_إم_إيه2`, `فك_ضغط_إل_زد_إم_إيه2` | ملفات .lzma وLZMA2 الخام |
-| std.hash.xxh64 | `xxh64`, `xxh64_with_seed`, `xxh64_range` | `هاش_إكس_إكس_إتش64`, `…_ببذرة`, `…_لمدى` | XXH64 |
-| std.checksum.checksum | `crc32_update`, `crc64`, `crc64_update` | `حدث_سي_ار_سي32`, `احسب_سي_ار_سي64`, `حدث_سي_ار_سي64` | CRC-32 تدريجي؛ CRC-64/XZ |
-
-### TLS وHTTP
-
-| الوحدة | الإنجليزية | العربية | المعنى |
-| --- | --- | --- | --- |
-| std.tls.config | `tls_client_config_set_protocols`, `tls_server_config_set_protocols` | `اضبط_بروتوكولات_عميل_تي_إل_إس`, `اضبط_بروتوكولات_خادم_تي_إل_إس` | قوائم ALPN (RFC 7301) |
-| std.tls.stream | `tls_negotiated_protocol` | `بروتوكول_تدفق_تي_إل_إس` | بروتوكول ALPN المتفق عليه |
-| std.http.transport | `http_transport` (`tcp`, `tls`) | `ناقل_ويب` (`تي_سي_بي`, `تي_إل_إس`) | ناقل البايتات تحت HTTP/1 وHTTP/2 |
-| std.http.server | `run_https_server`, `serve_http_connection`, `serve_https_connection` | `شغل_خادم_ويب_آمن`, `خدم_اتصال_ويب`, `خدم_اتصال_ويب_آمن` | HTTPS مع ALPN؛ اتصال واحد |
-| std.http.server | `http_server_config_set_header_timeout_ms`, `http_server_config_set_body_timeout_ms`, `http_server_config_set_keep_alive_timeout_ms`, `http_server_config_set_max_connections` | `اضبط_مهلة_رأس_خادم_ويب`, `اضبط_مهلة_جسم_خادم_ويب`, `اضبط_مهلة_خمول_خادم_ويب`, `اضبط_أقصى_اتصالات_خادم_ويب` | حدود العملاء البطيئين ([التزامن](concurrency.md#العملاء-البطيئون-وخوادم-http)) |
-| std.http.transport | `http_transport.tcp_async_timed`, `http_timed_tcp_stream` | `ناقل_ويب.تي_سي_بي_غير_متزامن_بمهلة`, `تدفق_بمهلة_ويب` | TCP غير متزامن كل انتظار فيه محدود |
-| std.async.net | `tcp_read_async_timeout`, `tcp_write_async_timeout`, `tcp_write_all_async_timeout` | `اقرأ_غير_متزامن_بمهلة`, `اكتب_غير_متزامن_بمهلة`, `اكتب_الكل_غير_متزامن_بمهلة` | TCP غير متزامن بانتظار محدود |
-| std.async.runtime | `wake_task` | `أيقظ_مهمة_منتظرة` | إيقاظ مهمة منتظرة (إيقاظ زائف) |
-| std.tls.stream | `tls_stream_raw_descriptor` | `واصف_تدفق_تي_إل_إس` | المقبس تحت تدفق TLS |
-| std.http.http2.hpack | `hpack_encode_headers`, `hpack_decode_block` | `رمز_رؤوس_إتش_باك`, `فك_كتلة_إتش_باك` | كتل الترويسات |
-| std.http.http2.connection | `http2_connection`, `http2_read_and_process_frame`, `http2_flush_data`, `http2_send_headers` | `اتصال_ويب2`, `اقرأ_وعالج_إطار_ويب2`, `ادفع_بيانات_ويب2`, `أرسل_رؤوس_ويب2` | طبقة الاتصال المشتركة |
-| std.http.http2.client | `http2_connect`, `http2_send_requests`, `http2_close_client` | `اتصل_عميل_ويب2`, `أرسل_طلبات_ويب2`, `أغلق_عميل_ويب2` | العميل؛ تدفقات متزامنة |
-| std.http.http2.server | `serve_http2_connection` | `خدم_اتصال_ويب2` | جانب الخادم في اتصال واحد |
 
 ### الخيوط والتزامن (std.sync، std.os.wait_address)
 
@@ -638,11 +595,21 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | | `wait_on_cell`, `wake_one_on_cell` | `انتظر_عند_الخلية`, `أيقظ_واحدا_عند_الخلية` | الشيء نفسه على خلية مجردة بعرض 32 بت |
 | رسائل التشخيص | التقاط الخيط | `التقاط_خيط_مؤشر_خام`, `التقاط_خيط_مرجع`, `التقاط_خيط_مشترك_غير_ذري` | `SULTANC-THREAD-CAPTURE-RAW-POINTER`، `…-REFERENCE`، `…-NON-ATOMIC-SHARED` |
 
+### القيم المستقبلية والمهام (std.future، std.task)
+
+| الوحدة | الإنجليزية | العربية | المعنى |
+| --- | --- | --- | --- |
+| std.future.future | `Future (Output, poll) / IntoFuture (into_future)` | `قيمة_مستقبلية (الناتج، استطلع) / قابل_للاستقبال (إلى_مستقبل)` | قيمة تأتي لاحقا، وما تصنع منه |
+| std.future | `ready / pending / poll_fn` | `جاهز / معلق / استطلع_بدالة` | أبسط القيم المستقبلية |
+| std.task.poll | `poll (ready, pending)` | `نتيجة_استطلاع (جاهزة، معلقة)` | جواب الاستطلاع |
+| std.task.waker | `waker (wake, wake_by_ref, will_wake) / context` | `موقظ (أيقظ، أيقظ_بمرجع، يوقظ_المهمة_نفسها) / سياق_مهمة` | مقبض يوقظ مهمة، وما يعطى للاستطلاع |
+| std.task.wake | `Wake / waker_from_arc / waker_fn` | `إيقاظ / موقظ_من_مشترك / موقظ_من_دالة` | موقظات من قيم عادية |
+
 ### محوِّلات الأخطاء
 
 | الوحدة | الإنجليزية | العربية | المعنى |
 | --- | --- | --- | --- |
-| std.error | `error_from_command_error / error_from_duration_error` | `فشل_من_خطأ_أمر / فشل_من_خطأ_مدة` | محوِّلات |
+| std.error | `error_from_command_error` | `فشل_من_خطأ_أمر` | محول |
 
 ## انظر أيضًا
 

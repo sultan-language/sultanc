@@ -5,27 +5,49 @@
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.دخ.اطبع;
-استورد المكتبة.ملفات.مؤقت;
 استورد المكتبة.ملفات.كتابة_ملف;
-استورد المكتبة.ملفات.اجتياز;
-استورد compiler.driver.source_inputs;
-استورد compiler.driver.ownership_diagnostics;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.cancellation;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
-استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.diagnostics.registry;
-استورد compiler.diagnostics.record;
-استورد compiler.diagnostics.engine;
-استورد compiler.diagnostics.schema;
-استورد compiler.diagnostics.suggestions;
+استورد المكتبة.ملفات.تعديل;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.session.ownership_diagnostics;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_span.cancellation;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+استورد sultanc_metadata.locator.logical_environment;
+استورد sultanc_error_codes.registry;
+استورد sultanc_errors.record;
+استورد sultanc_errors.engine;
+استورد sultanc_error_codes.schema;
+استورد sultanc_errors.suggestions;
+استورد المكتبة.بيئة.بيئة_العمل;
+استورد المكتبة.تجزئة.حالة_عشوائية;
+استورد المكتبة.تجزئة.المجزئ;
+استورد المكتبة.نصوص.أعداد;
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.ملفات.مسار;
 
-// The structured suggestions an editor reads (diagnostics/suggestions.sn),
+// The structured suggestions an editor reads (sultanc_errors/src/suggestions.sn),
 // in Arabic sources: the edits are written with the Arabic keywords
 // (`متغير`, `استورد`, `مثل`) and the positions count Arabic letters and a
 // character outside the BMP as an LSP client does. A machine-applicable
 // suggestion is applied and the file then compiles.
+
+// دليل جديد في الدليل المؤقت للنظام، يسمى بالبادئة ورقم عشوائي، كما تصنع
+// اختبارات المكتبة القياسية أدلتها.
+عرف دليل_مؤقت(البادئة: &نص): نتيجة نص, عدد {
+    ليكن الأساس: نص;
+    طابق الدليل_المؤقت() مع
+    | نتيجة.فشل(الرمز) -> { أرجع نتيجة.فشل(الرمز); }
+    | نتيجة.نجح(الموجود) -> { الأساس := الموجود; };
+    ليكن المفاتيح: الحالة_العشوائية = الحالة_العشوائية.جديد();
+    ليكن الرقم: طبيعي = (جزئ_بباني(&المفاتيح, &0) % 4294967296) مثل طبيعي;
+    ليكن الأرقام: نص = طبيعي_إلى_نص(الرقم);
+    ليكن الاسم: نص = صل_نصين(البادئة, &الأرقام);
+    ليكن الدليل: نص = صل_المسار(&الأساس, &الاسم);
+    طابق أنشئ_دليلا(&الدليل) مع
+    | نتيجة.فشل(الرمز) -> { أرجع نتيجة.فشل(الرمز); }
+    | نتيجة.نجح(_) -> { أرجع نتيجة.نجح(الدليل); };
+}
 
 عرف افشل(الرمز: عدد, النص: نص): عدد {
     ليكن أ: نتيجة عدد, عدد = اطبع_خطأ(النص);
@@ -143,7 +165,7 @@
 عرف الرئيسية(): عدد {
     ليكن البادئة: نص = "sultanc-suggest-ar-";
     ليكن الدليل: متغير نص;
-    طابق أنشئ_دليلا_مؤقتا(&البادئة) مع
+    طابق دليل_مؤقت(&البادئة) مع
     | نتيجة.فشل(_) -> { أرجع 1; }
     | نتيجة.نجح(المصنوع) -> { الدليل := المصنوع; };
     ليكن ر: متغير عدد;

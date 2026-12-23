@@ -1,0 +1,91 @@
+استورد sultanc_span.span;
+استورد sultanc_span.names.identifiers;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.instruction_builder;
+
+// مفردات داخلية موحدة لمحرك خفض MSIR. لا يملك هذا الملف Diagnostics المقننة.
+عام تعداد خطأ_خفض_مسير {
+    نوع_غير_محلول بنوع نطاق,
+    ربط_اسم_مفقود بنوع نطاق,
+    نوع_تعبير_مفقود بنوع نطاق,
+    نوع_رمز_دلالي_مفقود بنوع معرف_رمز,
+    توقيع_دالة_دلالي_مفقود بنوع معرف_رمز,
+    نوع_رمز_دلالي_غير_متسق بنوع (معرف_رمز, معرف_نوع, معرف_نوع),
+    هوية_منشئ_مفقودة بنوع نطاق,
+    دالة_خارجية_غير_مدعومة بنوع نطاق,
+    // Two external declarations bind one linker symbol with different
+    // parameter or result types (the symbol's name).
+    رمز_خارجي_بتوقيعين بنوع (نطاق, متجه ط8),
+    // External data whose linker symbol another extern binds as a function
+    // or as data of another type (the declaration, the symbol).
+    رمز_خارجي_بنوعي_بيانات بنوع (نطاق, متجه ط8),
+    // A second panic handler, or one whose signature is not (نص): فراغ
+    // (the handler's name span and its name).
+    معالج_انهيار_غير_صالح بنوع (نطاق, متجه ط8),
+    // A global allocator entry point marked twice, a partial set, or a
+    // signature not the interface's (the function's name span and its name).
+    مخصص_عام_غير_صالح بنوع (نطاق, متجه ط8),
+    // A `@@c_abi` function used as a function value, or an argument of
+    // c_function_address that names no `@@c_abi` function (its span).
+    استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
+    دالة_دلالية_مفقودة بنوع معرف_رمز,
+    سعة_خريطة_غير_قابلة_للتمثيل,
+    فهرس_مصدر_مكرر,
+    رمز_محلي_مفقود بنوع معرف_رمز,
+    محلي_مكرر بنوع معرف_رمز,
+    عدد_حجج_غير_مطابق بنوع نطاق,
+    نوع_حجة_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع),
+    نوع_إرجاع_غير_مطابق بنوع (نطاق, معرف_نوع, معرف_نوع),
+    مسار_بلا_إرجاع بنوع نطاق,
+    // An arm of a match expression whose body can finish without giving the
+    // match its value (the arm's body).
+    ذراع_مطابقة_بلا_قيمة بنوع نطاق,
+    // The same for a branch of an `if` used as a value.
+    فرع_إذا_بلا_قيمة بنوع نطاق,
+    عبارة_غير_مدعومة بنوع نطاق,
+    تعبير_وقت_الترجمة_غير_ثابت بنوع نطاق,
+    // A module-level value built by an enum constructor that is mutable, or
+    // whose arguments are not constants a read can rebuild (the initializer).
+    قيمة_عليا_منشئ_غير_ثابتة بنوع نطاق,
+    // A module-level value whose initializer names a module-level value not
+    // lowered yet (declared later, or in another unit lowered later): it is
+    // retried once the others are lowered (module_builder.sn).
+    قيمة_عليا_مؤجلة بنوع نطاق,
+    // A module-level value whose initializer is not a compile-time constant,
+    // or one that still waits for another after every retry (a cycle).
+    قيمة_عليا_غير_ثابتة بنوع نطاق,
+    // Constant evaluation of a module value or comptime expression hit an
+    // operation that traps at run time (overflow, division by zero).
+    تقييم_ثابت_بفخ بنوع نطاق,
+    تعبير_غير_مدعوم بنوع نطاق,
+    نوع_تعبير_غير_مدعوم بنوع (نطاق, معرف_نوع),
+    // A generic instance that needs the layout of an opaque type argument:
+    // the call that started the instantiation, the use inside the generic
+    // body, and the opaque Type.
+    معتم_في_مثيل_عام بنوع (نطاق, نطاق, معرف_نوع),
+    بناء_مسير_مرفوض بنوع خطأ_بناء_مسير,
+}
+
+// A call's place: its span's start, its 1-based line and column.
+@@اشتق(نسخ، استنساخ)
+عام بنية موقع_مستدع_خفض {
+    المصدر: ط32,
+    البايت: ط32,
+    السطر: طبيعي,
+    العمود: طبيعي
+}
+
+عام بنية ملف_موقع_خفض {
+    المصدر: ط32,
+    العام: معرف_عام_مسير
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية وصف_صحيح_خفض {
+    موقع: منطقي,
+    البتات: طبيعي
+}
+
+// Deep copies of owned values (one per Type; read the source through a
+// reference and allocate independent storage).

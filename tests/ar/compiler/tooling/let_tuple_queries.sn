@@ -1,19 +1,19 @@
 // اختبار: تشغيل
 // خروج: 42
 // نظير: tests/en/compiler/tooling/let_tuple_queries.sn
-// استعلامات المحرر في compiler/frontend/tooling_queries.sn على أسماء `ليكن` المفككة: كل اسم
+// استعلامات المحرر في compiler/sultanc_ide/src/tooling_queries.sn على أسماء `ليكن` المفككة: كل اسم
 // رمز واحد مراجعه تصريحه في النمط واستعمالاته بعده، ولكل منها النوع المكتوب له، فـ`اليسار`،
 // وهو `متغير [] عدد`، قابل للكتابة، و`اليمين`، وهو `[] عدد`، و`الناتج`، وهو `عدد`، ليسا كذلك.
-استورد compiler.driver.source_inputs;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.tooling_queries;
-استورد compiler.frontend.cancellation;
-استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.names.reference_queries;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
-استورد compiler.source.span;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_ide.tooling_queries;
+استورد sultanc_span.cancellation;
+استورد sultanc_metadata.locator.logical_environment;
+استورد sultanc_span.names.identifiers;
+استورد sultanc_ide.names.reference_queries;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+استورد sultanc_span.span;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.مقطع;
 استورد المكتبة.نصوص.مقارنة;

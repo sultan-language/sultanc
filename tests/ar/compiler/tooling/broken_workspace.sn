@@ -6,17 +6,17 @@
 // رموزا. طلب الأدوات يسجل كل إخفاق تشخيصات لمصدره ويحلل الباقي: توجد استعمالات
 // `القيمة_المشتركة` في b.sn وفي broken_import.sn، ويبين كل مصدر مدى اكتماله،
 // وتُبلغ عبارة الاستيراد الفاشلة. أما الترجمة فما زالت تُرفض.
-استورد compiler.driver.source_inputs;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.tooling_queries;
-استورد compiler.frontend.tooling_facts;
-استورد compiler.frontend.cancellation;
-استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.reference_queries;
-استورد compiler.frontend.names.import_queries;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
-استورد compiler.source.span;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_ide.tooling_queries;
+استورد sultanc_middle.tooling_facts;
+استورد sultanc_span.cancellation;
+استورد sultanc_metadata.locator.logical_environment;
+استورد sultanc_ide.names.reference_queries;
+استورد sultanc_middle.names.import_queries;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+استورد sultanc_span.span;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.مقطع;
 استورد المكتبة.نصوص.مقارنة;

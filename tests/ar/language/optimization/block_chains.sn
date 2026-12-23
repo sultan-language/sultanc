@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/en/language/optimization/block_chains.sn
 // سلاسل ترتيب الكتل والحلقات المتصلة
-// (compiler/msir/transformations/scalar/block_placement.sn): الكتلة التي خليفتها
+// (compiler/sultanc_msir_transform/src/scalar/block_placement.sn): الكتلة التي خليفتها
 // الوحيد لا يُدخل إلا منها تتلوه، والكتلة الواقعة بين كتل حلقة وليست منها تُنقل
 // بعدها. حلقة جسمها ذو طريقين، وحلقة متداخلة فيها اختبار، وحلقة يُخرج منها من
 // جسمها: كلها تعطي النتائج نفسها مرتبة وغير مرتبة، مترجمة ومفسَّرة.

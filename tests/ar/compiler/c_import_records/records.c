@@ -1,4 +1,4 @@
-/* Compiled by Jisr (compiler/jisr/lower.sn) into the program that imports it
+/* Compiled by Jisr (compiler/sultanc_jisr/src/translate/lower.sn) into the program that imports it
    (`import "records.c"`). Records larger than 16 bytes passed and returned
    by value between C functions, through C function pointers (callbacks
    compiled here), and from SultanC: a callee that changes its parameter

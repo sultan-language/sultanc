@@ -109,7 +109,7 @@
 - على ARMv6-M (Cortex-M0، بخلفية LLVM وحدها)، ولا `CLZ` فيه ولا إزاحة 64 بتًا، تكون الأعداد عدّ آحاد لقيم مقنّعة
   ويكون التدوير إزاحات صريحة، فلا يُستدعى روتين تشغيل.
 
-ويشغّل المفسر كل عملية كما يخفضها مزود LLVM (`compiler/interpreter/code/assembler.sn`).
+ويشغل المفسر كل عملية كما يخفضها مزود LLVM (`compiler/sultanc_interpreter/src/code/assembler.sn`).
 
 ## التقييم في وقت الترجمة
 
@@ -142,9 +142,9 @@ sultanc main.sn block.o -o main
 ## المصادر والاختبارات
 
 البدائيات هي `هوية_بدائي_مترجم.عملية_بتية` و`تلميح_انتظار` و`عداد_الدورات`
-(`compiler/runtime/primitive_identity.sn`)، وتُتحقق أنواعها في `compiler/frontend/types/primitive_call.sn`، وتُخفض
-في كل منتقٍ (`compiler/backend/architectures/{x86_64,arm64,wasm32}/`) وفي
-`compiler/backend/provider/llvm/lowering.sn`. ويضم `tests/{ar,en}/stdlib/intrinsics/` الاختبارات التفاضلية
+(`compiler/sultanc_runtime/src/primitives/primitive_identity.sn`)، وتتحقق أنواعها في `compiler/sultanc_trait_selection/src/intrinsics/primitive_call.sn`، وتخفض
+في كل منتق (`compiler/sultanc_codegen_native/src/{x86_64,arm64,wasm32}/`) وفي
+`compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`. ويضم `tests/{ar,en}/stdlib/intrinsics/` الاختبارات التفاضلية
 (`bit_operations.sn` يفحص كل عملية لكل نوع على حدوده، وهو مولَّد بقيم محسوبة باستقلال؛ و`bit_operations_comptime.sn`
 و`spin_and_fences.sn` و`cycle_counter.sn`) واختبارات الرفض.
 

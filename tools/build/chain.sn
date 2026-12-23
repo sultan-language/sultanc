@@ -112,7 +112,9 @@
     أرجع صواب;
 }
 
-// A directory holding the compiler/ and library/ of الالتزام (git archive).
+// A directory holding the compiler/ and the library/ of الالتزام (git archive)
+// and, when the commit pins packages, build/packages/ with them, fetched by the
+// Supax that fetched this checkout's.
 عرف شجرة_الالتزام(الالتزام: &نص): اختياري نص {
     ليكن الشجرة: نص = صل(&[دليل_السلسلة(), «/tree-», جزء_من(الالتزام, 0, 12)]);
     ليكن الرئيسي: نص = صل(&[استنسخ(&الشجرة), «/compiler/main.sn»]);
@@ -129,7 +131,9 @@
     إذا (!أنشئ_المسار(&الشجرة)) { أرجع اختياري.لا_شيء(); };
     ليكن sh: نص = «/bin/sh»;
     ليكن و: متجه نص = [
-        «-c», «git archive "$1" compiler library | tar -x -C "$2"», «sh», استنسخ(الالتزام), استنسخ(&الشجرة)
+        «-c»,
+        «set -e; p=; if git cat-file -e "$1:Supax.lock" 2>/dev/null; then p="Supax.toml Supax.lock"; fi; git archive "$1" compiler library $p | tar -x -C "$2"; if [ -n "$p" ]; then s=${SUPAX:-$PWD/build/packages/supax}; cd "$2"; mkdir -p build/packages; SUPAX_HOME="$PWD/build/packages/home" "$s" metadata --locked --relative --output=build/packages/package-graph.toml; fi»,
+        «sh», استنسخ(الالتزام), استنسخ(&الشجرة)
     ];
     إذا (!نفذ_الأمر(&sh, &و)) { أرجع اختياري.لا_شيء(); };
     أرجع اختياري.موجود(الشجرة);
@@ -236,10 +240,12 @@
         } وإلا إذا (متساويان(&الأسطر[ف].النوع, &step)) {
             إذا (فارغ_النص(&السابق)) { أرجع أبلغ(«bootstrap/FROZEN: a step needs the stage0 line before it»); };
             قل(&صل(&[«the compiler of the line before builds the compiler of », استنسخ(&الأسطر[ف].الالتزام)]));
-            ليكن الوسائط: متجه نص = [
+            ليكن الوسائط: متغير متجه نص = [
                 «compiler/main.sn», «-O2», صل(&[«--backend=», استنسخ(&الخلفية)]), صل(&[«--target=», استنسخ(&المضيف)]),
                 «-o», استنسخ(&الناتج), استنسخ(&المكتبة)
             ];
+            ليكن الرسم: نص = صل(&[استنسخ(&الشجرة), «/build/packages/package-graph.toml»]);
+            إذا (يوجد(&الرسم)) { ألحق(الوسائط, خيار_رسم_الحزم()); };
             إذا (!نفذ_في(&الشجرة, &السابق, &الوسائط)) { أرجع خطأ; };
         } وإلا {
             أرجع أبلغ(صل(&[«bootstrap/FROZEN: unknown line kind », استنسخ(&الأسطر[ف].النوع), « (stage0 or step)»]));

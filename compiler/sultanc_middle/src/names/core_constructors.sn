@@ -1,0 +1,13 @@
+استورد sultanc_span.names.identifiers;
+استورد sultanc_runtime.primitives.primitive_semantic_contract;
+
+// Only source declarations actually loaded under the Driver-resolved standard
+// library RootID may provide Linux operation symbols. The operation names and
+// tags are source facts; a caller cannot opt into this evidence through an
+// import spelling, pathname suffix, or a syscall number.
+عام بنية منشئ_نواة_موثق_واجهة {
+    الرمز: معرف_رمز,
+    الاسم: نص,
+    الترتيب: طبيعي,
+    التوقيع: توقيع_نداء_بدائي
+}

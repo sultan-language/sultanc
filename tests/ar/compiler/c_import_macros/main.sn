@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/en/compiler/c_import_macros/main.sn
-// المعالج المسبق لجسر (compiler/jisr/preprocessor.sn): يصير
+// المعالج المسبق لجسر (compiler/sultanc_jisr/src/preprocessor/preprocessor.sn): يصير
 // الماكرو الشبيه بالكائن ثابتا حين يكون توسيعه الكامل تعبيرا ثابتا صحيحا
 // (بنوعه في سي) أو عددا عشريا أو نصا حرفيا. تتوسع فيه الماكروهات الدالية
 // مع # و## و__VA_ARGS__ و__VA_OPT__ و`, ## __VA_ARGS__`؛ وتستعمل الشروط

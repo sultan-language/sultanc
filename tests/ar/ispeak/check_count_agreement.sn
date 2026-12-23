@@ -3,11 +3,11 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_count_agreement.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // Exact count agreement in both languages for counts that select every rule:
 // 0, 1, 2, 3-10, 11-99, hundreds, and last-two-digit cases 102/103/110/111.

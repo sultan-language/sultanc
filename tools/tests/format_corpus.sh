@@ -1,5 +1,5 @@
 #!/bin/sh
-# Corpus check of the source formatter (compiler/format, docs/en/reference/formatter.md).
+# Corpus check of the source formatter (compiler/sultanc_format, docs/en/reference/formatter.md).
 #
 #   SC=<sultanc> tools/tests/format_corpus.sh [work-dir]
 #
@@ -10,7 +10,7 @@
 # 3. A second run must change nothing (--check).
 # 4. Unless FORMAT_CORPUS_BUILD=0: Stage2 is built from both copies with $SC, and
 #    the two compilers must write byte-identical objects for the same inputs
-#    (compiler/main.sn among them), compiled from the original sources.
+#    (compiler/sultanc/src/main.sn among them), compiled from the original sources.
 #
 # Heavy: run it through the machine's build lock where one exists.
 set -eu
@@ -24,8 +24,8 @@ case "$SC" in /*) ;; *) SC=$(cd "$(dirname "$SC")" && pwd)/$(basename "$SC") ;; 
 fail() { echo "format corpus: $*" >&2; exit 1; }
 
 echo "format corpus: building the tools"
-(cd "$root" && "$SC" --backend=native tools/tests/format_files.sn -o "$work/format_files") || fail "format_files does not build"
-(cd "$root" && "$SC" --backend=native tools/tests/format_tokens.sn -o "$work/format_tokens") || fail "format_tokens does not build"
+(cd "$root" && "$SC" --backend=native --package-graph=build/packages/format-graph.toml tools/tests/format_files.sn -o "$work/format_files") || fail "format_files does not build"
+(cd "$root" && "$SC" --backend=native --package-graph=build/packages/format-graph.toml tools/tests/format_tokens.sn -o "$work/format_tokens") || fail "format_tokens does not build"
 
 copy_tree() {
     rm -rf "$1"
@@ -68,16 +68,18 @@ for side in original formatted; do
 done
 
 echo "format corpus: comparing the objects of both compilers"
-capability="--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn"
+packages="--package-graph=build/packages/package-graph.toml"
+capability="--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn"
 compile() {
     # $1 compiler, $2 output, $3 input, remaining: extra options
     cc_bin=$1; out=$2; input=$3; shift 3
     (cd "$work/original" && "$cc_bin" --backend=native --emit=obj "$@" -o "$out" "$input")
 }
-for input in compiler/main.sn tests/en/programs/adt_command_pipeline.sn tests/ar/programs/adt_command_pipeline.sn tests/en/programs/sieve_eratosthenes.sn tools/tests/format_files.sn; do
+for input in compiler/sultanc/src/main.sn tests/en/programs/adt_command_pipeline.sn tests/ar/programs/adt_command_pipeline.sn tests/en/programs/sieve_eratosthenes.sn tools/tests/format_files.sn; do
     name=$(echo "$input" | tr '/' '_')
-    extra=""
-    [ "$input" = compiler/main.sn ] && extra=$capability
+    extra=$packages
+    [ "$input" = compiler/sultanc/src/main.sn ] && extra="$packages $capability"
+    [ "$input" = tools/tests/format_files.sn ] && extra=--package-graph=build/packages/format-graph.toml
     compile "$work/sultanc-original" "$work/$name.original.o" "$input" $extra || fail "$input does not compile with the original compiler"
     compile "$work/sultanc-formatted" "$work/$name.formatted.o" "$input" $extra || fail "$input does not compile with the formatted compiler"
     cmp "$work/$name.original.o" "$work/$name.formatted.o" || fail "$input: the two compilers write different objects"

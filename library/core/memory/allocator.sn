@@ -1,11 +1,11 @@
 // std.memory.allocator (المكتبة.ذاكرة.مخصص): the canonical allocator interface.
 //
 // Every heap value (a vector, a text, a box, a closure environment) gets its
-// memory from the compiler's three storage services (compiler/runtime/
+// memory from the compiler's three storage services (compiler/sultanc_runtime/
 // service_identity.sn). Generated code calls them through three entry
 // points: the functions marked with the allocator annotations below, which
-// MSIR lowering binds once as a program fact (compiler/msir/
-// module_builder.sn, اربط_المخصص_العام_مسير); no module imports them and
+// MSIR lowering binds once as a program fact (compiler/
+// sultanc_interface/src/msir/module_builder.sn, اربط_المخصص_العام_مسير); no module imports them and
 // no name is special. The split: core states the interface
 // (the layout and the global allocator), alloc calls it through the compiler-resolved
 // __rust_alloc symbols, and #[global_allocator] names the implementation,
@@ -51,7 +51,7 @@
 // only when the program marks none, and a program marks all three or none
 // (SULTANC-GLOBAL-ALLOCATOR-INVALID otherwise). On a target without std's
 // implementation (bare metal, such as Cortex-M: the compiler's table is
-// compiler/backend/target/runtime_symbol_query_context.sn,
+// compiler/sultanc_target/src/symbols/runtime_symbol_query_context.sn,
 // مزود_خدمات_ذاكرة_للهدف) this is how a program gets a heap; there a program
 // that allocates without one is rejected when the backend is chosen.
 

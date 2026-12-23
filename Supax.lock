@@ -1,0 +1,371 @@
+# يكتب سوباكس هذا الملف تلقائيا؛ لا تعدّله يدويا. Written by Supax; do not edit by hand.
+version = 1
+
+[[package]]
+name = "sultanc"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_codegen_llvm", "sultanc_driver"]
+
+[[package]]
+name = "archive"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/archive.git"
+commit = "7ee3c555e88c2079b14331a8bcdec5949eebee93"
+checksum = "sha256:2b85ba15dde456b690ef7ef3b1964ebee674423e624cbefcf33ce23872f3365c"
+dependencies = ["checksum", "compression"]
+
+[[package]]
+name = "bigint"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/bigint.git"
+commit = "36c45d7aaa18fbe97b67020b3ccff30268d6c7ec"
+checksum = "sha256:4183193deaf7ef7f80ad4c9f7aea3c994d3116cf498a96f4a270ee5f4ef693b2"
+
+[[package]]
+name = "checksum"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/checksum.git"
+commit = "8856e49e3163181c75701ceb586d227a7dd7c9c2"
+checksum = "sha256:7bb8d955b66c2991d1b870228d5c5e0c9e16924c53f87840b74fc40f723dfc62"
+
+[[package]]
+name = "compression"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/compression.git"
+commit = "c62a5126eae02089e333b7d3d761911a80e0cab2"
+checksum = "sha256:1c724a0412df03f90fad18ff27175cc66b11a1e34e0e11e428776e50d3a26955"
+dependencies = ["checksum", "crypto", "data_encoding", "xxhash"]
+
+[[package]]
+name = "crypto"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/crypto.git"
+commit = "98c34ee0740aa4b14c91273b6aee6ce1ad17f857"
+checksum = "sha256:bf202fe51af658e9eead7a161df974bf067cf5ff9c784b9084cfebfa85cb223a"
+dependencies = ["bigint", "data_encoding"]
+
+[[package]]
+name = "data_encoding"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/data_encoding.git"
+commit = "d5647df0e66b29d29625e37b01570517606158a5"
+checksum = "sha256:65f228ca3f9170bd8b2858064d51e842957ecd0ae4012c9c1090b42f278ee98e"
+dependencies = ["datetime"]
+
+[[package]]
+name = "datetime"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/datetime.git"
+commit = "11a3cf659d8f179e7b7b27dce50af495eafc55ea"
+checksum = "sha256:b58bb80ac5104e91a20c2032c3f9dcc1af0860491a1fd152afecfeb0e1ec1617"
+
+[[package]]
+name = "fnv"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/fnv.git"
+commit = "1cb952e50a6ec96c8ca8e6c7a645ec2d09f3fbbd"
+checksum = "sha256:b007203dd959c3c7679c59cfdcba37bba9c88d6379cb951ff0d7fcffdb4b7758"
+
+[[package]]
+name = "format_corpus"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_format", "sultanc_lexer", "sultanc_span"]
+
+[[package]]
+name = "json"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/json.git"
+commit = "2b1e4b7c9819df57406291e23557968c5cd701ee"
+checksum = "sha256:366850f3d91527457fd34881d8625ef5ea7b45cde8e4b2a0ec057b79dcac4a9b"
+dependencies = ["fnv"]
+
+[[package]]
+name = "sultanc_abi"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_middle", "sultanc_runtime", "sultanc_target", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_apfloat"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_runtime"]
+
+[[package]]
+name = "sultanc_ast"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_attr_parsing"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_lexer", "sultanc_parse", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_build"
+version = "0.1.2"
+source = "root"
+dependencies = ["crypto", "data_encoding"]
+
+[[package]]
+name = "sultanc_codegen_llvm"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_codegen_ssa", "sultanc_errors", "sultanc_middle", "sultanc_msir_dataflow", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_codegen_native"
+version = "0.1.2"
+source = "root"
+dependencies = ["fnv", "sultanc_abi", "sultanc_apfloat", "sultanc_codegen_ssa", "sultanc_middle", "sultanc_msir_dataflow", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_codegen_ssa"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_middle", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_const_eval"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_errors", "sultanc_middle", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_driver"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_codegen_llvm", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_middle", "sultanc_target", "tempfile", "unicode_algorithms"]
+
+[[package]]
+name = "sultanc_error_codes"
+version = "0.1.2"
+source = "root"
+
+[[package]]
+name = "sultanc_error_messages"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_error_codes", "sultanc_runtime"]
+
+[[package]]
+name = "sultanc_errors"
+version = "0.1.2"
+source = "root"
+dependencies = ["json", "sultanc_error_codes", "sultanc_error_messages", "sultanc_runtime", "sultanc_span", "unicode_algorithms"]
+
+[[package]]
+name = "sultanc_expand"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_attr_parsing", "sultanc_errors", "sultanc_lexer", "sultanc_metadata", "sultanc_middle", "sultanc_parse", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_format"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_error_codes", "sultanc_errors", "sultanc_interface", "sultanc_lexer", "sultanc_parse", "sultanc_span", "sultanc_target", "sultanc_typeck", "walkdir"]
+
+[[package]]
+name = "sultanc_ide"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_error_codes", "sultanc_errors", "sultanc_interface", "sultanc_jisr", "sultanc_lexer", "sultanc_metadata", "sultanc_middle", "sultanc_parse", "sultanc_span", "sultanc_target", "sultanc_trait_selection", "sultanc_typeck"]
+
+[[package]]
+name = "sultanc_interface"
+version = "0.1.2"
+source = "root"
+dependencies = ["crypto", "data_encoding", "sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_attr_parsing", "sultanc_codegen_llvm", "sultanc_codegen_native", "sultanc_codegen_ssa", "sultanc_const_eval", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_expand", "sultanc_interpreter", "sultanc_jisr", "sultanc_lexer", "sultanc_link", "sultanc_lint", "sultanc_metadata", "sultanc_middle", "sultanc_msir_build", "sultanc_msir_transform", "sultanc_parse", "sultanc_pattern_analysis", "sultanc_resolve", "sultanc_runtime", "sultanc_span", "sultanc_ssf", "sultanc_target", "sultanc_test_harness", "sultanc_trait_selection", "sultanc_typeck", "tempfile", "toml", "xxhash"]
+
+[[package]]
+name = "sultanc_interpreter"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_middle", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_jisr"
+version = "0.1.2"
+source = "root"
+dependencies = ["data_encoding", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_span", "sultanc_target", "unicode_algorithms"]
+
+[[package]]
+name = "sultanc_lexer"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_error_codes", "sultanc_error_messages", "sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_link"
+version = "0.1.2"
+source = "root"
+dependencies = ["archive", "crypto", "fnv", "sultanc_codegen_ssa", "sultanc_error_codes", "sultanc_errors", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_lint"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_middle", "sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_metadata"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_jisr", "sultanc_lexer", "sultanc_middle", "sultanc_parse", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_middle"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_attr_parsing", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_msir_build"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_error_codes", "sultanc_errors", "sultanc_middle", "sultanc_parse", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_msir_dataflow"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_middle", "sultanc_runtime", "sultanc_span", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_msir_transform"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_error_codes", "sultanc_errors", "sultanc_middle", "sultanc_msir_dataflow", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_parse"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_lexer", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_pattern_analysis"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_middle", "sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_resolve"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_lexer", "sultanc_middle", "sultanc_parse", "sultanc_span"]
+
+[[package]]
+name = "sultanc_runtime"
+version = "0.1.2"
+source = "root"
+
+[[package]]
+name = "sultanc_span"
+version = "0.1.2"
+source = "root"
+
+[[package]]
+name = "sultanc_ssf"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_middle", "sultanc_msir_dataflow", "sultanc_runtime", "sultanc_span", "sultanc_trait_selection"]
+
+[[package]]
+name = "sultanc_target"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_test_harness"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_attr_parsing", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_metadata", "sultanc_middle", "sultanc_parse", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "sultanc_trait_selection"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_middle", "sultanc_runtime", "sultanc_span"]
+
+[[package]]
+name = "sultanc_typeck"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_metadata", "sultanc_middle", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_trait_selection"]
+
+[[package]]
+name = "tempfile"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/tempfile.git"
+commit = "4954d05d19d750be15d5c48f2e2041faf6d15337"
+checksum = "sha256:e995dec6ee7daf5c835fe6da1dcb8c60676c9f162d42c20b6149a9cfef39d6e1"
+
+[[package]]
+name = "tests"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_abi", "sultanc_codegen_native", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_ide", "sultanc_interface", "sultanc_interpreter", "sultanc_lexer", "sultanc_link", "sultanc_metadata", "sultanc_middle", "sultanc_msir_transform", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+
+[[package]]
+name = "toml"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/toml.git"
+commit = "d4018eb08bca6afc15a71f0a6cdd54b36e85f4ee"
+checksum = "sha256:e4e71f8daf4bfb9dd6402e666a24ada6de9b2dafa6b64086dadae0da30bfdc1d"
+
+[[package]]
+name = "unicode_algorithms"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/unicode_algorithms.git"
+commit = "2ac2d6cfb4284e9e347cf8a3a5f823e2b3f1eaa7"
+checksum = "sha256:42e2b1bb241cc63e0887af4aa58b3a8321f3b9106aef1a051a00ec221c614a51"
+dependencies = ["data_encoding"]
+
+[[package]]
+name = "walkdir"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/walkdir.git"
+commit = "9e36457793637cb8363e5bd8ce3914250c2169a7"
+checksum = "sha256:926947259fc7c4c59a83737155ca509247f9b5b9b7b0f7ff416832883f5a10fa"
+
+[[package]]
+name = "xxhash"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/xxhash.git"
+commit = "2b7ed70fdddbc7ae7f064700c9753628b86db31b"
+checksum = "sha256:758592838d0f1c885d2a54bb56e63419af9e5741f51bedaddb3ed01cfce8c762"

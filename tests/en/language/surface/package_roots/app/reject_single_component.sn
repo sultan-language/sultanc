@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPORT-INVALID-REFERENCE
+// رسم-الحزم: ../graph.toml
+// نظير: tests/ar/language/surface/package_roots/app/reject_single_component.sn
+// خرج-تشخيص-عربي: reject_single_component.ar.stderr
+// خرج-تشخيص-إنجليزي: reject_single_component.en.stderr
+// A single component that names no package is not a module: a project module
+// is imported with its full path.
+import helpers;
+
+def main(): int {
+    return 0;
+}

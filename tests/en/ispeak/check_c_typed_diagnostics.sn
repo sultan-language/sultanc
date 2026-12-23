@@ -4,14 +4,14 @@
 // نظير: tests/ar/ispeak/check_c_typed_diagnostics.sn
 import std.text.compare;
 import std.io.print;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.record;
-import compiler.diagnostics.schema;
-import compiler.diagnostics.message;
-import compiler.diagnostics.foreign_c;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_errors.record;
+import sultanc_error_codes.schema;
+import sultanc_errors.message;
+import sultanc_errors.foreign_c;
 
-// Typed C diagnostics (diagnostics/foreign_c.sn): Jisr hands over an
+// Typed C diagnostics (sultanc_errors/src/foreign_c.sn): Jisr hands over an
 // identity, a C reason, typed facts and BYTE columns with the source line;
 // iSpeak words them in both languages, and the character columns are derived
 // from the line (a two-byte letter before the column counts once).

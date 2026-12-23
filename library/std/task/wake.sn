@@ -1,0 +1,64 @@
+// Wakers made of ordinary values (alloc/src/task.rs @834b3b6309a8): of a
+// shared value that says what waking it does (`إيقاظ`, `Wake`), and of a
+// function (`موقظ_من_دالة`, `waker_fn`).
+//
+// The waker's data is the address of a function value's environment, which
+// counts its references atomically and is destroyed with the last
+// (docs/en/reference/ownership.md, "Closure environments"): a clone of the
+// waker holds one reference more, and a waker given back one fewer.
+استورد مهام.موقظ;
+استورد مزامنة.مشترك;
+
+مرادف عنوان_بيئة_موقظ = بدائي_عنوان_دالة;
+مرادف دالة_من_عنوان_بيئة = بدائي_دالة_من_عنوان;
+
+عام سمة إيقاظ {
+    // Wakes the task, given one of the value's handles. A receiver is `Self`
+    // or a reference to it, so the handle is a parameter: `Wake.wake(handle)`.
+    عرف أيقظ مرادف wake(المشترك: مشترك<الذات>): فراغ;
+    // Wakes the task without giving up a handle.
+    عرف أيقظ_بمرجع مرادف wake_by_ref(المشترك: &مشترك<الذات>): فراغ {
+        الذات.أيقظ(استنسخ_مشترك(المشترك));
+    }
+}
+عام مرادف Wake = إيقاظ;
+
+// The function value at البيانات, which takes over the reference held there.
+عرف دالة_بيانات(البيانات: *فراغ): دالة(): فراغ {
+    خطر { أرجع دالة_من_عنوان_بيئة(البيانات مثل ط64); }
+}
+// The address of الدالة's environment, with a reference of its own.
+عرف بيانات_دالة(الدالة: دالة(): فراغ): *فراغ {
+    خطر { أرجع عنوان_بيئة_موقظ(الدالة) مثل *فراغ; }
+}
+
+عرف استنسخ_البيانات(البيانات: *فراغ): موقظ_خام {
+    ليكن الدالة: دالة(): فراغ = دالة_بيانات(البيانات);
+    ليكن _الأولى: *فراغ = بيانات_دالة(الدالة);
+    أرجع موقظ_خام.جديد(بيانات_دالة(الدالة), جدول_دالة());
+}
+عرف أيقظ_البيانات(البيانات: *فراغ): فراغ {
+    ليكن الدالة: دالة(): فراغ = دالة_بيانات(البيانات);
+    الدالة();
+}
+عرف أيقظ_البيانات_بمرجع(البيانات: *فراغ): فراغ {
+    ليكن الدالة: دالة(): فراغ = دالة_بيانات(البيانات);
+    ليكن _المحفوظة: *فراغ = بيانات_دالة(الدالة);
+    الدالة();
+}
+عرف أتلف_البيانات(البيانات: *فراغ): فراغ {
+    ليكن _الدالة: دالة(): فراغ = دالة_بيانات(البيانات);
+}
+عرف جدول_دالة(): جدول_موقظ_خام {
+    أرجع جدول_موقظ_خام.جديد(استنسخ_البيانات, أيقظ_البيانات, أيقظ_البيانات_بمرجع, أتلف_البيانات);
+}
+
+// A waker that calls الدالة each time it wakes. Any thread may call it.
+عام عرف موقظ_من_دالة مرادف waker_fn(الدالة: دالة(): فراغ + إرسال + تزامن + مستقل): موقظ {
+    أرجع موقظ.من_خام(موقظ_خام.جديد(بيانات_دالة(الدالة), جدول_دالة()));
+}
+
+// A waker that wakes the shared value.
+عام عرف موقظ_من_مشترك<و: إيقاظ + إرسال + تزامن + مستقل> مرادف waker_from_arc(المشترك: مشترك<و>): موقظ {
+    أرجع موقظ_من_دالة(انقل دالة(): فراغ -> و.أيقظ_بمرجع(&المشترك));
+}

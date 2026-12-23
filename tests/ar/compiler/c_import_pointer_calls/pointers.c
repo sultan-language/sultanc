@@ -1,5 +1,5 @@
 /* Calls through C function pointers that are machine addresses, compiled by
-   Jisr (compiler/jisr/lower.sn, نادِ_عنوانا_جسر): a pointer from dlsym, and
+   Jisr (compiler/sultanc_jisr/src/translate/lower.sn, نادِ_عنوانا_جسر): a pointer from dlsym, and
    the address of a C library function. A pointer to a function compiled here
    is still the address of its marker and is called directly. Records pass
    by value as in a direct call (call shapes at an address, link name `*`). */

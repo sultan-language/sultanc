@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/tail_call_loop.sn
-// Tail-call elimination (compiler/msir/transformations/scalar/tail_call_elimination.sn):
+// Tail-call elimination (compiler/sultanc_msir_transform/src/scalar/tail_call_elimination.sn):
 // a call of the function itself whose result it returns becomes a jump back
 // to its start, so a deep recursion runs in one frame. A parameter
 // passed on unchanged, a call that returns nothing, and a call whose result

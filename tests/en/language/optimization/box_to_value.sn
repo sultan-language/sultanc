@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/box_to_value.sn
-// Dead allocation removal (compiler/msir/transformations/scalar/dead_allocation_elimination.sn):
+// Dead allocation removal (compiler/sultanc_msir_transform/src/scalar/dead_allocation_elimination.sn):
 // a box whose address is only loaded, offset to a field that is only loaded,
 // and released, is its value: no allocation is made. A box read field by
 // field, a box read whole, a box whose payload is passed to a call, and a box

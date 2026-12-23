@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/nested_index_ranges.sn
-// حذف الفحوص بالمديات (compiler/msir/analysis/lazy_value_information.sn):
+// حذف الفحوص بالمديات (compiler/sultanc_msir_dataflow/src/lazy_value_information.sn):
 // يتقيد الجمع أو الطرح أو الضرب بمديي معامليه في كتلته نفسها، فلا يتجاوز
 // `i * n + k` في حلقتين على `i < n` و`k < n` وتسقط فحوصه. والمجموع واحد
 // محسَّنًا وغير محسَّن، مترجمًا ومفسَّرًا.

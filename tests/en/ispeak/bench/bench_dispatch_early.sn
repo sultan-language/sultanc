@@ -2,10 +2,10 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/bench/bench_dispatch_early.sn
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Dynamic typed identities: compare this executable with the matching
 // early/late fixture under the same backend and optimization configuration.

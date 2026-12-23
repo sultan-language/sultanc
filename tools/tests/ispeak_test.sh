@@ -27,6 +27,8 @@ TARGET=${TARGET:-x86_64-linux}
 FILTER=${1:-}
 OUT=build/ispeak-tests-$TARGET
 mkdir -p "$OUT"
+# The packages the compiler's modules import (./build.sh packages).
+PACKAGES=--package-graph=build/packages/tests-graph.toml
 [ -x "$SC" ] || { echo "missing $SC — build the compiler first or set SC"; exit 2; }
 
 case "$(uname -s)-$(uname -m)" in
@@ -48,14 +50,14 @@ find tests/ar/ispeak tests/en/ispeak -name '*.sn' | sort | grep -- "$FILTER" | w
 
   if [ "$kind" = "رفض" ]; then
     want=$(sed -n 's|^// تشخيص: ||p' "$t" | head -1)
-    if ! "$SC" check --lang=en "$t" > "$OUT/$n.log" 2>&1 && grep -q "\[$want\]" "$OUT/$n.log"; then r=PASS; else r=FAIL; fi
+    if ! "$SC" check --lang=en "$PACKAGES" "$t" > "$OUT/$n.log" 2>&1 && grep -q "\[$want\]" "$OUT/$n.log"; then r=PASS; else r=FAIL; fi
     # Exact diagnostic output, per language, when the test names a file for it.
     for pair in "ar:خرج-تشخيص-عربي" "en:خرج-تشخيص-إنجليزي"; do
       lang=${pair%%:*}; header=${pair#*:}
       file=$(sed -n "s|^// $header: ||p" "$t" | head -1)
       [ -n "$file" ] || continue
       expected="$(dirname "$t")/$file"
-      "$SC" --lang "$lang" --color never check "$t" > /dev/null 2> "$OUT/$n.$lang.stderr"
+      "$SC" --lang "$lang" --color never check "$PACKAGES" "$t" > /dev/null 2> "$OUT/$n.$lang.stderr"
       if [ ! -s "$expected" ] || ! cmp -s "$expected" "$OUT/$n.$lang.stderr"; then
         r=FAIL
         diff "$expected" "$OUT/$n.$lang.stderr" > "$OUT/$n.$lang.diff" 2>&1
@@ -73,10 +75,10 @@ find tests/ar/ispeak tests/en/ispeak -name '*.sn' | sort | grep -- "$FILTER" | w
 
   want=$(sed -n 's|^// خروج: ||p' "$t" | head -1); want=${want:-0}
   c=FAIL; nb=FAIL; nr=-; lb=skip; lr=skip
-  "$SC" check --lang=en "$t" > "$OUT/$n.check.log" 2>&1 && c=PASS
+  "$SC" check --lang=en "$PACKAGES" "$t" > "$OUT/$n.check.log" 2>&1 && c=PASS
   for be in $BACKENDS; do
     exe="$OUT/$n.$be"
-    if "$SC" "$t" --backend=$be --target="$TARGET" --emit=$EMIT -o "$exe" > "$OUT/$n.$be.log" 2>&1; then
+    if "$SC" "$PACKAGES" "$t" --backend=$be --target="$TARGET" --emit=$EMIT -o "$exe" > "$OUT/$n.$be.log" 2>&1; then
       b=PASS
       if [ "$EMIT" = exe ]; then
         "$exe" > "$OUT/$n.$be.run" 2> "$OUT/$n.$be.err"; rc=$?

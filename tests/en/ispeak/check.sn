@@ -3,10 +3,10 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check.sn
 import std.text.compare;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
 
 def main(): int {
     let key: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.تشخيص(معرف_تشخيص.خطأ_نحوي());

@@ -11,15 +11,15 @@
 // implements them itself, for function types by their kind: a named
 // function, and a closure that only reads what it captures, is `Fn`; a
 // closure that changes a capture is `FnMut`; one that moves a capture out
-// is `FnOnce` (compiler/frontend/types/closure_captures.sn). A program
+// is `FnOnce` (compiler/sultanc_typeck/src/expressions/closure_captures.sn). A program
 // writes no impl of them. A bound names one with its signature
 // (`where F: FnMut(int): int`), and a value of the bounded type is called
 // as a function.
 //
 // The compiler knows the traits by this module's key and their names
-// (compiler/frontend/types/language_traits.sn), and every module names them
+// (compiler/sultanc_middle/src/types/language_traits.sn), and every module names them
 // without an import. This module joins every program
-// (frontend/semantic_pipeline.sn, مفاتيح_وحدات_نواة_ضمنية); the compiler's
+// (sultanc_interface/src/analysis/semantic_pipeline.sn, مفاتيح_وحدات_نواة_ضمنية); the compiler's
 // own sources do not import it.
 
 عام سمة قابل_للاستدعاء_مرة<التوقيع> { }

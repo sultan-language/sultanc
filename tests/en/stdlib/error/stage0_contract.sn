@@ -6,8 +6,8 @@
 // public function of std.error.failure, std.error.from_os,
 // std.error.from_number and std.error.context, and of the Phase 3 helpers
 // std.text.language, std.text.bidi and std.text.system_language, accepted by
-// Stage0 too. from_json and from_net are left out: std.json and
-// std.net.socket_address themselves are beyond Stage0.
+// Stage0 too. from_net is left out: std.net.socket_address
+// itself is beyond Stage0.
 import std.error.failure;
 import std.io.print_failure;
 import std.error.from_os;

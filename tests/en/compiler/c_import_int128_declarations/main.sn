@@ -6,7 +6,7 @@
 // calls wide.c's functions with i128 and u128 values and reads a record
 // field of 128 bits, and use.c calls them from another .c import. Compiled
 // code keeps each 128-bit value in two words; the public wrappers and the
-// externs convert at the boundary (compiler/jisr/lower.sn, من_تهجئة_جسر), and
+// externs convert at the boundary (compiler/sultanc_jisr/src/translate/lower.sn, من_تهجئة_جسر), and
 // a _BitInt(100) coming in is brought within its 100 bits.
 import "wide.c";
 import "use.c";

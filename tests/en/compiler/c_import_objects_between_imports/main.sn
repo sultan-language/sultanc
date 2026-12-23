@@ -6,7 +6,7 @@
 // 128-bit integer, a scalar and a thread-local object, and use.c reads,
 // writes and takes the address of each through its extern declaration. The
 // defining file exports a getter for each object's address, and the using
-// file reaches the object through it (compiler/jisr/lower.sn,
+// file reaches the object through it (compiler/sultanc_jisr/src/translate/lower.sn,
 // اكتب_مداخل_الكائنات_جسر); the thread-local one stays one per thread.
 import "data.c";
 import "use.c";

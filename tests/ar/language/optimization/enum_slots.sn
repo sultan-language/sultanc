@@ -5,9 +5,9 @@
 // تحسين: -O2
 // نظير: tests/en/language/optimization/enum_slots.sn
 // الاختياري الذي يبنيه `أزل_الأخير` في خانة ويقرؤه تطابق في الحال: تُقسَم خانته إلى
-// وسمه وحمولته (compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn)،
+// وسمه وحمولته (compiler/sultanc_msir_transform/src/scalar/scalar_replacement_of_aggregates.sn)،
 // ويُطوى اختبار الذراع الثاني للوسم على حافة حالة التفرع، وتُمرَّر الحافة التي تبني
-// وسمًا معروفًا إلى ذراعه مباشرة (compiler/msir/transformations/scalar/block_threading.sn).
+// وسما معروفا إلى ذراعه مباشرة (compiler/sultanc_msir_transform/src/scalar/block_threading.sn).
 // متجهات بعناصر من 64 بتًا و8 بتات تُفرَغ حتى آخرها، ومتجه فارغ، وتعدادات ترجعها دالة
 // مضمَّنة كاملة (لا تُقسَم) تُطابَق في حلقة ومرتين: كلها تعطي النتائج نفسها دون هذه
 // الخطوات، مترجمة ومفسَّرة.

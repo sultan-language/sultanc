@@ -2,20 +2,20 @@
 // خروج: 42
 // نظير: tests/ar/compiler/tooling/test_diagnostics.sn
 // A tooling request (احتفظ_بحقائق_الأدوات) reports the tests `sultanc test`
-// would reject, by the same rules (compiler/test_mode/validation.sn), in
+// would reject, by the same rules (compiler/sultanc_test_harness/src/validation.sn), in
 // تشخيصات_الأدوات at each test's name: parameters (line 4), a result
 // that is neither nothing nor `result int, Error` (line 7), a type marked
 // `@@test` (line 10). The valid tests (lines 13 and 16) have none. A
 // compilation of the same file reports nothing: an ordinary build strips the
 // annotation.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.record;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_error_codes.identity;
+import sultanc_errors.record;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with

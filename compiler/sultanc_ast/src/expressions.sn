@@ -1,0 +1,4 @@
+// The expression AST (تعبير and its parts) is declared in
+// compiler/sultanc_ast/src/statements.sn, beside the statements: a match
+// expression holds statement arms, and two modules cannot import each other.
+// This module stays for the modules that import it, and declares nothing.

@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/value_numbering.sn
-// Global value numbering (compiler/msir/transformations/scalar/global_value_numbering.sn):
+// Global value numbering (compiler/sultanc_msir_transform/src/scalar/global_value_numbering.sn):
 // a value computed again, and a load of memory already known, is the
 // earlier one until something that may write it. Repeated reads through a
 // shared reference, a read again after a call given the vector as

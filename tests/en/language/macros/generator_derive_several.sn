@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 32
+// نظير: tests/ar/language/macros/generator_derive_several.sn
+// A derive generator applied to several declarations of one module: each one
+// is given its own declaration, whatever the earlier ones wrote.
+import "modules/field_count.sn";
+
+@@derive(FieldCount)
+struct point { x: int, y: int }
+
+@@derive(Clone, FieldCount)
+struct frame { corner: int, width: int, height: int }
+
+def main(): int {
+    return frame_field_count() * 10 + point_field_count();
+}

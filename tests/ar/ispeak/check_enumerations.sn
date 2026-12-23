@@ -7,10 +7,10 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.دخ.اطبع;
-استورد compiler.diagnostics.reason;
-استورد compiler.diagnostics.registry;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.keys.surface;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_codes.registry;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.keys.surface;
 
 // The enumerations كل_أسباب_التشخيص, كل_معرفات_التشخيص, كل_مفاتيح_النص_المترجم
 // and كل_مفاتيح_الصياغة are written by hand. This test reads each type's
@@ -100,9 +100,9 @@
 }
 
 عرف الرئيسية(): عدد {
-    إذا (تحقق_تعداد(«compiler/diagnostics/reason.sn», «عام تعداد سبب_تشخيص {», «compiler/diagnostics/reason.sn», «سبب_تشخيص», الطول(كل_أسباب_التشخيص()) مثل طبيعي) != 0) { أرجع 1; };
-    إذا (تحقق_تعداد(«compiler/diagnostics/identity.sn», «عام تعداد معرف_تشخيص {», «compiler/diagnostics/registry.sn», «معرف_تشخيص», الطول(كل_معرفات_التشخيص()) مثل طبيعي) != 0) { أرجع 2; };
-    إذا (تحقق_تعداد(«compiler/ispeak/keys/surface.sn», «عام تعداد مفتاح_نص_مترجم {», «compiler/ispeak/keys/surface.sn», «مفتاح_نص_مترجم», الطول(كل_مفاتيح_النص_المترجم()) مثل طبيعي) != 0) { أرجع 3; };
-    إذا (تحقق_تعداد(«compiler/diagnostics/schema.sn», «عام تعداد مفتاح_صياغة {», «compiler/diagnostics/schema.sn», «مفتاح_صياغة», الطول(كل_مفاتيح_الصياغة()) مثل طبيعي) != 0) { أرجع 4; };
+    إذا (تحقق_تعداد(«compiler/sultanc_error_codes/src/reason.sn», «عام تعداد سبب_تشخيص {», «compiler/sultanc_error_codes/src/reason.sn», «سبب_تشخيص», الطول(كل_أسباب_التشخيص()) مثل طبيعي) != 0) { أرجع 1; };
+    إذا (تحقق_تعداد(«compiler/sultanc_error_codes/src/identity.sn», «عام تعداد معرف_تشخيص {», «compiler/sultanc_error_codes/src/registry.sn», «معرف_تشخيص», الطول(كل_معرفات_التشخيص()) مثل طبيعي) != 0) { أرجع 2; };
+    إذا (تحقق_تعداد(«compiler/sultanc_error_messages/src/keys/surface.sn», «عام تعداد مفتاح_نص_مترجم {», «compiler/sultanc_error_messages/src/keys/surface.sn», «مفتاح_نص_مترجم», الطول(كل_مفاتيح_النص_المترجم()) مثل طبيعي) != 0) { أرجع 3; };
+    إذا (تحقق_تعداد(«compiler/sultanc_error_codes/src/schema.sn», «عام تعداد مفتاح_صياغة {», «compiler/sultanc_error_codes/src/schema.sn», «مفتاح_صياغة», الطول(كل_مفاتيح_الصياغة()) مثل طبيعي) != 0) { أرجع 4; };
     أرجع 0;
 }

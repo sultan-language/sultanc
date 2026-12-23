@@ -216,7 +216,7 @@
 
 // The thread-local block of a new thread, on Linux and on FreeBSD
 // (os.platform.unix.freebsd.threads), laid out as the linker lays out the
-// main thread's (compiler/link/elf/final_image.sn) for the architecture's
+// main thread's (compiler/sultanc_link/src/elf/final_image.sn) for the architecture's
 // TLS ABI.
 // The executable's PT_TLS template: the address and size of its initial
 // bytes, its size in memory and its alignment.

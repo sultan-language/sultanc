@@ -5,7 +5,7 @@
 // A constructor reached through an alias matches in a pattern as it builds in
 // an expression, also nested inside another constructor.
 import std.process.child;
-import std.json.value;
+import std.fs.error;
 
 enum signal { quiet, loud of int }
 alias signal.calm = signal.quiet;
@@ -19,10 +19,10 @@ def status_score(found: result exit_status, int): int {
     | result.err(code) -> { return code; }
 }
 
-def kind_score(kind: json_error_kind): int {
+def kind_score(kind: os_error_class): int {
     match kind with
-    | json_error_kind.unexpected_eof -> { return 20; }
-    | json_error_kind.trailing_text() -> { return 1; }
+    | os_error_class.not_found -> { return 20; }
+    | os_error_class.already_exists() -> { return 1; }
     | _ -> { return 2; }
 }
 
@@ -34,7 +34,7 @@ def signal_score(value: signal): int {
 
 def main(): int {
     let found: result exit_status, int = result.ok(exit_status.exited(3));
-    let kind: json_error_kind = json_error_kind.unexpected_eof();
+    let kind: os_error_class = os_error_class.not_found();
     let value: signal = signal.noisy(12);
     return status_score(found) + kind_score(kind) + signal_score(value);
 }

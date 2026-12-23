@@ -28,7 +28,7 @@ documentation.
 SultanC compiles to native machine code and enforces memory safety through ownership and borrow checking at
 compile time. Its keywords exist in Arabic and in English as two complete, equivalent surfaces of one
 language, and every diagnostic is available in both. The compiler is written in SultanC and compiles itself;
-every build is checked by a byte-for-byte self-host fixpoint (S2 == S3).
+every build is checked by a byte-for-byte self-host fixpoint (S3 == S4).
 
 ## Features
 
@@ -51,8 +51,9 @@ package manager `supax`, the language server `sultanc-analyzer` and the standard
 
 ## Building from source
 
-The build requires only a C compiler. It starts from the WebAssembly seed committed to this repository, so no
-existing SultanC compiler is needed.
+The build requires a C compiler, `git`, `curl` and `tar`. It starts from the WebAssembly seed committed to this
+repository, so no existing SultanC compiler is needed, and the first build downloads the packages the compiler
+imports.
 
 ```sh
 git clone https://github.com/sultan-language/sultanc.git

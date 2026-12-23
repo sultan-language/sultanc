@@ -1,0 +1,13 @@
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للدالة ⁨`point_field_count`⁩
+  --> tests/en/language/macros/generator_unused_function.sn:14:8..14:13
+    |
+ 14 | struct point { x: int, y: int }
+    |        ^^^^^
+    |
+
+تحذير[SULTANC-DEAD-CODE]: لا استعمال للدالة ⁨`never_called`⁩
+  --> tests/en/language/macros/generator_unused_function.sn:16:5..16:17
+    |
+ 16 | def never_called(): int { return 1; }
+    |     ^^^^^^^^^^^^
+    |

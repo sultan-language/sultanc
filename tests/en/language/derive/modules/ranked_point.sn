@@ -1,0 +1,11 @@
+// A module of derive_hash_ord_without_import.sn: it derives Hash, PartialOrd
+// and Ord and imports nothing, as a Rust module that derives them needs no
+// `use std::hash` or `use std::cmp::Ordering`.
+@@derive(Hash, PartialEq, Eq, PartialOrd, Ord)
+public struct ranked { rank: int, tie: int }
+
+// Generic: the derived hash's bound on its hasher names Hasher, and the
+// derived comparisons return the ordering, as rustc's derives write
+// `$crate::hash::Hasher` and `$crate::cmp::Ordering`.
+@@derive(Hash, PartialEq, Eq, PartialOrd, Ord)
+public struct pair<T> { first: T, second: T }

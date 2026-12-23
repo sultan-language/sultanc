@@ -1,0 +1,31 @@
+// اختبار: تفاضلي
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/binary_offset_writes.sn
+// std.encoding.binary: writes at an offset replace bytes and never grow the
+// buffer.
+import std.encoding.binary;
+
+def bytes_are(actual: &vector u8, expected: &vector u8): bool {
+    if (length(*actual) != length(*expected)) { return false; };
+    let i: mutable uint = 0;
+    while (i < (length(*actual) as uint)) {
+        if ((*actual)[i] != (*expected)[i]) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def main(): int {
+    let image: mutable vector u8 = [0, 0, 0, 0, 0, 0, 0, 0];
+    if (!write_u32_le_at(&mutable image, 2, 0x11223344)) { return 1; };
+    if (!write_u16_be_at(&mutable image, 0, 0xABCD)) { return 2; };
+    let image_expected: vector u8 = [0xAB, 0xCD, 0x44, 0x33, 0x22, 0x11, 0, 0];
+    if (!bytes_are(&image, &image_expected)) { return 3; };
+    if (write_u64_le_at(&mutable image, 1, 7)) { return 4; };
+    if (!write_u64_be_at(&mutable image, 0, 0x0102030405060708)) { return 5; };
+    let be: vector u8 = [1, 2, 3, 4, 5, 6, 7, 8];
+    if (!bytes_are(&image, &be)) { return 6; };
+    if (write_u16_le_at(&mutable image, 9, 1)) { return 7; };
+    return 42;
+}

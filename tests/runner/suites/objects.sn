@@ -4,7 +4,6 @@
 استورد std.text.compare;
 استورد std.text.search;
 استورد std.text.number;
-استورد std.text.substring;
 
 عرف اقرأ16(ب: &متجه ط8, م: طبيعي): طبيعي {
     أرجع ((*ب)[م] مثل طبيعي)
@@ -199,7 +198,7 @@
         أرجع;
     };
     ليكن اكس: نص = «x86_64-linux»;
-    ليكن مشكلة: متغير اختياري نص = اختياري.لا_شيء();
+    ليكن مشكلة: اختياري نص;
     إذا (نصان_متساويان(الهدف, &اكس)) { مشكلة := تحقق_إلف(الناتج, يلزم_ترحيل_خارجي); } وإلا { مشكلة := تحقق_ماتشو_كائن(الناتج, يلزم_ترحيل_خارجي); };
     طابق مشكلة مع
     | اختياري.موجود(السبب) -> { سجل_فشل(الملخص, الاسم, &السبب); }
@@ -407,7 +406,7 @@
     سجل_نجاح(الملخص, &الاسم);
 }
 
-// Link inputs (compiler/link/input_ingest.sn): an SDK's text-based dylib
+// Link inputs (compiler/sultanc_link/src/input/input_ingest.sn): an SDK's text-based dylib
 // stub (.tbd) is a dylib to a Mach-O link, its install name loaded and its
 // exports bound to it; on another target, or when the file is no object,
 // archive or library at all, the link names the file in a user diagnostic,
@@ -599,9 +598,9 @@
 // Stack probes: a function whose frame spans pages touches the stack page
 // by page in its prologue on every target with guard pages, Linux and macOS
 // as Windows, so a stack overflow faults in the guard instead of stepping
-// over it (backend/architectures/x86_64/encoder.sn ألحق_مسبار_مكدس_سيستم_في_إكس,
-// backend/architectures/arm64/encoder.sn ألحق_طرح_مكدس_بمسبار_ذراع, and
-// LLVM's "probe-stack"="inline-asm" in backend/provider/llvm/optimization.sn).
+// over it (sultanc_codegen_native/src/x86_64/encoder.sn ألحق_مسبار_مكدس_سيستم_في_إكس,
+// sultanc_codegen_native/src/arm64/encoder.sn ألحق_طرح_مكدس_بمسبار_ذراع, and
+// LLVM's "probe-stack"="inline-asm" in sultanc_codegen_llvm/src/back/optimization.sn).
 // The object of tests/{en,ar}/object/source/large_frame.sn (a 16 KiB local)
 // holds the probe's bytes:
 //   native x86-64: sub rsp,4096; test [rsp],rsp; dec r10; jnz; mov rsp,r11
@@ -679,7 +678,7 @@
 
 // LLVM keeps a 128-bit integer one i128 value, passed in two registers:
 // a call passes and receives it whole, as the signature declares it
-// (backend/provider/llvm/lowering.sn, ألحق_حجة_واجهة_إل_إل_في_إم and
+// (sultanc_codegen_llvm/src/lowering/lowering.sn, ألحق_حجة_واجهة_إل_إل_في_إم and
 // ابن_قيمة_من_ناتج_واجهة_إل_إل_في_إم). The 128-bit text test divides by
 // 10 through the division function expand_wide_integers.sn adds, so each output
 // the LLVM provider writes (IR, assembly, object, executable) calls it.
@@ -889,7 +888,7 @@
                 | نتيجة.نجح(البايتات) -> { الصورة := البايتات; }
                 | نتيجة.فشل(_) -> { };
             };
-            ليكن المفقود: متغير اختياري نص = اختياري.لا_شيء();
+            ليكن المفقود: اختياري نص;
             إذا ((الطول(الصورة) مثل طبيعي) == 0) { المفقود := اختياري.موجود(«تعذر بناء الكائن»); }
             وإلا إذا (ك == 0) { المفقود := أنماط_إكس_المفقودة(&الصورة); }
             وإلا { المفقود := أنماط_ذراع_المفقودة(&الصورة); };
@@ -948,7 +947,7 @@
             | نتيجة.نجح(البايتات) -> { الصورة := البايتات; }
             | نتيجة.فشل(_) -> { };
         };
-        ليكن المفقود: متغير اختياري نص = اختياري.لا_شيء();
+        ليكن المفقود: اختياري نص;
         إذا ((الطول(الصورة) مثل طبيعي) == 0) { المفقود := اختياري.موجود(«تعذر بناء الكائن»); }
         وإلا { المفقود := أنماط_إطار_ذراع_المفقودة(&الصورة); };
         طابق المفقود مع

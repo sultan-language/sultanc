@@ -3,12 +3,13 @@
 // نظير: tests/en/compiler/tooling/compiler_tooling_capabilities.sn
 // مداخل الواجهة الأمامية للأدوات: هرم مرادفات الأنواع، والاسترداد من خطأ نحوي
 // (تبقى التصريحات الأخرى قابلة للاستعلام)، وإلغاء يُطلب قبل بدء التحليل.
-استورد compiler.driver.source_inputs;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.cancellation;
-استورد compiler.frontend.types.semantic_pipeline;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.names.symbols;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_ide.navigation;
+استورد sultanc_span.cancellation;
+استورد sultanc_middle.types.typeck_results;
+استورد sultanc_span.names.identifiers;
+استورد sultanc_middle.names.symbols;
 
 عرف طلب_لمسار(المسار: نص): اختياري طلب_واجهة_وحدة {
     ليكن الإضافية: متجه نص = [];

@@ -7,7 +7,7 @@
 #   tools/tests/wine_windows.sh smoke             the checks below, PASS or FAIL each
 #   tools/tests/wine_windows.sh tests [SULTANC]   the whole test runner under Wine
 #
-# build: SULTANC (default build/sultanc) compiles compiler/main.sn for
+# build: SULTANC (default build/sultanc) compiles compiler/sultanc/src/main.sn for
 # x86_64-windows-msvc with --backend=llvm when it has the LLVM backend (as the
 # Windows CI's compiler is generated), else with the native backend; the
 # result is Native-only (no LLVM-C.dll needed). Wine runs with a clean
@@ -50,8 +50,9 @@ build() {
     mkdir -p "$out"
     echo "$sc -O2 --backend=$backend --target x86_64-windows-msvc -> $exe"
     "$sc" -O2 --backend=$backend --target x86_64-windows-msvc \
-        --module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn \
-        -o "$exe" compiler/main.sn
+        --package-graph=build/packages/package-graph.toml \
+        --module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn \
+        -o "$exe" compiler/sultanc/src/main.sn
 }
 
 # One check: NAME, expected exit status, then the compiler's arguments; the
@@ -76,7 +77,7 @@ smoke() {
     [ -f "$exe" ] || build
     failed=0
     check "run: println" 0 "Hello from SultanC" --lang en run examples/en/basics/hello.sn
-    check "run: std on the machine engine" 42 "" --lang en run tests/en/stdlib/behavior/leb128.sn
+    check "run: std on the machine engine" 42 "" --lang en run tests/en/stdlib/behavior/binary_offset_writes.sn
     check "run: std on the interpreter" 42 "" --lang en run tests/en/stdlib/behavior/unicode_package.sn
     check "run: runtime check report" 1 "SULTANC-RUNTIME-PROGRAM-STOPPED" \
         --lang en --color never run tests/runner/fixtures/thread_trap/main_trap.sn

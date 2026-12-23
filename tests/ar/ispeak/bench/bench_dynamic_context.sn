@@ -2,12 +2,12 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/en/ispeak/bench/bench_dynamic_context.sn
-استورد compiler.diagnostics.identity;
+استورد sultanc_error_codes.identity;
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 استورد المكتبة.نصوص.مقارنة;
 
 // Same source, target, locale and 200,000 operations for each backend.

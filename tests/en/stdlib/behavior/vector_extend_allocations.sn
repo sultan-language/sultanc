@@ -6,7 +6,7 @@
 // 16-byte unit 4,096 times with extend_from. std's allocation counters
 // (process-wide; the interpreter answers them under `run`) check that
 // the buffer grows by the amortized rule (سعة_نمو_المتجه in
-// compiler/runtime/vector_memory_policy.sn), not by exactly length + count.
+// compiler/sultanc_runtime/src/policies/vector_memory_policy.sn), not by exactly length + count.
 //
 // Expected per body:
 //   - the first extend into the empty byte buffer: max(16, 2 * 0, 8) = 16

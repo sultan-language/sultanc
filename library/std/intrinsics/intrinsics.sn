@@ -131,7 +131,7 @@ module intrinsics { ar: مضمنات };
 عام عرف سور_تسلسلي(): فراغ { سياج_بدائيا(4 مثل ط32); }
 
 // The cycle counter: only x86-64 and AArch64 have one a program may read
-// (compiler/backend/target/runtime_primitive_query_context.sn
+// (compiler/sultanc_abi/src/queries/runtime_primitive_query_context.sn
 // يدعم_عداد_الدورات_للهدف).
 @@اشتق(نسخ, استنساخ)
 عام تعداد خطأ_عداد_الدورات {

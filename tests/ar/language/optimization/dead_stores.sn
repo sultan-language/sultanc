@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/dead_stores.sn
-// حذف التخزين الميت (compiler/msir/transformations/scalar/dead_store_elimination.sn): التخزين
+// حذف التخزين الميت (compiler/sultanc_msir_transform/src/scalar/dead_store_elimination.sn): التخزين
 // الذي لا يقرؤه شيء يُحذف. حقل يُكتب مرتين قبل قراءته، وسجل يُنسخ عبر مؤقت، وتخزين يجب أن
 // يراه نداء قبل عمله، وعنصر متجه يُكتب في كل دورة: كلها تعطي النتائج نفسها بلا التخزين الميت
 // ومعه، مترجمة ومفسَّرة.

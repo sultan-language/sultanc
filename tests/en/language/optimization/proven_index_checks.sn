@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/proven_index_checks.sn
-// Index checks the dominating branches prove (compiler/msir/transformations/scalar/prove_index_checks.sn):
+// Index checks the dominating branches prove (compiler/sultanc_msir_transform/src/scalar/prove_index_checks.sn):
 // a loop bounded by the vector's own length (as a signed count and as an
 // unsigned one), an index tested against the length before it is read, and
 // an index nothing proves (its check stays) each give the same results

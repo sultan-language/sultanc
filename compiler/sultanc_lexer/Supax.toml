@@ -1,0 +1,12 @@
+[package]
+name = "sultanc_lexer"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_error_codes = { path = "../sultanc_error_codes" }
+sultanc_error_messages = { path = "../sultanc_error_messages" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }

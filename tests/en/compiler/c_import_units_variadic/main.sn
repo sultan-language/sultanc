@@ -6,7 +6,7 @@
 // vsum, vmix and vlen, which sum.c defines. Each call shape becomes a
 // marshaller that stores the variadic arguments (promoted: an unsigned
 // char as int, a double, a pointer) in 8-byte slots and calls sum.c's slot
-// entry for the function (compiler/jisr/lower.sn, اكتب_مرتب_خانات_جسر),
+// entry for the function (compiler/sultanc_jisr/src/translate/lower.sn, اكتب_مرتب_خانات_جسر),
 // which va_arg reads; no C compiler, no C variadic call.
 import "calls.c+sum.c";
 

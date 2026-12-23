@@ -3,7 +3,7 @@
 // خروج: 42
 // std.fmt ownership: 10^5 rounds of format, format_into on a reused
 // formatter, floats (shortest and exact digits), Arabic text measured in
-// grapheme clusters, lists, a custom formatter and a format error. The
+// characters, lists, a custom formatter and a format error. The
 // allocator's live bytes after the loop equal those before it.
 // Counterpart: tests/ar/stdlib/fmt/rss_flat.sn. It has no pair directive:
 // the interpreter does not use the std allocator whose counters this reads.
@@ -46,8 +46,9 @@ def round(i: int, out: &mutable formatter): int {
 def main(): int {
     let out: mutable formatter = new_formatter();
     // Warm up with the longest output, so the reused formatter's buffer has
-    // its final capacity before the count is taken.
-    if (round(-99999, &mutable out) < 0) { return 1; };
+    // its final capacity before the count is taken: -99998 / 3 prints the
+    // most digits (-33332.666666666664) and -99998 the widest integers.
+    if (round(-99998, &mutable out) < 0) { return 1; };
     let before: u64 = بايتات_حية_مخصص_النظام();
     let i: mutable int = 0;
     while (i < 100000) {

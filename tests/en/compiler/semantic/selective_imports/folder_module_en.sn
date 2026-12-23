@@ -1,0 +1,10 @@
+// اختبار: قبول
+// خروج: 0
+// نظير: tests/ar/compiler/semantic/selective_imports/folder_module_ar.sn
+// `from` a folder brings a public declaration of one of its modules, named
+// in either spelling (std.fs.path's صل_المسار, whose English name is join).
+from std.fs import صل_المسار;
+
+def main(): int {
+    return 0;
+}

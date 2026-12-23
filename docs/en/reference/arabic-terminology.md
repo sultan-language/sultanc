@@ -71,7 +71,7 @@ The program entry function is `main` in English and `الرئيسية` ("the mai
 | `f32`, `f64` | `ع32`, `ع64` |
 
 `طبيعي` also reads as "normal" in floating-point text, so the decimal float conversion calls the
-smallest normal value `أصغر_عادي_عائم` (`compiler/msir/decimal_float_bits.sn`); `أصغر_طبيعي` is
+smallest normal value `أصغر_عادي_عائم` (`compiler/sultanc_apfloat/src/decimal_float_bits.sn`); `أصغر_طبيعي` is
 only the std minimum of two natural numbers.
 
 ### Builtin container types
@@ -173,8 +173,8 @@ local named `اختيار` or `مدى` is an ordinary name. The former declarati
 The renamed keyword spellings are rows of `tools/generate/registry/token_registry.def`
 (`SULTANC__KEYWORD_RENAMED__`), the renamed contextual type spellings rows of
 `tools/generate/registry/type_registry.def` (`SULTANC__TYPE_CONTEXTUAL_RENAMED__`); the
-constructor spellings are matched in `compiler/frontend/types/type_semantic_shape_queries.sn`,
-and `compiler/frontend/former_syntax.sn` finds the former spellings and forms in a module's
+constructor spellings are matched in `compiler/sultanc_middle/src/types/type_semantic_shape_queries.sn`,
+and `compiler/sultanc_lexer/src/names/former_syntax.sn` finds the former spellings and forms in a module's
 tokens. Rewrite sources with the lexer-based tool, which changes only the renamed tokens (never
 strings, comments or longer identifiers) and is idempotent:
 
@@ -307,7 +307,6 @@ send and receive, `أسقط` drops an end, `استنسخ` clones and `نسق` fo
 | `error_from_io_error` | `فشل_من_خطأ_دخل_خرج` | From a std.io status |
 | `error_from_process_error` | `فشل_من_خطأ_عملية` | From a std.process status |
 | `error_from_integer_parse_error` | `فشل_من_خطأ_تحليل_عدد` | From a std.text.number parse error |
-| `error_from_json_error` | `فشل_من_خطأ_جسون` | From a std.json error |
 | `error_from_ip_parse_error` | `فشل_من_خطأ_تحليل_آيبي` | From a std.net IP parse error |
 | `error_from_socket_address_parse_error` | `فشل_من_خطأ_تحليل_عنوان_مقبس` | From a std.net socket-address parse error |
 | `with_context` | `مع_سياق` | On an error, wrap it as the cause of a new one (`std.error.context`) |
@@ -375,10 +374,6 @@ continues the module above it.
 | std.fs.canonical | `absolute` | `حول_إلى_مسار_مطلق` | make a path absolute (lexically) |
 | | `canonicalize` | `مسار_قانوني` | resolve links, `.` and `..` |
 | | `host_path_flavor` | `صيغة_مسار_المضيف` | the host's path flavor |
-| std.fs.temporary | `temp_file` | `ملف_مؤقت` | a created temporary file (path and handle) |
-| | `create_temp_dir / create_temp_dir_in` | `أنشئ_دليلا_مؤقتا / أنشئ_دليلا_مؤقتا_في` | new temporary directory |
-| | `create_temp_file / create_temp_file_in` | `أنشئ_ملفا_مؤقتا / أنشئ_ملفا_مؤقتا_في` | new temporary file |
-| | `close_temp_file` | `أغلق_ملفا_مؤقتا` | close it, keep the path |
 
 | std.fs.lock | `file_lock / file_lock_shared` | `اقفل_الملف / اقفل_الملف_مشتركا` | lock a whole file, exclusive / shared |
 | | `file_try_lock / file_try_lock_shared` | `حاول_قفل_الملف / حاول_قفل_الملف_مشتركا` | `try_lock` / `try_lock_shared` |
@@ -451,10 +446,7 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `buffered_write_all / flush / buffered_writer_into_parts` | `اكتب_الكل_مخزنا / أفرغ_الكاتب_المخزن / أجزاء_الكاتب_المخزن` | write, flush, take apart |
 | std.io.cursor | `cursor_read / cursor_write / cursor_seek` | `اقرأ_من_مؤشر / اكتب_في_مؤشر / حرك_مؤشر` | streams over bytes in memory |
 | std.io.adapters | `empty / repeat / sink` | `أنشئ_مصدرا_فارغا / كرر_بايتا / أنشئ_مصبا` | the empty source, the repeating source, the sink |
-| std.io.codecs | `StreamCodec` | `مرمز_تدفقي` | a codec that takes its input in pieces |
-| | `codec_reader / codec_writer` | `قارئ_مرمز / كاتب_مرمز` | a reader that decodes, a writer that encodes |
-| std.encoding | `utf8_decoder / base64_encoder / base64_decoder / hex_decoder` | `مفكك_يوتيف8 / مرمز_قاعدة64 / مفكك_قاعدة64 / مفكك_سداسي` | incremental codecs |
-| std.compression | `deflate_encoder / deflate_decoder / gzip_encoder / gzip_decoder` | `مرمز_ديفليت / مفكك_ديفليت / مرمز_جي_زيب / مفكك_جي_زيب` | compression in pieces |
+| std.encoding | `utf8_decoder` | `مفكك_يوتيف8` | an incremental decoder |
 | std.io.writer | `copy` | `انسخ_المحتوى` | copy a whole reader into a writer |
 
 ### Networking (std.net)
@@ -468,17 +460,14 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `tcp_local_addr / tcp_peer_addr / tcp_listener_local_addr` | `العنوان_المحلي_تي_سي_بي / عنوان_نظير_تي_سي_بي / العنوان_المحلي_لمستمع_تي_سي_بي` | socket names |
 | std.net.tcp | `tcp_connect_timeout` | `اتصل_تي_سي_بي_بمهلة` | connect within a duration |
 | std.net | `…_set_nonblocking / …_raw_descriptor / …_take_error` | `اضبط_…_غير_حاصر / واصف_… / اسحب_خطأ_…` | non-blocking mode, the OS descriptor, the pending error (`سحب` takes it and clears it) |
+| std.net.ip | `ipv6_from_segments / ipv6_segment / ipv4_to_bits / ipv4_from_bits` | `عنوان_آيبي6_من_مقاطع / مقطع_عنوان_آيبي6 / بتات_عنوان_آيبي4 / عنوان_آيبي4_من_بتات` | an address from its parts and back |
+| | `ipv4_is_private / …_is_link_local / …_is_multicast / …_is_broadcast / …_is_documentation` | `هل_عنوان_آيبي4_خاص / …_محلي_للوصلة / …_متعدد_البث / …_بث_عام / …_للتوثيق` | kinds of address |
+| | `ipv4_to_ipv6_mapped / ipv6_to_ipv4_mapped / ip_to_canonical` | `عنوان_آيبي4_إلى_آيبي6_مطابق / عنوان_آيبي6_إلى_آيبي4_مطابق / عنوان_آيبي_قياسي` | an IPv4 address inside an IPv6 one |
 
 `استطلاع` (polling) is the act of asking which sources are ready; `مستطلع` is the one that asks.
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.net.poll | `socket_poll` | `مستطلع_مقابس` | a registry of sockets and their readiness |
-| | `event_token / event_token_new` | `رمز_حدث / أنشئ_رمز_حدث` | the caller's name for a source |
-| | `EventSource` | `مصدر_استطلاع` | anything with a descriptor |
-| | `socket_poll_register / socket_poll_reregister / socket_poll_deregister` | `سجل_مصدرا / أعد_تسجيل_مصدر / ألغ_تسجيل_مصدر` | watch a source, change it, stop |
-| | `socket_poll_wait` | `استطلع_المقابس` | wait for events |
-| | `socket_event / socket_events` | `حدث_مقبس / أحداث_مقابس` | one ready source / the events of a wait |
 | std.os.poll | `poll_interest (read, write, both)` | `اهتمام_مستطلع (قراءة، كتابة، كلاهما)` | the directions a source is watched for |
 
 `يونكس` names the socket family, as `تي_سي_بي` names TCP.
@@ -503,6 +492,8 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `duration_error (invalid_format, unknown_unit, overflow)` | `خطأ_مدة (صيغة_غير_صالحة، وحدة_مجهولة، تجاوز)` | parse errors |
 | | `duration_abs / duration_divide` | `مطلق_المدة / اقسم_المدة` | checked abs and division |
 | std.time.duration_float | `duration_seconds_f64 / duration_from_seconds_f64` (and f32) | `ثواني_المدة_ع64 / مدة_من_ثواني_ع64` (and ع32) | float seconds |
+| std.time.instant | `instant (now, elapsed, duration_since)` | `لحظة (الآن، المنقضي، المدة_منذ)` | a moment of the monotonic clock |
+| std.time.system_time | `system_time (now, unix_epoch) / system_time_error` | `وقت_النظام (الآن، بداية_يونكس) / خطأ_وقت_النظام` | a moment of the system clock |
 
 ### Numbers and math
 
@@ -511,18 +502,16 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
 | std.math.trigonometry | `sin_f64 / cos_f64 / tan_f64` | `جيب64 / جيب_تمام64 / ظل64` | sine, cosine, tangent (also …32) |
-| std.math.big_integer | `big_int`, `big_zero`, `big_from_int`, `big_from_uint`, `big_to_int`, `big_to_uint`, `big_from_bytes`, `big_to_bytes` | `عدد_كبير`, `كبير_صفر`, `كبير_من_عدد`, `كبير_من_طبيعي`, `كبير_إلى_عدد`, `كبير_إلى_طبيعي`, `كبير_من_بايتات`, `بايتات_الكبير` | an arbitrary-precision signed integer ("big number"); construction and conversion |
-| | `big_from_T`, `big_to_T` (T = `i8`…`i128`, `u8`…`u128`) | `كبير_من_T`, `كبير_إلى_T` (T = `ص8`…`ص128`, `ط8`…`ط128`) | from a fixed-width integer; back to it, none when it does not fit |
-| | `parse_big`, `parse_big_radix`, `big_to_text`, `big_to_text_radix` | `حلل_كبيرا`, `حلل_كبيرا_بأساس`, `كبير_إلى_نص`, `كبير_إلى_نص_بأساس` | text in base 10 or any base 2 to 36 |
-| | `big_add`, `big_sub`, `big_mul`, `big_div`, `big_rem`, `big_div_rem`, `big_rem_euclid`, `big_neg`, `big_abs`, `big_pow`, `big_gcd`, `big_sqrt` | `اجمع_كبيرين`, `اطرح_كبيرين`, `اضرب_كبيرين`, `اقسم_كبيرين`, `باقي_الكبيرين`, `اقسم_كبيرين_مع_باق`, `باقي_إقليدي_للكبير`, `سالب_الكبير`, `مطلق_الكبير`, `قوة_الكبير`, `القاسم_المشترك_الأكبر_للكبيرين`, `جذر_الكبير` | arithmetic; truncated division, Euclidean remainder, power, gcd, integer square root |
-| | `big_shl`, `big_shr`, `big_and`, `big_or`, `big_xor`, `big_not` | `ازح_الكبير_يسارا`, `ازح_الكبير_يمينا`, `و_بتي_للكبيرين`, `أو_بتي_للكبيرين`, `أو_حصري_للكبيرين`, `تمم_الكبير` | shifts and bitwise operations on the two's complement |
-| | `big_cmp`, `big_is_zero`, `big_is_negative`, `big_signum`, `big_bits` | `قارن_كبيرين`, `هل_الكبير_صفر`, `هل_الكبير_سالب`, `إشارة_الكبير`, `بتات_الكبير` | comparison, sign and bit length |
 | language | `x as f64`, `y as i32` | `س مثل ع64`, `ص مثل ص32` | float/integer conversion (see [Type system](type-system.md), "Numeric casts") |
 | std.math.float | `f64_to_bits / f64_from_bits` | `بتات_ع64 / ع64_من_بتات` | IEEE 754 bit patterns (also `…ع32`) |
 | std.math.wrapping | `wrapping_add_T / wrapping_sub_T / wrapping_mul_T` | `جمع_T_ملتف / طرح_T_ملتف / ضرب_T_ملتف` | modulo 2^N |
 | | `wrapping_shl_T / wrapping_shr_T` | `إزاحة_يسرى_T_ملتفة / إزاحة_يمنى_T_ملتفة` | shift by the amount modulo the width |
 | | `checked_add_T / checked_sub_T / checked_mul_T` | `جمع_T_متحقق / طرح_T_متحقق / ضرب_T_متحقق` | none on overflow |
 | | `saturating_add_T / saturating_sub_T / saturating_mul_T` | `جمع_T_مشبع / طرح_T_مشبع / ضرب_T_مشبع` | clamped |
+| std.math.carrying | `carrying_add_T / borrowing_sub_T / carrying_mul_T / carrying_mul_add_T` | `جمع_T_بحمل / طرح_T_باستلاف / ضرب_T_بحمل / ضرب_وجمع_T_بحمل` | one digit of a longer number, with the carry (`حمل`) or the borrow (`استلاف`) |
+| std.math.complex | `complex<T> (new, re, im, conjugate)` | `عدد_مركب<ق> (جديد، الجزء_الحقيقي، الجزء_التخيلي، المرافق)` | complex numbers |
+| std.random.distribution | `Rng (fill_bytes) / Distribution (sample)` | `مصدر_عشوائية (املأ_بايتات) / توزيع (اسحب)` | a source of random bytes, and what draws values from one |
+| std.random.system | `random / system_rng` | `عشوائي / عشوائية_النظام` | a value, and the source, from the operating system |
 | compiler intrinsics | — | `بدائي_جمع_ملتف`, `بدائي_طرح_ملتف`, `بدائي_ضرب_ملتف`, `بدائي_إزاحة_يسرى_ملتفة`, `بدائي_إزاحة_يمنى_ملتفة` | reached through private aliases, as `بدائي_بتات_ع64` |
 | std.math.float | `copysign_f64 / round_ties_even_f64 / mul_add_f64` (and f32) | `نسخ_إشارة64 / تقريب_زوجي64 / ضرب_جمع_مدمج64` (and …32) | IEEE copysign, roundToIntegralTiesToEven, fused multiply-add (see [Type system](type-system.md), "Float operations") |
 | compiler intrinsics | — | `بدائي_جذر_تربيعي_عائم`, `بدائي_قيمة_مطلقة_عائمة`, `بدائي_أرضية_عائمة`, `بدائي_سقف_عائم`, `بدائي_بتر_عائم`, `بدائي_تقريب_زوجي_عائم`, `بدائي_أدنى_عائم`, `بدائي_أقصى_عائم`, `بدائي_نسخ_إشارة_عائمة`, `بدائي_ضرب_جمع_مدمج_عائم` | the float primitives behind std.math.float; `أدنى`/`أقصى` are IEEE minimum/maximum |
@@ -580,41 +569,9 @@ The verb is `نسق` ("arrange, format"): `نسق` formats, `نسق_في` format
 | | `write_str` / `write_char` / `pad` | `اكتب_نصا_في_المنسق` / `اكتب_حرفا_في_المنسق` / `احش_نصا` | `Formatter::write_str`, `write_char`, `pad` |
 | | `formatter_width` / `formatter_precision` / `formatter_fill` / `formatter_align` | `عرض_المنسق` / `دقة_المنسق` / `حشو_المنسق` / `محاذاة_المنسق` | the placeholder's width, precision, fill, alignment |
 | | `formatter_alternate` / `formatter_sign_plus` / `formatter_sign_aware_zero_pad` / `formatter_kind` / `formatter_debug` | `المنسق_بديل` / `المنسق_بإشارة` / `المنسق_بأصفار` / `صيغة_المنسق` / `المنسق_للتصحيح` | `#`, `+`, `0`, the type, whether it is Debug |
-| std.io.log | `log_fmt` | `سجل_منسقا` | a formatted log entry |
 | std.error.from_fmt | `error_from_fmt_error` | `فشل_من_خطأ_تنسيق` | `خطأ_تنسيق` as `فشل` |
 | std.text.float | `float_digits` / `f64_shortest_digits` / `f64_exact_digits` (and f32) | `أرقام_عائم` / `أرقام_ع64_الأقصر` / `أرقام_ع64_الدقيقة` (and ع32) | a float's decimal digits for formatters |
 | | `f64_fixed_digits` / `f64_significant_digits` (and f32) | `أرقام_ع64_بخانات_كسرية` / `أرقام_ع64_بخانات_معنوية` (and ع32) | digits rounded half to even to N places after the point / N significant digits |
-
-### Compression, checksums and hashes
-
-Format names are transliterated as std already writes `جي_زيب` (gzip) and `تي_إل_إس` (TLS): `زد_ستد` (zstd), `إكس_زد` (xz), `إل_زد_إم_إيه` (LZMA), `إتش_باك` (HPACK); HTTP/2 is `ويب2` beside HTTP/1's `ويب1`. Compression uses the verbs of `std.compression.gzip`: `اضغط` (compress) and `فك_ضغط` (decompress).
-
-| Module | English | Arabic | Meaning |
-| --- | --- | --- | --- |
-| std.compression.zstd | `zstd_compress` / `zstd_compress_with_options` | `اضغط_زد_ستد` / `اضغط_زد_ستد_بخيارات` | one zstd frame (RFC 8878), with or without the checksum |
-| | `zstd_decompress` / `zstd_decompress_limited` / `zstd_decompress_with_dictionary` / `zstd_decompress_with_options` | `فك_ضغط_زد_ستد` / `…_بحد` / `…_بقاموس` / `…_بخيارات` | decode every frame; output limit, dictionary, window limit |
-| std.compression.xz | `xz_compress`, `xz_decompress`, `xz_decompress_limited` | `اضغط_إكس_زد`, `فك_ضغط_إكس_زد`, `فك_ضغط_إكس_زد_بحد` | the .xz container |
-| std.compression.lzma | `lzma_compress`, `lzma_decompress`, `lzma2_compress`, `lzma2_decompress` | `اضغط_إل_زد_إم_إيه`, `فك_ضغط_إل_زد_إم_إيه`, `اضغط_إل_زد_إم_إيه2`, `فك_ضغط_إل_زد_إم_إيه2` | .lzma files and raw LZMA2 |
-| std.hash.xxh64 | `xxh64`, `xxh64_with_seed`, `xxh64_range` | `هاش_إكس_إكس_إتش64`, `…_ببذرة`, `…_لمدى` | XXH64 |
-| std.checksum.checksum | `crc32_update`, `crc64`, `crc64_update` | `حدث_سي_ار_سي32`, `احسب_سي_ار_سي64`, `حدث_سي_ار_سي64` | incremental CRC-32; CRC-64/XZ |
-
-### TLS and HTTP
-
-| Module | English | Arabic | Meaning |
-| --- | --- | --- | --- |
-| std.tls.config | `tls_client_config_set_protocols`, `tls_server_config_set_protocols` | `اضبط_بروتوكولات_عميل_تي_إل_إس`, `اضبط_بروتوكولات_خادم_تي_إل_إس` | ALPN lists (RFC 7301) |
-| std.tls.stream | `tls_negotiated_protocol` | `بروتوكول_تدفق_تي_إل_إس` | the agreed ALPN protocol |
-| std.http.transport | `http_transport` (`tcp`, `tls`) | `ناقل_ويب` (`تي_سي_بي`, `تي_إل_إس`) | the byte transport under HTTP/1 and HTTP/2 |
-| std.http.server | `run_https_server`, `serve_http_connection`, `serve_https_connection` | `شغل_خادم_ويب_آمن`, `خدم_اتصال_ويب`, `خدم_اتصال_ويب_آمن` | HTTPS with ALPN; one connection |
-| std.http.server | `http_server_config_set_header_timeout_ms`, `http_server_config_set_body_timeout_ms`, `http_server_config_set_keep_alive_timeout_ms`, `http_server_config_set_max_connections` | `اضبط_مهلة_رأس_خادم_ويب`, `اضبط_مهلة_جسم_خادم_ويب`, `اضبط_مهلة_خمول_خادم_ويب`, `اضبط_أقصى_اتصالات_خادم_ويب` | slow-client limits ([Concurrency](concurrency.md#slow-clients-and-the-http-servers)) |
-| std.http.transport | `http_transport.tcp_async_timed`, `http_timed_tcp_stream` | `ناقل_ويب.تي_سي_بي_غير_متزامن_بمهلة`, `تدفق_بمهلة_ويب` | async TCP whose every wait is bounded |
-| std.async.net | `tcp_read_async_timeout`, `tcp_write_async_timeout`, `tcp_write_all_async_timeout` | `اقرأ_غير_متزامن_بمهلة`, `اكتب_غير_متزامن_بمهلة`, `اكتب_الكل_غير_متزامن_بمهلة` | async TCP with a bounded wait |
-| std.async.runtime | `wake_task` | `أيقظ_مهمة_منتظرة` | wake a waiting task (a spurious wake-up) |
-| std.tls.stream | `tls_stream_raw_descriptor` | `واصف_تدفق_تي_إل_إس` | the socket under a TLS stream |
-| std.http.http2.hpack | `hpack_encode_headers`, `hpack_decode_block` | `رمز_رؤوس_إتش_باك`, `فك_كتلة_إتش_باك` | header blocks |
-| std.http.http2.connection | `http2_connection`, `http2_read_and_process_frame`, `http2_flush_data`, `http2_send_headers` | `اتصال_ويب2`, `اقرأ_وعالج_إطار_ويب2`, `ادفع_بيانات_ويب2`, `أرسل_رؤوس_ويب2` | the shared connection layer |
-| std.http.http2.client | `http2_connect`, `http2_send_requests`, `http2_close_client` | `اتصل_عميل_ويب2`, `أرسل_طلبات_ويب2`, `أغلق_عميل_ويب2` | the client; concurrent streams |
-| std.http.http2.server | `serve_http2_connection` | `خدم_اتصال_ويب2` | the server side of one connection |
 
 ### Threads and synchronization (std.sync, std.os.wait_address)
 
@@ -645,11 +602,21 @@ The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex)
 | | `wait_on_cell`, `wake_one_on_cell` | `انتظر_عند_الخلية`, `أيقظ_واحدا_عند_الخلية` | the same on a bare 32-bit cell |
 | diagnostics | thread capture | `التقاط_خيط_مؤشر_خام`, `التقاط_خيط_مرجع`, `التقاط_خيط_مشترك_غير_ذري` | `SULTANC-THREAD-CAPTURE-RAW-POINTER`, `…-REFERENCE`, `…-NON-ATOMIC-SHARED` |
 
+### Futures and tasks (std.future, std.task)
+
+| Module | English | Arabic | Meaning |
+| --- | --- | --- | --- |
+| std.future.future | `Future (Output, poll) / IntoFuture (into_future)` | `قيمة_مستقبلية (الناتج، استطلع) / قابل_للاستقبال (إلى_مستقبل)` | a value that comes later, and what one is made from |
+| std.future | `ready / pending / poll_fn` | `جاهز / معلق / استطلع_بدالة` | the simplest futures |
+| std.task.poll | `poll (ready, pending)` | `نتيجة_استطلاع (جاهزة، معلقة)` | what a poll answers |
+| std.task.waker | `waker (wake, wake_by_ref, will_wake) / context` | `موقظ (أيقظ، أيقظ_بمرجع، يوقظ_المهمة_نفسها) / سياق_مهمة` | a handle that wakes a task, and what a poll is given |
+| std.task.wake | `Wake / waker_from_arc / waker_fn` | `إيقاظ / موقظ_من_مشترك / موقظ_من_دالة` | wakers of ordinary values |
+
 ### Error converters
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.error | `error_from_command_error / error_from_duration_error` | `فشل_من_خطأ_أمر / فشل_من_خطأ_مدة` | converters |
+| std.error | `error_from_command_error` | `فشل_من_خطأ_أمر` | a converter |
 
 ## See also
 

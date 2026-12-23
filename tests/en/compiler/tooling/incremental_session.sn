@@ -15,13 +15,13 @@
 // open document (they reuse the kept workspace state), a body edit of it
 // from the final state copied ahead, a cancelled request, and a target
 // switch (width.sn declares by target).
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.incremental_analysis;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.incremental_analysis;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
 import std.text.search;
 import std.text.substring;
 import std.text.compare;

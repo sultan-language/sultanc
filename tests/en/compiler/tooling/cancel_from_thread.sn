@@ -6,9 +6,9 @@
 // A second thread cancels a running Frontend analysis of the whole compiler
 // through a shared token (an Arc): the analysis stops at its next checkpoint
 // and reports ملغاة, not a diagnostic.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.cancellation;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_span.cancellation;
 import std.thread.thread;
 import std.sync.arc;
 
@@ -18,11 +18,11 @@ def cancel_later(token: &arc<حالة_إلغاء_واجهة>): unit {
 }
 
 def main(): int {
-    let path: string = "compiler/main.sn";
+    let path: string = "compiler/sultanc/src/main.sn";
     let extras: vector string = [];
-    match ابن_إعداد_تجميع_مباشر(&path, &extras) with
-    | نتيجة_إعداد_تجميع_مباشر.غير_صالح -> { return 1; }
-    | نتيجة_إعداد_تجميع_مباشر.جاهز({ البيئة: env, المفتاح_الجذري: key, المفاتيح_المباشرة: _ }) -> {
+    let graph: string = "build/packages/package-graph.toml";
+    match ابن_إعداد_تجميع_مباشر_مفصل_برسم(&path, &extras, &graph) with
+    | نتيجة_إعداد_تجميع_مباشر_مفصلة.جاهز({ البيئة: env, المفتاح_الجذري: key, المفاتيح_المباشرة: _ }) -> {
         let request: طلب_واجهة_وحدة = { البيئة: env, المفتاح_الجذري: key, احتفظ_بحقائق_الأدوات: true };
         let token: arc<حالة_إلغاء_واجهة> = arc_new(حالة_إلغاء_واجهة_جديدة());
         let reader: arc<حالة_إلغاء_واجهة> = arc_clone(&token);
@@ -39,5 +39,6 @@ def main(): int {
             }
             | _ -> { join(&mutable joined); return outcome; };
         };
-    };
+    }
+    | _ -> { return 1; };
 }

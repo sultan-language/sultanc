@@ -1,0 +1,311 @@
+استورد sultanc_codegen_llvm.lowering.model;
+استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.أعداد;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_errors.record;
+استورد sultanc_error_codes.schema;
+استورد sultanc_interpreter.runtime_failures;
+استورد sultanc_format.command;
+استورد sultanc_target.spec.configuration;
+استورد sultanc_interface.session.compile_request;
+
+// Driver-level models only. CLI syntax, rendering and compiler execution stay
+// in their canonical owners.
+
+عام تعداد اختيار_هدف_عملية {
+    تلقائي,
+    صريح بنوع معرف_هدف,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد اختيار_مزود_خلفية_عملية {
+    تلقائي,
+    صريح بنوع هوية_مزود_خلفية,
+}
+
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد نوع_مخرج_تجميع_عملية {
+    تنفيذي,
+    كائن,
+    مكتبة_مشتركة,
+    كائن_مترابط,
+    وحدة_هدف,
+    // Target assembly text (--emit=asm).
+    نص_تجميع,
+    // The optimized LLVM IR of the module (--emit=llvm-ir).
+    نص_وحدة_إل_إل_في_إم,
+    // The optimized MSIR program as text (--emit=msir, sultanc_middle/src/msir/assembly_writer.sn),
+    // written to stdout unless -o names a file.
+    نص_مسير,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد اختيار_لغة_تشخيص_عملية {
+    // No --lang option: the historical Arabic default.
+    غير_محدد,
+    // --lang=auto: the host locale (LC_ALL, then LC_MESSAGES, then LANG).
+    تلقائي,
+    العربية,
+    الإنجليزية,
+}
+
+@@اشتق(تساوي، نسخ، استنساخ)
+عام تعداد صيغة_تشخيص_عملية {
+    طرفي,
+    مختصر,
+    جيسون,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد سياسة_لون_تشخيص_عملية {
+    تلقائي,
+    دائما,
+    أبدا,
+}
+
+عام بنية إعداد_عرض_عملية {
+    اللغة: اختيار_لغة_تشخيص_عملية,
+    الصيغة: صيغة_تشخيص_عملية,
+    اللون: سياسة_لون_تشخيص_عملية,
+    // --comptime-budget=N, else $SULTANC_COMPTIME_BUDGET (both read by the
+    // CLI): the instruction budget of each compile-time evaluation; 0 when
+    // neither is given (then the default).
+    ميزانية_وقت_الترجمة: طبيعي,
+    // --package-graph=<file>: the package graph Supax wrote (package_graph.sn);
+    // «» when not given, which compiles the sources standalone.
+    رسم_الحزم: نص,
+    // --no-cache: the compilation neither reads nor writes the compilation
+    // cache (compile_cache.sn); SULTANC_CACHE=off does the same for every
+    // compilation.
+    بلا_خزن: منطقي,
+    // --cfg NAME, --cfg 'NAME="VALUE"': options `@@cfg` predicates see set
+    // (sultanc_target/src/spec/configuration.sn); Supax passes each enabled
+    // feature as --cfg 'feature="NAME"'.
+    التكوينات: متجه خيار_تكوين,
+    // --check-cfg 'cfg(NAME, values(...))': names and values the compilation
+    // expects besides the target's and the command line's.
+    التكوينات_المعلنة: متجه تكوين_متوقع,
+    // --msir-lang=ar: --emit=msir writes the program's text in Arabic
+    // (sultanc_middle/src/msir/assembly_vocabulary.sn); English
+    // otherwise. A .msir file is read in either.
+    مسير_بالعربية: منطقي
+}
+
+عام عرف إعداد_عرض_عملية_افتراضي(): إعداد_عرض_عملية {
+    ليكن اللغة: اختيار_لغة_تشخيص_عملية = اختيار_لغة_تشخيص_عملية.غير_محدد();
+    ليكن الصيغة: صيغة_تشخيص_عملية = صيغة_تشخيص_عملية.طرفي();
+    ليكن اللون: سياسة_لون_تشخيص_عملية = سياسة_لون_تشخيص_عملية.تلقائي();
+    ليكن الناتج: إعداد_عرض_عملية = {
+        اللغة: اللغة,
+        الصيغة: الصيغة,
+        اللون: اللون,
+        ميزانية_وقت_الترجمة: 0,
+        رسم_الحزم: «»,
+        بلا_خزن: خطأ,
+        التكوينات: [],
+        التكوينات_المعلنة: [],
+        مسير_بالعربية: خطأ
+    };
+    أرجع الناتج;
+}
+
+عام عرف انسخ_إعداد_عرض_عملية(الإعداد: &إعداد_عرض_عملية): إعداد_عرض_عملية {
+    ليكن الناتج: إعداد_عرض_عملية = {
+        اللغة: (*الإعداد).اللغة,
+        الصيغة: (*الإعداد).الصيغة,
+        اللون: (*الإعداد).اللون,
+        ميزانية_وقت_الترجمة: (*الإعداد).ميزانية_وقت_الترجمة,
+        رسم_الحزم: انسخ_نص(&(*الإعداد).رسم_الحزم),
+        بلا_خزن: (*الإعداد).بلا_خزن,
+        التكوينات: استنسخ(&(*الإعداد).التكوينات),
+        التكوينات_المعلنة: استنسخ(&(*الإعداد).التكوينات_المعلنة),
+        مسير_بالعربية: (*الإعداد).مسير_بالعربية
+    };
+    أرجع الناتج;
+}
+
+// The rule of std.text.system_language (لغة_من_البيئة), for the compiler's
+// own messages: the first of SULTANC_LANG, LC_ALL, LC_MESSAGES and LANG that
+// carries a language decides. A value's language is the text before «.» or
+// «@» (POSIX «ar_SA.UTF-8», BCP 47 «ar-EG»); an empty value, «C», «C.…» and
+// «POSIX» carry none and the next variable is read. A language starting with
+// `ar` selects Arabic, any other English; with none, auto is English.
+عرف لغة_من_بيئة_المضيف(): لغة_تشخيص {
+    ليكن الأسماء: متغير متجه نص = [];
+    ألحق(الأسماء, «SULTANC_LANG»);
+    ألحق(الأسماء, «LC_ALL»);
+    ألحق(الأسماء, «LC_MESSAGES»);
+    ألحق(الأسماء, «LANG»);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
+        طابق متغير_بيئة_النظام(&الأسماء[ف]) مع
+        | نتيجة.نجح(اختياري.موجود(القيمة)) -> {
+            ليكن الطول_الكلي: طبيعي = الطول(القيمة) مثل طبيعي;
+            ليكن النهاية: متغير طبيعي = 0;
+            طالما (النهاية < الطول_الكلي && القيمة[النهاية] != 0x2E && القيمة[النهاية] != 0x40) {
+                النهاية := النهاية + 1;
+            }
+            ليكن بلا_لغة: منطقي = النهاية == 0
+                || (النهاية == 1 && القيمة[0] == 0x43)
+                || (النهاية == 5 && القيمة[0] == 0x50 && القيمة[1] == 0x4F && القيمة[2] == 0x53
+                    && القيمة[3] == 0x49 && القيمة[4] == 0x58);
+            إذا (!بلا_لغة) {
+                إذا (النهاية >= 2 && القيمة[0] == 0x61 && القيمة[1] == 0x72) {
+                    أرجع لغة_تشخيص.العربية();
+                };
+                أرجع لغة_تشخيص.الإنجليزية();
+            };
+        }
+        | _ -> { };
+        ف := ف + 1;
+    }
+    أرجع لغة_تشخيص.الإنجليزية();
+}
+
+// Without --lang the compiler keeps its historical Arabic default; an explicit
+// --lang=auto follows the host locale.
+عام عرف حل_لغة_عرض_عملية(الاختيار: اختيار_لغة_تشخيص_عملية): لغة_تشخيص {
+    طابق الاختيار مع
+    | اختيار_لغة_تشخيص_عملية.غير_محدد -> { أرجع لغة_تشخيص.العربية(); }
+    | اختيار_لغة_تشخيص_عملية.تلقائي -> { أرجع لغة_من_بيئة_المضيف(); }
+    | اختيار_لغة_تشخيص_عملية.العربية -> { أرجع لغة_تشخيص.العربية(); }
+    | اختيار_لغة_تشخيص_عملية.الإنجليزية -> { أرجع لغة_تشخيص.الإنجليزية(); };
+}
+
+// The output path that stands for stdout for --emit=msir: `-o -`, as for
+// other tools' text output. Without -o the text goes to FILE.msir beside
+// the source (cli.sn, ابن_مسار_إخراج_افتراضي).
+عام عرف مسار_الخرج_القياسي_لمسير(): نص {
+    أرجع «-»;
+}
+
+// Process request owns normalized external orchestration facts. CLI spellings
+// such as -c and --emit=obj collapse into the same output kind here, while
+// backend selection remains auto or explicit until Target policy resolves it.
+عام تعداد طلب_عملية_مترجم {
+    مساعدة,
+    إصدار,
+    أهداف,
+    شرح بنوع نص,
+    // `repl` / `تفاعلي`: an interactive session (sultanc_driver/src/repl.sn); each input
+    // runs this process's other arguments with `run`.
+    تفاعلي,
+    // `fmt`: the paths to format (none: standard input) and --check
+    // (compiler/sultanc_format/src/command.sn).
+    تنسيق بنوع طلب_تنسيق,
+    // The last field is the -O level: compile-time evaluation runs the
+    // functions the optimization pipeline gives it at that level.
+    تحقق بنوع (نص, متجه نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية, مستوى_تحسين_مزود_إل_إل_في_إم),
+    // `expand`: prints the source with its macros expanded.
+    توسيع بنوع (نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية),
+    // The -l library names and -L search directories, as for تجميع, then
+    // the -O level: the interpreters run the program the optimization
+    // pipeline gives them at that level.
+    تفسير بنوع (
+        نص, متجه نص, متجه متجه ط8, اختيار_هدف_عملية, متجه ربط_مصدر_وحدة_عملية,
+        متجه نص, متجه نص, مستوى_تحسين_مزود_إل_إل_في_إم
+    ),
+    تجميع بنوع (
+        نص,
+        متجه نص,
+        متجه نص,
+        نص,
+        اختيار_هدف_عملية,
+        اختيار_مزود_خلفية_عملية,
+        نوع_مخرج_تجميع_عملية,
+        متجه ربط_مصدر_وحدة_عملية,
+        // -l library names and -L search directories, resolved against the
+        // target once it is known.
+        متجه نص,
+        متجه نص,
+        // -O0 .. -O3, for both backends: the MSIR optimization pipeline's
+        // level and LLVM's (compiler_driver.sn مستوى_تحسين_مسير_من_طلب).
+        // Without -O it is -O0: no optimization.
+        مستوى_تحسين_مزود_إل_إل_في_إم
+    ),
+    // `sultanc test`: the source and further sources, the target and
+    // backend choices, the module source bindings, the -l names and -L
+    // directories, the -O level, the selection (--filter, --test,
+    // --tests-in), --list, --interpret, --test-index (run only that test,
+    // in this process: what the driver runs in each child of an interpreted
+    // run), and the path of `--no-run -o <path>` (write the test program
+    // there and run nothing).
+    اختبار بنوع (
+        نص,
+        متجه نص,
+        اختيار_هدف_عملية,
+        اختيار_مزود_خلفية_عملية,
+        متجه ربط_مصدر_وحدة_عملية,
+        متجه نص,
+        متجه نص,
+        مستوى_تحسين_مزود_إل_إل_في_إم,
+        اختيار_اختبارات,
+        منطقي,
+        منطقي,
+        اختياري طبيعي,
+        اختياري نص
+    ),
+}
+
+عام تعداد نتيجة_عملية_مترجم {
+    أمر_مكتمل,
+    تحقق_مكتمل,
+    نتيجة_تفسير بنوع نتيجة_تفسير_مسير,
+    فشل_تفسير بنوع مجموعة_تشخيصات,
+    كائن_مكتمل,
+    تنفيذي_مكتمل,
+    مكتبة_مشتركة_مكتملة,
+    كائن_مترابط_مكتمل,
+    وحدة_هدف_مكتملة,
+    استدعاء_غير_صالح بنوع مجموعة_تشخيصات,
+    هدف_غير_معروف بنوع مجموعة_تشخيصات,
+    هدف_المضيف_غير_متاح بنوع مجموعة_تشخيصات,
+    فشل_تجميع بنوع نتيجة_تجميع_مترجم,
+    فشل_بيئة_أو_مخرج بنوع مجموعة_تشخيصات,
+    // `fmt --check` found inputs that are not formatted (one diagnostic each).
+    تنسيق_مطلوب بنوع مجموعة_تشخيصات,
+    // `fmt` could not read, parse or write an input.
+    فشل_تنسيق بنوع مجموعة_تشخيصات,
+    // `sultanc test` ran (or listed, or built for a foreign target) and
+    // reported; its exit status: 0 every selected test passed, 1 a test
+    // failed.
+    اختبارات_منتهية بنوع طبيعي,
+    // `sultanc test` could not build the program (or a test is invalid):
+    // the compilation's failure; exit status 2 for the program's own errors.
+    فشل_بناء_اختبارات بنوع نتيجة_تجميع_مترجم,
+    // `repl` ended: its exit status, 0, or 1 when the session could not start.
+    جلسة_تفاعلية_منتهية بنوع طبيعي,
+}
+
+عام تعداد نتيجة_تحليل_استدعاء_مترجم {
+    صالح بنوع (طلب_عملية_مترجم, إعداد_عرض_عملية),
+    غير_صالح بنوع (مجموعة_تشخيصات, إعداد_عرض_عملية),
+    هدف_غير_معروف بنوع (مجموعة_تشخيصات, إعداد_عرض_عملية),
+}
+
+// A positive decimal count written with optional `_` separators
+// (`10_000_000`), as --comptime-budget and $SULTANC_COMPTIME_BUDGET take it:
+// the digits are read by std's حلل_طبيعي, so a value past the 64-bit range is
+// rejected rather than wrapped. لا_شيء for anything else (empty, a sign, a
+// non-digit, zero).
+عام عرف عدد_موجب_بفواصل(النص: &نص): اختياري طبيعي {
+    ليكن الأرقام: متغير متجه ط8 = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*النص) مثل طبيعي)) {
+        ليكن ب: ط8 = (*النص)[ف];
+        إذا (ب >= 0x30 && ب <= 0x39) {
+            ألحق(الأرقام, ب);
+        } وإلا إذا (ب != 0x5F) {
+            أرجع اختياري.لا_شيء();
+        };
+        ف := ف + 1;
+    }
+    ليكن نص_الأرقام: نص = الأرقام مثل نص;
+    طابق حلل_طبيعي(&نص_الأرقام) مع
+    | نتيجة.نجح(القيمة) -> {
+        إذا (القيمة > 0) { أرجع اختياري.موجود(القيمة); };
+        أرجع اختياري.لا_شيء();
+    }
+    | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); };
+}

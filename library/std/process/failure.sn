@@ -39,7 +39,7 @@
     };
 }
 
-// `main` returned this error (frontend/desugar/entry_result.sn calls it from
+// `main` returned this error (sultanc_expand/src/desugar/entry_result.sn calls it from
 // the generated entry, which then ends the program with status 1): the frame
 // "the program ended with an error" and the error's صف_فشل text.
 عام عرف أبلغ_عن_خطأ_نقطة_الدخول(الفشل: &فشل): فراغ {

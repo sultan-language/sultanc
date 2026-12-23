@@ -1,11 +1,11 @@
 استورد std.process.argument;
 استورد std.fs.read_file;
 استورد std.text.from_bytes;
-استورد compiler.source.source_file;
-استورد compiler.frontend.lexer.lexer;
-استورد compiler.frontend.lexer.trivia;
-استورد compiler.frontend.lexer.values;
-استورد compiler.frontend.lexer.token;
+استورد sultanc_span.source_map.source_file;
+استورد sultanc_lexer.lexer;
+استورد sultanc_lexer.scan.trivia;
+استورد sultanc_lexer.scan.values;
+استورد sultanc_lexer.tokens.token;
 
 // format_tokens <original> <formatted>: exit 0 when both files hold the same
 // tokens (kinds and bytes; a comma may be spelled `,` or `،`) and the same

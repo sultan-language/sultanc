@@ -1,0 +1,21 @@
+// اختبار: قبول
+// تشخيص: SULTANC-DEAD-CODE
+// نظير: tests/ar/language/macros/generator_unused_function.sn
+// خرج-تشخيص-عربي: generator_unused_function.ar.stderr
+// خرج-تشخيص-إنجليزي: generator_unused_function.en.stderr
+// A function a generator wrote is not the program's, so `derived_helper` is
+// not reported when nothing calls it. A name the generator made from one of
+// the program's (`with_suffix`) stands at that name and is reported there:
+// `point_field_count`, at `point`. `never_called` is the program's own.
+import "modules/field_count.sn";
+import "modules/helper_function.sn";
+
+@@derive(FieldCount, Helper)
+struct point { x: int, y: int }
+
+def never_called(): int { return 1; }
+
+def main(): int {
+    let p: point = { x: 0, y: 0 };
+    return p.x + p.y;
+}

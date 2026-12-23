@@ -1,0 +1,20 @@
+# The packages of the root-module import tests: app (the tests themselves)
+# and units, a dependency of app whose entry is its root file units.sn.
+version = 1
+root = "app"
+
+[[package]]
+id = "app"
+source_root = "app"
+name = "app"
+
+[[package]]
+id = "units"
+source_root = "units"
+name = "units"
+entry = "units"
+
+[[edge]]
+from = "app"
+to = "units"
+name = "units"

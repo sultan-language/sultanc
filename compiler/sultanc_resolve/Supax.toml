@@ -1,0 +1,13 @@
+[package]
+name = "sultanc_resolve"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_ast = { path = "../sultanc_ast" }
+sultanc_lexer = { path = "../sultanc_lexer" }
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_parse = { path = "../sultanc_parse" }
+sultanc_span = { path = "../sultanc_span" }

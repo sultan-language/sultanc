@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/nested_index_ranges.sn
-// Range-based check removal (compiler/msir/analysis/lazy_value_information.sn):
+// Range-based check removal (compiler/sultanc_msir_dataflow/src/lazy_value_information.sn):
 // an add, subtract or multiply is bounded by its operands' ranges in its own
 // block, so `i * n + k` in loops over `i < n` and `k < n` cannot overflow and
 // loses its checks. The sum is the same optimized as not, compiled and

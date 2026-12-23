@@ -15,25 +15,25 @@
 
 ```text
 source
-  -> tokens                      compiler/frontend/lexer
-  -> AST                         compiler/frontend/parser, ast, desugar, annotations
-  -> modules and names           compiler/frontend/module_loading, names
-  -> types and patterns          compiler/frontend/types, pattern
-  -> memory classification       compiler/frontend/memory
-  -> MSIR generation             compiler/msir/codegen
-  -> MSIR + verifier              compiler/msir/intermediate_representation
-  -> ownership, drop elaboration  compiler/ssf (on MSIR, first)
-  -> optimization pipeline        compiler/msir/passes, analysis, transformations
-  -> code generation             compiler/backend (Native or LLVM provider), or the interpreter
-  -> object files                compiler/backend/object
-  -> linker                      compiler/link
+  -> tokens                       sultanc_lexer
+  -> AST                          sultanc_parse, sultanc_ast
+  -> expansion                    sultanc_expand (macros, derives, decorators, `?`)
+  -> modules and names            sultanc_metadata, sultanc_resolve
+  -> types and patterns           sultanc_typeck, sultanc_trait_selection, sultanc_pattern_analysis
+  -> compile-time values          sultanc_const_eval
+  -> MSIR generation              sultanc_msir_build (the IR and its verifier: sultanc_middle/src/msir)
+  -> ownership                    sultanc_ssf (on MSIR, first)
+  -> drop elaboration, passes     sultanc_msir_transform, sultanc_msir_dataflow
+  -> code generation              sultanc_codegen_native or sultanc_codegen_llvm, or sultanc_interpreter
+  -> object files                 sultanc_codegen_ssa/src/object
+  -> linker                       sultanc_link
   -> executable
 ```
 
 </div>
 
-يتولى `compiler/driver` (منسق المترجم) تنسيق التسلسل كله لكل طلب (`check` أو `run` أو بناء باستخدام
-`--emit=exe|obj|shared|reloc|module|asm|llvm-ir`). أما نقطة الدخول `compiler/main.sn` فلا تفعل سوى
+تشغل `sultanc_interface` التسلسل كله، ويطلب `sultanc_driver` (منسق المترجم) منها ذلك لكل طلب (`check` أو `run` أو بناء باستخدام
+`--emit=exe|obj|shared|reloc|module|asm|llvm-ir`). أما نقطة الدخول `compiler/sultanc/src/main.sn` فلا تفعل سوى
 استدعاء نقطة دخول العملية في منسق المترجم.
 
 تضع كل مرحلة هويةً دلالية مكان المعلومات التي على مستوى البنية النحوية. وتلتقي التهجئتان الإنجليزية
@@ -42,35 +42,89 @@ source
 
 ## تنظيم المصادر
 
+المترجم حزم. وكل حزمة مجلد في `compiler/` يحمل اسمها، فيه بيانها `Supax.toml` ووحداتها في `src/`. وتستورد الوحدة باسم حزمتها
+ومسارها في `src/`، فالملف `compiler/sultanc_span/src/source_map/source_file.sn` هو
+`sultanc_span.source_map.source_file`. والمستودع مساحة عمل واحدة (`Supax.toml` في الجذر) لها ملف `Supax.lock` واحد. ولا ترى
+الحزمة إلا الحزم التي يسميها بيانها: فاستيراد غيرها خطأ `SULTANC-MODULE-NOT-FOUND`، والدورة بين الحزم مرفوضة عند حلها.
+
+**الأساس: تستعمله كل الحزم ولا يعرف أي مرحلة**
+
+| الحزمة | المسؤولية |
+| --- | --- |
+| `sultanc_span` | ملفات المصدر والمواضع وخرائط المصدر والمعرفات ومسافة التهجئة |
+| `sultanc_runtime` | أسماء بدائيات وقت التشغيل وخدماته وعقودها، والأعداد الصحيحة العريضة |
+| `sultanc_error_codes` | هوية كل تشخيص وأسبابه |
+| `sultanc_error_messages` | iSpeak: كل نص يظهر للمستخدم بالعربية والإنجليزية |
+| `sultanc_errors` | سجلات التشخيص وإخراجها إلى الطرفية وبصيغة JSON |
+| `sultanc_apfloat` | الأعداد العشرية البرمجية لاستعمال المترجم نفسه |
+| `sultanc_target` | هوية الهدف وسجل الأهداف وميزاتها ورموز وقت التشغيل |
+| `sultanc_lexer` | الرموز المعجمية وسياسة الكلمات المفتاحية والمعرفات والمعالجة المعجمية |
+| `sultanc_parse` | النحو: من الرموز المعجمية إلى الشجرة |
+
+**البيانات: ما تشترك فيه المراحل دون الشيفرة التي تصنعه**
+
+| الحزمة | المسؤولية |
+| --- | --- |
+| `sultanc_ast` | الشجرة النحوية |
+| `sultanc_middle` | الأسماء والأنواع والأنماط وقيم وقت الترجمة وتمثيل MSIR مع بانيه ومتحققه ومعلومات التنقيح |
+
+**المحركات: عمل تطلبه أكثر من مرحلة**
+
+| الحزمة | المسؤولية |
+| --- | --- |
+| `sultanc_attr_parsing` | قراءة السمات `@@` |
+| `sultanc_jisr` | ترويسات C ومصادرها على هيئة وحدات |
+| `sultanc_metadata` | اكتشاف الوحدات وهويتها المنطقية وموقع المصدر |
+| `sultanc_trait_selection` | حل السمات والإرسال الديناميكي وتصنيف الذاكرة |
+| `sultanc_abi` | التخطيط الفعلي للأنواع (مثل DataLayout في LLVM) واصطلاحات النداء وتصنيف الواجهة الثنائية |
+| `sultanc_pattern_analysis` | دلالة الأنماط وشمولها وقابلية الوصول إليها |
+| `sultanc_msir_dataflow` | التحليلات على MSIR: تدفق التحكم وتدفق الاستعارة والأماكن المهيأة (مثل llvm/Analysis) |
+| `sultanc_codegen_ssa` | ما يشترك فيه مزودا توليد الشيفرة: عقود الاختيار والتخصيص وكتاب ملفات الكائنات وDWARF |
+
+**المراحل: لا يستعمل كلا منها إلا الحزمة التي تشغلها**
+
+| الحزمة | المسؤولية |
+| --- | --- |
+| `sultanc_expand` | المجملات والاشتقاق والمزخرفات وتمرير `؟` ونتيجة نقطة الدخول |
+| `sultanc_resolve` | الاستيراد والنطاقات والظهور والبحث |
+| `sultanc_typeck` | فحص أنواع التصريحات والعبارات والتعابير |
+| `sultanc_const_eval` | التقييم في وقت الترجمة |
+| `sultanc_lint` | الأسماء والاستيرادات والإسنادات و`متغير` غير المستعملة |
+| `sultanc_msir_build` | من السلطان إلى MSIR: الدوال والتعابير والعبارات والأماكن والأنماط والتخصيص الأحادي |
+| `sultanc_ssf` | فحوص الملكية والاستعارة على MSIR قبل أي تحسين |
+| `sultanc_msir_transform` | تفصيل الإسقاط والتحويلات وخطوط -O0 إلى -O3 (مثل llvm/Transforms وllvm/Passes) |
+| `sultanc_interpreter` | تنفيذ MSIR المتحقق منه |
+| `sultanc_codegen_native` | المزود الأصلي: اختيار التعليمات وتخصيص السجلات والترميز لكل معمارية |
+| `sultanc_codegen_llvm` | مزود LLVM: من MSIR إلى LLVM IR عبر libLLVM |
+| `sultanc_link` | برامج الربط المدمجة (ELF وMach-O وCOFF وWebAssembly وSPIR-V) وقراءة الأرشيفات |
+| `sultanc_test_harness` | إيجاد دوال `@@اختبار` والبرنامج الذي يشغلها |
+
+**القمة: تشغل المراحل، وما يبنى على ذلك**
+
+| الحزمة | المسؤولية |
+| --- | --- |
+| `sultanc_interface` | تشغل المراحل بالترتيب: التحليل وترجمة الطلب والحزم والمدخلات ومخبأ الترجمة |
+| `sultanc_format` | منسق المصدر (`sultanc fmt`، والمكتبة التي يناديها خادم اللغة) |
+| `sultanc_ide` | ما يطلبه المحرر: الإكمال والتنقل وإعادة التسمية والتحليل التزايدي |
+| `sultanc_driver` | سطر الأوامر والعملية والحلقة التفاعلية |
+
+**البرنامج**: لا يفعل `sultanc` (`compiler/sultanc/src/main.sn`) سوى نداء `sultanc_driver`.
+
+وهذه القواعد تحدد موضع كل ملف:
+
+1. تعتمد الحزمة على أقل ما يمكن من الحزم.
+2. لا تستعمل المرحلة إلا حزم القمة التي تشغلها، ولا تستورد مرحلة مرحلة أخرى.
+3. ما تشترك فيه عدة مراحل يقع تحتها جميعا، في `sultanc_ast` أو `sultanc_middle`.
+4. البيانات المشتركة منفصلة عن الشيفرة التي تصنعها: فالأنواع في `sultanc_middle`، وفحصها في `sultanc_typeck`.
+5. إذا احتاجت حزمة أدنى إلى جزء من حزمة أعلى، نزل ذلك الجزء.
+6. ما يشترك فيه مزودا توليد الشيفرة حزمة قائمة بذاتها.
+7. لا يفعل البرنامج سوى نداء منسق المترجم.
+8. تجمع المجلدات داخل `src/` الوحدات بحسب الموضوع.
+
+وحول المترجم:
+
 | المسار | المسؤولية |
 | --- | --- |
-| `compiler/source` | ملفات المصدر، والمواضع (spans)، وخرائط المصدر، والمنشأ |
-| `compiler/frontend/lexer` | الرموز المعجمية، وسياسة الكلمات المفتاحية والمعرفات، والمعالجة المعجمية |
-| `compiler/frontend/parser`, `ast` | البنية النحوية وبناء شجرة النحو المجردة (AST) |
-| `compiler/frontend/desugar` | عمليات إعادة كتابة على مستوى البنية النحوية، مثل تمرير `؟` ونتيجة نقطة الدخول |
-| `compiler/frontend/annotations` | توصيفات التصريحات (decorators) |
-| `compiler/frontend/module_loading` | اكتشاف الوحدات، والهوية المنطقية للوحدة، وموقع المصدر |
-| `compiler/frontend/names` | الرموز الدلالية، والنطاقات، وهوية التصريح، والظهور، والبحث |
-| `compiler/frontend/types` | الهوية الدلالية للأنواع، والتوافق، وتواقيع النداء، وفحوص العمليات غير الآمنة والالتقاط في الخيوط |
-| `compiler/frontend/pattern` | دلالة الأنماط، والشمول، وقابلية الوصول |
-| `compiler/frontend/memory` | تصنيف الذاكرة وخصائص الملكية |
-| `compiler/frontend/semantic_pipeline.sn` | يشغّل مراحل الواجهة الأمامية بالترتيب ويجمع رسائل التشخيص الصادرة عنها |
-| `compiler/msir` | التمثيل الوسيط المتحقَّق منه والمحايد تجاه الهدف، مرتبًا كما يرتّب LLVM تمثيله: `intermediate_representation/` (التمثيل نفسه: القيم والثوابت والتعليمات والكتل والدوال والوحدة والباني والمتحقِّق وكاتب النص؛ llvm/IR)، و`analysis/` (llvm/Analysis)، و`transformations/` بمجلداتها `utilities/` و`scalar/` و`instruction_combining/` و`interprocedural/` (llvm/Transforms)، و`passes/` (خطوط -O0 إلى -O3؛ llvm/Passes) |
-| `compiler/msir/codegen` | من السلطان إلى MSIR (مثل توليد الشيفرة في واجهة أمامية إلى LLVM IR): توليد الوحدة والدوال، والتعابير، والعبارات، والأماكن، والأنماط، والتنظيف، وغراء الملكية وعلاماتها، وفحوص التشغيل، والتخصيص الأحادي |
-| `compiler/ssf` | فحوص الملكية والاستعارة وتفصيل الإسقاط، تجري على MSIR قبل أي تحسين |
-| `compiler/runtime/wide_integer.sn`، `compiler/interpreter/instructions/float_software.sn` | أعداد صحيحة بدقة اعتباطية وعائم برمجي لاستعمال المترجم نفسه |
-| `compiler/target` | هوية الهدف، وسجل الأهداف، وتركيب المنصة والخلفية، وسياقات استعلام وقت التشغيل |
-| `compiler/backend/layout`, `compiler/backend/abi` | التخطيط الفعلي للأنواع؛ واصطلاحات النداء وتصنيف الواجهة الثنائية (ABI) |
-| `compiler/backend/codegen` | آليات الاختيار والتخصيص والحيوية المحايدة تجاه المعمارية |
-| `compiler/backend/architectures` | اختيار التعليمات وترميز الآلة لكل معمارية |
-| `compiler/backend/provider` | مزوّدا توليد الشيفرة `native` و`llvm` |
-| `compiler/backend/object` | سَلسَلة ملفات الكائنات بصيغ Mach-O وELF وWebAssembly، وإنتاج DWARF |
-| `compiler/link` | برامج الربط المدمجة (ELF وMach-O وCOFF وWebAssembly وSPIR-V) وقراءة الأرشيفات |
-| `compiler/runtime` | عقود بدائيات وقت التشغيل وخدماته |
-| `compiler/interpreter` | تنفيذ MSIR المتحقَّق منه |
-| `compiler/debuginfo` | نموذج معلومات التصحيح المشترك بين المزودين |
-| `compiler/diagnostics`, `compiler/ispeak` | هويات رسائل التشخيص وسجلاتها، وكل نص يظهر للمستخدم |
-| `compiler/driver` | واجهة سطر الأوامر، وطلبات الترجمة، وملفات بيان الحزم، وخطط الربط |
 | `library/std` | المكتبة القياسية الموجهة للمستخدم |
 | `bootstrap`, `bootstrap-wasm`, `cmake` | مترجمات البذرة (seed) وبناء المراحل ([الإقلاع الذاتي (bootstrap)](bootstrap.md)) |
 | `tests`, `tools` | مجموعات التأهيل، والمولّدات، والتدقيقات |
@@ -114,10 +168,10 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 بالمعمارية. ولا تقرر سياسة نظام التشغيل ولا تختار بين Mach-O وELF؛ وهذا الفصل يتيح لمعمارية واحدة أن
 تخدم أكثر من منصة دون إدخال افتراضات نظام التشغيل في اختيار التعليمات.
 
-تتبع برامج الربط صيغَ ملفات الكائنات، لا مزودي توليد الشيفرة. يربط `compiler/link/provider.sn` صيغة ملف
+تتبع برامج الربط صيغ ملفات الكائنات، لا مزودي توليد الشيفرة. يربط `compiler/sultanc_link/src/provider.sn` صيغة ملف
 الكائن الخاصة بالهدف بعائلة برامج الربط الخاصة بها، وكل مخرج مدعوم من مخرجات تلك العائلات ينتجه رابط
 السلطان نفسه دون وقت تشغيل C. أما الملفات التنفيذية بصيغة ELF التي لا يتولى رابط ELF المدمج تخطيطها
-فتُحال إلى `ld.lld` الموجود في النظام (`$SULTANC_LINKER`، `compiler/driver/external_linker.sn`)؛ انظر
+فتحال إلى `ld.lld` الموجود في النظام (`$SULTANC_LINKER`، `compiler/sultanc_interface/src/output/external_linker.sn`)؛ انظر
 [الأهداف](../reference/targets.md) لمعرفة حالة كل هدف.
 
 ## مزودو الخلفيات وقدرات بناء المترجم
@@ -126,11 +180,11 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 
 | الحقيقة | المالك | يقررها |
 | --- | --- | --- |
-| الخلفية التي تولّد البرنامج الحالي | طلب منسق المترجم؛ والسياسة الافتراضية `مزود_الخلفية_المفضل` (`compiler/backend/target/backend_provider_query_context.sn`) | `--backend`، أو القيمة الافتراضية للهدف عند غيابه |
-| الخلفيات المُدرَجة في ملف تنفيذي للمترجم | حد إدراج مزود LLVM، أي الوحدة المنطقية `compiler.backend.provider.llvm.llvm_codegen` | بناء ذلك المترجم (`--module-source`، `SULTANC_COMPILER_LLVM`) |
+| الخلفية التي تولد البرنامج الحالي | طلب منسق المترجم؛ والسياسة الافتراضية `مزود_الخلفية_المفضل` (`compiler/sultanc_target/src/native/backend_provider_query_context.sn`) | `--backend`، أو القيمة الافتراضية للهدف عند غيابه |
+| الخلفيات المدرجة في ملف تنفيذي للمترجم | حد إدراج مزود LLVM، أي الوحدة المنطقية `sultanc_codegen_llvm.llvm_codegen` | بناء ذلك المترجم (`--module-source`، `SULTANC_COMPILER_LLVM`) |
 | الأهداف التي تدعمها خلفية | الهدف، `يدعم_مزود_الخلفية` | الهدف المسجَّل |
-| المكتبات الخارجية التي يحتاج إليها برنامج منتَج | الرابط، `compiler/link/dependency/llvm.sn` | رموز واجهة C البرمجية لـ LLVM (LLVM C API) غير المعرّفة في ملفات الكائنات المربوطة |
-| LLVM المتاح للمترجم قيد التشغيل | `compiler/backend/provider/llvm/toolchain.sn`، ولا يُوصَل إليه إلا عبر حد الإدراج | محمّل المضيف الخاص بالمترجم قيد التشغيل |
+| المكتبات الخارجية التي يحتاج إليها برنامج منتج | الرابط، `compiler/sultanc_link/src/dependency/llvm.sn` | رموز واجهة C البرمجية لـ LLVM (LLVM C API) غير المعرفة في ملفات الكائنات المربوطة |
+| LLVM المتاح للمترجم قيد التشغيل | `compiler/sultanc_codegen_llvm/src/back/toolchain.sn`، ولا يوصل إليه إلا عبر حد الإدراج | محمل المضيف الخاص بالمترجم قيد التشغيل |
 
 المزود الأصلي (native) جزء من كل مترجم للسلطان. أما مزود LLVM فهو قدرة من قدرات بناء المترجم: فهدف
 الملف التنفيذي للمترجم لا يقول شيئًا عن الخلفيات التي ينبغي أن يحتويها ذلك الملف. فمثلًا، مترجم `arm64-darwin`
@@ -140,16 +194,16 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 
 ### حد الإدراج
 
-الوحدة المنطقية `compiler.backend.provider.llvm.llvm_codegen` هي الطريق الوحيد الذي يصل به منسق
+الوحدة المنطقية `sultanc_codegen_llvm.llvm_codegen` هي الطريق الوحيد الذي يصل به منسق
 المترجم إلى LLVM. وهي تعرض توليد الشيفرة (`ولد_مخرج_بمزود_إل_إل_في_إم`)، وحقيقة الإدراج
 (`مزود_إل_إل_في_إم_مضمن`)، وموقع libLLVM على المضيف (`موقع_مكتبة_إل_إل_في_إم_المضيف`). ويختار بناءُ
 المترجم مصدرَها:
 
-- `compiler/backend/provider/llvm/llvm_codegen.sn`، وهو المصدر الافتراضي، هو المزود الكامل. يستورد
+- `compiler/sultanc_codegen_llvm/src/llvm_codegen.sn`، وهو المصدر الافتراضي، هو المزود الكامل. يستورد
   وحدات LLVM الخاصة بالخفض والإصدار ومعلومات التصحيح وسلسلة الأدوات. ويترجم Stage0 هذا المصدر دائمًا.
-- `compiler/backend/provider/llvm/unavailable.sn` له نقاط الدخول نفسها، ولا يحتوي على أي وحدة LLVM ولا على
+- `compiler/sultanc_codegen_llvm/src/unavailable.sn` له نقاط الدخول نفسها، ولا يحتوي على أي وحدة LLVM ولا على
   أي إشارة إلى واجهة C البرمجية لـ LLVM. ويُعيَّن مصدرًا بالخيار
-  `--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn`.
+  `--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn`.
 
 `--module-source=<module>=<file>` خيار من خيارات منسق المترجم في البيئة المنطقية المعتمدة. تُحَل
 الوحدة تمامًا كما يكتب اسمَها استيرادٌ في الوحدة الجذر، ويُسجَّل الملف موقعًا صريحًا لمصدر مفتاح تلك الوحدة
@@ -197,10 +251,10 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 
 ### المراحل والاستضافة الذاتية
 
-كل بناء للمترجم ترجمةٌ واحدة لـ `compiler/main.sn` بـ`-O2` بمترجم سابق ([الإقلاع الذاتي](bootstrap.md)). ويمرر مشغّل
+كل بناء للمترجم ترجمة واحدة لـ `compiler/sultanc/src/main.sn` بـ`-O2` بمترجم سابق ([الإقلاع الذاتي](bootstrap.md)). ويمرر مشغل
 البناء (`tools/build/steps.sn`، `ترجم_المترجم`) القدرةَ مع كل ترجمة: فدون `--enable-llvm` يربط حد LLVM بـ
 `unavailable.sn`
-(`--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn`)،
+(`--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn`)،
 فلا يعتمد أي مترجم مبني على libLLVM إلا إذا طلب بناؤه LLVM؛ ومع `--enable-llvm` يضيف libLLVM المحلولة مدخلًا للربط.
 وتذهب الوسائط نفسها إلى S2 وS3 وكل مترجم يبنيه `verify`، فتبقى القدرة محفوظة عبر الاستضافة الذاتية. والخلفية التي
 تولّد المترجم (`--backend`) مستقلة عن القدرة: فـ Stage1 البذرة بالخلفية الأصلية وحدها ويولّد بالخلفية الأصلية، أما
@@ -210,8 +264,11 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 وليس لـ Stage0 المجمَّد المكتوب بلغة C مدخل للقدرات: فهو يبني مترجم الالتزام المثبَّت الافتراضي المزوَّد بـ LLVM، الذي
 يربطه فحص الإصدار بـ libLLVM (`bootstrap/chain.sh`).
 
-حين يُستدعى مترجم موجود مباشرةً على `compiler/main.sn` فإنه يترجم المصدر الموجود على القرص، وهو المصدر المزوَّد بـ LLVM.
-ويُمرَّر التعيين في هذه الاستدعاءات للحصول على نتيجة أصلية فقط. والمترجم المستضاف على WASI يحمل القدرة التي اختارها
+وتمرر كل ترجمة أيضا `--package-graph=build/packages/package-graph.toml`: فالمترجم ومشغل البناء يستوردان حزما
+يجلبها البناء ([الحزم](bootstrap.md#الحزم)).
+
+حين يستدعى مترجم موجود مباشرة على `compiler/sultanc/src/main.sn` فإنه يترجم المصدر الموجود على القرص، وهو المصدر المزود بـ LLVM.
+ويمرر رسم الحزم في هذه الاستدعاءات، والتعيين للحصول على نتيجة أصلية فقط. والمترجم المستضاف على WASI يحمل القدرة التي اختارها
 بناؤه أيًا كانت: لبناء مترجم كهذا، عيّن الحد إلى `unavailable.sn` (إذ لا توجد لدى مضيف WASI مكتبة libLLVM للربط بها)،
 ومرّر التعيين مرة أخرى كلما بنى ذلك المترجم مترجمًا آخر أصليًا فقط.
 
@@ -223,11 +280,12 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 ./build.sh --enable-llvm --backend=llvm --with=build/sultanc   # مترجم كامل تولّده LLVM
 
 # مباشرة بمترجم موجود
-NATIVE_ONLY=--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn
-./build/sultanc compiler/main.sn -O2 --backend=native "$NATIVE_ONLY" -o build/sultanc-native-only
-./build/sultanc compiler/main.sn -O2 --target=wasm32-wasi "$NATIVE_ONLY" -o build/sultanc.wasm
-wasmtime run --dir=. build/sultanc.wasm --backend=native compiler/main.sn \
-    -O2 --target=arm64-darwin "$NATIVE_ONLY" -o build/sultanc-arm64-darwin
+PACKAGES=--package-graph=build/packages/package-graph.toml
+NATIVE_ONLY=--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn
+./build/sultanc compiler/sultanc/src/main.sn -O2 --backend=native "$PACKAGES" "$NATIVE_ONLY" -o build/sultanc-native-only
+./build/sultanc compiler/sultanc/src/main.sn -O2 --target=wasm32-wasi "$PACKAGES" "$NATIVE_ONLY" -o build/sultanc.wasm
+wasmtime run --dir=. build/sultanc.wasm --backend=native compiler/sultanc/src/main.sn \
+    -O2 --target=arm64-darwin "$PACKAGES" "$NATIVE_ONLY" -o build/sultanc-arm64-darwin
 ```
 
 </div>
@@ -241,7 +299,7 @@ wasmtime run --dir=. build/sultanc.wasm --backend=native compiler/main.sn \
 
 ## حد وقت التشغيل
 
-يعرّف `compiler/runtime` عقود وقت التشغيل منخفضة المستوى المرئية للمترجم. وينفّذ مزودو وقت التشغيل
+يعرف `compiler/sultanc_runtime` عقود وقت التشغيل منخفضة المستوى المرئية للمترجم. وينفذ مزودو وقت التشغيل
 الخاصون بالأهداف تلك العقودَ لمنصة معيّنة. أما الواجهات البرمجية الموجهة للمستخدم فمكانها `library/std`. وآلية
 المنصة التي تحتاج إليها الشيفرة المولَّدة قد تقع في طبقة وقت التشغيل أو طبقة الهدف، أما التجريد المكتبي
 المبني فوقها فمكانه المكتبة القياسية. وتنطبق القاعدة نفسها على الشبكات وDNS والتزامن والعمليات وخدمات
@@ -275,7 +333,7 @@ wasmtime run --dir=. build/sultanc.wasm --backend=native compiler/main.sn \
 
 ### الإكمال
 
-يعمل الإكمال عند المؤشر (`compiler/frontend/tooling_completion.sn`) على سطر لم يكتمل نحويًا بعد. تقرأ
+يعمل الإكمال عند المؤشر (`compiler/sultanc_ide/src/tooling_completion.sn`) على سطر لم يكتمل نحويا بعد. تقرأ
 `رقع_مصدر_للإكمال` النص الذي قبل المؤشر: السياق (اسم، أو أعضاء قيمة بعد `ن.`، أو منشئات نوع، أو موضع نوع،
 أو حقول ناقصة في حرفي سجل، أو حالات لم تغطها مطابقة، أو معامل استدعاء، أو مسار استيراد)، والمصدرَ بعد حذف
 العبارة التي لم تكتمل وإغلاق أقواسها المفتوحة. والعبارة التي تنتهي بـ `;` تُحذف مع الفراغات التي تليها إلى آخر
@@ -287,7 +345,7 @@ wasmtime run --dir=. build/sultanc.wasm --backend=native compiler/main.sn \
 
 ### التحليل التزايدي
 
-تحتفظ جلسة المحرر (`compiler/frontend/incremental_analysis.sn`، `ابن_واجهة_في_جلسة`) بحالتين محللتين بين
+تحتفظ جلسة المحرر (`compiler/sultanc_ide/src/incremental_analysis.sn`، `ابن_واجهة_في_جلسة`) بحالتين محللتين بين
 الطلبات: المكتبة القياسية والحزم، وهما مع كل وحدة في مساحة العمل لا تبلغها التعديلات الأخيرة. ويحلل الطلب الوحدات
 التي بعد أكبر حالة محفوظة لم تتغير أي وحدة فيها فقط: الوحدات المتغيرة، وما غيّره الطلب السابق أو فتحه المحرر،
 وكل وحدة تستورد واحدة منها. وتعطي `إحصاء_جلسة_تحليل` عدد الوحدات المحللة والمعاد استعمالها والمتغيرة. وكل طلب

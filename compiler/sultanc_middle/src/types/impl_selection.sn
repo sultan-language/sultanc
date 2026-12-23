@@ -1,0 +1,10 @@
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.compatibility;
+
+// The type an impl is selected by: a `mutable` wrapper is not part of it.
+عام عرف نوع_اختيار_تنفيذ(سجل_الأنواع: &سجل_أنواع, النوع: معرف_نوع): معرف_نوع {
+    طابق أزل_غلاف_متغير(سجل_الأنواع, النوع) مع
+    | اختياري.موجود(الأساس) -> { أرجع الأساس; }
+    | اختياري.لا_شيء -> { أرجع النوع; };
+}

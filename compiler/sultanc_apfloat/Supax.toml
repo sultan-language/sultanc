@@ -1,0 +1,9 @@
+[package]
+name = "sultanc_apfloat"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_runtime = { path = "../sultanc_runtime" }

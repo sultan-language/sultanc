@@ -1,0 +1,33 @@
+// اختبار: تفاضلي
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/time/instant_system_time.sn
+// std.time.instant and std.time.system_time: an instant goes on, an earlier
+// one is zero after a later one, and moving by a duration and back is where it
+// was; the system's time is after the Unix epoch, and the time since a later
+// moment fails with the difference (std/src/time.rs @834b3b6309a8).
+import std.time.duration;
+import std.time.instant;
+import std.time.system_time;
+import std.time.time;
+
+def main(): int {
+    let before: instant = instant.now();
+    let _slept: result int, int = sleep_ns(2000000);
+    let after: instant = instant.now();
+    if (!(after > before) || duration_nanoseconds(&(after - before)) < 2000000) { return 1; };
+    if (duration_nanoseconds(&before.duration_since(after)) != 0) { return 2; };
+    match before.checked_duration_since(after) with | option.some(_) -> { return 3; } | option.none -> { };
+    let half: duration = duration_from_nanoseconds(500);
+    if ((before + half) - half != before) { return 4; };
+    if (duration_nanoseconds(&before.elapsed()) < 2000000) { return 5; };
+    let epoch: system_time = system_time.unix_epoch();
+    match system_time.now().duration_since(epoch) with
+    | result.ok(since) -> { if (duration_seconds(&since) < 1700000000) { return 6; }; }
+    | result.err(_) -> { return 7; };
+    match epoch.duration_since(epoch + half) with
+    | result.ok(_) -> { return 8; }
+    | result.err(error) -> { if (duration_nanoseconds(&error.duration()) != 500) { return 9; }; };
+    return 42;
+}

@@ -220,18 +220,18 @@ for generator in (
     if process.returncode != 0:
         fail(process.stderr.strip() or process.stdout.strip() or f"{generator.name} check failed")
 
-payload_registry = read(COMPILER / "frontend/lexer/payload_registry.sn")
+payload_registry = read(COMPILER / "sultanc_lexer/src/tokens/payload_registry.sn")
 for token in tokens:
     if f"رمز.{token.constructor}" not in payload_registry:
         fail(f"generated payload registry is missing {token.identity}")
 
-keyword_registry = read(COMPILER / "frontend/lexer/keywords/keyword_registry.sn")
+keyword_registry = read(COMPILER / "sultanc_lexer/src/keywords/keyword_registry.sn")
 if "تطابق_هوية_معرف_وشريحة" not in keyword_registry or "identifier_identity.sn" not in keyword_registry:
     fail("generated keyword registry bypasses canonical identifier identity")
 if "0x0640" in keyword_registry:
     fail("generated keyword registry independently owns Tatweel policy")
 
-result_source = read(COMPILER / "frontend/lexer/result.sn")
+result_source = read(COMPILER / "sultanc_lexer/src/result.sn")
 if "عام عرف رفض_مصنف" not in result_source:
     fail("canonical classified token reject constructor is missing")
 if "عرف نجاح_متحقق" not in result_source or "فئة_حمولة_الرمز(النوع)" not in result_source:
@@ -240,7 +240,7 @@ for obsolete in ("رفض_بناء", "رفض_يوتيف8", "رفض_داخلي", "
     if f"عام عرف {obsolete}" in result_source or obsolete in result_source:
         fail(f"obsolete token result helper remains: {obsolete}")
 
-values_source = read(COMPILER / "frontend/lexer/values.sn")
+values_source = read(COMPILER / "sultanc_lexer/src/scan/values.sn")
 for signature in (
     "قيمة_عدد_من_رمز(الرمز: &رمز_مصدر): اختياري عدد",
     "قيمة_محرف_من_رمز(الرمز: &رمز_مصدر): اختياري غ32",

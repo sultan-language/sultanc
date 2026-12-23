@@ -1,7 +1,7 @@
 // std.ops.compare (المكتبة.عوامل.مقارنة): equality and ordering
 // (docs/en/reference/traits.md, "Comparison traits"). The compiler knows each
 // trait here by this module's key and its name
-// (compiler/frontend/types/language_traits.sn), every module names it without
+// (compiler/sultanc_middle/src/types/language_traits.sn), every module names it without
 // an import, and `==`, `!=`, `<`, `<=`, `>`, `>=` on a type that is not
 // built-in call it (`a == b` is `PartialEq.eq(&a, &b)`).
 //
@@ -15,7 +15,7 @@
 // an impl of its own; an enum without payloads compared with `==` today needs
 // `@@derive(Eq)` (SULTANC-DERIVE-MISSING, reason derive.implicit-equality).
 //
-// This module joins every program (frontend/semantic_pipeline.sn,
+// This module joins every program (sultanc_interface/src/analysis/semantic_pipeline.sn,
 // حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
 
 // `a == b`: whether two values are equal. `Rhs` is the right operand's type.

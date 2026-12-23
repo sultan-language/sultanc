@@ -3,14 +3,12 @@
 // standard library is three libraries (docs/en/reference/std-layers.md); this
 // file names only this library's own children.
 
-module arabic { ar: عربية };
 module bidi { ar: اتجاه };
 module builder { ar: باني };
 module float { ar: عشري };
 module format { ar: تنسيق };
 module from_bytes { ar: من_بايتات };
 module language { ar: لغة };
-module messages { ar: رسائل };
 module number { ar: أعداد };
 module radix { ar: أساس };
 module substring { ar: مقطع };

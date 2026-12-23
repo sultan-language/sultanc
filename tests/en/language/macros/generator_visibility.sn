@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 101
+// نظير: tests/ar/language/macros/generator_visibility.sn
+// The tokens a generator reads start with the declaration's visibility, and
+// an attribute generator that writes them back keeps it.
+import "modules/visibility.sn";
+
+@@derive(Visibility)
+public struct shown { x: int }
+
+@@derive(Visibility)
+struct hidden { x: int }
+
+@@visibility
+public def shown_function(): int { return 0; }
+
+@@inline
+@@visibility
+public def shown_twice(): int { return 0; }
+
+@@visibility
+def hidden_function(): int { return 0; }
+
+def main(): int {
+    let h: hidden = { x: 0 };
+    return h.x + shown_visibility() + 10 * hidden_visibility() + 50 * shown_function_visibility()
+        + 50 * shown_twice_visibility() + 10 * hidden_function_visibility()
+        + shown_function() + shown_twice() + hidden_function();
+}

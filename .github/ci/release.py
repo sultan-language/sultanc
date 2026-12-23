@@ -3,9 +3,8 @@
 
   release.py version TAG
       The tag is X.Y.Z or X.Y.Z-rc.N (no v, as Rust's), and X.Y.Z is the
-      version of both Supax.toml (the package sultanc) and
-      compiler/Supax.toml. Outputs: version (the tag), base (X.Y.Z),
-      prerelease (true for an -rc. tag).
+      version of every compiler package (compiler/*/Supax.toml).
+      Outputs: version (the tag), base (X.Y.Z), prerelease (true for an -rc. tag).
   release.py components FILE
       The tools .github/ci/components.toml pins: a github.com repository and a
       full commit SHA each, never the placeholder. Outputs: supax_repo,
@@ -44,6 +43,7 @@ Standard library only (tomllib: Python 3.11 or newer).
 """
 
 import argparse
+import glob
 import gzip
 import hashlib
 import json
@@ -116,11 +116,14 @@ def cmd_version(args):
     if not match:
         raise Failure(f"tag {args.tag!r} is not a release tag: X.Y.Z or X.Y.Z-rc.N (no v)")
     base = match.group(1)
-    for path in ("Supax.toml", "compiler/Supax.toml"):
+    paths = sorted(glob.glob("compiler/*/Supax.toml"))
+    if "compiler/sultanc/Supax.toml" not in paths:
+        raise Failure("compiler/sultanc/Supax.toml does not exist")
+    for path in paths:
         version = package_version(path)
         if version != base:
             raise Failure(f"{path} says version {version!r}, the tag {args.tag} needs {base!r}: "
-                          f"set version = \"{base}\" in Supax.toml and compiler/Supax.toml")
+                          f"set version = \"{base}\" in it")
     prerelease = match.group(2) is not None
     output(version=args.tag, base=base, prerelease=json.dumps(prerelease))
 
@@ -230,7 +233,7 @@ def llvm_library(root, windows):
 def ship_llvm(root, directory, windows):
     """Ships the compiler's libLLVM in the archive and points the compiler's
     run path at it. The compiler records the directory of the libLLVM it was
-    linked with as its run path (compiler/link/dependency/llvm.sn), which is
+    linked with as its run path (compiler/sultanc_link/src/dependency/llvm.sn), which is
     the SDK on the build machine."""
     library = llvm_library(root, windows)
     compiler = os.path.join(directory, "bin", "sultanc.exe" if windows else "sultanc")

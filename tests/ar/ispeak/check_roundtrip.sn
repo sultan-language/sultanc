@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_roundtrip.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.diagnostics.registry;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_codes.registry;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // Localization is a direct typed lookup: it must yield nonempty messages.
 عرف رسالة_موجودة(اللغة: لغة_تشخيص, المفتاح: مفتاح_رسالة_تشخيص): منطقي {
@@ -151,7 +151,7 @@
         إذا (!نصان_متساويان(&النص, &المتوقع)) { أرجع 28; };
     }
     | _ -> { أرجع 28; };
-    // Parser contextual reasons verified against frontend/semantic_pipeline.sn
+    // Parser contextual reasons verified against sultanc_interface/src/analysis/semantic_pipeline.sn
     // branches for فئة_خطأ_نحوي (statement, item and pattern).
     ليكن مفتاح_سبب_0: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_عبارة_بلا_عملية());
     ليكن رسالة_سبب_إنجليزية_0: نص = رسالة_تشخيص(لغة_تشخيص.الإنجليزية(), مفتاح_سبب_0);

@@ -57,7 +57,9 @@ root. When it is a registered root spelling (the standard library, the importing
 their declared names; see [Roots](#roots)), the rest of the path is resolved under that root. When it is not, the
 complete path is resolved under the importer's own project root. A path is never retried relative to the importing
 module's directory, and a lookup that failed under a registered root is never retried against the project tree.
-A path of a single component is an invalid reference (`SULTANC-IMPORT-INVALID-REFERENCE`).
+A path of a single component names a dependency's root module: `import json;` and `from json import parse;` both
+reach the module that the package's `[lib]` file, or its package-graph `entry`, makes its root, under any of the
+package's root spellings. Any other single component is an invalid reference (`SULTANC-IMPORT-INVALID-REFERENCE`).
 
 Importing a module brings every public name it declares into scope, unqualified. Importing the same module twice
 is harmless. If two imported modules declare the same public name and the program uses it, the use is ambiguous
@@ -92,10 +94,10 @@ from std.error.failure import Error as Problem, error_new as problem;
 declarations of one name from different modules can be used side by side. The rename works for every kind of
 declaration, types included (`Problem` above is a type). The name before `as` is checked as any listed name is
 (`SULTANC-NAME-UNKNOWN`, `SULTANC-IMPORT-AMBIGUOUS`); the local name is only a binding and creates no new symbol.
-The parser records the local name beside each listed name (`compiler/frontend/ast/unit.sn`), the module graph
-carries it on the import edge (`اسم_استيراد_انتقائي.المحلية`, `compiler/frontend/names/modules.sn`), and name
+The parser records the local name beside each listed name (`compiler/sultanc_ast/src/unit.sn`), the module graph
+carries it on the import edge (`اسم_استيراد_انتقائي.المحلية`, `compiler/sultanc_middle/src/names/modules.sn`), and name
 resolution matches an occurrence against the local name and looks up the selected one
-(`compiler/frontend/names/name_resolution.sn`). Tests: `tests/{ar,en}/compiler/semantic/selective_imports/rename.sn`,
+(`compiler/sultanc_resolve/src/name_resolution.sn`). Tests: `tests/{ar,en}/compiler/semantic/selective_imports/rename.sn`,
 `reject_renamed_original.sn` and `reject_rename_unknown.sn`.
 
 ### Aliased import
@@ -118,7 +120,7 @@ the same name are used together.
 A qualified name also names a type in a type position: `failure.Error` in `let e: failure.Error = …;`, behind a
 reference (`&failure.Error`), as a vector element or a return type. Name binding resolves `alias.T` as it resolves
 `alias.f` in an expression, with the type namespace, and type resolution reads it as the named type `T`
-(`compiler/frontend/names/semantic_pipeline.sn`, `اربط_إسقاط_نوع`; `compiler/frontend/types/type_resolution.sn`).
+(`compiler/sultanc_resolve/src/semantic_pipeline.sn`, `اربط_إسقاط_نوع`; `compiler/sultanc_typeck/src/type_resolution.sn`).
 Tests: `tests/{ar,en}/compiler/semantic/import_alias/type_position.sn` and `reject_type_unknown.sn`.
 
 ### C headers and sources
@@ -222,7 +224,7 @@ With this manifest, the module `src/shapes/area.sn` of the package is imported a
 |---|---|
 | `SULTANC-MODULE-NOT-FOUND` | No source exists for the selected root and path. |
 | `SULTANC-MODULE-INVALID-LOGICAL-PATH` | A component of a source path is not a valid module name. |
-| `SULTANC-IMPORT-INVALID-REFERENCE` | The import has the wrong shape, such as a single-component path. |
+| `SULTANC-IMPORT-INVALID-REFERENCE` | The import has the wrong shape, such as a single-component path that names no package's root module. |
 | `SULTANC-IMPORT-CYCLE` | Modules import each other in a cycle. |
 | `SULTANC-IMPORT-AMBIGUOUS` | Two imports provide the same name, or a selective import matches several modules. |
 | `SULTANC-NAME-UNKNOWN` | A selected name does not exist in the imported scope. |
@@ -245,7 +247,6 @@ and repeated bindings are rejected. Builds use it to select compiler-build capab
 
 - A qualified type name takes no type arguments: `alias.Stack<int>` is not accepted. Import a generic type with a
   selective import (renamed if needed) to apply arguments to it.
-- A single-component named import is rejected.
 
 ## See also
 

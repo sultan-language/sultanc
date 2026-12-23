@@ -1,7 +1,7 @@
 // typedef وحدود <stdint.h> في وحدة خاصة بها. تصرح ترويسات النظام في
 // main.sn بـ int32_t أيضا (عبر bits/stdint-intn.h في glibc)، وتكتب أولا:
 // فتترك وحدة stdint.h مثل هذا التصريح لوحدتها وتستوردها
-// (compiler/jisr/shared.sn). وهذه الوحدة لا تستورد إلا stdint.h وترى
+// (compiler/sultanc_jisr/src/units/shared.sn). وهذه الوحدة لا تستورد إلا stdint.h وترى
 // int32_t مع ذلك: أسماء وحدة سي تشمل ما تأخذه من وحدة سي أخرى.
 استورد "stdint.h";
 

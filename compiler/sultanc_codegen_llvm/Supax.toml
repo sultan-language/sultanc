@@ -1,0 +1,17 @@
+[package]
+name = "sultanc_codegen_llvm"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_abi = { path = "../sultanc_abi" }
+sultanc_apfloat = { path = "../sultanc_apfloat" }
+sultanc_codegen_ssa = { path = "../sultanc_codegen_ssa" }
+sultanc_errors = { path = "../sultanc_errors" }
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_msir_dataflow = { path = "../sultanc_msir_dataflow" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }
+sultanc_target = { path = "../sultanc_target" }

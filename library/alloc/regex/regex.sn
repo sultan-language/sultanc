@@ -1,6 +1,0 @@
-// The root file of library/alloc/regex: the Arabic spellings of its modules
-// (docs/en/reference/modules-and-imports.md, "Module spellings"). Regular
-// expressions need the heap but not the operating system, so they are
-// alloc's; std re-exports this folder at std.regex.
-
-module pattern { ar: نمط };

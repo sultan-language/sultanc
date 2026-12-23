@@ -3,9 +3,9 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_runtime_failures.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.runtime.failure_identity;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_runtime.failure_identity;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 عرف نفس_النص(الفعلي: نص, المتوقع: نص): منطقي {
     أرجع نصان_متساويان(&الفعلي, &المتوقع);

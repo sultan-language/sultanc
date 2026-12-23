@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/split_block_layout.sn
-// ترتيب الكتل بعد أن يقسم خفضٌ كتلةً (compiler/msir/codegen/runtime_checks.sn
+// ترتيب الكتل بعد أن يقسم خفض كتلة (compiler/sultanc_msir_transform/src/lowering/runtime_checks.sn
 // رتب_كتل_فحص): تُرتَّب تتمات الكتلة المقسومة بالترتيب البعدي المعكوس
 // لمسارها، فتتبع الكتلة التي تحمل بقية الكتلة المقسومة المسار السريع لكل
 // إلحاق فيها. وإلحاقان في كتلة حلقة واحدة، وثالث خلف فرع، ونمو يتجاوز سعات

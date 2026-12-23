@@ -107,10 +107,10 @@
 
 عام عرف اختبر_البنية(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن ملفات_المصدر: متجه نص = [
-        «compiler/source/span.sn»,
-        «compiler/source/source_file.sn»,
-        «compiler/source/source_map.sn»,
-        «compiler/source/provenance.sn»
+        «compiler/sultanc_span/src/span.sn»,
+        «compiler/sultanc_span/src/source_map/source_file.sn»,
+        «compiler/sultanc_span/src/source_map/source_map.sn»,
+        «compiler/sultanc_span/src/source_map/provenance.sn»
     ];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(ملفات_المصدر) مثل طبيعي)) {
@@ -121,14 +121,16 @@
     }
 
     ليكن جذر_مترجم: نص = «compiler»;
-    ليكن ملكية_قديمة: نص = «compiler.frontend.source.»;
-    ليكن اسم_ملكية: نص = «لا استيراد لمالك المصدر المتقاعد»;
+    // The compiler is packages (compiler/*/Supax.toml): no module of it is named by the
+    // folders it had before.
+    ليكن ملكية_قديمة: نص = «استورد compiler.»;
+    ليكن اسم_ملكية: نص = «المترجم يستورد بأسماء حزمه»;
     امنع_استيراد_من_شجرة(الملخص, &جذر_مترجم, &ملكية_قديمة, &اسم_ملكية);
 
     // std.error is the program error contract, not a second diagnostic
     // system: no compiler module (iSpeak, diagnostics) and no SULTANC- codes.
     ليكن جذر_أخطاء_المكتبة: نص = «library/std/error»;
-    ليكن وحدة_مترجم: نص = «compiler.»;
+    ليكن وحدة_مترجم: نص = «استورد sultanc_»;
     ليكن مسار_مترجم: نص = «compiler/»;
     ليكن رمز_تشخيص: نص = «SULTANC-»;
     ليكن اسم_أخطاء1: نص = «std.error لا يستورد وحدات المترجم»;
@@ -146,18 +148,18 @@
     امنع_استيراد_من_شجرة(الملخص, &جذر_أخطاء_التخصيص, &مسار_مترجم, &اسم_أخطاء5);
     امنع_استيراد_من_شجرة(الملخص, &جذر_أخطاء_التخصيص, &رمز_تشخيص, &اسم_أخطاء6);
 
-    ليكن سجل: نص = «compiler/diagnostics/registry.sn»;
-    ليكن هوية: نص = «compiler/diagnostics/identity.sn»;
-    ليكن مخطط: نص = «compiler/diagnostics/schema.sn»;
-    ليكن سجل_تشخيص: نص = «compiler/diagnostics/record.sn»;
-    ليكن بناء: نص = «compiler/diagnostics/builder.sn»;
-    ليكن محرك: نص = «compiler/diagnostics/engine.sn»;
+    ليكن سجل: نص = «compiler/sultanc_error_codes/src/registry.sn»;
+    ليكن هوية: نص = «compiler/sultanc_error_codes/src/identity.sn»;
+    ليكن مخطط: نص = «compiler/sultanc_error_codes/src/schema.sn»;
+    ليكن سجل_تشخيص: نص = «compiler/sultanc_errors/src/record.sn»;
+    ليكن بناء: نص = «compiler/sultanc_errors/src/builder.sn»;
+    ليكن محرك: نص = «compiler/sultanc_errors/src/engine.sn»;
     // Wording is owned by iSpeak: Arabic words in its locale, explanations in its API.
-    ليكن توطين: نص = «compiler/ispeak/locales/ar/errors.sn»;
-    ليكن رسالة: نص = «compiler/diagnostics/message.sn»;
-    ليكن شرح: نص = «compiler/ispeak/ispeak.sn»;
-    ليكن طرفية: نص = «compiler/diagnostics/output/terminal.sn»;
-    ليكن جيسون: نص = «compiler/diagnostics/output/json.sn»;
+    ليكن توطين: نص = «compiler/sultanc_error_messages/src/locales/ar/errors.sn»;
+    ليكن رسالة: نص = «compiler/sultanc_errors/src/message.sn»;
+    ليكن شرح: نص = «compiler/sultanc_error_messages/src/ispeak.sn»;
+    ليكن طرفية: نص = «compiler/sultanc_errors/src/output/terminal.sn»;
+    ليكن جيسون: نص = «compiler/sultanc_errors/src/output/json.sn»;
 
     ليكن أ: نص = «هوية التشخيص»;
     ليكن ب: نص = «مخطط التشخيص»;
@@ -198,10 +200,10 @@
     ليكن ع: نص = «std يملك تركيب قراءة السطر»;
     اطلب_علامة(الملخص, &قراءة_سطر, «اقرأ_دخلا_قياسيا_للنظام(», &ع);
 
-    ليكن تعريف_الوحدات: نص = «compiler/frontend/module_loading/module_metadata.sn»;
+    ليكن تعريف_الوحدات: نص = «compiler/sultanc_metadata/src/loader/module_metadata.sn»;
     ليكن ف1: نص = «Module يسجل أسماء الحزم المعلنة»;
     اطلب_علامة(الملخص, &تعريف_الوحدات, «سجل_اسم_حزمة_معلن», &ف1);
-    ليكن سجل_البدائيات: نص = «compiler/frontend/names/primitive_registry.sn»;
+    ليكن سجل_البدائيات: نص = «compiler/sultanc_middle/src/names/primitive_registry.sn»;
     ليكن ص: نص = «Frontend Names يحدد إتاحة البدائي المباشر»;
     اطلب_علامة(الملخص, &سجل_البدائيات, «بدائي_مباشر_مصدريا», &ص);
     ليكن ق: نص = «لا امتياز std حسب بادئة مسار»;
@@ -224,7 +226,7 @@
         سجل_فشل(الملخص, &اسم_لغات_المشغل, &سبب_لغات);
     };
 
-    ليكن اسم_تخطيط: نص = «tests يملك ar و en و runner فقط في الجذر»;
+    ليكن اسم_تخطيط: نص = «tests يملك ar و en و runner وملف الحزمة فقط في الجذر»;
     ليكن جذر_الاختبارات: نص = «tests»;
     طابق اقرأ_مدخلات_الدليل(&جذر_الاختبارات) مع
     | نتيجة.فشل(_) -> {
@@ -238,10 +240,11 @@
             ليكن عربي: نص = «ar»;
             ليكن إنجليزي: نص = «en»;
             ليكن المشغل: نص = «runner»;
-            إذا ((!نصان_متساويان(&المداخل[ف2].الاسم, &عربي)) && (!نصان_متساويان(&المداخل[ف2].الاسم, &إنجليزي)) && (!نصان_متساويان(&المداخل[ف2].الاسم, &المشغل))) { صالح := خطأ; };
+            ليكن الحزمة: نص = «Supax.toml»;
+            إذا ((!نصان_متساويان(&المداخل[ف2].الاسم, &عربي)) && (!نصان_متساويان(&المداخل[ف2].الاسم, &إنجليزي)) && (!نصان_متساويان(&المداخل[ف2].الاسم, &المشغل)) && (!نصان_متساويان(&المداخل[ف2].الاسم, &الحزمة))) { صالح := خطأ; };
             ف2 := ف2 + 1;
         }
         إذا (صالح) { سجل_نجاح(الملخص, &اسم_تخطيط); }
-        وإلا { ليكن سبب: نص = «يوجد عنصر خارج tests/ar أو tests/en أو tests/runner»; سجل_فشل(الملخص, &اسم_تخطيط, &سبب); };
+        وإلا { ليكن سبب: نص = «يوجد عنصر خارج tests/ar أو tests/en أو tests/runner أو tests/Supax.toml»; سجل_فشل(الملخص, &اسم_تخطيط, &سبب); };
     };
 }

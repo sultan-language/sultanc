@@ -118,7 +118,7 @@ or modules of other tests.
 | `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted; several are separated by spaces (`NAME=value OTHER=value`) |
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
-| `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example |
+| `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example. A test that imports the compiler's modules (`compiler.…`) and names none has `build/packages/package-graph.toml`, the compiler's |
 | `// تكوين: --cfg feature="x"` | configuration options (`--cfg`, `--check-cfg`), separated by spaces, given to every compiler command the test runs; the pair step builds the twin with the twin's own header, so each names its options in its own language. See the conditional compilation reference |
 | `// مهلة: N` | the test's own limit in seconds for its program's run and its interpretations, when longer than `SULTANC_TEST_TIMEOUT` (300 by default): for a test slow by design, such as one that runs the compiler's analysis many times in the interpreter |
 | `// تفاضلي: نعم` | on a differential test, also compare standard error between native and interpreted runs |
@@ -230,7 +230,7 @@ Besides the discovered tests, the runner has its own suites (`tests/runner/suite
 - malformed-source robustness, including structured mutations, deep nesting, and the allocator's traps
   on bad releases;
 - ELF and Mach-O structural checks, relocations, determinism and Darwin code-signature verification;
-- network and TLS qualification programs, and a live HTTP/2 check;
+- network qualification programs;
 - resident-set-size regression checks and optional self-host convergence.
 
 ## Modules
@@ -266,8 +266,8 @@ A pull request and a push to `main` run only what their changes reach; the full 
 the same pipelines and jobs, all of them. The pipelines: those of the components a changed path belongs to
 (`COMPONENTS`: macOS, Windows, arm64, the LLVM provider, the build), and native linux-x86_64 for any other path.
 The tests: the modules the paths reach, in the roots they reach (`TEST_TRIGGERS`): for example
-`compiler/frontend/types/compile_time/` reaches language, stdlib, compiler and diagnostics in both roots,
-`compiler/interpreter/` every module in the Interpreter root only, `compiler/backend/architectures/` the
+`compiler/sultanc_const_eval/` reaches language, stdlib, compiler and diagnostics in both roots,
+`compiler/sultanc_interpreter/` every module in the Interpreter root only, `compiler/sultanc_codegen_native/` the
 code-generation modules in the Compiler root only, and a test file its own module. An unknown change list, a
 path no rule names, or shared infrastructure (the runner, the build driver, `bootstrap-wasm/`, MSIR lowering,
 `library/core/`) runs every module in both roots; a change of CI definitions (`.github/`) builds without tests,
@@ -319,7 +319,7 @@ These are skipped unless the environment variable is set to `1`.
 - `SULTANC_TEST_ALLOCATIONS`: on macOS, exact high-water allocation reports through `malloc_history`
   and `vmmap`. Only system inspection tools are used; the orchestration, thresholds, parsing and
   reporting are SultanC code.
-- `SULTANC_TEST_CONVERGENCE`: the self-host fixpoint: the compiler under test (S2) builds S3, and S3 must equal S2 byte for byte.
+- `SULTANC_TEST_CONVERGENCE`: the self-host fixpoint: the compiler under test (S2) builds S3, S3 builds S4 when it differs from S2, and the last two must be equal byte for byte ([The fixpoint](../internals/bootstrap.md#the-fixpoint)).
 
 ## Other test tools
 

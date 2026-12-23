@@ -5,16 +5,16 @@
 import std.text.search;
 import std.text.from_bytes;
 import std.io.print;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.record;
-import compiler.diagnostics.schema;
-import compiler.diagnostics.message;
-import compiler.interpreter.runtime_failures;
-import compiler.interpreter.diagnostic_translation;
-import compiler.msir.intermediate_representation.value;
-import compiler.msir.intermediate_representation.debug_information_metadata;
-import compiler.source.source_map;
-import compiler.source.provenance;
+import sultanc_error_codes.identity;
+import sultanc_errors.record;
+import sultanc_error_codes.schema;
+import sultanc_errors.message;
+import sultanc_interpreter.runtime_failures;
+import sultanc_interpreter.diagnostic_translation;
+import sultanc_middle.msir.value;
+import sultanc_middle.msir.debug_information_metadata;
+import sultanc_span.source_map.source_map;
+import sultanc_span.source_map.provenance;
 
 // An external function the interpreter cannot call is reported under
 // SULTANC-INTERPRETER-UNSUPPORTED-EXTERNAL-CALL and named by its symbol in

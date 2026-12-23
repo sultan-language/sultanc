@@ -1,0 +1,61 @@
+استورد sultanc_codegen_llvm.lowering.model;
+استورد sultanc_abi.queries.selection_query_context;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.layout.layout_model;
+استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.debug_information_metadata;
+استورد sultanc_middle.msir.value;
+استورد sultanc_span.source_map.source_map;
+استورد sultanc_span.source_map.provenance;
+استورد المكتبة.نصوص.من_بايتات;
+
+// LLVM provider inclusion boundary of a compiler built WITHOUT LLVM.
+//
+// This file is never imported by name. A build that produces a Native-only
+// compiler binds the logical module sultanc_codegen_llvm.llvm_codegen
+// to this source:
+//
+//   sultanc --module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn ...
+//
+// It declares exactly the entry points of the included boundary
+// (llvm_codegen.sn) and imports no LLVM provider implementation, no LLVM C
+// API binding and no host-LLVM discovery, so the produced compiler references
+// no libLLVM symbol and needs no libLLVM to link or run. The model module is
+// shared data (types and failure kinds) with no C API call.
+//
+// The Driver asks مزود_إل_إل_في_إم_مضمن before it dispatches to LLVM and
+// reports SULTANC-BACKEND-UNAVAILABLE for an LLVM request; the entry below
+// answers the same failure if it is ever reached, so no request silently
+// falls back to the native backend.
+
+// The produced compiler does not contain the LLVM provider.
+عام عرف مزود_إل_إل_في_إم_مضمن(): منطقي {
+    أرجع خطأ;
+}
+
+// A compiler without the LLVM provider links no libLLVM, so its host has no
+// libLLVM location to record: a link that needs the LLVM C API must name the
+// target's libLLVM explicitly (sultanc_link/src/dependency/llvm.sn).
+عام عرف موقع_مكتبة_إل_إل_في_إم_المضيف(): اختياري متجه ط8 {
+    أرجع اختياري.لا_شيء();
+}
+
+عام عرف ولد_مخرج_بمزود_إل_إل_في_إم(
+    المسير: &سياق_مستهلك_مسير,
+    حقائق_الخلفية: &سياق_استعلام_اختيار_خلفية,
+    المصادر: &متغير خريطة_مصادر,
+    الأصول: &سجل_أصول_مصدر,
+    التصحيح: &بيانات_تصحيح_مسير,
+    الهدف: &واصف_هدف,
+    سجل_التخطيط: &متغير سجل_تخطيط,
+    دالة_الدخول: &اختياري معرف_دالة_مسير,
+    المستوى: مستوى_تحسين_مزود_إل_إل_في_إم,
+    سياسة_التموضع: سياسة_تموضع_شفرة_إل_إل_في_إم,
+    احتفظ_بنص_الوحدة: منطقي,
+    بدء_عملية_ذاتي: منطقي,
+    // Target assembly text instead of an object (--emit=asm).
+    فرض_التجميع: منطقي
+): نتيجة_مزود_إل_إل_في_إم {
+    ليكن الرسالة: متجه ط8 = بايتات_من_نص(«the LLVM backend is not included in this compiler»);
+    أرجع نتيجة_مزود_إل_إل_في_إم.خطأ(فشل_مزود_إل_إل_في_إم.خلفية_هدف_غير_متاحة(الرسالة));
+}

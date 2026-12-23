@@ -1,0 +1,24 @@
+// A module of generator_visibility.sn: a derive and an attribute generator
+// that read whether the declaration is public.
+import std.text.search;
+from std.meta.syntax import item, tokens, ident, diagnostic;
+
+def written_public(input: &item): int {
+    if (starts_with(&input.tokens().text(), &"public ")) { return 1; };
+    return 0;
+}
+
+@@generator(derive, "Visibility")
+public def derive_visibility(input: &item): result tokens, diagnostic {
+    let name: ident = input.name().with_suffix("_visibility");
+    let n: int = written_public(input);
+    return result.ok(quote { def $name(): int { return $n; } });
+}
+
+@@generator(attribute, "visibility")
+public def attribute_visibility(arguments: &tokens, input: &item): result tokens, diagnostic {
+    let name: ident = input.name().with_suffix("_visibility");
+    let n: int = written_public(input);
+    let body: tokens = input.tokens();
+    return result.ok(quote { $body def $name(): int { return $n; } });
+}

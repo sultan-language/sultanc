@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/append_slot_no_capture.sn
-// Capture tracking (compiler/msir/analysis/alias_analysis.sn
+// Capture tracking (compiler/sultanc_msir_dataflow/src/alias_analysis.sn
 // بدائي_في_مكان_لا_يلتقط_مسير): appending to a vector, reserving room in it
 // or appending a range to it keeps no address of its header, so the vector
 // stays in a slot no other address reaches, and a later loop reads its

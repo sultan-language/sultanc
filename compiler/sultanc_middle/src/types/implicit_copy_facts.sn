@@ -1,0 +1,44 @@
+استورد sultanc_span.span;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_span.names.identifiers;
+
+// A copy the migration reports: the read (or the `clone(&x)` call) at
+// النطاق, why (السبب: 0 a copy, derive.implicit-copy; 1 a clone of a type
+// without Clone, derive.implicit-clone), the type the message names (a
+// named type; for a clone of a type parameter, the parameter's Type, with
+// the parameter المعامل whose bound the fix adds), and the declarations the
+// fix derives the trait for: العدد entries of the list of required derives
+// from البداية (أنواع_اشتقاق_مطلوبة), all of them the program's own and
+// derivable when آلي.
+@@اشتق(نسخ، استنساخ)
+عام بنية نسخ_ضمني {
+    النطاق: نطاق,
+    السبب: ط8,
+    النوع: معرف_نوع,
+    المعامل: اختياري معرف_رمز,
+    البداية: طبيعي,
+    العدد: طبيعي,
+    آلي: منطقي,
+    // For a copy (سبب_نسخ_ضمني), what moving the value would break
+    // (نقل_ضمني): the local moved and the read after the move.
+    النقل: اختياري نقل_ضمني
+}
+
+// What a read that moves a value of a type that is not Copy breaks: a later
+// read of the same local (الصنف 0, at الاستعمال), its read on the loop's next
+// iteration (1, at the read itself), or a place nothing can be moved out of
+// (2: an element, a value through a reference, a module value).
+@@اشتق(نسخ، استنساخ)
+عام بنية نقل_ضمني {
+    الصنف: ط8,
+    الرمز: اختياري معرف_رمز,
+    الاستعمال: اختياري نطاق
+}
+
+// A declaration a fix derives the trait for: its Type, and whether it has
+// `Clone` already (a derive of `Copy` then adds `Copy` alone).
+@@اشتق(نسخ، استنساخ)
+عام بنية نوع_اشتقاق_مطلوب {
+    النوع: معرف_نوع,
+    له_استنساخ: منطقي
+}

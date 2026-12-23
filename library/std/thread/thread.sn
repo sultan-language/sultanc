@@ -64,15 +64,16 @@ module local { ar: محلي };
 // thread has its own alternate signal stack, on which std's stack-overflow
 // report runs (os.signal_stack: once the report is installed).
 عرف لا_عمل_خيط(): فراغ { }
-عرف شغل_عمل_الخيط(_الخلية: &صندوق متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المؤشر: *متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المنتهي: &مشترك<ذرة_ط32>): فراغ {
-    ليكن مكدس_الإشارات: ط64 = ابدأ_مكدس_إشارات_الخيط();
-    // The last assignment drops the closure's captures here, before the
-    // finished flag; nothing reads the no-op closure it leaves.
-    @@اسمح(إسنادات_غير_مستعملة)
+// Its return drops the closure, so the captures are released before the
+// finished flag is set.
+عرف خذ_العمل_ونفذه(المؤشر: *متغير دالة(): فراغ + قابل_للاستدعاء_مرة): فراغ {
     ليكن العمل: متغير دالة(): فراغ + قابل_للاستدعاء_مرة = لا_عمل_خيط;
     خطر { بدّل((*المؤشر), العمل); }
     العمل();
-    العمل := لا_عمل_خيط;
+}
+عرف شغل_عمل_الخيط(_الخلية: &صندوق متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المؤشر: *متغير دالة(): فراغ + قابل_للاستدعاء_مرة, المنتهي: &مشترك<ذرة_ط32>): فراغ {
+    ليكن مكدس_الإشارات: ط64 = ابدأ_مكدس_إشارات_الخيط();
+    خذ_العمل_ونفذه(المؤشر);
     اخزن_ط32(اقرأ_مشترك(المنتهي), 1 مثل ط32, ترتيب_ذاكرة.إطلاق());
     شغل_خطاف_نهاية_الخيط();
     أنه_مكدس_إشارات_الخيط(مكدس_الإشارات);
@@ -245,7 +246,7 @@ module local { ar: محلي };
 // that the closure did not join. A thread spawned in a scope may therefore
 // borrow what lives outside the scope call: its closure is `Send` and need not
 // be `Detached`, and the ownership analysis holds every borrow it captures to
-// the end of the scope call (msir/codegen/ownership_markers.sn). Neither the
+// the end of the scope call (sultanc_msir_build/src/scope/ownership_markers.sn). Neither the
 // scope handle nor a scoped handle leaves the call
 // (SULTANC-THREAD-SCOPE-ESCAPE). Without threads (WASI) a spawn runs its
 // closure at once.

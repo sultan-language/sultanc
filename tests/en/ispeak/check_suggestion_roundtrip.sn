@@ -5,29 +5,51 @@
 import std.text.compare;
 import std.text.from_bytes;
 import std.io.print;
-import std.fs.temporary;
 import std.fs.write_file;
-import std.fs.walk;
-import compiler.driver.source_inputs;
-import compiler.driver.ownership_diagnostics;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.cancellation;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.diagnostics.registry;
-import compiler.diagnostics.record;
-import compiler.diagnostics.engine;
-import compiler.diagnostics.schema;
-import compiler.diagnostics.suggestions;
+import std.fs.mutation;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.session.ownership_diagnostics;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_span.cancellation;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_error_codes.registry;
+import sultanc_errors.record;
+import sultanc_errors.engine;
+import sultanc_error_codes.schema;
+import sultanc_errors.suggestions;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
+import std.fs.path;
 
-// The structured suggestions an editor reads (diagnostics/suggestions.sn):
+// The structured suggestions an editor reads (sultanc_errors/src/suggestions.sn):
 // each case is compiled by the frontend the LSP server uses, the diagnostic
 // must carry a suggestion of the expected kind and applicability, worded in
 // both languages; a machine-applicable suggestion is applied to the file,
 // which then compiles without an error. Positions are checked as byte
 // offsets and as LSP positions (UTF-16), on a line with a character outside
 // the Basic Multilingual Plane.
+
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
 
 def fail(code: int, text: string): int {
     let a: result int, int = اطبع_خطأ(text);
@@ -163,7 +185,7 @@ def check_case(dir: &string, name: string, source: string, code: string, kind: s
 def main(): int {
     let prefix: string = "sultanc-suggest-";
     let dir: mutable string;
-    match أنشئ_دليلا_مؤقتا(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(made) -> { dir := made; };
     let r: mutable int;

@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // نظير: tests/ar/stdlib/behavior/process_command.sn
 // std.process.command: arguments, an added environment variable, a working
-// directory, input bytes, captured output and error, the exit status, a
+// directory, input written through a piped stdin, captured output and error, the exit status, a
 // null stream and a failed start.
 import std.process.command;
 import std.process.child;
@@ -18,8 +18,6 @@ def main(): int {
     let cmd: mutable command = new_command(&shell);
     let script: vector string = ["-c", "echo out; echo err >&2; cat; pwd; echo $SULTANC_TEST_VAR; exit 3"];
     command_args(&mutable cmd, &script);
-    let input: vector u8 = [104, 105, 10];
-    command_input(&mutable cmd, &input);
     let dir: string = "/";
     command_current_dir(&mutable cmd, &dir);
     let name: string = "SULTANC_TEST_VAR";
@@ -27,7 +25,18 @@ def main(): int {
     match command_env(&mutable cmd, &name, &value) with
     | result.err(_) -> { return 1; }
     | result.ok(_) -> {};
-    match command_output_of(&cmd) with
+    command_stdin(&mutable cmd, stdio.piped());
+    command_stdout(&mutable cmd, stdio.piped());
+    command_stderr(&mutable cmd, stdio.piped());
+    let started: mutable command_child;
+    match command_spawn(&cmd) with
+    | result.err(_) -> { return 2; }
+    | result.ok(child) -> { started := child; };
+    let input: vector u8 = [104, 105, 10];
+    match child_write_stdin(&mutable started, &input) with
+    | result.err(_) -> { return 11; }
+    | result.ok(_) -> {};
+    match child_wait_with_output(started) with
     | result.err(_) -> { return 2; }
     | result.ok(output) -> {
         let out: string = from_bytes(&output.الخرج);

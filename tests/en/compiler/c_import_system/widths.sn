@@ -1,7 +1,7 @@
 // <stdint.h>'s typedefs and limits, in a module of their own. main.sn's
 // system headers declare int32_t too (through bits/stdint-intn.h on
 // glibc), and they are written first: stdint.h's module leaves such a
-// declaration to theirs and imports it (compiler/jisr/shared.sn). This
+// declaration to theirs and imports it (compiler/sultanc_jisr/src/units/shared.sn). This
 // module imports only stdint.h and still sees int32_t: a C module's names
 // include those it takes from another C module.
 import "stdint.h";

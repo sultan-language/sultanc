@@ -8,7 +8,7 @@
 // gives every thread its own `counter`, made from the initializer the first
 // time that thread reaches it. The name is a key: a value of a type the
 // compiler generates, which implements `مفتاح_محلي<ق>` (`local_key<T>`) below
-// (frontend/annotations/thread_local.sn). The key's storage is two
+// (sultanc_expand/src/builtin/thread_local.sn). The key's storage is two
 // thread-local module variables, a state word and a vector holding the value
 // in its one element, which the compiler places in the thread's own storage
 // block (docs/en/internals/thread-local-storage.md). Every thread starts

@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/macros/entry_result_in_macro_module.sn
+// A module that calls a macro is completed after its imports, and the import
+// the expansion of an entry returning a result adds is loaded then.
+import std.error.failure;
+
+macro twice {
+    ($x: expr) -> { $x + $x };
+}
+
+def main(): result int, Error {
+    return result.ok(twice!(21));
+}

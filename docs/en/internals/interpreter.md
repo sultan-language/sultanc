@@ -6,7 +6,7 @@
 The interpreter executes the same verified MSIR that the Native and LLVM backends compile, including
 the same std sources: there is no interpreter-only std and no forked std path. This page explains the
 interpreter's design, its memory model and its bridges to the host, and is written for compiler
-contributors. The sources are in `compiler/interpreter/`.
+contributors. The sources are in `compiler/sultanc_interpreter/`.
 
 The interpreter has one entry, the process's memory and one loop, as established interpreters keep
 the run of a program apart from the loop that executes it. `run` executes the program's LLVM form on
@@ -46,7 +46,7 @@ established interpreter's assembler builds a function's code object from its ins
 code, the registers a frame of it needs, the bytes of local memory its frames take, its parameters'
 registers, and one line-information record per MSIR instruction (its function, block, instruction,
 debug location and source origin), which a failure is reported at. What each operation and primitive
-computes is the LLVM provider's lowering of it (`backend/provider/llvm/lowering.sn`), which the
+computes is the LLVM provider's lowering of it (`sultanc_codegen_llvm/src/lowering/lowering.sn`), which the
 assembler follows operation by operation.
 
 **Register form.** An instruction names its operands as registers of the frame (`ADD A B C` is
@@ -94,7 +94,7 @@ count 2^62 and destructor; a table's destructor, size, alignment and methods). A
 closure environment whose word 0 holds its function's handle (a tagged function number) where native
 code holds a code address. External data the program declares is the host's, found by its loader; the
 startup globals (`sultanc.bootstrap.argc/argv/envp`) are set as the native entry sets them
-(`backend/provider/llvm/entry.sn`), and on Windows the command line std reads through
+(`sultanc_codegen_llvm/src/back/entry.sn`), and on Windows the command line std reads through
 `GetCommandLineW` and `CommandLineToArgvW` is the program's own.
 
 ### The loop
@@ -137,10 +137,13 @@ and the host thread's entry binds it and runs the loop:
   cells, so the kernel writes and clears the program's tid cell and join works unchanged), whose child
   runs the loop;
 - on macOS and Windows, libpthread or kernel32 start it from the C entry the program made of a closure:
-  the foreign call that passes that entry gets a host C entry in its place.
+  the foreign call that passes that entry gets a host C entry in its place. Windows commits a thread's stack
+  one guard page at a time, so the host entry first reads the stack's pages in order down to the frames'
+  local memory, as the prologue of a function with a large frame does (`memory/host.sn`,
+  `ثبت_صفحات_مكدس_مضيف`).
 
 A trap on a program thread ends the process with status 101, writing the failure as the driver writes
-a main-thread one. std.async's tasks are contexts of the thread: the context switch sets the running
+a main-thread one. The async package's tasks are contexts of the thread: the context switch sets the running
 context aside under a token and continues in another, as a coroutine has a stack of frames of its own.
 
 ### C functions

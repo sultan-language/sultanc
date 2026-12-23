@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/compiler/c_import_macros/main.sn
-// Jisr's preprocessor (compiler/jisr/preprocessor.sn): an
+// Jisr's preprocessor (compiler/sultanc_jisr/src/preprocessor/preprocessor.sn): an
 // object-like macro becomes a constant when its full expansion is an integer
 // constant expression (typed as C types it), a floating literal or a string
 // literal. Function-like macros expand inside them, with # and ##,

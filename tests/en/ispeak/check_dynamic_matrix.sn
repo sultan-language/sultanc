@@ -4,10 +4,10 @@
 // نظير: tests/ar/ispeak/check_dynamic_matrix.sn
 import std.text.search;
 import std.text.from_bytes;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Every one of the 1060 active identities must preserve each of the 22
 // named context facts in both languages, without falling back to fixed text.

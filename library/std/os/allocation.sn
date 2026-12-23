@@ -7,10 +7,10 @@
 // std.os.allocation_cache.
 //
 // These are the compiler's three storage services (see
-// compiler/runtime/service_identity.sn) on every target where std has a page
+// compiler/sultanc_runtime/src/services/service_identity.sn) on every target where std has a page
 // source. No C allocator is used anywhere: MSIR lowering binds the public
 // functions below by their canonical names as the program's allocation
-// providers (compiler/runtime/primitive_runtime_abi.sn), every backend calls
+// providers (compiler/sultanc_runtime/src/primitives/primitive_runtime_abi.sn), every backend calls
 // them directly, and the driver loads this module for each compilation that
 // generates code for such a target (runtime_symbol_query_context.sn,
 // مزود_خدمات_ذاكرة_للهدف, owns the target list; it must match the `@@cfg` attributes here).
@@ -582,7 +582,7 @@
 }
 
 // The allocation entry points the backends call take and return
-// pointer-width integers (backend/provider/llvm/runtime.sn).
+// pointer-width integers (sultanc_codegen_llvm/src/freestanding/runtime.sn).
 // std.thread sets this before the first thread exists, so every allocation
 // after a spawn locks on every thread; nothing clears it.
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
@@ -774,7 +774,7 @@
     إذا (القيمة > 0) { اكتب_كلمة_مخصص(العنوان, القيمة - 1); };
 }
 
-// The entry points the compiler binds (compiler/runtime/
+// The entry points the compiler binds (compiler/sultanc_runtime/
 // primitive_runtime_abi.sn): through os/allocation_cache.sn, which finds
 // the running thread's cache; the plain ones below lock every call.
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
@@ -1007,6 +1007,8 @@
 // starts, the thread stores it as its first act, and after join the
 // blocks it cached and the block itself go back to the heap.
 @@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
+استورد نظام_التشغيل.منصات.ويندوز.وين32.أخطاء;
+@@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
 خارجي «kernel32.dll» عرف TlsAlloc(): ط32;
 @@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
 خارجي «kernel32.dll» عرف TlsGetValue(الفهرس: ط32): ط64;
@@ -1022,7 +1024,13 @@
 عرف مخبأ_خيط_خارج_الخانات(): ط64 {
     خطر { إذا (فهرس_مخبأ_الخيط_ويندوز == 0 || فهرس_مخبأ_الخيط_ويندوز == 0x100000000) { أرجع 0; } };
     ليكن المخبأ: متغير ط64 = 0;
+    // TlsGetValue clears the thread's last error when it succeeds, and an
+    // allocation may run between a failed call and its GetLastError (a value
+    // dropped there, the interpreter's own work between two instructions):
+    // a heap's lookup saves and restores it (MSDN, TlsGetValue, Remarks).
+    ليكن الخطأ_الأخير: ط32 = GetLastError();
     خطر { المخبأ := TlsGetValue((فهرس_مخبأ_الخيط_ويندوز - 1) مثل ط32); }
+    SetLastError(الخطأ_الأخير);
     إذا (المخبأ == 0 || اقرأ_كلمة_مخصص(المخبأ + 32) != 0) { أرجع 0; };
     أرجع المخبأ;
 }

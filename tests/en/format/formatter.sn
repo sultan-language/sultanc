@@ -4,14 +4,18 @@
 // نظير: tests/ar/format/formatter.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.format.format;
-import compiler.format.edits;
-import std.fs.temporary;
+import sultanc_format.format;
+import sultanc_format.edits;
 import std.fs.write_file;
 import std.fs.path;
-import std.fs.walk;
+import std.fs.mutation;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
 
-// The canonical formatter (compiler/format): layout, comments in every
+// The canonical formatter (compiler/sultanc_format): layout, comments in every
 // position, Arabic and mixed-direction text, both keyword languages,
 // idempotence, edits and range edits, and rejection of sources that do not
 // lex or parse. Each case is checked three ways: the input formats to the
@@ -79,6 +83,23 @@ def rejected(input: string): bool {
     match تعديلات_تنسيق_نص(&name, &input) with
     | نتيجة_تعديلات_تنسيق.تعديلات(_) -> { return false; }
     | نتيجة_تعديلات_تنسيق.مرفوضة(diagnostics) -> { return length(diagnostics.التشخيصات) > 0; };
+}
+
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
 }
 
 def main(): int {
@@ -315,7 +336,7 @@ def doubles(): unit { return; }
         def a(x: int): int {
 return x + 1;
 }
-@@json
+@@derive(Clone)
     struct point { x: int, y: int }
 def plain(): int { return 0; }
 », «import std.io.println;
@@ -325,7 +346,7 @@ def plain(): int { return 0; }
 def a(x: int): int {
     return x + 1;
 }
-@@json
+@@derive(Clone)
 struct point { x: int, y: int }
 def plain(): int { return 0; }
 ») != 0) { return 34; };
@@ -493,7 +514,7 @@ return x+1;
     // An unsaved buffer: the text given is formatted, not the file on disk at
     // its path, and a path that does not exist works the same.
     let prefix: string = "fmt-buffer";
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 25; }
     | result.ok(dir) -> {
         let file_name: string = "buffer.sn";

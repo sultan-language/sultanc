@@ -11,7 +11,7 @@
 #
 # guard     the tag is X.Y.Z or X.Y.Z-rc.N; its commit is on stable (an
 #           ancestor of origin/stable) and qualified (the check stable.yml runs,
-#           ci/evidence.sh); Supax.toml and compiler/Supax.toml say X.Y.Z;
+#           ci/evidence.sh); compiler/*/Supax.toml say X.Y.Z;
 #           .github/ci/components.toml pins real commits that exist
 # build     per host, from the tagged commit, the compiler with the version the
 #           release reports: one build by the seed's Stage1 with the Native
@@ -226,8 +226,8 @@ jobs:
           path: build/release/src/sultanc-analyzer
           persist-credentials: false
       - name: Supax
-        # Its first build (supax README, tools/install.sh): the checked-in
-        # package graph, with the release compiler.
+        # Built by the released Supax that fetched the compiler's packages
+        # (bootstrap-wasm/supax-release), with the release compiler.
         shell: bash
         timeout-minutes: 60
         env:
@@ -235,9 +235,7 @@ jobs:
         run: |
           root=$(pwd)
           cd build/release/src/supax
-          mkdir -p build/bin
-          env -u SULTANC_STD "$root/build/sultanc$EXE" --package-graph=bootstrap/package-graph.toml \
-            src/main.sn -o "build/bin/supax$EXE"
+          SULTANC="$root/build/sultanc$EXE" env -u SULTANC_STD "$root/build/packages/supax$EXE" build --release --locked
       - name: sultanc-analyzer
         # Its build against a local compiler checkout (tools/build.sh): this
         # one, whose compiler/ it links and whose build/sultanc builds it.

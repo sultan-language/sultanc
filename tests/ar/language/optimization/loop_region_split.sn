@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/en/language/optimization/loop_region_split.sn
 // التقسيم حول الحلقات في مخصص السجلات
-// (compiler/backend/codegen/register_allocator.sn قطعة_منطقة_تخصيص): ست عشرة
+// (compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn قطعة_منطقة_تخصيص): ست عشرة
 // قيمة تُقرأ قبل حلقتين متداخلتين لا تترك سجلات كافية، فيُسكب بعضها. والقيمة
 // المنسكبة التي لا تفعل الحلقة إلا قراءتها تُعاد مرة واحدة قبل الحلقة وتبقى في
 // سجل واحد عبر كل كتلها وحوافها الراجعة. ولكل من الحلقة الداخلية والخارجية

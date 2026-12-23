@@ -9,11 +9,9 @@
 import std.error.failure;
 import std.error.from_os;
 import std.error.from_number;
-import std.error.from_json;
 import std.error.from_net;
 import std.fs.error;
 import std.text.number;
-import std.json.value;
 import std.net.ip;
 import std.net.socket_address;
 import std.text.language;
@@ -86,28 +84,6 @@ def main(): int {
     }
     let overflow: Error = error_from_integer_parse_error(&number_errors[3]);
     if (!english_text_is(&overflow, "the number is out of the type's range")) { return 5; };
-
-    // std.json: the 9 classes.
-    let kinds: mutable vector json_error_kind = [];
-    append(kinds, json_error_kind.unexpected_eof());
-    append(kinds, json_error_kind.unexpected_token());
-    append(kinds, json_error_kind.invalid_escape());
-    append(kinds, json_error_kind.invalid_unicode_escape());
-    append(kinds, json_error_kind.invalid_utf8());
-    append(kinds, json_error_kind.invalid_number());
-    append(kinds, json_error_kind.trailing_text());
-    append(kinds, json_error_kind.object_capacity_overflow());
-    append(kinds, json_error_kind.nesting_too_deep());
-    i := 0;
-    while (i < (length(kinds) as uint)) {
-        let problem: json_error = { الصنف: kinds[i], الإزاحة: i };
-        let failure: Error = error_from_json_error(&problem);
-        if (!has_two_versions(&failure)) { return 6; };
-        i := i + 1;
-    }
-    let trailing_problem: json_error = { الصنف: kinds[6], الإزاحة: 3 };
-    let trailing: Error = error_from_json_error(&trailing_problem);
-    if (!english_text_is(&trailing, "extra text after the JSON value")) { return 7; };
 
     // std.net: the 2 + 3 variants.
     let ip_syntax: خطأ_تحليل_آيبي = خطأ_تحليل_آيبي.صيغة_غير_صالحة();

@@ -24,20 +24,10 @@
 | `docs/` | التوثيق: `book/` و`reference/` و`internals/` و`contributing/` و`history/` |
 | `.github/` | التكامل المستمر: الملف `workflows/ci.yml` (كل المهام على مستويات)، و`promote.yml` (الترقية main ← beta ← master)، وسكربت واحد لكل عائلة من المضيفات في المجلد `ci/` |
 
-داخل `compiler/`:
-
-| المسار | المسؤولية |
-| --- | --- |
-| `compiler/frontend/**` | التحليل النحوي والتحليل الدلالي |
-| `compiler/msir/**` | التمثيل الوسيط (IR) المتحقق منه والمستقل عن الهدف |
-| `compiler/backend/**` | الأهداف، والواجهة الثنائية (ABI) والتخطيط، وتوليد الشيفرة الأصلية، وإخراج ملفات الكائنات |
-| `compiler/link/**` | برامج الربط (linkers) المدمجة لصيغ ELF وMach-O وCOFF وWebAssembly وSPIR-V |
-| `compiler/ispeak/**`, `compiler/diagnostics/**` | كل نص يظهر للمستخدم (بالعربية والإنجليزية) ومعرّفات رسائل التشخيص |
-| `compiler/runtime/**` | عقود المترجم ووقت التشغيل |
-| `compiler/interpreter/**` | تنفيذ MSIR المتحقق منه |
-| `compiler/driver/**` | واجهة سطر الأوامر، وطلبات الترجمة، وخطط الربط |
-
-تشرح صفحة [بنية المترجم](../internals/compiler-architecture.md) كيف تترابط هذه الأجزاء.
+في `compiler/` حزم، لكل منها مجلد (`compiler/sultanc_lexer/` و`compiler/sultanc_middle/` وغيرهما)، و`compiler/sultanc/`، وهو
+البرنامج. وتسمي [بنية المترجم](../internals/compiler-architecture.md#تنظيم-المصادر) كل حزمة وما تملكه والقواعد التي تحدد موضع كل
+ملف. وإذا احتاجت وحدة إلى حزمة أخرى وجب أن يسميها `Supax.toml` في حزمتها؛ وبعد تغيير أي بيان شغل `supax fetch` عند الجذر والتزم
+بالملف `Supax.lock`.
 
 قبل تغيير أي سلوك، حدد النظام الفرعي الذي يملك المعلومة المعنية. تجنب تثبيت سياسة الهدف في الشيفرة، وتكرار
 الجداول الدلالية، وإصلاح الملفات المولّدة حين يكون سجلٌّ في المنبع هو مالك البيانات. توجد السجلات تحت
@@ -62,8 +52,8 @@
 ## البناء أثناء التطوير
 
 يبني `./build.sh` المترجم في `build/sultanc`، ويعرض `./build.sh --help` الخيارات. وكل بناء هو ترجمة واحدة لـ
-`compiler/main.sn` (بـ`-O2`) بمترجم سابق: `build/sultanc` إن وُجد، وإلا Stage1 من بذرة WebAssembly الملتزمة،
-ولا تحتاج إلا مترجم C. وآخر سطر يطبعه `build: compiler: build/sultanc`، ويعرض `--verbose` كل أمر. وبلا shell يبني
+`compiler/sultanc/src/main.sn` (بـ`-O2`) بمترجم سابق: `build/sultanc` إن وجد، وإلا Stage1 من بذرة WebAssembly الملتزمة،
+ولا تحتاج إلا مترجم C. وينزل البناء الأول أيضا [الحزم](../internals/bootstrap.md#الحزم) التي يستوردها المترجم. وآخر سطر يطبعه `build: compiler: build/sultanc`، ويعرض `--verbose` كل أمر. وبلا shell يبني
 `cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap` ‏`build/sultanc` نفسه. وتشرح صفحة
 [الإقلاع الذاتي](../internals/bootstrap.md) الجذور والسياسة بالتفصيل.
 
@@ -74,12 +64,12 @@
 ./build.sh --enable-llvm         # مترجم يحتوي أيضًا خلفية LLVM
 ./build.sh --bootstrap=wasm      # البدء من البذرة من جديد (حين لا يقدر build/sultanc أقدم على بناء المصادر)
 ./build.sh --with=/path/sultanc  # خطوة واحدة من مترجم آخر
-./build.sh verify                # النقطة الثابتة للاستضافة الذاتية: S2 == S3 (أضف --enable-llvm لـ LLVM)
+./build.sh verify                # النقطة الثابتة للاستضافة الذاتية (أضف --enable-llvm لـ LLVM)
 ```
 
 </div>
 
-يسجل البناء الافتراضي بصمة المصادر في `compiler/` وخيارات البناء بجوار المترجم (`build/sultanc.stamp`)، ولا يفعل
+يسجل البناء الافتراضي بصمة المصادر في `compiler/` ورسم الحزم وخيارات البناء بجوار المترجم (`build/sultanc.stamp`)، ولا يفعل
 شيئًا إن لم يتغير أي منهما، فتغيير `library/` أو `tests/` أو `docs/` أو `examples/` لا يكلف بناءً للمترجم. ويقرأ
 المترجم المكتبة القياسية من `library/` لكل برنامج يترجمه، أما نسخته منها فتلحق في بنائه التالي (و`--rebuild` يفرضه).
 
@@ -87,8 +77,9 @@
 تختبره. والمترجم لمضيف بلا خلفية أصلية (غير لينكس وماك وWindows على x86_64 وARM64) تولّده LLVM؛ انظر
 [الإقلاع الذاتي](../internals/bootstrap.md)، «المضيفات».
 
-يبني `verify` النسخة S2 بـ Stage1 البذرة، والنسخة S3 بـ S2، ويجب أن تتطابقا بايتًا ببايت. والبذرة حديثة بحكم
-السياسة، فـ S2 هي النقطة الثابتة أصلًا، ويحتاج الفحص ترجمتين.
+يبني `verify` النسخة S2 بـ Stage1 البذرة، والنسخة S3 بـ S2، والنسخة S4 بـ S3 إن اختلفت S2 وS3، ويجب أن تتطابق
+الأخيرتان بايتا ببايت. وتختلف S2 وS3 حين يتغير توليد الشيفرة بعد آخر استبدال للبذرة
+([الإقلاع الذاتي](../internals/bootstrap.md#النقطة-الثابتة)).
 
 شغّل المترجم ومجلد العمل الحالي هو جذر المستودع.
 
@@ -170,7 +161,7 @@ bash tools/tests/ispeak_test.sh          # مجموعة iSpeak وحدها (TARGE
   (`طالما`، `اختياري` / `موجود` / `لا_شيء`، `طبيعي`، `ط8` إلى `ط64`، `الرئيسية`، `إنهيار`، `؟`). وتستخدم
   الإنجليزية `main` و`uint` و`option` / `some` / `none`.
 - الروابط بين الصفحات نسبية. والإشارات إلى المصادر تُكتب شيفرةً مضمّنة، مثل
-  `compiler/msir/intermediate_representation/module.sn`.
+  `compiler/sultanc_middle/src/msir/module.sn`.
 
 ## انظر أيضًا
 

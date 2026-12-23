@@ -4,10 +4,10 @@
 // نظير: tests/en/ispeak/check_dynamic_matrix.sn
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // Every one of the 1060 active identities must preserve each of the 22
 // named context facts in both languages, without falling back to fixed text.

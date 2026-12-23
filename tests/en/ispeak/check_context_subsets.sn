@@ -2,12 +2,12 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_context_subsets.sn
-import compiler.diagnostics.schema;
+import sultanc_error_codes.schema;
 import std.text.from_bytes;
-import compiler.ispeak.ispeak;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
+import sultanc_error_messages.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
 import std.text.builder;
 
 // Sweep 262,144 distinct mixed subsets of the 22 canonical fields across

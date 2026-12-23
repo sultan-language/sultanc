@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/compiler/c_import_units/main.sn
-// Three C translation units in one import (compiler/jisr/units.sn): each
+// Three C translation units in one import (compiler/sultanc_jisr/src/units/units.sn): each
 // is preprocessed, parsed and compiled on its own, so the static `calls`
 // and `step` of even.c and odd.c are separate; units.h's struct pair and
 // prototypes are written once; and the calls between units (is_even and

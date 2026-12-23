@@ -88,7 +88,7 @@ format("{x} {}", [fmt_arg.int(1), fmt_arg.named("x", fmt_arg.int(2))])   // "2 1
 | `write_fmt(&dest, writer, template, args)` | any std.io `writer<S>` |
 | `write_fmt_with(&mutable f, &dest, writer, template, args)` | the same, reusing one formatter's buffer |
 | `print_fmt`, `println_fmt`, `eprint_fmt`, `eprintln_fmt` | standard output or standard error, with or without a newline |
-| `log_fmt(&logger, level, template, args)` (std.io.log) | a logger, at a level |
+| `log_fmt(&logger, level, template, args)` (`log.logger`, in the `log` package) | a logger, at a level |
 
 The write and print functions return the number of bytes written. The English print names carry
 `_fmt` because `print` and `println` already name std.io's functions, and a program that imports
@@ -150,11 +150,11 @@ sure (Grisu, then Dragon).
 
 ### Text width and Arabic
 
-Width and precision of text count extended grapheme clusters (UAX #29, `std.unicode.grapheme`).
-A letter with its harakat is one character, so `{:>6}` of «مُحَمَّد» (8 scalar values, 4 clusters)
-adds 2 fill characters, and a precision never separates a letter from its marks. ASCII text
-without CR takes a fast path. For text without combining marks, clusters and Unicode scalar
-values agree. A lam-alef pair is two clusters although fonts draw one glyph.
+Width and precision of text count characters (Unicode scalar values). A letter and each of its
+harakat are separate characters, so `{:>10}` of «مُحَمَّد» (8 characters) adds 2 fill
+characters, and a precision of 2 keeps «مُ». A precision never cuts a character in the middle.
+A caller that wants user-perceived characters measures them with the `unicode_algorithms`
+package and pads the text itself.
 
 `std.fmt` inserts no direction marks. The caller isolates bidirectional text where it needs to,
 with `std.text.bidi`.
@@ -220,12 +220,12 @@ carrier and every `fn` type as lifetime-bounded. A capture of
 ## Compile-time check
 
 A literal format string is checked at compile time. The check applies to a call of a std format function (the functions of
-`std.fmt.fmt` and `std.io.log` whose last two parameters are `القالب` and `الوسائط`) whose format
+`std.fmt.fmt` and of std.io's printing whose last two parameters are `القالب` and `الوسائط`) whose format
 string is a literal.
 
 For such a call, the type checker's compile-time evaluation calls std.fmt's checker
 `format_compile_time_check` with the literal and, when the arguments are a vector literal, the
-constructor of each element (`frontend/types/compile_time/sites.sn`, `تحقق_تنسيق_ترجمة`), and the
+constructor of each element (`sultanc_const_eval/src/sites.sn`, `تحقق_تنسيق_ترجمة`), and the
 call leaves no code. The checker formats the string into a scratch formatter with stand-in
 arguments of those kinds, through the same parser as at run time, so the compile-time and run-time
 checks cannot disagree. The cost per call is the formatting of one string. A check that cannot
@@ -296,8 +296,8 @@ by `tools/generate/generate_fmt_tests.py`.
 
 Each call uses one output buffer (or the reused formatter's), reserved once for the literal text
 and the arguments. Integers, text, chars and booleans are written into it directly. Padding needs
-the width of the content, which for non-ASCII text with a width or precision is measured with the
-grapheme segmentation. Floats allocate their digits. A run of 10^5 mixed formatting rounds leaves
+the width of the content, which for text with a width or precision is its count of characters.
+Floats allocate their digits. A run of 10^5 mixed formatting rounds leaves
 the allocator's live bytes unchanged (`tests/{en,ar}/stdlib/fmt/rss_flat.sn`).
 
 ## Limitations

@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/language/traits/reject_ordering_without_import.sn
+// The ordering is a name of std.ops.compare, not of every module: another
+// module's import of it (modules/hash_user.sn) does not bring it here. Rust
+// rejects `Ordering` without `use std::cmp::Ordering` (E0425).
+import "modules/hash_user.sn";
+
+def first_order(): ordering { return ordering.equal(); }
+
+def main(): int { return hashed(); }

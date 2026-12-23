@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/loop_region_split.sn
 // Region splitting around loops in the register allocator
-// (compiler/backend/codegen/register_allocator.sn قطعة_منطقة_تخصيص): sixteen
+// (compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn قطعة_منطقة_تخصيص): sixteen
 // values read before two nested loops leave too few registers, so some are
 // spilled. A spilled value that a loop only reads is reloaded once before
 // the loop and stays in one register through all its blocks and back

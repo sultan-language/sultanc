@@ -5,8 +5,8 @@
 // نداءات متغيرة المعاملات بين استيرادين .c: يستدعي calls.c الدوال vsum وvmix
 // وvlen التي يعرفها sum.c المستورد وحده. يأتي مع كل شكل نداء مرتب يخزن
 // المعاملات المتغيرة في خانات من 8 بايتات ويستدعي خارجية مدخل الخانات في
-// sum.c (compiler/jisr/lower.sn، اكتب_مرتب_خانات_جسر)؛ ويربط المسير تلك
-// الخارجية بمدخل الخانات وشكل النداء بالمرتب (compiler/msir/codegen/
+// sum.c (compiler/sultanc_jisr/src/translate/lower.sn، اكتب_مرتب_خانات_جسر)؛ ويربط المسير تلك
+// الخارجية بمدخل الخانات وشكل النداء بالمرتب (compiler/sultanc_msir_build/src/functions/
 // code_generation_function.sn)، فلا يبقى نداء سي متغير.
 استورد "calls.c";
 استورد "sum.c";

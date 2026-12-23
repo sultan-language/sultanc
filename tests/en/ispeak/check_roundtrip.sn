@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_roundtrip.sn
 import std.text.compare;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.registry;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.registry;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Localization is a direct typed lookup: it must yield nonempty messages.
 def existing_message(language: لغة_تشخيص, key: مفتاح_رسالة_تشخيص): bool {
@@ -151,7 +151,7 @@ def main(): int {
         if (!texts_equal(&text, &expected)) { return 28; };
     }
     | _ -> { return 28; };
-    // Parser contextual reasons verified against frontend/semantic_pipeline.sn
+    // Parser contextual reasons verified against sultanc_interface/src/analysis/semantic_pipeline.sn
     // branches for فئة_خطأ_نحوي (statement, item and pattern).
     let reason_key_0: مفتاح_رسالة_تشخيص = مفتاح_رسالة_تشخيص.سبب(سبب_تشخيص.سبب_محلل_نحوي_عبارة_بلا_عملية());
     let english_reason_message_0: string = رسالة_تشخيص(لغة_تشخيص.الإنجليزية(), reason_key_0);

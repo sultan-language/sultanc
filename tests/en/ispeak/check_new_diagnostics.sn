@@ -3,11 +3,11 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_new_diagnostics.sn
 import std.text.compare;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 def same_message(language: لغة_تشخيص, key: مفتاح_رسالة_تشخيص, expected: string): bool {
     let actual: string = رسالة_تشخيص(language, key);

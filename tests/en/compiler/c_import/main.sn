@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/compiler/c_import/main.sn
-// C interop (Jisr, compiler/jisr): `import "vec.c"` compiles vec.c into
+// C interop (Jisr, compiler/sultanc_jisr): `import "vec.c"` compiles vec.c into
 // the program (no C compiler) and reads its declarations and vec.h's as
 // SultanC: its functions with their C signatures (vec.h declares `vec *`
 // and only vec.c completes struct vec: an opaque type, its pointers typed;

@@ -10,7 +10,7 @@ build, verify or change the bootstrap.
 
 ## Build, check, maintain
 
-**Build.** `./build.sh`. Without a shell, with only a C compiler:
+**Build.** `./build.sh`. Without a shell, with a C compiler:
 `cc -o build-bootstrap bootstrap-wasm/bootstrap.c && ./build-bootstrap`. Either way the result is
 `build/sultanc` (`build\sultanc.exe` on Windows), and the last line printed is
 `build: compiler: build/sultanc`. The stages are intermediates under `build/bootstrap/`; a Stage1 that
@@ -19,7 +19,7 @@ build, verify or change the bootstrap.
 command; without it a command's output is shown only when it fails, with the command.
 
 **Check.** `./build.sh verify` (`./build-bootstrap --verify` without a shell): the compiler builds itself
-again and the two are identical ([The fixpoint](#the-fixpoint)).
+again until two builds are identical ([The fixpoint](#the-fixpoint)).
 
 **Maintainers.** `./build.sh seed-update` (the seed bump), `./build.sh seed-check` (the committed seed is
 what the sources build) and `./build.sh chain` (the release check of the frozen C Stage0); see
@@ -33,9 +33,10 @@ SultanC follows the same rules.
 
 **The committed seed is the only root in the tree.** `bootstrap-wasm/seed/sultanc.wasm.zst` is the
 compiler built for `wasm32-wasi`. `bootstrap-wasm/` translates it to C, so any C compiler turns it into a
-working compiler (Stage1) on any host. No compiler is ever downloaded.
+working compiler (Stage1) on any host. No compiler is ever
+downloaded; the package manager that fetches the imported packages is ([Packages](#packages)).
 
-**N-1.** Every build of the compiler is one compile of `compiler/main.sn` at `-O2` by a previous compiler:
+**N-1.** Every build of the compiler is one compile of `compiler/sultanc/src/main.sn` at `-O2` by a previous compiler:
 `build/sultanc`, the compiler CI cached for the base commit, or Stage1 from the seed. The compiler sources
 must always build with the seed's Stage1. CI proves it on a cold runner, where the seed is the only
 previous compiler.
@@ -45,11 +46,11 @@ commits: the feature lands, unused by `compiler/`; a seed-bump commit regenerate
 (`./build.sh seed-update`), so the seed's Stage1 has the feature; then `compiler/` may use it. A change
 that uses a feature the seed lacks fails the N-1 build.
 
-**The seed is current.** CI requires the committed seed to be exactly what the current sources build
-(`./build.sh seed-check`) when a commit lands on `main` and nightly, so a change to the compiler or std
-sources that changes the seed module carries its regenerated seed. Then Stage1 from the seed is the
-current compiler, and two compiles prove the fixpoint: Stage1 builds S2, S2 builds S3, and S2 must equal S3
-byte for byte.
+**The seed is reproducible.** The seed is replaced only when it can no longer build the compiler, so between two
+seed bumps the sources move on. CI requires that the sources of the commit that last changed the seed rebuild it
+byte for byte. Stage1 from the seed may therefore generate other code than the current sources do, and the
+fixpoint takes one more build than its first compiler: Stage1 builds S2, S2 builds S3, S3 builds S4, and S3 must
+equal S4 byte for byte ([The fixpoint](#the-fixpoint)).
 
 **The frozen C Stage0.** `bootstrap/` holds a compiler for the SultanC language written in C11. It is
 frozen: its sources do not change. It compiles the compiler of one pinned commit
@@ -67,8 +68,9 @@ rewritten for that; new code may use what the seed supports.
 
 ```text
 Stage1   the seed translated to C and compiled: a working compiler on any host (Native-only)
-S2       a previous compiler builds compiler/main.sn          build/sultanc
-S3       S2 builds compiler/main.sn                           S2 == S3: the fixpoint
+S2       a previous compiler builds compiler/sultanc/src/main.sn          build/sultanc
+S3       S2 builds compiler/sultanc/src/main.sn                           the sources compiled by their own code
+S4       S3 builds compiler/sultanc/src/main.sn                           S3 == S4: the fixpoint
 ```
 
 Stage1 is always a host executable. S2 is the production compiler, Native-only unless `--enable-llvm` is
@@ -89,7 +91,7 @@ has LLVM (`build/sultanc` or `--with`); with Stage1 alone, `build.sh` still runs
 ```sh
 ./build.sh                       # one step from build/sultanc (else from the seed) -> build/sultanc
 ./build.sh --enable-llvm         # the same, with the LLVM backend inside
-./build.sh verify                # Stage1 -> S2 -> S3, S2 == S3
+./build.sh verify                # Stage1 -> S2 -> S3 -> S4, S3 == S4
 ./build.sh verify --enable-llvm  # adds the LLVM fixpoint and cross-backend equality
 ./build.sh bootstrap             # Stage1 only -> build/bootstrap/sultanc-stage1
 ./build.sh seed-check            # the committed seed equals what the sources build
@@ -106,13 +108,13 @@ has LLVM (`build/sultanc` or `--with`); with Stage1 alone, `build.sh` still runs
 | `--bootstrap=wasm` | start from the seed even when `build/sultanc` exists; `--bootstrap=existing` requires `build/sultanc` or `--with` |
 | `--backend=native\|llvm` | the backend that generates the compiler (default `native`; `llvm` needs a previous compiler that has it) |
 | `--target=TRIPLE` | build the compiler for TRIPLE |
-| `--release-version=VERSION` | the version the built compiler reports (a generated `compiler.version` module) |
+| `--release-version=VERSION` | the version the built compiler reports (a generated `sultanc_driver.version` module) |
 | `--rebuild` | build even when nothing changed |
 | `--jobs=N`, `-jN` | parallel C compilations of Stage1 and of the C Stage0 (default: the processors) |
 | `--verbose` | show each command as it runs |
 | `OUTPUT` | also copy the built compiler there |
 
-The default build is the developer loop. It records the hash of the files under `compiler/` and the build
+The default build is the developer loop. It records the hash of the files under `compiler/`, the package graph and the build
 options in `build/sultanc.stamp`, and does nothing when neither changed: a change to `library/`, `tests/`,
 `docs/` or `examples/` costs no compiler build (the compiler reads std from `library/` for every program;
 its own copy of std follows on its next build). The previous compiler is copied before the step, so the
@@ -128,12 +130,42 @@ reported as hung. The developer loop's compiles use the compilation cache
 ([The compilation cache](compile-cache.md)); `verify`, `seed-check`, `seed-update` and `chain` turn it off
 (`SULTANC_CACHE=off`) for every compiler they run.
 
+## Packages
+
+The compiler and the build driver import packages as any program does: `json.escape`, `crypto.sha256`,
+`toml.parser` and others. Their sources are not in this repository. The first build fetches them:
+
+| Path | What it is |
+| --- | --- |
+| `Supax.toml` | the workspace: the compiler's packages (`compiler/*`), the build driver, the tests and the formatter's corpus check |
+| `compiler/*/Supax.toml` | what each package of the compiler imports, with the versions of the packages from outside |
+| `Supax.lock` | each package, with the ones it depends on, pinned to a commit and a content checksum |
+| `bootstrap-wasm/supax-release` | the released Supax that fetches them: its address, and the SHA-256 of each host's archive |
+| `build/packages/` | what was fetched: Supax, the packages, and one graph per program (`--package-graph`): `package-graph.toml` (the compiler), `build-graph.toml` (the build driver), `tests-graph.toml` (the tests that import the compiler) and `format-graph.toml` (the corpus check) |
+
+`bootstrap.c` does it, for `build.sh` too. It downloads the released archive, checks its SHA-256 and takes only
+`supax` from it, then runs `supax metadata --locked` for each program, which checks each package against the checksum in
+`Supax.lock`. This needs the network, `curl`, `tar` and `git`. Later builds need none of them until `Supax.toml`,
+`Supax.lock` or `supax-release` changes: `build/packages/packages.stamp` holds the hash of the three.
+`./build.sh packages` (`./build-bootstrap --packages-only`) only fetches.
+
+`SUPAX=<path>` uses that Supax and downloads none. A host with no released Supax needs it, or a copy of
+`build/packages/` from another machine with the same sources: its paths are relative.
+
+To take a new version of a package, change it in every `compiler/*/Supax.toml` that names it, run `supax fetch` at the root and commit
+`Supax.lock`. The packages are held to the N-1 rule like the compiler's own sources: the seed's Stage1 must compile
+what the compiler imports of them. The graph names each package's commit, so the stamp of `build/sultanc` covers
+them.
+
 ## The fixpoint
 
-`verify` checks that the compiler reproduces itself. Stage1 from the seed (or `--with`) builds S2, S2 builds
-S3, and the two must be byte-identical. With a current seed Stage1 is the current compiler, so S2 is already
-the fixpoint; a seed that predates the sources fails here (and in `seed-check`). Every compiler runs on the
-build host, and the compiles run one at a time because each needs several gigabytes of memory.
+`verify` checks that the compiler reproduces itself, with a three-stage build, as LLVM checks a compiler for
+non-determinism (`llvm/docs/AdvancedBuilds.rst`, "3-Stage Non-Determinism"). Stage1 from the seed (or `--with`)
+builds S2, S2 builds S3, S3 builds S4, and S3 and S4 must be byte-identical. S2 is the current compiler in the
+code the previous compiler generates, S3 the same compiler in the code it generates itself, so the two differ
+whenever code generation changed since the previous compiler. When they are equal, S4 would be the same build
+again, and `verify` stops there. `verify` leaves S3 as `build/sultanc`. Every compiler runs on the build host, and
+the compiles run one at a time because each needs several gigabytes of memory.
 
 With `--enable-llvm` on a host with a Native backend, verify continues: S3 builds an LLVM-generated
 compiler (`llvm-a`), which builds itself again (`llvm-b`, the LLVM fixpoint `llvm-a == llvm-b`), and
@@ -184,7 +216,7 @@ SultanC needs only a C compiler.
 
 ```text
 seed/sultanc.wasm.zst --wasm2c/--> C (10 files) --cc + runtime/--> sultanc-stage1
-sultanc-stage1 --compiler/main.sn--> S2 --compiler/main.sn--> S3 == S2
+sultanc-stage1 --compiler/sultanc/src/main.sn--> S2 --compiler/sultanc/src/main.sn--> S3 --compiler/sultanc/src/main.sn--> S4 == S3
 ```
 
 | File | Role |
@@ -205,7 +237,7 @@ Windows-style ones (`cl` or a compatible driver, chosen by the compiler's name o
 ```sh
 cc -o build-bootstrap bootstrap-wasm/bootstrap.c
 ./build-bootstrap                     # -> build/sultanc
-./build-bootstrap --verify            # the same, and S2 == S3
+./build-bootstrap --verify            # the same, and the fixpoint
 ```
 
 ```bat
@@ -236,7 +268,7 @@ aarch64-linux-gnu, arm64-darwin, x86_64-darwin, x86_64-windows-msvc, aarch64-win
 | `--target=TRIPLE` | target of Stage2 (default: this host) |
 | `--verbose` | show each command as it runs, and its output |
 | `--stage1-only` | stop after Stage1; it is copied to `--output` only when that is given (`build/sultanc` is left alone) |
-| `--verify` | build Stage3 with Stage2 and require Stage2 == Stage3 |
+| `--verify` | build Stage3 with Stage2 and, when they differ, Stage4 with Stage3; the last two must be identical, and Stage3 is the compiler left |
 | `--check-seed` | rebuild the seed with Stage2 and compare it with the committed seed |
 | `--update-seed` | rebuild, compress (`zstd -19`, needs the `zstd` command) and replace the committed seed |
 
@@ -267,7 +299,7 @@ of its own:
 
 **`wasm2c/`** translates WebAssembly to C99.
 
-- Accepted input is what SultanC's wasm32 backend can emit (`compiler/backend/architectures/wasm32/`):
+- Accepted input is what SultanC's wasm32 backend can emit (`compiler/sultanc_codegen_native/src/wasm32/`):
   the integer MVP and the sign-extension operators; f32 and f64 constants, loads, stores, `+ - * /`,
   abs, neg, copysign, comparisons and reinterpretation; `memory.copy` and `memory.fill`; one funcref
   table and one 32-bit memory; globals, active segments and a start function. Anything else is
@@ -334,7 +366,7 @@ Preview 1 cannot set the executable bit, so the driver runs `chmod 0755` on its 
 | Host | Stage1 (a working SultanC compiler) | A host compiler |
 |---|---|---|
 | Linux x86_64, macOS arm64 | yes | S2 from the seed; `verify` and the seed check run here |
-| Linux aarch64 | yes | S2 from the seed (`./build.sh`); its S2 == S3 has been checked under emulation |
+| Linux aarch64 | yes | S2 from the seed (`./build.sh`); its fixpoint has been checked under emulation |
 | macOS x86_64 | yes | S2 from the seed (`./build.sh`) |
 | Windows x64 and arm64 | yes (compilers with Windows-style or Unix-style options) | S2 from the seed (`build-bootstrap.exe`, or `.github/ci/windows.ps1`) |
 | Linux i686, s390x, riscv64 and others; FreeBSD, NetBSD, OpenBSD, illumos | yes | no Native backend: a Native-only compiler cross-built on a Native host by an LLVM-enabled compiler (`./build.sh --target=TRIPLE --backend=llvm --with=PATH`), or an LLVM-enabled compiler with `--backend=llvm --with=PATH` |
@@ -357,7 +389,7 @@ The CI tiers, in short:
 | pr | pull request (**PR check**) | one build from the previous compiler (the base commit's cached compiler, else Stage1 from the seed), a smoke run (check, run and build a program), and only the test modules its changes reach (`.github/ci/plan.py`, `TEST_TRIGGERS`): every module when a change is unknown or touches shared infrastructure; plus the hosts of the components it changes, where macOS runs only its platform modules (`PLATFORM_MODULES`) in the Compiler root; when the llvm root's pipeline runs (an LLVM provider or build change), one more job builds the LLVM smoke set through LLVM (`LLVM_SMOKE`). Not the full suite, not a qualification |
 | main | push to `main` (**main check**) | as a pull request: one build, a smoke run and only the test modules its changes reach (none for a change of CI definitions or documentation alone); a newer push cancels an older running one; the compiler is cached for the next push and the pull requests. Not a qualification |
 | nightly | daily schedule (`nightly.yml`) | as full, but the macOS pipelines run the Compiler root only. Not a qualification |
-| full | weekly schedule, dispatch, promotion, qualification | each tested compiler built once from the seed (the Native compiler on every host, and linux-x86_64's LLVM-enabled one), then in parallel: one job per test module in both roots (the `compiler` module in timed shards, the small modules grouped on macOS), and on linux-x86_64's LLVM-enabled compiler the language module once more, built through LLVM (`LLVM_TESTS`), its fixpoint from that same compiler (S2 builds S3, S3 == S2; on linux-x86_64 also the LLVM fixpoint, the cross-backend equality and the seed check), and the cross-target compilers, each built in its own job and run on its host. Only this tier qualifies |
+| full | weekly schedule, dispatch, promotion, qualification | each tested compiler built once from the seed (the Native compiler on every host, and linux-x86_64's LLVM-enabled one), then in parallel: one job per test module in both roots (the `compiler` module in timed shards, the small modules grouped on macOS), and on linux-x86_64's LLVM-enabled compiler the language module once more, built through LLVM (`LLVM_TESTS`), its fixpoint from that same compiler (S2 builds S3, S3 builds S4 when it differs from S2, and the last two are equal; on linux-x86_64 also the LLVM fixpoint, the cross-backend equality and the seed check), and the cross-target compilers, each built in its own job and run on its host. Only this tier qualifies |
 | verify | by hand (`verify.yml`) | only the self-host fixpoint, on the Linux and macOS hosts (`./build.sh verify`): no tests, no qualification |
 | release | `X.Y.Z` tags (`release.yml`) | every host: one build from the seed's Stage1 on its own runner (Windows through `windows.ps1 release`), each building Supax and sultanc-analyzer; then every archive installed and run on a fresh runner of its system (`install-check`) before the draft |
 
@@ -383,8 +415,8 @@ against reference implementations.
 
 ## Limitations
 
-- The committed seed must equal what the current sources rebuild, so a source change that alters the
-  module needs a seed bump in the same change (CI checks it when the change lands).
+- `./build.sh seed-check` compares the seed with what the current sources build, so it fails between two seed
+  bumps; CI runs it on the sources of the commit that last changed the seed.
 - A host compiler from the seed exists only on hosts with a Native backend (see "Hosts").
 - `wasm2c` accepts only the subset of WebAssembly that SultanC's own wasm32 backend emits, and the
   zstd decoder has no dictionary support.

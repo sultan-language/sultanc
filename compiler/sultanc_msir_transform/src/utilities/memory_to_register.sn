@@ -1,0 +1,25 @@
+استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.debug_information_metadata;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_msir_transform.utilities.promote_memory_to_register;
+
+// Promotes the scalar local places of every function المحسنة marks (by
+// position; see the header). Returns, by position, the functions it changed.
+عام عرف رقّ_محليات_برنامج_مسير(
+    البرنامج: &متغير برنامج_مسير,
+    الأنواع: &سجل_أنواع,
+    التصحيح: &متغير بيانات_تصحيح_مسير,
+    المحسنة: &متجه منطقي
+): متجه منطقي {
+    ليكن المرقاة: متغير متجه منطقي = [];
+    ليكن د: متغير طبيعي = 0;
+    طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
+        ليكن رقيت: متغير منطقي = خطأ;
+        إذا (د < (الطول(*المحسنة) مثل طبيعي) && (*المحسنة)[د]) {
+            رقيت := رقّ_محليات_دالة_مسير(&متغير (*البرنامج).الدوال[د], الأنواع, التصحيح);
+        };
+        ألحق(المرقاة, رقيت);
+        د := د + 1;
+    }
+    أرجع المرقاة;
+}

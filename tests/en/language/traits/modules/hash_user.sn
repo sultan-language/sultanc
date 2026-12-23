@@ -1,0 +1,6 @@
+// A module of reject_hasher_without_import.sn and
+// reject_ordering_without_import.sn: it imports std.hash and std.ops.compare.
+import std.hash.hasher;
+import std.ops.compare;
+
+public def hashed(): int { return 0; }

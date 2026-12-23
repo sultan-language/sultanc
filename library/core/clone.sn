@@ -1,6 +1,6 @@
 // The trait of an independent copy of a value (docs/en/reference/traits.md,
 // "Copy and Clone"). The compiler knows it by this module's key and its
-// name (compiler/frontend/types/language_traits.sn), and every module names
+// name (compiler/sultanc_middle/src/types/language_traits.sn), and every module names
 // it without an import, in a bound, an impl's header and a dot call. Its
 // method `استنسخ` is `clone` in English: the compiler gives the trait both
 // spellings of it.
@@ -20,7 +20,7 @@
 
 // ---- The compiler's Clone of a container of values with their own clone ----
 // A vector, an option, a result, a box or a tuple clones each value it holds
-// through that value's Clone (compiler/frontend/types/trait_solver.sn,
+// through that value's Clone (compiler/sultanc_trait_selection/src/solver/trait_solver.sn,
 // استنساخ_حاوية): an element whose type implements Clone (derived or
 // written) is cloned by its impl, not copied member by member.
 

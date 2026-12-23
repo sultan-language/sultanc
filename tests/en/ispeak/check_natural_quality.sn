@@ -4,11 +4,11 @@
 // نظير: tests/ar/ispeak/check_natural_quality.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // A small source-backed semantic sample: test full sentences, not merely
 // longer strings or reversible numeric IDs.

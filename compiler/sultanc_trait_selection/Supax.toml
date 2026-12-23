@@ -1,0 +1,11 @@
+[package]
+name = "sultanc_trait_selection"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_middle = { path = "../sultanc_middle" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }

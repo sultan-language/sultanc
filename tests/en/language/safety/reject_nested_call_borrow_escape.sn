@@ -1,0 +1,24 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/safety/reject_nested_call_borrow_escape.sn
+// A nested call that returns a borrow still passes it on: the value made from
+// it cannot outlive the local it borrows.
+struct View<'a> { text: &'a string }
+
+def same(text: &string): &string {
+    return text;
+}
+
+def view(text: &string): View<'_> {
+    return { text: text };
+}
+
+def main(): int {
+    let first: string = "ab";
+    let kept: mutable View<'_> = view(&first);
+    if (length(first) == 2) {
+        let message: string = "abcde";
+        kept := view(same(&message));
+    };
+    return length(*kept.text) as int;
+}

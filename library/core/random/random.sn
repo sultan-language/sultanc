@@ -1,6 +1,7 @@
 // The root file of library/core/random: the Arabic spellings of its modules
-// (docs/en/reference/modules-and-imports.md, "Module spellings"). The
-// standard library is three libraries (docs/en/reference/std-layers.md); this
-// file names only this library's own children.
+// (docs/en/reference/modules-and-imports.md, "Module spellings"). A random
+// number generator and what draws values from it (core/src/random.rs
+// @834b3b6309a8); the system's generator is std's (std.random.system), and
+// generators with a seed are the package `prng`.
 
-module prng { ar: مولد };
+module distribution { ar: توزيع };

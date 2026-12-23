@@ -6,7 +6,7 @@
 // A thread-local object of compiled C code is one per thread: the thread
 // this program starts bumps a counter of its own, which begins at the
 // initial value 3 whatever the main thread did, and the main thread's
-// counter is unchanged by it (compiler/jisr/lower.sn: each thread's copy of
+// counter is unchanged by it (compiler/sultanc_jisr/src/translate/lower.sn: each thread's copy of
 // the thread-local objects' initial values).
 import "tls.c";
 import std.thread.thread;

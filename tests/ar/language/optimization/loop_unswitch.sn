@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/loop_unswitch.sn
-// فك الشروط التافهة من الحلقات (compiler/msir/transformations/scalar/simple_loop_unswitch.sn):
+// فك الشروط التافهة من الحلقات (compiler/sultanc_msir_transform/src/scalar/simple_loop_unswitch.sn):
 // فرع على ما لا تغيره الحلقة ويخرج منها يُؤخذ مرة واحدة حيث تُدخل الحلقة. فحص تجاوز إزاحة
 // الصف في حلقة داخلية، وإرجاع عند اختبار لا تغيره الحلقة، وفحص حاصل ضرب لا تغيره حلقة لا
 // تدور أبدًا (فلا يفشل): كلها تعطي النتائج نفسها مفكوكة وغير مفكوكة، مترجمة ومفسَّرة.

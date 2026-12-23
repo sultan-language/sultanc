@@ -409,7 +409,7 @@
 //       q
 //   }
 //
-// (frontend/macros/expansion.sn, وسع_اقتباسا). Inside a repetition each
+// (sultanc_expand/src/expansion.sn, وسع_اقتباسا). Inside a repetition each
 // name a `$` inserts, or the first name of a `$( ... )`, is a vector, and the
 // repetition goes over the elements of the first.
 
@@ -427,7 +427,7 @@
 // ---- Running a generator --------------------------------------------------------
 //
 // The compiler gives a generator its input as one text and reads its output
-// as one text (frontend/semantic_pipeline.sn, شغل_مولدا_واجهة): records
+// as one text (sultanc_interface/src/analysis/semantic_pipeline.sn, شغل_مولدا_واجهة): records
 // apart by 0x1E, the fields of a record by 0x1F.
 //
 //   input   T kind source start end text     one token

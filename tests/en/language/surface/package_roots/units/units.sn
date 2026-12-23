@@ -1,0 +1,7 @@
+// The package units: its root module declares a function of its own and the
+// spelling of its child module length.
+module length { ar: طول };
+
+public def meters(): int {
+    return 40;
+}

@@ -16,11 +16,11 @@
 ): ط64;
 عام خارجي «kernel32.dll» عرف ReadFile(
     المقبض: ط64, المخزن: *متغير ط8, الحجم: ط32,
-    المقروء: *متغير ط32, التراكب: *ط8
+    المقروء: *متغير ط32, التراكب: *متغير ط64
 ): ص32;
 عام خارجي «kernel32.dll» عرف WriteFile(
     المقبض: ط64, المخزن: *ط8, الحجم: ط32,
-    المكتوب: *متغير ط32, التراكب: *ط8
+    المكتوب: *متغير ط32, التراكب: *متغير ط64
 ): ص32;
 عام خارجي «kernel32.dll» عرف CloseHandle(المقبض: ط64): ص32;
 خارجي «kernel32.dll» عرف FlushFileBuffers(المقبض: ط64): ص32;
@@ -30,6 +30,12 @@
 خارجي «kernel32.dll» عرف GetFileSizeEx(المقبض: ط64, الحجم: *متغير ص64): ص32;
 خارجي «kernel32.dll» عرف SetFilePointerEx(
     المقبض: ط64, المسافة: ص64, الموضع: *متغير ص64, المرجع: ط32
+): ص32;
+
+خارجي «kernel32.dll» عرف GetFileType(المقبض: ط64): ط32;
+خارجي «kernel32.dll» عرف CreateEventW(الحماية: *ط8, يدوي: ص32, مشار: ص32, الاسم: *ط16): ط64;
+خارجي «kernel32.dll» عرف GetOverlappedResult(
+    المقبض: ط64, التراكب: *متغير ط64, المنقول: *متغير ط32, انتظر: ص32
 ): ص32;
 
 عام تعداد خطأ_مقبض_ملف_ويندوز {
@@ -235,6 +241,46 @@
     أرجع نتيجة.نجح(المقبض);
 }
 
+// A standard handle comes from the parent process, which may have opened its
+// pipe for asynchronous I/O (FILE_FLAG_OVERLAPPED), and other threads and
+// processes may use the same pipe at the same time. On such a handle a NULL
+// lpOverlapped "can incorrectly report that the write operation is complete"
+// (MSDN, WriteFile): the call waits on the handle, which any transfer on the
+// pipe signals, so it returns a wrong count while the system still reads the
+// buffer and later writes the status over a frame that is gone. A pipe
+// transfer therefore has an OVERLAPPED and an event of its own, and
+// GetOverlappedResult waits for that transfer. A pipe has no byte offset, and
+// a synchronous pipe takes the same calls. A file or a console keeps the
+// NULL: it is synchronous, and the transfer is at the current file position.
+عرف نقل_بحدثه_ويندوز(
+    المقبض: ط64, المخزن: *متغير ط8, المحتوى: *ط8, المطلوب: ط32, للقراءة: منطقي
+): نتيجة عدد, خطأ_مقبض_ملف_ويندوز {
+    // Manual reset, as GetOverlappedResult requires.
+    ليكن الحدث: ط64 = CreateEventW(الفارغ, 1, 0, الفارغ);
+    إذا (الحدث == 0) { أرجع نتيجة.فشل(خطأ_عملية_ملف_ويندوز()); };
+    // OVERLAPPED, 32 bytes: Internal, InternalHigh, Offset with OffsetHigh, hEvent.
+    ليكن التراكب: متغير متجه ط64 = [0, 0, 0, الحدث];
+    ليكن الحالة: متغير ص32;
+    إذا (للقراءة) {
+        الحالة := ReadFile(المقبض, المخزن, المطلوب, الفارغ, &متغير التراكب[0]);
+    } وإلا {
+        الحالة := WriteFile(المقبض, المحتوى, المطلوب, الفارغ, &متغير التراكب[0]);
+    };
+    ليكن المنقول: متغير ط32 = 0;
+    ليكن الأصلي: متغير خطأ_نظام_أصلي = التقط_خطأ_وين32();
+    // ERROR_IO_PENDING (997): the transfer has started and its event tells its end.
+    إذا (الحالة != 0 || الأصلي.الرمز == 997) {
+        الحالة := GetOverlappedResult(المقبض, &متغير التراكب[0], &متغير المنقول, 1);
+        الأصلي := التقط_خطأ_وين32();
+    };
+    ليكن _إغلاق_الحدث: ص32 = CloseHandle(الحدث);
+    إذا (الحالة == 0) { أرجع نتيجة.فشل(خطأ_مقبض_ملف_ويندوز.نظام(الأصلي)); };
+    أرجع نتيجة.نجح(المنقول مثل عدد);
+}
+
+// FILE_TYPE_PIPE (3): an anonymous or named pipe, or a socket.
+عرف هل_أنبوب_ويندوز(المقبض: ط64): منطقي { أرجع GetFileType(المقبض) == 3; }
+
 عام عرف اقرأ_دخلا_قياسيا_ويندوز(
     المخزن: &متغير متجه ط8, الإزاحة: عدد, المطلوب: عدد
 ): نتيجة عدد, خطأ_مقبض_ملف_ويندوز {
@@ -246,6 +292,14 @@
     طابق خذ_مقبض_تيار_قياسي_ويندوز(تيار_قياسي_ويندوز.دخل()) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
     | نتيجة.نجح(المقبض) -> {
+        إذا (هل_أنبوب_ويندوز(المقبض)) {
+            طابق نقل_بحدثه_ويندوز(
+                المقبض, &متغير (*المخزن)[الإزاحة مثل طبيعي], الفارغ, المطلوب مثل ط32, صواب
+            ) مع
+            // ERROR_BROKEN_PIPE (109): the writer closed its end, the end of the input.
+            | نتيجة.فشل(خطأ_مقبض_ملف_ويندوز.نظام(الأصلي)) إذا الأصلي.الرمز == 109 -> { أرجع نتيجة.نجح(0); }
+            | الناتج -> { أرجع الناتج; };
+        };
         ليكن المقروء: متغير ط32 = 0;
         ليكن الحالة: ص32 = ReadFile(
             المقبض, &متغير (*المخزن)[الإزاحة مثل طبيعي],
@@ -276,6 +330,11 @@
     طابق خذ_مقبض_تيار_قياسي_ويندوز(التيار) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
     | نتيجة.نجح(المقبض) -> {
+        إذا (هل_أنبوب_ويندوز(المقبض)) {
+            أرجع نقل_بحدثه_ويندوز(
+                المقبض, الفارغ, &(*المحتوى)[الإزاحة مثل طبيعي], المطلوب مثل ط32, خطأ
+            );
+        };
         ليكن المكتوب: متغير ط32 = 0;
         ليكن الحالة: ص32 = WriteFile(
             المقبض, &(*المحتوى)[الإزاحة مثل طبيعي],

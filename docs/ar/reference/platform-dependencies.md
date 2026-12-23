@@ -50,18 +50,18 @@
 ### كيف تصل المكتبة إلى الملف الثنائي
 
 يخزّن المحلل النحوي المكتبة واسم الربط في التصريح
-(`compiler/frontend/ast/declarations.sn`: `تصريح_دالة.المكتبة_الخارجية` و`اسم_الربط`). ثم ينقلهما الخفض
+(`compiler/sultanc_ast/src/declarations.sn`: `تصريح_دالة.المكتبة_الخارجية` و`اسم_الربط`). ثم ينقلهما الخفض
 إلى MSIR في الحقلين `دالة_خارجية_مسير.الاسم` (رمز الرابط) و`.المكتبة`. ويستعملهما كل هدف بعد ذلك كما يلي.
 
 | صيغة الهدف | السلوك |
 |---|---|
 | WebAssembly | يستورد كلٌّ من كاتب wasm الأصلي ومزوّد LLVM (`wasm-import-module` و`wasm-import-name`) الدالة من الوحدة المصرّح بها، باسم استيراد صريح. والتصريح الذي لا وحدة له يستورد من `env`، وهي القيمة الافتراضية في wasm-ld وفي أدوات سي لـ wasm. ويستورد رابط wasm الدوال غير المعرّفة من الوحدة التي يذكرها ملف الكائن الذي يحتويها؛ فملفات الكائن في wasm تحمل وحداتها بنفسها. |
-| PE/COFF | يسجّل مشغّل المترجم (driver) كل زوج (رمز، DLL) مصرّح به في خطة الربط (`compiler/link/model.sn`، `استيراد_مكتبة_مصرح_ربط`). ويحوّل رابط COFF كل رمز غير معرّف له DLL مصرّح بها إلى استيراد من تلك المكتبة (`استورد_رموز_مصرحة_كوف_في_السياق`، `compiler/link/coff/directives.sn`). ولا يحتاج ذلك إلى مكتبة استيراد. |
-| Mach-O | يُربط الرمز غير المعرّف برقم ترتيب مكتبة dylib التي يذكرها تصريحه (`ترتيب_مكتبة_رمز_ماتشو`، `compiler/link/macho/final_image.sn`). ولا تُحمَّل مكتبة dylib المصرّح بها إلا إذا استُوردت إحدى دوالها. وإذا لم تُذكر مكتبة رُبط الرمز بـ libSystem، ورقم ترتيبها دائمًا 1، وهذا سليم لأن libSystem هي واجهة النظام في macOS. |
+| PE/COFF | يسجل مشغل المترجم (driver) كل زوج (رمز، DLL) مصرح به في خطة الربط (`compiler/sultanc_link/src/model.sn`، `استيراد_مكتبة_مصرح_ربط`). ويحول رابط COFF كل رمز غير معرف له DLL مصرح بها إلى استيراد من تلك المكتبة (`استورد_رموز_مصرحة_كوف_في_السياق`، `compiler/sultanc_link/src/coff/directives.sn`). ولا يحتاج ذلك إلى مكتبة استيراد. |
+| Mach-O | يربط الرمز غير المعرف برقم ترتيب مكتبة dylib التي يذكرها تصريحه (`ترتيب_مكتبة_رمز_ماتشو`، `compiler/sultanc_link/src/macho/final_image.sn`). ولا تحمل مكتبة dylib المصرح بها إلا إذا استوردت إحدى دوالها. وإذا لم تذكر مكتبة ربط الرمز بـ libSystem، ورقم ترتيبها دائما 1، وهذا سليم لأن libSystem هي واجهة النظام في macOS. |
 | ELF | لا أثر للمكتبة المصرّح بها، وتُحلّ الرموز الخارجية من مدخلات الربط (`-l c` وما شابه). ولا تصرّح المكتبة القياسية بأي دالة خارجية على Linux أو Android أو FreeBSD. |
 
 يذكر المترجم مكتبة واحدة بنفسه: مكتبة LLVM (`LLVM-C.dll`، `مكتبة_إل_إل_في_إم_باسم_للهدف` في
-`compiler/backend/target/runtime_symbol_query_context.sn`)، لأن LLVM اعتمادية للمترجم لا للمكتبة القياسية. ولا
+`compiler/sultanc_target/src/symbols/runtime_symbol_query_context.sn`)، لأن LLVM اعتمادية للمترجم لا للمكتبة القياسية. ولا
 تتطلب إضافة دالة خارجية إلى المكتبة القياسية تعديل المترجم أبدًا.
 
 ### الاستدعاءات و`خطر`
@@ -106,7 +106,7 @@
 | `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`، ثم `sysctl hw.ncpu` | `std.thread.عدد_المعالجات_المتاحة` |
 | `مالك_مسار_عند` | `fchownat` (مع `AT_SYMLINK_NOFOLLOW` لتغيير مالك الوصلة نفسها) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes`: اضبط_المالك، اضبط_مالك_الوصلة) |
 | `مالك_واصف` | `fchown` (`fchown32` على i386 وARM) | `fchown` | `linux/file_attributes.sn` (اضبط_مالك_المقبض) |
-| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | النداءات نفسها | `linux/signals.sn` (`std.os.signal`)؛ والعملية الفرعية في `شغل_طفلا_لينكس_بإعداد` (مجموعة عمليات الأمر) |
+| `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | النداءات نفسها | `linux/signals.sn`؛ والعملية الفرعية في `شغل_طفلا_لينكس_بإعداد` (مجموعة عمليات الأمر) |
 | `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (أزواج مقابس `std.net.unix`) |
 | `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (مع `MSG_CMSG_CLOEXEC`) | النداءات نفسها | `linux/sockets.sn` (نقل الواصفات بـ SCM_RIGHTS)؛ بلا توقيع في المفسّر لأن `struct msghdr` يحمل مؤشرات |
 
@@ -183,7 +183,7 @@
 
 | المجال (الوحدة داخل `win32/`) | الدوال |
 |---|---|
-| الملفات (`file_handles.sn`، `file_paths.sn`، `directory_streams.sn`) | `GetStdHandle`، `CreateFileW`، `ReadFile`، `WriteFile`، `CloseHandle`، `FlushFileBuffers`، `GetFileTime`، `GetFileSizeEx`، `SetFilePointerEx`، `CreateDirectoryW`، `DeleteFileW`، `GetFileAttributesW`، `GetFileAttributesExW`، `RemoveDirectoryW`، `MoveFileExW`، `FindFirstFileW`، `FindNextFileW`، `FindClose`. تُفتح الملفات بـ `FILE_SHARE_READ \| WRITE \| DELETE` حتى تستطيع عملية أخرى فتح ملف مفتوح في هذه العملية (وقفله). |
+| الملفات (`file_handles.sn`، `file_paths.sn`، `directory_streams.sn`) | `GetStdHandle`، `CreateFileW`، `ReadFile`، `WriteFile`، `GetFileType`، `CreateEventW`، `GetOverlappedResult`، `CloseHandle`، `FlushFileBuffers`، `GetFileTime`، `GetFileSizeEx`، `SetFilePointerEx`، `CreateDirectoryW`، `DeleteFileW`، `GetFileAttributesW`، `GetFileAttributesExW`، `RemoveDirectoryW`، `MoveFileExW`، `FindFirstFileW`، `FindNextFileW`، `FindClose`. تفتح الملفات بـ `FILE_SHARE_READ \| WRITE \| DELETE` حتى تستطيع عملية أخرى فتح ملف مفتوح في هذه العملية (وقفله). ولكل نقل على مقبض قياسي هو أنبوب بنية `OVERLAPPED` وحدث خاصان به: فقد تكون العملية الأم فتحت الأنبوب بـ `FILE_FLAG_OVERLAPPED`، وتتشاركه الخيوط والعمليات. |
 | الوصلات والسمات (`file_attributes.sn`) | `BOOLEAN CreateSymbolicLinkW(LPCWSTR, LPCWSTR, DWORD)`، `CreateHardLinkW`، `SetFileAttributesW`، `DeviceIoControl` (`FSCTL_GET_REPARSE_POINT`)، `SetFileInformationByHandle` (`FileEndOfFileInfo`)، `SetFileTime`، `GetFinalPathNameByHandleW` |
 | أقفال الملفات (`file_locks.sn`) | `LockFileEx`، `UnlockFileEx` على الملف كله |
 | العمليات (`process_control.sn`) | `CreateProcessW`، `WaitForSingleObject`، `GetExitCodeProcess`، `TerminateProcess`، `ExitProcess`، `GetCommandLineW`، `LocalFree`، `GetProcessId` (معرّف العملية الفرعية). try_wait هي `WaitForSingleObject(h, 0)` وkill هي `TerminateProcess(h, 1)`. |
@@ -192,6 +192,7 @@
 | الوقت (`clocks.sn`) | `GetSystemTimePreciseAsFileTime`، `QueryPerformanceCounter`، `QueryPerformanceFrequency`، `GetTickCount64`، `Sleep`، `CreateWaitableTimerW`، `SetWaitableTimer` |
 | البيئة (`environment.sn`، `environment_block.sn`) | `GetEnvironmentVariableW`، `SetEnvironmentVariableW`، `GetCurrentDirectoryW`، `GetTempPathW`، `SetCurrentDirectoryW`، `GetEnvironmentStringsW`، `FreeEnvironmentStringsW` |
 | الأخطاء (`error.sn`) | `GetLastError`، `SetLastError` |
+| مخبأ الخيط في المخصص (`os/allocation.sn`) | `TlsAlloc`، و`TlsGetValue` (بين حفظ الخطأ الأخير واسترجاعه لأنها تمحوه)، و`TlsSetValue` |
 | الخيوط (`threads.sn`) | `CreateThread` (2 MiB مع `STACK_SIZE_PARAM_IS_A_RESERVATION`؛ ودالة البدء هي مدخل C لدالة مغلقة)، `WaitForSingleObject`، `GetExitCodeThread`، `CloseHandle`، `SwitchToThread`، `GetCurrentThreadId`، `GetSystemInfo` (`dwNumberOfProcessors`) |
 
 ### مكتبات DLL أخرى
@@ -234,10 +235,8 @@ WASI preview 1 هي واجهة النظام لوحدة `wasm32-wasi`. تُستو
 | نسخ الذاكرة وملؤها | الشيفرة المترجمة. يُصدر مزوّد LLVM الدالة المدمجة `llvm.memcpy.inline` حتى لا يظهر أي استدعاء لـ `memcpy` من libc ([MSIR وتوليد الشيفرة](../internals/msir-and-codegen.md)). |
 | تنسيق النصوص وتحليلها (الأعداد، الأساس العددي، UTF-8) | `std/text/**`، `std/unicode` |
 | رياضيات الأعداد العائمة والصحيحة (`sqrt`، `hypot`، …) | `std/math/**` |
-| التشفير وTLS 1.3 | `std/crypto/**`، `std/tls/**` ([TLS](../internals/tls.md)) |
 | DNS على Linux | ينفّذ `os/platform/unix/linux/name_resolution.sn` بروتوكول DNS عبر UDP وTCP إلى خادم الأسماء المضبوط. ولا يستعمل محلّل الأسماء في libc. |
 | بدء العملية على Unix | تأتي `_start` ومتجها الوسائط والبيئة من الخلفية (رموز البيانات `sultanc.bootstrap.*`)، بلا crt1.o |
-| الضغط، JSON، TOML، CSV، HTTP، URI، UUID | `std/**` |
 
 يؤكد بحث بـ grep أنه لا تُستورد أي دالة من دوال دعم اللغة في libc أو CRT. فمن بين الدوال الخارجية المصرّح بها داخل
 `library/` لا توجد `memcpy` ولا `memmove` ولا `memset` ولا `memcmp` ولا `strlen` ولا `strcmp` ولا `printf`
@@ -262,7 +261,7 @@ grep -rnE '(خارجي|extern)' library | grep -wE 'memcpy|memmove|memset|strlen
 
 - مترجم الإقلاع الذاتي (bootstrap) Stage0 (`bootstrap/`) برنامج مكتوب بلغة C. وStage1 الذي ينتجه يستعمل مكتبة
   C في المضيف (`malloc`، `memcpy`)؛ أما Stage2 والمراحل التالية فلا.
-- مزوّد LLVM في المترجم يستورد واجهة LLVM البرمجية بلغة C (`compiler/backend/provider/llvm/ffi`)، ومنها
+- مزود LLVM في المترجم يستورد واجهة LLVM البرمجية بلغة C (`compiler/sultanc_codegen_llvm/src/ffi`)، ومنها
   `LLVMBuildFPExt` و`LLVMBuildFPTrunc` وعائلة `LLVMBuildFPToSI`، ويستعمل الدالتين المدمجتين (intrinsics)
   `llvm.fptosi.sat` و`llvm.fptoui.sat`.
 

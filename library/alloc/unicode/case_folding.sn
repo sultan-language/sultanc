@@ -1,6 +1,7 @@
 استورد يونيكود.خوارزميات.إزاحات_النص;
 استورد يونيكود.خوارزميات.بحث;
 استورد يونيكود.بيانات.طي_الحالة;
+استورد نصوص.مقارنة;
 
 // Simple case folding needs no heap and is core's (core.unicode.case_folding),
 // re-exported here at the same path.
@@ -30,6 +31,22 @@
     };
 }
 
+// Whether two texts are equal when case is ignored: their full default foldings
+// are the same characters, without normalizing either
+// (core/src/str/mod.rs:2926, eq_ignore_case_unnormalized @834b3b6309a8). Text
+// that is not UTF-8 has no case, so it equals only the same bytes.
+عام عرف نصان_متساويان_بلا_حالة_يونيكود(الأول: &نصي, الثاني: &نصي): منطقي {
+    طابق طي_حالة_نص_يونيكود(الأول) مع
+    | نتيجة.فشل(_) -> { أرجع نصان_متساويان(الأول, الثاني); }
+    | نتيجة.نجح(أ) -> {
+        طابق طي_حالة_نص_يونيكود(الثاني) مع
+        | نتيجة.فشل(_) -> { أرجع خطأ; }
+        | نتيجة.نجح(ب) -> { أرجع نصان_متساويان(&أ, &ب); };
+    };
+}
+
 // English names (declared with their Arabic declarations: an alias names
 // a declaration of its own module).
 عام مرادف unicode_case_fold = طي_حالة_الأحرف_يونيكود;
+عام مرادف unicode_eq_ignore_case = نصان_متساويان_بلا_حالة_يونيكود;
+عام مرادف unicode_case_fold_text = طي_حالة_نص_يونيكود;

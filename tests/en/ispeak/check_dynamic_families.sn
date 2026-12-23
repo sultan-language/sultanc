@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_dynamic_families.sn
 import std.text.compare;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.ispeak.keys.surface;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_messages.keys.surface;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Every source-backed specialized formatter must accept its typed facts in
 // both languages. The input identity never depends on the rendered message.

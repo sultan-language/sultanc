@@ -4,12 +4,11 @@
 // نظير: tests/ar/stdlib/hash/sip_random_state.sn
 // The default hasher is SipHash-1-3 (docs/en/reference/traits.md, "Hash and
 // Hasher"): it gives the reference values for the key 00..0f, whether the bytes
-// come in one write or several. A hasher builder picks the hasher: FNV is one
-// you name. Each RandomState has its own keys, and a hashed map or set from
+// come in one write or several. A hasher builder picks the hasher. Each
+// RandomState has its own keys, and a hashed map or set from
 // std.collections.hashed uses one.
 from std.hash.sip import SipHasher13;
 from std.hash.hasher import hash_one, BuildDefaultHasher, hash_with;
-from std.hash.fnv import BuildFnvHasher;
 from std.hash.random_state import RandomState;
 from std.collections import map, new_hashed_map, map_insert, map_get;
 from std.collections import set, new_hashed_set, set_insert, set_contains;
@@ -29,9 +28,7 @@ def main(): int {
     if (whole.result() != 0xc0dc2f46a6cce040) { return 3; };
     let x: int = 5;
     let fixed: BuildDefaultHasher = {};
-    let fnv: BuildFnvHasher = {};
     if (hash_with(&fixed, &x) != (hash_one(&x) as u64)) { return 4; };
-    if (hash_with(&fnv, &x) == hash_with(&fixed, &x)) { return 5; };
     let a: RandomState = RandomState.new();
     let b: RandomState = RandomState.new();
     if (hash_with(&a, &x) == hash_with(&b, &x)) { return 6; };

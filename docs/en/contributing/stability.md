@@ -81,7 +81,7 @@ until then the 0.x rules above apply. When editions exist:
 6. **Release qualification.** Every host in [Releases](releases.md) is built and tested in CI, including
    the hosts that are built but not yet run.
 7. **Security.** A process for reports and an external review of
-   `std.tls` and `std.crypto`.
+   the `tls` and `crypto` packages.
 
 When these are done, the release that completes them is 1.0, and the guarantees above apply from then on.
 

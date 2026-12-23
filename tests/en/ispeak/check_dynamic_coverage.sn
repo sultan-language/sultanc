@@ -3,10 +3,10 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_dynamic_coverage.sn
 import std.text.from_bytes;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Every active public diagnostic and contextual reason accepts source-backed
 // typed context, while its language-specific fixed message remains the basis.

@@ -5,12 +5,10 @@
 // The std paths that meet host memory, run the same natively and
 // interpreted: a failing open reports not-found (errno / the last-error
 // code), the working directory, the environment list (the Windows
-// environment block), a directory listing (Darwin readdir's dirent),
-// localhost resolution (getaddrinfo / GetAddrInfoW's list), and the system
-// trust roots (the Windows CERT_CONTEXT list), whose outcome is printed.
+// environment block), a directory listing (Darwin readdir's dirent), and
+// localhost resolution (getaddrinfo / GetAddrInfoW's list).
 import std.fs.handle;
 import std.fs.error;
-import std.fs.temporary;
 import std.fs.directory;
 import std.fs.write_file;
 import std.fs.mutation;
@@ -19,9 +17,28 @@ import std.env.environment;
 import std.env.variables;
 import std.net.dns;
 import std.net.socket_address;
-import std.tls.trust;
 import std.text.compare;
-import std.io.println;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
+
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
 
 def main(): int {
     let missing: string = "sultanc-host-bridge-missing-file.txt";
@@ -39,7 +56,7 @@ def main(): int {
 
     let prefix: string = "sultanc-bridge-";
     let directory: mutable string;
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 7; }
     | result.ok(made) -> { directory := made; };
     let first_name: string = "alpha.txt";
@@ -84,12 +101,6 @@ def main(): int {
         let text: string = socket_addr_ip_text(&address);
         let loopback: string = "127.0.0.1";
         if (!texts_equal(&text, &loopback)) { return 17; };
-    };
-
-    match tls_system_roots() with
-    | result.err(_) -> { println("roots: unavailable"); }
-    | result.ok(roots) -> {
-        if (length(roots) > 0) { println("roots: some"); } else { println("roots: none"); };
     };
     return 42;
 }

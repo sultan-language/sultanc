@@ -519,7 +519,6 @@ See [Traits and implementations](../reference/traits.md).
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE` | A `@@json` field must be an integer, a float, a boolean, a character, a string, a named type without type arguments, or a vector or option of these. |
 
 ## The standard library
 

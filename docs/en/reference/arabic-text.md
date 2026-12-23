@@ -2,13 +2,14 @@
 
 # Arabic Text
 
-`std.text.arabic` (`المكتبة.نصوص.عربية`) processes Arabic text: it removes tashkeel and tatweel, gives the form
-search compares, converts digits between Arabic-Indic and ASCII, and splits text into words. `std.chars.arabic`
-(`المكتبة.حروف.عربي`) holds the facts of one scalar those functions use. Both follow the library's three layers:
-the per-scalar facts allocate nothing and live in `core` (`library/core/chars/arabic.sn`), and the functions that
-build text live in `alloc` (`library/alloc/text/arabic.sn`); `std` re-exports both at the same paths.
+The `arabic` package (Arabic name `عربي`) processes Arabic text. It is published in the Supax package index;
+add it with `supax add arabic@0.1.2` ([Dependencies](../book/ch14-01-dependencies.md)). Its module
+`arabic.text` (`عربي.نصوص`) removes tashkeel and tatweel, gives the form search compares, converts digits
+between Arabic-Indic and ASCII, and splits text into words. `arabic.chars` (`عربي.حروف`) holds the facts of one
+scalar those functions use: they allocate nothing (`src/chars.sn`), while the functions that build text do
+(`src/text.sn`).
 
-## Per-scalar facts: `std.chars.arabic`
+## Per-scalar facts: `arabic.chars`
 
 Each function takes a scalar (`u32`, as UTF-8 decoding gives it).
 
@@ -27,7 +28,7 @@ Each function takes a scalar (`u32`, as UTF-8 decoding gives it).
 The search form of a letter: أ إ آ ٱ are ا; ى and the Persian ی are ي; ئ is ي; ؤ is و; ة is ه; the keheh ک is ك.
 These are the spellings writers interchange, so a search for one should find the other.
 
-## Text: `std.text.arabic`
+## Text: `arabic.text`
 
 | English | Arabic | Result |
 |---|---|---|
@@ -53,7 +54,7 @@ them. The tokenizer is root-agnostic: it finds no roots and strips no affixes, s
 another.
 
 ```sultan
-import std.text.arabic;
+import arabic.text;
 import std.io.println;
 
 def main(): int {
@@ -71,7 +72,8 @@ def main(): int {
 
 ## Tests
 
-`tests/{ar,en}/stdlib/text/arabic.sn` checks every function and fact above, in a native and an interpreted run.
+The package's `tests/{ar,en}/text/arabic.sn` checks every function and fact above, in a native and an
+interpreted run.
 
 ## See also
 

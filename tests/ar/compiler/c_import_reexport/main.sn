@@ -6,8 +6,8 @@
 // وsecond.h كلتاهما item.h، وتستورد only_first.sn الترويسة first.h،
 // وonly_second.sn الترويسة second.h، وboth.sn الاثنتين. تصرح بالبنية item
 // وitem_t وITEM_LIMIT مرة واحدة أول استيرادات سي كتابة؛ ويستورد الآخر وحدته
-// (compiler/jisr/shared.sn)، وتعد الواجهة الأمامية الأسماء التي تستوردها
-// وحدة سي من وحدة سي أخرى من أسمائها (compiler/frontend/names/modules.sn).
+// (compiler/sultanc_jisr/src/units/shared.sn)، وتعد الواجهة الأمامية الأسماء التي تستوردها
+// وحدة سي من وحدة سي أخرى من أسمائها (compiler/sultanc_middle/src/names/modules.sn).
 // فترى only_second.sn النوع item_t مع أنها لا تستورد first.h، وitem_t في
 // both.sn اسم واحد لا اسمان غامضان، والعنصر الذي تصنعه only_first.sn هو
 // السجل الذي تأخذه only_second.sn. ويعرف items.c الدوال التي تصرح بها

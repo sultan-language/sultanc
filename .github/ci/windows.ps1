@@ -9,7 +9,8 @@
 #                 -> build\sultanc.exe
 #   seed-compiler the full tier: seed -> Stage1 -> S2 (bootstrap.c with MSVC)
 #                 -> build\sultanc.exe; the fixpoint job checks it apart
-#   fixpoint      S2 ($env:SULTANC_FIXPOINT_COMPILER) builds S3, S3 == S2
+#   fixpoint      S2 ($env:SULTANC_FIXPOINT_COMPILER) builds S3; when they differ S3 builds S4,
+#                 and S3 == S4 (common.sh, ci_fixpoint_stages)
 #   seed          Stage1 from the seed (bootstrap.c, no LLVM) with every C
 #                 toolchain: MSVC (cl), clang-cl, and MinGW gcc (x64). The
 #                 MSVC Stage1 of the seed's commit (the last to change
@@ -107,8 +108,22 @@ if ($Job -eq 'seed') {
     Push-Location $tree
     try {
         Invoke-SeedStage1 'cl' $out
-        & "$out\sultanc-stage1.exe" compiler/main.sn -O2 --backend=native --target=wasm32-wasi `
-            '--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn' `
+        # The packages the compiler imports, when the seed's commit has any.
+        $packages = @()
+        if (Test-Path 'Supax.lock') {
+            & "$out\build-bootstrap.exe" --packages-only; Check 'packages'
+            $packages = @('--package-graph=build/packages/package-graph.toml')
+        }
+        # The compiler is packages (compiler/*) since after the first seeds: a
+        # seed's commit before that has compiler/main.sn.
+        $main = 'compiler/sultanc/src/main.sn'
+        $nativeOnly = 'sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn'
+        if (-not (Test-Path $main)) {
+            $main = 'compiler/main.sn'
+            $nativeOnly = 'compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn'
+        }
+        & "$out\sultanc-stage1.exe" $main -O2 --backend=native --target=wasm32-wasi @packages `
+            "--module-source=$nativeOnly" `
             -o "$out\sultanc.wasm"; Check 'seed rebuild'
         & "$out\sultanc-wasm2c.exe" --decompress bootstrap-wasm/seed/sultanc.wasm.zst "$out\sultanc.committed.wasm"; Check 'seed decompress'
         if ((Get-FileHash "$out\sultanc.wasm").Hash -ne (Get-FileHash "$out\sultanc.committed.wasm").Hash) {
@@ -136,14 +151,16 @@ if ($Job -eq 'seed') {
 
 # --- the compiler -----------------------------------------------------------------
 
-# One build of compiler/main.sn by $producer, as the build driver and
+# One build of compiler/sultanc/src/main.sn by $producer, as the build driver and
 # bootstrap.c build it: -O2, the Native backend, this host's target, Native-only
 # (the LLVM provider bound to its stub); $extra adds module sources.
 function Invoke-CompilerBuild([string]$producer, [string]$output, [string[]]$extra = @()) {
     New-Item -ItemType Directory -Force (Split-Path $output) | Out-Null
+    Invoke-Packages
     $env:SULTANC_CACHE = 'off'
-    $arguments = @('compiler/main.sn', '-O2', '--backend=native', "--target=$hostTarget",
-        '--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn') +
+    $arguments = @('compiler/sultanc/src/main.sn', '-O2', '--backend=native', "--target=$hostTarget",
+        '--package-graph=build/packages/package-graph.toml',
+        '--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn') +
         $extra + @('-o', $output)
     $process = Start-Process -FilePath $producer -ArgumentList $arguments -NoNewWindow -PassThru
     $null = $process.Handle # keeps the exit code readable after the wait
@@ -161,6 +178,13 @@ function Get-BuildBootstrap {
     New-Item -ItemType Directory -Force build | Out-Null
     cl /nologo /Fe:build\build-bootstrap.exe bootstrap-wasm/bootstrap.c | Out-Host; Check 'bootstrap.c'
     return 'build\build-bootstrap.exe'
+}
+
+# The packages the compiler imports, into build\packages (bootstrap.c); nothing
+# is downloaded when they are there.
+function Invoke-Packages {
+    $driver = Get-BuildBootstrap
+    & $driver --packages-only | Out-Host; Check 'packages'
 }
 
 # From the seed: Stage1 builds S2 -> build\sultanc.exe (bootstrap.c's default).
@@ -186,8 +210,10 @@ function Invoke-Build {
     }
 }
 
-# The self-host fixpoint of a compiler built earlier, with no rebuild of it:
-# S2 builds S3, and S3 must equal S2 byte for byte.
+# The self-host fixpoint of a compiler built earlier, with no rebuild of it, in
+# the stages of common.sh's ci_fixpoint_stages: S2 is the code the previous
+# compiler generates for the current sources, S3 the code they generate for
+# themselves, and S3 must build itself again byte for byte.
 function Invoke-Fixpoint {
     $s2 = $env:SULTANC_FIXPOINT_COMPILER
     if (-not $s2 -or -not (Test-Path $s2)) { throw 'SULTANC_FIXPOINT_COMPILER: the compiler under test' }
@@ -196,10 +222,16 @@ function Invoke-Fixpoint {
     New-Item -ItemType Directory -Force $out | Out-Null
     Copy-Item $s2 "$out\sultanc-s2.exe"
     Invoke-CompilerBuild "$out\sultanc-s2.exe" "$out\sultanc-s3.exe"
-    if ((Get-FileHash "$out\sultanc-s2.exe").Hash -ne (Get-FileHash "$out\sultanc-s3.exe").Hash) {
-        throw 'fixpoint failed: S2 and S3 differ'
+    if ((Get-FileHash "$out\sultanc-s2.exe").Hash -eq (Get-FileHash "$out\sultanc-s3.exe").Hash) {
+        Write-Host 'fixpoint: S2 == S3'
+        return
     }
-    Write-Host 'fixpoint: S2 == S3'
+    Write-Host 'S2 and S3 differ (the previous compiler generates other code); S3 builds S4'
+    Invoke-CompilerBuild "$out\sultanc-s3.exe" "$out\sultanc-s4.exe"
+    if ((Get-FileHash "$out\sultanc-s3.exe").Hash -ne (Get-FileHash "$out\sultanc-s4.exe").Hash) {
+        throw 'fixpoint failed: S3 and S4 differ'
+    }
+    Write-Host 'fixpoint: S3 == S4'
 }
 
 # --- LLVM SDK and the release check ----------------------------------------------
@@ -284,7 +316,7 @@ function Invoke-Chain {
 # The compiler of a release (release.yml), as linux.sh and macos.sh build it
 # (./build.sh --bootstrap=wasm --release-version): Stage1 from the seed builds
 # the current sources once with the Native backend, the release version bound
-# as the module compiler.version. The build driver's --release-version
+# as the module sultanc_driver.version. The build driver's --release-version
 # (tools/build/steps.sn) writes the same module; the driver does not run here
 # (build.sh is POSIX), so this writes it. The self-host fixpoint is the
 # nightly full tier's.
@@ -297,14 +329,14 @@ function Invoke-Release {
     New-Item -ItemType Directory -Force $generated, 'build\release' | Out-Null
     $module = "$generated\compiler_version.sn"
     $source = "// Generated by .github/ci/windows.ps1 release, as the build driver writes it for`n" +
-        "// --release-version; bound to the module compiler.version in place of compiler/version.sn.`n" +
+        "// --release-version; bound to the module sultanc_driver.version in place of compiler/sultanc_driver/src/version.sn.`n" +
         "عام عرف إصدار_السلطان(): اختياري نص {`n" +
         "    أرجع اختياري.موجود(«${version}»);`n}`n"
     [IO.File]::WriteAllText((Join-Path $root $module), $source, (New-Object Text.UTF8Encoding $false))
     $driver = Get-BuildBootstrap
     & $driver --cc=cl --jobs=4 --stage1-only; Check 'Stage1 from the seed'
     Invoke-CompilerBuild 'build\bootstrap\seed\sultanc-stage1.exe' 'build\release\sultanc.exe' `
-        @("--module-source=compiler.version=$($module -replace '\\', '/')")
+        @("--module-source=sultanc_driver.version=$($module -replace '\\', '/')")
     Copy-Item -Force build\release\sultanc.exe build\sultanc.exe
     & build\sultanc.exe version; Check 'release compiler run'
 }
@@ -321,6 +353,7 @@ function Invoke-Tests {
     $env:TARGET = if ($arch -eq [System.Runtime.InteropServices.Architecture]::Arm64) { 'aarch64-windows-msvc' } else { 'x86_64-windows-msvc' }
     Write-Host "Test target: $env:TARGET (OS architecture $arch)"
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $root 'build\tests-failures.txt')
+    Invoke-Packages
     & "$env:ProgramFiles\Git\bin\bash.exe" tools/tests/ci_run.sh
     $status = $LASTEXITCODE
     python "$PSScriptRoot\report.py" "$root"

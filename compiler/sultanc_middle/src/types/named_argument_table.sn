@@ -1,0 +1,31 @@
+استورد sultanc_span.names.identifiers;
+استورد sultanc_span.span;
+
+// One parameter: its spellings (its name, then its aliases) with the span
+// each is written at, and its default's span. يستعار_الافتراضي: the default
+// of a `&string` parameter is a text, which the call borrows.
+@@اشتق(استنساخ)
+عام بنية معامل_مسمى_مسجل {
+    الأسماء: متجه معرف_اسم,
+    النطاقات: متجه نطاق,
+    الافتراضي: اختياري نطاق,
+    يستعار_الافتراضي: منطقي
+}
+
+// The parameters of the function الرمز, in order (a track-caller function's
+// location, which no call writes, left out). من_السمة: a trait impl's method
+// takes the parameters of this trait method instead.
+@@اشتق(استنساخ)
+عام بنية معاملات_مسماة_مسجلة {
+    الرمز: معرف_رمز,
+    المعاملات: متجه معامل_مسمى_مسجل,
+    من_السمة: اختياري معرف_رمز
+}
+
+// Every function's entry, and per Symbol the place of its entry plus one (0:
+// none).
+@@اشتق(استنساخ)
+عام بنية جدول_معاملات_مسماة {
+    المدخلات: متجه معاملات_مسماة_مسجلة,
+    الفهرس: متجه ط32
+}

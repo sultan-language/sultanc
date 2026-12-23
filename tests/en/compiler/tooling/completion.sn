@@ -3,7 +3,7 @@
 // خروج: 42
 // مهلة: 900
 // نظير: tests/ar/compiler/tooling/completion.sn
-// Completion at the cursor (compiler/frontend/tooling_completion.sn) on lines
+// Completion at the cursor (compiler/sultanc_ide/src/tooling_completion.sn) on lines
 // that do not parse yet: members of a record value (English and Arabic
 // sources), an import path through Arabic spellings, the names in scope with
 // their distance, the constructors of an enum, and nothing inside a string;
@@ -23,19 +23,41 @@
 // trait's and its supertraits', through `&dyn` and `box dyn`.
 // Each source is patched (رقع_مصدر_للإكمال), the patched text is analysed as
 // the file, and the candidates are read from the analysis or the environment.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_completion;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.tooling_completion;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
 import std.text.search;
 import std.text.compare;
-import std.fs.temporary;
 import std.fs.write_file;
 import std.fs.path;
 import std.text.from_bytes;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
+import std.fs.mutation;
+
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with
@@ -203,7 +225,7 @@ def member_row(
 
 def main(): int {
     let prefix: string = "completion";
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(dir) -> {
         // T1: a record value, the line unfinished.
@@ -277,13 +299,13 @@ def main(): int {
             let text_children: نتيجة_إكمال_أدوات = إكمال_مسار_بيئة(&env, &p3c);
             if (position_of(&text_children, "compare") >= 1000000) { return 31; };
             if (position_of(&text_children, "مقارنة") >= 1000000) { return 32; };
-            // `import std.json.`: the children of a folder std re-exports from
-            // alloc (`module json = alloc.json`).
-            let t3d: string = «import std.json.
+            // `import std.encoding.`: the children of a folder std re-exports from
+            // alloc (`module encoding = alloc.encoding`).
+            let t3d: string = «import std.encoding.
 »;
-            let p3d: رقعة_إكمال = رقع_مصدر_للإكمال(&t3d, cursor_after(&t3d, "json."));
-            let json_children: نتيجة_إكمال_أدوات = إكمال_مسار_بيئة(&env, &p3d);
-            if (position_of(&json_children, "parse") >= 1000000) { return 33; };
+            let p3d: رقعة_إكمال = رقع_مصدر_للإكمال(&t3d, cursor_after(&t3d, "encoding."));
+            let encoding_children: نتيجة_إكمال_أدوات = إكمال_مسار_بيئة(&env, &p3d);
+            if (position_of(&encoding_children, "utf16") >= 1000000) { return 33; };
         };
         // T4: the names in scope, the line unfinished.
         let t4: string = «def helper(a: int): int { return a; }

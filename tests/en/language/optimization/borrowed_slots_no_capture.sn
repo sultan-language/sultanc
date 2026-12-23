@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/borrowed_slots_no_capture.sn
-// Capture tracking (compiler/msir/analysis/alias_analysis.sn): locals given
+// Capture tracking (compiler/sultanc_msir_dataflow/src/alias_analysis.sn): locals given
 // together to one call as borrows do not escape it when neither borrow can
 // keep an address, so a loop after the call reads their vectors once, before
 // it. A loop writing elements after such a call, a call given one of them as

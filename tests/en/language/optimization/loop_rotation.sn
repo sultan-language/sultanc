@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/loop_rotation.sn
-// Loop rotation (compiler/msir/transformations/scalar/loop_rotation.sn): a
+// Loop rotation (compiler/sultanc_msir_transform/src/scalar/loop_rotation.sn): a
 // loop whose header tests and leaves is turned to test at its bottom. A
 // counter read after the loop (through its dedicated exit), a loop entered
 // from two places (it gets a preheader of its own), nested loops, a break, a

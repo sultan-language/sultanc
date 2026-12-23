@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/proven_index_checks.sn
-// فحوص الفهارس التي تثبتها التفرعات المهيمنة (compiler/msir/transformations/scalar/prove_index_checks.sn):
+// فحوص الفهارس التي تثبتها التفرعات المهيمنة (compiler/sultanc_msir_transform/src/scalar/prove_index_checks.sn):
 // حلقة يحدها طول المتجه نفسه (عددًا بإشارة وعددًا طبيعيًا)، وفهرس يُختبر مقابل الطول قبل
 // قراءته، وفهرس لا يثبته شيء (فيبقى فحصه): كلها تعطي النتائج نفسها مثبتة وغير مثبتة، مترجمة
 // ومفسَّرة.

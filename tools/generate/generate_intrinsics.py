@@ -117,7 +117,7 @@ def generate():
                 ("fence_release", "سور_الإطلاق"), ("fence_sequential", "سور_تسلسلي")]
     w("")
     w("// The cycle counter: only x86-64 and AArch64 have one a program may read")
-    w("// (compiler/backend/target/runtime_primitive_query_context.sn")
+    w("// (compiler/sultanc_abi/src/queries/runtime_primitive_query_context.sn")
     w("// يدعم_عداد_الدورات_للهدف).")
     w("@@اشتق(نسخ, استنساخ)")
     w("عام تعداد خطأ_عداد_الدورات {")

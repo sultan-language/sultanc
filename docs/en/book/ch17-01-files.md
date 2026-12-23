@@ -57,7 +57,6 @@ everything inside it:
 ```sultan
 import std.io.println;
 import std.text.number;
-import std.fs.walk;
 import std.fs.directory;
 import std.fs.write_file;
 import std.fs.mutation;

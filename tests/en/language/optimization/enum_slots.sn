@@ -6,10 +6,10 @@
 // نظير: tests/ar/language/optimization/enum_slots.sn
 // An optional that `pop` builds in a slot and a match reads right away: the
 // slot is split into its tag and payload
-// (compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn),
+// (compiler/sultanc_msir_transform/src/scalar/scalar_replacement_of_aggregates.sn),
 // the arm's second test of the tag folds on the switch's case edge, and the
 // entry that builds a known tag is threaded straight to its arm
-// (compiler/msir/transformations/scalar/block_threading.sn). Vectors of
+// (compiler/sultanc_msir_transform/src/scalar/block_threading.sn). Vectors of
 // 64-bit and 8-bit elements drained to the end, an empty one, and enums an
 // inlined function returns whole (not split), matched in a loop and twice,
 // give the same results as without these passes, compiled and interpreted.

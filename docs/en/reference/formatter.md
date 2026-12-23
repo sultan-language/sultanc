@@ -6,7 +6,7 @@
 every token, comment and direction mark stays, byte for byte and in order, and so do the line breaks
 the author wrote. The formatter decides the indentation of each line, the spaces between two things on
 one line, and the blank lines. The `fmt` command and the language server's formatting both use it
-(`compiler/format/`). The page is for programmers who format their code and for those who work on the
+(`compiler/sultanc_format/`). The page is for programmers who format their code and for those who work on the
 formatter.
 
 ## Running it

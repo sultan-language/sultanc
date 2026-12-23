@@ -1,0 +1,6 @@
+error[SULTANC-IMPORT-INVALID-REFERENCE]: invalid import reference — The invalid import reference is `helpers`. The import refers to a module in a form that is not valid.
+  --> tests/en/language/surface/package_roots/app/reject_single_component.sn:9:8..9:15
+   |
+ 9 | import helpers;
+   |        ^^^^^^^
+   |

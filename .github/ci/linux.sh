@@ -8,14 +8,14 @@
 #                 the base commit) when it exists, else Stage1 from the seed
 #                 -> build/sultanc
 #   seed-build    main and nightly: from the seed (only a C compiler, no LLVM)
-#                 seed -> Stage1 -> S2 -> S3, S2 == S3 (./build.sh verify)
+#                 seed -> Stage1 -> S2, and its fixpoint (./build.sh verify)
 #   seed-check    the committed seed equals what the sources of its commit rebuild
 #   seed-update   (x86_64) bootstrap.c --update-seed, then a clean bootstrap
 #                 from that seed: the next seed bump works
 #   llvm-sdk      the pinned LLVM SDK (llvm.lock) in $LLVM_SDK, unless cached
 #   llvm-build    (x86_64) one build of an LLVM-enabled compiler from the
 #                 previous compiler (pull requests that change the LLVM provider)
-#   llvm-verify   (x86_64, nightly) from the seed: LLVM-enabled S2 == S3, the
+#   llvm-verify   (x86_64, nightly) from the seed: the LLVM-enabled fixpoint, the
 #                 LLVM fixpoint and cross-backend equality (./build.sh verify --enable-llvm)
 #   cross TARGET  (x86_64) the LLVM-enabled compiler (build/sultanc, the llvm
 #                 root's) builds the Native-only compiler of TARGET: the llvm
@@ -140,8 +140,9 @@ seed_compiler() {
 }
 
 # The self-host fixpoint of a compiler built earlier (the full tier's compiler
-# job), with no rebuild of it: S2 ($SULTANC_FIXPOINT_COMPILER) builds S3, and
-# S3 must equal S2 byte for byte. An LLVM-enabled S2 also gives the LLVM
+# job), with no rebuild of it: S2 ($SULTANC_FIXPOINT_COMPILER) builds S3, S3
+# builds S4 when it differs from S2, and the two last must be equal byte for
+# byte (common.sh, ci_fixpoint_stages). An LLVM-enabled S2 also gives the LLVM
 # fixpoint (S3 builds llvm-a with LLVM, llvm-a builds llvm-b, a == b) and the
 # cross-backend equality (llvm-a builds the native compiler, equal to S3), as
 # ./build.sh verify --enable-llvm does.
@@ -158,10 +159,7 @@ fixpoint() {
         llvm_env
     fi
     # shellcheck disable=SC2086 # llvm is one flag or none
-    ./build.sh $llvm --with="$out/sultanc-s2" --rebuild
-    cp build/sultanc "$out/sultanc-s3"
-    cmp "$out/sultanc-s2" "$out/sultanc-s3" || { echo "fixpoint failed: S2 and S3 differ" >&2; exit 1; }
-    echo "fixpoint: S2 == S3"
+    ci_fixpoint_stages "$out" $llvm
     [ -n "$llvm" ] || return 0
     ./build.sh --enable-llvm --backend=llvm --with="$out/sultanc-s3" --rebuild
     cp build/sultanc "$out/sultanc-llvm-a"
@@ -263,7 +261,7 @@ chain() {
 }
 
 # The compiler of a release (release.yml): one build from the seed's Stage1,
-# with the version the release reports. The self-host fixpoint (S2 == S3) is
+# with the version the release reports. The self-host fixpoint is
 # the nightly full tier's, not every build's.
 release_compiler() {
     v=${SULTANC_RELEASE_VERSION:?linux.sh release: set SULTANC_RELEASE_VERSION}
@@ -278,7 +276,7 @@ run_tests() {
 
 case "$job" in
 build) ci_step "Compiler from the previous compiler" build_compiler ;;
-seed-build) ci_step "Seed bootstrap, S2 == S3" seed_build ;;
+seed-build) ci_step "Seed bootstrap and fixpoint" seed_build ;;
 seed-compiler) ci_step "Compiler from the seed" seed_compiler ;;
 fixpoint) ci_step "Fixpoint" fixpoint ;;
 seed-check) ci_step "Seed reproducible" seed_check ;;
@@ -291,7 +289,7 @@ chain) ci_step "C Stage0 chain" chain ;;
 release) ci_step "Release compiler" release_compiler ;;
 test) ci_step "Tests" run_tests ;;
 seed)
-    ci_step "Seed bootstrap, S2 == S3" seed_build
+    ci_step "Seed bootstrap and fixpoint" seed_build
     ci_step "Seed reproducible" seed_check
     ci_step "Tests" run_tests
     ;;

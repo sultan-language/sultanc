@@ -9,11 +9,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = Path(__file__).resolve().parent / "registry/type_registry.def"
-OUTPUT = ROOT / "compiler/frontend/types/builtins_generated.sn"
-PARSER_OUTPUT = ROOT / "compiler/frontend/parser/type_builtins_generated.sn"
+OUTPUT = ROOT / "compiler/sultanc_middle/src/types/builtins_generated.sn"
+PARSER_OUTPUT = ROOT / "compiler/sultanc_parse/src/generated/type_builtins_generated.sn"
 C_PARSER_OUTPUT = ROOT / "bootstrap/src/frontend/parser/parser_type_primitive.c"
-CONTEXTUAL_OUTPUT = ROOT / "compiler/frontend/type_name_surface_generated.sn"
-TYPE_NAME_OUTPUT = ROOT / "compiler/frontend/types/contextual_names_generated.sn"
+CONTEXTUAL_OUTPUT = ROOT / "compiler/sultanc_parse/src/generated/type_name_surface_generated.sn"
+TYPE_NAME_OUTPUT = ROOT / "compiler/sultanc_middle/src/types/contextual_names_generated.sn"
 C_TYPE_NAME_OUTPUT = ROOT / "bootstrap/include/private/kernel/type/type_contextual.generated.h"
 C_REGISTRY_OUTPUT = ROOT / "bootstrap/include/private/kernel/type/type_registry.def"
 TOKEN_REGISTRY = Path(__file__).resolve().parent / "registry/token_registry.def"
@@ -124,11 +124,11 @@ def render_contextual_surface(es: list[Contextual]) -> str:
         "// Owner: tools/generate/registry/type_registry.def",
         "// Contextual Type names remain ordinary lexical identifiers; Type owns these spellings.",
         "",
-        'استورد compiler.source.source_file;',
-        'استورد compiler.source.span;',
-        'استورد compiler.frontend.identifier_identity;',
-        'استورد compiler.frontend.lexer.token;',
-        'استورد compiler.frontend.lexer.keywords.renamed_registry;',
+        'استورد sultanc_span.source_map.source_file;',
+        'استورد sultanc_span.span;',
+        'استورد sultanc_span.names.identifier_identity;',
+        'استورد sultanc_lexer.tokens.token;',
+        'استورد sultanc_lexer.keywords.renamed_registry;',
         "",
         *enum_declaration("صنف_اسم_نوع_سياقي", ["عادي", *[e.stage1 for e in es]]),
         "",
@@ -181,8 +181,8 @@ def render_type_contextual_names(es: list[Contextual]) -> str:
         "// Owner: tools/generate/registry/type_registry.def",
         "// Canonical contextual Type source-name matching for Type semantic consumers.",
         "",
-        'استورد compiler.frontend.names.identifiers;',
-        'استورد compiler.frontend.names.name_context;',
+        'استورد sultanc_span.names.identifiers;',
+        'استورد sultanc_middle.names.name_context;',
         "",
         "عام عرف اسم_مقنن_يطابق_نصا_سياقيا(",
         "    سياق_الأسماء: &سياق_أسماء,",
@@ -329,10 +329,10 @@ def render_parser_bridge(es: list[Entry]) -> str:
         "// Owner: tools/generate/registry/type_registry.def",
         "// Frontend-owned Stage-1 token-to-AST primitive-type syntax adapter.",
         "",
-        'استورد compiler.frontend.lexer.token;',
-        'استورد compiler.source.span;',
-        'استورد compiler.frontend.ast.name;',
-        'استورد compiler.frontend.ast.types;',
+        'استورد sultanc_lexer.tokens.token;',
+        'استورد sultanc_span.span;',
+        'استورد sultanc_ast.name;',
+        'استورد sultanc_ast.types;',
         "",
         "عام عرف عقدة_نوع_بدائي_من_رمز(",
         "    الرمز: رمز,",

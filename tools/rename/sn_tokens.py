@@ -1,6 +1,6 @@
 """Faithful SultanC lexer for source-rewriting tools.
 
-Mirrors compiler/frontend/lexer (lexer.sn, text.sn, numbers.sn) and the
+Mirrors compiler/sultanc_lexer (lexer.sn, text.sn, numbers.sn) and the
 identifier policy (identifiers.sn, identifier_identity.sn): `//` line
 comments, nesting «…» strings without escapes, "…" strings and '…'
 characters with backslash escapes, ASCII-digit numbers, Arabic/Latin

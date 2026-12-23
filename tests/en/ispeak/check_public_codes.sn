@@ -4,8 +4,8 @@
 // نظير: tests/ar/ispeak/check_public_codes.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.registry;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.registry;
 
 // Wire-identity regression: every public diagnostic keeps its public code and
 // its machine kind ("id" and "kind" in JSON), in registry order. A renamed,
@@ -215,7 +215,6 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-C-NAME-CONFLICT-SKIPPED");
     append(result, "SULTANC-C-READ-HEADER-UNTRANSLATED");
     append(result, "SULTANC-C-FUNCTION-BODY-UNTRANSLATED");
-    append(result, "SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE");
     append(result, "SULTANC-RUN-LIBRARY-STATIC-ONLY");
     append(result, "SULTANC-RUN-LIBRARY-NO-INSTALL-NAME");
     append(result, "SULTANC-C-COMPILER-HOST-ONLY");

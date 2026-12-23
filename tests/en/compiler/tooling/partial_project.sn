@@ -5,15 +5,15 @@
 // still binds a.sn and b.sn, so the uses of `f` in b.sn are found, and it
 // reports which sources are incomplete. A compilation of the same project is
 // rejected with the same error count as before.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_queries;
-import compiler.frontend.tooling_facts;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.resolved_bindings;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.tooling_queries;
+import sultanc_middle.tooling_facts;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_middle.names.resolved_bindings;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
 import std.text.search;
 import std.text.transform;
 

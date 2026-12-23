@@ -1,0 +1,36 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 7
+// نظير: tests/ar/language/safety/owned_call_result_borrows_nothing.sn
+// A call that returns an owned value holds no borrow of its arguments, so what
+// is made from it outlives them: only a value whose Type carries a borrow has one.
+import std.sync.arc;
+
+struct Size { count: int, name: string }
+struct Space { token: arc<int>, why: arc<int> }
+
+def size_of(text: &string): Size {
+    return { count: length(*text) as int, name: "size" };
+}
+
+def make(size: Size, why: &arc<int>): arc<int> {
+    return arc_new(size.count + *arc_get(why));
+}
+
+def next(_i: int): option string {
+    return option.some("abcde");
+}
+
+def main(): int {
+    let space: mutable Space = { token: arc_new(0), why: arc_new(2) };
+    let i: mutable int = 0;
+    while (i < 3) {
+        match next(i) with
+        | option.none -> { }
+        | option.some(message) -> {
+            space.token := make(size_of(&message), &space.why);
+        };
+        i := i + 1;
+    }
+    return *arc_get(&space.token);
+}

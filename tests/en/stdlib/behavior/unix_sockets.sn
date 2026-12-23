@@ -11,11 +11,15 @@
 // queues it, so accept can follow it in the same thread.
 import std.net.unix;
 import std.net.tcp;
-import std.fs.temporary;
 import std.fs.mutation;
 import std.fs.path;
 import std.text.from_bytes;
 import std.text.compare;
+import std.env.environment;
+import std.hash.random_state;
+import std.hash.hasher;
+import std.text.number;
+from std.text.transform import concat;
 
 def is_path(addr: &unix_socket_addr, want: &string): bool {
     match *addr with
@@ -59,10 +63,27 @@ def exchange(sender: &unix_stream, receiver: &unix_stream, message: &string): bo
     return bytes_equal(&buf, &bytes);
 }
 
+// A new directory under the system's temporary directory, named from
+// prefix and a random number, the way std's own tests make theirs.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let digits: string = uint_to_text(number);
+    let name: string = concat(prefix, &digits);
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
+
 def main(): int {
     let prefix: string = "sultanc-unix-";
     let dir: string;
-    match create_temp_dir(&prefix) with
+    match tmpdir(&prefix) with
     | result.err(_) -> { return 1; }
     | result.ok(made) -> { dir := made; };
     let sock_name: string = "stream.sock";

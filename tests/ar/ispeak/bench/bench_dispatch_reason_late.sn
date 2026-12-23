@@ -2,9 +2,9 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/en/ispeak/bench/bench_dispatch_reason_late.sn
-استورد compiler.diagnostics.reason;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // Isolate reason late typed lookups; compare equal-workload fixtures.
 // Dynamic vector indexing prevents a single constant identity lookup.

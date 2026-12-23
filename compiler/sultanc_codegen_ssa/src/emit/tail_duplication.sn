@@ -1,0 +1,171 @@
+استورد sultanc_codegen_ssa.selection.selected_code_core;
+
+// Tail duplication of the blocks that end in a jump table, for the native
+// backends (x86-64 and ARM64), before register allocation. It follows
+// LLVM's TailDuplicator (llvm/lib/CodeGen/TailDuplicator.cpp):
+//
+// - which blocks: one whose last instruction is an indirect branch is
+//   duplicated when it has at most tail-dup-indirect-size instructions
+//   (20, llvm/lib/CodeGen/CodeGenOptions.td), because "duplicating them can
+//   often make them predictable when there are common paths through the
+//   code" (shouldTailDuplicate). Not the entry block, not a block that is its
+//   own successor, and, before register allocation, not a block with a call
+//   or a return (shouldTailDuplicate);
+// - into which predecessors: one whose only successor is the block, left by
+//   one unconditional jump (canTailDuplicate);
+// - afterwards a duplicated block that no block reaches any more is removed
+//   (tailDuplicateAndUpdate, removeDeadBlock).
+//
+// An interpreter's dispatch is such a block: each instruction's code ends
+// with a jump back to it, and with its own copy of the indirect branch each
+// instruction's successor is predicted on its own.
+//
+// Where it differs from LLVM: selected code keeps a block's arguments as the
+// edge moves of the jump into it, until register allocation (LLVM removes
+// its PHIs before allocation, PHIElimination). So the predecessor keeps its
+// jump, with its moves, to a copy of the block of its own placed right after
+// it, where LLVM appends the copied instructions to the predecessor itself;
+// the encoders drop a jump to the next block, so the code is the same. For
+// the same reason LLVM's limit on blocks with more than tail-dup-pred-size
+// predecessors and tail-dup-succ-size successors, which exists for the PHI
+// nodes duplication would add, does not apply: no PHI is added.
+//
+// The copies keep the virtual registers of the block they copy. LLVM
+// renames each one (duplicateInstruction) because its pass runs on SSA form,
+// and merges the copies' values with PHIs (MachineSSAUpdater); this pass
+// runs right before allocation, on code whose virtual registers are already
+// defined in more than one place (a block argument by each edge into its
+// block, a slot's address in each block that reads it), as LLVM's are once
+// PHIElimination has replaced each PHI by a copy into the same register in
+// every predecessor (llvm/lib/CodeGen/PHIElimination.cpp). The copies'
+// registers are that form of LLVM's renamed values and their PHIs.
+//
+// Afterwards the blocks are numbered again in their order (ترقيم_كتل_بترتيبها):
+// the allocator reads a block's number as its position (liveness.sn,
+// ابحث_حقيقة_كتلة_تخصيص and ابن_فهارس_حواف_حياة), and placing the copies and
+// removing the dead blocks moves the blocks; LLVM's
+// MachineFunction::RenumberBlocks (llvm/lib/CodeGen/MachineFunction.cpp)
+// keeps its block numbers the same way, "sequential, dense, and match the
+// ordering of the blocks within the function" (MachineFunction.h).
+
+// The facts of one block that the plan reads, filled in by each backend
+// from its own instructions.
+عام بنية ملخص_كتلة_للتكرار {
+    الخلفاء: متجه معرف_كتلة_منتقاة,
+    عدد_التعليمات: طبيعي,
+    // The last instruction is a jump table.
+    تنتهي_بجدول_قفز: منطقي,
+    // A call or a return is among the instructions.
+    فيها_نداء_أو_عودة: منطقي,
+    // The target of the unconditional jump that is the block's last
+    // instruction, if it is one.
+    هدف_القفزة: اختياري معرف_كتلة_منتقاة
+}
+
+// LLVM's tail-dup-indirect-size.
+عام عرف حد_تعليمات_تكرار_جدول_قفز(): طبيعي { أرجع 20; }
+
+// Whether the block at الموضع may be duplicated into its predecessors.
+عرف كتلة_جدول_قابلة_للتكرار(الكتل: &متجه ملخص_كتلة_للتكرار, الموضع: طبيعي, المعرف: معرف_كتلة_منتقاة): منطقي {
+    إذا (الموضع == 0) { أرجع خطأ; };
+    ليكن الكتلة: &ملخص_كتلة_للتكرار = &(*الكتل)[الموضع];
+    إذا (!(*الكتلة).تنتهي_بجدول_قفز || (*الكتلة).فيها_نداء_أو_عودة) { أرجع خطأ; };
+    إذا ((*الكتلة).عدد_التعليمات > حد_تعليمات_تكرار_جدول_قفز()) { أرجع خطأ; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*الكتلة).الخلفاء) مثل طبيعي)) {
+        إذا (معرفا_كتلة_منتقاة_متساويان((*الكتلة).الخلفاء[ف], المعرف)) { أرجع خطأ; };
+        ف := ف + 1;
+    }
+    أرجع صواب;
+}
+
+// For each block, by position, the position of the block to copy right after
+// it (none when it is not such a predecessor). المعرفات holds each
+// position's block identity.
+عام عرف خطط_تكرار_كتل_الجداول(
+    الكتل: &متجه ملخص_كتلة_للتكرار,
+    المعرفات: &متجه معرف_كتلة_منتقاة
+): متجه اختياري طبيعي {
+    ليكن العدد: طبيعي = الطول(*الكتل) مثل طبيعي;
+    ليكن الخطة: متغير متجه اختياري طبيعي = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) {
+        ليكن الموضع: متغير اختياري طبيعي = اختياري.لا_شيء();
+        ليكن الكتلة: &ملخص_كتلة_للتكرار = &(*الكتل)[ف];
+        طابق (*الكتلة).هدف_القفزة مع
+        | اختياري.موجود(الهدف) -> {
+            إذا ((الطول((*الكتلة).الخلفاء) مثل طبيعي) == 1 && معرفا_كتلة_منتقاة_متساويان((*الكتلة).الخلفاء[0], الهدف)) {
+                ليكن م: متغير طبيعي = 0;
+                طالما (م < العدد) {
+                    إذا (م != ف && معرفا_كتلة_منتقاة_متساويان((*المعرفات)[م], الهدف)) {
+                        إذا (كتلة_جدول_قابلة_للتكرار(الكتل, م, الهدف)) { الموضع := اختياري.موجود(م); };
+                        م := العدد;
+                    } وإلا { م := م + 1; };
+                }
+            };
+        }
+        | اختياري.لا_شيء -> { };
+        ألحق(الخطة, الموضع);
+        ف := ف + 1;
+    }
+    أرجع الخطة;
+}
+
+// Whether any block's successors name المعرف.
+عام عرف كتلة_منتقاة_مقصودة(الخلفاء: &متجه متجه معرف_كتلة_منتقاة, المعرف: معرف_كتلة_منتقاة): منطقي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الخلفاء) مثل طبيعي)) {
+        ليكن م: متغير طبيعي = 0;
+        طالما (م < (الطول((*الخلفاء)[ف]) مثل طبيعي)) {
+            إذا (معرفا_كتلة_منتقاة_متساويان((*الخلفاء)[ف][م], المعرف)) { أرجع صواب; };
+            م := م + 1;
+        }
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
+// The new identity of each block, indexed by its old one: the blocks listed
+// in المعرفات, in their order, numbered from 0 (MachineFunction::RenumberBlocks).
+عام عرف ترقيم_كتل_بترتيبها(المعرفات: &متجه معرف_كتلة_منتقاة): متجه معرف_كتلة_منتقاة {
+    ليكن الأقصى: متغير طبيعي = 0;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المعرفات) مثل طبيعي)) {
+        إذا ((*المعرفات)[ف].القيمة + 1 > الأقصى) { الأقصى := (*المعرفات)[ف].القيمة + 1; };
+        ف := ف + 1;
+    }
+    ليكن الخريطة: متغير متجه معرف_كتلة_منتقاة = [];
+    ف := 0;
+    طالما (ف < الأقصى) {
+        ليكن المعرف: معرف_كتلة_منتقاة = { القيمة: ف };
+        ألحق(الخريطة, المعرف);
+        ف := ف + 1;
+    }
+    ف := 0;
+    طالما (ف < (الطول(*المعرفات) مثل طبيعي)) {
+        ليكن المعرف: معرف_كتلة_منتقاة = { القيمة: ف };
+        الخريطة[(*المعرفات)[ف].القيمة] := المعرف;
+        ف := ف + 1;
+    }
+    أرجع الخريطة;
+}
+
+عام عرف معرف_كتلة_بعد_الترقيم(الخريطة: &متجه معرف_كتلة_منتقاة, المعرف: معرف_كتلة_منتقاة): معرف_كتلة_منتقاة {
+    أرجع (*الخريطة)[المعرف.القيمة];
+}
+
+عام عرف معرفات_كتل_بعد_الترقيم(الخريطة: &متجه معرف_كتلة_منتقاة, المعرفات: &متجه معرف_كتلة_منتقاة): متجه معرف_كتلة_منتقاة {
+    ليكن الناتج: متغير متجه معرف_كتلة_منتقاة = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المعرفات) مثل طبيعي)) {
+        ألحق(الناتج, معرف_كتلة_بعد_الترقيم(الخريطة, (*المعرفات)[ف]));
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف حزمة_حافة_بعد_الترقيم(الخريطة: &متجه معرف_كتلة_منتقاة, الحزمة: متطلبات_نقل_حافة_منتقاة): متطلبات_نقل_حافة_منتقاة {
+    ليكن الناتج: متغير متطلبات_نقل_حافة_منتقاة = الحزمة;
+    الناتج.الهدف := معرف_كتلة_بعد_الترقيم(الخريطة, الناتج.الهدف);
+    أرجع الناتج;
+}

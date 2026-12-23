@@ -5,7 +5,7 @@
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/block_chains.sn
 // Block placement chains and contiguous loops
-// (compiler/msir/transformations/scalar/block_placement.sn): a block whose
+// (compiler/sultanc_msir_transform/src/scalar/block_placement.sn): a block whose
 // only successor is entered from it alone follows it, and a block between a
 // loop's blocks that is not in the loop moves after it. A loop with a two-way
 // body, a nested loop with a test inside, and a loop left early from its body

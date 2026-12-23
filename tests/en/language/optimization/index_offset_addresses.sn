@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/index_offset_addresses.sn
-// Address folding (compiler/backend/architectures/*/selected_simplification.sn):
+// Address folding (compiler/sultanc_codegen_native/src/*/selected_simplification.sn):
 // an element at i + c takes the constant into its address, on x86-64 as
 // the displacement under the scale, on AArch64 as the offset from one
 // base shared by the block's elements at i + c'. The sum is the same

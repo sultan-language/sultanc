@@ -1,0 +1,25 @@
+[package]
+name = "tests"
+version = "0.1.2"
+
+[lib]
+path = "."
+
+[dependencies]
+sultanc_abi = { path = "../compiler/sultanc_abi" }
+sultanc_codegen_native = { path = "../compiler/sultanc_codegen_native" }
+sultanc_error_codes = { path = "../compiler/sultanc_error_codes" }
+sultanc_error_messages = { path = "../compiler/sultanc_error_messages" }
+sultanc_errors = { path = "../compiler/sultanc_errors" }
+sultanc_format = { path = "../compiler/sultanc_format" }
+sultanc_ide = { path = "../compiler/sultanc_ide" }
+sultanc_interface = { path = "../compiler/sultanc_interface" }
+sultanc_interpreter = { path = "../compiler/sultanc_interpreter" }
+sultanc_lexer = { path = "../compiler/sultanc_lexer" }
+sultanc_link = { path = "../compiler/sultanc_link" }
+sultanc_metadata = { path = "../compiler/sultanc_metadata" }
+sultanc_middle = { path = "../compiler/sultanc_middle" }
+sultanc_msir_transform = { path = "../compiler/sultanc_msir_transform" }
+sultanc_runtime = { path = "../compiler/sultanc_runtime" }
+sultanc_span = { path = "../compiler/sultanc_span" }
+sultanc_target = { path = "../compiler/sultanc_target" }

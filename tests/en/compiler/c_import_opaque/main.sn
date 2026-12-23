@@ -4,7 +4,7 @@
 // Twin: tests/ar/compiler/c_import_opaque/main.sn (no `نظير` header: the
 // pair step interprets both twins, and the interpreter cannot call the
 // functions of an imported .c file).
-// C handles are opaque types (compiler/jisr/emit.sn): handles.h declares
+// C handles are opaque types (compiler/sultanc_jisr/src/translate/emit.sn): handles.h declares
 // `typedef struct db db;`, `typedef struct stmt stmt;` and `struct cursor;`,
 // and only handles.c defines them, so each is `public type NAME = opaque;`
 // and its pointers are `*mutable NAME` (`*NAME` for `const NAME *`, which a

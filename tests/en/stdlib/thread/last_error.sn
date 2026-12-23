@@ -1,0 +1,51 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/stdlib/thread/last_error.sn
+// On Windows an allocation keeps the thread's last error: the allocator finds
+// the running thread's cache with TlsGetValue, which clears it
+// (os/allocation.sn, مخبأ_خيط_خارج_الخانات). A variable that is not set reads
+// as absent on a thread as it does on the main thread. Elsewhere a failed
+// call's error is its result.
+import std.env.environment;
+import std.thread.thread;
+
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def GetLastError(): u32;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def SetLastError(code: u32): unit;
+
+@@cfg(target_os = "windows")
+def kept(): bool {
+    let grown: mutable vector int = [];
+    // ERROR_INVALID_PARAMETER.
+    SetLastError(87);
+    append(grown, 1);
+    return GetLastError() == 87 && grown[0] == 1;
+}
+@@cfg(not(target_os = "windows"))
+def kept(): bool { return true; }
+
+def absent(): bool {
+    let name: string = "SULTANC_TEST_NOT_SET";
+    return match get_environment_variable(&name) with | result.ok(option.none) -> true | _ -> false;
+}
+
+def check(): int {
+    if (!kept()) { return 1; };
+    if (!absent()) { return 2; };
+    return 0;
+}
+
+def main(): int {
+    let here: int = check();
+    if (here != 0) { return here; };
+    match spawn_value(check) with
+    | result.err(_) -> { return 3; }
+    | result.ok(started) -> {
+        let handle: mutable value_join_handle<int> = started;
+        match join_value(&mutable handle) with
+        | option.some(there) -> { if (there != 0) { return 10 + there; }; }
+        | option.none -> { return 4; };
+    };
+    return 42;
+}

@@ -22,8 +22,8 @@ IDENTIFIER_POLICY_CONSUMERS = {
     ROOT / "bootstrap/src/frontend/identifier_identity.c",
     ROOT / "bootstrap/src/frontend/lexer/lexer_character_is_id_start.c",
     ROOT / "bootstrap/src/frontend/lexer/lexer_character_is_id_rest.c",
-    COMPILER / "frontend/identifier_identity.sn",
-    COMPILER / "frontend/lexer/identifiers.sn",
+    COMPILER / "sultanc_span/src/names/identifier_identity.sn",
+    COMPILER / "sultanc_lexer/src/scan/identifiers.sn",
 }
 
 
@@ -179,7 +179,7 @@ def main() -> int:
             # Reading the body Option to classify foreign-vs-defined is metadata, not body traversal.
             for forbidden in [".المعاملات", ".الاستيرادات", ".العبارات["]:
                 if forbidden in collector_text:
-                    problems.append(f"compiler/frontend/names/declaration_collection.sn: Block-2 collector traverses forbidden data {forbidden!r}")
+                    problems.append(f"compiler/sultanc_middle/src/names/declaration_collection.sn: Block-2 collector traverses forbidden data {forbidden!r}")
 
     # The Type System owns canonical type identities, interning, AST resolution,
     # compatibility, and conversion policy. Occurrences and call sites are consumers;
@@ -401,7 +401,7 @@ def main() -> int:
                 f"{declaration_owner.relative_to(ROOT)}; found {shown!r}"
             )
 
-    target_spelling = COMPILER / "backend/target/target_spelling.sn"
+    target_spelling = COMPILER / "sultanc_target/src/spec/target_spelling.sn"
     if target_spelling.is_file():
         target_code = code_only(text(target_spelling))
         if re.search(r"\bعرف\s+نصان_متساويان_للتهجئة\b", target_code):
@@ -417,7 +417,7 @@ def main() -> int:
     # though its physical implementation is split for cohesion under msir/lowering/.
     # The public boundary and private whole-unit assembly stay together in
     # module_builder.sn. lowering/functions.sn owns function-level lowering only.
-    semantic_lowering = COMPILER / "msir/codegen/module_builder.sn"
+    semantic_lowering = COMPILER / "sultanc_interface/src/msir/module_builder.sn"
     lowering_root = COMPILER / "msir/codegen"
     lowering_functions = lowering_root / "code_generation_function.sn"
     expected_lowering_parts = {

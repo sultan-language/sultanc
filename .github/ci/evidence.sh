@@ -61,7 +61,7 @@ own() {
 # Succeeds when the file $1 lists at least one path and every path in it is
 # one a qualification does not test. Anything else (a path under compiler/,
 # library/, tests/, bootstrap/, bootstrap-wasm/, tools/, examples/, a CI
-# file that builds or tests the compiler, build.sh, Supax.toml,
+# file that builds or tests the compiler, build.sh, Supax.toml, Supax.lock,
 # .gitattributes, or a path this list does not name yet) needs the full tier.
 exempt_paths() {
     [ -s "$1" ] || return 1

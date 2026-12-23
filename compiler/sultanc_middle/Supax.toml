@@ -1,0 +1,16 @@
+[package]
+name = "sultanc_middle"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_ast = { path = "../sultanc_ast" }
+sultanc_attr_parsing = { path = "../sultanc_attr_parsing" }
+sultanc_error_codes = { path = "../sultanc_error_codes" }
+sultanc_errors = { path = "../sultanc_errors" }
+sultanc_lexer = { path = "../sultanc_lexer" }
+sultanc_runtime = { path = "../sultanc_runtime" }
+sultanc_span = { path = "../sultanc_span" }
+sultanc_target = { path = "../sultanc_target" }

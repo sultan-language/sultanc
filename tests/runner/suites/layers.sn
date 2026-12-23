@@ -31,7 +31,7 @@
 //   library the declaring one sees and a module or folder that is there.
 //
 // Imports are resolved the way the compiler resolves them
-// (compiler/frontend/module_loading/module_spellings.sn): each component
+// (compiler/sultanc_metadata/src/paths/module_spellings.sn): each component
 // through its folder's spellings in one library's root files (FOLDER/
 // FOLDER.sn, LIBRARY.sn at the top), a re-exported child continuing in the
 // re-exported library, then the longest prefix that names a module file of
@@ -439,9 +439,8 @@
 // (temporary exceptions); the list may only shrink.
 عرف حراس_أهداف_مسموحة_طبقات(): متجه نص {
     ليكن القائمة: متجه نص = [
-        «library/std/async/runtime.sn», «library/std/env/environment.sn», «library/std/env/executable.sn»,
-        «library/std/env/variables.sn», «library/std/fs/canonical.sn», «library/std/fs/path.sn»,
-        «library/std/fs/temporary.sn», «library/std/http/server.sn», «library/std/memory/system.sn»,
+        «library/std/env/environment.sn», «library/std/env/executable.sn», «library/std/env/variables.sn»,
+        «library/std/fs/canonical.sn», «library/std/fs/path.sn», «library/std/memory/system.sn»,
         «library/std/net/tcp.sn», «library/std/process/child.sn»,
         // The cycle counter exists on x86-64 and AArch64 only: a choice by
         // architecture, not by operating system.
@@ -469,7 +468,7 @@
 }
 
 // The canonical allocator interface (library/core/memory/allocator.sn): the
-// compiler's decorators (compiler/frontend/annotations/
+// compiler's decorators (compiler/sultanc_attr_parsing/src/
 // definition_decorators.sn) and the interface name the same three
 // annotations in both languages, std marks each of them in exactly one file,
 // std.os.allocation_cache (once per `@@cfg` there), and no other
@@ -477,7 +476,7 @@
 عرف اختبر_واجهة_المخصص_طبقات(الملخص: &متغير ملخص_اختبارات, المكتبة: &مكتبة_طبقات): فراغ {
     ليكن العربية: متجه نص = [«تخصيص_عام», «إعادة_تخصيص_عام», «تحرير_عام»];
     ليكن الإنجليزية: متجه نص = [«global_alloc», «global_realloc», «global_dealloc»];
-    ليكن المزخرفات: نص = «compiler/frontend/annotations/definition_decorators.sn»;
+    ليكن المزخرفات: نص = «compiler/sultanc_attr_parsing/src/definition_decorators.sn»;
     ليكن الواجهة: نص = «library/core/memory/allocator.sn»;
     ليكن موضع_التعريف: نص = «library/std/os/allocation_cache.sn»;
     ليكن نص_المزخرفات: نص = اقرأ_إن_وجد(&المزخرفات);

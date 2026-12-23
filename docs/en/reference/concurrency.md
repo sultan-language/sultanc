@@ -23,7 +23,6 @@ written for programmers who share data between threads and for those who work on
 | `std.sync.once` | one-time initialization |
 | `std.sync.channel` | unbounded and bounded channels |
 | `std.os.poll` | one-shot readiness polling of many non-blocking descriptors |
-| `std.net.poll` | a socket registry with tokens and level-triggered events, over `std.os.poll` |
 
 ## A first program
 
@@ -98,7 +97,7 @@ its ordering (LangRef, "Atomic Memory Ordering Constraints"). The orderings are 
 LLVM's `monotonic`, then `acquire`, `release`, `acq_rel` and `seq_cst`. The `std.sync.atomic`
 functions take a `memory_ordering` value and choose the intrinsic call for it, so every call reaches
 the backend with a constant ordering. An operand that is not a constant is given `seq_cst`, which is
-always sound (`compiler/backend/codegen/atomic_ordering.sn`).
+always sound (`compiler/sultanc_codegen_ssa/src/selection/atomic_ordering.sn`).
 
 Not every operation takes every ordering:
 
@@ -122,7 +121,7 @@ a run-time value: "there is no such thing as a release load", an acquire store, 
 release failure ordering, or "a failure ordering cannot be stronger than its success ordering". A
 constant ordering an intrinsic cannot have is a compile-time error in the standard library, the only
 code that calls the intrinsics: `SULTANC-TYPE-MISMATCH` with the reason `type.invalid-atomic-ordering`
-(`compiler/runtime/atomic_ordering.sn`, checked in `compiler/frontend/types/semantic_pipeline.sn`).
+(`compiler/sultanc_runtime/src/policies/atomic_ordering.sn`, checked in `compiler/sultanc_typeck/src/semantic_pipeline.sn`).
 
 Each backend emits what the ordering needs, as LLVM's code generators do:
 
@@ -132,7 +131,7 @@ Each backend emits what the ordering needs, as LLVM's code generators do:
 | ARM64 (native) | a `relaxed` load or store is `LDR` / `STR`, a stronger one `LDAR` / `STLR`; read-modify-writes and compare-exchange take the acquire and release halves their ordering has: on Darwin the ARMv8.1 LSE forms (`LDADD`, `LDADDA`, `LDADDL`, `LDADDAL`, and the same for `SWP`, `LDCLR`, `LDSET`, `LDEOR` and `CAS`), elsewhere an exclusive pair (`LDXR` or `LDAXR` with `STXR` or `STLXR`); a compare-exchange uses its success ordering merged with its failure ordering; an `acquire` fence is `DMB ISHLD`, the others `DMB ISH` |
 | wasm32 | plain linear-memory loads and stores: a wasm32 module runs one thread (WASI threads are not used); `fence` is a no-op |
 | LLVM | `load atomic`, `store atomic`, `atomicrmw`, `cmpxchg` (with its success and failure orderings) and `fence`, each with the requested ordering |
-| interpreter | the host's atomic operations, sequentially consistent, which is the strongest ordering and so correct for every requested one (`compiler/interpreter/memory/host.sn`) |
+| interpreter | the host's atomic operations, sequentially consistent, which is the strongest ordering and so correct for every requested one (`compiler/sultanc_interpreter/src/memory/host.sn`) |
 
 Tests: `tests/{en,ar}/stdlib/behavior/atomic_orderings.sn` (every operation at every allowed ordering),
 `atomic_release_acquire_threads.sn` (message passing between threads with a release store and an
@@ -568,7 +567,7 @@ poller arms one direction at a time. Each waiting thread owns its event buffer (
 so a wait does not allocate (on Windows the buffer grows to the number of registrations once).
 `is_would_block` recognizes the would-block error of the target.
 
-`std.net.poll` is a registry over it for one thread's event loop: `socket_poll_register` watches any
+The `poll` package (`supax add poll@0.1.2`) is a registry over it for one thread's event loop: `socket_poll_register` watches any
 socket (or raw descriptor) under the caller's `event_token`, `socket_poll_wait` waits at most an
 optional duration and fills `socket_events`, and each `socket_event` gives the token back with
 readable, writable and hang-up. Readiness there is level-triggered: the registry re-arms every source
@@ -578,7 +577,7 @@ reads or writes until the socket would block sees one event per change. Sockets 
 listener and datagram forms; `tcp_connect_timeout` connects within a duration, and `…_take_error`
 reads (and clears) a socket's pending error.
 
-`std.http.server`'s `run_http_server_evented` is built on it: worker
+The `http` package's `http.server` has `run_http_server_evented`, built on it: worker
 threads (default: the available parallelism) share one poller, an event hands a connection to one
 worker, which reads until the socket would block, runs the handler for each complete HTTP/1
 request, writes without blocking (unsent output waits for writability), and re-arms the
@@ -588,7 +587,7 @@ Without a poller the function runs `run_http_server`.
 
 ## Slow clients and the HTTP servers
 
-Every std HTTP server bounds how long a client may make it wait, and how many connections it holds
+Every server of the `http` package bounds how long a client may make it wait, and how many connections it holds
 open. The limits are fields of `http_server_config` (`إعداد_خادم_ويب`), set by
 `default_http_server_config` and changed with the setters below; all are on by default, and 0 turns
 one off.
@@ -617,7 +616,7 @@ and closed, so the server never runs out of descriptors. Where each server enfor
   descriptors. Each worker holds at most its share of the connection limit.
 - An HTTP/2 connection (h2c or ALPN `h2`) reads its preface under the header timeout, then every read
   and write waits at most the body timeout.
-- An idle connection also ends soon after a shutdown request (`std.http.shutdown`), and every
+- An idle connection also ends soon after a shutdown request (`http.shutdown`), and every
   connection once the shutdown grace period is over. A connection task waits for its deadline with a
   single timer (it costs nothing until then); the async server wakes its waiting tasks
   (`wake_task`) when a shutdown starts and when the grace period ends. A connection thread waits in
@@ -628,7 +627,7 @@ and closed, so the server never runs out of descriptors. Where each server enfor
 `serve_http_connection` and `serve_https_connection`, which serve one connection without a
 configuration, use the default deadlines.
 
-The task scheduler (`std.async.runtime`) keeps its timers in a binary heap and the descriptors it
+The task scheduler of the `async` package (`async.runtime`) keeps its timers in a binary heap and the descriptors it
 watches in a table indexed by descriptor, so setting a timer, waiting on a socket and forgetting one
 cost the same with thousands of connections; a timer wakes a task only during the wait it was set
 for. After every 64 tasks it runs, it also checks the poller and the timers without sleeping, so a

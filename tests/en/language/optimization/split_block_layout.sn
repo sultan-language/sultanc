@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/split_block_layout.sn
-// Block order after a lowering splits a block (compiler/msir/codegen/runtime_checks.sn
+// Block order after a lowering splits a block (compiler/sultanc_msir_transform/src/lowering/runtime_checks.sn
 // رتب_كتل_فحص): the continuations of a split block are placed in reverse
 // postorder of their path, so the block holding the rest of the split block
 // follows the fast path of each append in it. Two appends in one loop block,

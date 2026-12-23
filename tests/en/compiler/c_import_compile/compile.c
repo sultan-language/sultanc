@@ -1,4 +1,4 @@
-/* C code compiled by Jisr (compiler/jisr/lower.sn): each function returns
+/* C code compiled by Jisr (compiler/sultanc_jisr/src/translate/lower.sn): each function returns
    0 when its part of the language behaves as C defines it, else the line
    that failed. */
 #include <stdarg.h>

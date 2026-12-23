@@ -1,7 +1,8 @@
 // Arabic spellings of this folder's modules (docs/en/reference/modules-and-imports.md,
 // "Module spellings"): `استورد المكتبة....` names the same modules as `import std....`.
+module instant { ar: لحظة };
+module system_time { ar: وقت_النظام };
 module time { ar: الوقت };
-module timezone { ar: منطقة_زمنية };
 
 استورد نظام_التشغيل.ساعة;
 استورد نظام_التشغيل.أخطاء;
@@ -50,8 +51,6 @@ module timezone { ar: منطقة_زمنية };
 
 // Re-exported: these children are modules and folders of alloc and core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.
-module date = alloc.time.date { ar: تاريخ };
-module duration_text = alloc.time.duration_text { ar: نص_المدة };
-module calendar = core.time.calendar { ar: تقويم };
+module duration_text = core.time.duration_text { ar: نص_المدة };
 module duration = core.time.duration { ar: مدة };
 module duration_float = core.time.duration_float { ar: مدة_عشرية };

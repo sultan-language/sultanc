@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/if_conversion.sn
-// If-conversion (compiler/msir/transformations/scalar/if_conversion.sn): a
+// If-conversion (compiler/sultanc_msir_transform/src/scalar/if_conversion.sn): a
 // branch whose ways only compute and meet again becomes a select (CMOV on
 // x86-64, CSEL on ARM64). A maximum, a clamp of two branches in a row, a
 // way that computes a bitwise operation, and a maximum inside a loop give

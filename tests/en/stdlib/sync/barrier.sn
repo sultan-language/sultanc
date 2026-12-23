@@ -1,0 +1,80 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/stdlib/sync/barrier.sn
+// std.sync.barrier with four threads. Each round, every thread adds its
+// number to a shared total and waits at the barrier; after the barrier every
+// thread sees the round's full total, and exactly one thread per round is the
+// leader. A barrier of one thread never waits.
+import std.sync.arc;
+import std.sync.mutex;
+import std.sync.barrier;
+import std.thread.thread;
+
+struct shared_state {
+    gate: barrier,
+    total: mutex<i64>,
+    leaders: mutex<i64>,
+    wrong: mutex<i64>
+}
+
+def add_to(v: &mutable i64, n: i64): unit { *v := *v + n; }
+def read(v: &mutable i64): i64 { return *v; }
+
+def worker(s: arc<shared_state>, me: i64): unit {
+    let state: &shared_state = arc_get(&s);
+    let round: mutable i64 = 0;
+    while (round < 50) {
+        with_lock(&(*state).total, fn(v: &mutable i64): unit -> add_to(v, me));
+        let first: barrier_wait_result = barrier_wait(&(*state).gate);
+        if (barrier_is_leader(&first)) {
+            with_lock(&(*state).leaders, fn(v: &mutable i64): unit -> add_to(v, 1 as i64));
+        };
+        // Every thread added its number: the total is 10 per round so far.
+        let seen: i64 = with_lock(&(*state).total, fn(v: &mutable i64): i64 -> read(v));
+        if (seen != (round + 1) * 10) {
+            with_lock(&(*state).wrong, fn(v: &mutable i64): unit -> add_to(v, 1 as i64));
+        };
+        // A second barrier, so no thread starts the next round early.
+        let second: barrier_wait_result = barrier_wait(&(*state).gate);
+        round := round + 1;
+    }
+}
+
+def start(s: &arc<shared_state>, me: i64): option join_handle {
+    let mine: arc<shared_state> = arc_clone(s);
+    match spawn(fn(): unit -> worker(mine, me)) with
+    | result.ok(h) -> { return option.some(h); }
+    | result.err(_) -> { return option.none(); };
+}
+
+def main(): int {
+    let alone: barrier = barrier_new(1);
+    let r: barrier_wait_result = barrier_wait(&alone);
+    if (!barrier_is_leader(&r)) { return 1; };
+
+    let value: shared_state = {
+        gate: barrier_new(4),
+        total: mutex_new(0 as i64),
+        leaders: mutex_new(0 as i64),
+        wrong: mutex_new(0 as i64)
+    };
+    let s: arc<shared_state> = arc_new(value);
+    let state: &shared_state = arc_get(&s);
+    let handles: mutable vector join_handle = [];
+    let i: mutable i64 = 1;
+    while (i <= 4) {
+        match start(&s, i) with
+        | option.some(h) -> { append(handles, h); }
+        | option.none -> { return 3; };
+        i := i + 1;
+    }
+    let k: mutable uint = 0;
+    while (k < (length(handles) as uint)) { join(&mutable handles[k]); k := k + 1; }
+    // Every worker finished its 50 rounds.
+    if (with_lock(&(*state).total, fn(v: &mutable i64): i64 -> read(v)) != (500 as i64)) { return 5; };
+    // One leader per round at the first barrier.
+    if (with_lock(&(*state).leaders, fn(v: &mutable i64): i64 -> read(v)) != (50 as i64)) { return 6; };
+    if (with_lock(&(*state).wrong, fn(v: &mutable i64): i64 -> read(v)) != (0 as i64)) { return 7; };
+    return 0;
+}

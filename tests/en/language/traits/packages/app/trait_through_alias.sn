@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// رسم-الحزم: ../graph.toml
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/traits/packages/app/trait_through_alias.sn
+// A trait this module imports only through an alias of it (geometry's
+// Figure for Shape) is in scope: a dot call takes its methods. rustc takes
+// every trait a module's type names reach, by whatever name
+// (rustc_resolve/src/lib.rs, ensure_traits), and the Reference's
+// `use path as _` imports a trait for its methods alone.
+from geometry.shapes import Figure, Tile;
+
+def main(): int {
+    let t: Tile = { side: 4 };
+    return t.area() + 26;
+}

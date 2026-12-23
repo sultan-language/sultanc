@@ -3,10 +3,10 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_dynamic_coverage.sn
 استورد المكتبة.نصوص.من_بايتات;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
 
 // Every active public diagnostic and contextual reason accepts source-backed
 // typed context, while its language-specific fixed message remains the basis.

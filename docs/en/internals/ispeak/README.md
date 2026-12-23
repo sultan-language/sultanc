@@ -2,7 +2,7 @@
 
 # iSpeak
 
-iSpeak is the text layer of the compiler (`compiler/ispeak/`). Every string that SultanC prints comes
+iSpeak is the text layer of the compiler (`compiler/sultanc_error_messages/`). Every string that SultanC prints comes
 from it: diagnostics, contextual reasons, labels, notes and help, `sultanc explain`, CLI help, the
 version and targets headers, package manifest reasons and lexer token words. It speaks Arabic (the
 default for `--lang`) and English. This page explains how a diagnostic becomes text and where each
@@ -14,19 +14,19 @@ output layout belong to the compiler.
 ## Layout
 
 ```text
-compiler/diagnostics/identity.sn   معرف_تشخيص (138 public diagnostics)
-compiler/diagnostics/reason.sn     سبب_تشخيص (505 typed reasons), machine keys,
+compiler/sultanc_error_codes/src/identity.sn   معرف_تشخيص (138 public diagnostics)
+compiler/sultanc_error_codes/src/reason.sn     سبب_تشخيص (505 typed reasons), machine keys,
                                    تشخيص_عام_لسبب (reason -> exact public identity)
-compiler/diagnostics/registry.sn   public code, machine kind, severity, class
-compiler/diagnostics/schema.sn     label/help/note keys (مفتاح_صياغة), لغة_تشخيص
-compiler/diagnostics/message.sn    record -> iSpeak typed facts (the adapter)
-compiler/runtime/failure_identity.sn  runtime failure kinds
+compiler/sultanc_error_codes/src/registry.sn   public code, machine kind, severity, class
+compiler/sultanc_error_codes/src/schema.sn     label/help/note keys (مفتاح_صياغة), لغة_تشخيص
+compiler/sultanc_errors/src/message.sn    record -> iSpeak typed facts (the adapter)
+compiler/sultanc_runtime/src/failure_identity.sn  runtime failure kinds
 
-compiler/ispeak/ispeak.sn          public API, selects the language once
-compiler/ispeak/format/            facts, quoting, the one context composer
-compiler/ispeak/grammar/           CLDR plural categories, counted nouns
-compiler/ispeak/keys/              clause, surface and explanation keys
-compiler/ispeak/locales/{ar,en}/   words and word order only
+compiler/sultanc_error_messages/src/ispeak.sn          public API, selects the language once
+compiler/sultanc_error_messages/src/format/            facts, quoting, the one context composer
+compiler/sultanc_error_messages/src/grammar/           CLDR plural categories, counted nouns
+compiler/sultanc_error_messages/src/keys/              clause, surface and explanation keys
+compiler/sultanc_error_messages/src/locales/{ar,en}/   words and word order only
 ```
 
 There are no wire IDs. `كل_معرفات_التشخيص()`, `كل_أسباب_التشخيص()`, `كل_مفاتيح_النص_المترجم()`,
@@ -77,7 +77,7 @@ composed into the message.
 
 ## Type and name printing
 
-One printer (`frontend/types/tooling_queries.sn`, `تهجئة_نوع_بلغة`) prints types in the requested
+One printer (`sultanc_middle/src/types/tooling_queries.sn`, `تهجئة_نوع_بلغة`) prints types in the requested
 language. Builtin spellings come from `tools/generate/registry/type_registry.def` (the Arabic names
 and the English `DiagnosticName` column), keywords from the token registry, and user-declared names as
 written. Producers attach type facts in both languages (`أضف_نوع_تشخيص`), so `--lang` selects the

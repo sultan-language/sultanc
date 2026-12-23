@@ -1,21 +1,21 @@
 // اختبار: تشغيل
 // خروج: 42
 // نظير: tests/ar/compiler/tooling/let_tuple_queries.sn
-// The editor queries of compiler/frontend/tooling_queries.sn on the names of a
+// The editor queries of compiler/sultanc_ide/src/tooling_queries.sn on the names of a
 // tuple `let`: each name is one Symbol whose references are its declaration in
 // the pattern and its uses after it, and each has the Type written for it,
 // so `left`, a `mutable [] int`, is writable while `right`, a `[] int`, and
 // `quotient`, an `int`, are not.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_queries;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.reference_queries;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
-import compiler.source.span;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.tooling_queries;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_span.names.identifiers;
+import sultanc_ide.names.reference_queries;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
+import sultanc_span.span;
 import std.text.search;
 import std.text.substring;
 import std.text.compare;

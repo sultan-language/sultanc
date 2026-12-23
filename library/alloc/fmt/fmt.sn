@@ -21,19 +21,16 @@
 // argument. Floats use std.text.float's digits (shortest round trip, or the
 // exact value rounded half to even for a precision).
 //
-// Width and precision of text count extended grapheme clusters (UAX #29,
-// std.unicode.grapheme), so a letter with its harakat counts once and a
-// precision never cuts a cluster; ASCII text without CR takes a fast path.
-// For text without combining marks clusters and Unicode scalar values
-// agree. No direction marks are inserted.
+// Width and precision of text count characters (Unicode scalar values), so
+// a precision never cuts a character; a letter and each of its harakat count
+// as one character each. No direction marks are inserted.
 // Arabic spellings of this folder's modules (docs/en/reference/modules-and-imports.md,
 // "Module spellings"): `استورد المكتبة....` names the same modules as `import std....`.
 module fmt { ar: تنسيق };
 
-
+استورد يونيكود.خوارزميات.بحث;
+استورد يونيكود.بيانات.فئات;
 استورد نصوص.عشري;
-استورد يونيكود.عناقيد;
-استورد يونيكود.الفئة_العامة;
 استورد دخ.كاتب;
 
 // ---- Public types --------------------------------------------------------
@@ -321,48 +318,28 @@ module fmt { ar: تنسيق };
 
 // ---- Width and padding -------------------------------------------------------
 
-// A text's extent in user-perceived characters: النهاية is the byte offset
-// after at most الحد clusters (all of them without a limit) and العدد the
-// clusters before it.
+// A text's extent in characters (Unicode scalar values), as width and
+// precision count them: النهاية is the byte offset after at most الحد
+// characters (all of them without a limit) and العدد the characters before
+// it. A character starts at every byte that is not a UTF-8 continuation byte.
 بنية قياس_نص { النهاية: طبيعي, العدد: طبيعي }
 
 عرف قس_نصا(النص: &نصي, له_حد: منطقي, الحد: طبيعي): قياس_نص {
     ليكن العدد: طبيعي = الطول(*النص) مثل طبيعي;
-    ليكن بسيط: متغير منطقي = صواب;
+    ليكن الحروف: متغير طبيعي = 0;
     ليكن ف: متغير طبيعي = 0;
-    طالما (ف < العدد && بسيط) {
-        ليكن ب: ط8 = (*النص)[ف];
-        إذا (ب >= 0x80 || ب == 0x0D) { بسيط := خطأ; };
+    طالما (ف < العدد) {
+        إذا ((((*النص)[ف]) & 0xC0) != 0x80) {
+            إذا (له_حد && الحروف == الحد) {
+                ليكن المقطوع: قياس_نص = { النهاية: ف, العدد: الحروف };
+                أرجع المقطوع;
+            };
+            الحروف := الحروف + 1;
+        };
         ف := ف + 1;
     }
-    إذا (بسيط) {
-        إذا (له_حد && الحد < العدد) {
-            ليكن المقطوع: قياس_نص = { النهاية: الحد, العدد: الحد };
-            أرجع المقطوع;
-        };
-        ليكن الكامل: قياس_نص = { النهاية: العدد, العدد: العدد };
-        أرجع الكامل;
-    };
-    طابق حدود_عناقيد_بايتات_يونيكود(النص) مع
-    | نتيجة.نجح(الحدود) -> {
-        // The boundaries include 0 and the text's length.
-        ليكن العناقيد: طبيعي = (الطول(الحدود) مثل طبيعي) - 1;
-        إذا (له_حد && الحد < العناقيد) {
-            ليكن المقطوع: قياس_نص = { النهاية: الحدود[الحد], العدد: الحد };
-            أرجع المقطوع;
-        };
-        ليكن الكامل: قياس_نص = { النهاية: العدد, العدد: العناقيد };
-        أرجع الكامل;
-    }
-    | نتيجة.فشل(_) -> {
-        // Not UTF-8: count bytes.
-        إذا (له_حد && الحد < العدد) {
-            ليكن المقطوع: قياس_نص = { النهاية: الحد, العدد: الحد };
-            أرجع المقطوع;
-        };
-        ليكن الكامل: قياس_نص = { النهاية: العدد, العدد: العدد };
-        أرجع الكامل;
-    };
+    ليكن الكامل: قياس_نص = { النهاية: العدد, العدد: الحروف };
+    أرجع الكامل;
 }
 
 عرف اكتب_حشوا(المنسق: &متغير منسق, العدد: طبيعي): فراغ {
@@ -818,17 +795,19 @@ module fmt { ar: تنسيق };
 عرف يهرب_في_التصحيح(الرمز: ط32, في_البداية: منطقي): منطقي {
     إذا (الرمز < 0x20 || الرمز == 0x7F) { أرجع صواب; };
     إذا (الرمز < 0x7F) { أرجع خطأ; };
-    طابق فئة_محرف_يونيكود(الرمز) مع
-    | فئة_يونيكود.تحكم -> { أرجع صواب; }
-    | فئة_يونيكود.تنسيق -> { أرجع صواب; }
-    | فئة_يونيكود.فاصل_سطر -> { أرجع صواب; }
-    | فئة_يونيكود.فاصل_فقرة -> { أرجع صواب; }
-    | فئة_يونيكود.فاصل_مسافة -> { أرجع صواب; }
-    | فئة_يونيكود.استخدام_خاص -> { أرجع صواب; }
-    | فئة_يونيكود.بديل -> { أرجع صواب; }
-    | فئة_يونيكود.غير_معين -> { أرجع صواب; }
-    | فئة_يونيكود.علامة_غير_متباعدة -> { أرجع في_البداية; }
-    | فئة_يونيكود.علامة_إحاطة -> { أرجع في_البداية; }
+    // The general category from core's table (core.unicode.data.categories,
+    // UCD order; 29 is Cn, the default).
+    طابق قيمة_نطاق_مرتب(&نطاقات_فئات_يونيكود, الرمز, 29) مع
+    | 22 -> { أرجع صواب; }      // Zs, space separator
+    | 23 -> { أرجع صواب; }      // Zl, line separator
+    | 24 -> { أرجع صواب; }      // Zp, paragraph separator
+    | 25 -> { أرجع صواب; }      // Cc, control
+    | 26 -> { أرجع صواب; }      // Cf, format
+    | 27 -> { أرجع صواب; }      // Cs, surrogate
+    | 28 -> { أرجع صواب; }      // Co, private use
+    | 29 -> { أرجع صواب; }      // Cn, unassigned
+    | 5 -> { أرجع في_البداية; }  // Mn, nonspacing mark
+    | 7 -> { أرجع في_البداية; }  // Me, enclosing mark
     | _ -> { أرجع خطأ; };
 }
 
@@ -1809,7 +1788,7 @@ module fmt { ar: تنسيق };
 // ---- Display and Debug --------------------------------------------------------
 // The traits of a value written as text (docs/en/reference/traits.md,
 // "Display and Debug"). The compiler knows both by this module's key and
-// their names (compiler/frontend/types/language_traits.sn): this module joins
+// their names (compiler/sultanc_middle/src/types/language_traits.sn): this module joins
 // a program through an import, or when a module derives Debug
 // (`@@derive(Debug)` implements Debug from a type's members); once it is
 // loaded every module names them without an import, and no other module may

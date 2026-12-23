@@ -10,7 +10,6 @@ Usage:
 
 Normative source: https://www.unicode.org/Public/18.0.0/ucd/
 UAX #15: https://www.unicode.org/reports/tr15/
-UAX #29: https://www.unicode.org/reports/tr29/
 UAX #44: https://www.unicode.org/reports/tr44/
 """
 from __future__ import annotations
@@ -27,12 +26,6 @@ VERSION = "18.0.0"
 
 CATEGORY_CODES = ("Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "Nd", "Nl", "No", "Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Sm", "Sc", "Sk", "So", "Zs", "Zl", "Zp", "Cc", "Cf", "Cs", "Co", "Cn")
 PROPERTIES = ("Alphabetic", "Numeric", "Uppercase", "Lowercase", "White_Space", "Cased", "Case_Ignorable", "Grapheme_Extend", "Default_Ignorable_Code_Point", "XID_Start", "XID_Continue")
-BREAK_FILES = ("GraphemeBreakProperty", "WordBreakProperty", "SentenceBreakProperty")
-BREAK_NAMES = {
-    "GraphemeBreakProperty": ("Other", "CR", "LF", "Control", "L", "V", "T", "LV", "LVT", "Extend", "ZWJ", "SpacingMark", "Prepend", "Regional_Indicator"),
-    "WordBreakProperty": ("Other", "CR", "LF", "Newline", "Extend", "Format", "ZWJ", "WSegSpace", "ALetter", "Hebrew_Letter", "Numeric", "Katakana", "ExtendNumLet", "MidLetter", "MidNum", "MidNumLet", "Single_Quote", "Double_Quote", "Regional_Indicator"),
-    "SentenceBreakProperty": ("Other", "CR", "LF", "Sep", "Extend", "Format", "Sp", "Lower", "Upper", "OLetter", "Numeric", "ATerm", "STerm", "Close", "SContinue"),
-}
 
 
 def require(ucd: Path, filename: str) -> tuple[str, bytes]:
@@ -200,10 +193,7 @@ def main(ucd: Path):
     manifest = []
     names = [
         "ReadMe.txt", "UnicodeData.txt", "DerivedCoreProperties.txt", "PropList.txt",
-        "SpecialCasing.txt", "CaseFolding.txt", "DerivedNormalizationProps.txt",
-        "CompositionExclusions.txt", "auxiliary/GraphemeBreakProperty.txt",
-        "auxiliary/WordBreakProperty.txt", "auxiliary/SentenceBreakProperty.txt",
-        "emoji/emoji-data.txt",
+        "SpecialCasing.txt", "CaseFolding.txt",
     ]
     inputs = {}
     for name in names:
@@ -213,10 +203,9 @@ def main(ucd: Path):
     if VERSION not in inputs["ReadMe.txt"]:
         raise ValueError("ReadMe.txt: Unicode 18.0.0 version not confirmed")
     ud = parse_unicode_data(inputs["UnicodeData.txt"])
-    # General category and CCC, using the exact 30 categories in existing API.
+    # General category, using the exact 30 categories in existing API.
     cats = dense_ranges({cp: CATEGORY_CODES.index(f[2]) for cp, f in ud.items()}, 29)
     emit("categories.sn", numeric_vector("نطاقات_فئات_يونيكود", [n for a,b,c in cats for n in (a,b,c)]))
-    ccc = dense_ranges({cp: int(f[3]) for cp,f in ud.items() if int(f[3])}, 0)
     # Derived numeric property also covers nondecimal numeric values in UnicodeData.
     props = defaultdict(list)
     for key in ("DerivedCoreProperties.txt", "PropList.txt"):
@@ -260,53 +249,6 @@ def main(ucd: Path):
                                 + mapping_tables("تحويل_صغير_بسيط", simple_lower)))
     emit("case_folding.sn", *(mapping_tables("طي_حالة_كامل", full_fold)
                                 + mapping_tables("طي_حالة_بسيط", simple_fold)))
-    # Recursive decompositions are resolved by the runtime algorithm, including Hangul.
-    decomp_canon, decomp_compat = {}, {}
-    for cp,f in ud.items():
-        raw = f[5]
-        if not raw: continue
-        bits = raw.split()
-        compatible = bits[0].startswith("<")
-        if compatible: bits = bits[1:]
-        seq = tuple(int(x,16) for x in bits)
-        if compatible: decomp_compat[cp] = seq
-        else: decomp_canon[cp] = seq
-    # UAX #15 full composition exclusion is versioned in DerivedNormalizationProps.txt.
-    excluded = set()
-    for a,b,p in intervals(inputs["DerivedNormalizationProps.txt"], "DerivedNormalizationProps.txt"):
-        if p == "Full_Composition_Exclusion":
-            excluded.update(range(a,b+1))
-    pairs = {}
-    for cp, seq in decomp_canon.items():
-        if len(seq) == 2 and cp not in excluded and int(ud[seq[0]][3]) == 0:
-            pair = (seq[0],seq[1])
-            if pair in pairs: raise ValueError(f"duplicate canonical pair {pair}")
-            pairs[pair] = cp
-    emit("normalization.sn", numeric_vector("نطاقات_درجة_دمج_يونيكود", [n for a,b,c in ccc for n in (a,b,c)]),
-         *mapping_tables("تفكيك_قانوني", decomp_canon),
-         *mapping_tables("تفكيك_توافقي", decomp_compat),
-         numeric_vector("أزواج_تركيب_يونيكود", [n for (a,b),c in sorted(pairs.items()) for n in (a,b,c)]))
-    # Segmentation: default Other class represented as zero. Property name
-    # enumerations are kept in the generator and runtime in identical order.
-    segments = []
-    for filename in BREAK_FILES:
-        names = BREAK_NAMES[filename]
-        data = intervals(inputs[f"auxiliary/{filename}.txt"], filename)
-        segment = []
-        for a,b,p in data:
-            if p not in names: raise ValueError(f"{filename}: unsupported class {p}")
-            if p != "Other": segment.append((a,b,names.index(p)))
-        segment.sort()
-        segments.append(numeric_vector(f"نطاقات_{filename}",[n for row in segment for n in row]))
-    # Extended_Pictographic is part of the versioned emoji data.
-    ext = [(a,b,1) for a,b,p in intervals(inputs["emoji/emoji-data.txt"],"emoji-data.txt") if p == "Extended_Pictographic"]
-    segments.append(numeric_vector("نطاقات_تصويرية_موسعة",[n for row in sorted(ext) for n in row]))
-    incb = [(a,b,{"Consonant":1,"Extend":2,"Linker":3}[p.split("=",1)[1].strip()])
-            for a,b,p in intervals(inputs["DerivedCoreProperties.txt"],"DerivedCoreProperties.txt")
-            if p.startswith("InCB") and "=" in p]
-    incb.sort()
-    segments.append(numeric_vector("نطاقات_وصل_هندي",[n for row in incb for n in row]))
-    emit("segmentation.sn", *segments)
     emit("version.sn", 'عام عرف إصدار_بيانات_يونيكود_داخلية(): نص { أرجع «18.0.0»; }\n')
     OUT.joinpath("SOURCE_SHA256.txt").write_text(
         f"Unicode {VERSION}\nSource https://www.unicode.org/Public/{VERSION}/ucd/\n"

@@ -343,7 +343,7 @@ is `SULTANC-BOUND-NOT-SATISFIED` (`` `dyn Shape` does not implement `Sized` ``).
 
 `Sized` is a marker trait of core, `library/core/marker.sn` (`std.marker`), declared as `محدد_الحجم` with
 the public alias `Sized`. The compiler knows it by that module's canonical key and its declared name
-(`compiler/frontend/types/language_traits.sn`), not by a spelling: core's marker module joins every
+(`compiler/sultanc_middle/src/types/language_traits.sn`), not by a spelling: core's marker module joins every
 program, and a bound names `Sized` without an import (an import of `std.marker.Sized` names the same
 trait). It takes no type argument (`SULTANC-TRAIT-ARGUMENT-COUNT`), the compiler proves it without an
 impl, and only the standard library may declare a type or a trait with its name
@@ -464,7 +464,13 @@ integer's bytes little-endian on every target, so a hash is the same on x86-64 a
 A type that implements both `PartialEq` and `Hash` must keep `a == b` implying equal hashes: derive both, or
 write both from the same members. `Hash` is implemented for the integers, `bool`, `char`, `void`, `string`
 (its bytes, then the byte 0xFF, so that no text is a prefix of another), `vector T` (its length, then its
-elements), `option T`, `result T, E` and `box T`. Every module names both traits without an import.
+elements), `option T`, `result T, E` and `box T`. A module names both traits through an import of `std.hash`
+(`import std.hash.hasher;`), as Rust's prelude has neither (`library/core/prelude/v1.rs`): another module's
+import does not bring them in, and `T: Hash` or `H: Hasher` without one is `SULTANC-BOUND-UNKNOWN-TRAIT`.
+`@@derive(Hash)` needs no import: the derived impl names `Hash` and `Hasher` by their place in std.hash, as
+rustc's derive writes `$crate::hash::Hash` and `$crate::hash::Hasher`. Tests:
+`tests/{ar,en}/language/derive/derive_hash_ord_without_import.sn` and
+`tests/{ar,en}/language/traits/reject_hasher_without_import.sn`.
 
 `DefaultHasher` / `المجزئ_الافتراضي` is the standard hasher: SipHash-1-3 (`std.hash.sip`, `SipHasher13` /
 `مجزئ_سيب13`), a keyed hash with a 128-bit key. `DefaultHasher.new()` (`جديد`) keys it with (0, 0), so its
@@ -480,7 +486,6 @@ builders are:
 |---|---|---|
 | `RandomState` (`std.hash.random_state`) | `الحالة_العشوائية` | `DefaultHasher` with a random key |
 | `BuildDefaultHasher` (`std.hash.hasher`) | `باني_المجزئ_الافتراضي` | `DefaultHasher.new()`, deterministic |
-| `BuildFnvHasher` (`std.hash.fnv`) | `باني_مجزئ_فنڤ` | `FnvHasher` / `مجزئ_فنڤ`: 64-bit FNV-1a, deterministic, unkeyed |
 
 `RandomState.new()` (`جديد`) takes the process's key, which the process draws once from the operating system's
 random source (`std.os.entropy`), and adds a counter to its first word, so every builder hashes differently.
@@ -532,7 +537,7 @@ traits are `Copy`, `Clone`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Debug`, `De
 For a generic type each derived impl takes the type's parameters, each bounded by the derived trait:
 `@@derive(Copy, Clone)` on `pair<T>` writes `impl<T: Clone> Clone for pair<T>` and
 `impl<T: Copy> Copy for pair<T>`. The impls name each trait as the list writes it, are appended to the
-unit before names are bound (`compiler/frontend/annotations/derive.sn`), and checked and analyzed as written
+unit before names are bound (`compiler/sultanc_expand/src/builtin/derive.sn`), and checked and analyzed as written
 impls are: a diagnostic about one is at the trait's name in the derive list. A derived `Clone` reads its
 members through `&Self` and never moves out of it; it calls each member's `clone`.
 
@@ -561,8 +566,13 @@ enum ordering { less, equal, greater }
 A bound `T: Eq` lets a generic function compare its values with `==`, `T: Ord` with `<`. The built-in types
 implement them: every one `PartialEq`, all but the floats `Eq`, the numbers, `bool`, `char` and text
 `PartialOrd`, and those but the floats `Ord`. A float is only `PartialOrd`, because a NaN is unordered, so
-a bound asking for `Ord` does not hold for it (`SULTANC-TYPE-ORDER-PARTIAL`). These traits and `ordering`
-are named without an import (core's `ops/compare.sn`).
+a bound asking for `Ord` does not hold for it (`SULTANC-TYPE-ORDER-PARTIAL`). These traits are named
+without an import (core's `ops/compare.sn`), as they are in Rust's prelude; `ordering` / `ترتيب_نسبي` is not,
+as Rust's prelude has no `Ordering`: a module names it through `import std.ops.compare;`, and without one it
+is `SULTANC-NAME-UNKNOWN`. A derived `PartialOrd` or `Ord` names it by its place in the library, as rustc's
+derives write `$crate::cmp::Ordering`, so `@@derive(PartialOrd, Ord)` needs no import. Tests:
+`tests/{ar,en}/language/derive/derive_hash_ord_without_import.sn` and
+`tests/{ar,en}/language/traits/reject_ordering_without_import.sn`.
 
 ## Operator traits
 
@@ -811,7 +821,7 @@ module names them without an import:
 | `Sync` | `تزامن` | may be read through shared references from several threads at once |
 | `Detached` | `مستقل` | holds no borrow, so it may outlive the frame that made it |
 
-A type holds each one through its structure, which the compiler proves (`compiler/frontend/types/auto_traits.sn`):
+A type holds each one through its structure, which the compiler proves (`compiler/sultanc_trait_selection/src/solver/auto_traits.sn`):
 
 | Type | `Send` | `Sync` | `Detached` |
 |---|---|---|---|
@@ -1185,12 +1195,12 @@ is evaluated first, so `c.add(c.get())` with `add(&mutable Self)` and `get(&Self
 The parser emits a trait as an item that holds its methods' signatures, its type parameters and its
 associated types, and each default body and each method of an impl as an ordinary function item owned
 by its trait or impl; a method of a generic impl is a template over the impl's type parameters. Name
-resolution keeps a trait table and an impl table (`compiler/frontend/names/impl_table.sn`): a trait's
+resolution keeps a trait table and an impl table (`compiler/sultanc_middle/src/names/impl_table.sn`): a trait's
 methods and associated types and an impl's methods and associated types' definitions are member
 Symbols, not names of the module; the frontend records the package of every source and the type each
 alias names before it registers the impls. The type checker records every trait (with its parameters,
 defaults and associated types) and every impl of a trait with its header
-(`compiler/frontend/types/trait_table.sn`), checks the orphan rule and the overlap of each impl before
+(`compiler/sultanc_middle/src/types/trait_table.sn`), checks the orphan rule and the overlap of each impl before
 any signature is typed, checks each impl against its trait, and checks each call of a trait method
 against the impl table, completing the call's type arguments with what the selected impl gives the
 trait's parameters and associated types (`traits.sn`). MSIR lowering and the instantiation of templates
@@ -1198,7 +1208,7 @@ turn a call of a trait method into a call of the selected impl's function at the
 matched, or of the default body instantiated at the call's types, so MSIR, the backends and the
 interpreter see ordinary calls.
 
-Bounds are checked by an obligation solver (`compiler/frontend/types/trait_solver.sn`). It proves
+Bounds are checked by an obligation solver (`compiler/sultanc_trait_selection/src/solver/trait_solver.sn`). It proves
 `X: Tr<A...>` from the bounds in scope, with the supertraits and associated-type bounds they imply, or
 from an impl whose header matches and whose own bounds hold, recursively, with a limit of 64 steps; an
 obligation met again on its own path fails. `Copy` and `Clone` of a built-in type are proved by the compiler's rules (`التزام_مدمج`,
@@ -1211,21 +1221,23 @@ impl among headers that bounds keep apart without proving anything again; the in
 proves each instance's obligations first.
 
 A dot call is resolved by the type checker. Name resolution records, for each module, the traits whose
-names it sees (`السمات_المرئية`, `compiler/frontend/names/impl_table.sn`), and binds `q.f` only when q is a
+names it sees, by their own names or through an alias such as `Hasher` for `مجزئ` (`السمات_المرئية`,
+`compiler/sultanc_middle/src/names/impl_table.sn`), as rustc takes every trait a module's names reach, under any
+name (`rustc_resolve/src/lib.rs`, `ensure_traits`), and binds `q.f` only when q is a
 qualifier; for a value q the member f stays unbound. The type checker types q, finds the method
-(`ابحث_طريقة_داخلي`, `compiler/frontend/types/semantic_pipeline.sn`), adjusts the receiver to the method's
+(`ابحث_طريقة_داخلي`, `compiler/sultanc_typeck/src/semantic_pipeline.sn`), adjusts the receiver to the method's
 first parameter, types the call as the call it stands for and records it (`موضع_ضمني` of kind 3,
-`compiler/frontend/types/expression_types.sn`). The frontend then rewrites each such call to `F(adjusted q, a)` (`compiler/frontend/desugar/implicit_places.sn`),
+`compiler/sultanc_middle/src/types/expression_types.sn`). The frontend then rewrites each such call to `F(adjusted q, a)` (`compiler/sultanc_typeck/src/expressions/implicit_places.sn`),
 binds the name f as written to the method's Symbol, and types the body again, so patterns, the unsafe
 check, MSIR lowering and the ownership analysis see an ordinary call, and diagnostics, hover and
 go-to-definition at f name the method. Completion after `q.` offers q's fields, then the methods of its
-type, then those of the traits in scope that the type implements (`compiler/frontend/tooling_completion.sn`).
+type, then those of the traits in scope that the type implements (`compiler/sultanc_ide/src/tooling_completion.sn`).
 
 A `dyn` type is a canonical type that holds its trait reference: the trait, its type arguments, the
-associated types it gives (by name) and its auto traits (`ديناميكي`, `compiler/frontend/types/type_model.sn`).
+associated types it gives (by name) and its auto traits (`ديناميكي`, `compiler/sultanc_middle/src/types/type_model.sn`).
 The type checker checks each written `dyn` type once its signatures are typed (object safety, the
 associated types, the auto traits), and gives the methods of its dynamic interface their table entries
-(`compiler/frontend/types/dynamic_dispatch.sn`). The obligation solver proves `dyn Tr: Tr` and the
+(`compiler/sultanc_trait_selection/src/solver/dynamic_dispatch.sn`). The obligation solver proves `dyn Tr: Tr` and the
 supertraits of `Tr` with evidence of its own, so a call of a trait method at `Self` := a `dyn` type is
 typed as any call; MSIR lowering turns it into a call through the receiver's table, and the instantiation
 of templates makes no instance for it. A conversion to a `dyn` type is no node of its own: the type

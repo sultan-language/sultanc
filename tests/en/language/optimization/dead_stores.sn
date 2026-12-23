@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/dead_stores.sn
-// Dead-store elimination (compiler/msir/transformations/scalar/dead_store_elimination.sn):
+// Dead-store elimination (compiler/sultanc_msir_transform/src/scalar/dead_store_elimination.sn):
 // a store nothing can read goes. A field written twice before it is read,
 // a record copied through a temporary, a store a call must see before it
 // runs, and a vector element written on every iteration each give the same

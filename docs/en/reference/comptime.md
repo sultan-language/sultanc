@@ -10,7 +10,7 @@ on the evaluator.
 ## How evaluation works
 
 The type checker evaluates compile-time code, as the last step of its work on a completed program
-(`compiler/frontend/types/compile_time/`). The evaluator runs the checked program itself: the syntax trees with the
+(`compiler/sultanc_const_eval/`). The evaluator runs the checked program itself: the syntax trees with the
 facts the type checker recorded for them (the Type of each expression, the Symbol of each name, the function and the
 type arguments each call resolved to, the constructors of each pattern). It computes on values of its own
 (`values.sn`): an integer is its exact number with its kind, a record or an enum value carries its Type, text and
@@ -138,7 +138,7 @@ Tests: `tests/{ar,en}/language/comptime/parameter_in_comptime_expression.sn`, `f
 
 `std.meta.reflect` provides facts of the type a reference refers to, for the selected target. Compile-time code
 gets them from the evaluator; in run-time code the driver folds them into constants before any backend or the
-interpreter sees the program (`compiler/driver/target_folding.sn`).
+interpreter sees the program (`compiler/sultanc_interface/src/session/target_folding.sn`).
 
 | Function | Result |
 |---|---|
@@ -209,7 +209,7 @@ def main(): int {
 ```
 
 The frontend performs the expansion on source text appended after the unit
-(`compiler/frontend/annotations/decorators.sn`), so diagnostics in a decorator application point into that generated
+(`compiler/sultanc_expand/src/builtin/decorators.sn`), so diagnostics in a decorator application point into that generated
 text. Decorators on types and module values, and on functions that are external, generic or have compile-time
 parameters, are rejected with `SULTANC-ANNOTATION-UNSUPPORTED`. Behavior such as HTTP route registration, caching
 or test discovery belongs to libraries, not to the compiler.
@@ -217,7 +217,7 @@ or test discovery belongs to libraries, not to the compiler.
 ## Built-in attributes
 
 An annotation written `@@name` whose name is one of the table below is a built-in attribute: the compiler reads it
-and removes it before name resolution (`compiler/frontend/annotations/definition_decorators.sn`), so it is never a
+and removes it before name resolution (`compiler/sultanc_attr_parsing/src/definition_decorators.sn`), so it is never a
 call. Every attribute has an English and an Arabic spelling. Any other `@@name` is a decorator, as above.
 
 | English | Arabic | Applies to | Effect |
@@ -383,7 +383,8 @@ Once names are resolved, the compiler warns about names the program declares and
 
 A name that starts with `_` says it is unused on purpose and is not reported. Only the root module's package is
 checked: the standard library and other packages report their own. Names a macro or a derive writes are not
-reported, nor the declarations an imported C header is translated to, and no warning is given for a module the
+reported (a name a generator makes from one of the program's, as `with_suffix` does, stands at that name and is
+reported there), nor the declarations an imported C header is translated to, and no warning is given for a module the
 compiler rejects before its names are resolved.
 
 ```sultan

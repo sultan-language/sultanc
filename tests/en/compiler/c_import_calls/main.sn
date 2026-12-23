@@ -4,7 +4,7 @@
 // Twin: tests/ar/compiler/c_import_calls/main.sn (no `نظير` header: the
 // pair step interprets both twins, and the interpreter cannot call the
 // functions of an imported .c file).
-// Calls through Jisr's declarators (compiler/jisr/parser.sn):
+// Calls through Jisr's declarators (compiler/sultanc_jisr/src/parser/parser.sn):
 // function pointers (signal()'s shape, through a typedef and spelled out)
 // are address words passed back to C; an array parameter is a pointer; a
 // pointer to an array is a pointer to a tuple; const decides *T or

@@ -1,0 +1,338 @@
+// اختبار: تفاضلي
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/math/carrying.sn
+// std.math.carrying: addition and subtraction with a carry and multiplication
+// with two addends, at the edges of each type and at random values; the
+// expected digits are those of exact integer arithmetic
+// (core/src/num/uint_macros.rs:3129-3460, int_macros.rs:2719-2950 @834b3b6309a8).
+import std.math.carrying;
+
+def check_i8(): int {
+    let (a1, b1): (i8, bool) = carrying_add_i8((0 - 1), 110, true);
+    if (a1 != 110 || b1 != false) { return 1; };
+    let (a2, b2): (i8, bool) = borrowing_sub_i8((0 - 31), (0 - 1), true);
+    if (a2 != (0 - 31) || b2 != false) { return 2; };
+    let (a3, b3): (u8, i8) = carrying_mul_add_i8((0 - 33), 0, (0 - 1), (0 - 107));
+    if (a3 != 148 || b3 != (0 - 1)) { return 3; };
+    let (a4, b4): (i8, bool) = carrying_add_i8(1, (0 - 48), false);
+    if (a4 != (0 - 47) || b4 != false) { return 4; };
+    let (a5, b5): (i8, bool) = borrowing_sub_i8((0 - 96), 127, false);
+    if (a5 != 33 || b5 != true) { return 5; };
+    let (a6, b6): (u8, i8) = carrying_mul_add_i8(1, (0 - 1), (0 - 9), 127);
+    if (a6 != 117 || b6 != 0) { return 6; };
+    let (a7, b7): (i8, bool) = carrying_add_i8((0 - 127 - 1), 0, true);
+    if (a7 != (0 - 127) || b7 != false) { return 7; };
+    let (a8, b8): (i8, bool) = borrowing_sub_i8((0 - 127 - 1), 33, false);
+    if (a8 != 95 || b8 != true) { return 8; };
+    let (a9, b9): (u8, i8) = carrying_mul_add_i8((0 - 127 - 1), (0 - 127 - 1), 0, (0 - 127 - 1));
+    if (a9 != 128 || b9 != 63) { return 9; };
+    let (a10, b10): (i8, bool) = carrying_add_i8((0 - 127 - 1), (0 - 127 - 1), true);
+    if (a10 != 1 || b10 != true) { return 10; };
+    let (a11, b11): (i8, bool) = borrowing_sub_i8(75, (0 - 1), false);
+    if (a11 != 76 || b11 != false) { return 11; };
+    let (a12, b12): (u8, i8) = carrying_mul_add_i8(10, 0, 1, (0 - 68));
+    if (a12 != 189 || b12 != (0 - 1)) { return 12; };
+    let (a13, b13): (i8, bool) = carrying_add_i8((0 - 127 - 1), 1, false);
+    if (a13 != (0 - 127) || b13 != false) { return 13; };
+    let (a14, b14): (i8, bool) = borrowing_sub_i8((0 - 1), (0 - 1), true);
+    if (a14 != (0 - 1) || b14 != false) { return 14; };
+    let (a15, b15): (u8, i8) = carrying_mul_add_i8((0 - 61), 1, 1, (0 - 127 - 1));
+    if (a15 != 68 || b15 != (0 - 1)) { return 15; };
+    return 0;
+}
+
+def check_i64(): int {
+    let (a16, b16): (i64, bool) = carrying_add_i64((0 - 1), (0 - 9223372036854775807 - 1), true);
+    if (a16 != (0 - 9223372036854775807 - 1) || b16 != false) { return 16; };
+    let (a17, b17): (i64, bool) = borrowing_sub_i64((0 - 1), (0 - 5289726135381802516), true);
+    if (a17 != 5289726135381802514 || b17 != false) { return 17; };
+    let (a18, b18): (u64, i64) = carrying_mul_add_i64(6092765510015282209, (0 - 9223372036854775807 - 1), (0 - 1), 1868357120818702093);
+    if (a18 != 11091729157673477900 || b18 != (0 - 3046382755007641105)) { return 18; };
+    let (a19, b19): (i64, bool) = carrying_add_i64(1, (0 - 1), true);
+    if (a19 != 1 || b19 != false) { return 19; };
+    let (a20, b20): (i64, bool) = borrowing_sub_i64(1, 9223372036854775807, true);
+    if (a20 != (0 - 9223372036854775807) || b20 != false) { return 20; };
+    let (a21, b21): (u64, i64) = carrying_mul_add_i64((0 - 1), 9223372036854775807, (0 - 1), 1);
+    if (a21 != 9223372036854775809 || b21 != (0 - 1)) { return 21; };
+    let (a22, b22): (i64, bool) = carrying_add_i64((0 - 7775342987445192727), (0 - 9223372036854775807 - 1), true);
+    if (a22 != 1448029049409583082 || b22 != true) { return 22; };
+    let (a23, b23): (i64, bool) = borrowing_sub_i64((0 - 4482901946360881701), (0 - 166029779400522735), false);
+    if (a23 != (0 - 4316872166960358966) || b23 != false) { return 23; };
+    let (a24, b24): (u64, i64) = carrying_mul_add_i64((0 - 7954676467656795635), (0 - 1), 2108518539104727373, 9223372036854775807);
+    if (a24 != 839822969906747199 || b24 != 1) { return 24; };
+    let (a25, b25): (i64, bool) = carrying_add_i64((0 - 4257620575084340992), (0 - 9223372036854775807 - 1), true);
+    if (a25 != 4965751461770434817 || b25 != true) { return 25; };
+    let (a26, b26): (i64, bool) = borrowing_sub_i64((0 - 1), 9223372036854775807, true);
+    if (a26 != 9223372036854775807 || b26 != true) { return 26; };
+    let (a27, b27): (u64, i64) = carrying_mul_add_i64(1, 1657912885016120068, 7567084189716842238, (0 - 8604634083370718911));
+    if (a27 != 620362991362243395 || b27 != 0) { return 27; };
+    let (a28, b28): (i64, bool) = carrying_add_i64((0 - 9223372036854775807 - 1), 0, true);
+    if (a28 != (0 - 9223372036854775807) || b28 != false) { return 28; };
+    let (a29, b29): (i64, bool) = borrowing_sub_i64(4371979711919067040, (0 - 2921704683754120217), true);
+    if (a29 != 7293684395673187256 || b29 != false) { return 29; };
+    let (a30, b30): (u64, i64) = carrying_mul_add_i64((0 - 9223372036854775807 - 1), 6704887413149253782, (0 - 1), 1525156434765001909);
+    if (a30 != 1525156434765001908 || b30 != (0 - 3352443706574626891)) { return 30; };
+    return 0;
+}
+
+def check_int(): int {
+    let (a31, b31): (int, bool) = carrying_add_int(9100188114694351958, (0 - 3133181684436187268), false);
+    if (a31 != 5967006430258164690 || b31 != false) { return 31; };
+    let (a32, b32): (int, bool) = borrowing_sub_int((0 - 1097166333148169255), (0 - 8673846688701984041), false);
+    if (a32 != 7576680355553814786 || b32 != false) { return 32; };
+    let (a33, b33): (uint, int) = carrying_mul_add_int(9223372036854775807, (0 - 2435867637903456393), (0 - 1), 9223372036854775807);
+    if (a33 != 2435867637903456391 || b33 != (0 - 1217933818951728196)) { return 33; };
+    let (a34, b34): (int, bool) = carrying_add_int((0 - 3192013100575236028), 2475057424379233870, false);
+    if (a34 != (0 - 716955676196002158) || b34 != false) { return 34; };
+    let (a35, b35): (int, bool) = borrowing_sub_int(7014723399675434032, (0 - 1), false);
+    if (a35 != 7014723399675434033 || b35 != false) { return 35; };
+    let (a36, b36): (uint, int) = carrying_mul_add_int(9223372036854775807, (0 - 9223372036854775807 - 1), 8861078342492960182, (0 - 910356976903232810));
+    if (a36 != 17174093402444503180 || b36 != (0 - 4611686018427387904)) { return 36; };
+    let (a37, b37): (int, bool) = carrying_add_int(9223372036854775807, 3175557194236992958, false);
+    if (a37 != (0 - 6047814842617782851) || b37 != true) { return 37; };
+    let (a38, b38): (int, bool) = borrowing_sub_int((0 - 876638298860070983), (0 - 9223372036854775807 - 1), true);
+    if (a38 != 8346733737994704824 || b38 != false) { return 38; };
+    let (a39, b39): (uint, int) = carrying_mul_add_int(3848561330313370054, 0, (0 - 1748953254063432829), 0);
+    if (a39 != 16697790819646118787 || b39 != (0 - 1)) { return 39; };
+    let (a40, b40): (int, bool) = carrying_add_int(9223372036854775807, 2382956140467601462, true);
+    if (a40 != (0 - 6840415896387174346) || b40 != true) { return 40; };
+    let (a41, b41): (int, bool) = borrowing_sub_int(8457106399172887523, 5973753086672898589, true);
+    if (a41 != 2483353312499988933 || b41 != false) { return 41; };
+    let (a42, b42): (uint, int) = carrying_mul_add_int((0 - 8556060856178972551), 0, (0 - 1), 9223372036854775807);
+    if (a42 != 9223372036854775806 || b42 != 0) { return 42; };
+    let (a43, b43): (int, bool) = carrying_add_int(9223372036854775807, 1, true);
+    if (a43 != (0 - 9223372036854775807) || b43 != true) { return 43; };
+    let (a44, b44): (int, bool) = borrowing_sub_int((0 - 9223372036854775807 - 1), (0 - 1), false);
+    if (a44 != (0 - 9223372036854775807) || b44 != false) { return 44; };
+    let (a45, b45): (uint, int) = carrying_mul_add_int(0, 9223372036854775807, (0 - 9223372036854775807 - 1), 1);
+    if (a45 != 9223372036854775809 || b45 != (0 - 1)) { return 45; };
+    return 0;
+}
+
+def check_i128(): int {
+    let (a46, b46): (i128, bool) = carrying_add_i128(1605877713545421867973262888083431433, 0, false);
+    if (a46 != 1605877713545421867973262888083431433 || b46 != false) { return 46; };
+    let (a47, b47): (i128, bool) = borrowing_sub_i128(102037026577273475656787892507956981769, 0, false);
+    if (a47 != 102037026577273475656787892507956981769 || b47 != false) { return 47; };
+    let (a48, b48): (u128, i128) = carrying_mul_add_i128(87738126008393466329637290505838249977, (0 - 1), (0 - 1), 37238650754980224720859089306212564758);
+    if (a48 != 289782891667525221854596406232142526236 || b48 != (0 - 1)) { return 48; };
+    let (a49, b49): (i128, bool) = carrying_add_i128(170141183460469231731687303715884105727, (0 - 800479713861934971412107957245858824), true);
+    if (a49 != 169340703746607296760275195758638246904 || b49 != false) { return 49; };
+    let (a50, b50): (i128, bool) = borrowing_sub_i128((0 - 170141183460469231731687303715884105727 - 1), 13174181740271392346921273876833993966, true);
+    if (a50 != 156967001720197839384766029839050111761 || b50 != true) { return 50; };
+    let (a51, b51): (u128, i128) = carrying_mul_add_i128((0 - 86337306069937100360931375569818014818), 0, 1, (0 - 170141183460469231731687303715884105727 - 1));
+    if (a51 != 170141183460469231731687303715884105729 || b51 != (0 - 1)) { return 51; };
+    let (a52, b52): (i128, bool) = carrying_add_i128((0 - 1), 0, true);
+    if (a52 != 0 || b52 != false) { return 52; };
+    let (a53, b53): (i128, bool) = borrowing_sub_i128((0 - 117217386646841005571680596698677818190), 0, true);
+    if (a53 != (0 - 117217386646841005571680596698677818191) || b53 != false) { return 53; };
+    let (a54, b54): (u128, i128) = carrying_mul_add_i128((0 - 1), 1, 42033699477241012336858804185958628005, (0 - 21514006804310359408350062796537539835));
+    if (a54 != 20519692672930652928508741389421088169 || b54 != 0) { return 54; };
+    let (a55, b55): (i128, bool) = carrying_add_i128(1, 137024062948005774230488294030336393579, true);
+    if (a55 != 137024062948005774230488294030336393581 || b55 != false) { return 55; };
+    let (a56, b56): (i128, bool) = borrowing_sub_i128(170141183460469231731687303715884105727, 170141183460469231731687303715884105727, false);
+    if (a56 != 0 || b56 != false) { return 56; };
+    let (a57, b57): (u128, i128) = carrying_mul_add_i128(170141183460469231731687303715884105727, (0 - 170141183460469231731687303715884105727 - 1), (0 - 170141183460469231731687303715884105727 - 1), 1);
+    if (a57 != 1 || b57 != (0 - 85070591730234615865843651857942052864)) { return 57; };
+    let (a58, b58): (i128, bool) = carrying_add_i128(170141183460469231731687303715884105727, (0 - 170141183460469231731687303715884105727 - 1), true);
+    if (a58 != 0 || b58 != false) { return 58; };
+    let (a59, b59): (i128, bool) = borrowing_sub_i128(0, 103052381888588030124994224845524362640, true);
+    if (a59 != (0 - 103052381888588030124994224845524362641) || b59 != false) { return 59; };
+    let (a60, b60): (u128, i128) = carrying_mul_add_i128((0 - 1), (0 - 120271162149097559585048465617525099138), 170141183460469231731687303715884105727, 170141183460469231731687303715884105727);
+    if (a60 != 120271162149097559585048465617525099136 || b60 != 1) { return 60; };
+    return 0;
+}
+
+def check_u8(): int {
+    let (a61, b61): (u8, bool) = carrying_add_u8(48, 255, false);
+    if (a61 != 47 || b61 != true) { return 61; };
+    let (a62, b62): (u8, bool) = borrowing_sub_u8(0, 1, true);
+    if (a62 != 254 || b62 != true) { return 62; };
+    let (a63, b63): (u8, u8) = carrying_mul_add_u8(255, 6, 20, 92);
+    if (a63 != 106 || b63 != 6) { return 63; };
+    let (a64, b64): (u8, bool) = carrying_add_u8(0, 207, false);
+    if (a64 != 207 || b64 != false) { return 64; };
+    let (a65, b65): (u8, bool) = borrowing_sub_u8(48, 0, true);
+    if (a65 != 47 || b65 != false) { return 65; };
+    let (a66, b66): (u8, u8) = carrying_mul_add_u8(1, 255, 0, 132);
+    if (a66 != 131 || b66 != 1) { return 66; };
+    let (a67, b67): (u8, bool) = carrying_add_u8(0, 81, false);
+    if (a67 != 81 || b67 != false) { return 67; };
+    let (a68, b68): (u8, bool) = borrowing_sub_u8(0, 189, false);
+    if (a68 != 67 || b68 != true) { return 68; };
+    let (a69, b69): (u8, u8) = carrying_mul_add_u8(207, 255, 0, 0);
+    if (a69 != 49 || b69 != 206) { return 69; };
+    let (a70, b70): (u8, bool) = carrying_add_u8(0, 25, true);
+    if (a70 != 26 || b70 != false) { return 70; };
+    let (a71, b71): (u8, bool) = borrowing_sub_u8(153, 1, false);
+    if (a71 != 152 || b71 != false) { return 71; };
+    let (a72, b72): (u8, u8) = carrying_mul_add_u8(1, 1, 61, 11);
+    if (a72 != 73 || b72 != 0) { return 72; };
+    let (a73, b73): (u8, bool) = carrying_add_u8(0, 131, true);
+    if (a73 != 132 || b73 != false) { return 73; };
+    let (a74, b74): (u8, bool) = borrowing_sub_u8(255, 5, true);
+    if (a74 != 249 || b74 != false) { return 74; };
+    let (a75, b75): (u8, u8) = carrying_mul_add_u8(0, 1, 51, 39);
+    if (a75 != 90 || b75 != 0) { return 75; };
+    return 0;
+}
+
+def check_u32(): int {
+    let (a76, b76): (u32, bool) = carrying_add_u32(0, 4294967295, true);
+    if (a76 != 0 || b76 != true) { return 76; };
+    let (a77, b77): (u32, bool) = borrowing_sub_u32(3675084905, 0, true);
+    if (a77 != 3675084904 || b77 != false) { return 77; };
+    let (a78, b78): (u32, u32) = carrying_mul_add_u32(0, 0, 0, 0);
+    if (a78 != 0 || b78 != 0) { return 78; };
+    let (a79, b79): (u32, bool) = carrying_add_u32(0, 3211555876, true);
+    if (a79 != 3211555877 || b79 != false) { return 79; };
+    let (a80, b80): (u32, bool) = borrowing_sub_u32(2516026053, 2939171298, true);
+    if (a80 != 3871822050 || b80 != true) { return 80; };
+    let (a81, b81): (u32, u32) = carrying_mul_add_u32(1, 0, 4294967295, 1);
+    if (a81 != 0 || b81 != 1) { return 81; };
+    let (a82, b82): (u32, bool) = carrying_add_u32(4294967295, 0, false);
+    if (a82 != 4294967295 || b82 != false) { return 82; };
+    let (a83, b83): (u32, bool) = borrowing_sub_u32(2011549470, 3507682813, false);
+    if (a83 != 2798833953 || b83 != true) { return 83; };
+    let (a84, b84): (u32, u32) = carrying_mul_add_u32(1, 4294967295, 664535100, 4294967295);
+    if (a84 != 664535098 || b84 != 2) { return 84; };
+    let (a85, b85): (u32, bool) = carrying_add_u32(1801875446, 4284807963, false);
+    if (a85 != 1791716113 || b85 != true) { return 85; };
+    let (a86, b86): (u32, bool) = borrowing_sub_u32(1023967565, 0, false);
+    if (a86 != 1023967565 || b86 != false) { return 86; };
+    let (a87, b87): (u32, u32) = carrying_mul_add_u32(1542683076, 4294967295, 3235611873, 4294967295);
+    if (a87 != 1692928796 || b87 != 1542683077) { return 87; };
+    let (a88, b88): (u32, bool) = carrying_add_u32(4294967295, 261077551, true);
+    if (a88 != 261077551 || b88 != true) { return 88; };
+    let (a89, b89): (u32, bool) = borrowing_sub_u32(0, 0, true);
+    if (a89 != 4294967295 || b89 != true) { return 89; };
+    let (a90, b90): (u32, u32) = carrying_mul_add_u32(4294967295, 0, 0, 0);
+    if (a90 != 0 || b90 != 0) { return 90; };
+    return 0;
+}
+
+def check_u64(): int {
+    let (a91, b91): (u64, bool) = carrying_add_u64(18446744073709551615, 14798948063712403931, true);
+    if (a91 != 14798948063712403931 || b91 != true) { return 91; };
+    let (a92, b92): (u64, bool) = borrowing_sub_u64(8196601067041060215, 14939593254576801226, true);
+    if (a92 != 11703751886173810604 || b92 != true) { return 92; };
+    let (a93, b93): (u64, u64) = carrying_mul_add_u64(11006364882961100850, 18446744073709551615, 0, 1);
+    if (a93 != 7440379190748450767 || b93 != 11006364882961100849) { return 93; };
+    let (a94, b94): (u64, bool) = carrying_add_u64(10028258752527405890, 1, false);
+    if (a94 != 10028258752527405891 || b94 != false) { return 94; };
+    let (a95, b95): (u64, bool) = borrowing_sub_u64(0, 18446744073709551615, false);
+    if (a95 != 1 || b95 != true) { return 95; };
+    let (a96, b96): (u64, u64) = carrying_mul_add_u64(5604217448433870570, 6049597576975006321, 6033301109686766025, 13083812094129456377);
+    if (a96 != 1894856201565028364 || b96 != 1837899423411299763) { return 96; };
+    let (a97, b97): (u64, bool) = carrying_add_u64(0, 0, true);
+    if (a97 != 1 || b97 != false) { return 97; };
+    let (a98, b98): (u64, bool) = borrowing_sub_u64(18446744073709551615, 0, true);
+    if (a98 != 18446744073709551614 || b98 != false) { return 98; };
+    let (a99, b99): (u64, u64) = carrying_mul_add_u64(14703582774343071432, 18446744073709551615, 1, 14976027581941116489);
+    if (a99 != 272444807598045058 || b99 != 14703582774343071432) { return 99; };
+    let (a100, b100): (u64, bool) = carrying_add_u64(0, 0, false);
+    if (a100 != 0 || b100 != false) { return 100; };
+    let (a101, b101): (u64, bool) = borrowing_sub_u64(7798269412953807207, 0, false);
+    if (a101 != 7798269412953807207 || b101 != false) { return 101; };
+    let (a102, b102): (u64, u64) = carrying_mul_add_u64(0, 0, 2654079643280100168, 7785484252424246815);
+    if (a102 != 10439563895704346983 || b102 != 0) { return 102; };
+    let (a103, b103): (u64, bool) = carrying_add_u64(7275074414075813436, 0, false);
+    if (a103 != 7275074414075813436 || b103 != false) { return 103; };
+    let (a104, b104): (u64, bool) = borrowing_sub_u64(0, 852990056627694644, false);
+    if (a104 != 17593754017081856972 || b104 != true) { return 104; };
+    let (a105, b105): (u64, u64) = carrying_mul_add_u64(15744370632753866346, 13098782271529253980, 17036710212073861494, 13673321502209443723);
+    if (a105 != 9740988740598390553 || b105 != 11179863616941799209) { return 105; };
+    return 0;
+}
+
+def check_uint(): int {
+    let (a106, b106): (uint, bool) = carrying_add_uint(12618833484578962091, 1, true);
+    if (a106 != 12618833484578962093 || b106 != false) { return 106; };
+    let (a107, b107): (uint, bool) = borrowing_sub_uint(0, 0, true);
+    if (a107 != 18446744073709551615 || b107 != true) { return 107; };
+    let (a108, b108): (uint, uint) = carrying_mul_add_uint(18446744073709551615, 8462619601233868456, 0, 18446744073709551615);
+    if (a108 != 9984124472475683159 || b108 != 8462619601233868456) { return 108; };
+    let (a109, b109): (uint, bool) = carrying_add_uint(18446744073709551615, 1, false);
+    if (a109 != 0 || b109 != true) { return 109; };
+    let (a110, b110): (uint, bool) = borrowing_sub_uint(18446744073709551615, 17291086278756648448, false);
+    if (a110 != 1155657794952903167 || b110 != false) { return 110; };
+    let (a111, b111): (uint, uint) = carrying_mul_add_uint(17653890945223809168, 18446744073709551615, 18446744073709551615, 14725657125693535507);
+    if (a111 != 15518510254179277954 || b111 != 17653890945223809168) { return 111; };
+    let (a112, b112): (uint, bool) = carrying_add_uint(16458099003214808362, 6854082404537930655, false);
+    if (a112 != 4865437334043187401 || b112 != true) { return 112; };
+    let (a113, b113): (uint, bool) = borrowing_sub_uint(16137735929604840821, 0, true);
+    if (a113 != 16137735929604840820 || b113 != false) { return 113; };
+    let (a114, b114): (uint, uint) = carrying_mul_add_uint(9520831841643049523, 11427706917086890404, 0, 18446744073709551615);
+    if (a114 != 15494450573810135979 || b114 != 5898128984628233133) { return 114; };
+    let (a115, b115): (uint, bool) = carrying_add_uint(18446744073709551615, 6488230940632540936, false);
+    if (a115 != 6488230940632540935 || b115 != true) { return 115; };
+    let (a116, b116): (uint, bool) = borrowing_sub_uint(1, 5600323024680594185, false);
+    if (a116 != 12846421049028957432 || b116 != true) { return 116; };
+    let (a117, b117): (uint, uint) = carrying_mul_add_uint(0, 3844454709195724317, 1, 0);
+    if (a117 != 1 || b117 != 0) { return 117; };
+    let (a118, b118): (uint, bool) = carrying_add_uint(1, 0, false);
+    if (a118 != 1 || b118 != false) { return 118; };
+    let (a119, b119): (uint, bool) = borrowing_sub_uint(6635468973593431715, 12316171072261230704, false);
+    if (a119 != 12766041975041752627 || b119 != true) { return 119; };
+    let (a120, b120): (uint, uint) = carrying_mul_add_uint(15306025439169850778, 15932064782361378863, 4380694853859304804, 1);
+    if (a120 != 6235500250683655339 || b120 != 13219492170700829180) { return 120; };
+    return 0;
+}
+
+def check_u128(): int {
+    let (a121, b121): (u128, bool) = carrying_add_u128(51767844804101260854723526400607536018, 68037645761205470236445259380763444113, false);
+    if (a121 != 119805490565306731091168785781370980131 || b121 != false) { return 121; };
+    let (a122, b122): (u128, bool) = borrowing_sub_u128(0, 0, true);
+    if (a122 != 340282366920938463463374607431768211455 || b122 != true) { return 122; };
+    let (a123, b123): (u128, u128) = carrying_mul_add_u128(0, 0, 340282366920938463463374607431768211455, 1);
+    if (a123 != 0 || b123 != 1) { return 123; };
+    let (a124, b124): (u128, bool) = carrying_add_u128(1, 0, true);
+    if (a124 != 2 || b124 != false) { return 124; };
+    let (a125, b125): (u128, bool) = borrowing_sub_u128(0, 0, true);
+    if (a125 != 340282366920938463463374607431768211455 || b125 != true) { return 125; };
+    let (a126, b126): (u128, u128) = carrying_mul_add_u128(220246926592228190549308874902391561125, 164269344385010597952764940199358898584, 64231679815584860413838784927102870250, 1);
+    if (a126 != 334837025857662511233537330865732571619 || b126 != 106322929869959836822721285816539104997) { return 126; };
+    let (a127, b127): (u128, bool) = carrying_add_u128(1, 0, false);
+    if (a127 != 1 || b127 != false) { return 127; };
+    let (a128, b128): (u128, bool) = borrowing_sub_u128(186561076207627671461678637597638871906, 340282366920938463463374607431768211455, false);
+    if (a128 != 186561076207627671461678637597638871907 || b128 != true) { return 128; };
+    let (a129, b129): (u128, u128) = carrying_mul_add_u128(340282366920938463463374607431768211455, 0, 46372139816529005717758242550522152224, 1);
+    if (a129 != 46372139816529005717758242550522152225 || b129 != 0) { return 129; };
+    let (a130, b130): (u128, bool) = carrying_add_u128(296900033336609373975641457199692476792, 0, true);
+    if (a130 != 296900033336609373975641457199692476793 || b130 != false) { return 130; };
+    let (a131, b131): (u128, bool) = borrowing_sub_u128(311389445651006155791565332481582030432, 0, false);
+    if (a131 != 311389445651006155791565332481582030432 || b131 != false) { return 131; };
+    let (a132, b132): (u128, u128) = carrying_mul_add_u128(0, 0, 0, 276054527126337607691385507148927714996);
+    if (a132 != 276054527126337607691385507148927714996 || b132 != 0) { return 132; };
+    let (a133, b133): (u128, bool) = carrying_add_u128(1, 340282366920938463463374607431768211455, true);
+    if (a133 != 1 || b133 != true) { return 133; };
+    let (a134, b134): (u128, bool) = borrowing_sub_u128(5563332624499004415408750008109648976, 1, true);
+    if (a134 != 5563332624499004415408750008109648974 || b134 != false) { return 134; };
+    let (a135, b135): (u128, u128) = carrying_mul_add_u128(0, 340282366920938463463374607431768211455, 340282366920938463463374607431768211455, 0);
+    if (a135 != 340282366920938463463374607431768211455 || b135 != 0) { return 135; };
+    return 0;
+}
+
+def main(): int {
+    let of_i8: int = check_i8();
+    if (of_i8 != 0) { return of_i8 + 100; };
+    let of_i64: int = check_i64();
+    if (of_i64 != 0) { return of_i64 + 100; };
+    let of_int: int = check_int();
+    if (of_int != 0) { return of_int + 100; };
+    let of_i128: int = check_i128();
+    if (of_i128 != 0) { return of_i128 + 100; };
+    let of_u8: int = check_u8();
+    if (of_u8 != 0) { return of_u8 + 100; };
+    let of_u32: int = check_u32();
+    if (of_u32 != 0) { return of_u32 + 100; };
+    let of_u64: int = check_u64();
+    if (of_u64 != 0) { return of_u64 + 100; };
+    let of_uint: int = check_uint();
+    if (of_uint != 0) { return of_uint + 100; };
+    let of_u128: int = check_u128();
+    if (of_u128 != 0) { return of_u128 + 100; };
+    return 42;
+}

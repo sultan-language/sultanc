@@ -75,7 +75,7 @@ The identity of a named record or enum is its resolved declaration, not its spel
 `arc<mutex<i64>>` closes both lists with one `>>` token; the parser takes it as two
 closing angle brackets. A generic call infers a type parameter from the type of the value passed, so a `mutable`
 local passed for a parameter `T` binds `T` to the value's type rather than to `mutable T`
-(`compiler/frontend/types/call_signature.sn`). A generic instance whose result type is `unit` may bind and return
+(`compiler/sultanc_typeck/src/expressions/call_signature.sn`). A generic instance whose result type is `unit` may bind and return
 that result, as in `let n: R = f(); return n;` with `R` = unit: the binding holds no value. `unit` is otherwise a type like
 any other: `vector unit`, `option unit` and a `unit` argument hold its one value, which takes one
 byte where a vector, an option or a record stores it, and none where a function takes or returns it.
@@ -104,7 +104,7 @@ def main(): int {
 identifiers, and they name the builtin type only in a type or constructor position, so a local may still be called
 `option` or `result`
 (`tools/generate/registry/type_registry.def`; the constructor spellings are matched in
-`compiler/frontend/types/type_semantic_shape_queries.sn`).
+`compiler/sultanc_middle/src/types/type_semantic_shape_queries.sn`).
 
 The former Arabic spellings `اختيار` for the type, `بعض` for its constructor and `خطأ` for result's error
 constructor (now `فشل`) are no longer accepted: each use is `SULTANC-SYNTAX-RENAMED-SPELLING`, with a fix to the new
@@ -121,7 +121,7 @@ arguments it takes. A constructor without payloads also has a help and a machine
 editor tooling reads the same suggestion. A constructor with payloads has a help only, with no fix: its arguments
 are the author's to write, so no edit could be applied without asking. Tooling requests report the same
 diagnostic and set aside the declaration that holds the read, as for an unknown name
-(`compiler/frontend/names/semantic_pipeline.sn`, `أجل_منشئا_غير_مستدعى`).
+(`compiler/sultanc_resolve/src/semantic_pipeline.sn`, `أجل_منشئا_غير_مستدعى`).
 
 A constructor call of constants is also a module-level value: `let c: Color = Color.Red();`,
 `let s: Shape = Shape.Circle(2);` or `let o: option int = option.some(3);` at the top of a module, with
@@ -140,7 +140,7 @@ error[SULTANC-NAME-CONSTRUCTOR-NOT-CALLED]: constructor `Shape.Circle` takes 1 a
 A slice `[] T` is a non-owning view with the vector layout. A `vector T` value or place is accepted wherever `[] T`
 is expected: as a call argument, or in a declaration or assignment of a slice. It is not accepted as a returned
 value. The slice views the vector's buffer without a copy, and the vector keeps owning it
-(`هل_عرض_متجه_كشريحة`, `compiler/frontend/types/compatibility.sn`). SSF treats the view as a shared borrow of the
+(`هل_عرض_متجه_كشريحة`, `compiler/sultanc_middle/src/types/compatibility.sn`). SSF treats the view as a shared borrow of the
 vector's root local. A vector argument viewed as a slice is borrowed for the call, not moved, and a slice local
 viewing a vector place holds a shared borrow, so the vector cannot be changed while the view is alive. MSIR retypes
 the vector header with `نقل_تسلسل_مملوك`.
@@ -162,7 +162,7 @@ place, or `v[a..b]`, given to a `mutable [] T` (a parameter, a local, an assignm
 is passed on as it is, and a literal or a call result, a buffer of its own, still becomes a `mutable [] T`. A writable view is asked for with `&mutable`: `&mutable v[a..b]` (and the open forms) is a
 `mutable [] T` when v is a place the program may write, and `&mutable v` of a vector or slice is the writable view of
 all of v where a `mutable [] T` is expected (a parameter, a local, an assignment; it is written out as
-`&mutable v[..]`, `compiler/frontend/desugar/implicit_places.sn`). A slice borrows the place it views as `&v` does,
+`&mutable v[..]`, `compiler/sultanc_typeck/src/expressions/implicit_places.sn`). A slice borrows the place it views as `&v` does,
 and a writable view as `&mutable v` does: while a writable view is live, v is not read, written or viewed another way
 (`SULTANC-BORROW-CONFLICT`), read-only views coexist, and no view outlives v (`SULTANC-BORROW-REFERENCE-ESCAPE`).
 
@@ -172,7 +172,7 @@ which a tuple `let` names (`let (left, right): (mutable [] T, mutable [] T) = sp
 "Tuple `let`") or a match takes apart (`match split_mutable(&mutable v, i) with | (left, right) -> { … }`, whose two
 names are `mutable [] T`). The pair holds the exclusive borrow of v, and so does every name bound out of it, for as
 long as any of them is in use; the halves do not overlap and do not conflict with each other. `0 <= i <= length` is checked when the program runs (`split at 4 out of range for length 3 at …`, kind 8).
-Lowering builds the two halves with `مقطع_تسلسل` (`أصدر_قسمة_مفحوصة_للخفض`, `compiler/msir/codegen/place.sn`).
+Lowering builds the two halves with `مقطع_تسلسل` (`أصدر_قسمة_مفحوصة_للخفض`, `compiler/sultanc_msir_build/src/expressions/place.sn`).
 
 A slice declaration initialized from a slice literal (`let s: [] T = [...]`) or from a call result builds or
 receives a vector, which an anonymous owner in the enclosing block destroys at the block's end, extending the
@@ -227,7 +227,7 @@ def main(): int {
   its own.
 - **Through references.** The base may be reached through references: `&w[1..3]` with `w: &str`, `&string` or
   `&mutable string` reads `&(*w)[1..3]`, a slice of a slice; the frontend writes the dereferences out
-  (`compiler/frontend/desugar/implicit_places.sn`).
+  (`compiler/sultanc_typeck/src/expressions/implicit_places.sn`).
 - **Borrowing.** A slice borrows the place it views as `&s` does
   ([Ownership](ownership.md#the-ownership-rule)): while it is live, s is not moved, assigned or changed
   (`SULTANC-BORROW-CONFLICT`), and it does not outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`). A slice of a text a
@@ -243,14 +243,14 @@ def main(): int {
   data is the address of the `string`; a `&str` does not (`str` is not `Sized`), as `&&str` does.
 
 **Representation.** A `&str` is a text header value, data, length and capacity, with the layout of every sequence
-(`هل_مرجع_نص_مشترك_دلالي`, `compiler/frontend/types/type_semantic_shape_queries.sn`;
-`compiler/backend/layout/layout_resolution.sn`), not the address of one. `&string` is the address of a `string`, as
+(`هل_مرجع_نص_مشترك_دلالي`, `compiler/sultanc_middle/src/types/type_semantic_shape_queries.sn`;
+`compiler/sultanc_abi/src/layout/layout_resolution.sn`), not the address of one. `&string` is the address of a `string`, as
 every other reference. A `&string` used as a `&str` borrows the `string`'s place as a view (`مرجع_إلى_مكان`, then
-`مكان_إلى_مرجع` with the `&str` type; `compiler/msir/codegen/expression.sn`), and `*w` of a `&str` is the storage of
+`مكان_إلى_مرجع` with the `&str` type; `compiler/sultanc_msir_build/src/expressions/expression.sn`), and `*w` of a `&str` is the storage of
 w's header, a `string` place (`مكان_خلف_مرجع_دلالي`). The native backends and LLVM hold every aggregate by the address
 of its storage, and the header is copied where a value is stored, passed, returned or put in an aggregate.
 `&s[a..b]` is the checked subslice `مقطع_تسلسل` of s's header with a `&str` result (capacity = length), built in a
-frame slot as a vector slice is (`compiler/msir/codegen/place.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
+frame slot as a vector slice is (`compiler/sultanc_msir_build/src/expressions/place.sn`, `أصدر_مقطعا_مفحوصا_للخفض`). Debug information
 describes a `&str` as it describes text. The interpreter holds both as the LLVM provider does, by the address of
 their header. Neither is a C type: a C function takes the bytes as `*u8`.
 `tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
@@ -266,7 +266,7 @@ element of another literal (`[[1], [2, 3]]`), an indexed temporary (`[a, b][i]`)
 - **Typing.** Typing is bidirectional. In a `vector E` context (a parameter, a declared or
   returned type, a field, an outer literal's element) each element is checked against `E` and `[]` is a `vector E`.
   Without such a context the first element gives `E`, so `[1, 2]` is a `vector int`, and `[]` alone is
-  `SULTANC-TYPE-MISMATCH` (`ابن_نوع_حرفي_متجه_داخلي`, `compiler/frontend/types/semantic_pipeline.sn`). In any other
+  `SULTANC-TYPE-MISMATCH` (`ابن_نوع_حرفي_متجه_داخلي`, `compiler/sultanc_typeck/src/semantic_pipeline.sn`). In any other
   context the literal's own type is compared, so `f([1])` with `f(v: [] int)` is a mismatch rather than a slice view.
 - **Ownership.** The same as a `let`-bound literal. Elements are evaluated left to right and moved in (SSF
   `طبق_آثار_تعبير_لتدفق`), the literal carries every borrow its elements hold (so returning `[&local]` is an
@@ -317,7 +317,7 @@ match expression).
   its halves fit the type with or without `mutable` on each.
 - **Meaning.** The parser reads the statement as the match `match e with | (a, (b, _)) -> { the rest of the block }`
   whose only arm carries the written type (`ذراع_مطابقة.نوع_ليكن`, `مطابقة_ربط_صف` in
-  `compiler/frontend/parser/statements.sn`), so names, types (`ابن_أنواع_ربط_صف_داخلي`), moves, destruction and borrows
+  `compiler/sultanc_parse/src/parser/statements.sn`), so names, types (`ابن_أنواع_ربط_صف_داخلي`), moves, destruction and borrows
   are the match's: an owned element moves out of the value, and a borrow the value carries lasts while any name
   taken out of it is in use (docs/en/internals/ownership-analysis.md, "Match bindings").
   `tests/{ar,en}/language/surface/let_tuple.sn` covers it.
@@ -325,7 +325,7 @@ match expression).
 ### Match expressions
 
 `if (c) a else b` used as a value (`إذا (ش) أ وإلا ب`) is the match expression `match c with | true -> a | _ -> b`
-(`حلل_إذا_تعبيرية`, `compiler/frontend/parser/statements.sn`): every rule below applies to it, and `else if` is an if
+(`حلل_إذا_تعبيرية`, `compiler/sultanc_parse/src/parser/statements.sn`): every rule below applies to it, and `else if` is an if
 expression in the else branch. Without `else` it is `SULTANC-PARSE-IF-WITHOUT-ELSE`. Its diagnostics speak of the `if`
 and its branches: no branch giving a value is `SULTANC-TYPE-IF-WITHOUT-VALUE`, a branch that can end without one
 `SULTANC-FLOW-IF-BRANCH-WITHOUT-VALUE`, and branches of different types a `SULTANC-TYPE-MISMATCH` whose reason names
@@ -336,7 +336,7 @@ expected ([the book](../book/ch06-02-match.md#a-match-that-gives-a-value)); a st
 the match statement. An arm written without braces is `| p -> v`, its value parsed above the precedence of `|` (`&&`
 and `||` join such values; `(a | b)`, a closure or a further match before another arm are parenthesized). A braced arm
 is statements followed by its value, an expression with no `;` before the closing brace; a braced arm without one gives
-no value. A guard (`| p if c -> v`) is parsed and checked as in the statement. The arms are the statement's (`ذراع_مطابقة`, `compiler/frontend/ast/statements.sn`, `مطابقة_تعبيرية`), so
+no value. A guard (`| p if c -> v`) is parsed and checked as in the statement. The arms are the statement's (`ذراع_مطابقة`, `compiler/sultanc_ast/src/statements.sn`, `مطابقة_تعبيرية`), so
 patterns, their names and exhaustiveness are the statement's.
 
 - **Typing.** The scrutinee is typed alone and each pattern against it, as in the statement. In a context with a Type
@@ -349,9 +349,9 @@ patterns, their names and exhaustiveness are the statement's.
   lowering (`SULTANC-FLOW-MATCH-ARM-WITHOUT-VALUE`), as a path that misses its return is.
 - **Ownership and lowering.** The match is evaluated where it stands: lowering ends the current block's code at the
   match and goes on in a new block whose parameter is the match's value (`خفض_مطابقة_تعبيرية_إلى_مسير`,
-  `compiler/msir/codegen/expression.sn`). Once the statement that holds it is lowered, the scrutinee and the arms are
+  `compiler/sultanc_msir_build/src/expressions/expression.sn`). Once the statement that holds it is lowered, the scrutinee and the arms are
   lowered as the match statement's, from the state saved at the match, in that block
-  (`اخفض_أعمال_مؤجلة_إلى_مسير`, `compiler/msir/codegen/statement.sn`): an arm that runs to its end lowers its value
+  (`اخفض_أعمال_مؤجلة_إلى_مسير`, `compiler/sultanc_msir_build/src/statements/statement.sn`): an arm that runs to its end lowers its value
   as its owned result, destroys its block's locals and its bindings, and passes the value to the block. The value is a
   fresh temporary like a call result (cleanup.sn): a binding moves out of the scrutinee into it, a value moved in one
   arm only is a move on that path only (drop elaboration), and its origins are those of the arms' values and of the
@@ -378,8 +378,8 @@ operator to its type parameter only through a bound that provides it (`T: Eq`, `
 operation is the error `SULTANC-BOUND-MISSING`, which names the bound to add
 ([Traits](traits.md#bounds-and-where-clauses)), and an instance is never checked again
 (`هل_عامل_ثنائي_معرف_للنوع`,
-`compiler/frontend/types/semantic_pipeline.sn`; the text loop is `اخفض_مساواة_نصين_إلى_مسير`,
-`compiler/msir/codegen/expression.sn`). `tests/{ar,en}/language/surface/text_equality.sn`,
+`compiler/sultanc_typeck/src/semantic_pipeline.sn`; the text loop is `اخفض_مساواة_نصين_إلى_مسير`,
+`compiler/sultanc_msir_build/src/expressions/expression.sn`). `tests/{ar,en}/language/surface/text_equality.sn`,
 `reject_generic_operator_not_defined.sn` and `tests/{ar,en}/diagnostics/e2e/operator_not_defined.sn` cover it.
 
 ## Opaque types
@@ -409,8 +409,8 @@ allows; its alignment is its largest field's, and its size is rounded up to that
 tag, the smallest unsigned integer that counts its constructors, then the payload area, aligned for the
 largest constructor; each constructor's payloads are laid out in it as a struct of them. The layout is the
 same in the interpreter, the native backends (x86-64 and ARM64) and LLVM: all of them read it from MSIR's
-data layout (`compiler/msir/intermediate_representation/data_layout.sn`), and compile-time `size_of` and
-`align_of` read the same rules (`compiler/backend/layout/layout_resolution.sn`).
+data layout (`compiler/sultanc_middle/src/msir/data_layout.sn`), and compile-time `size_of` and
+`align_of` read the same rules (`compiler/sultanc_abi/src/layout/layout_resolution.sn`).
 
 `@@repr(…)` / `@@تمثيل(…)` fixes a type's layout where other code depends on it
 ([Built-in attributes](comptime.md#repr)):
@@ -457,9 +457,9 @@ one type that does not implement `Sized`), so it is written only behind `&`, `&m
 type argument of a `T: ?Sized`; elsewhere it is `SULTANC-DYN-BY-VALUE`. `&dyn Tr`, `&mutable dyn Tr` and
 `box dyn Tr` are two pointers wide: the address of the value and the address of the table of its type for
 `Tr` (the semantic shape class `مرجع_ديناميكي`, laid out as a pair of pointers by
-`compiler/backend/layout/layout_resolution.sn`). A value of another type becomes one only where one is
+`compiler/sultanc_abi/src/layout/layout_resolution.sn`). A value of another type becomes one only where one is
 expected: `&c` as `&dyn Tr`, `&mutable c` as `&dyn Tr` or `&mutable dyn Tr`, `box c` as `box dyn Tr`
-(`مصدر_تحويل_ديناميكي`, `compiler/frontend/types/compatibility.sn`). A type is displayed as written: `dyn
+(`مصدر_تحويل_ديناميكي`, `compiler/sultanc_middle/src/types/compatibility.sn`). A type is displayed as written: `dyn
 Plus<int>`, `dyn Source<Item = int> + Send`.
 
 ```sultan
@@ -477,7 +477,7 @@ def main(): int {
 ## Numeric casts
 
 `x as T` converts between scalar types. The type checker accepts a cast between two scalar types only
-when a conversion joins them (`تحويل_سلمي_مرفوض`, `compiler/frontend/types/compatibility.sn`). Any other pair, such
+when a conversion joins them (`تحويل_سلمي_مرفوض`, `compiler/sultanc_middle/src/types/compatibility.sn`). Any other pair, such
 as `bool as int`, is `SULTANC-TYPE-MISMATCH` at the cast, with the reason `type.invalid-cast`. Casts that involve
 references, pointers or byte vectors are checked where they are lowered.
 
@@ -505,7 +505,7 @@ def main(): int {
 }
 ```
 
-All float conversions are one MSIR operation, `تحويل_عائم` (`compiler/msir/intermediate_representation/module.sn`), which carries the
+All float conversions are one MSIR operation, `تحويل_عائم` (`compiler/sultanc_middle/src/msir/module.sn`), which carries the
 integer side's signedness. Each backend lowers it as follows:
 
 - x86_64 Native uses `CVTTSD2SI` / `CVTTSS2SI` after comparing with the bounds as floats (exact powers of two), so
@@ -519,15 +519,15 @@ integer side's signedness. Each backend lowers it as follows:
   same `min` / `max` clamp for 8 and 16 bits.
 - LLVM uses `llvm.fptosi.sat` / `llvm.fptoui.sat`, `sitofp` / `uitofp`, and `fpext` / `fptrunc`. Targets with 32-bit
   registers would legalize 64-bit conversions into compiler-rt calls (`__aeabi_d2lz`, `__fixdfdi`), which no
-  SultanC link provides, so `compiler/backend/provider/llvm/wide_conversion.sn` builds them from 32-bit conversions
+  SultanC link provides, so `compiler/sultanc_codegen_llvm/src/lowering/wide_conversion.sn` builds them from 32-bit conversions
   and exact float steps, as `wide_division.sn` does for 64-bit division. AVR and MSP430 have no FPU, so their objects
   call the usual soft-float routines for every float operation, conversions included, and the toolchain that links
   them supplies those.
 - Compile-time evaluation uses IEEE 754 software arithmetic
-  (`compiler/interpreter/instructions/float_software.sn`), and so does the interpreter for what IEEE 754 does not
+  (`compiler/sultanc_apfloat/src/float_software.sn`), and so does the interpreter for what IEEE 754 does not
   make one instruction (the saturating conversions, minimum, maximum, fma, the rounding modes). A module constant such as `let k: int = 2.5 as int;` is
   folded with the same code, and a float result is kept as its exact decimal text
-  (`نص_عشري_دقيق_من_بتات`, `compiler/msir/decimal_float_bits.sn`).
+  (`نص_عشري_دقيق_من_بتات`, `compiler/sultanc_apfloat/src/decimal_float_bits.sn`).
 
 The bit patterns of floats are available as `f64_to_bits`, `f64_from_bits` and the
 `f32` forms in `std.math.float`, over the compiler's bit-reinterpret intrinsics.

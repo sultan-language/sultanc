@@ -51,7 +51,7 @@
 | القيود و`حيث` | حلّال التزامات على جدول التنفيذات، عند النداء وعند التعريف | نداءات أحادية الشكل |
 | الاتساق | مرور على البرنامج كله: قاعدة اليتيم لكل تنفيذ، والتداخل لكل زوج تنفيذات لسمة | لا شيء |
 | `نسخ` و`استنساخ` | سمة علامة وسمة دالة؛ القراءة تنسخ نوع `نسخ` فقط وتنقل غيره | النسخ والنقل نفسهما، يقررهما `نسخ` |
-| `@@اشتق` | توسعة مصدرية كما `@@json` اليوم | دوال عادية |
+| `@@اشتق` | توسعة مصدرية | دوال عادية |
 | `ديناميكي` | مرجع من كلمتين (البيانات، الجدول)؛ جدول لكل (مرجع سمة، نوع) | جدول جداول، وعملية وهدف نداء جديدان |
 | المديات و`لكل … في` | أنواع مديات في المكتبة؛ `قابل_للتكرار`؛ يصدر الخفض الحلقة بصور مباشرة للمجموعات المدمجة | كتل وتفرعات ونداءات واختبارات وسوم |
 | العوامل | تبقى الأطراف المدمجة على مسارها، وتُكتب أنواع المستخدم نداءات سمات | نداءات، أو العملية الآلية للمدمجة |
@@ -82,8 +82,8 @@
 
 تضيف موجة الصيغة الكلمات المحجوزة إلى `tools/generate/registry/token_registry.def` مع `بنية` و`تعداد`،
 وتعيد تسمية المعرّفات المتصادمة: `نفذ` في مشغّل البناء (`tools/build/support.sn`)، والمنشئ `ديناميكي` في
-الرابط (`compiler/link/symbol_model.sn`)، والنوع `حزمة` في مثال عربي. وتبقى `هذا` و`الذات` و`في` و`حيث`
-سياقية؛ فـ`في` متغير محلي في `library/std/tls/pkcs12.sn`.
+الرابط (`compiler/sultanc_link/src/symbols/symbol_model.sn`)، والنوع `حزمة` في مثال عربي. وتبقى `هذا` و`الذات` و`في` و`حيث`
+سياقية؛ فـ`في` متغير محلي في `src/pkcs12.sn` من الحزمة `tls`.
 
 ### السمات والأنواع الجديدة في المكتبة
 
@@ -104,12 +104,12 @@
 | `Display`، `Debug` | `عرض`، `تصحيح` | سمتان | `alloc/fmt/fmt.sn` |
 
 الأسماء التي لم يوافق عليها صاحب القرار بعد مذكورة في [أسماء للتأكيد](#أسماء-للتأكيد). ويجد المترجم كل سمة يعرفها بمفتاح وحدتها
-المقنن واسم تصريحها عبر جدول واحد في `compiler/frontend/types/language_traits.sn`.
+المقنن واسم تصريحها عبر جدول واحد في `compiler/sultanc_middle/src/types/language_traits.sn`.
 
 ### التشخيصات
 
-لكل تشخيص جديد هوية في `compiler/diagnostics/identity.sn`، ورمز في `registry.sn`، وسبب في `reason.sn` إن كان
-له سبب، ونص عربي وإنجليزي في `compiler/ispeak/locales/{en,ar}/`. العائلات الجديدة: `SULTANC-TRAIT-`
+لكل تشخيص جديد هوية في `compiler/sultanc_error_codes/src/identity.sn`، ورمز في `registry.sn`، وسبب في `reason.sn` إن كان
+له سبب، ونص عربي وإنجليزي في `compiler/sultanc_error_messages/src/locales/{en,ar}/`. العائلات الجديدة: `SULTANC-TRAIT-`
 و`SULTANC-IMPL-` و`SULTANC-METHOD-` و`SULTANC-BOUND-` و`SULTANC-COPY-` و`SULTANC-DERIVE-` و`SULTANC-DYN-`
 و`SULTANC-FOR-`. تذكر الجداول هنا الرسالة العربية، والإنجليزية في النسخة الإنجليزية.
 
@@ -121,7 +121,7 @@
 
 تشترك الدوال التابعة والعوامل على أنواع المستخدم والحجج المسماة وإعادة الاستعارة الضمنية والتحويلات إلى
 `ديناميكي` والوسائط الملتقطة في التنسيق في آلية يستعملها المترجم اليوم للفك الضمني
-(`compiler/frontend/desugar/implicit_places.sn`): يسجل مرور الأنواع ما تعنيه الصيغة مفهرسًا بالموضع
+(`compiler/sultanc_typeck/src/expressions/implicit_places.sn`): يسجل مرور الأنواع ما تعنيه الصيغة مفهرسا بالموضع
 (`موضع_ضمني`)، وتعيد الواجهة الأمامية بناء الجسم بصورته الصريحة وتحدد أنواعه ثانية، ولا تقرأ المراحل اللاحقة
 إلا الجسم المعاد بناؤه. ويصير السجل تعدادًا بأصناف: نداء دالة تابعة، ونداء عامل، وربط الحجج، وإعادة استعارة
 (`ز(ر)` يصير `ز(&متغير *ر)`)، وتحويل، والتقاط تنسيق. وتحتفظ كل عقدة بموضعها في المصدر. ولأن المراحل اللاحقة
@@ -163,7 +163,7 @@
 
 </div>
 
-يحللها `حلل_عنصر_سمة` الجديد في `compiler/frontend/parser/declarations.sn`، وتُقرأ `الذات.العنصر`
+يحللها `حلل_عنصر_سمة` الجديد في `compiler/sultanc_parse/src/parser/declarations.sn`، وتقرأ `الذات.العنصر`
 و`ق.العنصر` إسقاطًا لنوع مرتبط في مواضع الأنواع.
 
 ### قواعد الأنواع
@@ -292,7 +292,7 @@
 ### تغييرات المترجم
 
 شجرة النحو والمحلل (`تصريح_تنفيذ`، `عنصر_وحدة.تنفيذ`، حقل المالك في `تصريح_دالة`)، والأسماء
-(`declaration_collection.sn`، `name_context.sn`، والجديد `compiler/frontend/names/impl_table.sn`)، والأنواع
+(`declaration_collection.sn`، `name_context.sn`، والجديد `compiler/sultanc_middle/src/names/impl_table.sn`)، والأنواع
 (`semantic_pipeline.sn`، `call_signature.sn`، `traits.sn`)، والخفض (`monomorphization.sn`، `functions.sn`)،
 وبيانات التصحيح، والتحليل التزايدي، والمنسّق.
 
@@ -356,7 +356,7 @@
 
 ### تغييرات المترجم
 
-`compiler/frontend/names/semantic_pipeline.sn`، و`compiler/frontend/types/semantic_pipeline.sn`
+`compiler/sultanc_resolve/src/semantic_pipeline.sn`، و`compiler/sultanc_typeck/src/semantic_pipeline.sn`
 و`expression_types.sn`، و`implicit_places.sn`، و`tooling_completion.sn` و`names/tooling_queries.sn`،
 و`ownership_errors.sn`.
 
@@ -392,7 +392,7 @@
 
 ### قواعد الأنواع
 
-**الحلّال** (`compiler/frontend/types/trait_solver.sn`) يثبت `س: سمة<…>` و`س.العنصر = ص`: مرشحوه التنفيذات التي
+**الحلال** (`compiler/sultanc_trait_selection/src/solver/trait_solver.sn`) يثبت `س: سمة<…>` و`س.العنصر = ص`: مرشحوه التنفيذات التي
 يتوحد رأسها مع الالتزام، والقيود في النطاق، والتنفيذات المدمجة، وقواعد السمات التلقائية؛ ويثبت المرشح إذا ثبتت
 قيوده تعاوديًّا؛ وتثبت دورات السمات التلقائية وتفشل غيرها؛ وحد عمق 64. ويضمن فحص التداخل مرشح تنفيذ واحدًا على
 الأكثر، ويُفضَّل القيد في النطاق. ويؤجَّل الالتزام ذو متغيرات الاستنتاج إلى نهاية تحديد أنواع الدالة.
@@ -483,7 +483,7 @@
 ### تغييرات المترجم
 
 `impl_table.sn`، و`trait_solver.sn` (توحيد الرؤوس والفحص السلبي الثابت)، و`declaration_collection.sn`، و`modules.sn`
-و`module_identity.sn`، و`compiler/frontend/semantic_pipeline.sn`، و`incremental_analysis.sn`.
+و`module_identity.sn`، و`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`، و`incremental_analysis.sn`.
 
 ### MSIR والخلفيات
 
@@ -573,8 +573,8 @@
 
 </div>
 
-توسعة مصدرية قبل ربط الأسماء، تُلحق تنفيذات عادية بالوحدة كما `@@json` اليوم، في الملف الجديد
-`compiler/frontend/annotations/derive.sn`.
+توسعة مصدرية قبل ربط الأسماء، تلحق تنفيذات عادية بالوحدة، في الملف الجديد
+`compiler/sultanc_expand/src/builtin/derive.sn`.
 
 ### قواعد الأنواع
 
@@ -606,7 +606,7 @@
 
 ### تغييرات المترجم
 
-`derive.sn` الجديد، و`decorators.sn` و`definition_decorators.sn`، و`compiler/frontend/semantic_pipeline.sn`، و
+`derive.sn` الجديد، و`decorators.sn` و`definition_decorators.sn`، و`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`، و
 `library/alloc/fmt/fmt.sn` (`تصحيح` و`عرض` ووسيطاهما).
 
 ### MSIR والخلفيات

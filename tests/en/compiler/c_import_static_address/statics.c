@@ -1,6 +1,6 @@
 /* The address of a file-scope object Jisr keeps as a SultanC variable (a
    scalar or pointer static), passed to a function that writes through it
-   (compiler/jisr/lower.sn, عنوان_عام_جسر: the pointer's type is the
+   (compiler/sultanc_jisr/src/translate/lower.sn, عنوان_عام_جسر: the pointer's type is the
    variable's own, تمثيلات_العوام). */
 static void *handle;
 static long counter;

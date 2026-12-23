@@ -6,7 +6,7 @@
 # $CC, else cc), builds the build driver with it (tools/build/, written in
 # SultanC) and runs the driver with the same arguments:
 #
-#   ./build.sh [build|verify|bootstrap|seed-check|seed-update|chain] [options]
+#   ./build.sh [build|verify|bootstrap|packages|seed-check|seed-update|chain] [options]
 #
 # ./build.sh with no command builds the compiler: build/sultanc, the last line
 # printed (`build: compiler: build/sultanc`). ./build.sh --help lists the
@@ -55,6 +55,20 @@ seed_stage1() {
     printf '%s' "$stamp" > "$seed_dir/seed.stamp"
 }
 
+# The packages the compiler and the driver import, into build/packages/, when
+# the ones there are not those of Supax.lock. bootstrap.c fetches them and
+# writes the stamp (stamp_of).
+fetch_packages() {
+    stamp=$(sha256 Supax.toml Supax.lock bootstrap-wasm/supax-release | digest)
+    if [ -f build/packages/package-graph.toml ] && [ "$(cat build/packages/packages.stamp 2>/dev/null)" = "$stamp" ]; then
+        return
+    fi
+    mkdir -p "$seed_dir"
+    # shellcheck disable=SC2086 # CC may hold a command and its flags
+    ${CC:-cc} -O2 -o "$seed_dir/build-bootstrap" bootstrap-wasm/bootstrap.c
+    "$seed_dir/build-bootstrap" --packages-only $verbose
+}
+
 command=${1:-build}
 # The host's target: a compiler that is itself a translated WASI module (the
 # seed's Stage1) would otherwise build for wasm32-wasi.
@@ -87,13 +101,20 @@ if [ "$command" = bootstrap ] || [ "$command" = stage1 ]; then
     exit 0
 fi
 
+# `packages` only fetches the packages.
+if [ "$command" = packages ]; then
+    fetch_packages
+    say "packages: build/packages/package-graph.toml"
+    exit 0
+fi
+
 # The compiler that builds the driver: build/sultanc, --with, or Stage1.
 with=
 for argument in "$@"; do
     case "$argument" in --with=*) with=${argument#--with=} ;; esac
 done
 # A compiler given by --with finds the std installed beside it before the
-# folder it runs in (compiler/driver/std_location.sn). An installed compiler
+# folder it runs in (compiler/sultanc_interface/src/packages/std_location.sn). An installed compiler
 # would then build this checkout against its own std, so the checkout's
 # library is named for it, unless SULTANC_STD is already set. A compiler with
 # no library beside it, or beside this checkout's own, uses ./library anyway.
@@ -111,6 +132,11 @@ if [ -n "$with" ] && [ -z "${SULTANC_STD:-}" ] && [ -x "$with" ]; then
 fi
 
 driver=build/bootstrap/sultanc-build
+packages=--package-graph=build/packages/package-graph.toml
+driver_graph=build/packages/build-graph.toml
+# A host with no native backend and no released Supax still has the commands
+# Stage1 alone gives, which compile nothing.
+if [ "$native_host" = yes ]; then fetch_packages; else (fetch_packages) || true; fi
 driver_compiler=
 for candidate in build/sultanc "$with"; do
     if [ -n "$candidate" ] && [ -x "$candidate" ]; then driver_compiler=$candidate; break; fi
@@ -124,12 +150,12 @@ fi
 build_driver() {
     mkdir -p build/bootstrap
     rm -f "$driver" "$driver.new"
-    "$1" -O1 ${host_target:+--target="$host_target"} tools/build/main.sn -o "$driver.new" > build/bootstrap/sultanc-build.log 2>&1 || return 1
+    "$1" -O1 ${host_target:+--target="$host_target"} --package-graph="$driver_graph" tools/build/main.sn -o "$driver.new" > build/bootstrap/sultanc-build.log 2>&1 || return 1
     chmod 0755 "$driver.new"
     mv -f "$driver.new" "$driver"
-    { sha256 tools/build/*.sn; sha256 "$1" | cut -d' ' -f1; } | digest > "$driver.stamp"
+    { sha256 tools/build/*.sn "$driver_graph"; sha256 "$1" | cut -d' ' -f1; } | digest > "$driver.stamp"
 }
-driver_stamp=$( { sha256 tools/build/*.sn; sha256 "$driver_compiler" | cut -d' ' -f1; } | digest)
+driver_stamp=$( { sha256 tools/build/*.sn "$driver_graph"; sha256 "$driver_compiler" | cut -d' ' -f1; } | digest)
 if [ ! -x "$driver" ] || [ ! -f "$driver.stamp" ] || [ "$(cat "$driver.stamp")" != "$driver_stamp" ]; then
     say "building the build driver (tools/build)"
     if build_driver "$driver_compiler"; then
@@ -175,8 +201,8 @@ if [ "$plain" = yes ] && { [ ! -e build/sultanc ] || [ "$(cat build/sultanc.stam
 fi
 if [ "$command" = seed-check ]; then
     seed_stage1
-    "$stage1" compiler/main.sn -O2 --backend=native --target=wasm32-wasi \
-        --module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn \
+    "$stage1" compiler/sultanc/src/main.sn -O2 --backend=native --target=wasm32-wasi "$packages" \
+        --module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn \
         -o "$seed_dir/sultanc.wasm"
     "$seed_dir/sultanc-wasm2c" --decompress bootstrap-wasm/seed/sultanc.wasm.zst "$seed_dir/sultanc.committed.wasm"
     if cmp -s "$seed_dir/sultanc.wasm" "$seed_dir/sultanc.committed.wasm"; then

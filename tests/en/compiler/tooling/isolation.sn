@@ -12,16 +12,16 @@
 // the dependent's and unknown.sn's other functions keep their Types, the
 // independent module and the root are complete, and the result does not fall
 // back to Name facts alone. A compilation is still rejected.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_queries;
-import compiler.frontend.tooling_facts;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.identifiers;
-import compiler.frontend.names.reference_queries;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.tooling_queries;
+import sultanc_middle.tooling_facts;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_span.names.identifiers;
+import sultanc_ide.names.reference_queries;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
 import std.text.search;
 import std.text.transform;
 

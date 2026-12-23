@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/block_placement.sn
-// Block placement (compiler/msir/transformations/scalar/block_placement.sn):
+// Block placement (compiler/sultanc_msir_transform/src/scalar/block_placement.sn):
 // a function's exits (a failed index check's report, a panic, and a block
 // that only leads to one) are laid out after its other blocks. Loops that
 // index vectors on every iteration, a panic behind a test that never holds,

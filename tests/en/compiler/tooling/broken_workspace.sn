@@ -8,17 +8,17 @@
 // still analyses the rest: the uses of `shared_value` in b.sn and in
 // broken_import.sn are found, each source says how complete it is, and the
 // failed import statement is reported. A compilation is still rejected.
-import compiler.driver.source_inputs;
-import compiler.frontend.semantic_pipeline;
-import compiler.frontend.tooling_queries;
-import compiler.frontend.tooling_facts;
-import compiler.frontend.cancellation;
-import compiler.frontend.module_loading.logical_environment;
-import compiler.frontend.names.reference_queries;
-import compiler.frontend.names.import_queries;
-import compiler.backend.target.target_model;
-import compiler.backend.target.target_registry;
-import compiler.source.span;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_ide.tooling_queries;
+import sultanc_middle.tooling_facts;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_ide.names.reference_queries;
+import sultanc_middle.names.import_queries;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
+import sultanc_span.span;
 import std.text.search;
 import std.text.substring;
 import std.text.compare;

@@ -2,7 +2,7 @@
 # main, beta and stable (promotion carries the qualified files to each
 # branch); each entry workflow filters on its own branch.
 #
-# Each build of the compiler is one compile of compiler/main.sn by the
+# Each build of the compiler is one compile of compiler/sultanc/src/main.sn by the
 # previous compiler (N-1): the cached compiler of the base commit, or Stage1
 # from the committed seed on a cold runner. A pull request and a push to main
 # get fast, selected checks (a CI-only or documentation change runs no test
@@ -59,7 +59,7 @@
 #                backend), then one job per host (native-<host>,
 #                host.yml): its compiler (from the seed in
 #                the full tier), then at once its two test branches and its
-#                fixpoint (S2 builds S3, S3 == S2)
+#                fixpoint (S2 builds S3, S3 builds itself again)
 #   llvm         the llvm root (the compiler generated through LLVM): it builds
 #                linux-x86_64's LLVM-enabled compiler (the pinned SDK,
 #                .github/ci/llvm.lock); then one job per host (llvm-<host>):

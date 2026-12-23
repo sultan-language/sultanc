@@ -1,0 +1,11 @@
+[package]
+name = "format_corpus"
+version = "0.1.2"
+
+[lib]
+path = "."
+
+[dependencies]
+sultanc_format = { path = "../../compiler/sultanc_format" }
+sultanc_lexer = { path = "../../compiler/sultanc_lexer" }
+sultanc_span = { path = "../../compiler/sultanc_span" }

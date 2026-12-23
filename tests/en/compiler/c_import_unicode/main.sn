@@ -5,7 +5,7 @@
 // pair step interprets both twins, and the interpreter cannot call the
 // functions of an imported .c file).
 // Jisr reads C source as validated UTF-8 and applies C23's identifier
-// rules (XID_Start/XID_Continue, compiler/jisr/lexer.sn): `café` and
+// rules (XID_Start/XID_Continue, compiler/sultanc_jisr/src/parser/lexer.sn): `café` and
 // `café` are one C name, an Arabic parameter name is a C identifier, a
 // skipped `#if 0` group and a comment may hold bytes that are not UTF-8.
 // `u"..."` is UTF-16 (U+1F600 is a surrogate pair) and `u8"..."` UTF-8.

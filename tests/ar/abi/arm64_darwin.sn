@@ -1,9 +1,9 @@
-استورد compiler.backend.architectures.arm64.systems.macos.abi_rules;
-استورد compiler.backend.architectures.arm64.allocation_constraints;
-استورد compiler.backend.target.target_registry;
-استورد compiler.backend.layout.layout_model;
-استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.builtins_generated;
+استورد sultanc_abi.calling_conventions.arm64_macos;
+استورد sultanc_codegen_native.arm64.allocation_constraints;
+استورد sultanc_target.spec.target_registry;
+استورد sultanc_target.layout.layout_model;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.builtins_generated;
 
 عرف موقع_سجل_بفهرس(
     الموقع: &موقع_تمرير_واجهة,

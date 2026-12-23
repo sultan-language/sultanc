@@ -3,7 +3,7 @@
 // خروج: 42
 // التوأم: tests/en/compiler/c_import_opaque/main.sn (بلا ترويسة `نظير`: خطوة
 // الزوج تفسر التوأمين، والمفسر لا يستدعي دوال ملف .c مستورد).
-// مقابض سي أنواع معتمة (compiler/jisr/emit.sn): يصرح handles.h بـ
+// مقابض سي أنواع معتمة (compiler/sultanc_jisr/src/translate/emit.sn): يصرح handles.h بـ
 // `typedef struct db db;` و`typedef struct stmt stmt;` و`struct cursor;` ولا
 // يعرّفها إلا handles.c، فكل منها `public type NAME = opaque;` ومؤشراته
 // `*متغير NAME` (و`*NAME` لـ`const NAME *` ويمرر إليه `*متغير NAME` كما في سي)، نوع واحد لكل بنية عبر التصريح المسبق وtypedef والتعريف. وNULL هو

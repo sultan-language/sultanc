@@ -7,20 +7,20 @@
 // alwaysinline (`@@inline(always)`) inlines a callee above its limits, and a
 // cold callee (`@@cold`) is not inlined and its call's block is laid out
 // after the block that returns (block_placement.sn).
-import compiler.msir.intermediate_representation.constants;
-import compiler.msir.intermediate_representation.instruction_types;
-import compiler.msir.intermediate_representation.instructions;
-import compiler.msir.intermediate_representation.basic_block;
-import compiler.msir.intermediate_representation.module;
-import compiler.msir.intermediate_representation.value;
-import compiler.msir.intermediate_representation.instruction_builder;
-import compiler.msir.intermediate_representation.verifier;
-import compiler.msir.passes.pass_builder_pipelines;
-import compiler.msir.intermediate_representation.debug_information_metadata;
-import compiler.frontend.types.type_identity;
-import compiler.frontend.types.type_context;
-import compiler.frontend.types.type_registry;
-import compiler.frontend.types.builtins_generated;
+import sultanc_middle.msir.constants;
+import sultanc_middle.msir.instruction_types;
+import sultanc_middle.msir.instructions;
+import sultanc_middle.msir.basic_block;
+import sultanc_middle.msir.module;
+import sultanc_middle.msir.value;
+import sultanc_middle.msir.instruction_builder;
+import sultanc_msir_transform.validate.verifier;
+import sultanc_msir_transform.pass_builder_pipelines;
+import sultanc_middle.msir.debug_information_metadata;
+import sultanc_middle.types.type_identity;
+import sultanc_middle.types.type_context;
+import sultanc_middle.types.type_registry;
+import sultanc_middle.types.builtins_generated;
 
 def test_block(result: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
     match result with

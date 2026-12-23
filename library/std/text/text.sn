@@ -6,14 +6,12 @@ module system_language { ar: لغة_النظام };
 
 // Re-exported: these children are modules and folders of alloc and core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.
-module arabic = alloc.text.arabic { ar: عربية };
 module bidi = alloc.text.bidi { ar: اتجاه };
 module builder = alloc.text.builder { ar: باني };
 module float = alloc.text.float { ar: عشري };
 module format = alloc.text.format { ar: تنسيق };
 module from_bytes = alloc.text.from_bytes { ar: من_بايتات };
 module language = alloc.text.language { ar: لغة };
-module messages = alloc.text.messages { ar: رسائل };
 module number = alloc.text.number { ar: أعداد };
 module radix = alloc.text.radix { ar: أساس };
 module substring = alloc.text.substring { ar: مقطع };

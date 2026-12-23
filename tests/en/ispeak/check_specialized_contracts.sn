@@ -2,12 +2,12 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_specialized_contracts.sn
-import compiler.ispeak.keys.surface;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.ispeak.format.facts;
+import sultanc_error_messages.keys.surface;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_messages.format.facts;
 
 // Owned facts are consumed per call, so each locale receives its own payload.
 def check(key: مفتاح_رسالة_تشخيص, payload: حقائق_رسالة, arabic_payload: حقائق_رسالة, correct: bool): bool {

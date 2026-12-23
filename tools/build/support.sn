@@ -15,8 +15,8 @@
 استورد std.io.println;
 استورد std.time.duration;
 استورد std.collections.sort;
-استورد std.crypto.sha256;
-استورد std.encoding.hex;
+استورد crypto.sha256;
+استورد data_encoding.hex;
 
 // What the build driver (tools/build/main.sn) needs of the host: texts,
 // messages, files and directories, hashes and commands. POSIX hosts (the
@@ -350,7 +350,7 @@
     | نتيجة.فشل(_) -> { أرجع أبلغ(صل(&[«cannot wait for: », الوصف])); }
     | نتيجة.نجح(اختياري.موجود(النهاية)) -> { أرجع نهاية_ناجحة(&النهاية, &الوصف); }
     | نتيجة.نجح(اختياري.لا_شيء) -> {
-        ليكن تجاهل: نتيجة اختياري حالة_إنهاء, عدد = اقتل_عملية(&متغير الطفل);
+        ليكن _تجاهل: نتيجة اختياري حالة_إنهاء, عدد = اقتل_عملية(&متغير الطفل);
         أرجع أبلغ(صل(&[«did not finish within », عدد_إلى_نص(المهلة), «s (SULTANC_COMPILE_TIMEOUT): », الوصف]));
     };
 }

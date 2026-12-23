@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BOUND-UNKNOWN-TRAIT
+// نظير: tests/en/language/traits/reject_hasher_without_import.sn
+// تجزئة ومجزئ اسمان من المكتبة.تجزئة، لا من كل وحدة: استيراد وحدة أخرى
+// للمكتبة.تجزئة (modules/hash_user.sn) لا يأتي بهما هنا. يرفض رست
+// `H: Hasher` دون `use std::hash::Hasher` (E0405)، و`T: Hash` دون
+// `use std::hash::Hash` (E0404).
+استورد "modules/hash_user.sn";
+
+عرف جزئ_في<ق: تجزئة, م: مجزئ>(س: &ق, الحالة: &متغير م): عدد { أرجع 0; }
+
+عرف الرئيسية(): عدد { أرجع مجزأ(); }

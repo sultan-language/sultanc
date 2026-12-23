@@ -6,19 +6,19 @@
 // MSIR programs: a missing value or block, a duplicate value, mismatched Types,
 // wrong branch arguments, a missing terminator, a malformed aggregate, a use
 // before its definition and invalid dominance.
-import compiler.msir.intermediate_representation.constants;
-import compiler.msir.intermediate_representation.instruction_types;
-import compiler.msir.intermediate_representation.instruction;
-import compiler.msir.intermediate_representation.basic_block;
-import compiler.msir.intermediate_representation.module;
-import compiler.msir.intermediate_representation.value;
-import compiler.msir.intermediate_representation.instruction_builder;
-import compiler.msir.intermediate_representation.verifier;
-import compiler.frontend.types.type_identity;
-import compiler.frontend.types.type_context;
-import compiler.frontend.types.type_registry;
-import compiler.frontend.types.type_model;
-import compiler.frontend.types.builtins_generated;
+import sultanc_middle.msir.constants;
+import sultanc_middle.msir.instruction_types;
+import sultanc_middle.msir.instruction;
+import sultanc_middle.msir.basic_block;
+import sultanc_middle.msir.module;
+import sultanc_middle.msir.value;
+import sultanc_middle.msir.instruction_builder;
+import sultanc_msir_transform.validate.verifier;
+import sultanc_middle.types.type_identity;
+import sultanc_middle.types.type_context;
+import sultanc_middle.types.type_registry;
+import sultanc_middle.types.type_model;
+import sultanc_middle.types.builtins_generated;
 
 def test_block(outcome: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
     match outcome with

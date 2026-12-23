@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/en/compiler/c_import_units/main.sn
-// ثلاث وحدات ترجمة سي في استيراد واحد (compiler/jisr/units.sn): تعالج كل
+// ثلاث وحدات ترجمة سي في استيراد واحد (compiler/sultanc_jisr/src/units/units.sn): تعالج كل
 // منها مسبقا وتحلل وتترجم وحدها، فالمتغير الساكن `calls` والدالة الساكنة
 // `step` في even.c وodd.c منفصلان؛ وتكتب البنية pair ونماذج units.h مرة
 // واحدة؛ والنداءات بين الوحدات (تستدعي is_even وis_odd كل منهما الأخرى،

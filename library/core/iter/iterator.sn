@@ -1,7 +1,7 @@
 // std.iter.iterator (المكتبة.تكرار.مكررات): iterators and `for … in`
 // (docs/en/reference/control-flow.md, "for … in"; docs/en/reference/traits.md,
 // "Iterators"). The compiler knows each trait and type here by this module's
-// key and its name (compiler/frontend/types/language_traits.sn), and every
+// key and its name (compiler/sultanc_middle/src/types/language_traits.sn), and every
 // module names the traits without an import.
 //
 // `for p in e { body }` means
@@ -13,9 +13,9 @@
 // For ranges of a built-in integer type, vectors and slices (by reference,
 // writable reference and value) and the text iterators the compiler writes a
 // counted loop instead, which behaves as the impls here do
-// (frontend/desugar/for_in.sn).
+// (sultanc_ast/src/for_in.sn).
 //
-// This module joins every program (frontend/semantic_pipeline.sn,
+// This module joins every program (sultanc_interface/src/analysis/semantic_pipeline.sn,
 // حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
 
 استورد عوامل.مقارنة;
@@ -746,7 +746,7 @@
 // A copy of a text (its bytes into a new one).
 عرف انسخ_نص_مكرر__(النص: &نصي): نص { أرجع استنسخ(النص); }
 
-// ---- What `for … in` is written as (frontend/desugar/for_in.sn) ----
+// ---- What `for … in` is written as (sultanc_ast/src/for_in.sn) ----
 
 // Whether an iterator's `next` gave nothing.
 عرف انتهى_التكرار__<ق>(القيمة: &اختياري ق): منطقي {

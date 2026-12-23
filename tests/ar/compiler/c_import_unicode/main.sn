@@ -4,7 +4,7 @@
 // التوأم: tests/en/compiler/c_import_unicode/main.sn (بلا ترويسة `نظير`: خطوة
 // الزوج تفسر التوأمين، والمفسر لا يستدعي دوال ملف .c مستورد).
 // يقرأ جسر مصدر سي بصيغة UTF-8 متحقق منها ويطبق قواعد معرفات C23
-// (XID_Start/XID_Continue، compiler/jisr/lexer.sn): `café` و`café` اسم
+// (XID_Start/XID_Continue، compiler/sultanc_jisr/src/parser/lexer.sn): `café` و`café` اسم
 // سي واحد، واسم معامل عربي معرف سي، ومجموعة `#if 0` المتخطاة والتعليق قد
 // يحويان بايتات ليست UTF-8. `u"..."` بصيغة UTF-16 (‏U+1F600 زوج بدائل)
 // و`u8"..."` بصيغة UTF-8. لا تهجئة سلطانية لـ`café`، فيترك تصريحه العام

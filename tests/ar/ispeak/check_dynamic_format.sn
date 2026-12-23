@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/en/ispeak/check_dynamic_format.sn
 استورد المكتبة.نصوص.مقارنة;
-استورد compiler.diagnostics.identity;
-استورد compiler.diagnostics.reason;
-استورد compiler.ispeak.format.facts;
-استورد compiler.diagnostics.schema;
-استورد compiler.ispeak.ispeak;
-استورد compiler.ispeak.keys.surface;
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.format.facts;
+استورد sultanc_error_codes.schema;
+استورد sultanc_error_messages.ispeak;
+استورد sultanc_error_messages.keys.surface;
 
 عرف يطابق(اللغة: لغة_تشخيص, المفتاح: مفتاح_رسالة_تشخيص, الحقائق: حقائق_رسالة, المتوقع: نص): منطقي {
     طابق رسالة_تشخيص_بحجج(اللغة, المفتاح, الحقائق) مع

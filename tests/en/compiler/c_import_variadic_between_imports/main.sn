@@ -5,9 +5,9 @@
 // Variadic calls between two .c imports: calls.c calls vsum, vmix and vlen,
 // which sum.c, imported on its own, defines. Each call shape comes with a
 // marshaller that stores the variadic arguments in 8-byte slots and calls
-// the extern of sum.c's slot entry (compiler/jisr/lower.sn,
+// the extern of sum.c's slot entry (compiler/sultanc_jisr/src/translate/lower.sn,
 // اكتب_مرتب_خانات_جسر); MSIR binds that extern to the slot entry and the call
-// shape to the marshaller (compiler/msir/codegen/
+// shape to the marshaller (compiler/sultanc_msir_build/src/functions/
 // code_generation_function.sn), so no C variadic call is left.
 import "calls.c";
 import "sum.c";

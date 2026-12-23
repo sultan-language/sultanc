@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/ar/language/optimization/loop_unswitch.sn
-// Trivial loop unswitching (compiler/msir/transformations/scalar/simple_loop_unswitch.sn):
+// Trivial loop unswitching (compiler/sultanc_msir_transform/src/scalar/simple_loop_unswitch.sn):
 // a branch on what a loop does not change that leaves the loop is taken
 // once, where the loop is entered. The row offset's overflow check in an
 // inner loop, a return on an invariant test, and a check of an invariant

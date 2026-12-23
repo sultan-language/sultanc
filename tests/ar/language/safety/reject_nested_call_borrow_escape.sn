@@ -1,0 +1,24 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/en/language/safety/reject_nested_call_borrow_escape.sn
+// A nested call that returns a borrow still passes it on: the value made from
+// it cannot outlive the local it borrows.
+بنية نظرة<'ا> { النص: &'ا نص }
+
+عرف نفسه(النص: &نص): &نص {
+    أرجع النص;
+}
+
+عرف انظر(النص: &نص): نظرة<'_> {
+    أرجع { النص: النص };
+}
+
+عرف الرئيسية(): عدد {
+    ليكن الأول: نص = «ab»;
+    ليكن المحفوظ: متغير نظرة<'_> = انظر(&الأول);
+    إذا (الطول(الأول) == 2) {
+        ليكن الرسالة: نص = «abcde»;
+        المحفوظ := انظر(نفسه(&الرسالة));
+    };
+    أرجع الطول(*المحفوظ.النص) مثل عدد;
+}

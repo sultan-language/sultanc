@@ -1,5 +1,5 @@
 // The package geometry: a dependency of the trait tests in ../app, which
-// declares two traits and a type of its own.
+// declares two traits and types of its own, and an alias of Shape.
 public trait Shape {
     def area(self: &Self): int;
 }
@@ -9,3 +9,11 @@ public trait Measure<U> {
 }
 
 public struct Circle { radius: int }
+
+public alias Figure = Shape;
+
+public struct Tile { side: int }
+
+impl Shape for Tile {
+    def area(self: &Self): int { return self.side * self.side; }
+}

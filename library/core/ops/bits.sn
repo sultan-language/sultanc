@@ -1,7 +1,7 @@
 // std.ops.bits (المكتبة.عوامل.بتات): the bitwise operator traits
 // (docs/en/reference/traits.md, "Operator traits"). The compiler knows each
 // trait by this module's key and its name
-// (compiler/frontend/types/language_traits.sn). `a & b`, `a | b`, `a ^ b`,
+// (compiler/sultanc_middle/src/types/language_traits.sn). `a & b`, `a | b`, `a ^ b`,
 // `a << b` and `a >> b` on operands that are not both built-in are
 // `BitAnd.bitand(&a, &b)` and the others; `!a` and `~a` are `Not.not(&a)`.
 // The operands are borrowed.
@@ -11,7 +11,7 @@
 // integer types (the complement `~`) and bool (`!`); their methods are the
 // functions marked "built-in" below at that type.
 //
-// This module joins every program (frontend/semantic_pipeline.sn,
+// This module joins every program (sultanc_interface/src/analysis/semantic_pipeline.sn,
 // حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
 
 عام سمة و_بتي<الأيمن = الذات> {

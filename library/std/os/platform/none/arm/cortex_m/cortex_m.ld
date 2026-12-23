@@ -8,7 +8,7 @@
  *   INCLUDE cortex_m.ld
  *
  * The compiler emits the vector table and the reset handler into the object
- * of every Cortex-M program (compiler/backend/provider/llvm/cortex_m_entry.sn).
+ * of every Cortex-M program (compiler/sultanc_codegen_llvm/src/back/cortex_m_entry.sn).
  * The vector table is the first word of FLASH; the stack starts at the end
  * of RAM (8-byte aligned, as AAPCS requires at public interfaces). .data is
  * loaded in FLASH and copied to RAM by the reset handler, which also zeroes

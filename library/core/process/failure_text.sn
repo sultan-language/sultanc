@@ -1,6 +1,6 @@
 // The words of a program's runtime failures (docs/en/reference/errors.md), rendered by
 // iSpeak: the compiler replaces this module's text at every compilation
-// (compiler/driver/program_failure_text.sn) with the same two functions,
+// (compiler/sultanc_interface/src/session/program_failure_text.sn) with the same two functions,
 // rendered from its iSpeak tables, and the language of that compilation's
 // --lang. The text below is that rendering for Arabic; the C Stage0 and
 // tools read it as written. Do not edit it by hand: the iSpeak suite checks

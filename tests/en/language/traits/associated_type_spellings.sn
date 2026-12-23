@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// تفاضلي: نعم
+// نظير: tests/ar/language/traits/associated_type_spellings.sn
+// A projection is the associated type the bound's trait declares, whichever
+// of its names writes it: `I.Item` and `I.العنصر` are one type, and so are
+// `I.IntoIter` and `I.المكرر` (rustc_hir_analysis/src/hir_ty_lowering/mod.rs:1451
+// @834b3b6309a8: a projection holds the declaration's identity).
+import std.iter.iterator;
+
+def first_of<I: IntoIterator>(items: I): option I.Item {
+    let iterator: mutable I.IntoIter = items.into_iter();
+    return Iterator.next(&mutable iterator);
+}
+
+def second_of<I: IntoIterator>(items: I): option I.العنصر {
+    let iterator: mutable I.IntoIter = items.into_iter();
+    let _first: option I.Item = iterator.next();
+    return iterator.next();
+}
+
+def main(): int {
+    let sum: mutable int = 0;
+    match first_of(20..30) with | option.some(x) -> { sum := sum + x; } | option.none -> { return 1; };
+    match second_of(21..30) with | option.some(x) -> { sum := sum + x; } | option.none -> { return 2; };
+    return sum;
+}

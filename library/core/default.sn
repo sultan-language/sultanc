@@ -7,11 +7,11 @@
 // and a vector's the empty one, an option's none. A struct or an enum
 // implements it with an impl of its own, or with `@@derive(Default)`
 // (`@@اشتق(افتراضي)`), which makes each member its own default
-// (compiler/frontend/annotations/derive.sn). A call with no receiver takes
+// (compiler/sultanc_expand/src/builtin/derive.sn). A call with no receiver takes
 // `Self` from where the value goes: `let n: int = Default.default();`.
 //
 // The compiler knows the trait by this module's key and its name
-// (compiler/frontend/types/language_traits.sn); every module names it
+// (compiler/sultanc_middle/src/types/language_traits.sn); every module names it
 // without an import.
 عام سمة افتراضي {
     عرف افتراضي مرادف default(): الذات;

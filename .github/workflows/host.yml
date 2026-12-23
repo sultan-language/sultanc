@@ -420,7 +420,8 @@ jobs:
 
   fixpoint:
     # The self-host fixpoint of this compiler, from its own artifact, while
-    # its tests run: S2 builds S3, S3 == S2; with the LLVM-enabled compiler
+    # its tests run: S2 builds S3, and S3 builds S4 when they
+    # differ (S3 == S4); with the LLVM-enabled compiler
     # also the LLVM fixpoint and the cross-backend equality, and on one host
     # the seed check (the committed seed equals what the sources of the commit
     # that last changed it build). No test runs here.

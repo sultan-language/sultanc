@@ -6,8 +6,8 @@
 not done twice: a second build of an unchanged program, a test suite run again after a change elsewhere,
 the same object built by two scripts. A hit writes exactly the bytes the stored compilation wrote. This
 page says what is cached, what the key is, when nothing is stored, and what is not possible yet. The code
-is `compiler/driver/compile_cache.sn` and the request key `مفتاح_خزن_طلب` in
-`compiler/driver/process_driver.sn`.
+is `compiler/sultanc_interface/src/session/compile_cache.sn` and the request key `مفتاح_خزن_طلب` in
+`compiler/sultanc_driver/src/process_driver.sn`.
 
 ## What is cached
 

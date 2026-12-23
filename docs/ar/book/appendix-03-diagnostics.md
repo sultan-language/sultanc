@@ -520,7 +520,6 @@ SULTANC-OWNERSHIP-USE-AFTER-MOVE
 
 | الهوية | الشرح |
 | --- | --- |
-| `SULTANC-JSON-DERIVE-UNSUPPORTED-FIELD-TYPE` | يجب أن يكون حقل `@@json` عددا أو منطقيا أو حرفا أو نصا أو نوعا مسمى بلا معاملات أو متجها أو اختياريا منها. |
 
 ## المكتبة القياسية
 

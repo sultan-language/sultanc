@@ -54,6 +54,6 @@ SULTANC__TYPE_CONTEXTUAL__(VECTOR, Vector, "متجه", "vector", "متجه")
  * (SULTANC-SYNTAX-RENAMED-SPELLING) with a fix-it to the canonical spelling. The Option
  * constructor spellings (موجود, renamed بعض; لا_شيء) and result's (نجح;
  * فشل, renamed خطأ) are matched in
- * compiler/frontend/types/type_semantic_shape_queries.sn.
+ * compiler/sultanc_middle/src/types/type_semantic_shape_queries.sn.
  */
 SULTANC__TYPE_CONTEXTUAL_RENAMED__(OPTION, "اختيار")

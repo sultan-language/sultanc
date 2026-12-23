@@ -1,4 +1,4 @@
-/* bootstrap.c: build SultanC from source with only a C compiler.
+/* bootstrap.c: build SultanC from source with a C compiler.
  * Copyright 2026 SultanC contributors. MIT license (see repository LICENSE).
  *
  * Build (from the repository root; the result is build/sultanc, or
@@ -22,13 +22,20 @@
  * zstd-compressed WASI seed bootstrap-wasm/seed/sultanc.wasm.zst to C; the C
  * is compiled with the runtime (runtime/w2c.c) and the WASI host
  * (runtime/wasi.c) into Stage1, the seed compiler; Stage1 compiles
- * compiler/main.sn into the native compiler (Stage2), which is copied to
+ * compiler/sultanc/src/main.sn into the native compiler (Stage2), which is copied to
  * build/sultanc. Stages are intermediates in build/bootstrap/seed/, the
  * directory ./build.sh uses for the seed too: it reuses that Stage1 (the
  * seed.stamp written here is the one it checks). No shell, LLVM or
  * WebAssembly runtime is needed: a C99 compiler with gcc-style options (gcc,
  * clang, MinGW, tcc...) or MSVC-style options (cl, clang-cl: chosen by the
  * compiler's name, or with --msvc).
+ *
+ * The compiler imports packages. Before Stage1 compiles it, Supax fetches the
+ * ones Supax.lock pins into build/packages/ (docs/en/internals/bootstrap.md,
+ * "Packages"). $SUPAX names the Supax to use; without it the released one that
+ * bootstrap-wasm/supax-release pins is downloaded. The first build therefore
+ * needs the network, curl, tar and git; later ones do not, until Supax.lock
+ * changes.
  *
  * Options
  *   --cc=CC          C compiler command (default: $CC, else "cc")
@@ -42,11 +49,12 @@
  *                    build/bootstrap/seed)
  *   --target=TRIPLE  target of the compiler (default: this host)
  *   --verbose        show each command as it runs, and its output
+ *   --packages-only  only fetch the packages into build/packages/
  *   --stage1-only    stop after the seed compiler (Stage1); it is copied to
  *                    --output only when --output is given
- *   --verify         build Stage3 with Stage2 and require Stage2 == Stage3: the
- *                    seed is current (the policy CI checks), so Stage2 is the
- *                    fixpoint
+ *   --verify         build Stage3 with Stage2 and, when the two differ (a seed
+ *                    older than the sources generates other code), Stage4 with
+ *                    Stage3; the last two must be identical. Stage3 is kept
  *   --check-seed     rebuild the seed with Stage2 and compare it, byte for byte,
  *                    with the committed seed decompressed (exit status 3 when
  *                    they differ)
@@ -60,7 +68,7 @@
  * and wasm32-wasi; a host-native compiler there needs an LLVM-enabled
  * compiler.
  *
- * The compilers are Native-only: compiler/main.sn is compiled with the LLVM
+ * The compilers are Native-only: compiler/sultanc/src/main.sn is compiled with the LLVM
  * provider boundary bound to unavailable.sn (docs/en/internals/compiler-architecture.md),
  * always at an explicit -O2 (without -O the compiler optimizes nothing).
  */
@@ -87,8 +95,15 @@
 
 #define SEED "bootstrap-wasm/seed/sultanc.wasm.zst"
 #define SELF "bootstrap-wasm/bootstrap.c"
+/* The packages the compiler imports, as Supax fetches them. The directory is
+ * inside the checkout and the graph's paths are relative, so the compiler
+ * built does not depend on where the checkout is. */
+#define PACKAGES_DIR "build/packages"
+#define PACKAGES_GRAPH PACKAGES_DIR "/package-graph.toml"
+#define PACKAGES "--package-graph=" PACKAGES_GRAPH
+#define SUPAX_RELEASE "bootstrap-wasm/supax-release"
 #define NATIVE_ONLY \
-    "--module-source=compiler.backend.provider.llvm.llvm_codegen=compiler/backend/provider/llvm/unavailable.sn"
+    "--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn"
 /* The translator's sources, and the translated seed's units. */
 static const char *const wasm2c_sources[] = {"common.c", "stream.c", "module.c", "funcgen.c", "output.c", "main.c"};
 #define UNITS 8
@@ -508,28 +523,41 @@ static void sha256_file(const char *path, char out[65]) {
     sha256_hex(&s, out);
 }
 
-/* The stamp ./build.sh and the build driver check before they reuse Stage1
- * from out_dir: the SHA-256 of the lines "<SHA-256 of the file>  <path>\n" of
- * the seed and of this file (sha256sum's format; tools/build/support.sn). */
-static void write_seed_stamp(const char *path) {
-    const char *const inputs[2] = {SEED, SELF};
+/* The stamp of the files a result was made from, which ./build.sh and the
+ * build driver compute too: the SHA-256 of the lines
+ * "<SHA-256 of the file>  <path>\n" (sha256sum's format;
+ * tools/build/support.sn). */
+static void stamp_of(const char *const *inputs, int count, char hex[65]) {
     sha256_state s;
-    char hex[65], *line;
-    FILE *f;
+    char *line;
     int i;
     sha256_init(&s);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < count; i++) {
         sha256_file(inputs[i], hex);
         line = fmt("%s  %s\n", hex, inputs[i]);
         sha256_update(&s, (const unsigned char *)line, strlen(line));
         free(line);
     }
     sha256_hex(&s, hex);
-    f = fopen(path, "wb");
+}
+
+static void write_stamp(const char *path, const char *hex) {
+    FILE *f = fopen(path, "wb");
     if (!f) fail("cannot write %s", path);
     fputs(hex, f);
     if (fclose(f) != 0) fail("cannot write %s", path);
 }
+
+static int stamp_matches(const char *path, const char *hex) {
+    char have[65] = {0};
+    FILE *f = fopen(path, "rb");
+    size_t n;
+    if (!f) return 0;
+    n = fread(have, 1, 64, f);
+    fclose(f);
+    return n == 64 && strcmp(have, hex) == 0;
+}
+
 /* ---- host ----------------------------------------------------------------------- */
 
 /* SultanC target triple of this host (see `sultanc targets`). */
@@ -603,18 +631,123 @@ static int native_capable(const char *t) {
 }
 
 static void build_compiler(const char *compiler, const char *output, const char *for_target) {
-    run(fmt("%s compiler/main.sn -O2 --backend=native --target=%s %s -o %s", quote(compiler), for_target, NATIVE_ONLY,
-            quote(output)));
+    run(fmt("%s compiler/sultanc/src/main.sn -O2 --backend=native --target=%s %s %s -o %s", quote(compiler), for_target, PACKAGES,
+            NATIVE_ONLY, quote(output)));
     set_executable(output);
+}
+
+/* ---- the packages --------------------------------------------------------------- */
+
+static void set_environment(const char *name, const char *value) {
+#if defined(_WIN32)
+    if (_putenv(fmt("%s=%s", name, value)) != 0) fail("cannot set %s", name);
+#else
+    if (setenv(name, value, 1) != 0) fail("cannot set %s", name);
+#endif
+}
+
+/* The released Supax for this host (bootstrap-wasm/supax-release), downloaded
+ * once: its archive's SHA-256 must be the pinned one. */
+static const char *released_supax(void) {
+    static const char supax[] = PACKAGES_DIR "/supax" EXE;
+    const char *stamp = PACKAGES_DIR "/supax.stamp", *host = host_target();
+    char line[1024], url[512] = "", archive[256] = "", sha256[65] = "", have[65], *local, *top, *tar;
+    FILE *f = fopen(SUPAX_RELEASE, "rb");
+    if (!f) fail("cannot read %s", SUPAX_RELEASE);
+    while (fgets(line, sizeof(line), f)) {
+        char key[64], a[512], b[65];
+        int fields = sscanf(line, "%63s %511s %64s", key, a, b);
+        if (fields >= 2 && strcmp(key, "url") == 0) strcpy(url, a);
+        else if (fields == 3 && host && strcmp(key, host) == 0 && strlen(a) < sizeof(archive)) {
+            strcpy(archive, a);
+            strcpy(sha256, b);
+        }
+    }
+    fclose(f);
+    if (!*url || !*archive)
+        fail("%s names no Supax for %s: set SUPAX to one, or copy " PACKAGES_DIR " from another machine's checkout",
+             SUPAX_RELEASE, host ? host : "this host");
+    if (file_exists(supax) && stamp_matches(stamp, sha256)) return supax;
+
+    local = fmt(PACKAGES_DIR "/%s", archive);
+    say("downloading Supax (%s/%s)", url, archive);
+    run(fmt("curl -L -y 30 -Y 10 --connect-timeout 30 --retry 3 -Sf -o %s %s", quote(local),
+            quote(fmt("%s/%s", url, archive))));
+    sha256_file(local, have);
+    if (strcmp(have, sha256) != 0)
+        fail("%s: the SHA-256 is %s, and %s has %s", local, have, SUPAX_RELEASE, sha256);
+    /* The archive's one directory has its name without the suffix. */
+    top = fmt("%s", archive);
+    if (strstr(top, ".tar.gz")) *strstr(top, ".tar.gz") = 0;
+    else if (strstr(top, ".zip")) *strstr(top, ".zip") = 0;
+#if defined(_WIN32)
+    /* The system's tar reads zip; one of another toolset on PATH may not. */
+    tar = quote(fmt("%s\\System32\\tar.exe", getenv("SystemRoot") ? getenv("SystemRoot") : "C:\\Windows"));
+#else
+    tar = fmt("tar");
+#endif
+    run(fmt("%s -xf %s -C " PACKAGES_DIR " %s", tar, quote(local), quote(fmt("%s/bin/supax" EXE, top))));
+    replace_file(fmt(PACKAGES_DIR "/%s/bin/supax" EXE, top), supax);
+    set_executable(supax);
+#if defined(_WIN32)
+    _rmdir(fmt(PACKAGES_DIR "/%s/bin", top));
+    _rmdir(fmt(PACKAGES_DIR "/%s", top));
+#else
+    rmdir(fmt(PACKAGES_DIR "/%s/bin", top));
+    rmdir(fmt(PACKAGES_DIR "/%s", top));
+#endif
+    remove(local);
+    write_stamp(stamp, sha256);
+    return supax;
+}
+
+/* Fetches the packages Supax.lock pins and writes their graph, unless the ones
+ * there are of the same files. The checkout is a workspace (Supax.toml), and
+ * each program built in it has the graph of its own package. */
+static void fetch_packages(void) {
+    static const char *const graphs[4][2] = {{"tests", PACKAGES_DIR "/tests-graph.toml"},
+                                             {"sultanc_build", PACKAGES_DIR "/build-graph.toml"},
+                                             {"format_corpus", PACKAGES_DIR "/format-graph.toml"},
+                                             {"sultanc", PACKAGES_GRAPH}};
+    static const char *const inputs[3] = {"Supax.toml", "Supax.lock", SUPAX_RELEASE};
+    const char *stamp = PACKAGES_DIR "/packages.stamp", *supax = getenv("SUPAX"), *log = command_log, *here;
+    char hex[65];
+    int i;
+#if !defined(_WIN32)
+    char cwd[4096];
+#endif
+    stamp_of(inputs, 3, hex);
+    if (file_exists(PACKAGES_GRAPH) && stamp_matches(stamp, hex)) return;
+    make_dir(PACKAGES_DIR);
+    command_log = PACKAGES_DIR "/command.log";
+    remove(stamp);
+    if (!supax || !*supax) supax = released_supax();
+    say("fetching the packages of Supax.lock");
+    /* Its home is here, not the user's: the graph names the sources by their
+     * place, and the compiler holds those names. */
+#if defined(_WIN32)
+    here = _getcwd(NULL, 0);
+#else
+    here = getcwd(cwd, sizeof(cwd));
+#endif
+    if (!here) fail("cannot read the current directory");
+    set_environment("SUPAX_HOME", fmt("%s/" PACKAGES_DIR "/home", here));
+    for (i = 0; i < 4; i++)
+        run(fmt("%s metadata --locked --relative --lang=en --package=%s --output=%s", quote(supax), graphs[i][0],
+                graphs[i][1]));
+    write_stamp(stamp, hex);
+    command_log = log;
 }
 
 /* ---- main ----------------------------------------------------------------------- */
 
 int main(int argc, char **argv) {
-    int verify = 0, check_seed = 0, update_seed = 0, stage1_only = 0, no_native = 0, i, runnable, count;
+    int verify = 0, check_seed = 0, update_seed = 0, stage1_only = 0, packages_only = 0, no_native = 0, i, runnable, count;
     const char *target = NULL, *host, *output = NULL;
     char *w2c, *gen, *stage1, *stage2, **cmds, **logs, *objs, *srcs;
     size_t objs_len = 0;
+    static const char *const seed_inputs[2] = {SEED, SELF};
+    char seed_hex[65];
 
     if (getenv("CC") && *getenv("CC")) cc = getenv("CC");
     if (getenv("CFLAGS") && *getenv("CFLAGS")) cflags = getenv("CFLAGS");
@@ -626,6 +759,7 @@ int main(int argc, char **argv) {
         else if (strncmp(argv[i], "--output=", 9) == 0) output = argv[i] + 9;
         else if (strncmp(argv[i], "--target=", 9) == 0) target = argv[i] + 9;
         else if (strcmp(argv[i], "--stage1-only") == 0) stage1_only = 1;
+        else if (strcmp(argv[i], "--packages-only") == 0) packages_only = 1;
         else if (strcmp(argv[i], "--msvc") == 0) msvc = 1;
         else if (strcmp(argv[i], "--verbose") == 0) verbose = 1;
         else if (strcmp(argv[i], "--verify") == 0) verify = 1;
@@ -633,9 +767,9 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--update-seed") == 0) update_seed = 1;
         else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             puts("usage: build-bootstrap [--cc=CC] [--cflags=FLAGS] [--msvc] [--jobs=N] [--output=PATH] [--out=DIR]\n"
-                 "                       [--target=TRIPLE] [--verbose] [--stage1-only] [--verify] [--check-seed]\n"
-                 "                       [--update-seed]\n"
-                 "Builds the compiler from the committed seed with only a C compiler -> build/sultanc" EXE "\n"
+                 "                       [--target=TRIPLE] [--verbose] [--packages-only] [--stage1-only]\n"
+                 "                       [--verify] [--check-seed] [--update-seed]\n"
+                 "Builds the compiler from the committed seed with a C compiler -> build/sultanc" EXE "\n"
                  "(the options are described at the top of bootstrap-wasm/bootstrap.c).");
             return 0;
         } else fail("unknown option %s (try --help)", argv[i]);
@@ -644,8 +778,12 @@ int main(int argc, char **argv) {
     if (output && !*output) fail("--output needs a path");
     if (msvc_name(cc)) msvc = 1;
     if (!cflags) cflags = msvc ? "/nologo /O2" : "-std=c99 -O2";
-    if (!file_exists("compiler/main.sn") || !file_exists(SEED))
-        fail("run from the repository root (compiler/main.sn and %s must exist)", SEED);
+    if (!file_exists("compiler/sultanc/src/main.sn") || !file_exists(SEED))
+        fail("run from the repository root (compiler/sultanc/src/main.sn and %s must exist)", SEED);
+    if (packages_only) {
+        fetch_packages();
+        return 0;
+    }
     host = host_target();
     if (!target) target = host;
     if (!stage1_only && (!target || !native_capable(target))) {
@@ -665,6 +803,7 @@ int main(int argc, char **argv) {
     gen = fmt("%s/gen", out_dir);
     make_dir(gen);
     command_log = fmt("%s/command.log", out_dir);
+    if (!stage1_only) fetch_packages();
     /* Until the seed compiler is built again, the stamp describes none. */
     remove(fmt("%s/seed.stamp", out_dir));
 
@@ -725,7 +864,8 @@ int main(int argc, char **argv) {
         run(fmt("%s /nologo /Fe%s%s", cc, quote(stage1), objs));
     else
         run(fmt("%s -o %s%s", cc, quote(stage1), objs));
-    write_seed_stamp(fmt("%s/seed.stamp", out_dir));
+    stamp_of(seed_inputs, 2, seed_hex);
+    write_stamp(fmt("%s/seed.stamp", out_dir), seed_hex);
 
     if (stage1_only) {
         /* --stage1-only alone leaves build/sultanc as it is (./build.sh runs it
@@ -761,12 +901,18 @@ int main(int argc, char **argv) {
 
     if (verify) {
         char *stage3 = fmt("%s/sultanc-stage3" EXE, out_dir);
-        say("verifying: building the compiler again with itself; the two must be identical");
+        say("verifying: building the compiler again with itself until two builds are identical");
         build_compiler(stage2, stage3, target);
-        if (!same_file_contents(stage2, stage3))
-            fail("fixpoint failed: %s and %s differ (the seed predates the sources: ./build.sh seed-update)", stage2,
-                 stage3);
-        say("fixpoint: Stage2 == Stage3");
+        if (same_file_contents(stage2, stage3)) {
+            say("fixpoint: Stage2 == Stage3");
+        } else {
+            char *stage4 = fmt("%s/sultanc-stage4" EXE, out_dir);
+            say("the seed generates other code than the sources; building the compiler once more with itself");
+            build_compiler(stage3, stage4, target);
+            if (!same_file_contents(stage3, stage4)) fail("fixpoint failed: %s and %s differ", stage3, stage4);
+            say("fixpoint: Stage3 == Stage4");
+        }
+        stage2 = stage3;
     }
     if (!output) output = runnable ? COMPILER : fmt("build/cross/%s/sultanc", target);
     install(stage2, output);
@@ -776,8 +922,8 @@ int main(int argc, char **argv) {
         char *seed = fmt("%s/sultanc.wasm", out_dir), *committed = fmt("%s/sultanc.committed.wasm", out_dir);
         int same;
         say("rebuilding the seed from compiler/");
-        run(fmt("%s compiler/main.sn -O2 --backend=native --target=wasm32-wasi %s -o %s", quote(stage2), NATIVE_ONLY,
-                quote(seed)));
+        run(fmt("%s compiler/sultanc/src/main.sn -O2 --backend=native --target=wasm32-wasi %s %s -o %s", quote(stage2), PACKAGES,
+                NATIVE_ONLY, quote(seed)));
         /* The committed seed, decompressed by the in-tree decoder. */
         run(fmt("%s --decompress %s %s", quote(w2c), SEED, quote(committed)));
         same = same_file_contents(seed, committed);

@@ -2,25 +2,25 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/en/msir/drop_elaboration.sn
-// تفصيل الإسقاط (compiler/ssf/drop_elaboration.sn) على MSIR أولي يبنيه الباني:
+// تفصيل الإسقاط (compiler/sultanc_msir_transform/src/drop_elaboration.sn) على MSIR أولي يبنيه الباني:
 // مالكان نصيان، يُسلَّم أحدهما على فرع واحد فقط. يقبل متحقق MSIR الأولي عمليات
 // الملكية ويرفضها المتحقق المعتمد؛ وبعد التفصيل لا يبقى منها شيء، ويقبل المتحقق
 // المعتمد البرنامج، وللمالك المحمول على بعض المسارات فقط العلم الوحيد، ويُحرر
 // المالك المحمول على كل المسارات دون شرط، والتزامه الثاني الذي يلي الأول ميت ويُزال.
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.instruction_types;
-استورد compiler.msir.intermediate_representation.instructions;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.module;
-استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.instruction_builder;
-استورد compiler.msir.intermediate_representation.verifier;
-استورد compiler.ssf.drop_elaboration;
-استورد compiler.runtime.primitive_identity;
-استورد compiler.frontend.types.type_identity;
-استورد compiler.frontend.types.type_context;
-استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.builtins_generated;
+استورد sultanc_middle.msir.constants;
+استورد sultanc_middle.msir.instruction_types;
+استورد sultanc_middle.msir.instructions;
+استورد sultanc_middle.msir.basic_block;
+استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.instruction_builder;
+استورد sultanc_msir_transform.validate.verifier;
+استورد sultanc_msir_transform.drop_elaboration;
+استورد sultanc_runtime.primitives.primitive_identity;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.builtins_generated;
 
 عرف كتلة_اختبار(الناتج: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
     طابق الناتج مع

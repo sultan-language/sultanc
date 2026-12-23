@@ -1,0 +1,80 @@
+استورد sultanc_codegen_ssa.selection.selected_code_core;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_codegen_ssa.object.object_reference_model;
+استورد sultanc_codegen_ssa.object.dwarf.dwarf_model;
+
+// حقائق ELF مستقلة عن Mach-O وعن تمثيل ISA. الكاتب يحول encoded x86 إلى هذه الحقائق ثم يسلسلها.
+@@اشتق(نسخ، استنساخ)
+عام تعداد موضع_رمز_إلف {
+    معرف_في_النص بنوع (طبيعي, طبيعي),
+    معرف_في_البيانات بنوع (طبيعي, طبيعي),
+    // In .tdata or .tbss: an STT_TLS symbol whose value is its offset in
+    // the section, the thread-local storage template.
+    معرف_في_المحلي_للخيط بنوع (طبيعي, طبيعي),
+    مجهول,
+}
+
+عام بنية رمز_إلف {
+    المرجع: مرجع_رمز_كائن,
+    الاسم: متجه ط8,
+    الموضع: موضع_رمز_إلف
+}
+
+@@اشتق(نسخ، استنساخ)
+عام تعداد نوع_إزاحة_إلف {
+    نداء_نسبي_اثنان_وثلاثون,
+    عنوان_نسبي_اثنان_وثلاثون,
+    تحميل_جوت_ريكس_نسبي_اثنان_وثلاثون,
+    عنوان_مطلق_أربعة_وستون,
+    // R_X86_64_TPOFF32: the symbol's offset from the thread pointer.
+    إزاحة_مؤشر_خيط_إكس_اثنان_وثلاثون,
+    // AArch64 instruction relocations carry their ELF type (R_AARCH64_*);
+    // the writer checks the instruction word they patch.
+    تعليمة_ذراع_أربعة_وستون بنوع طبيعي,
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية إزاحة_إلف {
+    في_البيانات: منطقي,
+    إزاحة_بايت: طبيعي,
+    النوع: نوع_إزاحة_إلف,
+    الرمز: مرجع_رمز_كائن,
+    الإضافة: عدد
+}
+
+// موضع دخول العملية داخل .text. المعمارية/طبقة النظام تنتج البايتات؛
+// Object يحمل الموضع فقط عبر ET_REL ثم يحوله إلى e_entry عند الإنهاء.
+عام بنية موضع_دخول_عملية_إلف {
+    إزاحة_بايت: طبيعي,
+    حجم_بايت: طبيعي
+}
+
+عام بنية كائن_إلف {
+    الهدف: معرف_هدف,
+    // e_machine: 62 (EM_X86_64) or 183 (EM_AARCH64). It selects the
+    // relocation numbering of the absolute and DWARF records.
+    الآلة: طبيعي,
+    النص: متجه ط8,
+    // sh_addralign of .text: the largest start alignment of its code.
+    محاذاة_النص: طبيعي,
+    البيانات: متجه ط8,
+    محاذاة_البيانات: طبيعي,
+    // The thread-local template (SHF_ALLOC | SHF_WRITE | SHF_TLS): its
+    // bytes, size and alignment; no section when the size is 0. A template
+    // with a nonzero byte is .tdata (SHT_PROGBITS), an all-zero one .tbss
+    // (SHT_NOBITS).
+    البيانات_المحلية_للخيط: متجه ط8,
+    حجم_المحلي_للخيط: طبيعي,
+    محاذاة_المحلي_للخيط: طبيعي,
+    الرموز: متجه رمز_إلف,
+    الإزاحات: متجه إزاحة_إلف,
+    دخول_العملية: اختياري موضع_دخول_عملية_إلف,
+    منشئ_الوحدة: اختياري معرف_دالة_منتقاة,
+    // Contents of an allocated .note.tag section (the FreeBSD ABI note of
+    // the object holding `_start`); empty when the object has none.
+    ملاحظة_الوسم: متجه ط8,
+    // EI_OSABI: 9 (ELFOSABI_FREEBSD) for FreeBSD, else 0. lld keeps the
+    // value of the input objects (sultanc_link/src/elf/target_policy.sn).
+    هوية_النظام: طبيعي,
+    دوارف: حزمة_دوارف
+}

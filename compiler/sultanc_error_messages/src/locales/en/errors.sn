@@ -1,0 +1,388 @@
+استورد sultanc_error_codes.identity;
+استورد sultanc_error_codes.reason;
+استورد sultanc_error_messages.locales.en.reasons;
+
+// Compiler-independent iSpeak wording: one total typed lookup per category.
+// Dynamic diagnostic facts (names, paths, expected/actual types, etc.) are not identities.
+
+عام عرف نص_خطأ_مكتبة_إل_إل_في_إم_للهدف_مفقودة(): نص { أرجع «the output calls the LLVM C API and no libLLVM for its target was supplied»; }
+عام عرف نص_خطأ_رمز_إل_إل_في_إم_غير_محلول(): نص { أرجع «the supplied libLLVM does not define an LLVM C API symbol»; }
+عام عرف نص_خطأ_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «compile-time evaluation failed»; }
+عام عرف نص_خطأ_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «`@@track_caller` needs an ordinary function whose last parameter is a `source_location` (std.debug.location)»; }
+عام عرف نص_خطأ_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «`@@c_abi` needs an ordinary function with C-compatible parameters and result, called directly or by address through `c_function_address`»; }
+عام عرف نص_خطأ_حجة_موقع_المستدعي_صريحة(): نص { أرجع «this location is filled by the call: a `@@track_caller` function takes every argument but its last»; }
+عام عرف نص_خطأ_سمة_تصريح_غير_مدعومة(): نص { أرجع «this annotation cannot be applied: declaration decorator processing is not yet supported»; }
+عام عرف نص_خطأ_محلي_خيط_غير_صالح(): نص { أرجع «`@@thread_local` marks a module-level `let` that is not external and has no other annotation»; }
+
+عام عرف رسالة_خطأ_إنجليزية(المفتاح: معرف_تشخيص): نص {
+    طابق المفتاح مع
+    | معرف_تشخيص.خطأ_نحوي -> { أرجع «Syntax error in source code»; }
+    | معرف_تشخيص.تعبير_نحوي_غير_صالح -> { أرجع «Cannot parse the expression syntax»; }
+    | معرف_تشخيص.نوع_نحوي_غير_صالح -> { أرجع «Cannot parse the type syntax»; }
+    | معرف_تشخيص.نمط_نحوي_غير_صالح -> { أرجع «Cannot parse the pattern syntax»; }
+    | معرف_تشخيص.عنصر_نحوي_غير_صالح -> { أرجع «Cannot parse the declaration or item syntax»; }
+    | معرف_تشخيص.خلل_محلل_داخلي -> { أرجع «Internal compiler failure while parsing source code»; }
+    | معرف_تشخيص.فاصلة_منقوطة_في_غير_موضعها -> { أرجع «semicolon is in the wrong place»; }
+    | معرف_تشخيص.تهجئة_كلمة_محجوزة_غير_معروفة -> { أرجع «unknown keyword»; }
+    | معرف_تشخيص.تهجئة_سابقة -> { أرجع «renamed spelling of a keyword or name»; }
+    | معرف_تشخيص.عبارة_بلا_عملية -> { أرجع «expected a function call or assignment»; }
+    | معرف_تشخيص.نوع_ناتج_دالة_مفقود -> { أرجع «missing function return type»; }
+    | معرف_تشخيص.خطأ_معجمي -> { أرجع «lexical error»; }
+    | معرف_تشخيص.نص_مصدر_يوتيف8_غير_صالح -> { أرجع «source contains invalid UTF-8»; }
+    | معرف_تشخيص.خلل_معجمي_داخلي -> { أرجع «Internal compiler failure during lexical analysis»; }
+    | معرف_تشخيص.لا_ناتج_تحليل -> { أرجع «parser produced no result»; }
+    | معرف_تشخيص.استدعاء_مترجم_غير_صالح -> { أرجع «invalid compiler invocation»; }
+    | معرف_تشخيص.هدف_مترجم_غير_معروف -> { أرجع «unknown target»; }
+    | معرف_تشخيص.مصدر_مترجم_مفقود -> { أرجع «no source file was specified»; }
+    | معرف_تشخيص.خيار_مترجم_غير_معروف -> { أرجع «unknown option»; }
+    | معرف_تشخيص.رمز_تشخيص_مترجم_غير_معروف -> { أرجع «unknown diagnostic code»; }
+    | معرف_تشخيص.قيمة_خيار_مترجم_مفقودة -> { أرجع «option requires a value»; }
+    | معرف_تشخيص.لغة_تشخيص_مترجم_غير_صالحة -> { أرجع «invalid diagnostic language»; }
+    | معرف_تشخيص.صيغة_تشخيص_مترجم_غير_صالحة -> { أرجع «invalid diagnostic format»; }
+    | معرف_تشخيص.لون_تشخيص_مترجم_غير_صالح -> { أرجع «invalid diagnostic color policy»; }
+    | معرف_تشخيص.مصدر_رئيسي_متعدد -> { أرجع «multiple primary source files are not supported»; }
+    | معرف_تشخيص.أوضاع_مترجم_متعارضة -> { أرجع «compiler modes conflict»; }
+    | معرف_تشخيص.معامل_موضعي_غير_متوقع -> { أرجع «unexpected positional argument»; }
+    | معرف_تشخيص.هدف_مضيف_مترجم_غير_متاح -> { أرجع «no native host target is available»; }
+    | معرف_تشخيص.فشل_كتابة_مخرج_مترجم -> { أرجع «could not write compiler output»; }
+    | معرف_تشخيص.فشل_مترجم_داخلي -> { أرجع «The compiler encountered an internal failure»; }
+    | معرف_تشخيص.ملف_إدخال_مفقود -> { أرجع «input file was not found»; }
+    | معرف_تشخيص.بيان_حزمة_غير_صالح -> { أرجع «package manifest is invalid»; }
+    | معرف_تشخيص.نوع_ملف_إدخال_غير_معروف -> { أرجع «unrecognized input file type»; }
+    | معرف_تشخيص.وحدة_مصدر_غير_موجودة -> { أرجع «source module was not found»; }
+    | معرف_تشخيص.سي_خطأ_نحوي -> { أرجع «C syntax error»; }
+    | معرف_تشخيص.سي_أنواع_متعارضة -> { أرجع «conflicting C declarations»; }
+    | معرف_تشخيص.سي_معامل_ماكرو_مكرر -> { أرجع «duplicate C macro parameter»; }
+    | معرف_تشخيص.سي_توجيه_خطأ -> { أرجع «C #error directive»; }
+    | معرف_تشخيص.سي_عمق_تضمين -> { أرجع «C #include nested too deeply»; }
+    | معرف_تشخيص.سي_تضمين_غير_موجود -> { أرجع «C include file not found»; }
+    | معرف_تشخيص.سي_عضو_ناقص -> { أرجع «C member of incomplete type»; }
+    | معرف_تشخيص.سي_حقل_بتي_غير_صالح -> { أرجع «invalid C bit-field»; }
+    | معرف_تشخيص.سي_شرط_غير_صالح -> { أرجع «invalid C preprocessor condition»; }
+    | معرف_تشخيص.سي_توجيه_غير_صالح -> { أرجع «invalid C preprocessor directive»; }
+    | معرف_تشخيص.سي_مصفوفة_مرنة_غير_صالحة -> { أرجع «invalid C flexible array member»; }
+    | معرف_تشخيص.سي_تضمين_غير_صالح -> { أرجع «invalid C include directive»; }
+    | معرف_تشخيص.سي_اسم_ماكرو_غير_صالح -> { أرجع «invalid C macro name»; }
+    | معرف_تشخيص.سي_معاملات_ماكرو_غير_صالحة -> { أرجع «invalid C macro parameter list»; }
+    | معرف_تشخيص.سي_عدد_غير_صالح -> { أرجع «invalid C numeric constant»; }
+    | معرف_تشخيص.سي_لصق_غير_صالح -> { أرجع «invalid C token paste»; }
+    | معرف_تشخيص.سي_عامل_براغما_غير_صالح -> { أرجع «invalid C _Pragma operator»; }
+    | معرف_تشخيص.سي_معالج_غير_صالح -> { أرجع «invalid C preprocessor selection»; }
+    | معرف_تشخيص.سي_تنصيص_غير_صالح -> { أرجع «invalid C stringizing operator»; }
+    | معرف_تشخيص.سي_عدد_حجج_ماكرو -> { أرجع «wrong number of C macro arguments»; }
+    | معرف_تشخيص.سي_نداء_ماكرو_غير_منته -> { أرجع «unterminated C macro call»; }
+    | معرف_تشخيص.سي_نوع_مفقود -> { أرجع «C declaration without a type»; }
+    | معرف_تشخيص.سي_تعارض_اسم -> { أرجع «C name conflict»; }
+    | معرف_تشخيص.سي_حجم_مصفوفة_سالب -> { أرجع «negative C array size»; }
+    | معرف_تشخيص.سي_عضو_غير_موجود -> { أرجع «no such C member»; }
+    | معرف_تشخيص.سي_ليس_ثابتا -> { أرجع «C expression is not constant»; }
+    | معرف_تشخيص.سي_إعادة_تعريف -> { أرجع «C redefinition»; }
+    | معرف_تشخيص.سي_تأكيد_ساكن -> { أرجع «C static assertion failed»; }
+    | معرف_تشخيص.سي_صنف_وسم_مختلف -> { أرجع «C tag used with a different kind»; }
+    | معرف_تشخيص.سي_غير_مصرح -> { أرجع «undeclared C identifier»; }
+    | معرف_تشخيص.سي_اسم_نوع_مجهول -> { أرجع «unknown C type name»; }
+    | معرف_تشخيص.سي_شرطي_بلا_مقابل -> { أرجع «unmatched C conditional directive»; }
+    | معرف_تشخيص.سي_تعليق_غير_منته -> { أرجع «unterminated C comment»; }
+    | معرف_تشخيص.سي_شرطي_غير_منته -> { أرجع «unterminated C conditional directive»; }
+    | معرف_تشخيص.سي_معاملات_عملية_غير_صالحة -> { أرجع «invalid operands to a C operator»; }
+    | معرف_تشخيص.سي_أنواع_غير_متوافقة -> { أرجع «incompatible C types»; }
+    | معرف_تشخيص.سي_غير_قابل_للإسناد -> { أرجع «C expression is not assignable»; }
+    | معرف_تشخيص.سي_عدد_حجج_نداء -> { أرجع «wrong number of arguments in a C call»; }
+    | معرف_تشخيص.سي_غير_قابل_للنداء -> { أرجع «called C object is not a function»; }
+    | معرف_تشخيص.سي_لافتة_غير_معرفة -> { أرجع «undefined C label»; }
+    | معرف_تشخيص.سي_قفز_غير_صالح -> { أرجع «C jump statement outside its construct»; }
+    | معرف_تشخيص.سي_حالة_مكررة -> { أرجع «duplicate C case value»; }
+    | معرف_تشخيص.سي_مهيئ_غير_صالح -> { أرجع «invalid C initializer»; }
+    | معرف_تشخيص.سي_بناء_غير_مدعوم -> { أرجع «C construct not supported by Jisr»; }
+    | معرف_تشخيص.سي_نوع_غير_مدعوم -> { أرجع «C type has no SultanC form»; }
+    | معرف_تشخيص.سي_متغير_غير_مدعوم -> { أرجع «C object has no SultanC form»; }
+    | معرف_تشخيص.سي_متغيرة_غير_مدعومة -> { أرجع «variadic C function not callable on this target»; }
+    | معرف_تشخيص.سي_لافتة_ربط_غير_مدعومة -> { أرجع «C asm label not usable as a link name»; }
+    | معرف_تشخيص.سي_غير_متاح -> { أرجع «C declaration marked unavailable»; }
+    | معرف_تشخيص.سي_بلا_نموذج -> { أرجع «C function declared without a prototype»; }
+    | معرف_تشخيص.سي_ماكرو_غير_ثابت -> { أرجع «C macro is not a constant»; }
+    | معرف_تشخيص.سي_توجيه_تحذير -> { أرجع «C #warning directive»; }
+    | معرف_تشخيص.سي_ترويسات_المضيف -> { أرجع «the host's C headers stand in for the target's»; }
+    | معرف_تشخيص.سي_بلا_ترويسات_نظام -> { أرجع «no C system headers for the target»; }
+    | معرف_تشخيص.سي_نداء_متغير_غير_مدعوم -> { أرجع «variadic C call not supported on this target»; }
+    | معرف_تشخيص.سي_نص_يوتيف8_غير_صالح -> { أرجع «C source is not valid UTF-8»; }
+    | معرف_تشخيص.سي_محرف_معرف_غير_صالح -> { أرجع «character not allowed in a C identifier»; }
+    | معرف_تشخيص.سي_تعارض_اسم_متخطى -> { أرجع «C declaration skipped: its name is taken»; }
+    | معرف_تشخيص.سي_ترويسة_مقروءة_غير_مترجمة -> { أرجع «a declaration of a header the import only reads was not translated»; }
+    | معرف_تشخيص.سي_جسم_دالة_غير_مترجم -> { أرجع «a function the header defines is not imported: its body was not compiled»; }
+    | معرف_تشخيص.مكتبة_تفسير_ساكنة_فقط -> { أرجع «a static library cannot be loaded into a running program»; }
+    | معرف_تشخيص.اعتمادية_جت_غير_محلولة -> { أرجع «git dependency is not resolved»; }
+    | معرف_تشخيص.رسم_حزم_غير_صالح -> { أرجع «package graph is invalid»; }
+    | معرف_تشخيص.مكتبة_قياسية_غير_موجودة -> { أرجع «standard library not found»; }
+    | معرف_تشخيص.وحدة_معلنة_بلا_ابن -> { أرجع «`module` names no file or folder of this folder»; }
+    | معرف_تشخيص.تهجئة_وحدة_مشتركة -> { أرجع «two children of one folder share a spelling»; }
+    | معرف_تشخيص.إعادة_تصدير_تحجب_ابنا -> { أرجع «a re-export names a child the folder already has»; }
+    | معرف_تشخيص.هدف_إعادة_تصدير_غير_متاح -> { أرجع «the re-exported module is not available»; }
+    | معرف_تشخيص.دورة_إعادة_تصدير -> { أرجع «re-exports form a cycle»; }
+    | معرف_تشخيص.تهجئة_وحدة_محجوزة -> { أرجع «a reserved word cannot be a module spelling»; }
+    | معرف_تشخيص.تصريح_وحدة_خارج_ملف_الجذر -> { أرجع «`module` is allowed only in a folder's root file»; }
+    | معرف_تشخيص.اختبار_بمعاملات -> { أرجع «a test takes no parameters»; }
+    | معرف_تشخيص.ناتج_اختبار_غير_صالح -> { أرجع «a test returns nothing or `result int, Error`»; }
+    | معرف_تشخيص.اختبار_ليس_دالة_عادية -> { أرجع «`@@test` marks only an ordinary function»; }
+    | معرف_تشخيص.اختبار_غير_موجود -> { أرجع «no test has this name»; }
+    | معرف_تشخيص.ملف_اختبارات_خارج_البرنامج -> { أرجع «the file is not a source of the program»; }
+    | معرف_تشخيص.خريطة_اعتماديات_غير_صالحة -> { أرجع «dependency map is invalid»; }
+    | معرف_تشخيص.مكتبة_تفسير_بلا_اسم_تثبيت -> { أرجع «the library's `.tbd` stub names no install name»; }
+    | معرف_تشخيص.مكتبة_تفسير_غير_محملة -> { أرجع «a -l library could not be loaded into the running program»; }
+    | معرف_تشخيص.تشغيل_يلزمه_عملية -> { أرجع «`run` cannot run this program here: it needs an executable, and this host cannot start one»; }
+    | معرف_تشخيص.مترجم_سي_لغير_المضيف -> { أرجع «the system C compiler builds C imports for the host only»; }
+    | معرف_تشخيص.فشل_مترجم_سي -> { أرجع «the system C compiler failed to compile an imported C file»; }
+    | معرف_تشخيص.مكتبة_سي_غير_موجودة -> { أرجع «the C library of a C import was not found; linking without it»; }
+    | معرف_تشخيص.قيمة_متغير_بيئة_غير_مقبولة -> { أرجع «an environment variable holds a value the compiler does not accept»; }
+    | معرف_تشخيص.نوع_معتم_بالقيمة -> { أرجع «an opaque type cannot be used by value»; }
+    | معرف_تشخيص.نوع_معتم_حجة_نوع -> { أرجع «this generic instance needs the layout of an opaque type argument»; }
+    | معرف_تشخيص.فك_مؤشر_معتم -> { أرجع «cannot dereference a pointer to an opaque type»; }
+    | معرف_تشخيص.حقل_عبر_مؤشر_معتم -> { أرجع «an opaque type has no fields»; }
+    | معرف_تشخيص.حساب_مؤشر_معتم -> { أرجع «cannot index a pointer to an opaque type»; }
+    | معرف_تشخيص.وحدة_مصدر_غير_مقروءة -> { أرجع «source module could not be read»; }
+    | معرف_تشخيص.مرجع_استيراد_غير_صالح -> { أرجع «invalid import reference»; }
+    | معرف_تشخيص.جذر_مكتبة_غير_مسجل -> { أرجع «library root is not registered»; }
+    | معرف_تشخيص.استيراد_يهرب_من_الجذر -> { أرجع «import escapes its library root»; }
+    | معرف_تشخيص.مسار_وحدة_منطقي_غير_صالح -> { أرجع «invalid logical module path»; }
+    | معرف_تشخيص.تعارض_مسار_وحدة_عام -> { أرجع «public module path conflicts with another module»; }
+    | معرف_تشخيص.تعارض_مصدر_وحدة -> { أرجع «module source conflicts with another source»; }
+    | معرف_تشخيص.وحدة_مستوردة_غير_محملة -> { أرجع نص_خطأ_وحدة_مستوردة_غير_محملة(); }
+    | معرف_تشخيص.رسم_وحدات_مرفوض -> { أرجع نص_خطأ_رسم_وحدات_مرفوض(); }
+    | معرف_تشخيص.تصدير_انتقائي_غير_موجود -> { أرجع «selective import refers to an export that does not exist»; }
+    | معرف_تشخيص.نقطة_دخول_مفقودة -> { أرجع «entry point was not found»; }
+    | معرف_تشخيص.نقطة_دخول_بتوقيع_غير_صالح -> { أرجع «entry point has an invalid signature»; }
+    | معرف_تشخيص.تصريح_خاص_غير_متاح -> { أرجع «declaration is private in this context»; }
+    | معرف_تشخيص.نوع_تكراري_لانهائي -> { أرجع «type has infinite recursive layout»; }
+    | معرف_تشخيص.فك_مرجع_غير_مؤشر -> { أرجع «cannot dereference a non-pointer value»; }
+    | معرف_تشخيص.أخذ_عنوان_غير_قيمة_يسرى -> { أرجع «cannot take the address of a non-addressable value»; }
+    | معرف_تشخيص.حقل_سجل_مفقود -> { أرجع «required record field is missing»; }
+    | معرف_تشخيص.حقل_سجل_مكرر -> { أرجع «record field is specified more than once»; }
+    | معرف_تشخيص.كتابة_إلى_غير_متغير -> { أرجع «cannot write to an immutable value»; }
+    | معرف_تشخيص.تصريح_مكرر -> { أرجع «duplicate declaration»; }
+    | معرف_تشخيص.اسم_غير_معروف -> { أرجع «unknown name»; }
+    | معرف_تشخيص.منشئ_غير_مستدعى -> { أرجع «constructor used as a value without being called»; }
+    | معرف_تشخيص.اسم_غير_محلول -> { أرجع «unresolved name»; }
+    | معرف_تشخيص.استيراد_غامض -> { أرجع «ambiguous import»; }
+    | معرف_تشخيص.دورة_استيراد -> { أرجع «import cycle»; }
+    | معرف_تشخيص.نوعان_غير_متوافقين -> { أرجع «mismatched types»; }
+    | معرف_تشخيص.نوع_غير_محلول -> { أرجع «unresolved type»; }
+    | معرف_تشخيص.تعريف_نوع_غير_صالح -> { أرجع «invalid type definition»; }
+    | معرف_تشخيص.تعبير_نوعي_غير_مدعوم -> { أرجع «Internal type checker cannot handle this expression kind»; }
+    | معرف_تشخيص.تعبير_غير_قابل_للاستدعاء -> { أرجع «expression is not callable»; }
+    | معرف_تشخيص.حقل_سجل_غير_معروف -> { أرجع «unknown record field»; }
+    | معرف_تشخيص.عدد_حمولات_نمط_غير_مطابق -> { أرجع «pattern constructor payload count does not match»; }
+    | معرف_تشخيص.نمط_غير_صالح -> { أرجع «invalid pattern»; }
+    | معرف_تشخيص.خفض_تعبير_غير_مدعوم -> { أرجع «expression is not supported by semantic lowering»; }
+    | معرف_تشخيص.خفض_عبارة_غير_مدعومة -> { أرجع «statement is not supported by semantic lowering»; }
+    | معرف_تشخيص.دالة_خفض_مفقودة -> { أرجع «canonical function semantic fact is missing»; }
+    | معرف_تشخيص.ربط_اسم_خفض_مفقود -> { أرجع «canonical name binding is missing»; }
+    | معرف_تشخيص.نوع_خفض_مفقود -> { أرجع «canonical type fact is missing»; }
+    | معرف_تشخيص.هوية_منشئ_خفض_مفقودة -> { أرجع «canonical constructor identity is missing»; }
+    | معرف_تشخيص.عدد_حجج_غير_مطابق -> { أرجع «call argument count does not match»; }
+    | معرف_تشخيص.نوع_حجة_غير_مطابق -> { أرجع «call argument type does not match»; }
+    | معرف_تشخيص.نوع_إرجاع_غير_مطابق -> { أرجع «return type does not match»; }
+    | معرف_تشخيص.استخدام_قبل_التهيئة -> { أرجع «use before initialization»; }
+    | معرف_تشخيص.استخدام_بعد_النقل -> { أرجع «use after move»; }
+    | معرف_تشخيص.تعارض_ملكية_عند_الدمج -> { أرجع «ownership state of a local differs between paths that join»; }
+    | معرف_تشخيص.تجميع_غير_مدعوم -> { أرجع «`asm` is reserved and not part of SultanC: use `std.intrinsics`, or link a separately assembled object»; }
+    | معرف_تشخيص.بدائي_غير_مستدعى -> { أرجع «built-in function used as a value without being called»; }
+    | معرف_تشخيص.مطابقة_تعبيرية_بلا_قيمة -> { أرجع «no arm of this match expression gives a value»; }
+    | معرف_تشخيص.ذراع_مطابقة_بلا_قيمة -> { أرجع «this arm of a match expression can end without a value»; }
+    | معرف_تشخيص.عرض_قابل_للكتابة_بلا_علامة -> { أرجع «a writable view `mutable [] T` is made with `&mutable`»; }
+    | معرف_تشخيص.إذا_تعبيرية_بلا_وإلا -> { أرجع «an `if` used as a value has no `else`»; }
+    | معرف_تشخيص.إذا_تعبيرية_بلا_قيمة -> { أرجع «no branch of this `if` gives a value»; }
+    | معرف_تشخيص.فرع_إذا_بلا_قيمة -> { أرجع «this branch of the `if` can end without a value»; }
+    | معرف_تشخيص.ربط_صف_غير_صالح -> { أرجع «a tuple `let` takes a tuple apart only into names, `_` and nested tuples»; }
+    | معرف_تشخيص.ربط_صف_بنوع_غير_مطابق -> { أرجع «the Type of this tuple `let` is not a tuple with one element for each name»; }
+    | معرف_تشخيص.منشئ_تمهيدي_بلا_نوع -> { أرجع «the option or result type of this `none`, `ok` or `err` cannot be known here»; }
+    | معرف_تشخيص.مقطع_نص_غير_صالح -> { أرجع «a slice of text is borrowed read-only: `&s[a..b]`»; }
+    | معرف_تشخيص.صيغة_تصريح_سابقة -> { أرجع «a record or an enum is declared with `struct` or `enum`»; }
+    | معرف_تشخيص.اسم_نوع_محجوز -> { أرجع «this type name is reserved for a core trait»; }
+    | معرف_تشخيص.سمة_ليست_نوعا -> { أرجع «a trait is not a type»; }
+    | معرف_تشخيص.عضو_سمة_مكرر -> { أرجع «a trait declares a method twice»; }
+    | معرف_تشخيص.مستقبل_سمة_غير_صالح -> { أرجع «the receiver `self` must be `Self`, `&Self` or `&mutable Self`»; }
+    | معرف_تشخيص.ليست_سمة -> { أرجع «the name after `impl` is not a trait»; }
+    | معرف_تشخيص.دالة_تنفيذ_مفقودة -> { أرجع «an impl does not define a method its trait requires»; }
+    | معرف_تشخيص.دالة_تنفيذ_مجهولة -> { أرجع «an impl defines a method its trait does not declare»; }
+    | معرف_تشخيص.توقيع_تنفيذ_غير_مطابق -> { أرجع «a method does not match its declaration in the trait»; }
+    | معرف_تشخيص.تعارض_اسم_تنفيذ -> { أرجع «the type already has a member of this name»; }
+    | معرف_تشخيص.علنية_دالة_سمة -> { أرجع «a trait method takes the trait's visibility: remove `public`»; }
+    | معرف_تشخيص.تنفيذ_مكرر -> { أرجع «the trait is already implemented for this type»; }
+    | معرف_تشخيص.تنفيذ_ذاتي_يتيم -> { أرجع «methods of this type can only be declared in its package»; }
+    | معرف_تشخيص.قيد_غير_محقق -> { أرجع «the type does not implement the trait a call requires»; }
+    | معرف_تشخيص.عدد_حجج_سمة -> { أرجع «a trait reference has too many or too few type arguments»; }
+    | معرف_تشخيص.ترتيب_افتراضي_سمة -> { أرجع «a type parameter with a default must follow those without»; }
+    | معرف_تشخيص.نوع_مرتبط_مجهول -> { أرجع «the trait declares no associated type of this name»; }
+    | معرف_تشخيص.نوع_تنفيذ_مفقود -> { أرجع «an impl does not define an associated type its trait declares»; }
+    | معرف_تشخيص.معامل_تنفيذ_غير_مستعمل -> { أرجع «an impl's type parameter appears in neither the trait nor the type»; }
+    | معرف_تشخيص.تنفيذان_متداخلان -> { أرجع «two impls of the trait apply to the same type»; }
+    | معرف_تشخيص.تنفيذ_يتيم -> { أرجع «an impl of a trait from another package needs a type of its own package»; }
+    | معرف_تشخيص.تنفيذ_يتيم_غير_مغطى -> { أرجع «a type parameter is uncovered before the first local type»; }
+    | معرف_تشخيص.حد_مفقود -> { أرجع «an operation on a type parameter needs a bound that provides it»; }
+    | معرف_تشخيص.مساواة_مرتبطة_غير_محققة -> { أرجع «an associated type is not the one a bound requires»; }
+    | معرف_تشخيص.نوع_إغلاق_غير_مطابق -> { أرجع «the closure's call kind is greater than the one expected»; }
+    | معرف_تشخيص.تجاوز_عمق_القيود -> { أرجع «proving a bound did not finish within 64 steps»; }
+    | معرف_تشخيص.قيمة_بلا_حجم -> { أرجع «a type that may have no size is used by value»; }
+    | معرف_تشخيص.قيد_سمة_مجهولة -> { أرجع «a bound names no trait»; }
+    | معرف_تشخيص.أنواع_تحتاج_تصريحا -> { أرجع «a type cannot be inferred: write it»; }
+    | معرف_تشخيص.دورة_سمات_أم -> { أرجع «a trait requires itself through its supertraits»; }
+    | معرف_تشخيص.سمة_أم_غير_منفذة -> { أرجع «the type does not implement a supertrait of the trait»; }
+    | معرف_تشخيص.قيد_نوع_مرتبط_غير_محقق -> { أرجع «an associated type does not satisfy its trait's bound»; }
+    | معرف_تشخيص.عملية_بلا_قيد_مصرح -> { أرجع «an operation on a type parameter needs a bound that provides it»; }
+    | معرف_تشخيص.طريقة_مجهولة -> { أرجع «the type has no method of this name»; }
+    | معرف_تشخيص.طريقة_غامضة -> { أرجع «two traits give the type a method of this name»; }
+    | معرف_تشخيص.طريقة_غير_مستدعاة -> { أرجع «a method is named without being called»; }
+    | معرف_تشخيص.نقل_مستقبل_طريقة -> { أرجع «a method that takes its receiver by value is called through a reference»; }
+    | معرف_تشخيص.نسخ_حقل_غير_منسوخ -> { أرجع «a type cannot be `Copy`: one of its members is not `Copy`»; }
+    | معرف_تشخيص.نسخ_مع_تحرير -> { أرجع «a type that owns memory cannot be `Copy`»; }
+    | معرف_تشخيص.اشتقاق_مفقود -> { أرجع «a value is copied whose type does not implement `Copy`»; }
+    | معرف_تشخيص.اشتقاق_مجهول -> { أرجع «this trait cannot be derived»; }
+    | معرف_تشخيص.اشتقاق_افتراضي_بلا_منشئ -> { أرجع «deriving Default on an enum needs exactly one unit variant marked @@default»; }
+    | معرف_تشخيص.اشتقاق_عضو_غير_منفذ -> { أرجع «a member of the type does not implement the derived trait»; }
+    | معرف_تشخيص.اشتقاق_يتطلب -> { أرجع «a derived trait requires another trait the type does not implement»; }
+    | معرف_تشخيص.هدف_اشتقاق_غير_صالح -> { أرجع «`@@derive` applies to a struct or an enum»; }
+    | معرف_تشخيص.مجمل_بلا_قاعدة -> { أرجع «no rule of this macro matches the call»; }
+    | معرف_تشخيص.جزء_مجمل_غير_صالح -> { أرجع «these tokens are not the fragment the rule captures»; }
+    | معرف_تشخيص.حد_تكرار_مجمل -> { أرجع «macro expansions nest more than 128 levels deep»; }
+    | معرف_تشخيص.تعريف_مجمل_غير_صالح -> { أرجع «this macro rule cannot be expanded»; }
+    | معرف_تشخيص.ديناميكي_غير_آمن -> { أرجع «the trait cannot be used as `dyn`»; }
+    | معرف_تشخيص.ديناميكي_مرتبط_غير_محدد -> { أرجع «a `dyn` type does not give an associated type of its trait»; }
+    | معرف_تشخيص.ديناميكي_بالقيمة -> { أرجع «a `dyn` type or `str` has no size»; }
+    | معرف_تشخيص.ديناميكي_غير_منفذ -> { أرجع «the value's type does not implement the trait of the `dyn` type»; }
+    | معرف_تشخيص.ديناميكي_طريقة_محددة_الحجم -> { أرجع «a method that requires `Self: Sized` is called on a `dyn` value»; }
+    | معرف_تشخيص.ديناميكي_سمة_غير_تلقائية -> { أرجع «a trait after `+` in a `dyn` type is not an auto trait»; }
+    | معرف_تشخيص.اسم_حجة_مجهول -> { أرجع «a named argument names no parameter of the function»; }
+    | معرف_تشخيص.حجة_مكررة -> { أرجع «a parameter is given twice»; }
+    | معرف_تشخيص.حجة_موضعية_بعد_مسماة -> { أرجع «a positional argument cannot follow a named one»; }
+    | معرف_تشخيص.حجة_مفقودة -> { أرجع «a parameter without a default is not given»; }
+    | معرف_تشخيص.افتراضي_غير_ثابت -> { أرجع «a parameter's default must be a constant»; }
+    | معرف_تشخيص.افتراضي_عام -> { أرجع «a parameter whose type depends on a type parameter cannot have a default»; }
+    | معرف_تشخيص.حجة_مسماة_لقيمة_دالة -> { أرجع «a function value takes its arguments by position»; }
+    | معرف_تشخيص.افتراضي_في_تنفيذ -> { أرجع «defaults are declared on the trait's method, not in the impl»; }
+    | معرف_تشخيص.تعارض_مرادف_معامل -> { أرجع «an alias is already a name of another parameter»; }
+    | معرف_تشخيص.حجة_مسماة_خارج_الترتيب -> { أرجع «a named argument is written out of parameter order»; }
+    | معرف_تشخيص.لكل_غير_قابل_للتكرار -> { أرجع «a value is iterated whose type implements neither `IntoIterator` nor `Iterator`»; }
+    | معرف_تشخيص.لكل_نص_مباشر -> { أرجع «text is iterated through `s.chars()` or `s.bytes()`»; }
+    | معرف_تشخيص.نمط_لكل_غير_صالح -> { أرجع «a `for` pattern is a name, `_` or a tuple of them»; }
+    | معرف_تشخيص.مسند_تكوين_غير_معروف -> { أرجع «unknown configuration predicate: expected `all`, `any` or `not`»; }
+    | معرف_تشخيص.مسند_تكوين_مشوه -> { أرجع «malformed configuration predicate»; }
+    | معرف_تشخيص.إزالة_تعبير_غير_مدعومة -> { أرجع «a false `cfg` cannot remove an expression in this position»; }
+    | معرف_تشخيص.اختيار_تكوين_بلا_ذراع -> { أرجع «no arm of this `cfg_select!` holds»; }
+    | معرف_تشخيص.تكوين_غير_متوقع -> { أرجع «unexpected configuration name or value»; }
+    | معرف_تشخيص.نمط_لكل_عبر_مرجع -> { أرجع «a tuple pattern takes apart items that are references»; }
+    | معرف_تشخيص.حدا_مدى_مختلفان -> { أرجع «the two ends of a range have different types»; }
+    | معرف_تشخيص.حرفي_عامل_ملتبس -> { أرجع «a literal operand could be of more than one type here»; }
+    | معرف_تشخيص.فهرسة_غير_قابلة_للكتابة -> { أرجع «an element `Index` gives is written without `IndexMutable`»; }
+    | معرف_تشخيص.ترتيب_جزئي_فقط -> { أرجع «a type that is only `PartialOrd` is used where `Ord` is required»; }
+    | معرف_تشخيص.شكل_حزمة_غير_مدعوم -> { أرجع «an unsupported SIMD type»; }
+    | معرف_تشخيص.ربط_صف_قابل_للتغيير -> { أرجع «a name taken out of a tuple cannot be `mutable`»; }
+    | معرف_تشخيص.مورد_محرر -> { أرجع «resource was already released»; }
+    | معرف_تشخيص.تعارض_استعارة -> { أرجع «borrow conflict»; }
+    | معرف_تشخيص.هروب_مرجع -> { أرجع «reference escapes its valid scope»; }
+    | معرف_تشخيص.هروب_إغلاق -> { أرجع «closure outlives a local it borrows»; }
+    | معرف_تشخيص.التقاط_خيط_مؤشر_خام -> { أرجع «a closure sent to another thread captures a raw pointer»; }
+    | معرف_تشخيص.التقاط_خيط_مرجع -> { أرجع «a closure sent to another thread captures a borrowed reference»; }
+    | معرف_تشخيص.التقاط_خيط_مشترك_غير_ذري -> { أرجع «a closure sent to another thread shares a writable module variable without synchronization»; }
+    | معرف_تشخيص.عملية_غير_آمنة -> { أرجع «operation requires an explicit unsafe scope»; }
+    | معرف_تشخيص.فهرس_خارج_الحدود -> { أرجع «index is outside the valid bounds»; }
+    | معرف_تشخيص.نمط_غير_شامل -> { أرجع «non-exhaustive pattern»; }
+    | معرف_تشخيص.نمط_غير_قابل_للوصول -> { أرجع «unreachable pattern»; }
+    | معرف_تشخيص.ربط_بدائل_غير_متسق -> { أرجع «the alternatives of an or-pattern bind different names»; }
+    | معرف_تشخيص.نوع_ربط_بدائل_غير_متسق -> { أرجع «the alternatives of an or-pattern bind a name with different types»; }
+    | معرف_تشخيص.تحكم_حلقة_خارج_حلقة -> { أرجع «loop control statement is outside of any loop»; }
+    | معرف_تشخيص.انتهى_البرنامج_بخطأ -> { أرجع «the program ended with an error»; }
+    | معرف_تشخيص.توقف_البرنامج -> { أرجع «the program stopped»; }
+    | معرف_تشخيص.إرجاع_مفقود -> { أرجع «not all execution paths return a value»; }
+    | معرف_تشخيص.نقل_جزئي_مملوك -> { أرجع «partial move of an owned aggregate member is not allowed»; }
+    | معرف_تشخيص.خطأ_ذاكرة_نوع -> { أرجع «invalid memory classification for type»; }
+    | معرف_تشخيص.مسير_غير_صالح -> { أرجع «invalid MSIR»; }
+    | معرف_تشخيص.خطأ_سياق_داخلي -> { أرجع «internal compiler error»; }
+    | معرف_تشخيص.حقيقة_دلالية_مفقودة -> { أرجع «required canonical semantic fact is missing»; }
+    | معرف_تشخيص.فهرس_تفسير_خارج_الحدود -> { أرجع «interpreter index is outside the valid bounds»; }
+    | معرف_تشخيص.حالة_تفسير_غير_صالحة -> { أرجع «interpreter encountered an invalid runtime state»; }
+    | معرف_تشخيص.ذاكرة_تفسير_تالفة -> { أرجع «interpreter detected corrupt runtime memory state»; }
+    | معرف_تشخيص.نوع_قيمة_تفسير_غير_متوقع -> { أرجع «interpreter encountered an unexpected runtime value kind»; }
+    | معرف_تشخيص.نص_تفسير_غير_صالح -> { أرجع «interpreter encountered invalid UTF-8 text»; }
+    | معرف_تشخيص.عدد_حجج_بدائي_تفسير_غير_مطابق -> { أرجع نص_خطأ_عدد_حجج_بدائي_تفسير_غير_مطابق(); }
+    | معرف_تشخيص.حجة_بدائي_تفسير_غير_صالحة -> { أرجع «interpreter primitive received an invalid argument»; }
+    | معرف_تشخيص.فشل_تفسير_وقت_تشغيل -> { أرجع «program failed during interpretation»; }
+    | معرف_تشخيص.فخ_تفسير -> { أرجع «program trapped during interpretation»; }
+    | معرف_تشخيص.خلفية_مترجم_غير_متاحة -> { أرجع نص_خطأ_خلفية_مترجم_غير_متاحة(); }
+    | معرف_تشخيص.تعبير_وقت_الترجمة_غير_ثابت -> { أرجع «comptime expression must be a pure compile-time constant»; }
+    | معرف_تشخيص.مكتبة_إل_إل_في_إم_للهدف_مفقودة -> { أرجع نص_خطأ_مكتبة_إل_إل_في_إم_للهدف_مفقودة(); }
+    | معرف_تشخيص.رمز_إل_إل_في_إم_غير_محلول -> { أرجع نص_خطأ_رمز_إل_إل_في_إم_غير_محلول(); }
+    | معرف_تشخيص.فشل_وقت_الترجمة_مطلوب -> { أرجع نص_خطأ_فشل_وقت_الترجمة_مطلوب(); }
+    | معرف_تشخيص.سمة_تصريح_غير_مدعومة -> { أرجع نص_خطأ_سمة_تصريح_غير_مدعومة(); }
+    | معرف_تشخيص.محلي_خيط_غير_صالح -> { أرجع نص_خطأ_محلي_خيط_غير_صالح(); }
+    | معرف_تشخيص.توقيع_يتتبع_المستدعي_غير_صالح -> { أرجع نص_خطأ_توقيع_يتتبع_المستدعي_غير_صالح(); }
+    | معرف_تشخيص.استعمال_اتفاقية_سي_غير_صالح -> { أرجع نص_خطأ_استعمال_اتفاقية_سي_غير_صالح(); }
+    | معرف_تشخيص.حجة_موقع_المستدعي_صريحة -> { أرجع نص_خطأ_حجة_موقع_المستدعي_صريحة(); }
+    | معرف_تشخيص.نقل_من_مرجع -> { أرجع «cannot move an owned value out of borrowed storage»; }
+    | معرف_تشخيص.هدف_لا_يدعم_الميزة -> { أرجع «the selected target does not support a feature this program needs»; }
+    | معرف_تشخيص.بناء_غير_مدعوم_في_الخلفية -> { أرجع «the selected backend cannot generate code for this construct yet»; }
+    | معرف_تشخيص.مدى_ترميز_متجاوز -> { أرجع «the generated code exceeds a range the machine instruction encoding allows»; }
+    | معرف_تشخيص.رمز_ربط_غير_معرف -> { أرجع «a symbol used by the program is not defined in any linked input»; }
+    | معرف_تشخيص.رمز_دخول_ربط_مفقود -> { أرجع «the linker found no entry symbol for the target»; }
+    | معرف_تشخيص.رمز_ربط_مكرر -> { أرجع «the same symbol is defined more than once»; }
+    | معرف_تشخيص.موفر_وقت_تشغيل_مفقود -> { أرجع «the target runtime does not provide a service this program needs»; }
+    | معرف_تشخيص.نفاد_ذاكرة_المترجم -> { أرجع «the compiler ran out of memory»; }
+    | معرف_تشخيص.رمز_ربط_بنوع_غير_متطابق -> { أرجع «a symbol is defined with a different kind than its use expects»; }
+    | معرف_تشخيص.رمز_خارجي_بتوقيعين -> { أرجع «two external declarations bind one linker symbol with different signatures»; }
+    | معرف_تشخيص.معالج_انهيار_غير_صالح -> { أرجع «invalid panic handler»; }
+    | معرف_تشخيص.مخصص_عام_غير_صالح -> { أرجع «invalid global allocator»; }
+    | معرف_تشخيص.رمز_خارجي_غير_مدعوم -> { أرجع «the linker cannot use this external symbol for the target»; }
+    | معرف_تشخيص.إعادة_توطين_غير_مدعومة -> { أرجع «the object format cannot express a relocation this code needs»; }
+    | معرف_تشخيص.صيغة_كائن_غير_مدعومة_للهدف -> { أرجع «the compiler cannot write object files of this format for the target»; }
+    | معرف_تشخيص.مخرج_ربط_غير_مدعوم -> { أرجع «the linker cannot produce this output for the target»; }
+    | معرف_تشخيص.مكتبة_ربط_غير_موجودة -> { أرجع «library not found in any library search directory»; }
+    | معرف_تشخيص.مدخل_ربط_غير_مدعوم -> { أرجع «link input is not a file this target's linker reads»; }
+    | معرف_تشخيص.ملف_غير_منسق -> { أرجع «the file is not formatted»; }
+    | معرف_تشخيص.واجهة_استدعاء_غير_متاحة_للهدف -> { أرجع «the target has no calling convention for this code»; }
+    | معرف_تشخيص.حد_صيغة_كائن_متجاوز -> { أرجع «the output exceeds a size limit of its file format»; }
+    | معرف_تشخيص.حد_وقت_الترجمة_متجاوز -> { أرجع «compile-time evaluation exceeded one of its limits»; }
+    | معرف_تشخيص.سلسلة_تنسيق_غير_صالحة -> { أرجع «invalid format string»; }
+    | معرف_تشخيص.أثر_ممنوع_وقت_الترجمة -> { أرجع «compile-time evaluation attempted an effect that is not allowed»; }
+    | معرف_تشخيص.فشل_تنفيذ_وقت_الترجمة -> { أرجع «compile-time code failed while running»; }
+    | معرف_تشخيص.عملية_غير_مدعومة_وقت_الترجمة -> { أرجع «this operation cannot run at compile time»; }
+    | معرف_تشخيص.ناتج_وقت_الترجمة_غير_ثابت -> { أرجع «compile-time evaluation did not produce a usable constant»; }
+    | معرف_تشخيص.تخطيط_غير_متاح_وقت_الترجمة -> { أرجع «a type's size or alignment is not available at compile time»; }
+    | معرف_تشخيص.عدد_حجج_وقت_الترجمة_غير_مطابق -> { أرجع «a compile-time call passes the wrong number of compile-time arguments»; }
+    | معرف_تشخيص.نداء_خارجي_تفسير_غير_مدعوم -> { أرجع «the interpreter cannot call this external function»; }
+    | معرف_تشخيص.بدائي_آلة_تفسير_غير_مدعوم -> { أرجع «the interpreter does not support this machine-level operation»; }
+    | معرف_تشخيص.خيط_غير_مرسل -> { أرجع «a function value sent to another thread is not `Send`»; }
+    | معرف_تشخيص.خيط_غير_متزامن -> { أرجع «a value shared with another thread is not `Sync`»; }
+    | معرف_تشخيص.خيط_التقاط_استعارة -> { أرجع «a function value that must hold no borrow captures one»; }
+    | معرف_تشخيص.تنفيذ_سمة_تلقائية -> { أرجع «an auto trait is implemented without `unsafe impl`»; }
+    | معرف_تشخيص.تنفيذ_خطر_غير_مطابق -> { أرجع «`unsafe impl` does not match the trait's declaration»; }
+    | معرف_تشخيص.تنفيذ_إسقاط_غير_صالح -> { أرجع «`impl Drop` is not for a struct or an enum as declared»; }
+    | معرف_تشخيص.استدعاء_إسقاط_صريح -> { أرجع «a destructor cannot be called by name»; }
+    | معرف_تشخيص.نقل_من_ذي_إسقاط -> { أرجع «a member cannot be moved out of a value whose type implements `Drop`»; }
+    | معرف_تشخيص.سمة_تلقائية_محجوزة -> { أرجع «`auto trait` is reserved to core»; }
+    | معرف_تشخيص.عالمي_متغير_خارج_الخطر -> { أرجع «a writable module variable is used outside `unsafe`»; }
+    | معرف_تشخيص.ناتج_مطلوب_غير_مستعمل -> { أرجع «the result of a `@@must_use` function or value of a `@@must_use` type is discarded»; }
+    | معرف_تشخيص.استعمال_مهمل -> { أرجع «a `@@deprecated` item is used»; }
+    | معرف_تشخيص.لائحة_مجهولة -> { أرجع «an `@@allow` names a lint that does not exist»; }
+    | معرف_تشخيص.متغير_غير_مستعمل -> { أرجع «a local or parameter is declared and never used»; }
+    | معرف_تشخيص.شيفرة_ميتة -> { أرجع «an item of the program is declared and never used»; }
+    | معرف_تشخيص.إسناد_غير_مستعمل -> { أرجع «a value assigned to a local that nothing reads»; }
+    | معرف_تشخيص.قابلية_تغيير_غير_مستعملة -> { أرجع «a variable written mutable that nothing writes»; }
+    | معرف_تشخيص.استيراد_غير_مستعمل -> { أرجع «an import nothing in the module uses»; }
+    | معرف_تشخيص.فترة_حياة_مفقودة -> { أرجع «missing lifetime»; }
+    | معرف_تشخيص.فترة_حياة_غير_معلنة -> { أرجع «use of an undeclared lifetime»; }
+    | معرف_تشخيص.فترة_حياة_قصيرة -> { أرجع «lifetime may not live long enough»; }
+    | معرف_تشخيص.مرجع_حقل_معبأ -> { أرجع «a reference to a field of a packed record may be misaligned»; }
+    | معرف_تشخيص.سمة_مدمجة_غير_صالحة -> { أرجع «this built-in attribute does not apply to this declaration, or its arguments are not valid»; }
+    | معرف_تشخيص.خيط_نطاق_هارب -> { أرجع «a scope's handle leaves the `scope` call»; }
+}
+
+// Immutable language resources: longer prose is stored once, outside match arms.
+عرف نص_خطأ_وحدة_مستوردة_غير_محملة(): نص { أرجع «Imported module was not loaded into the compiler module graph»; }
+عام عرف نص_خطأ_رسم_وحدات_مرفوض(): نص { أرجع «Compiler rejected the module dependency graph after an internal consistency failure»; }
+عرف نص_خطأ_عدد_حجج_بدائي_تفسير_غير_مطابق(): نص { أرجع «interpreter primitive received the wrong number of arguments»; }
+عرف نص_خطأ_خلفية_مترجم_غير_متاحة(): نص { أرجع «the selected code-generation backend is not available in this compiler»; }
+
+عام عرف رسالة_إنجليزية(المفتاح: مفتاح_رسالة_تشخيص): نص {
+    طابق المفتاح مع
+    | مفتاح_رسالة_تشخيص.تشخيص(الخطأ) -> { أرجع رسالة_خطأ_إنجليزية(الخطأ); }
+    | مفتاح_رسالة_تشخيص.سبب(السبب) -> { أرجع رسالة_سبب_إنجليزية(السبب); };
+}

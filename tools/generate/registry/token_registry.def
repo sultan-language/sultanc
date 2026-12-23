@@ -187,7 +187,7 @@ SULTANC__BOOL_KEYWORD__("false", "خطأ", 0)
  * The old spelling is no keyword: it lexes as an identifier, and the
  * self-hosted compiler rejects each place it is written as the keyword was
  * (SULTANC-SYNTAX-RENAMED-SPELLING), with a fix-it to the new spelling
- * (compiler/frontend/former_syntax.sn).
+ * (compiler/sultanc_lexer/src/names/former_syntax.sn).
  */
 SULTANC__KEYWORD_RENAMED__(WHILE, "بينما", "طالما")
 SULTANC__KEYWORD_RENAMED__(UINT, "غير_موقع", "طبيعي")

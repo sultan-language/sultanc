@@ -1,0 +1,173 @@
+// Code objects: what the loop (eval.sn) runs. The assembler
+// (sultanc_interpreter/src/code/assembler.sn) builds one per MSIR function of the program, from the
+// function's LLVM form, as an established interpreter's assembler builds a
+// function's code object: its code, its constants, the registers it needs,
+// its line information.
+//
+// A program's code objects share one word vector of instructions
+// (sultanc_interpreter/src/instructions/definitions.sn), so a code position is one index wherever
+// the function is; each function's entry says where its code starts, how
+// many registers a frame of it has and how many bytes
+// of local memory (its allocas and the slots of its aggregate values).
+
+استورد sultanc_interpreter.memory.host;
+استورد sultanc_interpreter.execution.host_dynamic;
+استورد sultanc_middle.msir.value;
+
+// Function values: the handle of MSIR function f is this base + f. A
+// closure environment's word 0 holds its function's handle, where native
+// code holds the code address (selection_query_context.sn,
+// خطط_بيئة_إغلاق_للاختيار); a call through a function value takes the
+// function from it. Its top 16 bits mark a handle wherever it is found.
+عام عرف قاعدة_مقابض_مضيف(): ط64 { أرجع 0x5A5A000000000000; }
+عام عرف وسم_مقبض_مضيف(): ط64 { أرجع 0x5A5A; }
+
+عام عرف مقبض_دالة_مضيف(الدالة: ط64): ط64 { أرجع قاعدة_مقابض_مضيف() | الدالة; }
+
+// Whether a word is a function handle.
+عام عرف مقبض_مضيف(الكلمة: ط64): منطقي { أرجع (الكلمة >> 48) == وسم_مقبض_مضيف(); }
+
+// One function's code object.
+عام بنية دالة_مضيف {
+    // Where its code starts in برنامج_مضيف.الشفرة.
+    البداية: ط64,
+    // Registers of a frame: its MSIR values, its environment, the
+    // assembler's temporaries.
+    السجلات: ط64,
+    // Bytes of a frame's local memory (a multiple of 16).
+    المحلية: ط64,
+    // The registers of its parameters, in order.
+    المعاملات: متجه ط64,
+    // Its C signature, for a C caller (a callback through
+    // بدائي_عنوان_دالة_سي): each parameter's class (0 an integer or a
+    // pointer, 1 f32, 2 f64, 3 a record, which a callback cannot take) and
+    // width in bits, and its result's class (0 an integer, a pointer or
+    // none, 1 f32, 2 f64, 3 a record).
+    أصناف_سي: متجه ط64,
+    عروض_سي: متجه ط64,
+    ناتج_سي: ط64,
+    // For a `@@c_abi` function, where a C caller places its arguments (the
+    // foreign plan of its signature, sultanc_interpreter/src/execution/host_dynamic.sn); a rejected
+    // plan for any other.
+    خطة_سي: خطة_نداء_سي_مضيف,
+    // The register its closure environment arrives in.
+    سجل_البيئة: ط64
+}
+
+// One C function of the program, as the foreign-call bridge calls it
+// (sultanc_interpreter/src/execution/host_dynamic.sn): its C signature placed for the host, and its
+// address, found on its first call.
+عام بنية خارجية_مضيف {
+    المعرف: معرف_دالة_خارجية_مسير,
+    الاسم: متجه ط8,
+    المكتبة: اختياري متجه ط8,
+    // Each argument's integer width in bits (0 for a float or a record) and
+    // whether C reads it signed (a narrower one is extended as the C ABI
+    // passes it); for a call shape at an address, the address is argument 0.
+    عروض_المعاملات: متجه ط64,
+    موقعة_المعاملات: متجه منطقي,
+    منطقي_الناتج: منطقي,
+    عرض_الناتج: ط64,
+    // The placement of its C arguments and result (the C arguments are the
+    // call's arguments after the address for a call shape at an address).
+    الخطة: خطة_نداء_سي_مضيف,
+    // A call shape at an address: the first argument is the C function's
+    // address, the others its arguments (msir function.sn عند_عنوان).
+    عند_عنوان: منطقي,
+    // 0 until resolved; 1 for the host's generated table
+    // (host_externs_generated.sn); else the C function's address.
+    العنوان: ط64
+}
+
+// Where an instruction came from: the code position its first word is at,
+// and its MSIR site (a terminator has instruction 0xFFFFFFFF), the
+// interpreter's line information.
+@@اشتق(نسخ، استنساخ)
+عام بنية موقع_شفرة_مضيف {
+    البداية: ط64,
+    الدالة: ط32,
+    الكتلة: ط32,
+    التعليمة: ط32,
+    // The debug location (معرف_موقع_تصحيح's value), 0xFFFFFFFF for none.
+    التصحيح: ط32,
+    // The instruction's debug scope (معرف_نطاق_تصحيح's value), 0xFFFFFFFF
+    // for none: an inlined copy's scope names the calls it is inside.
+    النطاق: ط32,
+    // The source origin (معرف_أصل_مصدر's value) + 1, 0 for none.
+    الأصل: ط64
+}
+
+// A program assembled for the loop. It refers to nothing of the MSIR it was
+// built from, so the driver drops the MSIR before the program runs.
+عام بنية برنامج_مضيف {
+    الشفرة: متجه ط64,
+    الدوال: متجه دالة_مضيف,
+    الخارجيات: متجه خارجية_مضيف,
+    // By code position (increasing).
+    المواقع: متجه موقع_شفرة_مضيف,
+    // The program's static data: its globals (their addresses by MSIR
+    // global), its static closure environments (by function, 0 for none)
+    // and its trait tables.
+    البيانات: بيانات_ساكنة_مضيف,
+    العوام: متجه ط64,
+    // A thread-local global (عام_مسير.محلي_الخيط) has no address here: its
+    // entry of العوام is its offset in every thread's block of thread-local
+    // storage, which a thread makes, a copy of the template at
+    // قالب_الكتلة_المحلية, the first time it reaches one
+    // (sultanc_interpreter/src/execution/thread_state.sn).
+    العوام_المحلية: متجه منطقي,
+    حجم_الكتلة_المحلية: ط64,
+    قالب_الكتلة_المحلية: ط64,
+    البيئات_الساكنة: متجه ط64,
+    الجداول: متجه ط64,
+    // The -l libraries the driver loaded (load_libraries.sn).
+    مقابض_المكتبات: متجه ط64,
+    دالة_الدخول: ط64,
+    له_ناتج: منطقي,
+    // std.async's context switch (برنامج_مسير.دالة_تبديل_سياق_المهام), لا_سجل_مضيف for none.
+    مبدل_المهام: ط64,
+    // std.backtrace's query of the interpreter's frames
+    // (برنامج_مسير.دالة_إطار_المفسر), لا_سجل_مضيف for none.
+    مستعلم_الإطارات: ط64,
+    // The saved-register word of std's first task frame that holds the
+    // task's entry closure (r12 at +24 on x86-64, x19 at +0 on AArch64), as
+    // std laid it out for the architecture the program was built for.
+    إزاحة_إغلاق_مهمة: ط64,
+    // The target the program was built for: the host.
+    لينكس: منطقي,
+    ويندوز: منطقي,
+    إكس: منطقي,
+    // Windows: the program's command line and argument table, which
+    // GetCommandLineW and CommandLineToArgvW answer (0 elsewhere).
+    سطر_أوامر_ويندوز: ط64,
+    جدول_وسائط_ويندوز: ط64,
+    عدد_وسائط_ويندوز: ط64
+}
+
+عام عرف برنامج_مضيف_فارغ(): برنامج_مضيف {
+    ليكن الناتج: برنامج_مضيف = {
+        الشفرة: [0], الدوال: [], الخارجيات: [], المواقع: [],
+        البيانات: بيانات_ساكنة_مضيف_جديدة(), العوام: [], العوام_المحلية: [], حجم_الكتلة_المحلية: 0, قالب_الكتلة_المحلية: 0, البيئات_الساكنة: [], الجداول: [],
+        مقابض_المكتبات: [], دالة_الدخول: 0, له_ناتج: خطأ,
+        مبدل_المهام: 0xFFFFFFFF, مستعلم_الإطارات: 0xFFFFFFFF, إزاحة_إغلاق_مهمة: 24,
+        لينكس: خطأ, ويندوز: خطأ, إكس: خطأ,
+        سطر_أوامر_ويندوز: 0, جدول_وسائط_ويندوز: 0, عدد_وسائط_ويندوز: 0
+    };
+    أرجع الناتج;
+}
+
+// The site of the instruction at code position pc: the last record starting
+// at or before it.
+عام عرف موقع_شفرة_عند_مضيف(ب: &برنامج_مضيف, pc: ط64): اختياري موقع_شفرة_مضيف {
+    ليكن ن: طبيعي = الطول((*ب).المواقع) مثل طبيعي;
+    إذا (ن == 0) { أرجع اختياري.لا_شيء(); };
+    إذا ((*ب).المواقع[0].البداية > pc) { أرجع اختياري.لا_شيء(); };
+    ليكن أدنى: متغير طبيعي = 0;
+    ليكن أعلى: متغير طبيعي = ن;
+    طالما (أدنى + 1 < أعلى) {
+        ليكن وسط: طبيعي = (أدنى + أعلى) / 2;
+        إذا ((*ب).المواقع[وسط].البداية <= pc) { أدنى := وسط; } وإلا { أعلى := وسط; };
+    }
+    ليكن الموقع: موقع_شفرة_مضيف = (*ب).المواقع[أدنى];
+    أرجع اختياري.موجود(الموقع);
+}

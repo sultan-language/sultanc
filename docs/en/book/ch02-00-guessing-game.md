@@ -6,7 +6,8 @@ This chapter builds a whole program at once. The program picks a whole number be
 asks you to guess it. After each guess it says whether the guess is too small or too big, and it
 ends when you guess right.
 
-On the way you meet `let`, `match`, `result`, `option`, references, loops and the standard library.
+On the way you meet `let`, `match`, `result`, `option`, references, loops, the standard library and a
+first package from the package index.
 Each gets only a short explanation here; the following chapters cover them fully. The goal of this
 chapter is to see how the pieces work together in a real program, and to practise reading what the
 compiler tells you.
@@ -157,7 +158,27 @@ which look random. The sequence depends on a starting value called the *seed*. T
 gives the same sequence, so the program needs a seed that changes every time it runs. The current time,
 in nanoseconds, does that.
 
-Listing 2-2 adds both.
+The standard library has no such generator. Like other things std leaves out, it comes as a package
+from the Supax package index: `prng`. Add it to the project:
+
+```console
+$ supax add prng@0.1.2
+    Fetching https://github.com/sultan-language/index
+    Fetching https://github.com/sultan-language/prng.git
+       Added prng = "0.1.2"
+```
+
+`supax add` wrote the dependency into `Supax.toml`:
+
+```toml
+[dependencies]
+prng = "0.1.2"
+```
+
+The package's module is now importable by the package's name, `prng`. Chapter 14 covers dependencies
+fully.
+
+Listing 2-2 uses the generator, with the time as its seed.
 
 <sub>Listing 2-2: generating a secret number. Filename: src/main.sn</sub>
 
@@ -166,7 +187,7 @@ import std.io.println;
 import std.io.read_line;
 import std.text.number;
 import std.text.transform;
-import std.random.prng;
+import prng;
 import std.time.time;
 
 def main(): int {
@@ -235,7 +256,7 @@ types by itself; you always write the conversion.
     let generator: mutable prng = new_prng(seed);
 ```
 
-`new_prng`, from `std.random.prng`, creates a generator of type `prng` from the seed. The type is
+`new_prng`, from the `prng` package, creates a generator of type `prng` from the seed. The type is
 written `mutable prng` because the generator changes each time it produces a number: it moves to the
 next number in its sequence. A variable can only change if its type says `mutable`.
 
@@ -276,7 +297,7 @@ import std.io.println;
 import std.io.read_line;
 import std.text.number;
 import std.text.transform;
-import std.random.prng;
+import prng;
 import std.time.time;
 
 def main(): int {
@@ -339,7 +360,7 @@ import std.io.println;
 import std.io.read_line;
 import std.text.number;
 import std.text.transform;
-import std.random.prng;
+import prng;
 import std.time.time;
 
 def main(): int {
@@ -457,7 +478,7 @@ import std.io.println;
 import std.io.read_line;
 import std.text.number;
 import std.text.transform;
-import std.random.prng;
+import prng;
 import std.time.time;
 
 def main(): int {
@@ -554,7 +575,7 @@ import std.io.read_line;
 import std.text.number;
 import std.text.search;
 import std.text.transform;
-import std.random.prng;
+import prng;
 import std.time.time;
 
 def main(): int {

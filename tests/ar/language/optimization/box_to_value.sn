@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/box_to_value.sn
-// حذف التخصيص الميت (compiler/msir/transformations/scalar/dead_allocation_elimination.sn):
+// حذف التخصيص الميت (compiler/sultanc_msir_transform/src/scalar/dead_allocation_elimination.sn):
 // الصندوق الذي لا يُفعل بعنوانه إلا التحميل، أو الإزاحة إلى حقل لا يُفعل به إلا
 // التحميل، والتحرير، هو قيمته: لا تخصيص. والصندوق المقروء حقلًا حقلًا، والمقروء
 // كاملًا، والذي تُمرَّر حمولته إلى نداء، والذي يخرج من دالته (يُرجَع، فيبقى تخصيصًا):

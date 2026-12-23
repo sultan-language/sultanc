@@ -1,0 +1,11 @@
+استورد sultanc_middle.msir.function;
+استورد sultanc_msir_transform.utilities.value_mapper;
+
+// Re-identifies a copied function under its own (new) المعرف: blocks and
+// values are renumbered canonically under that identity, exactly as the
+// canonicalization below does for optimized functions. The compile-time
+// parameter specializer (sultanc_const_eval/src/evaluator.sn) clones functions this way.
+عام عرف أعد_تعريف_دالة_مسير_بمعرفها(الدالة: &متغير دالة_مسير): فراغ {
+    ليكن _الكتل_مقننة: منطقي = أعد_تقنين_كتل_دالة(الدالة);
+    ليكن _الخريطة: متجه إعادة_ترقيم_قيمة_مسير = أعد_تقنين_قيم_دالة(الدالة);
+}

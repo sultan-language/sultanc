@@ -1,0 +1,67 @@
+// اختبار: تفاضلي
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/task/waker.sn
+// std.task.waker and std.task.wake: a waker of raw parts calls the function
+// its table names, once each for clone, wake, wake by reference and drop; a
+// waker of a shared value or of a function wakes from any thread and gives
+// back every reference (core/src/task/wake.rs, alloc/src/task.rs @834b3b6309a8).
+from std.task.waker import waker, raw_waker, raw_waker_vtable, context;
+import std.task.wake;
+import std.sync.arc;
+import std.sync.atomic;
+import std.thread.thread;
+
+struct counter { hits: atomic_u64 }
+
+impl Wake for counter {
+    def wake(handle: arc<counter>): unit {
+        let _before: u64 = atomic_u64_fetch_add(&arc_get(&handle).hits, 1, memory_ordering.seq_cst());
+    }
+}
+
+def bump(data: *unit, by: int): unit {
+    unsafe { let count: *mutable int = data as *mutable int; *count := *count + by; };
+}
+def cloned(data: *unit): raw_waker { bump(data, 1000); return raw_waker.new(data, table()); }
+def woken(data: *unit): unit { bump(data, 1); }
+def woken_by_ref(data: *unit): unit { bump(data, 10); }
+def dropped(data: *unit): unit { bump(data, 100); }
+def table(): raw_waker_vtable { return raw_waker_vtable.new(cloned, woken, woken_by_ref, dropped); }
+
+def main(): int {
+    let count: mutable int = 0;
+    let at: *mutable int = &mutable count;
+    let data: *unit;
+    unsafe { data := at as *unit; }
+    if (true) {
+        let first: waker = waker.from_raw(raw_waker.new(data, table()));
+        let second: waker = clone(&first);
+        if (!first.will_wake(&second)) { return 1; };
+        if (first.will_wake(&waker.noop())) { return 2; };
+        let cx: context = context.from_waker(&second);
+        cx.waker().wake_by_ref();
+        first.wake();
+    };
+    let seen: int;
+    unsafe { seen := *at; }
+    if (seen != 1111) { return 3; };
+
+    let zero: counter = { hits: atomic_u64_new(0) };
+    let shared: arc<counter> = arc_new(zero);
+    if (true) {
+        let first: waker = waker_from_arc(arc_clone(&shared));
+        if (arc_strong_count(&shared) != 2) { return 4; };
+        let second: waker = clone(&first);
+        if (!first.will_wake(&second)) { return 5; };
+        second.wake_by_ref();
+        second.wake();
+        match spawn(move fn(): unit -> first.wake_by_ref()) with
+        | result.ok(handle) -> { let thread: mutable join_handle = handle; join(&mutable thread); }
+        | result.err(_) -> { return 6; };
+    };
+    if (atomic_u64_load(&arc_get(&shared).hits, memory_ordering.seq_cst()) != 3) { return 7; };
+    if (arc_strong_count(&shared) != 1) { return 8; };
+    return 42;
+}

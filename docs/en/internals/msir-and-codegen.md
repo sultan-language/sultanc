@@ -73,10 +73,10 @@ consumer.
 
 ### Optimization levels
 
-One MSIR optimization pipeline (`compiler/msir/passes/pass_builder_pipelines.sn`) runs on lowered MSIR
+One MSIR optimization pipeline (`compiler/sultanc_msir_transform/src/pass_builder_pipelines.sn`) runs on lowered MSIR
 before the canonical verification, for every request that produces code: `run`, and Native and LLVM
 code generation. `check` optimizes nothing, since compile-time evaluation is the type checker's. Its level is the command's `-O` (`مستوى_تحسين_مسير_من_طلب`,
-`compiler/driver/compiler_driver.sn`); a command without `-O` is `-O0`, so nothing is optimized by
+`compiler/sultanc_interface/src/compiler_driver.sn`); a command without `-O` is `-O0`, so nothing is optimized by
 default:
 
 | `-O` | `مستوى_تحسين_مسير` | Passes |
@@ -87,7 +87,7 @@ default:
 | `-O3` | `عال` | `-O2` with 6 inlining rounds, so deeper chains of small calls are inlined |
 
 LLVM takes the same level for its own `default<On>` pass pipeline and its code generator
-(`compiler/backend/provider/llvm/optimization.sn`, `target.sn`); at `-O0` it runs no pass. The
+(`compiler/sultanc_codegen_llvm/src/back/optimization.sn`, `target.sn`); at `-O0` it runs no pass. The
 Native backend keeps every source variable readable at `-O0` (`متغيرات_كاملة_لمستوى`). The
 compiler builds itself at an explicit `-O2`, so its bytes, the seed and the self-host fixpoint do
 not depend on the default.
@@ -97,7 +97,7 @@ not depend on the default.
 For `check`, `run` and an executable, the functions, globals, static closure environments and `dyn`
 tables the program entry does not reach are erased before the program is first verified, and again
 after the pipeline's inlining above `-O0`
-(`compiler/msir/transformations/interprocedural/global_dead_code_elimination.sn`). It follows LLVM's
+(`compiler/sultanc_msir_transform/src/interprocedural/global_dead_code_elimination.sn`). It follows LLVM's
 GlobalDCE (`llvm/lib/Transforms/IPO/GlobalDCE.cpp`), which LLVM also runs after its inliner
 (`llvm/lib/Passes/PassBuilderPipelines.cpp`). The tables are LLVM's vtables, and a static
 environment is a global the program defines for a closure that captures nothing:
@@ -118,7 +118,7 @@ environment is a global the program defines for a closure that captures nothing:
 
 The test harness becomes the entry before the first erasure, so that the erasure keeps what it runs.
 The target's facts (`size_of`, `align_of`, `field_count`, `constructor_count`) are folded in every
-function before the first erasure (`compiler/driver/target_folding.sn`), so a size the target cannot
+function before the first erasure (`compiler/sultanc_interface/src/session/target_folding.sn`), so a size the target cannot
 answer is reported wherever it is written, reached or not. Objects and shared libraries keep
 everything, as LLVM keeps every definition that is not discardable. Every backend and the
 interpreter then compile everything they receive.
@@ -131,32 +131,32 @@ interpreter then compile everything they receive.
 - **Two spellings, one IR.** `--msir-lang=en` (the default) writes the text in English,
   `--msir-lang=ar` in Arabic: `%2 = add i64 %0, 1` is `%2 = جمع ص64 %0, 1`, `define` is `عرف`,
   `!msir.local` is `!مسير.محلي`. The words are one table, both ways
-  (`compiler/msir/intermediate_representation/assembly_vocabulary.sn`), translated by their
+  (`compiler/sultanc_middle/src/msir/assembly_vocabulary.sn`), translated by their
   dot-separated segments: `iN` is `صN` (SultanC's own name for the type), `tN` is `نN` (a named
   type), numbers stay, strings are data and are never translated, and `llvm`
   keeps its spelling. The writer writes English and the driver respells it; the lexer reads every
   word as its English spelling, so the parser, and everything after it, sees one language. A file
   read and written again in its language gives the same bytes.
 
-- **Types** are MSIR's own (`compiler/msir/intermediate_representation/type.sn`), each held once in
+- **Types** are MSIR's own (`compiler/sultanc_middle/src/msir/type.sn`), each held once in
   the module's type context (`برنامج_مسير.الأنواع`, filled by
-  `compiler/msir/codegen/code_generation_types.sn`): `iN` (signless), `float`, `double`, `ptr`, a
+  `compiler/sultanc_abi/src/layout/code_generation_types.sn`): `iN` (signless), `float`, `double`, `ptr`, a
   record as an identified structure `%t17 = type { i64, ptr }` (a record of core.simd as a vector
   `<4 x float>`), a tuple as a literal structure `{ i64, i1 }`, text, a vector, a slice and
   `&string` as their header `{ ptr, i64, i64 }`, a `dyn` reference as `{ ptr, ptr }`, and an enum,
   an option or a result as its bytes, an array of integers as wide as its alignment (`[2 x i64]`).
   Only a type without a layout (a type parameter, a `dyn` type) is `%t20 = type opaque ; dyn`.
 - **DataLayout.** The module starts with `target datalayout = "e-p:64:64-..."` and
-  `target triple = "..."` (`compiler/msir/intermediate_representation/data_layout.sn`, from the
+  `target triple = "..."` (`compiler/sultanc_middle/src/msir/data_layout.sn`, from the
   target). The DataLayout gives each type's size, alignment and member offsets
   (`حجم_نوع_مسير`, `محاذاة_نوع_مسير`, `تخطيط_بنية_نوع_مسير`, as LLVM's `getTypeAllocSize`,
-  `getABITypeAlign` and `StructLayout`), and they are the ones `compiler/backend/layout` gives: every
+  `getABITypeAlign` and `StructLayout`), and they are the ones `compiler/sultanc_abi/src/layout` gives: every
   scalar aligned to its size, members in order, an enum's tag at 0 and its payload after it. The
   type context keeps each type's size and alignment once its types are known
   (`احفظ_أحجام_أنواع_مسير`).
 - **The consumers read MSIR's layout.** The native selectors (x86-64, AArch64, wasm32), native
   data output and the LLVM provider get every size, alignment and offset from the module's type context and DataLayout
-  (`compiler/msir/codegen/code_generation_layout.sn`: `تخطيط_نوع_مصدر_مسير`,
+  (`compiler/sultanc_abi/src/layout/code_generation_layout.sn`: `تخطيط_نوع_مصدر_مسير`,
   `تخطيط_منشئ_نوع_مصدر_مسير`), through the backend query context, which carries them
   (`سياق_استعلام_اختيار_خلفية`). The kind of layout (a record, a tuple, an enum, a pointer) is the
   Type's; its numbers are MSIR's. Before the switch, the two layouts were compared for every Type of
@@ -164,7 +164,7 @@ interpreter then compile everything they receive.
   x86-64, 9,255 constructor layouts): 0 differences. The LLVM provider builds its LLVM types from
   the MSIR types: `%tN` identified structures for records, literal structures for tuples and
   headers, `[N x iA]` for enums, `<N x T>` for records of core.simd, keeping the layout's bytes
-  should LLVM ever lay one out otherwise. `compiler/backend/layout` stays for the ABI classifiers,
+  should LLVM ever lay one out otherwise. `compiler/sultanc_abi/src/layout` stays for the ABI classifiers,
   object and debug output and compile-time evaluation.
 - **Signedness lives in operations**, never in types: `icmp slt`/`icmp ult` (the predicates are
   `عملية_مقارنة_صحيح`, with `مقارنة_صحيح_موقعة`, `مقارنة_صحيح_بإشارة`, `عكس_مقارنة_صحيح`,
@@ -248,9 +248,9 @@ interpreter then compile everything they receive.
 Lowering writes memory and aggregates as structured operations (a field's or an element's place, a
 record built from its members, an enum built from a constructor and read by tag and payload, a
 vector literal, and the conversions between a reference, a place and a pointer), because the
-ownership check (`compiler/ssf/`) and drop elaboration name which field
+ownership check (`compiler/sultanc_ssf/`) and drop elaboration name which field
 or payload of which local is moved, borrowed or read. Once they ran, the first step of the MSIR
-pipeline, at every level (`compiler/msir/codegen/llvm_form.sn`,
+pipeline, at every level (`compiler/sultanc_msir_transform/src/lowering/llvm_form.sn`,
 `حول_برنامج_إلى_صورة_إل_إل_في_إم_مسير`), rewrites them into the instructions LLVM has, laid out
 by the module's DataLayout (`data_layout.sn`), as an LLVM front end's code generation ends in
 LLVM IR:
@@ -288,7 +288,7 @@ parameter (`&T`, also when read back from the parameter's own slot, which nothin
 store writes) is read where it is in every block, a match on the place `*s` copying nothing: the
 caller holds the borrow for the whole call, so nothing writes the referent (in LLVM's terms, the
 parameter is `noalias readonly`; `معاملات_مراجع_مشتركة_صورة`). An enum is laid out as
-`compiler/backend/layout` lays it out: the tag at 0, as wide as the constructor count needs, the
+`compiler/sultanc_abi/src/layout` lays it out: the tag at 0, as wide as the constructor count needs, the
 payload area at the next offset the payloads' alignment allows, each constructor's payloads laid
 out as a structure's members there (`تخطيط_تعداد_مسير`, `إزاحة_حمولة_تعداد_مسير`). Every offset
 a `getelementptr` names comes from the DataLayout (`إزاحة_عنوان_عنصر_في_نوع_مسير`: a structure's
@@ -303,7 +303,7 @@ its proof is computed from, arithmetic, a terminator), for a constant, and below
 narrow value normalized by its sign (`تحويلات_مزالة_صورة`).
 
 A value keeps a source Type until values are typed by MSIR types, and every address is a pointer
-(`compiler/msir/intermediate_representation/address_type.sn`): an `alloca`, a global's address and a
+(`compiler/sultanc_middle/src/msir/address_type.sn`): an `alloca`, a global's address and a
 `getelementptr` have the Type `*T` of the T they address (MSIR types it `ptr`), and a reference, a
 box or a raw pointer used as an address keeps its own. So a conversion between them has nothing
 left to do and is gone: the pass replaces each use of the converted value with the address, and
@@ -328,13 +328,13 @@ wasm32 selectors and the LLVM provider select `getelementptr` as the base plus t
 offsets and `insertvalue` as the aggregate's bytes plus the member's store, and size an `alloca`
 and a primitive's vector place by what the address holds; on x86-64 an `insertvalue` whose aggregate
 is another `insertvalue` nothing else uses builds in that aggregate's storage (copy code 6,
-`compiler/msir/transformations/scalar/memory_copy_optimizer.sn`). The 128-bit expansion joins a
+`compiler/sultanc_msir_dataflow/src/memory_copy_optimizer.sn`). The 128-bit expansion joins a
 value's words with two `insertvalue`s, and `extractvalue` reads its words.
 
 ### Reading MSIR text
 
 `sultanc foo.msir` (and `sultanc run foo.msir`, `--emit=msir foo.msir`) reads a file `--emit=msir`
-wrote (`compiler/msir/assembly_parser/msir_lexer.sn`, `msir_parser.sn`, as LLVM's LLLexer and
+wrote (`compiler/sultanc_interface/src/msir/msir_lexer.sn`, `msir_parser.sn`, as LLVM's LLLexer and
 LLParser), verifies it as lowering's program is verified, and gives it to the interpreter or to
 code generation. A malformed file stops at `FILE:LINE:COLUMN: error: ...`. What the reader needs
 besides the code is written as metadata:
@@ -370,7 +370,7 @@ place, a conversion, an enum or an aggregate.
 
 ## Verification boundary
 
-The driver applies the boundary once (`compiler/driver/compiler_driver.sn`, `تحقق_برنامج_مسير`
+The driver applies the boundary once (`compiler/sultanc_interface/src/compiler_driver.sn`, `تحقق_برنامج_مسير`
 right after lowering). `check`, the interpreter, and Native and LLVM code generation for objects,
 executables, shared libraries, relocatable objects and target modules all consume only a program
 that the canonical verifier accepted. There is no backend-specific verifier.
@@ -378,18 +378,18 @@ that the canonical verifier accepted. There is no backend-specific verifier.
 Several rules follow from sharing one verifier between consumers.
 
 - A constructor pattern of a single-constructor type emits no tag test
-  (`compiler/msir/codegen/pattern.sn`). The test would be always true, and its failure edge
+  (`compiler/sultanc_msir_build/src/statements/pattern.sn`). The test would be always true, and its failure edge
   targets the arm body itself for an irrefutable arm, so payload bindings would not dominate
   their uses.
 - A raw kernel call without an attested operation contract is valid but untrusted MSIR. Compiled
   code executes it as written and the interpreter refuses it at the call. Only a contracted call
   must carry exactly one proven memory descriptor per pointer operand
-  (`compiler/msir/intermediate_representation/verifier.sn`), so programs that build `execve` argv and envp arrays verify.
+  (`compiler/sultanc_msir_transform/src/validate/verifier.sn`), so programs that build `execve` argv and envp arrays verify.
 - No compiler primitive exposes facts of the compiling toolchain. The libLLVM that the running
-  compiler uses is discovered by the LLVM provider (`compiler/backend/provider/llvm/toolchain.sn`)
+  compiler uses is discovered by the LLVM provider (`compiler/sultanc_codegen_llvm/src/back/toolchain.sn`)
   and recorded by the driver in the link plan together with the compiler's registered host
   target. The link applies it only to outputs for that host target
-  (`compiler/link/dependency/llvm.sn`).
+  (`compiler/sultanc_link/src/dependency/llvm.sn`).
 - Which functions an output defines is decided in MSIR, before any backend: the program of an
   executable holds only what its entry and roots reach (Global dead code elimination, above);
   objects, shared libraries, relocatable objects and target modules keep everything.
@@ -422,11 +422,11 @@ identity is represented in Mach-O, ELF or WebAssembly.
 An immutable top-level value built by an enum constructor (`let c: Color = Color.Red();`,
 `let s: Shape = Shape.Circle(2);`, `let o: option int = option.some(3);`) has no MSIR constant, since
 MSIR has no tagged constant. Lowering evaluates it once into a tagged value of constants
-(`ثابت_موسوم_خفض`, `compiler/msir/codegen/expression_constant.sn`: the constructor's ordinal, the
+(`ثابت_موسوم_خفض`, `compiler/sultanc_msir_build/src/expressions/expression_constant.sn`: the constructor's ordinal, the
 value's Type, and each payload as a number, boolean, character, text, null pointer or nested
 constructor value), and every read builds the value where it is read with the instructions of the
 constructor call itself: its payload constants, then the tagged construction
-(`compiler/msir/codegen/expression.sn`, `اخفض_ثابتا_موسوما_إلى_مسير`). A read used as a place gets
+(`compiler/sultanc_msir_build/src/expressions/expression.sn`, `اخفض_ثابتا_موسوما_إلى_مسير`). A read used as a place gets
 a temporary place, as a scalar constant does. Finalized MSIR thus holds only ordinary instructions,
 which the native backends, the LLVM provider, the wasm backend and the interpreter already handle;
 no consumer reads a tagged global. A value that names another such value declared before it copies
@@ -439,23 +439,23 @@ argument is no such constant (a call, a vector) are `SULTANC-COMPTIME-NON-CONSTA
 A `dyn` value (`&dyn Tr`, `&mutable dyn Tr`, `box dyn Tr`; [Traits](../reference/traits.md#dynamic-dispatch))
 is two pointer words: word 0 is the address of the value (for a box, the box), word 1 the address of the
 table of the value's type for the trait reference. The program keeps its tables
-(`برنامج_مسير.جداول_السمات`, `جدول_سمة_مسير` in `compiler/msir/intermediate_representation/module.sn`), one per trait reference
+(`برنامج_مسير.جداول_السمات`, `جدول_سمة_مسير` in `compiler/sultanc_middle/src/msir/module.sn`), one per trait reference
 (the trait, its type arguments, then the associated types the `dyn` type gives) and concrete type, each
 made the first time lowering converts a value to such a `dyn` type (`جدول_سمة_للخفض`,
-`compiler/msir/codegen/expression.sn`). A table is read-only data of pointer-sized words:
+`compiler/sultanc_msir_build/src/expressions/expression.sn`). A table is read-only data of pointer-sized words:
 
 | Word | Holds |
 |---|---|
 | 0 | the drop function: the drop glue of `box C`, which drops the value and frees the box |
 | 1 | the size of `C` in bytes |
 | 2 | the alignment of `C` in bytes |
-| 3 and on | one function per method of the trait's dynamic interface, in its order: the supertraits first (the most distant first), each trait's methods in declaration order, every method stated `where Self: Sized` left out (`compiler/frontend/types/dynamic_dispatch.sn`) |
+| 3 and on | one function per method of the trait's dynamic interface, in its order: the supertraits first (the most distant first), each trait's methods in declaration order, every method stated `where Self: Sized` left out (`compiler/sultanc_trait_selection/src/solver/dynamic_dispatch.sn`) |
 
 Each method word holds the function a call of the method at `Self` := `C` stands for: the impl's method,
 or the trait's default body instantiated at `C`. The type checker records those calls where the value is
 made, so the instantiation of templates makes each one, and lowering fills the words once every instance
-is lowered (`املأ_جداول_السمات_مسير`, `compiler/msir/codegen/module_builder.sn`); the ownership glue fills word 0
-(`compiler/msir/codegen/ownership_glue.sn`). The tables are data objects named as globals after the static
+is lowered (`املأ_جداول_السمات_مسير`, `compiler/sultanc_interface/src/msir/module_builder.sn`); the ownership glue fills word 0
+(`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`). The tables are data objects named as globals after the static
 closure environments (`معرف_عام_جدول_سمة_مسير`), and the consumer keeps every function a table holds.
 
 Two MSIR forms use them. `بناء_مرجع_ديناميكي` (`dyn %data, table N` in MSIR text) builds a `dyn` value from
@@ -484,7 +484,7 @@ An upcast (`&dyn Sub` as `&dyn Super`, [Traits](../reference/traits.md#upcasting
 `Super` for the value's type, which only the value's table knows. The program records each upcast it
 makes (`برنامج_مسير.طلبات_الرفع_الديناميكي`, `طلب_رفع_ديناميكي_مسير`): the source's trait reference as a
 table keys it and the target type. Each table of that reference holds, after its methods, one function per
-such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `compiler/msir/codegen/expression.sn`). The
+such upcast, in their order (`مدخل_رفع_ديناميكي_للخفض`, `compiler/sultanc_msir_build/src/expressions/expression.sn`). The
 function takes the data as `&T`, `&mutable T` or `box T` and returns `dyn %0, table N` with the target's
 table for `T` (`ابن_دالة_رفع_ديناميكي_مسير`), so the conversion is `call table %v[E] (%data)` and every backend
 and interpreter runs it as a method call; the tables of `Super` it names are made while the tables are
@@ -496,7 +496,7 @@ trait reference.
 
 A `match` whose arms are constructor patterns of the scrutinee's type, with or without payload
 patterns and optionally ending in one irrefutable arm, lowers to one multiway branch on the
-constructor tag (`compiler/msir/codegen/statement.sn`), before any sub-pattern is
+constructor tag (`compiler/sultanc_msir_build/src/statements/statement.sn`), before any sub-pattern is
 tested. The branch enters the first arm of each tag. A failing payload test
 continues with the next arm of the same tag and then with the final irrefutable arm or a trap.
 Other matches keep ordered tests, and so does any match with a guarded arm (a guard can fail
@@ -504,11 +504,11 @@ after its pattern matched).
 
 An or-pattern whose alternatives bind names lowers each alternative's test in turn; the matched
 alternative branches to one join block with the values it bound, its position, and the positions
-of the or-patterns inside it, as block arguments (`compiler/msir/codegen/pattern.sn`,
+of the or-patterns inside it, as block arguments (`compiler/sultanc_msir_build/src/statements/pattern.sn`,
 `اخفض_بدائل_رابطة_إلى_مسير`). The arm's drops branch on a position to destroy the unbound parts of
 the alternative that matched. A vector or slice pattern is one length test, then one indexed read
 per element, with no bounds check (the length test proves it). Its `rest name` is one subslice
-operation (as is a slice expression `v[a..b]`, after its bounds checks), `مقطع_تسلسل(source, start, length)` (`compiler/msir/intermediate_representation/module.sn`): a slice of the
+operation (as is a slice expression `v[a..b]`, after its bounds checks), `مقطع_تسلسل(source, start, length)` (`compiler/sultanc_middle/src/msir/module.sn`): a slice of the
 source's elements from `start` on, with the slice representation and no copy. The native selectors
 and the LLVM and wasm32 providers build a new header in a frame slot of the result (data = the
 address of element `start`, length = capacity = `length`); the verifier requires a vector or slice
@@ -524,7 +524,7 @@ its own block, with the bindings placed as views; its false edge goes to the nex
 Each consumer handles the multiway branch its own way.
 
 - Native x86-64 and ARM64 share one jump-table policy
-  (`compiler/backend/codegen/selection_contract.sn`), taken from LLVM's switch lowering: at least
+  (`compiler/sultanc_codegen_ssa/src/selection/selection_contract.sn`), taken from LLVM's switch lowering: at least
   4 cases, `cases * 100 >= range * 10`, an unsigned 32-bit selector, edges without block arguments,
   and a table indexed by `selector - lowest case` with an unsigned bounds check. Each architecture
   only encodes the plan; ARM64 compares through W17 when the last index exceeds the 12-bit CMP
@@ -538,7 +538,7 @@ Each consumer handles the multiway branch its own way.
 - LLVM receives an LLVM `switch` and applies its own target lowering.
 - The interpreter's assembler gives a switch whose tags are dense (the same density rule) a table
   indexed by the tag, and compares any other switch's cases in order
-  (`compiler/interpreter/code/assembler.sn`).
+  (`compiler/sultanc_interpreter/src/code/assembler.sn`).
 
 ### Member reads through places
 
@@ -549,7 +549,7 @@ place ([Ownership Analysis](ownership-analysis.md), "Source locals in initial MS
 only whole so far is not such storage. The read goes through any chain of record
 field and vector element projections (`x.a.b`, `v[i].f`, `(*r).f`) as `مكان_حقل` or `مكان_فهرس`
 followed by one `تحميل` of the member (`جذر_مكان_قراءة_للخفض`,
-`compiler/msir/codegen/expression.sn`), a read through a place projection. Loading the
+`compiler/sultanc_msir_build/src/expressions/expression.sn`), a read through a place projection. Loading the
 whole root and extracting the member would make every backend copy the whole aggregate and the
 interpreter copy its member list. A local read only whole keeps the whole load and the extraction:
 promotion replaces the load by the stored value, and the extraction addresses the member in the
@@ -566,7 +566,7 @@ and the LLVM form the interpreter runs turns it into a byte address.
 ### Scalar promotion
 
 Lowering keeps every local in a place (`cleanup.sn`, `ثبّت_محلي_خفض`), so each use of a local is a
-load and each assignment a store. One pass, `compiler/msir/transformations/utilities/promote_memory_to_register.sn`
+load and each assignment a store. One pass, `compiler/sultanc_msir_transform/src/utilities/promote_memory_to_register.sn`
 (`رقّ_محليات_برنامج_مسير`), the first of the optimization pipeline, promotes those places to SSA
 values (Cytron et al., TOPLAS 1991). At -O0 no pass runs and every local stays in its frame slot.
 A local of any other Type is promoted when it is stored once, before every load of it: each load
@@ -585,7 +585,7 @@ are bound to the stored values and the added parameters, so both backends still 
 A place whose address is taken, a member place, an aggregate stored more than once, or a place in
 a function whose entry block has predecessors keeps its storage. The verifier then checks the promoted program like any
 other. Renumbering lookups answer a dense map (entry i maps value i) by index
-(`msir/transformations/utilities/value_mapper.sn`), so the pass stays linear per function.
+(`sultanc_msir_transform/src/utilities/value_mapper.sn`), so the pass stays linear per function.
 
 ### Float primitives
 
@@ -612,7 +612,7 @@ WebAssembly), and fused multiply-add on AArch64, RISC-V, POWER, z/Architecture a
 (`يدعم_عملية_عائمة_للهدف`, `runtime_primitive_query_context.sn`). On the other targets std.math
 uses exact bit-level forms, so LLVM never emits a libm call such as `floor` or `fma` that SultanC
 executables do not link. Compile-time evaluation computes every operation on the raw bits
-(`compiler/interpreter/instructions/float_software.sn`): fdlibm's bit-by-bit square root, integral
+(`compiler/sultanc_apfloat/src/float_software.sn`): fdlibm's bit-by-bit square root, integral
 rounding by masking the fraction, IEEE minimum and maximum, and SoftFloat's mulAdd for fma, which
 give the hardware's bits. The interpreter computes the same way what IEEE 754 does not make one
 instruction ([Interpreter](interpreter.md)). The verifier checks a float primitive's result against its first
@@ -631,10 +631,10 @@ sequences copy the value to an encoder scratch register first (R11, X16) and wri
 ### Division and remainder by a constant
 
 When the divisor of a division or remainder is an MSIR integer constant (`ثابت_صحيح_لقيمة_مسير`,
-`msir/intermediate_representation/module.sn`), the x86-64 and ARM64 selectors emit a multiply instead of DIV, UDIV or SDIV.
+`sultanc_middle/src/msir/module.sn`), the x86-64 and ARM64 selectors emit a multiply instead of DIV, UDIV or SDIV.
 The plans follow LLVM's `UnsignedDivisionByConstantInfo` and `SignedDivisionByConstantInfo`
 (Hacker's Delight, 2nd ed., chapter 10; Granlund and Montgomery, PLDI 1994) and are computed in
-`compiler/backend/codegen/division_by_constant.sn`:
+`compiler/sultanc_codegen_ssa/src/selection/division_by_constant.sn`:
 
 - unsigned values use `mulhu(x >> pre, magic)`, with the add-and-shift form when the magic needs
   65 bits;
@@ -676,7 +676,7 @@ operation in its memory-range proofs. 128-bit operations keep the longhand test.
 block before the operation, ends the first half (K) in a test of the operands and a branch to a
 cold block that calls std's report and traps, and leaves the checked operation itself at the head
 of the continuation (C). The test is exact, so it is the same fact the machine computes with the
-operation itself: `compiler/msir/intermediate_representation/intrinsics.sn` (`حسابات_بمخرج_تجاوز_مسير_في`) recognizes
+operation itself: `compiler/sultanc_middle/src/msir/intrinsics.sn` (`حسابات_بمخرج_تجاوز_مسير_في`) recognizes
 it, once for every consumer, and names K, C, the report block, the blocks only the test runs (a
 multiply's slow path) and the values only it reads.
 
@@ -710,7 +710,7 @@ the object checks in `tests/runner/suites/objects.sn` (`تحقق_أنماط_ال
 
 ### Integer strength reduction
 
-`compiler/msir/transformations/instruction_combining/instruction_combining_multiply_divide_remainder.sn` runs in the optimization pipeline (every level but -O0), so the
+`compiler/sultanc_msir_transform/src/instruction_combining/instruction_combining_multiply_divide_remainder.sn` runs in the optimization pipeline (every level but -O0), so the
 native backends, LLVM and the interpreter receive its forms:
 
 - `x %u 2^k` is `x & (2^k - 1)`;
@@ -731,7 +731,7 @@ AArch64 bit test).
 
 ### Range-based check removal
 
-`compiler/msir/transformations/scalar/correlated_value_propagation.sn` runs right after strength reduction (every level but -O0). It
+`compiler/sultanc_msir_transform/src/scalar/correlated_value_propagation.sn` runs right after strength reduction (every level but -O0). It
 proves, from the ranges of its operands, that a checked add, subtract or multiply with an overflow
 exit (above, in either form) cannot overflow, and then makes K branch to C and C's operation the
 wrapping one (the intrinsic and its bit go); flow simplification then drops the test and the report
@@ -760,7 +760,7 @@ reports).
 
 ### Tail-call elimination
 
-`compiler/msir/transformations/scalar/tail_call_elimination.sn` runs after value numbering (every
+`compiler/sultanc_msir_transform/src/scalar/tail_call_elimination.sn` runs after value numbering (every
 level but -O0), as LLVM's TailRecursionElimination: a call of the function itself that ends its
 block, whose result (or nothing) the block returns, becomes a jump back to the function's start. The
 function's code moves to a new block right after the entry, whose parameters take the place of the
@@ -769,17 +769,19 @@ each such call with its arguments. The loop it makes is then rotated and hoisted
 other. As LLVM marks a call a tail call only when no stack slot of the caller reaches it, a function
 with a stack slot is left alone, and so is a call whose result feeds anything but the return
 (`n * f(n - 1)`, LLVM's accumulator case). A parameter of a structure or array type (a slice, a
-tuple, a record, an enum) becomes an aggregate block parameter. The interpreter and the native
-backends hold an aggregate by the address of its storage, which the instruction that made it writes
+tuple, a record, an enum) becomes an aggregate block parameter. The interpreter and every
+backend hold an aggregate by the address of its storage, which the instruction that made it writes
 again on the next iteration, so, as LLVM's code generator gives a PHI its own storage, an aggregate
-block parameter has storage of its own and receives its argument's bytes: the interpreter and the
-WebAssembly backend copy them on the edge, x86-64 and ARM64 at the block's start, each through a
-temporary slot when the block has more than one aggregate parameter. The tests are
+block parameter has storage of its own and receives its argument's bytes: the interpreter, the
+WebAssembly backend and the LLVM provider copy them on the edge (in LLVM IR, a block of the edge's own
+after a conditional branch), x86-64 and ARM64 at the block's start, each through a temporary slot when
+the block has more than one aggregate parameter. The tests are
+`tests/*/language/optimization/tail_call_aggregates.sn`,
 `tests/*/language/optimization/tail_call_loop.sn` and `tests/*/language/patterns/rest_patterns.sn`.
 
 ### Dead allocation removal
 
-`compiler/msir/transformations/scalar/dead_allocation_elimination.sn` runs after tail-call
+`compiler/sultanc_msir_transform/src/scalar/dead_allocation_elimination.sn` runs after tail-call
 elimination (every level but -O0). A box whose address is only loaded whole, offset to a field of a
 structure (`getelementptr %T, ptr %b, 0, k`) that is only loaded, and released, is its value: each
 whole load is the boxed value, each field load reads that member (`extractvalue`), and the
@@ -791,7 +793,7 @@ takes its address, or a drop that takes the box keeps the allocation. The test i
 
 ### Loop rotation
 
-`compiler/msir/transformations/scalar/loop_rotation.sn` runs after range-based check removal (every
+`compiler/sultanc_msir_transform/src/scalar/loop_rotation.sn` runs after range-based check removal (every
 level but -O0), as LLVM's LoopRotate: a loop whose header H tests and leaves, re-entered from one
 latch that only jumps back, gets H's instructions copied into its preheader, which then branches as
 H does (a loop entered by more than one edge, or by a branch, first gets a preheader of its own, as
@@ -816,7 +818,7 @@ repeat until none appears, as SimplifyCFG iterates to a fixed point; nested loop
 
 ### Block placement
 
-`compiler/msir/transformations/scalar/block_placement.sn` runs last (every level but -O0) and lays
+`compiler/sultanc_msir_transform/src/scalar/block_placement.sn` runs last (every level but -O0) and lays
 out each function's exits after its other blocks. An exit is a block that ends in a trap (a failed
 check's report, a panic) or whose every successor is an exit: the path it starts can only stop the
 program. This follows LLVM, whose branch probabilities give a path ending in `unreachable` no weight
@@ -837,7 +839,7 @@ jumps over an unrelated block on every iteration.
 
 ### Alias analysis
 
-`compiler/msir/analysis/alias_analysis.sn` answers whether an operation may write the memory an
+`compiler/sultanc_msir_dataflow/src/alias_analysis.sn` answers whether an operation may write the memory an
 address names (`عملية_قد_تكتب_عند_مسير`), for the passes that reuse a load or move one. It needs no
 fact of its own in MSIR; it reads two kinds.
 
@@ -872,7 +874,7 @@ address read from it (the vector's elements) is memory read from memory.
 
 ### Global value numbering
 
-`compiler/msir/transformations/scalar/global_value_numbering.sn` runs after block threading (every
+`compiler/sultanc_msir_transform/src/scalar/global_value_numbering.sn` runs after block threading (every
 level but -O0), as LLVM's GVN: a value computed again in a dominated position is the earlier one. A
 walk of the dominator tree keeps two scoped tables. Pure values (the integer operations, conversions
 and field reads of the common-subexpression pass, float operations, element and field addresses, and
@@ -891,7 +893,7 @@ instead of once per element. The test is `tests/*/language/optimization/value_nu
 
 ### Loop-invariant code motion
 
-`compiler/msir/transformations/scalar/loop_invariant_code_motion.sn` runs after loop rotation (every
+`compiler/sultanc_msir_transform/src/scalar/loop_invariant_code_motion.sn` runs after loop rotation (every
 level but -O0), as LLVM's LICM: an instruction of a loop whose operands the loop does not change, and
 that may run wherever the loop is entered, moves to the loop's preheader and runs once. A loop is a
 header with one back edge; one without a preheader (a block outside it that only jumps to the
@@ -916,7 +918,7 @@ test is `tests/*/language/optimization/loop_invariant_motion.sn`.
 
 ### Trivial loop unswitching
 
-`compiler/msir/transformations/scalar/simple_loop_unswitch.sn` runs after loop-invariant code motion
+`compiler/sultanc_msir_transform/src/scalar/simple_loop_unswitch.sn` runs after loop-invariant code motion
 (every level but -O0), as LLVM's SimpleLoopUnswitch does its trivial unswitching
 (unswitchAllTrivialConditions, unswitchTrivialBranch): a branch on what the loop does not change,
 that leaves the loop on one side, is taken once where the loop is entered. The preheader branches
@@ -939,7 +941,7 @@ iteration: 9% fewer instructions, 0.0128 s to 0.0108 s. The test is
 
 ### Index checks the dominating branches prove
 
-`compiler/msir/transformations/scalar/prove_index_checks.sn` runs right after range-based check
+`compiler/sultanc_msir_transform/src/scalar/prove_index_checks.sn` runs right after range-based check
 removal and before loop rotation (every level but -O0), as LLVM's ConstraintElimination removes a
 condition its dominating conditions imply. An index check is `index <u length` whose false edge leads
 only to an exit (block placement, above). It holds where a dominating edge (D -> T, T entered only from
@@ -963,7 +965,7 @@ take either, so copying loops for it would add code without removing those check
 
 ### Dead-store elimination
 
-`compiler/msir/transformations/scalar/dead_store_elimination.sn` runs after loop-invariant code motion
+`compiler/sultanc_msir_transform/src/scalar/dead_store_elimination.sn` runs after loop-invariant code motion
 and the value numbering that follows it (every level but -O0), as LLVM's DSE: a store nothing can read
 goes. A store to a private frame slot (its address does not escape) that nothing in the function reads,
 no load through it and no call given it, goes; value numbering forwards stored values to the loads that
@@ -977,7 +979,7 @@ unused goes with them. The test is `tests/*/language/optimization/dead_stores.sn
 
 ### If-conversion
 
-`compiler/msir/transformations/scalar/if_conversion.sn` runs after dead-store elimination, once the
+`compiler/sultanc_msir_transform/src/scalar/if_conversion.sn` runs after dead-store elimination, once the
 loop passes have read the branches (every level but -O0). A conditional branch whose two ways meet at
 one block, each way either straight there or through a block of its own (no parameters, entered only
 from the branch, at most 2 instructions that neither trap nor have an effect, then a jump on),
@@ -998,7 +1000,7 @@ before it and none on the back edge. The test is
 
 ### Scalar replacement of aggregates and what follows it
 
-`compiler/msir/transformations/scalar/scalar_replacement_of_aggregates.sn` runs after flow
+`compiler/sultanc_msir_transform/src/scalar/scalar_replacement_of_aggregates.sn` runs after flow
 simplification and before the second promotion (every level but -O0), as LLVM's SROA splits an
 alloca into one alloca per slice so that mem2reg makes each slice a value. A frame slot no source
 variable names (an expression's temporary, the slot `pop` writes its optional into) is split when
@@ -1008,7 +1010,7 @@ have one type, no two slices overlap, every slice holds an integer, a float or a
 pointer type to it already exists. The promotion then makes the slices values. A slot loaded or
 stored whole, whose address escapes or that a debug variable is bound to keeps its storage.
 
-What the promotion made values is then cleaned up in `compiler/msir/transformations/scalar/block_threading.sn`, for
+What the promotion made values is then cleaned up in `compiler/sultanc_msir_transform/src/scalar/block_threading.sn`, for
 the functions the split or the promotion changed:
 
 - repeated expressions go (EarlyCSE);
@@ -1032,7 +1034,7 @@ test is `tests/*/language/optimization/enum_slots.sn`.
 ### Stack coloring for Native frames
 
 Frame slots of the entry block (static slots) whose lifetimes never meet share one slot
-(`msir/transformations/scalar/stack_coloring.sn`, `لون_مواضع_برنامج_مسير`), as LLVM's
+(`sultanc_msir_transform/src/scalar/stack_coloring.sn`, `لون_مواضع_برنامج_مسير`), as LLVM's
 StackColoring merges allocas whose live ranges do not overlap. The driver runs it after the whole
 pipeline and only for the Native backend (LLVM colors its own frames). LLVM takes a slot's lifetime
 from its lifetime markers; MSIR has none, so a slot qualifies only when every use of its address is
@@ -1054,8 +1056,8 @@ origin was stored and loaded.
 
 ### 128-bit integers on words
 
-`compiler/msir/transformations/scalar/expand_wide_integers.sn` runs on the verified program the driver hands to a consumer
-(`مدى_تفكيك_عريض_لطلب`, `compiler/driver/compiler_driver.sn`), whose changed functions are verified again. For
+`compiler/sultanc_msir_transform/src/scalar/expand_wide_integers.sn` runs on the verified program the driver hands to a consumer
+(`مدى_تفكيك_عريض_لطلب`, `compiler/sultanc_interface/src/compiler_driver.sn`), whose changed functions are verified again. For
 the native backends and `sultanc run` it expands every 128-bit operation into operations on 64-bit words. A
 128-bit value is the aggregate of its two words (`تجميع`, the low word first, read back with `استخراج_حقل`),
 which the selectors hold by address as they hold a 16-byte record and pass in the ABI's register pair. Add and
@@ -1064,10 +1066,10 @@ and comparisons are two-word sequences; the 128-bit parameters of every block bu
 words. Division and remainder call `sultanc.udivmod128`, an MSIR function the pass adds once to the program (a
 64-bit fast path, else a restoring loop from the dividend's highest bit), with the signs applied around it; float
 conversions go through `f64` with explicit rounding. For the LLVM backend the pass expands only what LLVM would
-lower to compiler-rt calls, which no SultanC link provides (the reason `compiler/backend/provider/llvm/wide_division.sn`
+lower to compiler-rt calls, which no SultanC link provides (the reason `compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`
 exists): the multiply on 32-bit targets, the checked multiply, division and remainder, and float conversions; LLVM
 keeps `i128` for the rest. `check` and `--emit=msir` expand nothing, and compile-time evaluation computes on 128-bit
-values directly (`compiler/frontend/types/compile_time/operators.sn`).
+values directly (`compiler/sultanc_const_eval/src/operators.sn`).
 
 ### AArch64 selected-code simplification and branch layout
 
@@ -1104,7 +1106,7 @@ B.cond, CBZ/CBNZ and the bit test.
 
 Above -O0, the last step of selected-code simplification on x86-64 and on ARM64 duplicates a block
 that ends in a jump table into each predecessor that leaves by one unconditional jump to it
-(`backend/codegen/tail_duplication.sn`). It follows LLVM's `TailDuplicator`
+(`sultanc_codegen_ssa/src/emit/tail_duplication.sn`). It follows LLVM's `TailDuplicator`
 (`llvm/lib/CodeGen/TailDuplicator.cpp`):
 
 - the block has at most 20 instructions (`tail-dup-indirect-size` in
@@ -1184,7 +1186,7 @@ Q and D pairs and `stp x19, x20`, and for the absence of two consecutive `add #4
 ### Call lowering
 
 The x86-64 selector lowers a call the way LLVM's `X86TargetLowering::LowerCall` does
-(`ألحق_نداء_مخفض_إكس`, `compiler/backend/architectures/x86_64/selector.sn`); the encoder then
+(`ألحق_نداء_مخفض_إكس`, `compiler/sultanc_codegen_native/src/x86_64/selector.sn`); the encoder then
 emits only the CALL (or SYSCALL). In order:
 
 - stack arguments are stored into the outgoing area at the bottom of the frame, addressed from a
@@ -1217,7 +1219,7 @@ number and result share RAX (`مقاطع_ثابتة_تتقاطع`, `register_all
 never such a definition.
 
 The ARM64 selector lowers a call the same way, as LLVM's `AArch64TargetLowering::LowerCall` does
-(`ألحق_نداء_مخفض_ذراع`, `compiler/backend/architectures/arm64/selector.sn`): carriers fixed in
+(`ألحق_نداء_مخفض_ذراع`, `compiler/sultanc_codegen_native/src/arm64/selector.sn`): carriers fixed in
 X0..X7 and V0..V7, the aggregate result's address in X8, the closure in X14; an integer narrower
 than 32 bits extended first (the SExt or ZExt of its `CCValAssign`), and a narrow integer result
 taken extended; an aggregate's register parts loaded at their offsets (an HFA's elements, else its
@@ -1234,7 +1236,7 @@ reserves the largest outgoing area at its bottom (`المنطقة_الصادرة
 For x86-64 and ARM64 the driver lowers boxes, appends, reserves, extends and closure environments
 to plain MSIR right before instruction
 selection, as LLVM's PreISelIntrinsicLowering turns intrinsics into calls
-(`اخفض_بدائيات_قبل_الاختيار_مسير`, `compiler/msir/codegen/pre_selection_intrinsic_lowering.sn`), so
+(`اخفض_بدائيات_قبل_الاختيار_مسير`, `compiler/sultanc_msir_transform/src/lowering/pre_selection_intrinsic_lowering.sn`), so
 no selected instruction hides a call:
 
 - a box is a call of std's allocation function (MSIR's bound provider), a trap when it returns
@@ -1278,13 +1280,13 @@ a lowering for it is in LLVM.
 
 ### Register allocation and vector length reads
 
-When no register is free, the linear-scan allocator (`compiler/backend/codegen/register_allocator.sn`,
+When no register is free, the linear-scan allocator (`compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn`,
 `خصص_السجلات_مع_انسكاب`) spills whichever of the new interval and the active, unfixed, unbound
 intervals it could take over ends last (Poletto and Sarkar, TOPLAS 1999). A short-lived value
 therefore does not go to the stack while a long-lived one holds the register.
 
 An instruction fact carries early clobbers (`السجلات_المفسدة_المبكرة`,
-`compiler/backend/codegen/allocation_contract.sn`) besides its clobbers: registers its sequence may
+`compiler/sultanc_codegen_ssa/src/register_allocation/allocation_contract.sn`) besides its clobbers: registers its sequence may
 write before it has read its operands. A clobber only keeps out a value live across the
 instruction; an early clobber also keeps out every value the instruction uses or defines
 (`liveness.sn` adds both to the values' intervals). This is LLVM's `@earlyclobber`, and the
@@ -1413,7 +1415,7 @@ LLVM:
 - an edge that leaves a loop and passes a constant to the block after it (`let count = 0;` after a
   `while`, promoted to a block parameter) gets a block of its own, which only branches on with the
   same arguments, so the constant is materialized once on the way out and not on every iteration
-  (`compiler/msir/transformations/utilities/break_critical_edges.sn`, after the longhand overflow
+  (`compiler/sultanc_msir_transform/src/utilities/break_critical_edges.sn`, after the longhand overflow
   checks, for the consumers that select natively; LLVM's PHI elimination splits such an edge
   itself, `SplitPHIEdges`);
 - on x86-64 and AArch64 a constant materialization that nothing later in its block reads, before
@@ -1478,7 +1480,7 @@ branches and jump threading belong to each encoder: `شفّر_فرع_مخطط_ذ
 `شفّر_فرع_مخطط_إكس` on x86-64, so a conditional branch whose edges carry no moves is never
 followed by a jump to the block laid out next. Coalesced edge moves make more edges move-free.
 
-Both encoders then align code as LLVM does (`compiler/backend/codegen/code_alignment.sn`): a
+Both encoders then align code as LLVM does (`compiler/sultanc_codegen_ssa/src/emit/code_alignment.sn`): a
 function starts at the target's preferred function alignment, and a block of a natural loop whose
 layout predecessor does not branch to it, or enters the loop from outside, starts at the preferred
 loop alignment after no-op padding (LLVM's `alignMachineBlocks`). Without block frequencies an edge
@@ -1494,7 +1496,7 @@ and 0.21 seconds before, by where its loop header fell).
 
 A bounds check loads the whole vector to take its length. When that load has no other use and the
 length call follows it, the native selectors read the length through the place
-(`تحميلات_للطول_فقط_مسير`, `compiler/msir/intermediate_representation/user.sn`) instead of copying the whole header to
+(`تحميلات_للطول_فقط_مسير`, `compiler/sultanc_middle/src/msir/user.sn`) instead of copying the whole header to
 the stack first.
 
 ### The float register classes
@@ -1502,7 +1504,7 @@ the stack first.
 #### x86-64
 
 The x86-64 allocation problem has two register classes
-(`compiler/backend/architectures/x86_64/allocation_constraints.sn`): the general registers and the
+(`compiler/sultanc_codegen_native/src/x86_64/allocation_constraints.sn`): the general registers and the
 float class, XMM8-XMM15 (physical registers 24..31; XMMn is 16 + n). `صنف_سجلات_عائمة_دالة_إكس`
 puts a virtual register in the float class when a 64-bit float operation names it (arithmetic, a
 compare's operands, a conversion's float side), or a register move or an edge move joins it to one
@@ -1532,14 +1534,14 @@ general one, which every such position also takes. DWARF numbers XMM0-XMM15 17..
 #### ARM64
 
 The ARM64 allocation problem has the same two classes
-(`compiler/backend/architectures/arm64/allocation_constraints.sn`): the float class is V18-V31
+(`compiler/sultanc_codegen_native/src/arm64/allocation_constraints.sn`): the float class is V18-V31
 (physical registers 50..63; Vn is 32 + n, and a value in one is a 64-bit float in its D view).
 AAPCS64 and Apple's arm64 ABI pass float arguments and results in V0..V7 and preserve only the low
 halves of V8..V15; the encoder stages float operations in D0..D2 and copies memory through V16/V17.
 V18..V31 are temporaries no call preserves, so every call clobbers the class, and a float live
 across a call is spilled around it, as on x86-64. `صنف_سجلات_عائمة_دالة_ذراع` marks the registers
 the way x86-64 does, through the inference both targets share (`صنف_سجلات_عائمة_تخصيص`,
-`compiler/backend/codegen/allocation_contract.sn`): a 64-bit float operation (arithmetic, FMADD, a
+`compiler/sultanc_codegen_ssa/src/register_allocation/allocation_contract.sn`): a 64-bit float operation (arithmetic, FMADD, a
 compare's operands, a conversion's float side) prefers the class, register and edge moves join
 registers, and a register any of whose instructions cannot take a V register stays general. Those
 instructions are the float operations, register moves, constants (MOVI for +0.0, otherwise the
@@ -1601,7 +1603,7 @@ SultanC keeps its own internal ABI for calls between SultanC functions, std and 
 delegated targets). On the native targets that identity is the platform's register convention
 (AAPCS64-Darwin, SysV AMD64), the machine-level realization of SultanC's calling contract on that
 architecture. Only declared external functions cross a foreign boundary. They are resolved by
-`حل_خطة_واجهة_دالة_خارجية_للهدف` in `compiler/backend/target/target_abi_resolution.sn` and used by
+`حل_خطة_واجهة_دالة_خارجية_للهدف` in `compiler/sultanc_abi/src/queries/target_abi_resolution.sn` and used by
 Native and LLVM alike for external declarations, calls and WebAssembly imports.
 
 Each foreign classifier file documents the specification it implements and the mature
@@ -1626,7 +1628,7 @@ A plan entry carries the register positions, the register part shapes of a value
 registers (`شكل_جزء_واجهة`: offset, size, integer or floating class), the extension of narrow
 integers, whether the parts form one consecutive block, and whether an indirect argument points to
 a caller-owned copy (always true at the foreign boundary). The LLVM provider spells these in IR in
-one place (`compiler/backend/provider/llvm/abi_parts.sn`): float, double and iN parts, `[N x T]`
+one place (`compiler/sultanc_codegen_llvm/src/lowering/abi_parts.sn`): float, double and iN parts, `[N x T]`
 blocks, `zeroext` and `signext`, and copies for indirect arguments. The native backends read the
 register positions and keep narrow integers normalized to their type in full registers, which meets
 the extension requirement. The target owner also supplies the code-generation baseline that a
@@ -1646,21 +1648,21 @@ structures by address, as LLVM's `CreateStackObject` and memcpy), so a foreign c
 
 Release (`release`) of an affine box lowers in every backend to an ordinary call of the std release
 provider bound by MSIR (`مزودات_تخصيص_الذاكرة.التحرير`), shared through `نداء_تحرير_مكيف_للهدف` in
-`compiler/backend/target/runtime_primitive_query_context.sn`. Releases of other owned values, that
+`compiler/sultanc_abi/src/queries/runtime_primitive_query_context.sn`. Releases of other owned values, that
 is the drops MSIR lowering schedules and explicit `release`, never reach the backends as such. The
-ownership-glue pass (`compiler/msir/codegen/ownership_glue.sn`) rewrites each into the type's drop
+ownership-glue pass (`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`) rewrites each into the type's drop
 glue, whose storage releases are calls of the same provider. See [Safety Flow](safety-flow.md).
 
 ### LLVM aggregate copies
 
 The LLVM provider emits fixed-size aggregate copies as `llvm.memcpy.inline`
-(`ابن_نسخ_ذاكرة_ثابتة_إل_إل_في_إم`, `compiler/backend/provider/llvm/values.sn`), because plain
+(`ابن_نسخ_ذاكرة_ثابتة_إل_إل_في_إم`, `compiler/sultanc_codegen_llvm/src/lowering/values.sn`), because plain
 `llvm.memcpy` becomes a call of libc `memcpy` above LLVM's inline threshold and SultanC executables
 link no C library.
 
 ## The LLVM provider
 
-`compiler/backend/provider/llvm` lowers verified MSIR to LLVM IR through the LLVM C API and runs
+`compiler/sultanc_codegen_llvm` lowers verified MSIR to LLVM IR through the LLVM C API and runs
 LLVM's optimization and code-generation pipelines.
 
 The driver passes the `-O` level, so the provider runs the `default<On>` pipeline and the On code
@@ -1708,19 +1710,19 @@ The compiler releases its working data as it goes (see "Storage reclamation" in
 [Safety Flow](safety-flow.md)), but allocation volume is still CPU time and peak memory, so
 per-function working data is sized and reused deliberately.
 
-- MSIR verification (`compiler/msir/intermediate_representation/verifier.sn`) owns one value-definition index for the whole
+- MSIR verification (`compiler/sultanc_msir_transform/src/validate/verifier.sn`) owns one value-definition index for the whole
   program, rebuilt in place per function with a logical length (`فهرس_تعريفات_قيم_مسير.العدد`).
-- The x86-64 allocation problem (`compiler/backend/architectures/x86_64/allocation_constraints.sn`)
+- The x86-64 allocation problem (`compiler/sultanc_codegen_native/src/x86_64/allocation_constraints.sn`)
   builds the target's caller-saved register list once per function. Every call fact shares that
   read-only list, and liveness copies clobbers into its own interval lists. The spill
   scratch-register list is likewise built once per function in `allocated_code.sn`. CFG edge
   de-duplication scans only the current block's edges.
-- The linear-scan worklists (`compiler/backend/codegen/register_allocator.sn`, `جدول_تخصيص_خطي`) are
+- The linear-scan worklists (`compiler/sultanc_codegen_ssa/src/register_allocation/register_allocator.sn`, `جدول_تخصيص_خطي`) are
   compressed arrays (offset plus flat) filled by a stable counting sort, the layout LLVM's
   linear-scan allocators use for start-ordered interval lists. Iteration order is the order of the
   start positions.
 - MSIR lowering keeps one locals table per function (`حالة_خفض_دالة.المحليات`,
-  `compiler/msir/codegen/code_generation_module.sn`) with an undo log (`سجل_المحليات`), as a scoped
+  `compiler/sultanc_msir_build/src/functions/code_generation_module.sn`) with an undo log (`سجل_المحليات`), as a scoped
   symbol table does. A branch, a loop, a match arm or a pattern alternative marks the state
   (`علّم_حالة_خفض`) and returns to the mark when it ends (`ارجع_إلى_علامة_خفض`), and a scope exit
   removes its locals from the end (`اقصر_محليات_حالة_خفض`), so control flow costs the changes it makes
@@ -1761,7 +1763,7 @@ forms.
 ### wasm32 and WebAssembly
 
 WebAssembly has typed locals and structured control instead of registers and jumps, so
-`compiler/backend/architectures/wasm32/` replaces the selection, allocation and encoding stages with
+`compiler/sultanc_codegen_native/src/wasm32/` replaces the selection, allocation and encoding stages with
 one lowering. Every MSIR value owns a local: a scalar, or the i32 address of aggregate storage in a
 shadow-stack frame. The CFG is structured over the dominator tree (`control_flow.sn`): loop headers
 become `loop` and merge nodes `block`, after Ramsey's "Beyond Relooper". A cycle entered at more
@@ -1788,16 +1790,16 @@ with their instruction. A body with an instruction the pass does not decode is l
 compiler itself (the bootstrap seed) the pass removes 95% of the locals and 20% of the instructions.
 
 Relocatable fields are 5-byte LEB128 slots recorded as relocation intent (`encoded_code.sn`).
-`compiler/backend/object/wasm/wasm_object.sn` maps them to the tool-conventions relocations, symbols
+`compiler/sultanc_codegen_native/src/object/wasm_object.sn` maps them to the tool-conventions relocations, symbols
 and segments of a relocatable WebAssembly object, which SultanC's WebAssembly linker
-(`compiler/link/wasm/linker.sn`) links into the final module. Storage services are the std
+(`compiler/sultanc_link/src/wasm/linker.sn`) links into the final module. Storage services are the std
 allocation providers bound in MSIR, and the WASI `_start` passes the entry's status to the std
 process-exit provider. No C runtime is involved, and the LLVM provider follows the same contracts.
 
 Debug information follows the same owners as the other native paths. The selector records the source
 origin of every MSIR instruction's byte range and the local of every MSIR value (`encoded_code.sn`).
 `native_output.sn` turns them into the machine debug context: line ranges, and value locations as the
-`محلي_ويب_أسمبلي` kind of `backend/codegen/debug/model.sn`, serialized as `DW_OP_WASM_location`. The
+`محلي_ويب_أسمبلي` kind of `sultanc_codegen_ssa/src/debug/model.sn`, serialized as `DW_OP_WASM_location`. The
 shared DWARF producer builds the sections, and `wasm_object.sn` writes them as `.debug_*` custom
 sections with section symbols and `reloc..debug_*` relocations: `R_WASM_FUNCTION_OFFSET_I32` for code
 addresses (CODE-section offsets), `R_WASM_MEMORY_ADDR_I32` for data and `R_WASM_SECTION_OFFSET_I32`
@@ -1809,10 +1811,10 @@ LLVM PIC relocation model). The native selector then addresses data and function
 `global.get <base>; i32.const <offset>; i32.add` (`encoded_code.sn`, `قاعدة_موضعية`), and
 `wasm_object.sn` turns each pair into `R_WASM_GLOBAL_INDEX_LEB` against `__memory_base`,
 `__table_base` or the symbol's `GOT.mem` import, plus `R_WASM_MEMORY_ADDR_REL_SLEB` or
-`R_WASM_TABLE_INDEX_REL_SLEB`. The WebAssembly linker (`link/wasm/linker.sn`) owns everything else:
+`R_WASM_TABLE_INDEX_REL_SLEB`. The WebAssembly linker (`sultanc_link/src/wasm/linker.sn`) owns everything else:
 the `dylink.0` section, GOT entries, the imported memory, table and bases, runtime data fixups in
 `__wasm_apply_data_relocs`, and exports. Shared-module inputs are read by
-`link/wasm/dynamic_ingest.sn`.
+`sultanc_link/src/wasm/dynamic_ingest.sn`.
 
 ## Runtime calls
 

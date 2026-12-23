@@ -1,6 +1,6 @@
 // The marker traits of the language (docs/en/reference/traits.md, "Sized and
 // ?Sized", "Copy and Clone"). The compiler knows each one by this module's
-// key and its name (compiler/frontend/types/language_traits.sn), and every
+// key and its name (compiler/sultanc_middle/src/types/language_traits.sn), and every
 // program sees it: a module names it without an import. A trait of the
 // standard library may take a core trait's name; another module may not.
 استورد "clone.sn";
@@ -34,7 +34,7 @@
 // does not give it (`unsafe impl Send for raw_buffer { }`): the author
 // vouches for what the type's raw pointers reach. The compiler knows them
 // as core's auto traits by this module's key and their names
-// (compiler/frontend/types/language_traits.sn); they are written as plain
+// (compiler/sultanc_middle/src/types/language_traits.sn); they are written as plain
 // traits here because the previous compiler builds this module, and the
 // `unsafe auto trait` form joins them once the seed reads it (design: The
 // bootstrap constraint).

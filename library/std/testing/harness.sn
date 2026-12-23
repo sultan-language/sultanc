@@ -4,7 +4,7 @@
 استورد أخطاء.فشل;
 
 // The runtime of `sultanc test` (docs/en/reference/testing.md,
-// compiler/test_mode/harness.sn). The compiler builds the program with an
+// compiler/sultanc_test_harness/src/harness.sn). The compiler builds the program with an
 // entry it synthesizes in MSIR from the functions marked `@@test`
 // (`@@اختبار`); the driver then runs that executable once per test, as
 // `<program> <index>`, so a panic, a failed assertion, a trap or an exit in

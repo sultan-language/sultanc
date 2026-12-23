@@ -1,0 +1,8 @@
+استورد المكتبة.نصوص.من_بايتات;
+// The default entry of a WebAssembly executable: `_start`, the WASI command
+// entry, which SultanC also uses as the language entry of browser modules
+// (sultanc_codegen_llvm/src/lowering/functions.sn, sultanc_codegen_native/src/object/wasm_object.sn).
+عام عرف اسم_رمز_دخول_ويب_أسمبلي(): متجه ط8 {
+    ليكن الاسم: متجه ط8 = بايتات_من_نص(«_start»);
+    أرجع الاسم;
+}

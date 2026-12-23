@@ -55,7 +55,7 @@ repository so that its meaning is unchanged (a closed `a..b` becomes `a..=b`).
 | Bounds, `where` | an obligation solver over the impl table, run at calls and at definitions | monomorphized calls to impl functions |
 | Coherence | a program-wide pass: the orphan rule per impl, overlap per pair of impls of one trait | nothing |
 | `Copy`, `Clone` | marker and method traits; a read copies only a `Copy` type, every other read moves | the same copies and moves, decided by `Copy` |
-| `@@derive` | a source expansion, as `@@json` is today | ordinary functions |
+| `@@derive` | a source expansion | ordinary functions |
 | `dyn` | a two-word reference (data, table); one table per (trait reference, type) | a table of trait tables, one operation and one call target |
 | Ranges, `for … in` | std range types; `IntoIterator`; lowering emits the loop, with direct forms for built-in collections | blocks, branches, calls and tag tests |
 | Operators | built-in operand types keep today's path; user types are rewritten to trait calls | ordinary calls, or the machine operation for built-ins |
@@ -96,10 +96,10 @@ Three principles hold throughout:
 The keywords are new rows of `tools/generate/registry/token_registry.def` (`SULTANC__TOKEN__` and
 `SULTANC__KEYWORD__`), added by the syntax wave together with `struct` / `بنية` and `enum` / `تعداد`.
 Existing identifiers that clash are renamed in that wave: the build driver's `نفذ`
-(`tools/build/support.sn`), the linker's `ديناميكي` constructor (`compiler/link/symbol_model.sn`) and the
+(`tools/build/support.sn`), the linker's `ديناميكي` constructor (`compiler/sultanc_link/src/symbols/symbol_model.sn`) and the
 example type `حزمة` (`examples/ar/meta/type_metadata.sn`). The tokens are parser-dormant until their
 phase, as `use` is today (`Future_Reserved`). `self`, `Self`, `in` and `where` stay contextual: `في` is a
-local in `library/std/tls/pkcs12.sn`, and the parser recognizes contextual words by their canonical
+local in the `tls` package's `src/pkcs12.sn`, and the parser recognizes contextual words by their canonical
 identifier bytes, as it recognizes `range` / `مدى` in patterns today.
 
 ### New std traits and types
@@ -123,13 +123,13 @@ identifier bytes, as it recognizes `range` / `مدى` in patterns today.
 Arabic names not yet approved by the owner are listed in [Names to confirm](#names-to-confirm). std re-exports the new core folders as
 it re-exports the others (`library/std/std.sn`). The compiler finds each trait and type it knows about by
 canonical module key and declaration name, through one table in a new file,
-`compiler/frontend/types/language_traits.sn`; nothing else in the compiler names a std trait.
+`compiler/sultanc_middle/src/types/language_traits.sn`; nothing else in the compiler names a std trait.
 
 ### Diagnostics
 
-Every new diagnostic has an identity in `compiler/diagnostics/identity.sn`, its code and slug in
-`compiler/diagnostics/registry.sn`, a reason in `compiler/diagnostics/reason.sn` where it has one, and
-its English and Arabic text in `compiler/ispeak/locales/{en,ar}/errors.sn`, `templates.sn` and
+Every new diagnostic has an identity in `compiler/sultanc_error_codes/src/identity.sn`, its code and slug in
+`compiler/sultanc_error_codes/src/registry.sn`, a reason in `compiler/sultanc_error_codes/src/reason.sn` where it has one, and
+its English and Arabic text in `compiler/sultanc_error_messages/src/locales/{en,ar}/errors.sn`, `templates.sn` and
 `explanations.sn`. The tables give the code and the main message in both languages; a message names
 traits, types and methods in its own language, as existing messages do. New families are
 `SULTANC-TRAIT-`, `SULTANC-IMPL-`, `SULTANC-METHOD-`, `SULTANC-BOUND-`, `SULTANC-COPY-`,
@@ -146,10 +146,10 @@ says otherwise; a `reject_` test checks the diagnostic code, its span and both l
 
 Methods, operators on user types, named arguments, implicit reborrows and captured format arguments share
 one mechanism, which the compiler already uses for implicit dereference and implicit text borrows
-(`compiler/frontend/desugar/implicit_places.sn`):
+(`compiler/sultanc_typeck/src/expressions/implicit_places.sn`):
 
 1. The Type pass types the source form with the new rule and records what it stands for, keyed by span
-   (`موضع_ضمني`, `compiler/frontend/types/expression_types.sn`, which today holds a dereference, a text
+   (`موضع_ضمني`, `compiler/sultanc_middle/src/types/expression_types.sn`, which today holds a dereference, a text
    borrow and a writable view).
 2. The frontend rebuilds every body that holds a record, with the form written out, and types the rebuilt
    body again; the second pass records nothing.
@@ -167,7 +167,7 @@ The record grows from a kind and a count to an enum with these kinds:
 | format capture | `format("{x}")` | `format("{x}", [fmt_arg.named("x", fmt_arg.int(x))])` |
 
 The rebuilt callee is a name expression with a span no source expression has, bound directly to the
-resolved Symbol (`compiler/frontend/names/resolved_bindings.sn`, `أضف_ظهور_اسم_محلول`). Every rebuilt
+resolved Symbol (`compiler/sultanc_middle/src/names/resolved_bindings.sn`, `أضف_ظهور_اسم_محلول`). Every rebuilt
 node keeps a link to its source span, so diagnostics and tooling point at what the programmer wrote.
 Because later phases see plain calls, the rules they enforce (moves, the borrow of a reference argument
 for the call, the exclusivity of `&mutable`, temporaries, escapes) apply to every rewritten form without a
@@ -237,7 +237,7 @@ public unsafe trait Send { }
 عام خطر سمة إرسال { }
 ```
 
-Grammar (`compiler/frontend/parser/declarations.sn`, a new `حلل_عنصر_سمة` reached from
+Grammar (`compiler/sultanc_parse/src/parser/declarations.sn`, a new `حلل_عنصر_سمة` reached from
 `حلل_عنصر_حسب_النوع` on the keyword):
 
 ```text
@@ -254,12 +254,12 @@ where        := 'where' type ':' bounds (',' type ':' bounds)*
 ```
 
 `Self.Item` / `الذات.العنصر` and `T.Item` for a type parameter `T` are associated-type projections in type
-positions (`compiler/frontend/parser/types.sn`). A module qualifier is still not allowed in a type position.
+positions (`compiler/sultanc_parse/src/parser/types.sn`). A module qualifier is still not allowed in a type position.
 
 ### Typing rules
 
 - A trait is a declaration of the type namespace (`حيز_اسم.نوع`) with its own Symbol kind
-  (`نوع_تصريح.سمة`, `compiler/frontend/names/symbols.sn`). It is not a type: `let s: Shape = …` is
+  (`نوع_تصريح.سمة`, `compiler/sultanc_middle/src/names/symbols.sn`). It is not a type: `let s: Shape = …` is
   `SULTANC-TRAIT-NOT-A-TYPE`, whose help names `&dyn Shape` and `box dyn Shape`.
 - **Type parameters.** A trait may take type parameters; a parameter may have a default, which may name
   `Self` and earlier parameters (`Rhs = Self`). A trait reference that leaves trailing parameters out takes
@@ -269,7 +269,7 @@ positions (`compiler/frontend/parser/types.sn`). A module qualifier is still not
   (`type IntoIter: Iterator<Item = Self.Item>`), which every impl's definition must satisfy and which code
   using the projection may rely on. `Self.Item` is a projection: in the trait and in generic code it is an
   opaque type known to satisfy its bounds; it normalizes to the impl's type when the implementing type is
-  known (`نوع_مقنن.إسقاط_مرتبط`, `compiler/frontend/types/type_model.sn`).
+  known (`نوع_مقنن.إسقاط_مرتبط`, `compiler/sultanc_middle/src/types/type_model.sn`).
 - **Receivers.** A method's first parameter may be named `self` / `هذا` with the type `Self`, `&Self` or
   `&mutable Self`; a method without one is an associated function (`T.f(…)`).
 - **Default bodies** are checked once, at the definition, as generic functions with one implicit type
@@ -290,7 +290,7 @@ positions (`compiler/frontend/parser/types.sn`). A module qualifier is still not
 
 A receiver is an ordinary parameter: `&Self` borrows, `&mutable Self` borrows exclusively, `Self`
 consumes. A default body is a generic template that the template legality analysis
-(`compiler/ssf/template_legality.sn`) checks before substitution, with `Self` and every type
+(`compiler/sultanc_interface/src/msir/template_legality.sn`) checks before substitution, with `Self` and every type
 parameter neither `Copy` nor plain unless a bound says so ([6](#6-copy-and-clone)). No borrow rule is new.
 
 ### Diagnostics
@@ -311,13 +311,13 @@ parameter neither `Copy` nor plain unless a bound says so ([6](#6-copy-and-clone
 | Layer | Files | Change |
 |---|---|---|
 | Registry | `tools/generate/registry/token_registry.def` | the keywords become active in this phase |
-| AST | `compiler/frontend/ast/declarations.sn`, `unit.sn`, `types.sn` | `تصريح_سمة` (name, parameters with defaults, supertraits, associated types with bounds, method headers, `where` clauses, `unsafe`); `عنصر_وحدة.سمة`; bound and `where` syntax |
-| Parser | `compiler/frontend/parser/declarations.sn`, `types.sn` | the trait item; projections; `?Sized` |
-| Names | `compiler/frontend/names/symbols.sn`, `declaration_collection.sn`, `name_context.sn` | Symbol kinds `سمة`, `نوع_مرتبط`; per-trait member tables |
-| Types | `compiler/frontend/types/type_model.sn`, `type_registry.sn`, `type_resolution.sn`, new `compiler/frontend/types/traits.sn` | trait references with arguments; projections and their normalization; defaults |
-| Templates | `compiler/msir/codegen/monomorphization.sn` | default bodies instantiated per implementing type |
-| Tooling | `compiler/frontend/names/tooling_queries.sn`, `compiler/frontend/tooling_completion.sn` | traits in hover, outline, completion |
-| Formatter | `compiler/format/format.sn` | trait items, bounds, `where` |
+| AST | `compiler/sultanc_ast/src/declarations.sn`, `unit.sn`, `types.sn` | `تصريح_سمة` (name, parameters with defaults, supertraits, associated types with bounds, method headers, `where` clauses, `unsafe`); `عنصر_وحدة.سمة`; bound and `where` syntax |
+| Parser | `compiler/sultanc_parse/src/parser/declarations.sn`, `types.sn` | the trait item; projections; `?Sized` |
+| Names | `compiler/sultanc_middle/src/names/symbols.sn`, `declaration_collection.sn`, `name_context.sn` | Symbol kinds `سمة`, `نوع_مرتبط`; per-trait member tables |
+| Types | `compiler/sultanc_middle/src/types/type_model.sn`, `type_registry.sn`, `type_resolution.sn`, new `compiler/sultanc_trait_selection/src/solver/traits.sn` | trait references with arguments; projections and their normalization; defaults |
+| Templates | `compiler/sultanc_msir_build/src/functions/monomorphization.sn` | default bodies instantiated per implementing type |
+| Tooling | `compiler/sultanc_ide/src/names/tooling_queries.sn`, `compiler/sultanc_ide/src/tooling_completion.sn` | traits in hover, outline, completion |
+| Formatter | `compiler/sultanc_format/src/format.sn` | trait items, bounds, `where` |
 
 ### MSIR and backends
 
@@ -431,7 +431,7 @@ index of its impl (a new field `المالك_التنفيذي: اختياري ط
 the associated types and the indices of its methods. Every pass that walks a unit's functions (names,
 types, unsafe operations, patterns, lowering, ownership, tooling) visits method bodies with no change.
 Only declaration collection treats them differently: an owned function enters its type's member table
-(`compiler/frontend/names/declaration_collection.sn`), not the module's value namespace.
+(`compiler/sultanc_middle/src/names/declaration_collection.sn`), not the module's value namespace.
 
 ### Typing rules
 
@@ -483,13 +483,13 @@ that written form does.
 
 | Layer | Files | Change |
 |---|---|---|
-| AST, parser | `compiler/frontend/ast/declarations.sn`, `unit.sn`, `compiler/frontend/parser/declarations.sn` | `تصريح_تنفيذ`, `عنصر_وحدة.تنفيذ`, the owner field of `تصريح_دالة`; methods emitted as function items |
-| Names | `compiler/frontend/names/declaration_collection.sn`, `name_context.sn`, new `compiler/frontend/names/impl_table.sn` | the impl table per trait, the member table per type, `Self` in impl scopes |
-| Types | `compiler/frontend/types/semantic_pipeline.sn`, `call_signature.sn`, `traits.sn` | conformance, associated-type definitions, `Self` substitution |
-| Lowering | `compiler/msir/codegen/monomorphization.sn`, `functions.sn` | methods of generic impls as templates |
-| Debug data | `compiler/debuginfo/function.sn`, `type_names.sn` | `Circle.area`, `Shape for Circle.area` |
-| Incremental | `compiler/frontend/incremental_analysis.sn` | an impl header is outside the bodies |
-| Formatter | `compiler/format/format.sn` | impl items |
+| AST, parser | `compiler/sultanc_ast/src/declarations.sn`, `unit.sn`, `compiler/sultanc_parse/src/parser/declarations.sn` | `تصريح_تنفيذ`, `عنصر_وحدة.تنفيذ`, the owner field of `تصريح_دالة`; methods emitted as function items |
+| Names | `compiler/sultanc_middle/src/names/declaration_collection.sn`, `name_context.sn`, new `compiler/sultanc_middle/src/names/impl_table.sn` | the impl table per trait, the member table per type, `Self` in impl scopes |
+| Types | `compiler/sultanc_typeck/src/semantic_pipeline.sn`, `call_signature.sn`, `traits.sn` | conformance, associated-type definitions, `Self` substitution |
+| Lowering | `compiler/sultanc_msir_build/src/functions/monomorphization.sn`, `functions.sn` | methods of generic impls as templates |
+| Debug data | `compiler/sultanc_middle/src/debuginfo/function.sn`, `type_names.sn` | `Circle.area`, `Shape for Circle.area` |
+| Incremental | `compiler/sultanc_ide/src/incremental_analysis.sn` | an impl header is outside the bodies |
+| Formatter | `compiler/sultanc_format/src/format.sn` | impl items |
 
 ### MSIR and backends
 
@@ -544,7 +544,7 @@ def main(): int {
 The first rule that applies decides:
 
 1. **Module qualifier.** `q` is an import alias: `q.f` is the module's member, as today
-   (`حاول_اربط_عضو_استيراد_مسمى`, `compiler/frontend/names/semantic_pipeline.sn`). An alias reaches a type
+   (`حاول_اربط_عضو_استيراد_مسمى`, `compiler/sultanc_resolve/src/semantic_pipeline.sn`). An alias reaches a type
    too: `geometry.Circle.new(1.0)`.
 2. **Type qualifier.** `q` names a type and no value: a constructor of the enum `q`, an inherent function
    of `q`, or a method of a trait implemented for `q` whose name is visible.
@@ -577,7 +577,7 @@ and `r` stays usable afterwards. Anywhere else (`let s: &mutable T = r;`) the re
 
 ### Typing rules
 
-After adjustment the call is checked by the call-signature check (`compiler/frontend/types/call_signature.sn`)
+After adjustment the call is checked by the call-signature check (`compiler/sultanc_typeck/src/expressions/call_signature.sn`)
 with inference of the method's and the impl's type parameters. A method call on a type parameter requires a
 bound that provides it. `self` is not assignable.
 
@@ -598,11 +598,11 @@ analysis on the rewritten call: `x.f(x.g())` with `f(&mutable Self)` and `g(&Sel
 
 ### Compiler changes
 
-`compiler/frontend/names/semantic_pipeline.sn` (the resolution order), `compiler/frontend/types/semantic_pipeline.sn`
+`compiler/sultanc_resolve/src/semantic_pipeline.sn` (the resolution order), `compiler/sultanc_typeck/src/semantic_pipeline.sn`
 and `expression_types.sn` (lookup, adjustment, the method-call and reborrow records),
-`compiler/frontend/desugar/implicit_places.sn` (the two kinds), `compiler/frontend/tooling_completion.sn` and
-`compiler/frontend/names/tooling_queries.sn` (completion after `p.` with fields, inherent methods and
-methods of visible traits; definition and hover on `.f`), `compiler/frontend/ownership_errors.sn`
+`compiler/sultanc_typeck/src/expressions/implicit_places.sn` (the two kinds), `compiler/sultanc_ide/src/tooling_completion.sn` and
+`compiler/sultanc_ide/src/names/tooling_queries.sn` (completion after `p.` with fields, inherent methods and
+methods of visible traits; definition and hover on `.f`), `compiler/sultanc_middle/src/ownership_errors.sn`
 (errors on a rewritten call point at the source call).
 
 ### MSIR and backends
@@ -659,7 +659,7 @@ clauses (`قيود_النوع`), so the existing readers of the parameter list d
 
 ### The obligation solver
 
-A new solver (`compiler/frontend/types/trait_solver.sn`) proves obligations `X: Tr<A…>` and
+A new solver (`compiler/sultanc_trait_selection/src/solver/trait_solver.sn`) proves obligations `X: Tr<A…>` and
 `X.Item = Y`:
 
 - **Candidates.** The impls of `Tr` whose header unifies with the obligation, the bounds and `where`
@@ -688,7 +688,7 @@ A new solver (`compiler/frontend/types/trait_solver.sn`) proves obligations `X: 
   proved by the solver; a failure is `SULTANC-BOUND-NOT-SATISFIED` at the argument that fixed the type
   parameter, with the bound as a related span and, where the trait is derivable and the type is the
   program's own, a machine-applicable fix that adds `@@derive(…)`.
-- **At instantiation.** Monomorphization (`compiler/msir/codegen/monomorphization.sn`) substitutes the
+- **At instantiation.** Monomorphization (`compiler/sultanc_msir_build/src/functions/monomorphization.sn`) substitutes the
   type arguments and resolves each trait method call to the impl selected for the concrete types (static
   dispatch). For a built-in operand type and an operator trait it emits the machine operation
   ([10](#10-operator-traits)).
@@ -704,7 +704,7 @@ instantiates it ([Type system](../reference/type-system.md#comparison-operators)
    parameter, with a machine-applicable fix that adds the bound; the repository's std, alloc, core,
    tools, tests and examples apply the fixes, and then the compiler's sources.
 3. The warning becomes `SULTANC-BOUND-MISSING`, and the instantiation-time check (`عامل_غير_معرف_لنوع` in
-   `compiler/msir/codegen/value.sn`, reported by `compiler/msir/codegen/module_builder.sn`) is removed.
+   `compiler/sultanc_msir_build/src/expressions/value.sn`, reported by `compiler/sultanc_interface/src/msir/module_builder.sn`) is removed.
 
 ### Typing rules
 
@@ -738,12 +738,12 @@ inferred plain bound of today is replaced by the written `T: Copy` ([6](#6-copy-
 
 | Layer | Files | Change |
 |---|---|---|
-| AST, parser | `compiler/frontend/ast/declarations.sn`, `compiler/frontend/parser/declarations.sn` (`حلل_معاملات_نوع_تصريح`) | `قيود_النوع`, `where` clauses, associated-type arguments, `?` |
-| Names | `compiler/frontend/names/semantic_pipeline.sn` | bound names resolved to traits |
-| Types | new `compiler/frontend/types/trait_solver.sn`, `call_signature.sn`, `semantic_pipeline.sn`, `traits.sn` | the solver; bound checks at calls and definitions; deferred obligations; the legacy path, then its removal |
-| Lowering | `compiler/msir/codegen/monomorphization.sn` | impl selection per instance; built-in operators |
-| Lowering, removal | `compiler/msir/codegen/value.sn`, `expressions.sn`, `diagnostics.sn`, `compiler/msir/codegen/module_builder.sn` | `عامل_غير_معرف_لنوع` removed in the last step |
-| Tooling | `compiler/frontend/tooling_completion.sn` | methods of bounds after `x.` |
+| AST, parser | `compiler/sultanc_ast/src/declarations.sn`, `compiler/sultanc_parse/src/parser/declarations.sn` (`حلل_معاملات_نوع_تصريح`) | `قيود_النوع`, `where` clauses, associated-type arguments, `?` |
+| Names | `compiler/sultanc_resolve/src/semantic_pipeline.sn` | bound names resolved to traits |
+| Types | new `compiler/sultanc_trait_selection/src/solver/trait_solver.sn`, `call_signature.sn`, `semantic_pipeline.sn`, `traits.sn` | the solver; bound checks at calls and definitions; deferred obligations; the legacy path, then its removal |
+| Lowering | `compiler/sultanc_msir_build/src/functions/monomorphization.sn` | impl selection per instance; built-in operators |
+| Lowering, removal | `compiler/sultanc_msir_build/src/expressions/value.sn`, `expressions.sn`, `diagnostics.sn`, `compiler/sultanc_interface/src/msir/module_builder.sn` | `عامل_غير_معرف_لنوع` removed in the last step |
+| Tooling | `compiler/sultanc_ide/src/tooling_completion.sn` | methods of bounds after `x.` |
 
 ### MSIR and backends
 
@@ -815,7 +815,7 @@ specialization: overlapping impls are an error, never a preference.
 ### When it is checked
 
 Declaration collection records each impl with its package in the impl table. A program-wide pass runs
-after declaration collection and before bodies are typed (`compiler/frontend/semantic_pipeline.sn`): the
+after declaration collection and before bodies are typed (`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`): the
 orphan rule per impl, then overlap per pair of impls of one trait, indexed by the head of the self type
 so that only candidate pairs are unified (blanket impls pair with every impl of their trait). Tooling runs
 it over the loaded modules; incremental analysis reruns it when an impl header changes.
@@ -838,10 +838,10 @@ The orphan help suggests a local wrapper struct.
 
 ### Compiler changes
 
-`compiler/frontend/names/impl_table.sn` (the table and the coherence pass), `compiler/frontend/types/trait_solver.sn`
-(unification of headers and the stable negative test), `compiler/frontend/names/declaration_collection.sn`,
-`compiler/frontend/names/modules.sn` and `module_identity.sn` (the package of a module key),
-`compiler/frontend/semantic_pipeline.sn` (ordering), `compiler/frontend/incremental_analysis.sn`.
+`compiler/sultanc_middle/src/names/impl_table.sn` (the table and the coherence pass), `compiler/sultanc_trait_selection/src/solver/trait_solver.sn`
+(unification of headers and the stable negative test), `compiler/sultanc_middle/src/names/declaration_collection.sn`,
+`compiler/sultanc_middle/src/names/modules.sn` and `module_identity.sn` (the package of a module key),
+`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn` (ordering), `compiler/sultanc_ide/src/incremental_analysis.sn`.
 
 ### MSIR and backends
 
@@ -905,18 +905,18 @@ def main(): int {
   count's atomic increment, which lowering already emits when it duplicates one.
 - **`Clone`** produces an independent value. The compiler implements it for the built-in owning types
   (`string`, `vector T` with `T: Clone`, `box T`, tuples, `option`, `result`) with today's per-type clone
-  glue (`compiler/msir/codegen/ownership_glue.sn`); a struct or enum is `Clone` through
-  `@@derive(Clone)` (member-wise) or a written impl. `clone(&x)` (`compiler/frontend/names/primitive_registry.sn`)
+  glue (`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`); a struct or enum is `Clone` through
+  `@@derive(Clone)` (member-wise) or a written impl. `clone(&x)` (`compiler/sultanc_middle/src/names/primitive_registry.sn`)
   becomes `clone<T: Clone>(value: &T): T`, which calls `Clone.clone`: calling it for a type that is not
   `Clone` is `SULTANC-BOUND-NOT-SATISFIED`.
 - **Generic code.** A type parameter is not `Copy` unless bounded by it: a template that copies a `T` out
   of borrowed storage states `T: Copy` or clones. The inferred plain bound
   ([Ownership](../reference/ownership.md#generic-templates-inferred-plain-bounds)) is removed with its
   machinery (`قيد_معامل_نوع_عاديا`, `انشر_قيود_عادية_لتدفق`, `تحقق_قيود_عادية_لتدفق` in
-  `compiler/ssf/template_legality.sn`). std's lookups that copy values (`map_get`,
+  `compiler/sultanc_interface/src/msir/template_legality.sn`). std's lookups that copy values (`map_get`,
   `btree_map_keys`) gain `V: Copy` or `K: Copy`, and their `_cloned` variants `K: Clone`.
 - **Drop.** Whether a type has drop glue is unchanged: memory classification
-  (`compiler/frontend/memory/memory_classification.sn`) still decides it. It gains a third class beside
+  (`compiler/sultanc_trait_selection/src/memory/memory_classification.sn`) still decides it. It gains a third class beside
   owning and plain, **move-only**: neither `Copy` nor owning, moved like an owning value and destroyed
   with no code.
 
@@ -957,12 +957,12 @@ introduced in three steps, each of which builds and self-hosts:
 
 ### Compiler changes
 
-`library/core/marker.sn`, `library/core/clone.sn` (new); `compiler/frontend/types/language_traits.sn`
-(built-in `Copy` and `Clone`); `compiler/frontend/memory/memory_classification.sn`, `memory_model.sn` (the
-move-only class, the `Copy` query); `compiler/msir/codegen/place.sn`, `expressions.sn`, `cleanup.sn` (copy
-or move decided by `Copy`); `compiler/ssf/ownership_legality.sn` (moves of move-only values);
-`compiler/ssf/template_legality.sn` (the inferred bound removed); `compiler/frontend/types/semantic_pipeline.sn`
-(the migration warning); `compiler/msir/codegen/ownership_glue.sn` (`Clone.clone` of built-ins mapped to
+`library/core/marker.sn`, `library/core/clone.sn` (new); `compiler/sultanc_middle/src/types/language_traits.sn`
+(built-in `Copy` and `Clone`); `compiler/sultanc_trait_selection/src/memory/memory_classification.sn`, `memory_model.sn` (the
+move-only class, the `Copy` query); `compiler/sultanc_msir_build/src/expressions/place.sn`, `expressions.sn`, `cleanup.sn` (copy
+or move decided by `Copy`); `compiler/sultanc_ssf/src/ownership_legality.sn` (moves of move-only values);
+`compiler/sultanc_interface/src/msir/template_legality.sn` (the inferred bound removed); `compiler/sultanc_typeck/src/semantic_pipeline.sn`
+(the migration warning); `compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn` (`Clone.clone` of built-ins mapped to
 clone glue, of `Copy` types to a load).
 
 ### MSIR and backends
@@ -1000,8 +1000,7 @@ struct pair<T> { first: T, second: T }       // impl<T: Eq> Eq for pair<T>, impl
 ```
 
 `@@derive` / `@@اشتق` is a declaration annotation on a struct or enum, expanded before name binding into
-ordinary impl items appended to the unit, the way `@@json` expands today
-(`compiler/frontend/annotations/json_derive.sn`; the new expander is `compiler/frontend/annotations/derive.sn`).
+ordinary impl items appended to the unit (`compiler/sultanc_expand/src/builtin/derive.sn`).
 
 ### What each derive generates
 
@@ -1035,9 +1034,9 @@ Generated impls are ordinary source, analyzed like hand-written ones: they read 
 
 ### Compiler changes
 
-New `compiler/frontend/annotations/derive.sn`; `compiler/frontend/annotations/decorators.sn`,
-`definition_decorators.sn` (the annotation names); `compiler/frontend/semantic_pipeline.sn` (the expansion
-point, beside `@@json`); `library/alloc/fmt/fmt.sn` (`Debug`, `Display`, `fmt_arg.debug`,
+New `compiler/sultanc_expand/src/builtin/derive.sn`; `compiler/sultanc_expand/src/builtin/decorators.sn`,
+`definition_decorators.sn` (the annotation names); `compiler/sultanc_interface/src/analysis/semantic_pipeline.sn` (the expansion
+point); `library/alloc/fmt/fmt.sn` (`Debug`, `Display`, `fmt_arg.debug`,
 `fmt_arg.display`); tooling maps generated items back to the annotation's span.
 
 ### MSIR and backends
@@ -1116,8 +1115,8 @@ trait table of (Shape, Circle)                       read-only data, one per (tr
   | drop glue or zero | size | align | Shape.area for Circle | Shape.describe (default, for Circle) |
 ```
 
-- Entry 0 is the concrete type's drop glue (`compiler/msir/codegen/ownership_glue.sn`), zero when it has
-  none; entries 1 and 2 are its size and alignment on the target (`compiler/backend/layout/layout_resolution.sn`).
+- Entry 0 is the concrete type's drop glue (`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`), zero when it has
+  none; entries 1 and 2 are its size and alignment on the target (`compiler/sultanc_abi/src/layout/layout_resolution.sn`).
 - Then one entry per method in the dynamic interface, in declaration order, supertraits first.
 - A table is keyed by the full trait reference (`Iterator<Item = int>`) and the concrete type.
 - A method entry is the instance a static call reaches, with the data address as its receiver.
@@ -1127,17 +1126,17 @@ trait table of (Shape, Circle)                       read-only data, one per (tr
 
 | Addition | Shape | Meaning |
 |---|---|---|
-| `برنامج_مسير.جداول_السمات` | `متجه جدول_سمة_مسير { السمة, المعاملات, النوع, المدمر, الدوال }` | the tables the program needs, built by monomorphization; each is a data object, as static environments are (`البيئات_الساكنة`, `compiler/msir/transformations/interprocedural/static_closure_environments.sn`) |
+| `برنامج_مسير.جداول_السمات` | `متجه جدول_سمة_مسير { السمة, المعاملات, النوع, المدمر, الدوال }` | the tables the program needs, built by monomorphization; each is a data object, as static environments are (`البيئات_الساكنة`, `compiler/sultanc_msir_transform/src/interprocedural/static_closure_environments.sn`) |
 | `عملية_مسير.بناء_مرجع_ديناميكي` | `{ البيانات: value, الجدول: table index }` | the two-word value |
 | `هدف_نداء_مسير.مدخل_جدول` | `(value, entry index)` | a call through an entry; the first argument is the data address |
 | canonical type | `نوع_مقنن.ديناميكي (trait reference, auto traits)` | wrapped by `مرجع` and `صندوق` as any type |
 
-The data address is read with `استخراج_حقل` at index 0. Drop elaboration (`compiler/ssf/drop_elaboration.sn`)
+The data address is read with `استخراج_حقل` at index 0. Drop elaboration (`compiler/sultanc_msir_transform/src/drop_elaboration.sn`)
 destroys a `box dyn T` by calling entry 0, then freeing the storage with the size and alignment where the
-allocator takes them. The verifier (`compiler/msir/intermediate_representation/verifier.sn`) checks table and entry indices, the
-trait of the value and the call's signature; global dead code elimination (`compiler/msir/transformations/interprocedural/global_dead_code_elimination.sn`)
+allocator takes them. The verifier (`compiler/sultanc_msir_transform/src/validate/verifier.sn`) checks table and entry indices, the
+trait of the value and the call's signature; global dead code elimination (`compiler/sultanc_msir_transform/src/interprocedural/global_dead_code_elimination.sn`)
 keeps a table a live function makes a `dyn` value with, and the functions that table names;
-`compiler/msir/intermediate_representation/assembly_writer.sn` prints both additions; the inliner may turn a call through a known table into
+`compiler/sultanc_middle/src/msir/assembly_writer.sn` prints both additions; the inliner may turn a call through a known table into
 a direct call.
 
 ### Backends
@@ -1151,11 +1150,11 @@ a direct call.
 | interpreter | the LLVM provider's global, laid out in the process's memory | load the entry (a function handle), call the function it names |
 
 The two-word value is laid out, passed and returned as a record of two pointers
-(`compiler/backend/layout/layout_resolution.sn`, `compiler/backend/abi/portable_abi.sn`,
-`aggregate_leaves.sn`). Files: `compiler/backend/native_output.sn`,
+(`compiler/sultanc_abi/src/layout/layout_resolution.sn`, `compiler/sultanc_abi/src/calling_conventions/portable_abi.sn`,
+`aggregate_leaves.sn`). Files: `compiler/sultanc_interface/src/output/native_output.sn`,
 `compiler/backend/architectures/{x86_64,arm64,wasm32}/selector.sn`, the object writers under
-`compiler/backend/object/`, `compiler/backend/provider/llvm/{types,values,functions,module}.sn`,
-`compiler/interpreter/code/assembler.sn`, `compiler/debuginfo/types.sn`.
+`compiler/backend/object/`, `compiler/sultanc_codegen_llvm/{types,values,functions,module}.sn`,
+`compiler/sultanc_interpreter/src/code/assembler.sn`, `compiler/sultanc_middle/src/debuginfo/types.sn`.
 
 ### Ownership and borrowing
 
@@ -1294,11 +1293,11 @@ while (true) {
 }
 ```
 
-with `continue` going to the next `next`. MSIR lowering (`compiler/msir/codegen/statement.sn`, a new
+with `continue` going to the next `next`. MSIR lowering (`compiler/sultanc_msir_build/src/statements/statement.sn`, a new
 `اخفض_لكل_في_إلى_مسير`) emits exactly that through the loop machinery of `while` (`اخفض_بينما_إلى_مسير`)
-and the arm binding of `match` (`compiler/msir/codegen/pattern.sn`). For the built-in collections and
+and the arm binding of `match` (`compiler/sultanc_msir_build/src/statements/pattern.sn`). For the built-in collections and
 ranges of built-in types the Type pass classifies the loop (`حقيقة_لكل_في`,
-`compiler/frontend/types/expression_types.sn`) and lowering emits a direct form instead, which behaves
+`compiler/sultanc_middle/src/types/expression_types.sn`) and lowering emits a direct form instead, which behaves
 exactly as the std impl it stands for:
 
 ```text
@@ -1321,7 +1320,7 @@ through a generic function over `IntoIterator`, and requires identical output.
 ### Borrows across the loop
 
 The iterator (or, in a direct form, the view) is a local live from the loop's entry to its exit, so the
-ownership analysis (`compiler/ssf/borrow_flow.sn`, `borrow_liveness.sn`) sees its borrow across the
+ownership analysis (`compiler/sultanc_msir_dataflow/src/borrow_flow.sn`, `borrow_liveness.sn`) sees its borrow across the
 whole body:
 
 - `for x in &v`: writing, appending to, moving or taking `&mutable` of `v` in the body is
@@ -1354,12 +1353,12 @@ statement.
 
 | Layer | Files | Change |
 |---|---|---|
-| AST, parser | `compiler/frontend/ast/statements.sn`, `compiler/frontend/parser/statements.sn`, `expressions.sn` | `عبارة.لكل_في (span, pattern, expression, body)`; range expressions typed as values |
-| Names | `compiler/frontend/names/semantic_pipeline.sn`, `extract_queries.sn`, `reference_queries.sn` | pattern names in the body's scope |
-| Types | `compiler/frontend/types/semantic_pipeline.sn`, `expression_types.sn`, `language_traits.sn` | range types, `IntoIterator` resolution, `حقيقة_لكل_في` |
-| Desugar, patterns | `compiler/frontend/desugar/implicit_places.sn`, `propagation.sn`, `compiler/frontend/pattern/semantic_pipeline.sn` | walks of the statement; the pattern checked irrefutable |
-| Lowering | `compiler/msir/codegen/statement.sn`, `place.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `ownership_markers.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
-| Primitive | `compiler/frontend/names/primitive_registry.sn`, `compiler/interpreter/code/assembler.sn` | the character decoder |
+| AST, parser | `compiler/sultanc_ast/src/statements.sn`, `compiler/sultanc_parse/src/parser/statements.sn`, `expressions.sn` | `عبارة.لكل_في (span, pattern, expression, body)`; range expressions typed as values |
+| Names | `compiler/sultanc_resolve/src/semantic_pipeline.sn`, `extract_queries.sn`, `reference_queries.sn` | pattern names in the body's scope |
+| Types | `compiler/sultanc_typeck/src/semantic_pipeline.sn`, `expression_types.sn`, `language_traits.sn` | range types, `IntoIterator` resolution, `حقيقة_لكل_في` |
+| Desugar, patterns | `compiler/sultanc_typeck/src/expressions/implicit_places.sn`, `propagation.sn`, `compiler/sultanc_typeck/src/match_checking.sn` | walks of the statement; the pattern checked irrefutable |
+| Lowering | `compiler/sultanc_msir_build/src/statements/statement.sn`, `place.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `ownership_markers.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
+| Primitive | `compiler/sultanc_middle/src/names/primitive_registry.sn`, `compiler/sultanc_interpreter/src/code/assembler.sn` | the character decoder |
 | std | new `library/core/ops/range.sn`, `library/core/iter/iterator.sn`; impls in alloc and std | the types, traits, adapters and impls |
 
 Most statement walks match `عبارة` exhaustively, so the compiler's own exhaustiveness check lists every walk
@@ -1425,7 +1424,7 @@ Operands are taken by reference, so an operator on an owning type moves neither 
 
 ### How `a + b` resolves without slowing built-ins
 
-1. **Built-in operands.** The existing test `هل_عامل_ثنائي_معرف_للنوع` (`compiler/frontend/types/semantic_pipeline.sn`)
+1. **Built-in operands.** The existing test `هل_عامل_ثنائي_معرف_للنوع` (`compiler/sultanc_typeck/src/semantic_pipeline.sn`)
    runs first and unchanged: for numbers, `char`, `bool`, text equality, raw pointers, and built-in
    indexing and slicing, the operator is today's operation, with no trait lookup and no record, and
    lowering emits today's machine operation and overflow traps.
@@ -1438,7 +1437,7 @@ Operands are taken by reference, so an operator on an owning type moves neither 
 core implements the traits for the built-in types: arithmetic and bit traits for integers, arithmetic for
 floats, `Eq` and `Ord` for integers, `bool`, `char` and text (byte-wise lexicographic, so `<` on text
 becomes available), `PartialEq` and `PartialOrd` alone for floats (a NaN compares unordered). Monomorphization
-does not call these impls: a table in `compiler/frontend/types/language_traits.sn` maps (operator trait,
+does not call these impls: a table in `compiler/sultanc_middle/src/types/language_traits.sn` maps (operator trait,
 built-in type) to the MSIR operation or to today's text comparison loop, so generic code over `int` is one
 machine instruction at every `-O`, with the same trap on overflow.
 
@@ -1461,9 +1460,9 @@ overlap. A user `Index` is safe code: a wrong index can trap, never produce a ba
 
 ### Compiler changes
 
-`compiler/frontend/types/semantic_pipeline.sn` (resolution order, literal typing),
-`compiler/frontend/types/language_traits.sn`, `compiler/frontend/types/expression_types.sn` and
-`compiler/frontend/desugar/implicit_places.sn` (the operator-call kind), `compiler/msir/codegen/monomorphization.sn`
+`compiler/sultanc_typeck/src/semantic_pipeline.sn` (resolution order, literal typing),
+`compiler/sultanc_middle/src/types/language_traits.sn`, `compiler/sultanc_middle/src/types/expression_types.sn` and
+`compiler/sultanc_typeck/src/expressions/implicit_places.sn` (the operator-call kind), `compiler/sultanc_msir_build/src/functions/monomorphization.sn`
 (built-in instances to operations), new `library/core/ops/arithmetic.sn`, `bits.sn`, `compare.sn`,
 `index.sn`.
 
@@ -1515,7 +1514,7 @@ def main(): int {
 
 A default follows a parameter's type with `=`. A named argument is a parameter's name, `:` and the value.
 A parameter may declare other spellings with `alias` / `مرادف`, the word function declarations use for
-their aliases (`حلل_أسماء_دالة_بديلة`, `compiler/frontend/parser/declarations.sn`); a named argument may use
+their aliases (`حلل_أسماء_دالة_بديلة`, `compiler/sultanc_parse/src/parser/declarations.sn`); a named argument may use
 any spelling, and diagnostics print the spelling of their language. The parser produces
 `تعبير.حجة_مسماة (span, name, boxed value)`, valid only as a call argument; `معامل` gains its aliases and
 an optional default.
@@ -1560,11 +1559,11 @@ evaluation order and defaults have no effects, so moves and borrows are those of
 
 ### Compiler changes
 
-`compiler/frontend/ast/declarations.sn`, `statements.sn`; `compiler/frontend/parser/declarations.sn`
-(`حلل_معاملات`), `expressions.sn`; `compiler/frontend/names/semantic_pipeline.sn` (a named argument's name
-is resolved against the callee's parameters, not as a value); `compiler/frontend/types/call_signature.sn`
-(mapping before inference), `semantic_pipeline.sn`; `compiler/frontend/desugar/implicit_places.sn`;
-`compiler/frontend/tooling_completion.sn` (parameter names after `(` and `,`); `compiler/format/format.sn`.
+`compiler/sultanc_ast/src/declarations.sn`, `statements.sn`; `compiler/sultanc_parse/src/parser/declarations.sn`
+(`حلل_معاملات`), `expressions.sn`; `compiler/sultanc_resolve/src/semantic_pipeline.sn` (a named argument's name
+is resolved against the callee's parameters, not as a value); `compiler/sultanc_typeck/src/expressions/call_signature.sn`
+(mapping before inference), `semantic_pipeline.sn`; `compiler/sultanc_typeck/src/expressions/implicit_places.sn`;
+`compiler/sultanc_ide/src/tooling_completion.sn` (parameter names after `(` and `,`); `compiler/sultanc_format/src/format.sn`.
 
 ### MSIR and backends
 
@@ -1665,11 +1664,11 @@ a machine-applicable fix that wraps the access in `unsafe`, and becomes the erro
 
 ### Compiler changes
 
-New `compiler/frontend/types/auto_traits.sn` (the structural rules, used by the solver);
-`compiler/frontend/types/trait_solver.sn`; `compiler/frontend/types/compatibility.sn` (function-type
-conversions with auto traits); `compiler/frontend/parser/types.sn` (`fn(…): R + Send`);
-`compiler/frontend/types/unsafe_operations.sn` (writable globals, the address intrinsics);
-`compiler/frontend/types/thread_capture.sn` removed, with its call in `compiler/frontend/semantic_pipeline.sn`;
+New `compiler/sultanc_trait_selection/src/solver/auto_traits.sn` (the structural rules, used by the solver);
+`compiler/sultanc_trait_selection/src/solver/trait_solver.sn`; `compiler/sultanc_middle/src/types/compatibility.sn` (function-type
+conversions with auto traits); `compiler/sultanc_parse/src/parser/types.sn` (`fn(…): R + Send`);
+`compiler/sultanc_lint/src/unsafe_operations.sn` (writable globals, the address intrinsics);
+`compiler/frontend/types/thread_capture.sn` removed, with its call in `compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`;
 `library/core/marker.sn`; `library/std/thread/thread.sn`, `library/std/sync/`, the thread layers under `library/std/os/`
 (signatures and `unsafe impl`s).
 
@@ -1701,17 +1700,17 @@ traits, trapping `+ - * <<` on overflow, wrapping and checked forms in `core/mat
 
 **Diagnostics.** None new.
 
-**Compiler and backends.** The lexer's literal payload (`compiler/frontend/lexer/numbers.sn`, `values.sn`)
-and MSIR's integer constants (`ثابت_مسير`, `compiler/msir/intermediate_representation/module.sn`) widen to 128 bits (two 64-bit
+**Compiler and backends.** The lexer's literal payload (`compiler/sultanc_lexer/src/scan/numbers.sn`, `values.sn`)
+and MSIR's integer constants (`ثابت_مسير`, `compiler/sultanc_middle/src/msir/module.sn`) widen to 128 bits (two 64-bit
 halves). Size 16 and alignment 16 on every target, as the platforms' C ABIs give their 128-bit integer
-(`compiler/backend/layout/layout_resolution.sn`); passed in a register pair or memory
-(`compiler/backend/abi/`, `architectures/*/systems/*/abi_rules.sn`). Native x86_64 and arm64 lower add and
+(`compiler/sultanc_abi/src/layout/layout_resolution.sn`); passed in a register pair or memory
+(`compiler/sultanc_abi/src/calling_conventions/`, `architectures/*/systems/*/abi_rules.sn`). Native x86_64 and arm64 lower add and
 subtract to carry pairs, multiply to `MUL`/`UMULH` sequences, shifts and comparisons to two-word sequences,
 and division and remainder to a 128-bit routine written in SultanC in core and inlined by MSIR (no SultanC
-link provides a compiler runtime library, the reason `compiler/backend/provider/llvm/wide_division.sn`
+link provides a compiler runtime library, the reason `compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`
 exists). LLVM uses `i128` and the same division routine; wasm32 lowers to `i64` pairs; the interpreter
 runs the LLVM form's 64-bit words, and compile-time evaluation computes on 128-bit values
-(`compiler/frontend/types/compile_time/operators.sn`).
+(`compiler/sultanc_const_eval/src/operators.sn`).
 
 **Tests.** `tests/{ar,en}/language/numeric/int128_arithmetic.sn` (every operation at the boundaries,
 differential on every backend and both interpreters), `int128_casts.sn`, `int128_format.sn`,
@@ -1734,7 +1733,7 @@ fill 128 bits `` / `` `حزمة<ع32، 3>` ليس شكلا مدعوما: يجب 
 existing slice-bounds failure at run time.
 
 **Compiler and backends.** `نوع_مقنن.حزمة (lane type, count)` (`type_model.sn`); MSIR operations
-`حساب_حزمة`, `مقارنة_حزمة`, `استخراج_مسار`, `إدراج_مسار`, `تعميم_مسار` (`msir/intermediate_representation/module.sn`, verifier, text).
+`حساب_حزمة`, `مقارنة_حزمة`, `استخراج_مسار`, `إدراج_مسار`, `تعميم_مسار` (`sultanc_middle/src/msir/module.sn`, verifier, text).
 x86_64 lowers to SSE2 (the baseline; `i32` lane multiply, SSE4.1's `PMULLD`, is expanded), arm64 to NEON,
 LLVM to `<N x T>`, wasm32 to SIMD128 when the target enables it and to lane loops otherwise; both
 interpreters loop over the lanes. Size and alignment 16; passed in a vector register where the platform does.
@@ -1754,9 +1753,9 @@ nodes and the lowering path. `SULTANC-ASM-UNSUPPORTED` keeps its code with a new
 its instruction and the interpreters compute: `count_leading_zeros`, `count_trailing_zeros`, `count_ones`,
 `byte_swap`, `rotate_left`, `rotate_right` for every integer type; `spin_hint`; `fence_acquire`,
 `fence_release`, `fence_sequential`; `cycle_counter` (an error result where the target has none). Files:
-`compiler/frontend/names/primitive_registry.sn`, `compiler/runtime/primitive_identity.sn`,
-`compiler/frontend/types/primitive_call.sn`, the selectors, `compiler/backend/provider/llvm/lowering.sn`,
-`compiler/interpreter/code/assembler.sn`, `compiler/frontend/types/compile_time/primitives.sn`. Tests: `tests/{ar,en}/stdlib/intrinsics/bit_operations.sn`
+`compiler/sultanc_middle/src/names/primitive_registry.sn`, `compiler/sultanc_runtime/src/primitives/primitive_identity.sn`,
+`compiler/sultanc_trait_selection/src/intrinsics/primitive_call.sn`, the selectors, `compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`,
+`compiler/sultanc_interpreter/src/code/assembler.sn`, `compiler/sultanc_const_eval/src/primitives.sn`. Tests: `tests/{ar,en}/stdlib/intrinsics/bit_operations.sn`
 (every type and boundary, differential), `spin_and_fences.sn`, and the existing `asm_module.sn` moved to
 `tests/{ar,en}/diagnostics/syntax/reject_asm.sn`.
 
@@ -1794,7 +1793,7 @@ def main(): int {
 the scope that the closure did not join. `thread_scope.spawn<R: Send>(self: &mutable Self, work: fn(): R +
 Send): scoped_handle<R>` requires `Send` and not `Detached`, so a spawned closure may capture views and
 references of the caller's locals: `[] int` is `Send` because `int` is `Sync`. Its parameter is marked
-`@@scoped_spawn` (`@@إطلاق_محدود`, `compiler/frontend/annotations/definition_decorators.sn`), and the
+`@@scoped_spawn` (`@@إطلاق_محدود`, `compiler/sultanc_attr_parsing/src/definition_decorators.sn`), and the
 ownership analysis treats every borrow such a closure captures as held from the `spawn` call to the end
 of the enclosing `scope` call, each captured exclusive borrow as an exclusive use of its own: two closures
 capturing one writable view, or writing `data` while a thread reads it, are `SULTANC-BORROW-CONFLICT`. A
@@ -1837,9 +1836,9 @@ let p: result string, fmt_error = format("{v:?}");     // v: version, which deri
   `fmt.duplicate-name`, `fmt.capture-not-display` (`` `point` does not implement `Display`; use `{p:?}`
   or implement it ``), and `fmt.capture-needs-literal-arguments` when the argument vector is not a
   literal.
-- **Files.** `compiler/frontend/names/semantic_pipeline.sn` (placeholder names),
-  `compiler/frontend/types/semantic_pipeline.sn` and `compiler/frontend/desugar/implicit_places.sn` (the
-  format-capture kind), `compiler/msir/codegen/expression.sn` (`أصدر_تحقق_تنسيق_خفض`, unchanged in role),
+- **Files.** `compiler/sultanc_resolve/src/semantic_pipeline.sn` (placeholder names),
+  `compiler/sultanc_typeck/src/semantic_pipeline.sn` and `compiler/sultanc_typeck/src/expressions/implicit_places.sn` (the
+  format-capture kind), `compiler/sultanc_msir_build/src/expressions/expression.sn` (`أصدر_تحقق_تنسيق_خفض`, unchanged in role),
   `library/alloc/fmt/fmt.sn`.
 - **Tests.** `tests/{ar,en}/stdlib/fmt/named_arguments.sn`, `captured_arguments.sn` (locals, parameters,
   constants, Arabic names, `Display` and `Debug` types), `reject_format_unknown_name.sn`,
@@ -1892,7 +1891,7 @@ committed seed to be what the current sources build when a commit lands on `main
 source may use the feature from the next change on.
 
 "What the previous compiler builds" is `compiler/`, `tools/build/` and every core, alloc and std module
-that `compiler/main.sn` or `tools/build/main.sn` imports, transitively. Modules neither imports
+that `compiler/sultanc/src/main.sn` or `tools/build/main.sn` imports, transitively. Modules neither imports
 (`core/ops/`, `core/iter/`, `core/marker.sn` while they are new) are compiled only by the compiler under
 test and may use the feature in the commit that adds them. The constraint shapes three phases:
 

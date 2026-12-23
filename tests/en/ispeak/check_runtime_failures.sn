@@ -3,9 +3,9 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_runtime_failures.sn
 import std.text.compare;
-import compiler.runtime.failure_identity;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_runtime.failure_identity;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 def same_text(actual: string, expected: string): bool {
     return texts_equal(&actual, &expected);

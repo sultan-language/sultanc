@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/block_placement.sn
-// ترتيب الكتل (compiler/msir/transformations/scalar/block_placement.sn): مخارج
+// ترتيب الكتل (compiler/sultanc_msir_transform/src/scalar/block_placement.sn): مخارج
 // الدالة (إبلاغ فحص فهرس فاشل، وانهيار، وكتلة لا تؤدي إلا إلى أحدهما) توضع بعد
 // سائر كتلها. حلقات تفهرس متجهات في كل دورة، وانهيار خلف اختبار لا يتحقق، وكتلة لا
 // تؤدي إلا إلى انهيار، ودالة كل مساراتها تنهار إلا واحدًا: كلها تعطي النتائج نفسها

@@ -1,0 +1,100 @@
+استورد sultanc_span.span;
+استورد sultanc_ast.name;
+استورد sultanc_ast.declarations;
+استورد sultanc_ast.macros;
+
+// عنصر الوحدة لا يكرر حقائق التصريح؛ التصريح المضمن هو صاحب الحقيقة الوحيد لها.
+@@اشتق(استنساخ)
+عام تعداد عنصر_وحدة {
+    دالة بنوع تصريح_دالة,
+    نوع بنوع تصريح_نوع,
+    قيمة_عليا بنوع تصريح_قيمة_عليا,
+    // `trait NAME { ... }`; its default bodies are function items it owns.
+    سمة بنوع تصريح_سمة,
+    // `impl [TRAIT for] TYPE { ... }`; its methods are function items it owns.
+    تنفيذ بنوع تصريح_تنفيذ,
+}
+
+// One library a link clause names, and where the clause names it.
+@@اشتق(استنساخ)
+عام بنية مكتبة_بند_ربط {
+    الاسم: متجه ط8,
+    النطاق: نطاق
+}
+
+@@اشتق(استنساخ)
+عام تعداد استيراد {
+    اسم بنوع (نطاق, متجه اسم, اختياري اسم),
+    // `import "x.h" [as N] [link "a", "b"];`: the path, the alias, and the
+    // libraries the link clause names, linked into every program that
+    // imports it (the driver resolves them as it resolves -l).
+    نص بنوع (نطاق, متجه ط8, اختياري اسم, متجه مكتبة_بند_ربط),
+    // `from PATH import a, b as c;`: the path, the listed names, and for each
+    // name the local name `as` binds it under (aligned with the names), if any.
+    انتقائي بنوع (نطاق, متجه اسم, متجه اسم, متجه اختياري اسم),
+}
+
+@@اشتق(استنساخ)
+عام بنية وحدة_مصدر {
+    معرف_المصدر: طبيعي,
+    الاستيرادات: متجه استيراد,
+    العناصر: متجه عنصر_وحدة,
+    مرادفات_الأسماء: متجه تصريح_مرادف_اسم,
+    // The `module` (`وحدة`) keyword of each module-spelling declaration. Only
+    // a folder's root file may have them; module loading reads their content
+    // from the root file (sultanc_metadata/src/paths/module_spellings.sn).
+    تصريحات_الوحدات: متجه نطاق,
+    // The length in bytes of the source as written: the source expansions
+    // (sultanc_expand/src/builtin/) append their generated declarations after it,
+    // where no use of a deprecated item is the program's own
+    // (sultanc_lint/src/use_attributes.sn).
+    طول_المكتوب: طبيعي,
+    // The unit's pattern macros (sultanc_ast/src/macros.sn) and the calls the parser met,
+    // in source order. The expansion (sultanc_expand/) consumes the calls:
+    // a unit is parsed again from its expanded tokens before Name binds it.
+    المجملات: متجه تصريح_مجمل,
+    نداءات_المجملات: متجه نداء_مجمل,
+    // The annotations before statements and expressions, as the parser read
+    // them (سمات_موضع); the attribute phase turns them into المسموحات, or,
+    // when one does not apply, keeps its span in الخاطئة_في_المواضع for
+    // the type phase to report (sultanc_attr_parsing/src/definition_decorators.sn).
+    سمات_المواضع: متجه سمات_موضع,
+    المسموحات: متجه سماح_موضع,
+    الخاطئة_في_المواضع: متجه نطاق,
+    // The names `@@allow(...)` gives that name no lint, for the warning
+    // SULTANC-UNKNOWN-LINT.
+    اللوائح_المجهولة: متجه نطاق,
+    // The configuration options (`@@cfg`, `@@cfg_attr`) the compilation
+    // does not expect, each warned of once (SULTANC-CFG-UNEXPECTED).
+    تكوينات_غير_متوقعة: متجه نطاق,
+    // The whole span of each node a false configuration predicate removed,
+    // its attributes included; `sultanc expand` leaves them out.
+    المستبعدة_بالتكوين: متجه نطاق,
+    // The name of each module item a false configuration predicate removed:
+    // an unknown name of the same spelling notes it.
+    أسماء_مستبعدة_بالتكوين: متجه نطاق
+}
+
+// Deep copies of owned values (one per Type; read the source through a
+// reference and allocate independent storage).
+
+// The local names of a selective import's entries (`b as c` binds `c`).
+عام عرف انسخ_مرادفات_استيراد_انتقائي(القيمة: &متجه اختياري اسم): متجه اختياري اسم {
+    ليكن الناتج: متغير متجه اختياري اسم = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) {
+        ليكن العنصر: اختياري اسم = (*القيمة)[ف];
+        ألحق(الناتج, العنصر);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف انسخ_مملوكا_عنصر_وحدة(القيمة: &عنصر_وحدة): عنصر_وحدة {
+    طابق *القيمة مع
+    | عنصر_وحدة.دالة(ح0) -> { أرجع عنصر_وحدة.دالة(انسخ_مملوكا_تصريح_دالة(&ح0)); }
+    | عنصر_وحدة.نوع(ح0) -> { أرجع عنصر_وحدة.نوع(انسخ_مملوكا_تصريح_نوع(&ح0)); }
+    | عنصر_وحدة.قيمة_عليا(ح0) -> { أرجع عنصر_وحدة.قيمة_عليا(انسخ_مملوكا_تصريح_قيمة_عليا(&ح0)); }
+    | عنصر_وحدة.سمة(ح0) -> { أرجع عنصر_وحدة.سمة(انسخ_مملوكا_تصريح_سمة(&ح0)); }
+    | عنصر_وحدة.تنفيذ(ح0) -> { أرجع عنصر_وحدة.تنفيذ(انسخ_مملوكا_تصريح_تنفيذ(&ح0)); };
+}

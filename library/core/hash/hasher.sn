@@ -7,9 +7,9 @@
 // `a == b` implying `hash(a) == hash(b)`.
 //
 // The compiler knows both by this module's key and their names
-// (compiler/frontend/types/language_traits.sn); every module names them
+// (compiler/sultanc_middle/src/types/language_traits.sn); every module names them
 // without an import, and `@@derive(Hash)` (`@@اشتق(تجزئة)`) implements Hash
-// from a type's members (frontend/annotations/derive.sn).
+// from a type's members (sultanc_expand/src/builtin/derive.sn).
 //
 // The integers write their bytes little-endian, on every target, so a hash
 // is the same on x86-64 and ARM64; text writes its bytes then 0xFF, and a
@@ -96,7 +96,7 @@
 // SipHash-1-3 (core/hash/sip.sn). `جديد()` keys it with (0, 0), so its hashes
 // are the same on every run and target; std.hash.random_state's
 // الحالة_العشوائية keys it with random keys, as a hashed map needs. Other
-// hashers are chosen by name (core/hash/fnv.sn: مجزئ_فنڤ).
+// hashers are chosen by name (the fnv package: مجزئ_فنڤ).
 استورد تجزئة.سيب;
 
 @@اشتق(نسخ, استنساخ)

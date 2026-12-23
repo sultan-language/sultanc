@@ -1,0 +1,10 @@
+[package]
+name = "sultanc_error_messages"
+version = "0.1.2"
+
+[lib]
+path = "src"
+
+[dependencies]
+sultanc_error_codes = { path = "../sultanc_error_codes" }
+sultanc_runtime = { path = "../sultanc_runtime" }

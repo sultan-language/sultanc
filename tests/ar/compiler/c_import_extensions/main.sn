@@ -6,7 +6,7 @@
 // حيث يصرح بها، وsizeof وقت التشغيل)، والقفز المحسوب (`&&label` هي كتلة
 // اللافتة في موزع الدالة، و`goto *p` يتابع منها)، و_BitInt(N) حين
 // 64 < N <= 128 (بمساعدات 128 بتا، ملتفا ضمن N بتا)، والكائنات الخاصة
-// بالخيط (لكل خيط نسخته من قيمها الأولى، compiler/jisr/lower.sn)، وlong
+// بالخيط (لكل خيط نسخته من قيمها الأولى، compiler/sultanc_jisr/src/translate/lower.sn)، وlong
 // double بصيغة f64 حيث يكون long double في الهدف هو double (كائن
 // arm64-darwin؛ أما على x86-64 لينكس فهو 80 بتا وقيمته
 // SULTANC-C-UNSUPPORTED).

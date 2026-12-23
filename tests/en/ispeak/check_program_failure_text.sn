@@ -4,9 +4,9 @@
 // نظير: tests/ar/ispeak/check_program_failure_text.sn
 import std.text.compare;
 import std.fs.read_file;
-import compiler.diagnostics.schema;
-import compiler.diagnostics.identity;
-import compiler.driver.program_failure_text;
+import sultanc_error_codes.schema;
+import sultanc_error_codes.identity;
+import sultanc_interface.session.program_failure_text;
 
 // The words of a program's runtime failures (docs/en/reference/errors.md): the text of
 // library/core/process/failure_text.sn is exactly the compiler's rendering for

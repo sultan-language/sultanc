@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/loop_invariant_motion.sn
-// نقل ما لا تغيره الحلقة (compiler/msir/transformations/scalar/loop_invariant_code_motion.sn):
+// نقل ما لا تغيره الحلقة (compiler/sultanc_msir_transform/src/scalar/loop_invariant_code_motion.sn):
 // ما لا تغيره الحلقة يعمل مرة واحدة قبلها. قراءات عبر مرجع مشترك وحساب على قيم لا تغيرها
 // الحلقة، وحلقة لا تدور أبدًا، وحلقة تُلحق بالمتجه الذي تقرؤه (فيتغير طوله ويُقرأ في كل
 // دورة)، وحلقتان متداخلتان: كلها تعطي النتائج نفسها منقولة وغير منقولة، مترجمة ومفسَّرة.

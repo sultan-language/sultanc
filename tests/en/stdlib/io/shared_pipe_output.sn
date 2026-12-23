@@ -1,0 +1,88 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/stdlib/io/shared_pipe_output.sn
+// Threads print at once into a pipe the parent opened for asynchronous I/O,
+// as a Windows shell opens its pipelines: every write is waited for on its
+// own (os/platform/windows/win32/file_handles.sn, نقل_بحدثه_ويندوز), so the
+// pipe receives each byte once. Elsewhere a pipe has no such mode.
+import std.io.println;
+import std.thread.thread;
+
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def CreateNamedPipeW(
+    name: *u16, open_mode: u32, pipe_mode: u32, instances: u32,
+    out_size: u32, in_size: u32, timeout: u32, security: *u8
+): u64;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def CreateFileW(
+    name: *u16, access: u32, share: u32, security: *u8, creation: u32, flags: u32, template: u64
+): u64;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def GetStdHandle(stream: u32): u64;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def SetStdHandle(stream: u32, handle: u64): i32;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def CloseHandle(handle: u64): i32;
+@@cfg(target_os = "windows")
+extern "kernel32.dll" def ReadFile(
+    handle: u64, buffer: *mutable u8, size: u32, read: *mutable u32, overlapped: *mutable u64
+): i32;
+
+// How many bytes the pipe gives until its writer closes it.
+@@cfg(target_os = "windows")
+def drain(handle: u64): u64 {
+    let buffer: mutable vector u8 = [];
+    while (length(buffer) < 4096) { append(buffer, 0); }
+    let count: mutable vector u32 = [0];
+    let total: mutable u64 = 0;
+    while (true) {
+        let read: i32 = ReadFile(handle, &mutable buffer[0], 4096, &mutable count[0], الفارغ);
+        if (read == 0) { return total; };
+        total := total + (count[0] as u64);
+    }
+    return total;
+}
+
+@@cfg(target_os = "windows")
+def write_lines(): unit {
+    for (let i: mutable int = 0; i < 500; i := i + 1) {
+        println("a line longer than the other one");
+        println("short");
+    }
+}
+
+@@cfg(target_os = "windows")
+def run(): int {
+    // \\.\pipe\sultanc-en
+    let name: mutable vector u16 = [
+        92, 92, 46, 92, 112, 105, 112, 101, 92, 115, 117, 108, 116, 97, 110, 99, 45, 101, 110, 0
+    ];
+    // PIPE_ACCESS_INBOUND, a byte pipe of one instance.
+    let reader: u64 = CreateNamedPipeW(&mutable name[0], 1, 0, 1, 256, 256, 0, الفارغ);
+    // GENERIC_WRITE, OPEN_EXISTING, FILE_FLAG_OVERLAPPED.
+    let writer: u64 = CreateFileW(&mutable name[0], 0x40000000, 0, الفارغ, 3, 0x40000000, 0);
+    // STD_OUTPUT_HANDLE.
+    let old: u64 = GetStdHandle(0xFFFFFFF5);
+    if (SetStdHandle(0xFFFFFFF5, writer) == 0) { return 1; };
+    match spawn_value(fn(): u64 -> drain(reader)) with
+    | result.err(_) -> { return 2; }
+    | result.ok(started) -> {
+        let drained: mutable value_join_handle<u64> = started;
+        let handles: mutable vector join_handle = [];
+        for (let i: mutable int = 0; i < 4; i := i + 1) {
+            match spawn(write_lines) with
+            | result.ok(h) -> { append(handles, h); }
+            | result.err(_) -> { return 3; };
+        }
+        for (let i: mutable uint = 0; i < 4; i := i + 1) { join(&mutable handles[i]); }
+        if (SetStdHandle(0xFFFFFFF5, old) == 0 || CloseHandle(writer) == 0) { return 4; };
+        match join_value(&mutable drained) with
+        | option.some(total) -> { if (total != 4 * 500 * (33 + 6)) { return 5; }; }
+        | option.none -> { return 6; };
+    };
+    return 42;
+}
+@@cfg(not(target_os = "windows"))
+def run(): int { return 42; }
+
+def main(): int { return run(); }

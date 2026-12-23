@@ -4,7 +4,7 @@
 // Twin: tests/ar/compiler/c_import_compile/main.sn (no `نظير` header: the
 // pair step interprets both twins, and the interpreter of a static compiler
 // cannot call the C library functions this file uses).
-// The C code of compile.c is compiled by Jisr (compiler/jisr/lower.sn)
+// The C code of compile.c is compiled by Jisr (compiler/sultanc_jisr/src/translate/lower.sn)
 // into this program, through the ordinary pipeline (no C compiler): integer
 // and floating arithmetic, pointers and arrays, structs, unions and
 // bit-fields by value and in memory, loops, switch fallthrough and case

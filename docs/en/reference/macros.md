@@ -5,7 +5,7 @@
 This page specifies pattern macros: their declaration, the rules and how a call is matched, the fragment kinds,
 repetitions, where a call may stand, hygiene, imports, the diagnostics and `sultanc expand`. It is for
 programmers who write macros and for contributors working on the expander
-(`compiler/frontend/macros/expansion.sn`).
+(`compiler/sultanc_expand/src/expansion.sn`).
 
 ## Declaration
 
@@ -101,7 +101,8 @@ looked up where that expansion's macro is defined.
 
 `empty_tokens()` (`رموز_فارغة`) is an empty sequence and `new_ident(text)` (`معرف_جديد`) a new name. A type that
 implements `ToTokens` (`إلى_رموز`) can be interpolated in a quote: `token`, `tokens`, `ident`, `item`, string
-literals, `int`, `uint` and `bool` do.
+literals, `int`, `uint` and `bool` do. An item's `tokens()` are the whole declaration without its annotations; they
+start with `public` when it is public.
 
 ## Quotes
 
@@ -142,8 +143,8 @@ public def derive_field_count(input: &item): result tokens, diagnostic {
 ```
 
 The derives of the core traits (`Copy`, `Clone`, `Eq`, `Ord` and the others `@@derive`
-lists) and `@@json` are built into the compiler: core itself uses them, so they cannot depend on a generator
-compiled against core. A derive of any other trait is a generator: a name in `@@derive(...)` that a visible
+lists) are built into the compiler: core itself uses them, so they cannot depend on a generator
+compiled against core. Any other derive is a generator, as `Json` of the `json` package is: a name in `@@derive(...)` that a visible
 generator of kind `derive` claims goes to that generator, and any other name to the built-in derives.
 
 A module sees the generators of the modules it imports as it sees macros: all those of a module it imports

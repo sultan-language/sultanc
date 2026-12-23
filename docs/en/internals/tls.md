@@ -1,9 +1,9 @@
 [العربية](../../ar/internals/tls.md) | **English**
 
-# TLS and Cryptography in std
+# TLS and Cryptography Packages
 
-`std.tls` is a TLS 1.3 client and server written in SultanC, on top of cryptography, encoding and
-X.509 code that also lives in std. No C code, OpenSSL or host TLS library is involved. This page
+The `tls` package is a TLS 1.3 client and server written in SultanC, on top of the cryptography of
+the `crypto` package and the encodings of the `data_encoding` package. No C code, OpenSSL or host TLS library is involved. This page
 describes the design, the protocol profile, the code owners, the security properties of the
 implementation and its limits. It is written for contributors and for users who need to know what
 the library does and does not guarantee.
@@ -14,49 +14,52 @@ has been audited.
 
 ## Design
 
-The public `std.tls` API (`tls_client_connect`, `tls_server_accept`, `tls_read`, `tls_write`,
-`tls_close` and the configuration functions) is implemented entirely in std. The code is built with
-both the Native and the LLVM backend and produces the same behavior. `std.http` uses it for HTTPS and
+The public `tls` API (`tls_client_connect`, `tls_server_accept`, `tls_read`, `tls_write`,
+`tls_close` and the configuration functions) is implemented entirely in SultanC. The code is built with
+both the Native and the LLVM backend and produces the same behavior. The `http` package uses it for HTTPS and
 for ALPN dispatch between HTTP/2 and HTTP/1.1.
 
 ## Owners
 
+A path that starts with a package name (`crypto/src/…`, `data_encoding/src/…`, `tls/src/…`) is in
+that package's repository; `library/…` is std.
+
 | Concern | Owner |
 |---|---|
 | OS randomness (getrandom, getentropy, random_get, ProcessPrng) | `library/std/os/entropy.sn` and the platform providers it imports |
-| Word arithmetic, constant-time equality | `library/std/crypto/words.sn`; 64-bit words for SHA-512 in `crypto/words64.sn` |
-| SHA-1, SHA-256, SHA-384/512 | `crypto/sha1.sn`, `crypto/sha256.sn`, `crypto/sha512.sn` |
-| HMAC, HKDF, PBKDF2 over every digest | `crypto/digest.sn` |
-| ChaCha20-Poly1305 | `crypto/chacha20_poly1305.sn` |
-| AES, AES-CBC decryption | `crypto/aes.sn` |
-| AES-GCM | `crypto/aes_gcm.sn` |
-| GF(2^255-19) arithmetic | `crypto/field25519.sn` (shared by X25519 and Ed25519) |
-| X25519 | `crypto/x25519.sn` |
-| Ed25519 signing and verification | `crypto/ed25519.sn` |
-| Montgomery multiprecision arithmetic | `crypto/bignum.sn` |
-| RSA (PKCS#1 v1.5 and PSS verification, PSS signing) | `crypto/rsa.sn` |
-| ECDSA P-256/P-384 verification, constant-time signing (RFC 6979) and ECDH | `crypto/ecdsa.sn` |
-| 3DES-CBC and RC2-CBC decryption (legacy PKCS#12 only) | `crypto/des.sn`, `crypto/rc2.sn` |
-| DER reading and encoding, OIDs from dotted text, BER-to-DER normalization | `library/std/encoding/der.sn` |
-| PEM | `library/std/encoding/pem.sn` |
-| X.509 parsing | `library/std/tls/x509.sn` |
-| Path validation, host-name and name-constraint checks | `tls/verify.sn` |
-| System trust anchors | `tls/trust.sn` |
-| Record layer, key schedule, alerts | `tls/record.sn` |
-| TLS presentation-language reading, scheme and group constants | `tls/wire.sn` |
-| Ephemeral key shares (X25519, secp256r1, secp384r1) | `tls/key_exchange.sn` |
-| CertificateVerify checking | `tls/signature.sn` (server-side signing: `tls/server.sn`) |
-| Client handshake | `tls/client.sn` |
-| Server handshake | `tls/server.sn` |
-| PKCS#12 and PKCS#8 identities | `tls/pkcs12.sn` |
-| Stream API | `tls/stream.sn` |
-| Status codes | `tls/errors.sn` |
-| ALPN (RFC 7301) | `tls/config.sn` (protocol lists), `tls/client.sn` and `tls/server.sn` (extension), `tls/stream.sn` (negotiated protocol) |
+| Word arithmetic, constant-time equality | `crypto/src/words.sn`; 64-bit words for SHA-512 in `crypto/src/words64.sn` |
+| SHA-1, SHA-256, SHA-384/512 | `crypto/src/sha1.sn`, `crypto/src/sha256.sn`, `crypto/src/sha512.sn` |
+| HMAC, HKDF, PBKDF2 over every digest | `crypto/src/digest.sn` |
+| ChaCha20-Poly1305 | `crypto/src/chacha20_poly1305.sn` |
+| AES, AES-CBC decryption | `crypto/src/aes.sn` |
+| AES-GCM | `crypto/src/aes_gcm.sn` |
+| GF(2^255-19) arithmetic | `crypto/src/field25519.sn` (shared by X25519 and Ed25519) |
+| X25519 | `crypto/src/x25519.sn` |
+| Ed25519 signing and verification | `crypto/src/ed25519.sn` |
+| Montgomery multiprecision arithmetic | `crypto/src/bignum.sn` |
+| RSA (PKCS#1 v1.5 and PSS verification, PSS signing) | `crypto/src/rsa.sn` |
+| ECDSA P-256/P-384 verification, constant-time signing (RFC 6979) and ECDH | `crypto/src/ecdsa.sn` |
+| 3DES-CBC and RC2-CBC decryption (legacy PKCS#12 only) | `crypto/src/des.sn`, `crypto/src/rc2.sn` |
+| DER reading and encoding, OIDs from dotted text, BER-to-DER normalization | `data_encoding/src/der.sn` |
+| PEM | `data_encoding/src/pem.sn` |
+| X.509 parsing | `tls/src/x509.sn` |
+| Path validation, host-name and name-constraint checks | `tls/src/verify.sn` |
+| System trust anchors | `tls/src/trust.sn` |
+| Record layer, key schedule, alerts | `tls/src/record.sn` |
+| TLS presentation-language reading, scheme and group constants | `tls/src/wire.sn` |
+| Ephemeral key shares (X25519, secp256r1, secp384r1) | `tls/src/key_exchange.sn` |
+| CertificateVerify checking | `tls/src/signature.sn` (server-side signing: `tls/src/server.sn`) |
+| Client handshake | `tls/src/client.sn` |
+| Server handshake | `tls/src/server.sn` |
+| PKCS#12 and PKCS#8 identities | `tls/src/pkcs12.sn` |
+| Stream API | `tls/src/stream.sn` |
+| Status codes | `tls/src/errors.sn` |
+| ALPN (RFC 7301) | `tls/src/config.sn` (protocol lists), `tls/src/client.sn` and `tls/src/server.sn` (extension), `tls/src/stream.sn` (negotiated protocol) |
 
-The consumers are `std.http.client` (HTTPS), the HTTP/2 client and the HTTPS server of `std.http`
-(ALPN), user programs, the network TLS qualification test
-(`tests/en/runtime/darwin/network_tls_*.sn`) and the live HTTP/2 check of the runner
-(`tests/en/runtime/network/http2_live_*.sn`).
+The consumers are `http.client` (HTTPS), the HTTP/2 client and the HTTPS server of the `http` package
+(ALPN), user programs, the TLS qualification test of the `tls` package
+(`tests/en/darwin/network_tls_*.sn`) and the live HTTP/2 check of the `http` package
+(`tests/en/network/http2_live_*.sn`).
 
 ## Protocol profile
 
@@ -87,7 +90,7 @@ EncryptedExtensions. When the client offered ALPN and nothing matches, the hands
 no_application_protocol (alert 120, status `tls_error_no_application_protocol`, -2014). A server without a
 list, or a client offering none, ignores ALPN. The agreed protocol is
 `tls_negotiated_protocol`.
-`std.http` offers `h2` and `http/1.1` and dispatches on the result.
+The `http` package offers `h2` and `http/1.1` and dispatches on the result.
 
 ### Certificate verification
 
@@ -139,9 +142,9 @@ the Native and the LLVM backend.
   (RFC 7748 section 6.1), and ECDSA P-256/SHA-256 and P-384/SHA-384 signing equal to RFC 6979
   deterministic signatures (cross-checked with an independent implementation). Public-key derivation, ECDH
   shared secrets and rejection of an off-curve peer key are covered as well.
-- The runner's TLS qualification programs `tests/en/runtime/darwin/network_tls_{server,client}.sn`
-  (exit 42 on both sides) for every server and client backend pairing, with the runner's RSA-2048
-  certificate recipe and with RSA, P-256, P-384 and Ed25519 identities.
+- The `tls` package's qualification programs `tests/en/darwin/network_tls_{server,client}.sn`
+  (exit 42 on both sides), for every server and client backend pairing, with RSA, P-256, P-384 and
+  Ed25519 identities.
 - OpenSSL 3 interoperability. SultanC's server against `openssl s_client` (certificate verified) for
   TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384 and TLS_CHACHA20_POLY1305_SHA256; RSA-PSS, ECDSA and
   Ed25519 CertificateVerify; X25519, secp256r1 and secp384r1; and HelloRetryRequest when the client's
@@ -163,7 +166,7 @@ the Native and the LLVM backend.
   operations take of the order of 0.1 s, and P-384 is slower.
 - AES-GCM is slow because AES is bitsliced and constant-time in generic code. A peer that selects an
   AES suite (OpenSSL servers do) moves about ten kilobytes of application data per second.
-  ChaCha20-Poly1305, which `std.tls` prefers, is much faster.
+  ChaCha20-Poly1305, which `tls` prefers, is much faster.
 - Windows has no system trust anchors (CryptoAPI store access is not implemented) and needs explicit
   roots; WASI likewise. Linking `bcryptprimitives` and `crypt32` belongs to a Windows system-library
   link configuration that the target owner does not provide. The Windows path has not been run on a

@@ -10,20 +10,20 @@ and MSIR lowering.
 
 ## Owning and plain types
 
-Memory classification (`compiler/frontend/memory`) marks a type as owning (`يتطلب_تحريرا`) when it holds text, a
+Memory classification (`compiler/sultanc_trait_selection/src/memory`) marks a type as owning (`يتطلب_تحريرا`) when it holds text, a
 vector, a box, or an aggregate member that does. Every other type is plain, and reading a plain value copies it.
 Numbers, characters and booleans are plain, and so are records made only of plain members. A `string`, a `vector`
 and any record that contains one are owning.
 
 `Copy` ([Traits](traits.md#copy-and-clone)) sorts the types that own no memory again
-(`نوع_منسوخ_بلا_نسخ`, `compiler/frontend/types/implicit_copies.sn`): a `Copy` type is copied by a read, and a
+(`نوع_منسوخ_بلا_نسخ`, `compiler/sultanc_typeck/src/expressions/implicit_copies.sn`): a `Copy` type is copied by a read, and a
 struct or an enum that is neither `Copy` nor owning is **move-only**: it is moved like an
 owning value ([Copy and move](#copy-and-move)) and destroyed with no code. Whether a type has drop glue is decided by
 memory classification alone, as before.
 
 ## The ownership rule
 
-The ownership legality analysis on MSIR (`compiler/ssf/ownership_legality.sn`) enforces single ownership of owning values. Using an owning value moves it, and the old name cannot be used again. A function that takes its
+The ownership legality analysis on MSIR (`compiler/sultanc_ssf/src/ownership_legality.sn`) enforces single ownership of owning values. Using an owning value moves it, and the old name cannot be used again. A function that takes its
 parameter by value consumes the argument; a function that takes `&T` or `&mutable T` only
 borrows it. Operands are evaluated left to right, and a move takes effect where its operand is
 evaluated: a later operand of the same statement cannot use the moved value
@@ -319,7 +319,7 @@ a type parameter out of borrowed storage without that bound is rejected at the c
 
 - with no bound on the parameter, `SULTANC-DERIVE-MISSING` (reason `derive.inferred-plain-bound`), with a
   machine-applicable fix that writes `T: Copy` (`ق: نسخ` in an Arabic source,
-  `compiler/ssf/template_legality.sn`);
+  `compiler/sultanc_interface/src/msir/template_legality.sn`);
 - with other bounds, `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`, fixed by adding `Copy` to them or by `clone`.
 
 std's lookups that copy values state the bound: `map_get` takes `V: Copy` and `btree_map_keys` `K: Copy`. For keys
@@ -331,7 +331,7 @@ function it is given (`copy_text` for text keys).
 
 `clone(&x)` is a compiler primitive (`هوية_بدائي_مترجم.استنساخ`). Its result is an independent deep
 copy of the referenced type (`فئة_ناتج_بدائي.قيمة_المرجع`). Expression lowering emits the primitive, and
-`اخفض_غراء_الملكية_مسير` (`compiler/msir/codegen/ownership_glue.sn`) rewrites it into per-type clone glue:
+`اخفض_غراء_الملكية_مسير` (`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`) rewrites it into per-type clone glue:
 ordinary MSIR functions generated once per concrete type. Native, LLVM and the
 interpreter run the same glue.
 
@@ -351,7 +351,7 @@ per-type functions, deep and identical in every stage:
 - `انسخ_بايتات`, `انسخ_نص`, `انسخ_اختيار_نص` and `انسخ_اختيار_بايتات` (`library/std/text/from_bytes.sn`) for bytes
   and text;
 - one `انسخ_مملوكا_<Type>` function per named owning type, placed beside the type, for example
-  `انسخ_مملوكا_نوع_مقنن` in `compiler/frontend/types/type_model.sn`;
+  `انسخ_مملوكا_نوع_مقنن` in `compiler/sultanc_middle/src/types/type_model.sn`;
 - `انسخ_مملوكا_متجه_<Type>` for vectors of a named type;
 - a few private structural helpers (`انسخ_مملوكا__…`) where a type has no named owner.
 
@@ -372,10 +372,10 @@ Where the ownership rule rejects a site, the fix follows the intent of the code:
 `clone(&x)` is `clone<T: Clone>(value: &T): T` ([Traits](traits.md#copy-and-clone)). For a built-in type the
 compiler implements `Clone` for, the call keeps the primitive and its glue. For a struct or an enum that
 implements `Clone`, derived or written, the type checker records the call (`موضع_ضمني` of kind 4,
-`compiler/frontend/types/expression_types.sn`) and the frontend binds its callee to `Clone.clone`
-(`compiler/frontend/desugar/implicit_places.sn`), so the call is a call of the impl's function; `x.clone()` is
+`compiler/sultanc_middle/src/types/expression_types.sn`) and the frontend binds its callee to `Clone.clone`
+(`compiler/sultanc_typeck/src/expressions/implicit_places.sn`), so the call is a call of the impl's function; `x.clone()` is
 the same call. A call of the trait's method whose `Self` is a built-in type is lowered to the primitive
-(`رمز_استنساخ_مدمج_للخفض`, `compiler/msir/codegen/expression.sn`). The glue of a vector, a tuple, an option or a
+(`رمز_استنساخ_مدمج_للخفض`, `compiler/sultanc_msir_build/src/expressions/expression.sn`). The glue of a vector, a tuple, an option or a
 box copies each element by its structure; it calls no element's written `clone`.
 
 ### Copy and move
@@ -413,7 +413,7 @@ program's, its dependencies, the standard library and the compiler's own sources
 
 ## Destruction
 
-One target-neutral MSIR implementation (`compiler/msir/codegen/cleanup.sn`, `compiler/ssf/drop_elaboration.sn`,
+One target-neutral MSIR implementation (`compiler/sultanc_msir_build/src/scope/cleanup.sn`, `compiler/sultanc_msir_transform/src/drop_elaboration.sn`,
 `ownership_glue.sn`) is consumed uniformly by the Native backends (x86_64, ARM64, wasm32), by LLVM and by the
 interpreter. All three receive the same finalized MSIR, with the same `تحرير` primitive rewritten into the same
 per-type drop-glue MSIR functions; none has its own notion of when to destroy a value. The stages are described
@@ -423,7 +423,7 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    MSIR by drop elaboration, from the uses of each load of the owner's place (a call argument, a store, a return,
    an aggregate member and the other uses that take ownership; [Ownership Analysis](../internals/ownership-analysis.md)).
    Lowering decides which locals are borrowed views, on the MSIR that reads the value each is given
-   (`قيمة_مستعارة_عروض_خفض`, `compiler/msir/codegen/ownership_markers.sn`), and makes no owner of them. A `match` arm that binds an
+   (`قيمة_مستعارة_عروض_خفض`, `compiler/sultanc_msir_build/src/scope/ownership_markers.sn`), and makes no owner of them. A `match` arm that binds an
    owning value by move out of an owned, non-reference scrutinee moves that part out of it. When the scrutinee is
    a local and the arm binds only members of its records and tuples and payloads of its constructors, the arm
    moves exactly those members: the local is partially moved, its other members (and the constructor's other
@@ -464,13 +464,13 @@ A loop that allocates and drops an owning record 10^5 times, discarding the resu
 resident set of about 300 KB regardless of the iteration count: heap blocks are released and reused rather than
 accumulated. This holds with and without an explicit `release` beside the automatic drop, which does not double-free.
 
-The ownership analysis's per-function facts (`compiler/ssf/ownership_legality.sn`) are flat vectors indexed by
+The ownership analysis's per-function facts (`compiler/sultanc_ssf/src/ownership_legality.sn`) are flat vectors indexed by
 value and slot, each built once per function, because under single ownership two aliasing owners would be a double free.
 
 ### Memory use of the compiler
 
 Destruction keeps the compiler's own working set small. Peak resident memory for a self-compile of
-`compiler/main.sn` on x86_64-linux (Native-only, `--emit=exe`, measured with `/usr/bin/time -f %M`):
+`compiler/sultanc/src/main.sn` on x86_64-linux (Native-only, `--emit=exe`, measured with `/usr/bin/time -f %M`):
 
 | Compiler | Built by | Peak RSS |
 |---|---|---|
@@ -542,7 +542,7 @@ checks an append: it conflicts with a live borrow of the vector (`SULTANC-BORROW
 through the same reference, so a later use is `SULTANC-OWNERSHIP-USE-AFTER-MOVE`. The result of pop is a fresh owned
 value.
 
-**Lowering** (`اخفض_إزالة_أو_اقتطاع_مسير`, `compiler/msir/codegen/expression.sn`) emits ordinary MSIR on the vector's
+**Lowering** (`اخفض_إزالة_أو_اقتطاع_مسير`, `compiler/sultanc_msir_build/src/expressions/expression.sn`) emits ordinary MSIR on the vector's
 place. Pop loads the header, reads the length, branches, reads the last element by index extraction and builds the
 option in a join block. Truncate loops from `n` to the length, emitting the release primitive on each owning element,
 which the ownership-glue pass turns into the element type's drop glue, so text, nested vectors, records, boxes and
@@ -568,10 +568,10 @@ its retain, deduplication, remove, swap-remove, insert and clear operations on t
 
 ### Capacity
 
-The vector header is three pointer-sized words: data, length and capacity (`compiler/backend/layout/layout_resolution.sn`).
+The vector header is three pointer-sized words: data, length and capacity (`compiler/sultanc_abi/src/layout/layout_resolution.sn`).
 The layout is the same in x86_64, arm64, wasm32 (32-bit words) and LLVM (pointer-sized on 32-bit targets too).
 Capacity is how many elements the buffer holds before an append reallocates it. A vector literal and every append
-grow it by one policy (`compiler/runtime/vector_memory_policy.sn`: minimum 1, doubling), so a literal of 3 elements
+grow it by one policy (`compiler/sultanc_runtime/src/policies/vector_memory_policy.sn`: minimum 1, doubling), so a literal of 3 elements
 has capacity 4 in every backend.
 
 - `capacity(v)` reads the header's capacity word as an `int`, as `length` reads the length.
@@ -601,7 +601,7 @@ environment is reference counted instead of uniquely owned; an `Fn` value is als
 ([The call traits](traits.md#the-call-traits)). Its retain and release
 are expressed through the same MSIR ownership glue as every other owned value.
 
-**Layout** (`خطط_بيئة_إغلاق_للاختيار`, `compiler/backend/target/selection_query_context.sn`, shared by x86_64, arm64,
+**Layout** (`خطط_بيئة_إغلاق_للاختيار`, `compiler/sultanc_abi/src/queries/selection_query_context.sn`, shared by x86_64, arm64,
 wasm32 and LLVM). A 24-byte header of three 8-byte slots holds the code pointer, the reference count and the
 destructor's code pointer, followed by the aligned captured values. A construction (`بناء_إغلاق`) sets the count to
 one and stores the destructor. Every function value is an environment, a named function used as a value included.
@@ -634,13 +634,13 @@ drops the owned captures (closure values a closure captured). Environments that 
 destructor. The glue pass assigns a destructor to every construction (`بناء_إغلاق_مسير.المدمر`) before any backend
 sees the program. These three primitives are the only backend work. Each native backend, LLVM and wasm lowers them in
 a few instructions on the header. The interpreter runs the LLVM provider's lowering of the same three primitives
-on the header in the process's memory (`compiler/interpreter/code/assembler.sn`).
+on the header in the process's memory (`compiler/sultanc_interpreter/src/code/assembler.sn`).
 
 **Closure bodies.** A closure body is checked and lowered as its own function body. The ownership analysis checks it where it is constructed, as its own function with the parent's
-locals it captures (`compiler/ssf/ownership_legality.sn`). Its parameters are owned locals, its captures (plain values the
+locals it captures (`compiler/sultanc_ssf/src/ownership_legality.sn`). Its parameters are owned locals, its captures (plain values the
 environment holds) are initialized locals, and the body's value is returned. A body that uses a moved parameter is
 therefore rejected (`SULTANC-OWNERSHIP-USE-AFTER-MOVE`), and the moves it makes are recorded. Lowering gives the body
-the same drop frame as a function (`اخفض_إغلاق_إلى_مسير`, `compiler/msir/codegen/expression.sn`): the parameters it
+the same drop frame as a function (`اخفض_إغلاق_إلى_مسير`, `compiler/sultanc_msir_build/src/expressions/expression.sn`): the parameters it
 does not consume, function values included, are dropped when it returns, and captures are not, because the
 environment's destructor owns them. `tests/*/language/surface/closure_drop_rss_flat.sn` keeps the allocator's live
 bytes flat over 10^5 rounds.
@@ -648,7 +648,7 @@ bytes flat over 10^5 rounds.
 ### Capture modes
 
 The Type pass decides how a closure takes each local it captures, once its body is typed
-(`compiler/frontend/types/closure_captures.sn`). It records how the body uses the local:
+(`compiler/sultanc_typeck/src/expressions/closure_captures.sn`). It records how the body uses the local:
 
 | Use | Examples |
 |---|---|
@@ -699,8 +699,8 @@ in memory while the closure lives.
 
 **Borrow checking.** The closure borrows each place it uses of a local it takes by reference as `&p.a` or
 `&mutable p.a` written where it is constructed does, and holds what its by-value captures hold
-(`compiler/msir/codegen/ownership_markers.sn`). Those borrows last until the closure's last use: its drop at the
-end of the scope does not count (`compiler/ssf/borrow_liveness.sn`). So while the closure may still be called, a
+(`compiler/sultanc_msir_build/src/scope/ownership_markers.sn`). Those borrows last until the closure's last use: its drop at the
+end of the scope does not count (`compiler/sultanc_ssf/src/borrow_liveness.sn`). So while the closure may still be called, a
 local it borrows shared is not changed, and one it borrows uniquely is not used at all
 (`SULTANC-BORROW-CONFLICT`). A function type without `Detached` may carry borrows: a closure that borrows a local
 and leaves the local's function (returned, stored where the local does not reach) is
@@ -721,7 +721,7 @@ A call result is a temporary that no local owns, and so is a vector literal used
 `length([a, b])`; see [Type system](type-system.md#vector-literal-expressions)). Field, tuple, index and call
 suffixes apply to it (`make().name`, `make().inner.n`, `words()[1]`, `make().callback(3)`, `adder(1)(2)`), and
 lowering destroys temporaries by these rules (`هل_أصل_مؤقت_للخفض`, `أسقط_بقية_مؤقت_خفض`,
-`compiler/msir/codegen/cleanup.sn`):
+`compiler/sultanc_msir_build/src/scope/cleanup.sn`):
 
 - An owning member read from a temporary is moved out, and the temporary's other owning members are destroyed right
   after the read: nothing can name the temporary after it.
@@ -746,12 +746,12 @@ element. This is the one rule for `&` on a literal. A value kept past
 the statement (a `let` binding or initializer, an assignment, a returned value) must not carry the borrow:
 `let r: &int = &5;`, `let args: vector fmt_arg = [fmt_arg.text(&"total")];` and `return &5;` are
 `SULTANC-TYPE-ADDRESS-OF-NON-LVALUE` at the literal (`أول_عنوان_حرفي_محمول`,
-`compiler/frontend/types/semantic_pipeline.sn`). A value whose type holds no reference carries no borrow, so
+`compiler/sultanc_typeck/src/semantic_pipeline.sn`). A value whose type holds no reference carries no borrow, so
 `let n: int = *larger(&15, &20);` is accepted.
 
 `&` of another value that has no place (a vector or record literal, a call result) is accepted as a call argument
 when the call's result holds no reference, so the borrow cannot leave the call. MSIR lowering stores the value in a
-slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_مسير`, `compiler/msir/codegen/expression.sn`).
+slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_مسير`, `compiler/sultanc_msir_build/src/expressions/expression.sn`).
 `tests/{ar,en}/language/surface/literal_address_temporaries.sn`, `temporary_address_arguments.sn`,
 `reject_literal_address_kept.sn`, `reject_literal_address_returned.sn` and `reject_temporary_address_escape.sn`
 cover it.
@@ -762,7 +762,7 @@ destroyed where the statement ends. Reading the slice after that is a borrow rea
 `SULTANC-BORROW-REFERENCE-ESCAPE` with the reason that a temporary is destroyed at the end of its statement and the
 help to bind it with `let` (a declaration's temporary lives to the end of its block). A slice that is not read
 again frees the buffer at once. Lowering registers the owner with its synthetic Symbol on its place
-(`سجل_مالكا_مؤقتا_لعبارة_خفض`, `compiler/msir/codegen/cleanup.sn`), records the slice's borrow of it with the
+(`سجل_مالكا_مؤقتا_لعبارة_خفض`, `compiler/sultanc_msir_build/src/scope/cleanup.sn`), records the slice's borrow of it with the
 statement's events, and destroys it after them (`أسقط_مؤقتات_عبارة_خفض`), so the ownership analysis checks it
 as it checks a named owner. `tests/{ar,en}/diagnostics/safety/slice_assigned_literal_read_after.sn`,
 `slice_assigned_call_read_after.sn` and `tests/{ar,en}/stdlib/behavior/slice_assignment_frees.sn` cover it.
@@ -779,8 +779,8 @@ copies it; moving an owning field out of a shared reference is `SULTANC-OWNERSHI
 `&p.name` for a parameter `p: &Person`.
 
 The Type pass types `r.f` with the rule and records the base expression (`موضع_ضمني`,
-`compiler/frontend/types/expression_types.sn`). Before the later phases read the body, the frontend rebuilds it with
-the dereferences written out and types it again (`compiler/frontend/desugar/implicit_places.sn`), so patterns, MSIR
+`compiler/sultanc_middle/src/types/expression_types.sn`). Before the later phases read the body, the frontend rebuilds it with
+the dereferences written out and types it again (`compiler/sultanc_typeck/src/expressions/implicit_places.sn`), so patterns, MSIR
 lowering and the ownership analysis see `(*r).f` and nothing else changes. `tests/{ar,en}/language/ownership/reference_field_access.sn`
 and `reject_reference_field_move.sn` cover it.
 

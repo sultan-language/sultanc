@@ -1,0 +1,8 @@
+// A module of generator_unused_function.sn: a derive generator that writes a
+// function under a name of its own.
+from std.meta.syntax import item, tokens, diagnostic;
+
+@@generator(derive, "Helper")
+public def derive_helper(_input: &item): result tokens, diagnostic {
+    return result.ok(quote { def derived_helper(): int { return 1; } });
+}

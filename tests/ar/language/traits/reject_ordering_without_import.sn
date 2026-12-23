@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/language/traits/reject_ordering_without_import.sn
+// الترتيب النسبي اسم من المكتبة.عوامل.مقارنة، لا من كل وحدة: استيراد وحدة
+// أخرى له (modules/hash_user.sn) لا يأتي به هنا. يرفض رست `Ordering` دون
+// `use std::cmp::Ordering` (E0425).
+استورد "modules/hash_user.sn";
+
+عرف أول_ترتيب(): ترتيب_نسبي { أرجع ترتيب_نسبي.مساو(); }
+
+عرف الرئيسية(): عدد { أرجع مجزأ(); }

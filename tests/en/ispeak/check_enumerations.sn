@@ -7,10 +7,10 @@ import std.text.builder;
 import std.text.from_bytes;
 import std.text.search;
 import std.io.print;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.registry;
-import compiler.diagnostics.schema;
-import compiler.ispeak.keys.surface;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.registry;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.keys.surface;
 
 // The enumerations كل_أسباب_التشخيص, كل_معرفات_التشخيص, كل_مفاتيح_النص_المترجم
 // and كل_مفاتيح_الصياغة are written by hand. This test reads each type's
@@ -100,9 +100,9 @@ def تحقق_تعداد(
 }
 
 def main(): int {
-    if (تحقق_تعداد("compiler/diagnostics/reason.sn", "عام تعداد سبب_تشخيص {", "compiler/diagnostics/reason.sn", "سبب_تشخيص", length(كل_أسباب_التشخيص()) as uint) != 0) { return 1; };
-    if (تحقق_تعداد("compiler/diagnostics/identity.sn", "عام تعداد معرف_تشخيص {", "compiler/diagnostics/registry.sn", "معرف_تشخيص", length(كل_معرفات_التشخيص()) as uint) != 0) { return 2; };
-    if (تحقق_تعداد("compiler/ispeak/keys/surface.sn", "عام تعداد مفتاح_نص_مترجم {", "compiler/ispeak/keys/surface.sn", "مفتاح_نص_مترجم", length(كل_مفاتيح_النص_المترجم()) as uint) != 0) { return 3; };
-    if (تحقق_تعداد("compiler/diagnostics/schema.sn", "عام تعداد مفتاح_صياغة {", "compiler/diagnostics/schema.sn", "مفتاح_صياغة", length(كل_مفاتيح_الصياغة()) as uint) != 0) { return 4; };
+    if (تحقق_تعداد("compiler/sultanc_error_codes/src/reason.sn", "عام تعداد سبب_تشخيص {", "compiler/sultanc_error_codes/src/reason.sn", "سبب_تشخيص", length(كل_أسباب_التشخيص()) as uint) != 0) { return 1; };
+    if (تحقق_تعداد("compiler/sultanc_error_codes/src/identity.sn", "عام تعداد معرف_تشخيص {", "compiler/sultanc_error_codes/src/registry.sn", "معرف_تشخيص", length(كل_معرفات_التشخيص()) as uint) != 0) { return 2; };
+    if (تحقق_تعداد("compiler/sultanc_error_messages/src/keys/surface.sn", "عام تعداد مفتاح_نص_مترجم {", "compiler/sultanc_error_messages/src/keys/surface.sn", "مفتاح_نص_مترجم", length(كل_مفاتيح_النص_المترجم()) as uint) != 0) { return 3; };
+    if (تحقق_تعداد("compiler/sultanc_error_codes/src/schema.sn", "عام تعداد مفتاح_صياغة {", "compiler/sultanc_error_codes/src/schema.sn", "مفتاح_صياغة", length(كل_مفاتيح_الصياغة()) as uint) != 0) { return 4; };
     return 0;
 }

@@ -1,0 +1,33 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/runtime/ffi/variadic_named_float.sn
+// A variadic C call on Windows x86-64 puts every floating-point argument of a
+// register slot in the slot's integer register too, a named one as well as
+// the ones after it, as LLVM does. The call shape `*...1` (a C function's
+// address, then its arguments, the first of them named) passes the integers
+// of MulDiv as the bits of floats, so each is found where the function reads
+// it; `run` calls C functions through such a shape. Elsewhere the program
+// checks the same value without the call.
+alias from_bits = بدائي_ع64_من_بتات;
+
+@@cfg(all(target_os = "windows", target_arch = "x86_64"))
+extern "kernel32.dll" def GetModuleHandleW(name: *u16): u64;
+@@cfg(all(target_os = "windows", target_arch = "x86_64"))
+extern "kernel32.dll" def GetProcAddress(library: u64, name: *u8): u64;
+@@cfg(all(target_os = "windows", target_arch = "x86_64"))
+extern def call_at(address: u64, a: f64, b: f64, c: f64): i32 = "*...1";
+
+@@cfg(all(target_os = "windows", target_arch = "x86_64"))
+def scaled(): int {
+    // "kernel32.dll" and "MulDiv".
+    let library: vector u16 = [107, 101, 114, 110, 101, 108, 51, 50, 46, 100, 108, 108, 0];
+    let name: vector u8 = [77, 117, 108, 68, 105, 118, 0];
+    let address: u64 = GetProcAddress(GetModuleHandleW(&library[0]), &name[0]);
+    let result: mutable i32 = 0;
+    unsafe { result := call_at(address, from_bits(6), from_bits(14), from_bits(2)); }
+    return result as int;
+}
+@@cfg(not(all(target_os = "windows", target_arch = "x86_64")))
+def scaled(): int { return 6 * 14 / 2; }
+
+def main(): int { return scaled(); }

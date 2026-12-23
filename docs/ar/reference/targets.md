@@ -29,7 +29,7 @@
 الخلفية الأصلية لـAArch64 السجل SP بما لا يزيد على 4080 بايتًا في كل خطوة وتخزّن في كل قمة جديدة
 (`ألحق_طرح_مكدس_بمسبار_ذراع`). وتَسِم خلفية LLVM كل دالة تعرّفها لهدف نظام تشغيل غير Windows، الذي يستدعي مولّد
 شيفرته `__chkstk` أصلًا، بـ`"probe-stack"="inline-asm"` و`"stack-probe-size"="4096"`
-(`compiler/backend/provider/llvm/optimization.sn`)؛ والمعمارية التي ليس لمولّد شيفرتها في LLVM مسبار مضمَّن تبقى
+(`compiler/sultanc_codegen_llvm/src/back/optimization.sn`)؛ والمعمارية التي ليس لمولد شيفرتها في LLVM مسبار مضمن تبقى
 إطاراتها بلا سبر. ولا صفحات حراسة ولا مسابر لأهداف WebAssembly والأهداف المستقلة. والإطار الأصغر من صفحة لا يحتاج
 إلى سبر، إذ لا يستطيع تخطي حراسة بحجم صفحة أو أكثر. ويتحقق المشغّل من المسبار في كائن
 `tests/{en,ar}/object/source/large_frame.sn` (`tests/runner/suites/objects.sn`).
@@ -110,7 +110,7 @@ compiler-rt (انظر [ما الذي يقع أين](#ما-الذي-يقع-أين
 استعمل `-c` أو `--emit=obj` لملفات الكائنات، و`--emit=asm` لشيفرة التجميع.
 
 وتستعمل أهداف Cortex-M ‏(`thumbv*-none-eabi[hf]`) خلفية LLVM وحدها. ويحمل ملف الكائن لكل برنامج له مدخل جدولَ
-المتجهات ومعالجَ إعادة التشغيل (`compiler/backend/provider/llvm/cortex_m_entry.sn`)، ويُربط خارج المترجم بسكربت
+المتجهات ومعالج إعادة التشغيل (`compiler/sultanc_codegen_llvm/src/back/cortex_m_entry.sn`)، ويربط خارج المترجم بسكربت
 الربط `library/std/os/platform/none/arm/cortex_m/cortex_m.ld`.
 
 ### ما لم يُدعم بعد: ve-linux-gnu
@@ -127,9 +127,9 @@ glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`)، ثم تُنفَّذ `monc`. و
 |---|---|---|
 | الواجهة الثنائية للنواة (أرقام استدعاءات النظام، والرايات، وتخطيطات السجلات، وترتيب البايتات) | المكتبة القياسية: `library/std/os/platform/**` | تُولَّد جداول Linux من ترويسات UAPI لنواة كل معمارية (`tools/generate/generate_linux_syscalls.py`، `generate_linux_uapi.py`). وتأخذ الواجهات الثنائية ذات 32 بت صفوف `ilp32:` من `tools/generate/registry/linux_syscalls.def` (clock_gettime64، ppoll_time64، mmap2، _llseek، fcntl64). وتُولَّد جداول FreeBSD من ترويساته (releng/14.2) في `platform/unix/freebsd`: جدول واحد لاستدعاءات النظام لكل المعماريات (`generate_freebsd_syscalls.py`، `registry/freebsd_syscalls.def`، ولكل صف نموذج الدالة (prototype) الخاص به من `syscalls.master`)، وقيم الرايات وإزاحات `struct stat` وتصنيف errno (`generate_freebsd_uapi.py`، وتُقرأ بمعالج سي مسبق للهدف (`-E -dM`) و`offsetof`). |
 | مزودات نظام التشغيل (الملفات، والعمليات، والمقابس، والذاكرة، والساعات) | المكتبة القياسية | فرع واحد محروس لكل نظام تشغيل في `library/std/os/*.sn`. ويخدم مزود النواة المباشر في `platform/unix/linux` نظامَ FreeBSD أيضًا: فهو يأخذ أرقامه من الجدول المختار (`syscalls/selection.sn`) وثوابته من قيم النواة المختارة (`linux/uapi.sn` أو `freebsd/uapi.sn`، بأسماء الدوال نفسها). وحيث يختلف استدعاء FreeBSD، تتولاه كتلة خاصة بـFreeBSD: `fstatat` بدلًا من `statx`، وسجلات `getdirentries`، و`__getcwd`، و`wait4` بدلًا من `waitid`، و`fork` بدلًا من `clone`، و`getrlimit`/`setrlimit` بدلًا من `prlimit64`، و`hw.pagesize` عبر `__sysctl` بدلًا من auxv في procfs. |
-| تعليمة الدخول إلى النواة، و`_start`، وتوحيد راية الخطأ | الخلفية (`compiler/backend/provider/llvm/{lowering,entry}.sn`) | الشيفرة الوحيدة الخاصة بكل معمارية خارج المكتبة القياسية. في i386 يُمرَّر الرقم والوسيط السادس عبر كتلة في المكدس حتى يمكن حفظ EBP. ويشير FreeBSD إلى الأخطاء براية الحمل (amd64، arm64) أو بـt0 (riscv) مع errno موجب، وتحوّله سلسلة التعليمات إلى -errno. وتأخذ `_start` فيه كتلة الوسائط من rdi أو x0 أو a0، ويحمل الملف التنفيذي ملاحظة الواجهة الثنائية `.note.tag` (osrel 1402000) إلى جانب `ELFOSABI_FREEBSD`. |
-| العمليات الحسابية التي يفتقر إليها الهدف | الخلفية (`compiler/backend/provider/llvm/wide_division.sn`؛ والضرب مع التحقق من الفيض في `lowering.sn`) | تُوسَّع في التمثيل الوسيط فلا يُربط compiler-rt. تُوسَّع قسمة الأعداد ذات 64 بت في الأهداف ذات 32 و16 بت، وكذلك القسمة بكل عرض في الأهداف التي لا تعليمة قسمة فيها (ARMv7-A، الذي لا يضمن SDIV/UDIV؛ وAVR؛ وMSP430؛ وHexagon؛ وLanai)، بدالة واحدة لكل عرض تعتمد القسمة بالإزاحة والطرح مع الاستعادة (`sultanc.udivmodN`). ويقسم SPARC V9 المعاملات ذات 8 و16 و32 بت بعرض 64 بت (`SDIVX`/`UDIVX`) بدلًا من `SDIV`/`UDIV` المهملتين اللتين تعتمدان على السجل Y، لأن `sdiv` في QEMU 8.2 يقسم أيضًا على المقسوم عليه الممدد بالأصفار، ويعطي حواصل قسمة خاطئة للمعاملات الضيقة ذات الإشارة. |
-| الربط | برامج الربط المدمجة (ELF لـx86_64 وaarch64 على Linux، وMach-O، وCOFF، وwasm)؛ و`ld.lld` لأهداف Linux ELF الأخرى وFreeBSD (`compiler/driver/external_linker.sn`، `$SULTANC_LINKER`) | ملفات تنفيذية ساكنة، بلا libc. |
+| تعليمة الدخول إلى النواة، و`_start`، وتوحيد راية الخطأ | الخلفية (`compiler/sultanc_codegen_llvm/{lowering,entry}.sn`) | الشيفرة الوحيدة الخاصة بكل معمارية خارج المكتبة القياسية. في i386 يمرر الرقم والوسيط السادس عبر كتلة في المكدس حتى يمكن حفظ EBP. ويشير FreeBSD إلى الأخطاء براية الحمل (amd64، arm64) أو بـt0 (riscv) مع errno موجب، وتحوله سلسلة التعليمات إلى -errno. وتأخذ `_start` فيه كتلة الوسائط من rdi أو x0 أو a0، ويحمل الملف التنفيذي ملاحظة الواجهة الثنائية `.note.tag` (osrel 1402000) إلى جانب `ELFOSABI_FREEBSD`. |
+| العمليات الحسابية التي يفتقر إليها الهدف | الخلفية (`compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`؛ والضرب مع التحقق من الفيض في `lowering.sn`) | توسع في التمثيل الوسيط فلا يربط compiler-rt. توسع قسمة الأعداد ذات 64 بت في الأهداف ذات 32 و16 بت، وكذلك القسمة بكل عرض في الأهداف التي لا تعليمة قسمة فيها (ARMv7-A، الذي لا يضمن SDIV/UDIV؛ وAVR؛ وMSP430؛ وHexagon؛ وLanai)، بدالة واحدة لكل عرض تعتمد القسمة بالإزاحة والطرح مع الاستعادة (`sultanc.udivmodN`). ويقسم SPARC V9 المعاملات ذات 8 و16 و32 بت بعرض 64 بت (`SDIVX`/`UDIVX`) بدلا من `SDIV`/`UDIV` المهملتين اللتين تعتمدان على السجل Y، لأن `sdiv` في QEMU 8.2 يقسم أيضا على المقسوم عليه الممدد بالأصفار، ويعطي حواصل قسمة خاطئة للمعاملات الضيقة ذات الإشارة. |
+| الربط | برامج الربط المدمجة (ELF لـx86_64 وaarch64 على Linux، وMach-O، وCOFF، وwasm)؛ و`ld.lld` لأهداف Linux ELF الأخرى وFreeBSD (`compiler/sultanc_interface/src/output/external_linker.sn`، `$SULTANC_LINKER`) | ملفات تنفيذية ساكنة، بلا libc. |
 
 لا تحتاج الخلفية الأصلية لمعمارية جديدة إلا إلى الدخول إلى النواة و`_start`؛ أما طبقة المكتبة القياسية فمشتركة مع خلفية LLVM.
 
@@ -144,7 +144,7 @@ glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`)، ثم تُنفَّذ `monc`. و
 | Wine | `x86_64-windows-msvc` | يعمل الملف التنفيذي بصيغة PE تحت Wine |
 | آلة FreeBSD الافتراضية | `x86_64-freebsd`؛ و`aarch64-freebsd` و`riscv64-freebsd` تحت محاكاة النظام في qemu | تعمل الأمثلة في نظام FreeBSD ضيف |
 | مشغّل WASI | `wasm32-wasi` | مشغّل متوافق مع wasmtime |
-| مشغّل CI | `x86_64-darwin` (`macos-15-intel`)، و`x86_64-windows-msvc` (`windows-2025`)، و`aarch64-windows-msvc` (`windows-11-arm`) | يعمل المترجم الذي يبنيه المضيف لنفسه عليه في طبقة CI الكاملة (`.github/workflows/host.yml`؛ وهذه المشغّلات أول تشغيل له على تلك الأنظمة): يبني برنامجًا ويشغّله، ويفسّر برنامجًا، ويشغّل كل وحدات الاختبار، ومنها اختبار TLS الحي عبر الحلقة المحلية في المشغّل (عميل std.tls وخادمه فوق مقابس المضيف، ومع مخزن ثقة CryptoAPI على Windows)؛ ويتحقق `tools/audit/macos_imports_audit.py` أيضًا من استيرادات Mach-O بمقارنتها بـSDK |
+| مشغل CI | `x86_64-darwin` (`macos-15-intel`)، و`x86_64-windows-msvc` (`windows-2025`)، و`aarch64-windows-msvc` (`windows-11-arm`) | يعمل المترجم الذي يبنيه المضيف لنفسه عليه في طبقة CI الكاملة (`.github/workflows/host.yml`؛ وهذه المشغلات أول تشغيل له على تلك الأنظمة): يبني برنامجا ويشغله، ويفسر برنامجا، ويشغل كل وحدات الاختبار؛ ويتحقق `tools/audit/macos_imports_audit.py` أيضا من استيرادات Mach-O بمقارنتها بـSDK |
 | ملفات الكائنات وشيفرة التجميع | الأهداف المستقلة وأهداف المسرعات | ينتج المترجم ملفات كائنات أو شيفرة تجميع |
 
 في مقارنة الأمثلة الاثني عشر تحت qemu لكل من riscv64 وloongarch64 وpowerpc64le وs390x وmips64el وsparcv9، تكون

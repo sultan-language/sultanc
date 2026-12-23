@@ -28,7 +28,7 @@ with only a C compiler.
 | Command | Effect |
 |---|---|
 | `./build.sh` | One build from `build/sultanc` (the first time: from the seed). Nothing is rebuilt when the files under `compiler/` and the options are unchanged, so a change to `library/`, `tests/`, `docs/` or `examples/` costs nothing. |
-| `./build.sh verify` | The self-host fixpoint: the seed's Stage1 builds S2, S2 builds S3, and S2 must equal S3 byte for byte. With `--enable-llvm` it also checks the LLVM fixpoint and that the LLVM-generated compiler builds S3 again. |
+| `./build.sh verify` | The self-host fixpoint: the seed's Stage1 builds S2, S2 builds S3, S3 builds S4 when it differs from S2, and the last two must be equal byte for byte. With `--enable-llvm` it also checks the LLVM fixpoint and that the LLVM-generated compiler builds S3 again. |
 | `./build.sh bootstrap` | Stage1 from the seed only (`build/bootstrap/sultanc-stage1`). |
 | `./build.sh seed-check` | The committed seed equals what the sources build. |
 | `./build.sh seed-update` | Replace the committed seed with what the sources build (a seed bump). |

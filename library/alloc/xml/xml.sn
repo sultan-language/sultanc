@@ -1,7 +1,0 @@
-// The root file of library/alloc/xml: the Arabic spellings of its modules
-// (docs/en/reference/modules-and-imports.md, "Module spellings"). XML
-// parsing and writing need the heap but not the operating system, so they
-// are alloc's; std re-exports this folder at std.xml.
-
-module reader { ar: قارئ };
-module document { ar: وثيقة };

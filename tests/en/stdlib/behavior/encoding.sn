@@ -3,28 +3,11 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/ar/stdlib/behavior/encoding.sn
-import std.encoding.hex;
-import std.encoding.base64;
+// std.encoding.utf16: text to UTF-16 code units and back.
 import std.encoding.utf16;
 import std.text.compare;
 
 def main(): int {
-    let bytes: vector u8 = [0x53, 0x75, 0x6C];
-
-    let hexed: string = hex_encode(&bytes);
-    let expected_hex: string = "53756c";
-    if (!texts_equal(&hexed, &expected_hex)) { return 1; };
-    match hex_decode(&hexed) with
-    | result.err(_) -> { return 2; }
-    | result.ok(decoded) -> {
-        if (length(decoded) != 3) { return 3; };
-        if ((decoded[0] != 0x53) || (decoded[1] != 0x75) || (decoded[2] != 0x6C)) { return 4; };
-    };
-
-    let base64: string = base64_encode(&bytes);
-    let expected_base64: string = "U3Vs";
-    if (!texts_equal(&base64, &expected_base64)) { return 5; };
-
     let unicode_text: string = "A😀";
     match text_to_utf16(&unicode_text) with
     | result.err(_) -> { return 6; }

@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// خروج: 42
+// أهداف: arm64-darwin, x86_64-linux
+// نظير: tests/ar/language/ranges/range_as_operand.sn
+// A range is an expression wherever one is taken: an argument (named or not),
+// an element of a vector or a tuple, a field's value
+// and a closure's body (rustc_parse/src/parser/expr.rs:94-97, 1347-1375, 3671
+// @834b3b6309a8).
+import std.ops.range;
+
+struct window { span: range<int>, name: string }
+
+def width(span: range<int>): int { return span.النهاية - span.البداية; }
+def last(span: range_inclusive<int>): int { return span.النهاية; }
+def whole(_all: range_full, more: int): int { return more; }
+
+def main(): int {
+    if (width(3..10) != 7) { return 1; };
+    if (last(2..=5) != 5 || last(span: 1..=9) != 9) { return 2; };
+    if (whole(.., 4) != 4) { return 3; };
+    let spans: vector range<int> = [0..2, 5..9];
+    if (width(clone(&spans[1])) != 4) { return 4; };
+    let (span, _eight): (range<int>, int) = (1..4, 8);
+    if (width(span) != 3) { return 5; };
+    let view: window = { span: 10..30, name: "view" };
+    if (width(view.span) != 20) { return 6; };
+    let make: fn(int): range<int> = fn(n: int): range<int> -> 0..n;
+    if (width(make(12)) != 12) { return 7; };
+    return 42;
+}

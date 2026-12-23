@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/derive/derive_hash_ord_without_import.sn
+// A module derives Hash, PartialOrd and Ord without importing std.hash or
+// the ordering (modules/ranked_point.sn): the derived impls name Hasher and
+// the ordering by their place in the library, as rustc's derives write
+// `$crate::hash::Hasher` and `$crate::cmp::Ordering`. This module names the
+// ordering itself, so it imports std.ops.compare.
+import std.ops.compare;
+from std.hash.hasher import hash_one;
+import "modules/ranked_point.sn";
+
+def main(): int {
+    let a: ranked = { rank: 1, tie: 2 };
+    let b: ranked = { rank: 1, tie: 3 };
+    let c: ranked = { rank: 1, tie: 2 };
+    if (hash_one(&a) != hash_one(&c)) { return 1; };
+    if (hash_one(&a) == hash_one(&b)) { return 2; };
+    let order: ordering = Ord.cmp(&a, &b);
+    match order with | ordering.less -> { } | _ -> { return 3; };
+    let p: pair<int> = { first: 5, second: 1 };
+    let q: pair<int> = { first: 4, second: 9 };
+    match Ord.cmp(&p, &q) with | ordering.greater -> { } | _ -> { return 4; };
+    if (hash_one(&p) == hash_one(&q)) { return 5; };
+    return 42;
+}

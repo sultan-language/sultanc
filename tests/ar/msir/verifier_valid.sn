@@ -4,17 +4,17 @@
 // نظير: tests/en/msir/verifier_valid.sn
 // يقبل المتحقق القانوني (verifier.sn، تحقق_برنامج_مسير) برامج MSIR صحيحة يبنيها الباني:
 // كتلة واحدة، ومعاملات كتل وفرع، وفرع شرطي وحلقة، وذاكرة، وتجميع ونداء.
-استورد compiler.msir.intermediate_representation.constants;
-استورد compiler.msir.intermediate_representation.basic_block;
-استورد compiler.msir.intermediate_representation.module;
-استورد compiler.msir.intermediate_representation.value;
-استورد compiler.msir.intermediate_representation.instruction_builder;
-استورد compiler.msir.intermediate_representation.verifier;
-استورد compiler.frontend.types.type_identity;
-استورد compiler.frontend.types.type_context;
-استورد compiler.frontend.types.type_registry;
-استورد compiler.frontend.types.type_model;
-استورد compiler.frontend.types.builtins_generated;
+استورد sultanc_middle.msir.constants;
+استورد sultanc_middle.msir.basic_block;
+استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.instruction_builder;
+استورد sultanc_msir_transform.validate.verifier;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.type_model;
+استورد sultanc_middle.types.builtins_generated;
 
 عرف خذ_كتلة_اختبار(النتيجة: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
     طابق النتيجة مع

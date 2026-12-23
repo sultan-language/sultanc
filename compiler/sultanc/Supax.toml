@@ -1,0 +1,10 @@
+[package]
+name = "sultanc"
+version = "0.1.2"
+
+[dependencies]
+# The build binds a module of this package when the compiler has no LLVM
+# (--module-source), and a binding names a module this program can see.
+sultanc_codegen_llvm = { path = "../sultanc_codegen_llvm" }
+
+sultanc_driver = { path = "../sultanc_driver" }

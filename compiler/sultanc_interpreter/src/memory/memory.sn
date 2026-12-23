@@ -1,0 +1,15 @@
+// The interpreter's memory: the process's memory (sultanc_interpreter/src/memory/host.sn), what a
+// program `sultanc run` executes reads and writes: the host's own bytes,
+// with the layouts the compiled program has, as LLVM's interpreter runs
+// LLVM IR on host memory (Execution.cpp). Compile-time evaluation does not
+// run here: the type checker evaluates on its own typed values
+// (sultanc_const_eval).
+//
+// A host whose memory a program cannot run on (WASI: there the compiler is
+// a WebAssembly module and the program's addresses would be its linear
+// memory's) does not run programs.
+
+استورد sultanc_interpreter.memory.host;
+
+// Whether `run` executes the program on the process's memory here.
+عام عرف التشغيل_على_ذاكرة_المضيف(): منطقي { أرجع محرك_المضيف_متاح(); }

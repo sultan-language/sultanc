@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/compiler/c_import_bodies/main.sn
-// Jisr parses function bodies (compiler/jisr/parser.sn, C17 6.8):
+// Jisr parses function bodies (compiler/sultanc_jisr/src/parser/parser.sn, C17 6.8):
 // for/while/do/switch with GNU case ranges, labels, computed goto,
 // statement expressions, asm statements, assignments in conditions, and
 // block-scope declarations that shadow file-scope names until the block

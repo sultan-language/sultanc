@@ -1,0 +1,41 @@
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_model;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.compatibility;
+استورد sultanc_middle.types.builtins_generated;
+استورد sultanc_middle.types.type_context;
+
+عام عرف هل_نوع_عنوان_صحيح_لمسير(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
+    طابق معرف_نوع_أساس_عند(الأنواع, النوع) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(الأساس) -> {
+        طابق (*الأنواع).الأنواع[الأساس.القيمة] مع
+        | نوع_مقنن.بدائي(البدائي) -> {
+            طابق البدائي مع
+            | نوع_بدائي_مقنن.ط64 -> { أرجع صواب; }
+            | نوع_بدائي_مقنن.ص64 -> { أرجع صواب; }
+            // `0 as *T` (a C NULL): an untyped literal is عدد.
+            | نوع_بدائي_مقنن.عدد -> { أرجع صواب; }
+            | نوع_بدائي_مقنن.طبيعي -> { أرجع صواب; }
+            // The address word of a 32-bit target (`p as u32`).
+            | نوع_بدائي_مقنن.ط32 -> { أرجع صواب; }
+            | نوع_بدائي_مقنن.ص32 -> { أرجع صواب; }
+            | _ -> { أرجع خطأ; };
+        }
+        | _ -> { أرجع خطأ; };
+    };
+}
+
+// A raw pointer read as a reference to the same address (`p as &T`): the one
+// conversion the frontend gates behind unsafe (صنف_تحويل_بين's
+// يتطلب_غير_آمن class). The one rule lowering emits the reinterpretation by
+// (اخفض_تحويل_مؤشر_إلى_مرجع_مسير) and this verifier accepts it by.
+عام عرف هل_تحويل_مؤشر_إلى_مرجع_لمسير(
+    الأنواع: &سجل_أنواع,
+    المصدر: معرف_نوع,
+    الناتج: معرف_نوع
+): منطقي {
+    طابق صنف_تحويل_بين(الأنواع, المصدر, الناتج) مع
+    | صنف_تحويل_نوع.يتطلب_غير_آمن -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}

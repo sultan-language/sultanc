@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate compiler/interpreter/execution/host_externs_generated.sn.
+"""Generate compiler/sultanc_interpreter/src/execution/host_externs_generated.sn.
 
 The interpreter's foreign-call table for hosts where std calls C functions
 (Windows: kernel32, ws2_32, ...; macOS: libSystem) or host imports (WASI:
@@ -14,7 +14,7 @@ host loader resolves each symbol as for any SultanC executable.
 
 The interpreter runs the program on the process's memory, so every
 argument is the word it is: an integer passes as is, a pointer as the host
-address the program holds (compiler/interpreter/instructions/calls.sn).
+address the program holds (compiler/sultanc_interpreter/src/instructions/calls.sn).
 Functions whose results point into host memory with an extent only their
 contract gives (readdir's dirent, getaddrinfo's list, a CERT context,
 errno) are listed in SHIMS below.
@@ -63,7 +63,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "compiler/interpreter/execution/host_externs_generated.sn"
+OUT = ROOT / "compiler/sultanc_interpreter/src/execution/host_externs_generated.sn"
 STD = ROOT / "library/std/os/platform"
 SEED_HOST = ROOT / "bootstrap-wasm/wasm2c/module.c"
 # WASI's ENOSYS: the answer of a std import the seed's host does not provide.
@@ -438,7 +438,7 @@ def main():
         "// dispatched by link name (see the generator for the contract).",
         "",
         "@@تكوين(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))",
-        "استورد compiler.interpreter.execution.host_memory;",
+        "استورد sultanc_interpreter.execution.host_memory;",
         "",
         "@@تكوين(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))",
         "عرف بايتات_تساوي_نص_خارجية(الأولى: &متجه ط8, الثاني: نص): منطقي {",

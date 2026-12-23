@@ -1,24 +1,25 @@
 // اختبار: تشغيل
 // خروج: 42
 // نظير: tests/en/compiler/tooling/refactoring_queries.sn
-// استعلامات إعادة الهيكلة للقراءة فقط (compiler/frontend/tooling_queries.sn) على
+// استعلامات إعادة الهيكلة للقراءة فقط (compiler/sultanc_ide/src/tooling_queries.sn) على
 // ناتج الواجهة الأمامية المقنن: أدوار المراجع (مع نقول SSF)، والرمز نفسه بتهجئة
 // عربية وأخرى إنجليزية، ومديات البايت وUTF-16 الدقيقة، وتعارضات إعادة التسمية،
 // والرموز العليا، والتصريحات التي أزالها تكوين خاطئ، وحقائق تضمين المتغير، ونوع التعبير
 // بمدى دقيق، واستخراج الدالة، وعلاقات الاستيراد والاستيرادات غير المستخدمة.
-استورد compiler.driver.source_inputs;
-استورد compiler.frontend.semantic_pipeline;
-استورد compiler.frontend.tooling_queries;
-استورد compiler.frontend.cancellation;
-استورد compiler.frontend.module_loading.logical_environment;
-استورد compiler.frontend.names.identifiers;
-استورد compiler.frontend.names.tooling_queries;
-استورد compiler.frontend.names.reference_queries;
-استورد compiler.frontend.names.extract_queries;
-استورد compiler.frontend.names.import_queries;
-استورد compiler.backend.target.target_model;
-استورد compiler.backend.target.target_registry;
-استورد compiler.source.span;
+استورد sultanc_interface.sources.source_inputs;
+استورد sultanc_interface.analysis.semantic_pipeline;
+استورد sultanc_ide.navigation;
+استورد sultanc_ide.tooling_queries;
+استورد sultanc_span.cancellation;
+استورد sultanc_metadata.locator.logical_environment;
+استورد sultanc_span.names.identifiers;
+استورد sultanc_ide.names.tooling_queries;
+استورد sultanc_ide.names.reference_queries;
+استورد sultanc_ide.names.extract_queries;
+استورد sultanc_middle.names.import_queries;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+استورد sultanc_span.span;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.مقطع;
 استورد المكتبة.نصوص.مقارنة;

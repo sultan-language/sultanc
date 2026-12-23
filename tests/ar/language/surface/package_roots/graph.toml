@@ -1,0 +1,22 @@
+# حزم اختبارات استيراد الوحدة الجذرية: app (الاختبارات نفسها) وunits،
+# اعتمادية لـapp مدخلها ملفها الجذري units.sn.
+version = 1
+root = "app"
+
+[[package]]
+id = "app"
+source_root = "app"
+name = "app"
+spellings = { ar = "تطبيق" }
+
+[[package]]
+id = "units"
+source_root = "units"
+name = "units"
+spellings = { ar = "وحدات_قياس" }
+entry = "units"
+
+[[edge]]
+from = "app"
+to = "units"
+name = "وحدات_قياس"

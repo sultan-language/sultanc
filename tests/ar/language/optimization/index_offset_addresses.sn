@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // تحسين: -O2
 // نظير: tests/en/language/optimization/index_offset_addresses.sn
-// طي العناوين (compiler/backend/architectures/*/selected_simplification.sn):
+// طي العناوين (compiler/sultanc_codegen_native/src/*/selected_simplification.sn):
 // يأخذ العنصر عند i + c الثابت في عنوانه، في x86-64 إزاحةً تحت المقياس، وفي
 // AArch64 إزاحةً من أساس واحد تشترك فيه عناصر الكتلة عند i + c'. والمجموع
 // واحد محسَّنًا وغير محسَّن، مترجمًا ومفسَّرًا.

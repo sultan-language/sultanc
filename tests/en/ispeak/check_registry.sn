@@ -4,11 +4,11 @@
 // نظير: tests/ar/ispeak/check_registry.sn
 import std.text.compare;
 import std.text.from_bytes;
-import compiler.diagnostics.identity;
-import compiler.diagnostics.reason;
-import compiler.diagnostics.registry;
-import compiler.diagnostics.schema;
-import compiler.ispeak.ispeak;
+import sultanc_error_codes.identity;
+import sultanc_error_codes.reason;
+import sultanc_error_codes.registry;
+import sultanc_error_codes.schema;
+import sultanc_error_messages.ispeak;
 
 // Registry contract: every public identity has a code, the code finds the same
 // identity again (so codes are unique), and proposed codes/classes are frozen.

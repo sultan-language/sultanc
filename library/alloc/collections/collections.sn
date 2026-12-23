@@ -3,14 +3,12 @@
 // standard library is three libraries (docs/en/reference/std-layers.md); this
 // file names only this library's own children.
 
-module bitset { ar: مجموعة_بتات };
 module btree_map { ar: خريطة_شجرية };
 module btree_set { ar: مجموعة_شجرية };
 module linked_list { ar: قائمة_مترابطة };
 module map { ar: خريطة };
 module set { ar: مجموعة };
 module sort { ar: ترتيب };
-module text_index_map { ar: خريطة_نص_فهرس };
 
 // Re-exported: these children are modules and folders of core, at the same
 // paths (docs/en/reference/std-layers.md). One file, one module.

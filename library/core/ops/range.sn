@@ -3,16 +3,16 @@
 // النهاية: b }`, a up to and not including b; `a..=b` includes b; `a..` has
 // no end, `..b` and `..=b` no start, and `..` neither. The compiler knows
 // each struct by this module's key and its name
-// (compiler/frontend/types/language_traits.sn) and writes a range expression
+// (compiler/sultanc_middle/src/types/language_traits.sn) and writes a range expression
 // as a call of its constructor below.
 //
 // A range is Clone but not Copy: a range from a start is also an iterator
 // (std.iter), and a silent copy would iterate from the start again. It is Eq
 // when its bounds are. `for i in a..b` over a built-in integer type is a
-// counted loop (frontend/desugar/for_in.sn); over any other `T: Step` it is
+// counted loop (sultanc_ast/src/for_in.sn); over any other `T: Step` it is
 // the iterator of std.iter.
 //
-// This module joins every program (frontend/semantic_pipeline.sn,
+// This module joins every program (sultanc_interface/src/analysis/semantic_pipeline.sn,
 // حمل_جذور_المكتبة_الضمنية); the compiler's own sources do not import it.
 
 استورد عوامل.مقارنة;
