@@ -27,6 +27,10 @@ def main(): int {
     if (CHAR_VALUE != 65 || ESCAPED_CHAR != 10 || SIZE_OF_INT != 4) { return 7; };
     if (HALF != 0.5 || TINY > 0.0011 || TINY < 0.0009) { return 8; };
     if (length(GREETING) != 12) { return 9; };
+    // A constant cast to a function pointer, as a parameter of that type takes it.
+    let none: u64 = NO_DESTRUCTOR;
+    let copy: u64 = COPY_VALUE;
+    if (none != 0 || copy != 18446744073709551615) { return 11; };
     // Enumerators from macros and from each other, guarded headers once.
     if (RED != 5 || GREEN != 10 || BLUE != 17 || GUARD_VALUE != 5 || ONCE_VALUE != 7) { return 10; };
     return 42;

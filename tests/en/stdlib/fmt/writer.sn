@@ -5,7 +5,7 @@
 // نظير: tests/ar/stdlib/fmt/writer.sn
 // std.fmt into a std.io writer (write_fmt on any std.io writer):
 // lines written to a file handle through write_fmt and, with
-// one reused formatter, write_fmt_with, then read back; a writer's failure is
+// one reused buffer, write_fmt_with, then read back; a writer's failure is
 // write_failed with the writer's status, and a format error writes nothing.
 import std.fmt.fmt;
 import std.env.environment;
@@ -62,10 +62,10 @@ def run(handle: file_handle, path: &string): int {
     match write_fmt(&handle, file_handle_write, "{:<6}|{:>3}\n", [fmt_arg.text(&name), fmt_arg.int(3)]) with
     | result.ok(n) -> { if (n != 15) { failures := failures + 1; }; }
     | result.err(_) -> { failures := failures + 1; };
-    let out: mutable formatter = new_formatter();
+    let buffer: mutable vector u8 = [];
     let i: mutable int = 1;
     while (i <= 3) {
-        match write_fmt_with(&mutable out, &handle, file_handle_write, "{}:{:03}:{:.2}\n", [fmt_arg.int(i), fmt_arg.int(i * i), fmt_arg.f64((i as f64) / 4.0)]) with
+        match write_fmt_with(&mutable buffer, &handle, file_handle_write, "{}:{:03}:{:.2}\n", [fmt_arg.int(i), fmt_arg.int(i * i), fmt_arg.f64((i as f64) / 4.0)]) with
         | result.ok(n) -> { if (n != 11) { failures := failures + 1; }; }
         | result.err(_) -> { failures := failures + 1; };
         i := i + 1;
@@ -73,7 +73,7 @@ def run(handle: file_handle, path: &string): int {
     // A format error writes nothing. A format string that is not a literal
     // is checked at run time.
     let missing: string = "{}\n";
-    match write_fmt_with(&mutable out, &handle, file_handle_write, missing, []) with
+    match write_fmt_with(&mutable buffer, &handle, file_handle_write, missing, []) with
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };
     let _closed: result int, int = file_handle_close(handle);

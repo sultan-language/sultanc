@@ -127,6 +127,32 @@
     | _ -> { أرجع خطأ; };
 }
 
+// The alignment AAPCS64 places a composite by: that of its most aligned
+// member, not one an alignment attribute gives the composite itself
+// ("natural alignment", AAPCS64 5.9 and 6.8.2 C.10; Clang's
+// getTypeUnadjustedAlign in CodeGen/Targets/AArch64.cpp
+// AArch64ABIInfo::classifyArgumentType, LLVM 18). A scalar's is its own.
+عام عرف محاذاة_أعضاء_تجميع_واجهة(التخطيط: &واصف_تخطيط): طبيعي {
+    ليكن الأكبر: متغير طبيعي = 1;
+    طابق (*التخطيط).التفاصيل مع
+    | تفاصيل_تخطيط.صف(الأجزاء) -> {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(الأجزاء) مثل طبيعي)) {
+            إذا (الأجزاء[ف].المحاذاة > الأكبر) { الأكبر := الأجزاء[ف].المحاذاة; };
+            ف := ف + 1;
+        }
+    }
+    | تفاصيل_تخطيط.سجل(الأجزاء) -> {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(الأجزاء) مثل طبيعي)) {
+            إذا (الأجزاء[ف].المحاذاة > الأكبر) { الأكبر := الأجزاء[ف].المحاذاة; };
+            ف := ف + 1;
+        }
+    }
+    | _ -> { أرجع (*التخطيط).المحاذاة; };
+    أرجع الأكبر;
+}
+
 // True for a tagged-union layout (SultanC enum, option, result).
 عام عرف تجميع_موسوم_واجهة(التخطيط: &واصف_تخطيط): منطقي {
     طابق (*التخطيط).التفاصيل مع

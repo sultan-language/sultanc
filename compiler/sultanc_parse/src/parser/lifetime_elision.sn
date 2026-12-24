@@ -32,14 +32,17 @@
 // What one type of the signature says: per reference, its lifetime span
 // (empty when elided) and the reference's own span; the names it uses (a
 // named type or a type parameter); and whether it holds a type that could
-// hide borrows from the analysis (any, a projection); and whether it holds a
-// view (`[] T`), a borrow whose lifetime is always elided.
+// hide borrows from the analysis (any, a projection); whether it holds a
+// view (`[] T`), a borrow whose lifetime is always elided; and whether one of
+// the hidden borrows may be one a parameter's own reference is (any, a trait
+// object: never a projection, `Self` or a function type, which name none).
 عام بنية فترات_نوع_مكتوب {
     الفترات: متجه نطاق,
     المراجع: متجه نطاق,
     الأسماء: متجه نطاق,
     معتم: منطقي,
-    عرض: منطقي
+    عرض: منطقي,
+    مبهم: منطقي
 }
 
 عرف اجمع_فترات_نوع(النوع: &نوع_تركيبي, الناتج: &متغير فترات_نوع_مكتوب): فراغ {
@@ -84,15 +87,15 @@
     // A function value's and a trait object's lifetimes are their own; a
     // function value's borrows are what its environment holds.
     | نوع_تركيبي.دالة(_, _, _, _) -> { (*الناتج).معتم := صواب; }
-    | نوع_تركيبي.ديناميكي(_, _) -> { (*الناتج).معتم := صواب; }
+    | نوع_تركيبي.ديناميكي(_, _) -> { (*الناتج).معتم := صواب; (*الناتج).مبهم := صواب; }
     | نوع_تركيبي.إسقاط(_, _, _) -> { (*الناتج).معتم := صواب; }
-    | نوع_تركيبي.أي(_) -> { (*الناتج).معتم := صواب; }
-    | نوع_تركيبي.مستنتج(_) -> { (*الناتج).معتم := صواب; }
+    | نوع_تركيبي.أي(_) -> { (*الناتج).معتم := صواب; (*الناتج).مبهم := صواب; }
+    | نوع_تركيبي.مستنتج(_) -> { (*الناتج).معتم := صواب; (*الناتج).مبهم := صواب; }
     | _ -> { };
 }
 
 عرف فترات_نوع(النوع: &نوع_تركيبي): فترات_نوع_مكتوب {
-    ليكن الناتج: متغير فترات_نوع_مكتوب = { الفترات: [], المراجع: [], الأسماء: [], معتم: خطأ, عرض: خطأ };
+    ليكن الناتج: متغير فترات_نوع_مكتوب = { الفترات: [], المراجع: [], الأسماء: [], معتم: خطأ, عرض: خطأ, مبهم: خطأ };
     اجمع_فترات_نوع(النوع, &متغير الناتج);
     أرجع الناتج;
 }
@@ -154,7 +157,7 @@
 }
 
 عرف ملخص_بخطأ(الخطأ: ط8, النطاق: نطاق): ملخص_فترات_حياة {
-    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, الخطأ: الخطأ, نطاق_الخطأ: النطاق };
+    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, بلا_غلاف: 0, الخطأ: الخطأ, نطاق_الخطأ: النطاق };
     أرجع الناتج;
 }
 
@@ -281,9 +284,7 @@
         إذا (!في_قائمة_فترات(&الخارجة, القيمة)) { ألحق(الخارجة, القيمة); };
         ع := ع + 1;
     }
-    // A result that may hold borrows no lifetime names links every parameter.
     ليكن الملخص: متغير ملخص_فترات_حياة = ملخص_فترات_حياة_فارغ();
-    إذا (الناتج.معتم) { أرجع الملخص; };
     // A view in the result borrows as an elided reference does: the
     // receiver's lifetime, or the one lifetime of the parameters. With
     // neither, no lifetime can be written on it, and every parameter stays
@@ -297,6 +298,23 @@
             أرجع الملخص;
         };
     };
+    // A parameter's own reference reaches the result under its lifetime (the
+    // first of a reference type) alone. A result that names a type and leaves
+    // its lifetimes out may still hold it (سجل_ملخص_فترات_استعارة_خفض,
+    // sultanc_msir_build/src/scope/ownership_markers.sn).
+    م := 0;
+    طالما (!الناتج.مبهم && م < عدد_المعاملات && م < 64) {
+        طابق (*الدالة).المعاملات[م].النوع مع
+        | نوع_تركيبي.مرجع(_, _, _) -> {
+            إذا (!في_قائمة_فترات(&الخارجة, فترات_المعاملات[م][0])) {
+                الملخص.بلا_غلاف := الملخص.بلا_غلاف | ((1 مثل ط64) << (م مثل ط64));
+            };
+        }
+        | _ -> { };
+        م := م + 1;
+    }
+    // A result that may hold borrows no lifetime names links every parameter.
+    إذا (الناتج.معتم) { أرجع الملخص; };
     ليكن أنواع_الناتج: متغير متجه نطاق = [];
     ع := 0;
     طالما (ع < (الطول(الناتج.الأسماء) مثل طبيعي)) {

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-IMPORT-CYCLE
+// نظير: tests/en/compiler/semantic/public_imports/reject_itself.sn
+// الوحدة التي تستورد نفسها دورة.
+استورد tests.ar.compiler.semantic.public_imports.reject_itself;
+
+عرف الرئيسية(): عدد { أرجع 0; }

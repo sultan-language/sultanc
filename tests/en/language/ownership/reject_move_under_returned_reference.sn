@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_move_under_returned_reference.sn
+// A reference into a vector borrows the vector, whatever its elements
+// borrow themselves.
+def first<'a>(v: &'a vector fn(): int): &'a fn(): int { return &(*v)[0]; }
+
+def eat(v: vector fn(): int): int { return length(v) as int; }
+
+def main(): int {
+    let s: string = "abc";
+    let v: vector fn(): int = [fn(): int -> length(s) as int];
+    let r: &fn(): int = first(&v);
+    let n: int = eat(v);
+    return (*r)() + n;
+}

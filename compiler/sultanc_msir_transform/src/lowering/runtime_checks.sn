@@ -1,3 +1,4 @@
+استورد sultanc_span.source_map.library_modules;
 استورد sultanc_span.span;
 استورد sultanc_span.source_map.source_map;
 استورد sultanc_span.source_map.provenance;
@@ -26,6 +27,7 @@
 استورد sultanc_middle.msir.lowering_error;
 استورد sultanc_abi.layout.lowered_types;
 استورد sultanc_middle.msir.caller_position;
+استورد sultanc_middle.msir.function;
 استورد المكتبة.نصوص.من_بايتات;
 
 // Runtime checks that report (docs/en/reference/errors.md, "Runtime
@@ -210,19 +212,21 @@
 
 // The place of the source position الموضع: its file's text global (made
 // once per file) and its line and column.
-// std's allocator (std/os/allocation*.sn, allocator_platform.sn) keeps its
+// std's allocator (library/std/src/sys/alloc) keeps its
 // traps: it stops on a bad release with a deliberate checked subtraction, and
 // a report would allocate on the heap it found corrupted. So does std's
-// stack-overflow report (std/os/stack_overflow.sn, signal_stack.sn), whose
+// stack-overflow report (library/std/src/sys/pal/unix/stack_overflow), whose
 // signal handler must not allocate; its code cannot fail a check.
 عرف ملف_مخصص_المكتبة_فحص(الاسم: &نص): منطقي {
     ليكن الأسماء: متجه نص = [
-        «std/os/allocation.sn», «std/os/allocation_cache.sn», «std/os/allocator_platform.sn»,
-        «std/os/stack_overflow.sn», «std/os/signal_stack.sn»
+        «std/alloc/alloc.sn», «std/sys/alloc/alloc.sn», «std/sys/alloc/heap.sn», «std/sys/alloc/blocks.sn»,
+        «std/sys/alloc/statistics.sn», «std/sys/alloc/stack_slots.sn», «std/sys/alloc/thread_cache.sn»,
+        «std/sys/alloc/unix/unix.sn», «std/sys/alloc/windows.sn»,
+        «std/sys/pal/unix/stack_overflow/stack_overflow.sn», «std/sys/pal/unix/stack_overflow/signal_stack.sn»
     ];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
-        إذا (اسم_مصدر_ينتهي_بمسار(الاسم, &الأسماء[ف])) { أرجع صواب; };
+        إذا (مصدر_وحدة_مكتبة(الاسم, &الأسماء[ف])) { أرجع صواب; };
         ف := ف + 1;
     }
     أرجع خطأ;
@@ -1150,12 +1154,52 @@
     أرجع الناتج;
 }
 
+// How many instructions and terminators of function د read each value.
+عرف أعداد_مستخدمي_القيم_فحص(البرنامج: &برنامج_مسير, د: طبيعي): متجه طبيعي {
+    ليكن الدالة: &دالة_مسير = &(*البرنامج).الدوال[د];
+    ليكن الأعداد: متغير متجه طبيعي = [];
+    احجز_سعة(الأعداد, الطول((*الدالة).القيم) مثل طبيعي);
+    لكل _ في &(*الدالة).القيم { ألحق(الأعداد, 0); }
+    ليكن المعاملات: متغير متجه طبيعي = [];
+    لكل الكتلة في &(*الدالة).الكتل {
+        لكل التعليمة في &(*الكتلة).التعليمات {
+            ألحق_معاملات_عملية_مسير(&(*التعليمة).العملية, &متغير المعاملات);
+            عد_قراءات_فحص(&متغير المعاملات, &متغير الأعداد);
+        }
+        طابق (*الكتلة).المنهي مع
+        | اختياري.موجود(المنهي) -> {
+            ألحق_معاملات_منهي_مسير(&المنهي, &متغير المعاملات);
+            عد_قراءات_فحص(&متغير المعاملات, &متغير الأعداد);
+        }
+        | اختياري.لا_شيء -> { };
+    }
+    أرجع الأعداد;
+}
+
+// Counts one reader of each value المعاملات lists (once for a value it lists
+// twice), and empties the list.
+عرف عد_قراءات_فحص(المعاملات: &متغير متجه طبيعي, الأعداد: &متغير متجه طبيعي): فراغ {
+    ليكن م: متغير طبيعي = 0;
+    طالما (م < (الطول(*المعاملات) مثل طبيعي)) {
+        ليكن القيمة: طبيعي = (*المعاملات)[م];
+        ليكن مكررة: متغير منطقي = خطأ;
+        ليكن س: متغير طبيعي = 0;
+        طالما (س < م) { إذا ((*المعاملات)[س] == القيمة) { مكررة := صواب; }; س := س + 1; }
+        إذا (!مكررة) { (*الأعداد)[القيمة] := (*الأعداد)[القيمة] + 1; };
+        م := م + 1;
+    }
+    اقتطع(*المعاملات, 0);
+}
+
 عرف وسع_حسابات_بتجاوز_دالة_مسير(البرنامج: &متغير برنامج_مسير, الأنواع: &سجل_أنواع, د: طبيعي): نتيجة منطقي, نص {
     ليكن الدالة: معرف_دالة_مسير = (*البرنامج).الدوال[د].المعرف;
     ليكن عدد_الأصلية: طبيعي = الطول((*البرنامج).الدوال[د].الكتل) مثل طبيعي;
     ليكن الإضافات: متغير متجه اختياري طبيعي = [];
     ليكن تغيرت: متغير منطقي = خطأ;
     ليكن أخفق: متغير منطقي = خطأ;
+    // Counted once: the expansion adds and takes no reader of a pair but the
+    // two of the pair it expands.
+    ليكن أعداد_المستخدمين: متجه طبيعي = أعداد_مستخدمي_القيم_فحص(البرنامج, د);
     ليكن ك: متغير طبيعي = 0;
     طالما (ك < عدد_الأصلية) {
         ليكن ت: متغير طبيعي = 0;
@@ -1169,7 +1213,6 @@
             | اختياري.موجود(ح) -> {
                 ليكن الزوج: طبيعي = (*البرنامج).الدوال[د].الكتل[ك].التعليمات[ت].الناتج.القيمة مثل طبيعي;
                 ليكن المحسوب: حساب_صحيح_مسير = { العملية: ح.العملية, اليسار: ح.اليسار, اليمين: ح.اليمين };
-                ليكن المستخدمون: متجه (طبيعي, طبيعي) = مستخدمو_قيمة_فحص(البرنامج, د, الزوج);
                 // The shape the checks build.
                 ليكن عدد_التعليمات: طبيعي = الطول((*البرنامج).الدوال[د].الكتل[ك].التعليمات) مثل طبيعي;
                 ليكن المتابعة: متغير طبيعي = 0;
@@ -1191,7 +1234,7 @@
                                     طابق (*البرنامج).الدوال[د].الكتل[المتابعة].التعليمات[0].العملية مع
                                     | عملية_مسير.استخراج_حقل(الأول) -> {
                                         قانوني := (الأول.المصدر.القيمة مثل طبيعي) == الزوج && الأول.الفهرس == 0
-                                            && (الطول(المستخدمون) مثل طبيعي) == 2;
+                                            && أعداد_المستخدمين[الزوج] == 2;
                                     }
                                     | _ -> { };
                                 };
@@ -1258,6 +1301,7 @@
                     // No branch on the overflow bit: every reader of the pair is
                     // its first member, which becomes the checked operation (it
                     // traps on overflow), and the intrinsic goes.
+                    ليكن المستخدمون: متجه (طبيعي, طبيعي) = مستخدمو_قيمة_فحص(البرنامج, د, الزوج);
                     ليكن م: متغير طبيعي = 0;
                     طالما (م < (الطول(المستخدمون) مثل طبيعي)) {
                         ليكن (ك_م, ت_م): (طبيعي, طبيعي) = المستخدمون[م];

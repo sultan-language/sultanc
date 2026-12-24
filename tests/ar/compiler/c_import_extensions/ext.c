@@ -99,3 +99,17 @@ int long_double_test(void) { return (int)half(84.0L); }
 #else
 int long_double_test(void) { return 42; }
 #endif
+
+/* Pointers to functions with a calling convention, in a typedef, a cast and
+   sizeof: on a 64-bit target every convention is the platform's. */
+typedef int (__stdcall *operation)(int);
+static int __stdcall twice(int value) { return value * 2; }
+static int __cdecl same(int value) { return value; }
+static void *current[] = { (void *)twice, (void *)same };
+
+int convention_test(void) {
+    operation direct = twice;
+    int a = ((int(__stdcall*)(int))current[0])(15);        /* 30 */
+    int b = ((int(__cdecl *)(int))current[1])(4);          /* 4 */
+    return a + b + direct(4) * (sizeof(int(__stdcall*)(int)) == sizeof(void *));
+}

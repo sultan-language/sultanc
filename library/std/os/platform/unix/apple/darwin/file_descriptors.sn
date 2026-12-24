@@ -6,31 +6,16 @@
 // libSystem (libsystem_kernel); the raw syscall ABI is private and unstable,
 // so these are the platform's system-call entry points, in the same role as
 // the Win32 provider's kernel32 declarations. No libc stdio is used.
-// Variadic entry points (open/fcntl) are only called with their fixed
-// arguments: on Apple arm64 variadic arguments travel on the stack.
 // Every declaration names libSystem's install name,
 // "/usr/lib/libSystem.B.dylib".
 // Signatures follow the macOS SDK headers (<unistd.h>, <fcntl.h>,
 // <sys/stat.h>, <stdio.h> for rename): mode_t is u16, off_t i64, size_t u64.
 خارجي «/usr/lib/libSystem.B.dylib» عرف __error(): *متغير ص32;
-// open(2) with its variadic mode: on arm64 the mode travels on the stack, so
-// x2-x7 are six unused fixed arguments and the mode is the ninth, which the
-// standard ABI places at [sp]; on x86-64 it is the third (sockets.sn fcntl).
-@@تكوين(معمارية_الهدف = «aarch64»)
-خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(
-    المسار: *ط8, الأعلام: ص32,
-    غير2: ط64, غير3: ط64, غير4: ط64, غير5: ط64, غير6: ط64, غير7: ط64,
-    الوضع: ط64
-): ص32 = «open»;
-@@تكوين(معمارية_الهدف = «aarch64»)
+// open(2), a C variadic function: one call shape, its mode as the promoted
+// variadic argument. The backend passes it as the target's C ABI does.
+خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ص32): ص32 = «open...2»;
 عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
-    أرجع open_بوضع_داروين(المسار, الأعلام, 0, 0, 0, 0, 0, 0, الوضع);
-}
-@@تكوين(ليس(معمارية_الهدف = «aarch64»))
-خارجي «/usr/lib/libSystem.B.dylib» عرف open_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 = «open»;
-@@تكوين(ليس(معمارية_الهدف = «aarch64»))
-عام عرف افتح_بوضع_داروين(المسار: *ط8, الأعلام: ص32, الوضع: ط64): ص32 {
-    أرجع open_بوضع_داروين(المسار, الأعلام, الوضع);
+    أرجع open_بوضع_داروين(المسار, الأعلام, الوضع مثل ص32);
 }
 // open(2) without a mode. An ordinary function, not a second extern of the
 // C symbol "open": one symbol takes one declaration.

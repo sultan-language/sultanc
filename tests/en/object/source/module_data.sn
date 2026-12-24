@@ -1,0 +1,17 @@
+// نظير: tests/ar/object/source/module_data.sn
+// A library module, without `main`, whose mutable module values need a start:
+// a vector copied in one block from its constant, a short one built element by
+// element, and a text. The object runs that start when it is loaded.
+let table: mutable vector u64 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+let pair: mutable vector int = [3, 4];
+let title: mutable string = "abc";
+
+public def total(): u64 {
+    unsafe {
+        let sum: mutable u64 = 0;
+        let i: mutable uint = 0;
+        while (i < (length(table) as uint)) { sum := sum + table[i]; i := i + 1; }
+        return sum + (pair[1] as u64) + (length(title) as u64);
+    }
+    return 0;
+}

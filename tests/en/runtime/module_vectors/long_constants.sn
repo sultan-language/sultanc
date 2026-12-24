@@ -1,0 +1,70 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/runtime/module_vectors/long_constants.sn
+// Mutable module vectors whose constants are long start as one block copy of
+// them, and short ones element by element: both hold every value, grow and
+// change like any vector, and the read-only vector of the same values keeps
+// its own.
+let bytes: mutable vector u8 = [
+    3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80,
+    87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164,
+    171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248,
+    255, 6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76,
+    83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160,
+    167, 174, 181, 188, 195, 202, 209, 216, 223, 230
+];
+let shorts: mutable vector i16 = [
+    0, -31867, -2, -30065, -4, -28263, -6, -26461, -8, -24659, -10, -22857,
+    -12, -21055, -14, -19253, -16, -17451, -18, -15649, -20, -13847, -22, -12045,
+    -24, -10243, -26, -8441, -28, -6639, -30, -4837, -32, -3035, -34, -1233,
+    -36, 569, -38, 2371
+];
+let words: mutable vector u32 = [
+    4294967295, 4294966295, 4294965295, 4294964295, 4294963295, 4294962295, 4294961295, 4294960295, 4294959295, 4294958295, 4294957295, 4294956295,
+    4294955295, 4294954295, 4294953295, 4294952295, 4294951295, 4294950295, 4294949295, 4294948295, 4294947295, 4294946295, 4294945295, 4294944295,
+    4294943295, 4294942295, 4294941295, 4294940295, 4294939295, 4294938295
+];
+let longs: mutable vector u64 = [
+    18446744073709551615, 18446744073709551614, 18446744073709551613, 18446744073709551612, 18446744073709551611, 18446744073709551610, 18446744073709551609, 18446744073709551608, 18446744073709551607, 18446744073709551606, 18446744073709551605, 18446744073709551604,
+    18446744073709551603, 18446744073709551602, 18446744073709551601, 18446744073709551600, 18446744073709551599, 18446744073709551598, 18446744073709551597, 18446744073709551596, 18446744073709551595, 18446744073709551594, 18446744073709551593, 18446744073709551592
+];
+let numbers: mutable vector int = [
+    0, -5, -10, -15, -20, -25, -30, -35, -40
+];
+let short_numbers: mutable vector int = [
+    0, -5, -10, -15, -20, -25, -30, -35
+];
+let fixed: vector int = [
+    0, -5, -10, -15, -20, -25, -30, -35, -40
+];
+
+def main(): int {
+    unsafe {
+        if (length(bytes) != 70 || length(shorts) != 40 || length(words) != 30 || length(longs) != 24) { return 1; };
+        if (length(numbers) != 9 || length(short_numbers) != 8) { return 2; };
+        let i: mutable uint = 0;
+        while (i < 70) { if ((bytes[i] as uint) != (i * 7 + 3) % 256) { return 3; }; i := i + 1; }
+        i := 0;
+        while (i < 40) {
+            let expected: mutable int = 0 - (i as int);
+            if (i % 2 == 1) { expected := ((i * 901) % 65536) as int - 32768; };
+            if ((shorts[i] as int) != expected) { return 4; };
+            i := i + 1;
+        }
+        i := 0;
+        while (i < 30) { if ((words[i] as uint) != 4294967295 - i * 1000) { return 5; }; i := i + 1; }
+        i := 0;
+        while (i < 24) { if (longs[i] != 18446744073709551615 - (i as u64)) { return 6; }; i := i + 1; }
+        i := 0;
+        while (i < 8) { if (numbers[i] != short_numbers[i] || numbers[i] != 0 - 5 * (i as int)) { return 7; }; i := i + 1; }
+        numbers[3] := 100;
+        i := 0;
+        while (i < 200) { append(numbers, i as int); append(bytes, 9); i := i + 1; }
+        if (length(numbers) != 209 || numbers[3] != 100 || numbers[8] != -40 || numbers[208] != 199) { return 8; };
+        if (length(bytes) != 270 || bytes[69] != 230 || bytes[269] != 9) { return 9; };
+        if (fixed[3] != -15 || length(fixed) != 9) { return 10; };
+    }
+    return 0;
+}

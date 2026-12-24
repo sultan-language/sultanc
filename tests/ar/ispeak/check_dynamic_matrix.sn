@@ -9,7 +9,7 @@
 استورد sultanc_error_codes.schema;
 استورد sultanc_error_messages.ispeak;
 
-// Every one of the 1060 active identities must preserve each of the 22
+// Every one of the 1059 active identities must preserve each of the 22
 // named context facts in both languages, without falling back to fixed text.
 عرف تحقق(اللغة: لغة_تشخيص, المفتاح: مفتاح_رسالة_تشخيص, الحمولة: حقائق_رسالة): منطقي {
     طابق رسالة_تشخيص_بحجج(اللغة, المفتاح, الحمولة) مع
@@ -126,6 +126,6 @@
         العدد := العدد + 1;
         رقم := رقم + 1;
     }
-    إذا (العدد != (1060 مثل طبيعي)) { أرجع 3; };
+    إذا (العدد != (1059 مثل طبيعي)) { أرجع 3; };
     أرجع 0;
 }

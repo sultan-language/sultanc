@@ -84,8 +84,7 @@
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)))
 استورد نظام_التشغيل.منصات.يونكس.لينكس.نداءات_النظام.اختيار;
 
-// The compiler startup ABI must supply TMPDIR; do not guess an envp
-// pointer or fabricate a platform-wide fallback directory here.
+// TMPDIR when it is set (an absolute path), otherwise the system's directory.
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)))
 عام عرف اختر_دليل_مؤقت_نظام_من_البيئة(
     قيمة_البيئة: اختياري نص

@@ -1,0 +1,10 @@
+// Part of tests/en/compiler/c_import_names/main.sn: names for shapes.c.
+import "shapes.c";
+
+public alias point = point;
+public alias spot = point;
+public alias SIDES = SIDES;
+public alias side_count = SIDES;
+public alias distance_of = distance_of;
+public alias distance = distance_of;
+public alias sides_by_thread = sides_by_thread;

@@ -210,7 +210,7 @@ dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_error_codes", "sultan
 name = "sultanc_jisr"
 version = "0.1.2"
 source = "root"
-dependencies = ["data_encoding", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_span", "sultanc_target", "unicode_algorithms"]
+dependencies = ["data_encoding", "sultanc_apfloat", "sultanc_error_codes", "sultanc_errors", "sultanc_lexer", "sultanc_span", "sultanc_target", "unicode_algorithms"]
 
 [[package]]
 name = "sultanc_lexer"

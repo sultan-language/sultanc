@@ -1,0 +1,8 @@
+// Part of tests/ar/compiler/semantic/public_imports.
+استورد tests.ar.compiler.semantic.public_imports.shapes.circle;
+
+عام بنية مربع { الضلع: عدد }
+
+عام عرف أنشئ_مربعا(الضلع: عدد): مربع { أرجع { الضلع: الضلع }; }
+
+عام عرف قطر(الدائرة: &دائرة): عدد { أرجع الدائرة.القطر; }

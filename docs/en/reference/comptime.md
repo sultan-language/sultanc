@@ -32,7 +32,11 @@ and `comptime_budget(n)` (`std.meta`) lets the evaluation it runs in spend `n` m
 
 A primitive may compute on values or change a value the evaluation owns (lengths, append, pop, truncate, extend,
 clone, the wrapping arithmetic, float and bit operations), so compile-time code can build and shrink vectors and
-text. A C function, a raw pointer, a writable module variable and a primitive that observes the machine or the host
+text. A raw pointer to a value the evaluation owns reads and writes it: a field, an element of a vector of bytes, or
+some bytes of an integer, at the target's layout, and it may be held as an address-sized integer and moved by `+` and
+`-`. A pointer that names nothing the evaluation owns (null, or made from a number) can be held and compared with null
+but not read, and a pointer cannot be the result. A C function, a writable module variable and a primitive that
+observes the machine or the host
 (memory, the kernel, atomics, a C function's address) are effects the evaluation refuses
 (`SULTANC-COMPTIME-PROHIBITED-EFFECT`), by the primitive's own semantic contract (`primitives.sn`). Target-specific
 values follow the selected target's registered layout.

@@ -1,0 +1,36 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/many_parameters_mixed.sn
+// More parameters than argument registers, of every width and both register
+// classes, some of them live over a loop, and a record of three bytes passed
+// by value next to them: every incoming register keeps its value until the
+// function has stored it (register_allocation/allocation_contract.sn).
+@@inline(never)
+def sum(a: u64, b: u8, c: u64, d: f64, e: i16, g: u64, h: u64, i: u16, j: f32, k: f64, l: f32, m: u64, n: i8): f64 {
+    if (a != 1 || b != 2 || c != 3 || e != 5 || g != 6 || h != 7 || i != 8 || m != 12 || n != -13) { return 1.0; };
+    let s: mutable f64 = d;
+    let t: mutable u64 = 0;
+    while (t < 3) { s := s + d + j as f64 + k + l as f64; t := t + 1; }
+    return s;
+}
+
+struct options { a: f32, b: f32, c: f32, d: bool, e: bool, f: u32 }
+struct state { dark: bool, mirrored: bool, digits: bool }
+struct bench<S> { options: options, state: S, view: fn(&mutable S): unit }
+
+def view(s: &mutable state): unit { s.dark := !s.dark; }
+
+@@inline(never)
+def open<S>(options: options, state: S, view: fn(&mutable S): unit): bench<S> {
+    return { options: options, state: state, view: view };
+}
+
+def main(): int {
+    if (sum(1, 2, 3, 4.0, 5, 6, 7, 8, 9.0, 10.0, 11.0, 12, -13) != 106.0) { return 1; };
+    let b: bench<state> = open({ a: 1.0, b: 2.0, c: 3.0, d: false, e: true, f: 7 }, { dark: true, mirrored: false, digits: true }, view);
+    if (!b.state.dark || b.state.mirrored || !b.state.digits) { return 2; };
+    if (b.options.b != 2.0 || !b.options.e || b.options.f != 7) { return 3; };
+    return 42;
+}

@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_names/main.sn
+// names.sn gives the declarations of shapes.c names of its own: a public
+// alias names what an unqualified import brings in, the imported name itself
+// too, and this module, which does not import shapes.c, sees one type,
+// constant and function under each name. shapes.c uses the math and the
+// threads library, which no link clause and no option names: a program that
+// compiles C is linked with the parts of the C library it uses.
+import "names.sn";
+
+def main(): int {
+    let first: point = { x: 3.0, y: 4.0 };
+    let second: spot = first;
+    if (distance(&second) != 5.0) { return 1; };
+    if (distance_of(&first) != 5.0) { return 2; };
+    if (sides_by_thread() != side_count) { return 3; };
+    return 38 + (SIDES as int);
+}

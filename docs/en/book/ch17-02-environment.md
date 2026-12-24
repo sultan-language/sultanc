@@ -57,7 +57,8 @@ where to keep its data, which language to speak, whether to print more detail.
 ## The current directory
 
 `current_directory()` returns the folder that relative paths are resolved from, and
-`temporary_directory()` the system's folder for temporary files. Both return a `result`:
+`temporary_directory()` the system's folder for temporary files. On Linux that is the folder `TMPDIR`
+names, and `/tmp` when the variable is not set. Both return a `result`:
 
 ```sultan
 import std.io.println;

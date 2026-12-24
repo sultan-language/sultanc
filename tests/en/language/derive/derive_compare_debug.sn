@@ -7,16 +7,21 @@
 // members (docs/en/reference/traits.md, "Derive"): `==` compares the members
 // in order, `<` orders by the first member that differs, a constructor
 // orders by its position, and Debug writes the value as it is written,
-// `point { x: 1, y: 2 }`. Calling Debug names it, so the module imports
-// std.fmt, as a Rust module calling `Debug::fmt` imports it.
+// `point { x: 1, y: 2 }`, on one line per member for `{:#?}`.
 import std.fmt.fmt;
-import std.text.from_bytes;
 
 @@derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)
 struct point { x: int, y: int }
 
 @@derive(Clone, PartialEq, PartialOrd, Debug)
 enum shape { dot, line of int }
+
+// The formatted text, empty on an error.
+def written(made: result string, fmt_error): string {
+    match made with
+    | result.ok(text) -> { return text; }
+    | result.err(_) -> { return ""; };
+}
 
 def main(): int {
     let a: point = { x: 1, y: 2 };
@@ -28,14 +33,10 @@ def main(): int {
     let s: shape = shape.dot();
     let t: shape = shape.line(5);
     if (s < t) { score := score + 8; };
-    let out: mutable vector u8 = [];
-    Debug.fmt_debug(&a, &mutable out, -1);
-    let written: string = from_bytes(&out);
-    if (written == "point { x: 1, y: 2 }") { score := score + 16; };
-    let line_out: mutable vector u8 = [];
-    Debug.fmt_debug(&t, &mutable line_out, -1);
-    let line_text: string = from_bytes(&line_out);
-    if (line_text == "shape.line(5)") { score := score + 11; };
-    // 1 + 2 + 4 + 8 + 16 + 11
+    if (written(format("{a:?}")) == "point { x: 1, y: 2 }") { score := score + 16; };
+    if (written(format("{:?}", [debug_arg(&t)])) == "shape.line(5)") { score := score + 5; };
+    let pretty: string = "point {\n    x: 1,\n    y: 2,\n}";
+    if (written(format("{a:#?}")) == pretty) { score := score + 6; };
+    // 1 + 2 + 4 + 8 + 16 + 5 + 6
     return score;
 }

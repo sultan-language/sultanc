@@ -1,4 +1,5 @@
 // Self-checking example: source_location.
+import std.fmt.fmt;
 import std.io.println;
 import std.debug.location;
 
@@ -6,6 +7,6 @@ import std.debug.location;
 def main(): int {
     let file: string = "example.sn";
     let loc: source_location = { الملف: &file, السطر: 42 as uint, العمود: 7 as uint };
-    println(source_location_text(&loc));
+    println(loc.to_string());
     return 0;
 }

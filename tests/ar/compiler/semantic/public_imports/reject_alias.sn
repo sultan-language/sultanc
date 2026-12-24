@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-PARSE-ITEM
+// نظير: tests/en/compiler/semantic/public_imports/reject_alias.sn
+// يمرر الاستيراد العام الأسماء، فلا تأخذ الوحدة اسما بديلا.
+عام استورد tests.ar.compiler.semantic.public_imports.shapes.circle مثل مستديرة;
+
+عرف الرئيسية(): عدد { أرجع 0; }

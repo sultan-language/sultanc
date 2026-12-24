@@ -115,7 +115,9 @@
 // what it points into; without, one passed to a call, which stands for the
 // local's origins or, when it has none, the borrow; 2 a read through
 // reference local الرمز (bit 2 of الأعلام: its Type carries a borrow), 3 a
-// parameter's own origin. المسار:
+// parameter's own origin, 5 what the places that local الرمز borrows hold (a
+// function value read through a reference: not the reference's own borrow).
+// المسار:
 // the place a borrow or a read through a reference is of (for kind 2 it
 // starts with the dereference). النطاق: for a borrow, the source that takes
 // it (`&x`, a closure capturing x), empty when none.

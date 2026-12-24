@@ -175,7 +175,7 @@
 // Only the package-environment owner calls this after recording the actual
 // standard-library [lib] root. It never derives trust from a package spelling.
 // A second distinct root is a configuration error, not an authority override.
-عام عرف عيّن_جذر_قياسي_موثوق(
+عام عرف عين_جذر_قياسي_موثوق(
     البيئة: &متغير بيئة_وحدات_منطقية,
     الجذر: معرف_جذر_مكتبة
 ): منطقي {

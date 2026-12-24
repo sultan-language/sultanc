@@ -7,6 +7,8 @@
 استورد sultanc_link.elf.target_policy;
 استورد sultanc_link.symbols.symbol_table;
 استورد sultanc_link.symbols.symbol_model;
+استورد sultanc_link.symbols.resolution;
+استورد sultanc_link.symbols.declared_imports;
 استورد sultanc_link.layout.relocation_model;
 استورد sultanc_runtime.primitives.primitive_runtime_abi;
 
@@ -110,10 +112,13 @@
 //     extracted, is an undefined weak symbol. This linker writes fixed-address
 //     ET_EXEC images, where LLD does not make such a symbol preemptible: it
 //     resolves to zero and is not imported;
+//   * an undefined symbol whose declaration names its library is imported
+//     from it: the library is the SONAME, written to DT_NEEDED, and the
+//     library itself is not needed to link;
 //   * any other symbol still undefined has no definition in the inputs, and
 //     every dynamic dependency of the image comes from an ingested shared
-//     library input, so no library can supply it at load time: the link
-//     fails. Previously such a symbol became a dynamic import whenever the
+//     library input or a declaration, so no library can supply it at load
+//     time: the link fails. Previously such a symbol became a dynamic import whenever the
 //     link had a shared library input, producing an image that fails to
 //     load, and an undefined weak symbol failed a static link.
 //   * an undefined symbol that no relocation uses, or only R_*_NONE ones
@@ -126,6 +131,7 @@
 ): اختياري متجه ط8 {
     ليكن المستعملة: متغير متجه منطقي = [];
     ليكن حسبت_المستعملة: متغير منطقي = خطأ;
+    ليكن المصرحة: متغير مدخلات_مكتبات_مصرحة_ربط = مدخلات_مكتبات_مصرحة_جديدة();
     ليكن الفهرس: متغير طبيعي = 0;
     طالما (الفهرس < (الطول((*السياق).الرموز.الرموز) مثل طبيعي)) {
         ليكن المعرف: معرف_رمز_ربط = (*السياق).الرموز.الرموز[الفهرس].المعرف;
@@ -159,16 +165,20 @@
                     حسبت_المستعملة := صواب;
                 };
                 إذا (المستعملة[الفهرس]) {
-                    أرجع اختياري.موجود(اسم_رمز_في_سياق_الربط(السياق, المعرف));
+                    ليكن الاسم: متجه ط8 = اسم_رمز_في_سياق_الربط(السياق, المعرف);
+                    طابق استورد_رمزا_مصرحا_للربط(السياق, &متغير المصرحة, &الاسم, &الاسم) مع
+                    | اختياري.موجود(نتيجة_تسجيل_رمز_ربط.نجح(_)) -> { }
+                    | _ -> { أرجع اختياري.موجود(الاسم); };
+                } وإلا {
+                    ليكن التعريف: تعريف_رمز_ربط = أنشئ_تعريف_رمز_ربط(
+                        المدخل,
+                        قوة_تعريف_رمز_ربط.ضعيف(),
+                        موضع_تعريف_رمز_ربط.مطلق(0),
+                        0
+                    );
+                    (*السياق).الرموز.الرموز[الفهرس].الحالة :=
+                        حالة_رمز_ربط.معرف(التعريف);
                 };
-                ليكن التعريف: تعريف_رمز_ربط = أنشئ_تعريف_رمز_ربط(
-                    المدخل,
-                    قوة_تعريف_رمز_ربط.ضعيف(),
-                    موضع_تعريف_رمز_ربط.مطلق(0),
-                    0
-                );
-                (*السياق).الرموز.الرموز[الفهرس].الحالة :=
-                    حالة_رمز_ربط.معرف(التعريف);
             };
         };
         الفهرس := الفهرس + 1;

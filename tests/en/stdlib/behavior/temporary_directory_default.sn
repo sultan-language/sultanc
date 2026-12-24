@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/stdlib/behavior/temporary_directory_default.sn
+// Without TMPDIR the temporary directory is the system's, /tmp; a TMPDIR that
+// is not an absolute path is an error, not replaced.
+import std.env.environment;
+import std.env.variables;
+import std.text.compare;
+
+def main(): int {
+    let name: string = "TMPDIR";
+    let system: string = "/tmp";
+    match remove_environment_variable(&name) with
+    | result.err(_) -> { return 1; }
+    | result.ok(_) -> {};
+    match temporary_directory() with
+    | result.ok(dir) -> { if (!texts_equal(&dir, &system)) { return 2; }; }
+    | result.err(_) -> { return 3; };
+    let relative: string = "tmp";
+    match set_environment_variable(&name, &relative) with
+    | result.err(_) -> { return 4; }
+    | result.ok(_) -> {};
+    match temporary_directory() with
+    | result.ok(_) -> { return 5; }
+    | result.err(_) -> { return 42; };
+}

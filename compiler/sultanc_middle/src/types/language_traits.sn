@@ -166,41 +166,41 @@
 // source roots (core, alloc and std hold it at the same path).
 عام عرف وحدة_سمة_لغوية(السمة: سمة_لغوية): نص {
     طابق السمة مع
-    | سمة_لغوية.محدد_الحجم -> { أرجع «marker.sn»; }
-    | سمة_لغوية.نسخ -> { أرجع «marker.sn»; }
-    | سمة_لغوية.استنساخ -> { أرجع «clone.sn»; }
-    | سمة_لغوية.تساوي -> { أرجع «ops/compare.sn»; }
-    | سمة_لغوية.ترتيب -> { أرجع «ops/compare.sn»; }
-    | سمة_لغوية.إرسال -> { أرجع «marker.sn»; }
-    | سمة_لغوية.تزامن -> { أرجع «marker.sn»; }
-    | سمة_لغوية.مستقل -> { أرجع «marker.sn»; }
-    | سمة_لغوية.تساوي_جزئي -> { أرجع «ops/compare.sn»; }
-    | سمة_لغوية.ترتيب_جزئي -> { أرجع «ops/compare.sn»; }
-    | سمة_لغوية.عرض -> { أرجع «fmt/fmt.sn»; }
-    | سمة_لغوية.تصحيح -> { أرجع «fmt/fmt.sn»; }
-    | سمة_لغوية.جمع -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.طرح -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.ضرب -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.قسمة -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.باقي -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.سالب -> { أرجع «ops/arithmetic.sn»; }
-    | سمة_لغوية.فهرسة -> { أرجع «ops/index.sn»; }
-    | سمة_لغوية.فهرسة_متغيرة -> { أرجع «ops/index.sn»; }
-    | سمة_لغوية.مكرر -> { أرجع «iter/iterator.sn»; }
-    | سمة_لغوية.قابل_للتكرار -> { أرجع «iter/iterator.sn»; }
-    | سمة_لغوية.خطوة -> { أرجع «iter/iterator.sn»; }
-    | سمة_لغوية.نص_مكرر -> { أرجع «iter/iterator.sn»; }
-    | سمة_لغوية.إسقاط -> { أرجع «ops/drop.sn»; }
-    | سمة_لغوية.افتراضي -> { أرجع «default.sn»; }
-    | سمة_لغوية.تجزئة -> { أرجع «hash/hasher.sn»; }
-    | سمة_لغوية.مجزئ -> { أرجع «hash/hasher.sn»; }
-    | سمة_لغوية.قابل_للاستدعاء -> { أرجع «ops/function.sn»; }
-    | سمة_لغوية.قابل_للاستدعاء_بتغيير -> { أرجع «ops/function.sn»; }
-    | سمة_لغوية.قابل_للاستدعاء_مرة -> { أرجع «ops/function.sn»; }
-    | سمة_لغوية.قيمة_مستقبلية -> { أرجع «future/future.sn»; }
-    | سمة_لغوية.قابل_للاستقبال -> { أرجع «future/future.sn»; }
-    | سمة_لغوية.باني_مجزئ -> { أرجع «hash/hasher.sn»; }
-    | _ -> { أرجع «ops/bits.sn»; };
+    | سمة_لغوية.محدد_الحجم -> { أرجع «core/marker.sn»; }
+    | سمة_لغوية.نسخ -> { أرجع «core/marker.sn»; }
+    | سمة_لغوية.استنساخ -> { أرجع «core/clone.sn»; }
+    | سمة_لغوية.تساوي -> { أرجع «core/cmp.sn»; }
+    | سمة_لغوية.ترتيب -> { أرجع «core/cmp.sn»; }
+    | سمة_لغوية.إرسال -> { أرجع «core/marker.sn»; }
+    | سمة_لغوية.تزامن -> { أرجع «core/marker.sn»; }
+    | سمة_لغوية.مستقل -> { أرجع «core/marker.sn»; }
+    | سمة_لغوية.تساوي_جزئي -> { أرجع «core/cmp.sn»; }
+    | سمة_لغوية.ترتيب_جزئي -> { أرجع «core/cmp.sn»; }
+    | سمة_لغوية.عرض -> { أرجع «core/fmt/fmt.sn»; }
+    | سمة_لغوية.تصحيح -> { أرجع «core/fmt/fmt.sn»; }
+    | سمة_لغوية.جمع -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.طرح -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.ضرب -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.قسمة -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.باقي -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.سالب -> { أرجع «core/ops/arith.sn»; }
+    | سمة_لغوية.فهرسة -> { أرجع «core/ops/index.sn»; }
+    | سمة_لغوية.فهرسة_متغيرة -> { أرجع «core/ops/index.sn»; }
+    | سمة_لغوية.مكرر -> { أرجع «core/iter/traits/iterator.sn»; }
+    | سمة_لغوية.قابل_للتكرار -> { أرجع «core/iter/traits/collect.sn»; }
+    | سمة_لغوية.خطوة -> { أرجع «core/iter/range.sn»; }
+    | سمة_لغوية.نص_مكرر -> { أرجع «core/str/iter.sn»; }
+    | سمة_لغوية.إسقاط -> { أرجع «core/ops/drop.sn»; }
+    | سمة_لغوية.افتراضي -> { أرجع «core/default.sn»; }
+    | سمة_لغوية.تجزئة -> { أرجع «core/hash/hash.sn»; }
+    | سمة_لغوية.مجزئ -> { أرجع «core/hash/hash.sn»; }
+    | سمة_لغوية.قابل_للاستدعاء -> { أرجع «core/ops/function.sn»; }
+    | سمة_لغوية.قابل_للاستدعاء_بتغيير -> { أرجع «core/ops/function.sn»; }
+    | سمة_لغوية.قابل_للاستدعاء_مرة -> { أرجع «core/ops/function.sn»; }
+    | سمة_لغوية.قيمة_مستقبلية -> { أرجع «core/future/future.sn»; }
+    | سمة_لغوية.قابل_للاستقبال -> { أرجع «core/future/into_future.sn»; }
+    | سمة_لغوية.باني_مجزئ -> { أرجع «core/hash/hash.sn»; }
+    | _ -> { أرجع «core/ops/bit.sn»; };
 }
 
 // Its declared name: the Arabic one, which the module declares, and the
@@ -450,6 +450,37 @@
     أرجع الناتج;
 }
 
+// A type a derive writes by its place in the library, though the module does
+// not import it: its module, its Arabic and English names, and the derives.
+عام بنية نوع_يكتبه_اشتقاق {
+    الوحدة: نص,
+    العربي: نص,
+    الإنجليزي: نص,
+    الاشتقاقات: متجه سمة_لغوية
+}
+
+// The ordering a derived `partial_cmp` and `cmp` return, and the formatter
+// and error of a derived `fmt_debug`, as rustc's derives write
+// `$crate::cmp::Ordering`, `$crate::fmt::Formatter` and `$crate::fmt::Result`
+// (rustc_builtin_macros/src/deriving/ord.rs:31, partial_ord.rs:16,
+// debug.rs:18-23,37 at bd0fb336).
+عام عرف أنواع_تكتبها_اشتقاقات(): متجه نوع_يكتبه_اشتقاق {
+    أرجع [
+        {
+            الوحدة: «core/cmp.sn», العربي: «ترتيب_نسبي», الإنجليزي: «ordering»,
+            الاشتقاقات: [سمة_لغوية.ترتيب_جزئي(), سمة_لغوية.ترتيب()]
+        },
+        {
+            الوحدة: «core/fmt/fmt.sn», العربي: «منسق», الإنجليزي: «formatter»,
+            الاشتقاقات: [سمة_لغوية.تصحيح()]
+        },
+        {
+            الوحدة: «core/fmt/fmt.sn», العربي: «خطأ_تنسيق», الإنجليزي: «fmt_error»,
+            الاشتقاقات: [سمة_لغوية.تصحيح()]
+        }
+    ];
+}
+
 // The trait a binary operator on a type parameter needs once its traits
 // land (design: Operator traits): `==` and `!=` need `Eq`, the orderings
 // `Ord`. لا_شيء for an operator no type parameter takes today.
@@ -632,44 +663,44 @@
 
 عام عرف وحدة_دالة_لغوية(الدالة: دالة_لغوية): نص {
     طابق الدالة مع
-    | دالة_لغوية.مدى -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.مدى_شامل -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.مدى_من -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.مدى_إلى -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.مدى_إلى_شامل -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.مدى_كامل -> { أرجع «ops/range.sn»; }
-    | دالة_لغوية.اجمع_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.اطرح_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.اضرب_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.اقسم_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.الباقي_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.اسلب_مدمج -> { أرجع «ops/arithmetic.sn»; }
-    | دالة_لغوية.و_بتيا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.أو_بتيا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.أو_حصريا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.أزح_يسارا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.أزح_يمينا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.تمم_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.انف_منطقيا_مدمج -> { أرجع «ops/bits.sn»; }
-    | دالة_لغوية.انتهى_التكرار -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.عنصر_التكرار -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.اعكس_للتكرار -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.بقي_بايت -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.خذ_بايتا -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.استنسخ_متجها -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_اختياريا -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_نتيجة -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_صندوقا -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_زوجا -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_ثلاثيا -> { أرجع «clone.sn»; }
-    | دالة_لغوية.استنسخ_رباعيا -> { أرجع «clone.sn»; }
-    | دالة_لغوية.حرف_تال -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.حرف_من_رمز -> { أرجع «iter/iterator.sn»; }
-    | دالة_لغوية.عرض_ملتقط -> { أرجع «fmt/fmt.sn»; }
-    | دالة_لغوية.تصحيح_ملتقط -> { أرجع «fmt/fmt.sn»; }
-    | دالة_لغوية.عرض_وتصحيح_ملتقط -> { أرجع «fmt/fmt.sn»; }
-    | دالة_لغوية.عدد_ملتقط -> { أرجع «fmt/fmt.sn»; }
-    | _ -> { أرجع «ops/compare.sn»; };
+    | دالة_لغوية.مدى -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.مدى_شامل -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.مدى_من -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.مدى_إلى -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.مدى_إلى_شامل -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.مدى_كامل -> { أرجع «core/ops/range.sn»; }
+    | دالة_لغوية.اجمع_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.اطرح_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.اضرب_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.اقسم_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.الباقي_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.اسلب_مدمج -> { أرجع «core/ops/arith.sn»; }
+    | دالة_لغوية.و_بتيا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.أو_بتيا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.أو_حصريا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.أزح_يسارا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.أزح_يمينا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.تمم_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.انف_منطقيا_مدمج -> { أرجع «core/ops/bit.sn»; }
+    | دالة_لغوية.انتهى_التكرار -> { أرجع «core/iter/traits/iterator.sn»; }
+    | دالة_لغوية.عنصر_التكرار -> { أرجع «core/str/iter.sn»; }
+    | دالة_لغوية.اعكس_للتكرار -> { أرجع «core/iter/traits/iterator.sn»; }
+    | دالة_لغوية.بقي_بايت -> { أرجع «core/str/iter.sn»; }
+    | دالة_لغوية.خذ_بايتا -> { أرجع «core/str/iter.sn»; }
+    | دالة_لغوية.استنسخ_متجها -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_اختياريا -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_نتيجة -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_صندوقا -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_زوجا -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_ثلاثيا -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.استنسخ_رباعيا -> { أرجع «core/clone.sn»; }
+    | دالة_لغوية.حرف_تال -> { أرجع «core/str/iter.sn»; }
+    | دالة_لغوية.حرف_من_رمز -> { أرجع «core/str/iter.sn»; }
+    | دالة_لغوية.عرض_ملتقط -> { أرجع «alloc/fmt/fmt.sn»; }
+    | دالة_لغوية.تصحيح_ملتقط -> { أرجع «alloc/fmt/fmt.sn»; }
+    | دالة_لغوية.عرض_وتصحيح_ملتقط -> { أرجع «alloc/fmt/fmt.sn»; }
+    | دالة_لغوية.عدد_ملتقط -> { أرجع «alloc/fmt/fmt.sn»; }
+    | _ -> { أرجع «core/cmp.sn»; };
 }
 
 عام عرف اسم_دالة_لغوية(الدالة: دالة_لغوية): نص {
@@ -866,7 +897,7 @@
 // The records core.simd declares for the shapes `simd<T, N>` names, at the
 // positions of the language items from أول_موضع_نوع_حزمة on.
 عام عرف أول_موضع_نوع_حزمة(): طبيعي { أرجع 3000; }
-عام عرف وحدة_أنواع_الحزم(): نص { أرجع «simd.sn»; }
+عام عرف وحدة_أنواع_الحزم(): نص { أرجع «core_simd/vector.sn»; }
 
 // The lane types (Arabic, English) and lane counts of the shapes, in order.
 عرف مسارات_أشكال_الحزم(): متجه نص {

@@ -1,0 +1,15 @@
+// Part of tests/en/compiler/semantic/public_imports.
+// This file and square.sn import each other.
+import tests.en.compiler.semantic.public_imports.shapes.square;
+
+public struct Circle { radius: int }
+
+public def circle(radius: int): Circle { return { radius: radius }; }
+
+public def same_size(circle: &Circle, square: &Square): bool { return circle.radius == square.side; }
+
+public def kind(): int { return 2; }
+
+@public macro twice {
+    ($value: expr) -> { $value + $value };
+}

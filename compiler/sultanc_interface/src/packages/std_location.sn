@@ -18,32 +18,25 @@
 // installed compiler.
 //
 // The marker is the layout itself: a candidate counts only if it holds a
-// std/ folder. No file describes std. The compiler knows it (the table below):
-// canonical name std, Arabic spelling المكتبة, sources in <library>/std, root
-// file std/std.sn; beside it the libraries beneath std, <library>/alloc
-// (التخصيص, root file alloc.sn) and <library>/core (الأساس, core.sn), each a
-// package of its own (docs/en/reference/std-layers.md). Spellings of the modules inside it
-// are declared there with `module` (module_spellings.sn). Without any
-// candidate, the answer is ./library, whose missing std/ the package setup
-// then reports (SULTANC-STD-NOT-FOUND).
+// std/ folder. Without any candidate, the answer is ./library, whose missing
+// std/ the package setup then reports (SULTANC-STD-NOT-FOUND).
+//
+// The library is a workspace of packages (library/Supax.toml), and
+// <library>/package-graph.toml, which Supax writes from it, names them with
+// what each depends on: core, alloc, std and the packages they are made of.
+// A package of the library sees only the packages its own manifest names.
 استورد المكتبة.بيئة.بيئة_العمل;
 استورد المكتبة.بيئة.البرنامج_الحالي;
 استورد المكتبة.ملفات.مسار;
 استورد المكتبة.ملفات.مجلد;
 استورد المكتبة.ملفات.مسار_قانوني;
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.مقارنة;
+استورد sultanc_span.source_map.read_files;
 استورد sultanc_interface.packages.package_graph;
 
-// The one table of std's names: its canonical name, which is also its
-// folder, and its spellings by language.
+// std's canonical name, which is also its folder.
 عام عرف اسم_المكتبة_القياسية(): نص { أرجع «std»; }
-
-عرف تهجئات_المكتبة_القياسية(): متجه تهجئة_رسم_حزم {
-    ليكن الناتج: متغير متجه تهجئة_رسم_حزم = [];
-    ليكن العربية: تهجئة_رسم_حزم = { اللغة: «ar», التهجئة: «المكتبة» };
-    ألحق(الناتج, العربية);
-    أرجع الناتج;
-}
 
 عرف مجلد_المكتبة_في(الدليل: &نص): نص {
     ليكن الاسم: نص = اسم_المكتبة_القياسية();
@@ -110,55 +103,101 @@
     أرجع المحلي;
 }
 
-// The standard library as a package graph (std, then the libraries beneath
-// it that exist) and no root, for
-// the package setup (package_environment.sn). Its المسار is the library
-// directory, named by SULTANC-STD-NOT-FOUND when std/ is not in it.
+عرف ملف_رسم_المكتبة(الدليل: &نص): نص {
+    ليكن الاسم: نص = «package-graph.toml»;
+    ليكن الموصول: نص = صل_المسار(الدليل, &الاسم);
+    أرجع نظف_المسار(&الموصول);
+}
+
+// The standard library as a package graph, for the package setup
+// (package_environment.sn): std first, then the other packages in the
+// graph's order. Its المسار is the library directory, named by
+// SULTANC-STD-NOT-FOUND when std/ is not in it.
 عام عرف رسم_المكتبة_القياسية(): نتيجة رسم_حزم, خطأ_رسم_حزم {
     ليكن الدليل: نص = حدد_دليل_المكتبة_القياسية();
-    ليكن المجلد: نص = مجلد_المكتبة_في(&الدليل);
     إذا (!فيه_مجلد_المكتبة(&الدليل)) {
-        أرجع نتيجة.فشل(خطأ_مكتبة_قياسية_مفقودة(&المجلد));
+        أرجع نتيجة.فشل(خطأ_مكتبة_قياسية_مفقودة(&مجلد_المكتبة_في(&الدليل)));
     };
-    ليكن الحزمة: حزمة_رسم = {
-        المعرف: اسم_المكتبة_القياسية(),
-        جذر_المصدر: المجلد,
-        الاسم: اسم_المكتبة_القياسية(),
-        التهجئات: تهجئات_المكتبة_القياسية(),
-        المدخل: اختياري.لا_شيء(),
-        النطاق: اختياري.لا_شيء()
+    ليكن الملف: نص = ملف_رسم_المكتبة(&الدليل);
+    // An input of the compilation, for the compilation cache.
+    إذا (!ملف_مستعمل_موجود(&الملف)) { أرجع رسم_المكتبة_السابقة(الدليل); };
+    ليكن المقروء: رسم_حزم = اقرأ_رسم_المكتبة(&الملف)؟;
+    ليكن المكتبة: متغير طبيعي = الطول(المقروء.الحزم) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(المقروء.الحزم) مثل طبيعي)) {
+        إذا (نصان_متساويان(&المقروء.الحزم[ف].الاسم, &اسم_المكتبة_القياسية())) { المكتبة := ف; };
+        ف := ف + 1;
+    }
+    إذا (المكتبة == (الطول(المقروء.الحزم) مثل طبيعي)) {
+        أرجع نتيجة.فشل(خطأ_مكتبة_قياسية_مفقودة(&مجلد_المكتبة_في(&الدليل)));
     };
+    // std's package and the first one change places.
     ليكن الحزم: متغير متجه حزمة_رسم = [];
-    ألحق(الحزم, الحزمة);
-    // The libraries beneath std, when the library directory has them (alloc
-    // and core): alloc/ (التخصيص) and core/ (الأساس), in that order.
-    // std sees both, alloc sees core, core sees nothing else
-    // (package_environment.sn).
-    ليكن السفلى: متجه نص = [«alloc», «core»];
-    ليكن التهجئات_العربية: متجه نص = [«التخصيص», «الأساس»];
+    ف := 0;
+    طالما (ف < (الطول(المقروء.الحزم) مثل طبيعي)) {
+        ألحق(الحزم, استنسخ(&المقروء.الحزم[موضع_بعد_التبديل(ف, المكتبة)]));
+        ف := ف + 1;
+    }
+    ليكن الحواف: متغير متجه حافة_رسم = [];
+    ف := 0;
+    طالما (ف < (الطول(المقروء.الحواف) مثل طبيعي)) {
+        ليكن الحافة: متغير حافة_رسم = استنسخ(&المقروء.الحواف[ف]);
+        الحافة.المستوردة := موضع_بعد_التبديل(الحافة.المستوردة, المكتبة);
+        الحافة.المعتمدة := موضع_بعد_التبديل(الحافة.المعتمدة, المكتبة);
+        ألحق(الحواف, الحافة);
+        ف := ف + 1;
+    }
+    ليكن الرسم: رسم_حزم = {
+        المسار: الدليل,
+        الجذر: اختياري.لا_شيء(),
+        الحزم: الحزم,
+        الحواف: الحواف
+    };
+    أرجع نتيجة.نجح(الرسم);
+}
+
+عرف موضع_بعد_التبديل(الموضع: طبيعي, المكتبة: طبيعي): طبيعي {
+    إذا (الموضع == 0) { أرجع المكتبة; };
+    إذا (الموضع == المكتبة) { أرجع 0; };
+    أرجع الموضع;
+}
+
+// The library the previous compiler was built with, which has no graph: std
+// in <library>/std and the libraries beneath it, alloc and core, in folders
+// of those names. std sees both, alloc sees core.
+عرف رسم_المكتبة_السابقة(الدليل: نص): نتيجة رسم_حزم, خطأ_رسم_حزم {
+    ليكن الأسماء: متجه نص = [اسم_المكتبة_القياسية(), «alloc», «core»];
+    ليكن التهجئات_العربية: متجه نص = [«المكتبة», «التخصيص», «الأساس»];
+    ليكن الحزم: متغير متجه حزمة_رسم = [];
+    ليكن الحواف: متغير متجه حافة_رسم = [];
     ليكن س: متغير طبيعي = 0;
-    طالما (س < 2) {
-        ليكن الموصول: نص = صل_المسار(&الدليل, &السفلى[س]);
-        ليكن مجلد_السفلى: نص = نظف_المسار(&الموصول);
-        طابق حاول_مسار_دليل(&مجلد_السفلى) مع
+    طالما (س < 3) {
+        ليكن الموصول: نص = صل_المسار(&الدليل, &الأسماء[س]);
+        ليكن المجلد: نص = نظف_المسار(&الموصول);
+        طابق حاول_مسار_دليل(&المجلد) مع
         | نتيجة.نجح(صواب) -> {
-            ليكن التهجئات: متغير متجه تهجئة_رسم_حزم = [];
-            ليكن العربية: تهجئة_رسم_حزم = { اللغة: «ar», التهجئة: انسخ_نص(&التهجئات_العربية[س]) };
-            ألحق(التهجئات, العربية);
-            ليكن حزمة_السفلى: حزمة_رسم = {
-                المعرف: انسخ_نص(&السفلى[س]),
-                جذر_المصدر: مجلد_السفلى,
-                الاسم: انسخ_نص(&السفلى[س]),
-                التهجئات: التهجئات,
+            ليكن المعتمدة: طبيعي = الطول(الحزم) مثل طبيعي;
+            ليكن ف: متغير طبيعي = 0;
+            طالما (ف < المعتمدة) {
+                ليكن الحافة: حافة_رسم = {
+                    المستوردة: ف, المعتمدة: المعتمدة, الاسم: انسخ_نص(&الأسماء[س]), النطاق: اختياري.لا_شيء()
+                };
+                ألحق(الحواف, الحافة);
+                ف := ف + 1;
+            }
+            ليكن الحزمة: حزمة_رسم = {
+                المعرف: انسخ_نص(&الأسماء[س]),
+                جذر_المصدر: المجلد,
+                الاسم: انسخ_نص(&الأسماء[س]),
+                التهجئات: [{ اللغة: «ar», التهجئة: انسخ_نص(&التهجئات_العربية[س]) }],
                 المدخل: اختياري.لا_شيء(),
                 النطاق: اختياري.لا_شيء()
             };
-            ألحق(الحزم, حزمة_السفلى);
+            ألحق(الحزم, الحزمة);
         }
         | _ -> { };
         س := س + 1;
     }
-    ليكن الحواف: متجه حافة_رسم = [];
     ليكن الرسم: رسم_حزم = {
         المسار: الدليل,
         الجذر: اختياري.لا_شيء(),

@@ -25,7 +25,7 @@ OUT = ROOT / "library/core/unicode/data"
 VERSION = "18.0.0"
 
 CATEGORY_CODES = ("Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "Nd", "Nl", "No", "Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Sm", "Sc", "Sk", "So", "Zs", "Zl", "Zp", "Cc", "Cf", "Cs", "Co", "Cn")
-PROPERTIES = ("Alphabetic", "Numeric", "Uppercase", "Lowercase", "White_Space", "Cased", "Case_Ignorable", "Grapheme_Extend", "Default_Ignorable_Code_Point", "XID_Start", "XID_Continue")
+PROPERTIES = ("Alphabetic", "Numeric", "Uppercase", "Lowercase", "White_Space", "Cased", "Case_Ignorable", "Grapheme_Extend", "Default_Ignorable_Code_Point", "XID_Start", "XID_Continue", "Format_Control", "Unassigned")
 
 
 def require(ucd: Path, filename: str) -> tuple[str, bytes]:
@@ -206,16 +206,22 @@ def main(ucd: Path):
     # General category, using the exact 30 categories in existing API.
     cats = dense_ranges({cp: CATEGORY_CODES.index(f[2]) for cp, f in ud.items()}, 29)
     emit("categories.sn", numeric_vector("نطاقات_فئات_يونيكود", [n for a,b,c in cats for n in (a,b,c)]))
-    # Derived numeric property also covers nondecimal numeric values in UnicodeData.
+    # Numeric is the general category N: ideographs with a numeric value are letters.
     props = defaultdict(list)
     for key in ("DerivedCoreProperties.txt", "PropList.txt"):
         for start,end,prop in intervals(inputs[key],key):
             if prop in PROPERTIES:
                 props[prop].append((start,end,prop))
     for cp, f in ud.items():
-        if f[8]:
+        if f[2] in ("Nd", "Nl", "No"):
             props["Numeric"].append((cp,cp,"Numeric"))
-    # Ensures Numeric is the union of Numeric_Type=Decimal/Digit/Numeric.
+        if f[2] == "Cf":
+            props["Format_Control"].append((cp,cp,"Format_Control"))
+    unassigned = 0
+    for cp in [*sorted(ud), 0x110000]:
+        if cp > unassigned:
+            props["Unassigned"].append((unassigned,cp - 1,"Unassigned"))
+        unassigned = cp + 1
     encoded = []
     for idx,prop in enumerate(PROPERTIES):
         merged = []

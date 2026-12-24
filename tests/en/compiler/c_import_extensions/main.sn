@@ -9,7 +9,8 @@
 // bits), thread-local objects (each thread's copy of their initial values,
 // compiler/sultanc_jisr/src/translate/lower.sn), and long double as f64 where the target's long
 // double is double (the arm64-darwin object; on x86-64 Linux it is 80-bit
-// and a value of it is SULTANC-C-UNSUPPORTED).
+// and a value of it is SULTANC-C-UNSUPPORTED); pointers to functions with a
+// calling convention (`int (__stdcall *f)(int)`).
 import "ext.c";
 
 def main(): int {
@@ -18,5 +19,6 @@ def main(): int {
     if (bitint_test() != 42) { return 3; };
     if (tls_test() != 42) { return 4; };
     if (long_double_test() != 42) { return 5; };
+    if (convention_test() != 42) { return 6; };
     return 42;
 }

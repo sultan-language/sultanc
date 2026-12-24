@@ -114,15 +114,11 @@
     أرجع الاسم;
 }
 
-// Import reference, relative to the trusted std root, of the module defining
-// the process-exit provider above: `os/process.sn`, the same bytes the module
-// loader forms for `استورد os.process;` inside std. A program whose process
+// The library module that defines the process-exit provider above
+// (sultanc_span/src/source_map/library_modules.sn). A program whose process
 // start SultanC emits itself needs that provider; the driver loads this
 // module as an additional root.
-عام عرف مسار_وحدة_خروج_عملية_نظام_أساسي(): متجه ط8 {
-    ليكن المسار: متجه ط8 = بايتات_من_نص(«os/process.sn»);
-    أرجع المسار;
-}
+عام عرف وحدة_خروج_عملية_نظام_أساسي(): نص { أرجع «std/sys/process/process.sn»; }
 
 // The canonical allocator interface (library/core/memory/allocator.sn) has
 // no names here: its three entry points are the functions marked
@@ -133,11 +129,6 @@
 // unsigned integers (linear-memory offsets on wasm32); 0 means allocation
 // failure, on which generated code traps.
 
-// Import reference, relative to the trusted std root, of the module defining
-// std's allocation providers: `os/allocation_cache.sn` (the allocator of
-// os/allocation.sn with per-thread caches; an older compiler binds that
-// module's plain, locked entry points by their names without the suffix).
-عام عرف مسار_وحدة_مزودات_الذاكرة_أساسي(): متجه ط8 {
-    ليكن المسار: متجه ط8 = بايتات_من_نص(«os/allocation_cache.sn»);
-    أرجع المسار;
-}
+// The library module that defines std's allocation providers: the allocator
+// of library/std/src/sys/alloc with per-thread caches.
+عام عرف وحدة_مزودات_الذاكرة_أساسي(): نص { أرجع «std/alloc/alloc.sn»; }

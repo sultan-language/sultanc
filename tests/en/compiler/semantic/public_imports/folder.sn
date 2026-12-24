@@ -1,0 +1,18 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/compiler/semantic/public_imports/folder.sn
+// The folder's root file passes on a whole module, its macros included, and
+// two names of another, one under a name of its own.
+import tests.en.compiler.semantic.public_imports.shapes;
+from tests.en.compiler.semantic.public_imports.shapes.square import side_of;
+
+def main(): int {
+    let round: Circle = circle(twice!(3));
+    let flat: Square = new_square(6);
+    if (!same_size(&round, &flat)) { return 1; };
+    if (side_of(&round) != 6) { return 2; };
+    if (kind() != 1) { return 3; };
+    return 0;
+}

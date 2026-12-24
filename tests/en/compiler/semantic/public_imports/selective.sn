@@ -1,0 +1,11 @@
+// اختبار: قبول
+// خروج: 0
+// نظير: tests/ar/compiler/semantic/public_imports/selective.sn
+// A selective import of a folder finds the names its root file passes on.
+from tests.en.compiler.semantic.public_imports.shapes import Circle, circle as round, kind;
+
+def main(): int {
+    let one: Circle = round(4);
+    if (one.radius != 4) { return 1; };
+    return kind() - 1;
+}

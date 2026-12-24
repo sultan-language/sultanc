@@ -16,27 +16,11 @@
 خارجي «/usr/lib/libSystem.B.dylib» عرف send(المقبس: ص32, المحتوى: *ط8, الطول: ط64, الأعلام: ص32): ص64;
 خارجي «/usr/lib/libSystem.B.dylib» عرف recv(المقبس: ص32, المحتوى: *متغير ط8, الطول: ط64, الأعلام: ص32): ص64;
 خارجي «/usr/lib/libSystem.B.dylib» عرف shutdown(المقبس: ص32, الاتجاه: ص32): ص32;
-// fcntl(2) is variadic. Apple's arm64 ABI passes a variadic argument on the
-// stack, at [sp], while fixed arguments use x0-x7; x86-64 passes it in a
-// register like a fixed one. So on arm64 the call names six unused fixed
-// arguments (x2-x7) and the value as a ninth, 8-byte argument, which the
-// standard ABI places exactly at [sp] (Nahr item 13); on x86-64 it is the
-// third argument.
-@@تكوين(معمارية_الهدف = «aarch64»)
-خارجي «/usr/lib/libSystem.B.dylib» عرف fcntl_داروين(
-    الواصف: ص32, الأمر: ص32,
-    غير2: ط64, غير3: ط64, غير4: ط64, غير5: ط64, غير6: ط64, غير7: ط64,
-    القيمة: ط64
-): ص32 = «fcntl»;
-@@تكوين(معمارية_الهدف = «aarch64»)
+// fcntl(2), a C variadic function: one call shape, its argument an int
+// (file_descriptors.sn, open).
+خارجي «/usr/lib/libSystem.B.dylib» عرف fcntl_داروين(الواصف: ص32, الأمر: ص32, القيمة: ص32): ص32 = «fcntl...2»;
 عرف نادي_fcntl_داروين(الواصف: ص32, الأمر: ص32, القيمة: ط64): ص32 {
-    أرجع fcntl_داروين(الواصف, الأمر, 0, 0, 0, 0, 0, 0, القيمة);
-}
-@@تكوين(ليس(معمارية_الهدف = «aarch64»))
-خارجي «/usr/lib/libSystem.B.dylib» عرف fcntl_داروين(الواصف: ص32, الأمر: ص32, القيمة: ط64): ص32 = «fcntl»;
-@@تكوين(ليس(معمارية_الهدف = «aarch64»))
-عرف نادي_fcntl_داروين(الواصف: ص32, الأمر: ص32, القيمة: ط64): ص32 {
-    أرجع fcntl_داروين(الواصف, الأمر, القيمة);
+    أرجع fcntl_داروين(الواصف, الأمر, القيمة مثل ص32);
 }
 
 خارجي «/usr/lib/libSystem.B.dylib» عرف setsockopt(

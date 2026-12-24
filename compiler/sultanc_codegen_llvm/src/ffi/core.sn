@@ -437,6 +437,8 @@
 // LLVMThreadLocalMode: 0 none, 1 general-dynamic, 2 local-dynamic,
 // 3 initial-exec, 4 local-exec.
 عام خارجي عرف LLVMSetThreadLocalMode(القيمة: مرجع_قيمة_إل_إل_في_إم, النموذج: ط32): فراغ;
+// LLVMDLLStorageClass: 0 default, 1 dllimport, 2 dllexport.
+عام خارجي عرف LLVMSetDLLStorageClass(القيمة: مرجع_قيمة_إل_إل_في_إم, الصنف: ط32): فراغ;
 // Atomics (llvm-c/Core.h): LLVMAtomicOrdering and LLVMAtomicRMWBinOp are C enums.
 عام خارجي عرف LLVMBuildAtomicRMW(
     الباني: مرجع_بان_إل_إل_في_إم,

@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_object_alignment/main.sn
+// A C object is aligned as its declaration or its type asks, whatever its
+// storage duration and wherever the frame of its function is
+// (docs/en/internals/jisr.md, "Alignment of objects").
+import "objects.c";
+
+// block_objects below frames of different sizes.
+@@inline(never)
+def below(depth: int): int {
+    let room: (int, int, int) = (depth, 0, 0);
+    if (depth == 0) { return block_objects() as int; };
+    return below(depth - 1) + room[1];
+}
+
+def main(): int {
+    if (file_objects() != 0) { return 1; };
+    if (file_values() != 1) { return 2; };
+    let depth: mutable int = 0;
+    while (depth < 6) {
+        if (below(depth) != 0) { return 10 + depth; };
+        depth := depth + 1;
+    }
+    if (file_objects() != 0 || file_values() != 1) { return 3; };
+    return 42;
+}

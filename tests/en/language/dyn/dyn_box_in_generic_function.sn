@@ -1,0 +1,20 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/dyn/dyn_box_in_generic_function.sn
+// `box p` given as a `box dyn` in a generic function: each instance boxes
+// its own type.
+trait handler { def on(self: &Self): int; }
+
+struct page<S> { state: S, count: int }
+
+impl<S> handler for page<S> { def on(self: &Self): int { return self.count; } }
+
+def start_page<S: Detached>(state: S, count: int): int {
+    let first: page<S> = { state: state, count: count };
+    let x: box dyn handler = box first;
+    return x.on();
+}
+
+def main(): int { return start_page(4, 3) - start_page("ab", 3); }

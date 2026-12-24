@@ -1,0 +1,44 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/runtime/ffi/extern_library_symbols.sn
+// Each declaration names the library that has the symbol, so the program is
+// linked with no `-l`: a function, data, and a symbol of which only the
+// address is taken, here of a function the program also calls.
+@@cfg(target_os = "linux")
+extern "libc.so.6" def strlen(text: *u8): uint;
+@@cfg(target_os = "linux")
+extern "libc.so.6" def strlen_address(): unit = "&strlen";
+@@cfg(target_os = "linux")
+extern "libc.so.6" let platform_data: uint = "stdout";
+@@cfg(target_os = "linux")
+extern "libm.so.6" def cos(x: f64): f64;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def strlen(text: *u8): uint;
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def strlen_address(): unit = "&strlen";
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" let platform_data: uint = "__stdoutp";
+@@cfg(target_os = "macos")
+extern "/usr/lib/libSystem.B.dylib" def cos(x: f64): f64;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def strlen(text: *u8): uint;
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def strlen_address(): unit = "&strlen";
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" let platform_data: uint = "_acmdln";
+@@cfg(target_os = "windows")
+extern "msvcrt.dll" def cos(x: f64): f64;
+
+@@cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))
+def check(): int {
+    let name: vector u8 = [97, 98, 99, 0];
+    if (strlen(&name[0]) != 3) { return 1; };
+    if (platform_data == 0) { return 2; };
+    if (c_function_address(strlen_address) == 0) { return 3; };
+    if (cos(0.0) != 1.0) { return 4; };
+    return 42;
+}
+@@cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))
+def check(): int { return 42; }
+
+def main(): int { return check(); }

@@ -75,20 +75,23 @@
 // closure at العنوان and exits; the kernel's answer.
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), أي(معمارية_الهدف = «x86_64», معمارية_الهدف = «aarch64»)))
 عام عرف استنسخ_خيط_مضيف(
-    الرقم: ط64, الأعلام: ط64, المكدس: ط64, الأب: ط64, الابن: ط64, المحلي: ط64, العنوان: ط64
+    الرقم: ط64, الأعلام: ط64, المكدس: ط64, الأب: ط64, الكلمة_الرابعة: ط64, الكلمة_الخامسة: ط64, العنوان: ط64
 ): ط64 {
     // The program's thread-local storage is the interpreter's own block
     // per thread (thread_state.sn), not the host thread's: a TLS word
-    // the program passes (CLONE_SETTLS, 0x80000) is not the host's.
+    // the program passes (CLONE_SETTLS, 0x80000) is not the host's. Without
+    // the flag the kernel does not read that word, which is the fourth or the
+    // fifth, by the architecture (std os/platform/unix/linux/threads.sn); the
+    // other one is the child tid cell join waits on, so both pass unchanged.
     ليكن الأعلام_المضيف: ط64 = الأعلام & ~(0x80000 مثل ط64);
     ليكن الناتج: متغير ط64;
-    خطر { الناتج := استنسخ_خيط_مضيف_خيوط(الرقم, الأعلام_المضيف, المكدس, الأب, الابن, 0 مثل ط64, العنوان); }
+    خطر { الناتج := استنسخ_خيط_مضيف_خيوط(الرقم, الأعلام_المضيف, المكدس, الأب, الكلمة_الرابعة, الكلمة_الخامسة, العنوان); }
     أرجع الناتج;
 }
 // No clone here: -ENOSYS.
 @@تكوين(ليس(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), أي(معمارية_الهدف = «x86_64», معمارية_الهدف = «aarch64»))))
 عام عرف استنسخ_خيط_مضيف(
-    الرقم: ط64, الأعلام: ط64, المكدس: ط64, الأب: ط64, الابن: ط64, المحلي: ط64, العنوان: ط64
+    الرقم: ط64, الأعلام: ط64, المكدس: ط64, الأب: ط64, الكلمة_الرابعة: ط64, الكلمة_الخامسة: ط64, العنوان: ط64
 ): ط64 {
     أرجع ~(37 مثل ط64);
 }

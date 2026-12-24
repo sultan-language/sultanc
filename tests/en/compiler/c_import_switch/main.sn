@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_switch/main.sn
+// switch and goto in compiled C: fall through, case ranges, 64-bit and 128-bit
+// labels, a loop entered by a label, goto into and out of a switch, and a switch
+// of 300 cases, whose dispatcher is one match over the blocks (compiler/
+// sultanc_jisr/src/translate/lower.sn). Every C function returns 0, or the line
+// that failed.
+import "switch.c";
+
+def main(): int {
+    let failure_0: i32 = switch_shapes();
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = switch_goto();
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = switch_large();
+    if (failure_2 != 0) { return 3; };
+    return 42;
+}

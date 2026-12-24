@@ -38,6 +38,9 @@
 عام بنية وحدة_مصدر {
     معرف_المصدر: طبيعي,
     الاستيرادات: متجه استيراد,
+    // The span of each public import among them (`public import m;`): the
+    // modules that import this one see its names too.
+    الاستيرادات_العلنية: متجه نطاق,
     العناصر: متجه عنصر_وحدة,
     مرادفات_الأسماء: متجه تصريح_مرادف_اسم,
     // The `module` (`وحدة`) keyword of each module-spelling declaration. Only

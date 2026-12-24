@@ -14,8 +14,8 @@
 استورد sultanc_error_messages.keys.surface;
 
 // The package graph: the one description of packages the compiler reads
-// (--package-graph=<file>). The standard library needs none: the compiler
-// knows std itself (std_location.sn). Supax resolves, fetches and locks packages
+// (--package-graph=<file>, and <library>/package-graph.toml for the standard
+// library's own packages, std_location.sn). Supax resolves, fetches and locks packages
 // and writes this file; the compiler never reads Supax.toml or Supax.lock,
 // never discovers manifests and never walks dependencies. It only registers
 // what the graph states (package_environment.sn):
@@ -46,11 +46,13 @@
 // `app/../util` is `util` in every source name and diagnostic,
 // and two packages whose source roots clean to one directory are an error.
 
+@@اشتق(استنساخ)
 عام بنية تهجئة_رسم_حزم {
     اللغة: نص,
     التهجئة: نص
 }
 
+@@اشتق(استنساخ)
 عام بنية حزمة_رسم {
     المعرف: نص,
     // Normalized; joined to the graph file's directory when written relative.
@@ -63,6 +65,7 @@
     النطاق: اختياري نطاق_مصدر_تشخيص
 }
 
+@@اشتق(استنساخ)
 عام بنية حافة_رسم {
     المستوردة: طبيعي,
     المعتمدة: طبيعي,
@@ -500,10 +503,19 @@
 }
 
 // The graph in النص, named المسار (in diagnostics and for relative paths).
-// The id "std" is the standard library's, which no graph describes.
+// The id "std" is the standard library's, which only the library's own graph
+// describes (اقرأ_رسم_المكتبة).
 عام عرف اقرأ_رسم_حزم_من_نص(
     المسار: &نص,
     النص: &نص
+): نتيجة رسم_حزم, خطأ_رسم_حزم {
+    أرجع اقرأ_رسما_من_نص(المسار, النص, خطأ);
+}
+
+عرف اقرأ_رسما_من_نص(
+    المسار: &نص,
+    النص: &نص,
+    للمكتبة: منطقي
 ): نتيجة رسم_حزم, خطأ_رسم_حزم {
     ليكن الخريطة: متغير خريطة_مصادر = خريطة_مصادر_جديدة();
     ليكن المعرف: طبيعي = أضف_مصدر_إلى_خريطة(&متغير الخريطة, انسخ_نص(المسار), انسخ_نص(النص));
@@ -547,7 +559,7 @@
     طالما (ف < (الطول(جداول_الحزم) مثل طبيعي)) {
         ليكن الحزمة: حزمة_رسم = اقرأ_حزمة_رسم(&القارئ, &الوثيقة, جداول_الحزم[ف], إزاحة_الحزم)؟;
         ليكن المكتبة: نص = «std»;
-        إذا (نصان_متساويان(&الحزمة.المعرف, &المكتبة)) {
+        إذا (!للمكتبة && نصان_متساويان(&الحزمة.المعرف, &المكتبة)) {
             أرجع نتيجة.فشل(خطأ_رسم_في(&القارئ.المسار, &الحزمة.النطاق, مفتاح_نص_مترجم.معرف_حزمة_رسم_محجوز()));
         };
         طابق موضع_حزمة_بمعرف(&الحزم, &الحزمة.المعرف) مع
@@ -618,9 +630,19 @@
 
 // The graph in the file المسار.
 عام عرف اقرأ_رسم_حزم(المسار: &نص): نتيجة رسم_حزم, خطأ_رسم_حزم {
+    أرجع اقرأ_ملف_رسم(المسار, خطأ);
+}
+
+// The graph of the standard library's packages in the file المسار
+// (std_location.sn).
+عام عرف اقرأ_رسم_المكتبة(المسار: &نص): نتيجة رسم_حزم, خطأ_رسم_حزم {
+    أرجع اقرأ_ملف_رسم(المسار, صواب);
+}
+
+عرف اقرأ_ملف_رسم(المسار: &نص, للمكتبة: منطقي): نتيجة رسم_حزم, خطأ_رسم_حزم {
     طابق اقرأ_الملف(المسار) مع
     | نتيجة.فشل(_) -> {
         أرجع نتيجة.فشل(خطأ_رسم_بلا_موقع(المسار, مفتاح_نص_مترجم.تعذر_قراءة_رسم_حزم()));
     }
-    | نتيجة.نجح(النص) -> { أرجع اقرأ_رسم_حزم_من_نص(المسار, &النص); };
+    | نتيجة.نجح(النص) -> { أرجع اقرأ_رسما_من_نص(المسار, &النص, للمكتبة); };
 }

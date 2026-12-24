@@ -115,6 +115,31 @@
     قطع_المناطق: متجه منطقي
 }
 
+// Keeps each incoming register to itself until the instruction that receives
+// it. Every parameter is in its register from the function's entry, so a
+// value defined by an earlier instruction must not take that register: LLVM
+// makes the entry block's live-in registers live from the block's start to
+// the copies that read them (LiveIntervals::computeLiveInRegUnits,
+// llvm/lib/CodeGen/LiveIntervals.cpp:312-355, llvmorg-18.1.3). الاستلامات are
+// the positions of the instructions that receive a parameter.
+عام عرف احجز_السجلات_الواردة(الحقائق: &متغير متجه حقيقة_تعليمة_تخصيص, الاستلامات: &متجه طبيعي): فراغ {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الاستلامات) مثل طبيعي)) {
+        ليكن الموضع: طبيعي = (*الاستلامات)[ف];
+        ليكن ت: متغير طبيعي = 0;
+        طالما (ت < (الطول((*الحقائق)[الموضع].التعريفات) مثل طبيعي)) {
+            طابق (*الحقائق)[الموضع].التعريفات[ت].ثابت مع
+            | اختياري.موجود(الوارد) -> {
+                ليكن قبل: متغير طبيعي = 0;
+                طالما (قبل < الموضع) { ألحق((*الحقائق)[قبل].السجلات_المفسدة_المبكرة, الوارد); قبل := قبل + 1; }
+            }
+            | اختياري.لا_شيء -> { };
+            ت := ت + 1;
+        }
+        ف := ف + 1;
+    }
+}
+
 // Whether the register السجل, which spilling made, is reloaded right before
 // the instruction at الموضع.
 عام عرف يعاد_تحميله_عند(المسألة: &مسألة_تخصيص, السجل: طبيعي, الموضع: طبيعي): منطقي {

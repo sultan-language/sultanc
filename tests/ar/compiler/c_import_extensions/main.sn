@@ -9,7 +9,8 @@
 // بالخيط (لكل خيط نسخته من قيمها الأولى، compiler/sultanc_jisr/src/translate/lower.sn)، وlong
 // double بصيغة f64 حيث يكون long double في الهدف هو double (كائن
 // arm64-darwin؛ أما على x86-64 لينكس فهو 80 بتا وقيمته
-// SULTANC-C-UNSUPPORTED).
+// SULTANC-C-UNSUPPORTED)؛ ومؤشرات الدوال ذات اصطلاح النداء
+// (`int (__stdcall *f)(int)`).
 استورد "ext.c";
 
 عرف الرئيسية(): عدد {
@@ -18,5 +19,6 @@
     إذا (bitint_test() != 42) { أرجع 3; };
     إذا (tls_test() != 42) { أرجع 4; };
     إذا (long_double_test() != 42) { أرجع 5; };
+    إذا (convention_test() != 42) { أرجع 6; };
     أرجع 42;
 }

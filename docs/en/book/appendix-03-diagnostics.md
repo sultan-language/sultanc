@@ -64,7 +64,7 @@ Value used after move. Find the move in the related spans.
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-IMPORT-AMBIGUOUS` | Two imports provide the same name. Import only one, or use a qualified name. |
-| `SULTANC-IMPORT-CYCLE` | Modules import each other in a cycle. Move shared code to a module both can import. |
+| `SULTANC-IMPORT-CYCLE` | A module imports itself, or packages import each other. Move shared code to a package both can import. |
 | `SULTANC-IMPORT-ESCAPES-ROOT` | The import path leaves its library root. Import the module through its own root. |
 | `SULTANC-IMPORT-INVALID-REFERENCE` | The import is written in a form that does not name a module. Check the import path. |
 | `SULTANC-IMPORT-SELECTIVE-EXPORT-NOT-FOUND` | The module does not export the name you import. Check the name or the module. |
@@ -374,7 +374,7 @@ See [Traits and implementations](../reference/traits.md).
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-C-ABI-MISUSE` | A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar or raw-pointer parameters and result. C calls it at `c_function_address(f)`; it is no function value. |
+| `SULTANC-C-ABI-MISUSE` | A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`; it is no function value. |
 | `SULTANC-C-ARGUMENT-COUNT` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-COMPILER-FAILED` | With SULTANC_C_COMPILER=cc, the system C compiler compiles imported .c files, and it reported an error for this one (its own messages come first). Fix the C source, or unset SULTANC_C_COMPILER so Jisr compiles it. |
 | `SULTANC-C-COMPILER-HOST-ONLY` | With SULTANC_C_COMPILER=cc, imported .c files are compiled by the system C compiler, which builds for the host only. Unset SULTANC_C_COMPILER so Jisr compiles the C for any target, or build for the host. |

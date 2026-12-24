@@ -33,12 +33,13 @@ install name (`"/usr/lib/libSystem.B.dylib"`) or a WebAssembly import module
 
 `= "link_name"` binds the declaration to an exact linker symbol when it differs from the source
 name, for example `= "stat$INODE64"`. It plays the role of a C asm label.
-Both texts are nonempty and contain no NUL byte. External data (`extern let x: T = "symbol";`) takes
-no library.
+Both texts are nonempty and contain no NUL byte. External data names its library the same way:
+`extern "library" let x: T = "symbol";`.
 
 One linker symbol is one function or one object. Every extern of a function symbol declares the same parameter and
 result types, and every extern of a data symbol the same type; externs of one data symbol that differ only in
-`mutable` are one object. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
+`mutable` are one object. An address extern (`= "&symbol"`, [jisr.md](../internals/jisr.md)) refers to the symbol another
+declaration declares, a function or data. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
 
 A link name that exists on only some architectures goes under a `@@cfg` on the architecture
 (`@@cfg(target_arch = "x86_64")`, and `@@cfg(not(target_arch = "x86_64"))` for the others). Darwin's
@@ -54,15 +55,17 @@ a binary if any import is missing, and this check catches that without a Mac.
 
 The parser stores the library and the link name in the declaration
 (`compiler/sultanc_ast/src/declarations.sn`: `تصريح_دالة.المكتبة_الخارجية` and `اسم_الربط`). Lowering
-carries them into MSIR as `دالة_خارجية_مسير.الاسم` (the linker symbol) and `.المكتبة`. Each target
+carries them into MSIR as `دالة_خارجية_مسير.الاسم` (the linker symbol) and `.المكتبة`; external data and address
+externs carry them as `عام_مسير.الاسم_الخارجي` and `.المكتبة`. For PE/COFF, Mach-O and ELF the driver records each
+(symbol, library) pair in the link plan (`compiler/sultanc_link/src/model.sn`, `استيراد_مكتبة_مصرح_ربط`). Each target
 then uses them as follows.
 
 | Target format | Behavior |
 |---|---|
 | WebAssembly | Both the native wasm writer and the LLVM provider (`wasm-import-module` and `wasm-import-name`) import the function from the declared module, with an explicit import name. A declaration with no module imports from `env`, the default of wasm-ld and of the C toolchains for wasm. The wasm linker imports undefined functions from the module their object names; wasm objects carry their modules themselves. |
-| PE/COFF | The driver records each declared (symbol, DLL) pair in the link plan (`compiler/sultanc_link/src/model.sn`, `استيراد_مكتبة_مصرح_ربط`). The COFF linker turns every undefined symbol with a declared DLL into an import of that DLL (`استورد_رموز_مصرحة_كوف_في_السياق`, `compiler/sultanc_link/src/coff/directives.sn`). This needs no import library. |
-| Mach-O | An undefined symbol binds to the ordinal of the dylib its declaration names (`ترتيب_مكتبة_رمز_ماتشو`, `compiler/sultanc_link/src/macho/final_image.sn`). A declared dylib is loaded only when one of its functions is imported. Without a declared library a symbol binds to libSystem, always ordinal 1, which is sound because libSystem is the macOS system interface. |
-| ELF | The declared library has no effect. Externals resolve against the link inputs (`-l c` and so on). std declares no extern on Linux, Android or FreeBSD. |
+| PE/COFF | The COFF linker turns every undefined symbol with a declared DLL into an import of that DLL (`استورد_رموز_مصرحة_كوف_في_السياق`, `compiler/sultanc_link/src/coff/directives.sn`; `compiler/sultanc_link/src/symbols/declared_imports.sn`). This needs no import library. |
+| Mach-O | An undefined symbol binds to the ordinal of the dylib its declaration names (`ترتيب_مكتبة_رمز_ماتشو`, `compiler/sultanc_link/src/macho/final_image.sn`). A declared dylib is loaded only when one of its symbols is imported. Without a declared library a symbol binds to libSystem, always ordinal 1, which is sound because libSystem is the macOS system interface. |
+| ELF | The declared library is the SONAME (`libc.so.6`). The linker turns every symbol the image uses, no input defines and a declaration gives a library into an import of that library (`حل_الرموز_غير_المعرفة_إلف_تنفيذيا`, `compiler/sultanc_link/src/elf/linker.sn`; `declared_imports.sn`) and writes the SONAME to DT_NEEDED. The library itself is not read. A definition in a link input (`-l c` and so on) comes first, and a declared library nothing uses is not needed. std declares no extern on Linux, Android or FreeBSD. |
 
 The compiler names one library itself: LLVM's (`LLVM-C.dll`, `مكتبة_إل_إل_في_إم_باسم_للهدف` in
 `compiler/sultanc_target/src/symbols/runtime_symbol_query_context.sn`), because LLVM is a dependency of the

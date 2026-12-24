@@ -238,7 +238,12 @@
     // The callees of calls of kind `FnMut`, which change their
     // environment (sultanc_middle/src/types/call_traits.sn): what SULTANC-UNUSED-MUT counts
     // as a write of the variable a callee names.
-    مستدعيات_تغيير: متجه نطاق
+    مستدعيات_تغيير: متجه نطاق,
+    // The box types no expression has: `box C` of each `box c` given as a
+    // `box dyn Tr`. Lowering finds them in the registry, so an instance of a
+    // generic function makes its own (sultanc_msir_build/src/functions/
+    // monomorphization.sn).
+    صناديق_ديناميكية: متجه معرف_نوع
 }
 
 عرف امزج_هاش_نطاق_تعبير(الهاش: طبيعي, القيمة: طبيعي): طبيعي {
@@ -512,6 +517,7 @@
     ليكن مواضع_ضمنية: متجه موضع_ضمني = [];
     ليكن الحقول_المهملة: متجه استعمال_حقل_مهمل = [];
     ليكن مستدعيات_تغيير: متجه نطاق = [];
+    ليكن صناديق_ديناميكية: متجه معرف_نوع = [];
     ليكن السياق: سياق_أنواع_تعبيرات = {
         الحقائق: الحقائق,
         الاستدعاءات: الاستدعاءات,
@@ -523,7 +529,8 @@
         تحويلات_عنوان_32: تحويلات_عنوان_32,
         مواضع_ضمنية: مواضع_ضمنية,
         الحقول_المهملة: الحقول_المهملة,
-        مستدعيات_تغيير: مستدعيات_تغيير
+        مستدعيات_تغيير: مستدعيات_تغيير,
+        صناديق_ديناميكية: صناديق_ديناميكية
     };
     أرجع السياق;
 }

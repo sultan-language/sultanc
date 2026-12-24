@@ -6,13 +6,14 @@
 // std.fmt errors: malformed format strings (a format string built at run
 // time is reported at run time with the byte offset), arguments
 // that are missing, unused or of the wrong type, bad width and precision
-// arguments, a failing custom formatter, and the formatter left unchanged by
-// an error. std.error converts the error to an Error with its identity, an
+// arguments, a failing custom formatter, and what a formatter wrote before an
+// error, which stays written while `format` returns the error alone. std.error converts the error to an Error with its identity, an
 // English language version and a note.
 import std.fmt.fmt;
 import std.error.failure;
 import std.error.from_fmt;
 import std.text.compare;
+import std.text.from_bytes;
 import std.math.float;
 import std.text.language;
 
@@ -97,22 +98,25 @@ def main(): int {
     failures := failures + expect("{:.*}", [], "missing 0");
     failures := failures + expect("{{}}", [], "ok");
 
-    // A custom formatter's error propagates, and what it wrote is dropped.
+    // A custom formatter's error propagates; what was written before it stays.
     let custom: fmt_arg = fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> fail_custom(f));
     failures := failures + expect("[{}]", [custom.clone()], "custom");
-    let out: mutable formatter = new_formatter();
+    let bytes: mutable vector u8 = [];
+    let out: mutable formatter = new_formatter(&mutable bytes);
     let start: string = "abc";
     let _w: result uint, fmt_error = write_str(&mutable out, &start);
     match format_into(&mutable out, "x{}y", [custom]) with
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };
-    // A format string that is not a literal is checked at run time.
+    // A format string that is not a literal is read at run time, up to its
+    // error.
     let broken: string = "x{}y{";
     match format_into(&mutable out, broken, [fmt_arg.int(1)]) with
     | result.ok(_) -> { failures := failures + 1; }
     | result.err(_) -> { };
-    let kept: string = formatter_text(&out);
-    if (!texts_equal(&kept, &start)) { failures := failures + 1; };
+    let kept: string = from_bytes(&bytes);
+    let wanted_kept: string = "abcxpartialx1y";
+    if (!texts_equal(&kept, &wanted_kept)) { failures := failures + 1; };
 
     // The std.error conversion.
     let e: fmt_error = خطأ_تنسيق.قوس_غير_مغلق(3);

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-NO-MEMBER
+// نظير: tests/ar/compiler/c_import_errors/included_definition.sn
+// A function a .c file includes from another directory is part of its translation unit: an error in
+// it fails the import, like one in the .c file itself, and is not a warning about a header only read.
+import "included_definition.c";
+
+def main(): int { return 0; }

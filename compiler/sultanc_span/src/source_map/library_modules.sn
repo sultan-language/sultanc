@@ -1,0 +1,111 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.مقارنة;
+استورد sultanc_span.source_map.source_file;
+
+// The modules of the standard library the compiler knows, each named by its
+// package and its path below that package's `src` folder
+// (`core/ops/arith.sn` is library/core/src/ops/arith.sn). Every place that
+// binds a library module takes the name from here or writes it in this form.
+
+// The library the previous compiler was built with keeps each package's
+// sources in library/<package> itself, at the paths of this table; the
+// modules bound here are found in either.
+بنية وحدة_مكتبة_سابقة { الوحدة: نص, السابق: نص }
+
+عرف وحدات_مكتبة_سابقة(): متجه وحدة_مكتبة_سابقة {
+    أرجع [
+        { الوحدة: «core/marker.sn», السابق: «marker.sn» },
+        { الوحدة: «core/clone.sn», السابق: «clone.sn» },
+        { الوحدة: «core/cmp.sn», السابق: «ops/compare.sn» },
+        { الوحدة: «core/ops/arith.sn», السابق: «ops/arithmetic.sn» },
+        { الوحدة: «core/ops/bit.sn», السابق: «ops/bits.sn» },
+        { الوحدة: «core/ops/index.sn», السابق: «ops/index.sn» },
+        { الوحدة: «core/ops/range.sn», السابق: «ops/range.sn» },
+        { الوحدة: «core/ops/drop.sn», السابق: «ops/drop.sn» },
+        { الوحدة: «core/ops/function.sn», السابق: «ops/function.sn» },
+        { الوحدة: «core/iter/traits/iterator.sn», السابق: «iter/iterator.sn» },
+        { الوحدة: «core/iter/traits/collect.sn», السابق: «iter/iterator.sn» },
+        { الوحدة: «core/iter/range.sn», السابق: «iter/iterator.sn» },
+        { الوحدة: «core/str/iter.sn», السابق: «iter/iterator.sn» },
+        { الوحدة: «core/default.sn», السابق: «default.sn» },
+        { الوحدة: «core/hash/hash.sn», السابق: «hash/hasher.sn» },
+        { الوحدة: «core/future/future.sn», السابق: «future/future.sn» },
+        { الوحدة: «core/future/into_future.sn», السابق: «future/future.sn» },
+        { الوحدة: «core/fmt/fmt.sn», السابق: «fmt/fmt.sn» },
+        { الوحدة: «alloc/fmt/fmt.sn», السابق: «fmt/fmt.sn» },
+        { الوحدة: «core/panicking.sn», السابق: «process/panic.sn» },
+        { الوحدة: «core_simd/vector.sn», السابق: «simd.sn» },
+        { الوحدة: «proc_macro/proc_macro.sn», السابق: «meta/syntax.sn» },
+        { الوحدة: «proc_macro/bridge.sn», السابق: «meta/syntax.sn» },
+        { الوحدة: «std/error/failure.sn», السابق: «error/failure.sn» },
+        { الوحدة: «std/io/stdio/print_formatted.sn», السابق: «io/print_formatted.sn» },
+        { الوحدة: «std/panicking/messages.sn», السابق: «process/failure_text.sn» },
+        { الوحدة: «std/panicking/panicking.sn», السابق: «process/panic_handler.sn» },
+        { الوحدة: «std/panicking/runtime_check.sn», السابق: «process/runtime_check.sn» },
+        { الوحدة: «std/process/exit.sn», السابق: «process/exit.sn» },
+        { الوحدة: «std/sys/process/process.sn», السابق: «os/process.sn» },
+        { الوحدة: «std/alloc/alloc.sn», السابق: «os/allocation_cache.sn» },
+        { الوحدة: «std/sys/alloc/heap.sn», السابق: «os/allocation.sn» },
+        { الوحدة: «std/sys/alloc/alloc.sn», السابق: «os/allocator_platform.sn» },
+        { الوحدة: «std/sys/pal/unix/stack_overflow/stack_overflow.sn», السابق: «os/stack_overflow.sn» },
+        { الوحدة: «std/sys/pal/unix/stack_overflow/signal_stack.sn», السابق: «os/signal_stack.sn» },
+        {
+            الوحدة: «std/sys/pal/unix/linux/syscalls/operations.sn»,
+            السابق: «os/platform/unix/linux/syscalls/operations.sn»
+        },
+        {
+            الوحدة: «std/sys/pal/unix/linux/syscalls/selection.sn»,
+            السابق: «os/platform/unix/linux/syscalls/selection.sn»
+        },
+        { الوحدة: «test/test.sn», السابق: «testing/harness.sn» }
+    ];
+}
+
+// The path the previous library holds الوحدة at, or «».
+عام عرف مسار_سابق_لوحدة_مكتبة(الوحدة: &نص): نص {
+    ليكن الكل: متجه وحدة_مكتبة_سابقة = وحدات_مكتبة_سابقة();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الكل) مثل طبيعي)) {
+        إذا (نصان_متساويان(&الكل[ف].الوحدة, الوحدة)) { أرجع انسخ_نص(&الكل[ف].السابق); };
+        ف := ف + 1;
+    }
+    أرجع «»;
+}
+
+// The package of الوحدة (`core` of `core/ops/arith.sn`).
+عام عرف حزمة_وحدة_مكتبة(الوحدة: &نص): نص {
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الوحدة) مثل طبيعي) && (*الوحدة)[ف] != 0x2F) { ألحق(الناتج, (*الوحدة)[ف]); ف := ف + 1; }
+    أرجع من_بايتات(&الناتج);
+}
+
+// The path of الوحدة below its package's `src` folder.
+عام عرف مسار_وحدة_في_حزمتها(الوحدة: &نص): نص {
+    ليكن ف: متغير طبيعي = (الطول(حزمة_وحدة_مكتبة(الوحدة)) مثل طبيعي) + 1;
+    ليكن الناتج: متغير متجه ط8 = [];
+    طالما (ف < (الطول(*الوحدة) مثل طبيعي)) { ألحق(الناتج, (*الوحدة)[ف]); ف := ف + 1; }
+    أرجع من_بايتات(&الناتج);
+}
+
+عرف ملف_في_مجلد_مكتبة(المجلد: نص, المسار: &نص): نص {
+    ليكن البايتات: متغير متجه ط8 = بايتات_من_نص(المجلد);
+    ألحق_بايتات_نص(&متغير البايتات, انسخ_نص(المسار));
+    أرجع من_بايتات(&البايتات);
+}
+
+// Whether the source named الاسم is the library module الوحدة, by the end of
+// its name: for the places that hold a source and no module key.
+عام عرف مصدر_وحدة_مكتبة(الاسم: &نص, الوحدة: &نص): منطقي {
+    ليكن المجلد: متغير متجه ط8 = بايتات_من_نص(حزمة_وحدة_مكتبة(الوحدة));
+    ألحق_بايتات_نص(&متغير المجلد, «/src/»);
+    ليكن الملف: نص = ملف_في_مجلد_مكتبة(من_بايتات(&المجلد), &مسار_وحدة_في_حزمتها(الوحدة));
+    إذا (اسم_مصدر_ينتهي_بمسار(الاسم, &الملف)) { أرجع صواب; };
+    ليكن السابق: نص = مسار_سابق_لوحدة_مكتبة(الوحدة);
+    إذا ((الطول(السابق) مثل طبيعي) == 0) { أرجع خطأ; };
+    ليكن الأقدم: نص = ملف_في_مجلد_مكتبة(«core/», &السابق);
+    ليكن الأوسط: نص = ملف_في_مجلد_مكتبة(«alloc/», &السابق);
+    ليكن الأعلى: نص = ملف_في_مجلد_مكتبة(«std/», &السابق);
+    أرجع اسم_مصدر_ينتهي_بمسار(الاسم, &الأقدم) || اسم_مصدر_ينتهي_بمسار(الاسم, &الأوسط)
+        || اسم_مصدر_ينتهي_بمسار(الاسم, &الأعلى);
+}

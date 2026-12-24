@@ -398,7 +398,8 @@ swap, an assignment to a member), a value passed on by value, the borrows a call
 runs (`صنف_استعارة_مؤقتة_مسير`: each starts, checked against what is held, then all end before the
 call's own effects), the reservation of a place an argument the call borrows exclusively names, from
 that argument to the call (`صنف_استعارة_حجز_مسير`, a start and an end), the origins an assignment or a binding gives a local (as
-terms: a local's own origins, a borrow of a local, a read through a reference, a parameter's own;
+terms: a local's own origins, a borrow of a local, a read through a reference, a parameter's own,
+what the places a local's borrows point into hold;
 a borrow kept as taken, by `&x` or a capture by reference, points into the local and into what
 it points into, while one passed to a call stands for what the call may return, the local's
 origins when it has some; a call's value takes them only from the arguments the callee's signature
@@ -406,7 +407,10 @@ links to its result: its lifetime summary (`ملخص_فترات_حياة`, `comp
 by Symbol in `سياق_دوال_خفض.ملخصات_الفترات`) leaves out a parameter none of whose lifetimes the result
 has, unless it names a type parameter the result names and the argument's referent carries a borrow; an
 expression whose Type carries no borrow, a nested call that returns an owned value among them, has no
-origins (`قيمة_بلا_استعارة_خفض`); a parameter left out has its own origin recorded with flag 8, and a value that leaves the function
+origins (`قيمة_بلا_استعارة_خفض`); a call whose value carries a borrow in function values alone takes from a
+reference argument only what the value behind it holds (`يستعير_بدوال_فقط_خفض`, `ألحق_حدود_خلف_حجة_خفض`), and a
+result with a lifetime other than the argument reference's own leaves that reference's borrow out
+(`ملخص_فترات_حياة.بلا_غلاف`); a parameter left out has its own origin recorded with flag 8, and a value that leaves the function
 borrowing from it is `SULTANC-LIFETIME-TOO-SHORT`, `compiler/sultanc_msir_dataflow/src/borrow_flow.sn` `المنفصلة`),
 a borrowed view, a value that leaves the function (a `return`, a closure's body, a store into a
 module value) and a capture. A value given to a part of a local (a member or element assigned,

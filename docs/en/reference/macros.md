@@ -77,6 +77,8 @@ Hygiene is mixed-site:
   shadow it.
 - A name the expansion uses and does not declare is looked up in the macro's own module first and then at the
   call site. A captured fragment keeps the caller's names.
+- `Self` is the type of the impl or trait around it, and a method's first parameter `self` is its receiver, whichever
+  tokens wrote them.
 - `$module.name` / `$أصل.الاسم` names a declaration of the macro's module explicitly.
 
 ## Imports
@@ -162,6 +164,8 @@ is compiled once for the compilation, like any library.
 | `include_bytes!("path")` | `ضمن_بايتات!(«path»)` | the file's bytes, as a `vector u8` |
 
 The path is relative to the source that makes the call. The file is read when the program is compiled.
+Its bytes are constant data of the program; each evaluation of `include_bytes!` makes a new vector with
+a copy of them. A large file, such as a font or an image, compiles as fast as a small one.
 
 ## Diagnostics
 

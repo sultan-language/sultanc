@@ -7,6 +7,8 @@
 // code), the working directory, the environment list (the Windows
 // environment block), a directory listing (Darwin readdir's dirent), and
 // localhost resolution (getaddrinfo / GetAddrInfoW's list).
+import std.fmt.fmt;
+import std.net.ip;
 import std.fs.handle;
 import std.fs.error;
 import std.fs.directory;
@@ -98,7 +100,8 @@ def main(): int {
     match resolve_host_ipv4(&localhost, 80) with
     | result.err(_) -> { return 16; }
     | result.ok(address) -> {
-        let text: string = socket_addr_ip_text(&address);
+        let ip: ip_addr = socket_addr_ip(&address);
+        let text: string = ip.to_string();
         let loopback: string = "127.0.0.1";
         if (!texts_equal(&text, &loopback)) { return 17; };
     };

@@ -1,0 +1,44 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// Twin: tests/ar/compiler/c_abi_records/main.sn (no `نظير` header: a program
+// with @@c_abi functions runs as an executable, not interpreted).
+// Records by value between SultanC and C: records.c calls the C library, whose
+// functions another compiler built, SultanC calls records.c, and C calls
+// SultanC's @@c_abi functions, which take and return a record as C does
+// (docs/en/internals/jisr.md, "Records by value").
+import "records.c";
+
+@@c_abi
+def add_one(m: mixed, n: i32): mixed { return { weight: m.weight + (n as f64), count: m.count + n }; }
+
+@@c_abi
+def add_ends(n: i32, l: large): large {
+    let by: i64 = n as i64;
+    return { words: (l.words[0] + by, l.words[1], l.words[2], l.words[3] + by) };
+}
+
+@@c_abi
+def scale(s: small_pair, by: f64): small_pair {
+    let f: f32 = by as f32;
+    return { re: s.re * f, im: s.im * f };
+}
+
+def main(): int {
+    let library: i32 = library_records();
+    if (library != 0) { return library as int; };
+    let m: mixed = mixed_twice({ weight: 1.25, count: 4 });
+    if (m.weight != 2.5 || m.count != 8) { return 11; };
+    let l: large = large_reversed({ words: (1, 2, 3, 4) });
+    if (l.words[0] != 4 || l.words[3] != 1) { return 12; };
+    if (bits_sum(1, bits_of(17, 1025, 5)) != 1048) { return 13; };
+    if (packed_sum(packed_of(3, 40), 2) != 45) { return 14; };
+    let t: three = three_turned({ a: 1, b: 2, c: 3 });
+    if (t.a != 3 || t.b != 1 || t.c != 2) { return 15; };
+    if (call_mixed(c_function_address(add_one)) != 1) { return 21; };
+    if (call_large(c_function_address(add_ends)) != 1) { return 22; };
+    if (call_small_pair(c_function_address(scale)) != 1) { return 23; };
+    if (call_back() != 1) { return 24; };
+    if (call_back_aligned() != 1) { return 25; };
+    return 42;
+}

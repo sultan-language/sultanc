@@ -61,6 +61,9 @@ A path of a single component names a dependency's root module: `import json;` an
 reach the module that the package's `[lib]` file, or its package-graph `entry`, makes its root, under any of the
 package's root spellings. Any other single component is an invalid reference (`SULTANC-IMPORT-INVALID-REFERENCE`).
 
+A path that ends at a folder names the folder's root file, the file inside it that has the folder's own name:
+`import app.shapes;` reads `shapes/shapes.sn` when no `shapes.sn` stands beside the folder.
+
 Importing a module brings every public name it declares into scope, unqualified. Importing the same module twice
 is harmless. If two imported modules declare the same public name and the program uses it, the use is ambiguous
 (`SULTANC-IMPORT-AMBIGUOUS`); give the imports aliases or select the names you need.
@@ -122,6 +125,46 @@ reference (`&failure.Error`), as a vector element or a return type. Name binding
 `alias.f` in an expression, with the type namespace, and type resolution reads it as the named type `T`
 (`compiler/sultanc_resolve/src/semantic_pipeline.sn`, `اربط_إسقاط_نوع`; `compiler/sultanc_typeck/src/type_resolution.sn`).
 Tests: `tests/{ar,en}/compiler/semantic/import_alias/type_position.sn` and `reject_type_unknown.sn`.
+
+### Passing an import on
+
+A public import gives the modules that import this one the names it brings in, as if they were declared here:
+
+```sultan ignore
+public import app.shapes.circle;
+public from app.shapes.square import Square, square_new as new_square;
+```
+
+`public import` passes on every public name of the module, macros and the module's own public imports included.
+The selective form passes on the listed names, each under its local name. A program that imports this module still
+reaches the original declarations, so a type imported by two ways is one type. A name the module declares itself
+hides a passed-on name; two passed-on declarations of one name are ambiguous when the name is used
+(`SULTANC-IMPORT-AMBIGUOUS`). A public import takes no alias, and it is not an unused import when the module itself
+does not use it. This is how a folder's root file offers what the files of the folder declare.
+
+### Modules that import each other
+
+The modules of one package may import each other, directly or through others: every declaration is registered before
+any name is looked up, so neither file has to come first. A module that imports itself, and packages that import each
+other, are a cycle (`SULTANC-IMPORT-CYCLE`).
+
+### Re-exporting a name
+
+A public `alias` whose target comes from an import gives the imported declaration a name in this module, and the
+modules that import this one see it:
+
+```sultan ignore
+import "geometry.c";
+
+public alias area = rect_area;
+public alias rect_area = rect_area;
+```
+
+The target is written unqualified, or through the import's own alias (`shapes.rect_area` after
+`import "geometry.c" as shapes;`). It is the module's own declaration when it has one of that name; otherwise the
+name an import brings in, which two imports must not both do (`SULTANC-IMPORT-AMBIGUOUS`). The alias may be the
+imported name itself, as in the second line. It names the same function, type or constant, never a copy. A name a
+module re-exports is not the target of another module's re-export: name the declaring module there.
 
 ### C headers and sources
 
@@ -225,7 +268,7 @@ With this manifest, the module `src/shapes/area.sn` of the package is imported a
 | `SULTANC-MODULE-NOT-FOUND` | No source exists for the selected root and path. |
 | `SULTANC-MODULE-INVALID-LOGICAL-PATH` | A component of a source path is not a valid module name. |
 | `SULTANC-IMPORT-INVALID-REFERENCE` | The import has the wrong shape, such as a single-component path that names no package's root module. |
-| `SULTANC-IMPORT-CYCLE` | Modules import each other in a cycle. |
+| `SULTANC-IMPORT-CYCLE` | A module imports itself, or packages import each other. |
 | `SULTANC-IMPORT-AMBIGUOUS` | Two imports provide the same name, or a selective import matches several modules. |
 | `SULTANC-NAME-UNKNOWN` | A selected name does not exist in the imported scope. |
 | `SULTANC-NAME-PRIVATE` | The name exists but is not `public`. |

@@ -1,0 +1,76 @@
+استورد المكتبة.ملفات.بيانات_وصفية;
+استورد المكتبة.نصوص.من_بايتات;
+
+// The files a compilation reads or looks for outside its source map: the
+// headers and resources of a C import (compiler/sultanc_jisr) and the
+// libraries a `link` clause names. Each is an input of the compilation, also
+// when it is absent (a header found in the second directory was looked for in
+// the first), so the compilation cache writes them all in the manifest.
+
+// One path looked at: as a file (its content, or its absence), or as a
+// directory (whether it is one).
+عام بنية ملف_مستعمل {
+    المسار: نص,
+    دليل: منطقي
+}
+
+ليكن تسجيل_ملفات_مفعل: متغير منطقي = خطأ;
+ليكن ملفات_التجميع: متغير متجه ملف_مستعمل = [];
+
+// Records from here on, or no longer; either way forgets what was recorded.
+عام عرف اضبط_تسجيل_ملفات_مستعملة(مفعل: منطقي): فراغ {
+    خطر {
+        تسجيل_ملفات_مفعل := مفعل;
+        ليكن فارغ: متجه ملف_مستعمل = [];
+        ملفات_التجميع := فارغ;
+    }
+}
+
+عرف سجل_مسارا_مستعملا(المسار: &نص, دليل: منطقي): فراغ {
+    خطر {
+        إذا (تسجيل_ملفات_مفعل) {
+            ليكن المستعمل: ملف_مستعمل = { المسار: انسخ_نص(المسار), دليل: دليل };
+            ألحق(ملفات_التجميع, المستعمل);
+        };
+    }
+}
+
+// Whether المسار is a file (or a link), recorded.
+عام عرف ملف_مستعمل_موجود(المسار: &نص): منطقي {
+    سجل_مسارا_مستعملا(المسار, خطأ);
+    طابق حاول_نوع_المسار(المسار) مع
+    | نتيجة.نجح(نوع_مسار.ملف) -> { أرجع صواب; }
+    | نتيجة.نجح(نوع_مسار.وصلة_رمزية) -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// Whether المسار is a directory (or a link), not recorded.
+عام عرف هل_دليل_مستعمل(المسار: &نص): منطقي {
+    طابق حاول_نوع_المسار(المسار) مع
+    | نتيجة.نجح(نوع_مسار.دليل) -> { أرجع صواب; }
+    | نتيجة.نجح(نوع_مسار.وصلة_رمزية) -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
+}
+
+// Whether المسار is a directory (or a link), recorded.
+عام عرف دليل_مستعمل_موجود(المسار: &نص): منطقي {
+    سجل_مسارا_مستعملا(المسار, صواب);
+    أرجع هل_دليل_مستعمل(المسار);
+}
+
+// What was recorded, in the order it was looked at (a path several times
+// when it was looked at several times).
+عام عرف الملفات_المستعملة(): متجه ملف_مستعمل {
+    ليكن الناتج: متغير متجه ملف_مستعمل = [];
+    خطر {
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(ملفات_التجميع) مثل طبيعي)) {
+            ليكن النسخة: ملف_مستعمل = {
+                المسار: انسخ_نص(&ملفات_التجميع[ف].المسار), دليل: ملفات_التجميع[ف].دليل
+            };
+            ألحق(الناتج, النسخة);
+            ف := ف + 1;
+        }
+    }
+    أرجع الناتج;
+}

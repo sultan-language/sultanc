@@ -115,7 +115,8 @@
     | مفتاح_نص_مترجم.عملية_نداء_بدائي -> { أرجع «a call to a compiler primitive»; }
     | مفتاح_نص_مترجم.عملية_نداء_قيمة_دالة -> { أرجع «a call through a function value»; }
     | مفتاح_نص_مترجم.عملية_عنوان_عام -> { أرجع «the address of a global»; }
-    | مفتاح_نص_مترجم.عملية_مؤشر_خام_من_مرجع -> { أرجع «a raw pointer made from a reference»; }
+    | مفتاح_نص_مترجم.عملية_قراءة_مؤشر_خام -> { أرجع «a read through a raw pointer to nothing compile-time code owns»; }
+    | مفتاح_نص_مترجم.عملية_عنوان_مؤشر_خام -> { أرجع «a use of a raw pointer that needs its address at run time»; }
     | مفتاح_نص_مترجم.عملية_تخزين_عبر_مؤشر_خام -> { أرجع «a store through a raw pointer»; }
     | مفتاح_نص_مترجم.تقرير_خزن_مسترجع -> { أرجع «sultanc: compilation cache: hit»; }
     | مفتاح_نص_مترجم.تقرير_خزن_مخزن -> { أرجع «sultanc: compilation cache: stored»; }

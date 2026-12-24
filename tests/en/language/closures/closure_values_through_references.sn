@@ -1,0 +1,65 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/closures/closure_values_through_references.sn
+// A call whose result borrows in function values alone takes `&` of a
+// temporary (a chain of `self: &Self` methods, a literal), and its result
+// holds what the closure behind the reference borrows, never the reference:
+// a copy of a handle leaves the function that owned the handle.
+import std.sync.arc;
+
+struct handle { count: int, shared: arc<int> }
+
+impl handle {
+    def step(self: &Self): handle { return { count: self.count + 1, shared: arc_clone(&self.shared) }; }
+    def named(self: &Self, name: &string): handle {
+        return { count: self.count + (length(*name) as int), shared: arc_clone(&self.shared) };
+    }
+}
+
+struct job { run: fn(): int }
+
+def make(): handle {
+    let first: handle = { count: 0, shared: arc_new(5) };
+    let r: &handle = &first;
+    let next: handle = r.step();
+    return next.step().step().named(&"ab");
+}
+
+def pick(items: &vector arc<int>, i: uint): arc<int> {
+    let r: &arc<int> = &(*items)[i];
+    return arc_clone(r);
+}
+
+def copy_of(x: &job): job { return { run: x.run }; }
+
+def all(items: &vector job): vector job {
+    let out: mutable vector job = [];
+    let i: mutable uint = 0;
+    while (i < (length(*items) as uint)) { append(out, copy_of(&(*items)[i])); i := i + 1; }
+    return out;
+}
+
+def pass(f: &fn(): int): fn(): int { let r: &fn(): int = f; return *r; }
+
+def size_of_text(s: &string): int {
+    let f: fn(): int = fn(): int -> length(*s) as int;
+    let c: fn(): int = pass(&f);
+    return c();
+}
+
+def main(): int {
+    let last: handle = make();
+    if (last.count != 5 || *arc_get(&last.shared) != 5) { return 1; };
+    let v: vector arc<int> = [arc_new(1), arc_new(2)];
+    let b: arc<int> = pick(&v, 1);
+    if (*arc_get(&b) != 2) { return 2; };
+    let n: int = 7;
+    let a: job = { run: move fn(): int -> n };
+    let c: vector job = all(&[a]);
+    if (c[0].run() != 7) { return 3; };
+    let s: string = "abc";
+    if (size_of_text(&s) != 3) { return 4; };
+    return 0;
+}

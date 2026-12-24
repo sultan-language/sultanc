@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_parameters/main.sn
+// Parameters in compiled C: a transparent union is passed as its first member
+// (GCC manual, "Common Type Attributes"), in calls, through a pointer to the
+// function and in its definition; and the types of the parameters are known to the
+// constant expressions of the body. Every C function returns 0, or the line that
+// failed.
+import "plain.c";
+import "parameters.c";
+
+def main(): int {
+    let failure_0: i32 = union_arguments(1);
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = parameter_constants(3);
+    if (failure_1 != 0) { return 2; };
+    return 42;
+}

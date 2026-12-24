@@ -577,7 +577,6 @@ def pinned_kinds(): vector string {
     append(result, "c-name-conflict-skipped");
     append(result, "c-read-header-untranslated");
     append(result, "c-function-body-untranslated");
-    append(result, "json-derive-unsupported-field-type");
     append(result, "run-library-static-only");
     append(result, "run-library-no-install-name");
     append(result, "c-compiler-host-only");

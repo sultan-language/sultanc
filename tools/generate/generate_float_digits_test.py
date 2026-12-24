@@ -111,34 +111,21 @@ EN = """// اختبار: تفاضلي
 import std.text.float;
 import std.math.float;
 
-def same(d: &float_digits, ds: string, pt: int): bool {
-    if ((*d).النقطة != pt) { return false; };
-    if (length((*d).الأرقام) != length(ds)) { return false; };
-    let i: mutable uint = 0;
-    while (i < (length(ds) as uint)) { if ((*d).الأرقام[i] + 48 != ds[i]) { return false; }; i := i + 1; }
-    return true;
-}
-def c64(bits: u64, ds: string, pt: int): int {
-    let d: float_digits = f64_shortest_digits(f64_from_bits(bits));
-    if (same(&d, ds, pt)) { return 0; };
+def same(value: f64, mode: digits_mode, ds: string, pt: int): int {
+    let d: mutable float_digits = empty_float_digits();
+    f64_digits(&mutable d, value, mode);
+    if (*float_digits_text(&d) == ds && (d.النقطة == pt || length(ds) == 0)) { return 0; };
     return 1;
 }
+def c64(bits: u64, ds: string, pt: int): int { return same(f64_from_bits(bits), digits_mode.الأقصر(), ds, pt); }
 def c32(bits: u32, ds: string, pt: int): int {
-    let d: float_digits = f32_shortest_digits(f32_from_bits(bits));
-    if (same(&d, ds, pt)) { return 0; };
+    let d: mutable float_digits = empty_float_digits();
+    f32_digits(&mutable d, f32_from_bits(bits), digits_mode.الأقصر());
+    if (*float_digits_text(&d) == ds && d.النقطة == pt) { return 0; };
     return 1;
 }
-def cf(bits: u64, n: uint, ds: string, pt: int): int {
-    let d: float_digits = f64_fixed_digits(f64_from_bits(bits), n);
-    if (length(ds) == 0 && length(d.الأرقام) == 0) { return 0; };
-    if (same(&d, ds, pt)) { return 0; };
-    return 1;
-}
-def cs(bits: u64, n: uint, ds: string, pt: int): int {
-    let d: float_digits = f64_significant_digits(f64_from_bits(bits), n);
-    if (same(&d, ds, pt)) { return 0; };
-    return 1;
-}
+def cf(bits: u64, n: uint, ds: string, pt: int): int { return same(f64_from_bits(bits), digits_mode.كسرية(n), ds, pt); }
+def cs(bits: u64, n: uint, ds: string, pt: int): int { return same(f64_from_bits(bits), digits_mode.معنوية(n), ds, pt); }
 def main(): int {
     let f: mutable int = 0;
 %s
@@ -160,34 +147,21 @@ AR = """// اختبار: تفاضلي
 استورد المكتبة.نصوص.float;
 استورد std.math.float;
 
-عرف متطابق(د: &أرقام_عائم, الأرقام: نص, النقطة: عدد): منطقي {
-    إذا ((*د).النقطة != النقطة) { أرجع خطأ; };
-    إذا (الطول((*د).الأرقام) != الطول(الأرقام)) { أرجع خطأ; };
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول(الأرقام) مثل طبيعي)) { إذا ((*د).الأرقام[ف] + 48 != الأرقام[ف]) { أرجع خطأ; }; ف := ف + 1; }
-    أرجع صواب;
-}
-عرف ف64(البتات: ط64, الأرقام: نص, النقطة: عدد): عدد {
-    ليكن د: أرقام_عائم = أرقام_ع64_الأقصر(ع64_من_بتات(البتات));
-    إذا (متطابق(&د, الأرقام, النقطة)) { أرجع 0; };
+عرف متطابق(القيمة: ع64, النمط: نمط_الأرقام, الأرقام: نص, النقطة: عدد): عدد {
+    ليكن د: متغير أرقام_عائم = أرقام_عائم_فارغة();
+    أرقام_ع64(&متغير د, القيمة, النمط);
+    إذا (*نص_أرقام_العائم(&د) == الأرقام && (د.النقطة == النقطة || الطول(الأرقام) == 0)) { أرجع 0; };
     أرجع 1;
 }
+عرف ف64(البتات: ط64, الأرقام: نص, النقطة: عدد): عدد { أرجع متطابق(ع64_من_بتات(البتات), نمط_الأرقام.الأقصر(), الأرقام, النقطة); }
 عرف ف32(البتات: ط32, الأرقام: نص, النقطة: عدد): عدد {
-    ليكن د: أرقام_عائم = أرقام_ع32_الأقصر(ع32_من_بتات(البتات));
-    إذا (متطابق(&د, الأرقام, النقطة)) { أرجع 0; };
+    ليكن د: متغير أرقام_عائم = أرقام_عائم_فارغة();
+    أرقام_ع32(&متغير د, ع32_من_بتات(البتات), نمط_الأرقام.الأقصر());
+    إذا (*نص_أرقام_العائم(&د) == الأرقام && د.النقطة == النقطة) { أرجع 0; };
     أرجع 1;
 }
-عرف فك(البتات: ط64, الخانات: طبيعي, الأرقام: نص, النقطة: عدد): عدد {
-    ليكن د: أرقام_عائم = أرقام_ع64_بخانات_كسرية(ع64_من_بتات(البتات), الخانات);
-    إذا (الطول(الأرقام) == 0 && الطول(د.الأرقام) == 0) { أرجع 0; };
-    إذا (متطابق(&د, الأرقام, النقطة)) { أرجع 0; };
-    أرجع 1;
-}
-عرف فم(البتات: ط64, الخانات: طبيعي, الأرقام: نص, النقطة: عدد): عدد {
-    ليكن د: أرقام_عائم = أرقام_ع64_بخانات_معنوية(ع64_من_بتات(البتات), الخانات);
-    إذا (متطابق(&د, الأرقام, النقطة)) { أرجع 0; };
-    أرجع 1;
-}
+عرف فك(البتات: ط64, الخانات: طبيعي, الأرقام: نص, النقطة: عدد): عدد { أرجع متطابق(ع64_من_بتات(البتات), نمط_الأرقام.كسرية(الخانات), الأرقام, النقطة); }
+عرف فم(البتات: ط64, الخانات: طبيعي, الأرقام: نص, النقطة: عدد): عدد { أرجع متطابق(ع64_من_بتات(البتات), نمط_الأرقام.معنوية(الخانات), الأرقام, النقطة); }
 عرف الرئيسية(): عدد {
     ليكن ك: متغير عدد = 0;
 %s

@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_closure_copied_past_borrow.sn
+// A copy of a closure taken through a reference borrows what the closure
+// does: the text ends with the function, and so may no copy outlive it.
+struct job { count: int, run: fn(): int }
+
+impl job {
+    def step(self: &Self): job { return { count: self.count + 1, run: self.run }; }
+}
+
+def make(): job {
+    let s: string = "abcd";
+    let first: job = { count: 0, run: fn(): int -> length(s) as int };
+    return first.step().step();
+}
+
+def main(): int { return make().run(); }

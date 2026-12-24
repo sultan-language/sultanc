@@ -1,0 +1,8 @@
+// Part of tests/en/compiler/semantic/public_imports.
+import tests.en.compiler.semantic.public_imports.shapes.circle;
+
+public struct Square { side: int }
+
+public def square_new(side: int): Square { return { side: side }; }
+
+public def side_of(circle: &Circle): int { return circle.radius; }

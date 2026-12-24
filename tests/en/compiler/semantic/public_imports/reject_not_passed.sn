@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/public_imports/reject_not_passed.sn
+// A selective public import passes on its listed names only.
+import tests.en.compiler.semantic.public_imports.shapes;
+
+def main(): int {
+    let round: Circle = circle(3);
+    return side_of(&round);
+}

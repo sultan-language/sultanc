@@ -1,0 +1,18 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_sse2/main.sn
+// <emmintrin.h> and <xmmintrin.h> (compiler/sultanc_jisr/src/preprocessor/
+// vector_headers.sn): the SSE and SSE2 intrinsics on x86-64, written in C over
+// 16 bytes. Every C function returns 0, or the line that failed.
+import "sse2.c";
+
+def main(): int {
+    let failure_0: i32 = sse2_integers();
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = sse2_floats();
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = sse2_search();
+    if (failure_2 != 0) { return 3; };
+    return 42;
+}

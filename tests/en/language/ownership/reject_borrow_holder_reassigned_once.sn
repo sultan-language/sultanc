@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/ownership/reject_borrow_holder_reassigned_once.sn
+// The holder of an exclusive reference gets a value again in one branch only:
+// on the other path it was moved, and its use after the join is a use after
+// the move.
+struct sink<'a> { items: &'a mutable vector int }
+
+def push<'a>(out: sink<'a>, x: int): sink<'a> {
+    append(*out.items, x);
+    return out;
+}
+
+def count(out: sink): int { return length(*out.items) as int; }
+
+def main(): int {
+    let items: mutable vector int = [];
+    let out: mutable sink = { items: &mutable items };
+    let next: sink = push(out, 1);
+    if (count(next) == 1) { out := { items: &mutable items }; };
+    return count(out);
+}

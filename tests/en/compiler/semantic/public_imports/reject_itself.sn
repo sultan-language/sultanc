@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-IMPORT-CYCLE
+// نظير: tests/ar/compiler/semantic/public_imports/reject_itself.sn
+// A module that imports itself is a cycle.
+import tests.en.compiler.semantic.public_imports.reject_itself;
+
+def main(): int { return 0; }

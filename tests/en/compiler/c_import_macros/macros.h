@@ -73,5 +73,10 @@
 #define TINY 1e-3
 #define GREETING "hello, " "world"
 
+/* A function pointer is an address word. */
+typedef void (*destructor)(void *);
+#define NO_DESTRUCTOR ((destructor)0)
+#define COPY_VALUE ((destructor)-1)
+
 /* Enumerators referring to macros and to one another. */
 enum colors { RED = GUARD_VALUE, GREEN = RED * 2, BLUE = CAT(GR, EEN) + ONCE_VALUE };

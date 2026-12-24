@@ -1,2 +1,6 @@
 import "cycle_a.sn";
-public def cycle_b(): int { return 2; }
+
+public def cycle_b(n: int): int {
+    if (n == 1) { return 3; };
+    return 1 + cycle_a(n - 1);
+}

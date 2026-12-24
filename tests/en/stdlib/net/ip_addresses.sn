@@ -7,12 +7,13 @@
 // in an IPv4 part, one `::`, an IPv4 tail), text gives the shortest form, and
 // the kinds of address and the mapping between the families are those of
 // core/src/net/ip_addr.rs @834b3b6309a8. Socket addresses parse both families.
+import std.fmt.fmt;
 import std.net.ip;
 import std.net.socket_address;
 
 def read(text: &string): string {
     match parse_ip(text) with
-    | result.ok(address) -> { return ip_to_text(&address); }
+    | result.ok(address) -> { return address.to_string(); }
     | result.err(error) -> {
         match error with
         | خطأ_تحليل_آيبي.جزء_خارج_المدى -> { return "range"; }
@@ -39,7 +40,7 @@ def main(): int {
     if (ip_to_canonical(&mapped) != ip_addr.v4(new_ipv4(1, 2, 3, 4))) { return 7; };
     match ipv6_to_ipv4_mapped(&local) with | option.some(_) -> { return 8; } | option.none -> { };
     match parse_socket_addr(&"[::1]:443") with
-    | result.ok(address) -> { if (socket_addr_port(&address) != 443 || socket_addr_to_text(&address) != "[::1]:443") { return 9; }; }
+    | result.ok(address) -> { if (socket_addr_port(&address) != 443 || address.to_string() != "[::1]:443") { return 9; }; }
     | result.err(_) -> { return 10; };
     match parse_socket_addr(&"1.2.3.4:65536") with | result.ok(_) -> { return 11; } | result.err(_) -> { };
     match parse_socket_addr(&"::1:80") with | result.ok(_) -> { return 12; } | result.err(_) -> { };

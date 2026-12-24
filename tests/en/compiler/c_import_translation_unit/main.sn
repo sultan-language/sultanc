@@ -1,0 +1,24 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_translation_unit/main.sn
+// One C translation unit is the .c file and every file it includes: queue.c
+// includes parts/ring.c and parts/pack.h of another directory, and use.c, a
+// separate import, calls the functions they define, variadic ones too. Both see
+// struct ring through the same header, so each module has its own record for it,
+// and a pointer to one is passed as a pointer to the other (C17 6.2.7).
+// strings.c holds what a C file may spell otherwise: line splices, a member named
+// as a keyword, a constant conditional, `index[array]`, two names of one symbol.
+import "use.c";
+import "queue.c";
+import "strings.c";
+
+def main(): int {
+    let failure_0: i32 = use_ring();
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = use_variadic();
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = spellings(1);
+    if (failure_2 != 0) { return 3; };
+    return 42;
+}

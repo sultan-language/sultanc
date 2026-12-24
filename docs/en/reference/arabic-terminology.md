@@ -557,21 +557,25 @@ The verb is `نسق` ("arrange, format"): `نسق` formats, `نسق_في` format
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
 | std.fmt.fmt | `format` / `format_into` | `نسق` / `نسق_في` | format to new text / into an existing text or formatter |
-| | `write_fmt` / `write_fmt_with` | `اكتب_منسقا` / `اكتب_منسقا_بمنسق` | `write!` to a std.io writer (with a reused formatter) |
+| | `write_fmt` / `write_fmt_with` | `اكتب_منسقا` / `اكتب_منسقا_بمخزن` | formatted text to a std.io writer (with a reused buffer) |
+| | `format_to` | `نسق_إلى` | format to a `Write` |
 | | `print_fmt` / `println_fmt` / `eprint_fmt` / `eprintln_fmt` | `اطبع_منسقا` / `اطبع_سطرا_منسقا` / `اطبع_خطأ_منسقا` / `اطبع_سطر_خطأ_منسقا` | `print!` / `println!` / `eprint!` / `eprintln!` |
 | | `fmt_arg` (`int`, `uint`, `i8`…`u64`, `f32`, `f64`, `bool`, `char`, `text`, `bytes`, `ints`, `texts`, `list`, `custom`, `named`) | `قيمة_تنسيق` (`عدد`، `طبيعي`، `ص8`…`ط64`، `ع32`، `ع64`، `منطقي`، `حرف`، `نص`، `بايتات`، `أعداد`، `نصوص`، `قائمة`، `مخصص`، `مسمى`) | one argument; `مخصص` holds a closure (Display/Debug of a user type) |
 | | `fmt_error` (`unclosed_brace`, `unmatched_close_brace`, `invalid_spec`, `unknown_type`, `named_argument`, `missing_argument`, `unused_argument`, `mismatched_type`, `invalid_count`, `write_failed`, `custom_failed`, `unknown_name`, `duplicate_name`, `positional_after_named`) | `خطأ_تنسيق` (`قوس_غير_مغلق`، `قوس_إغلاق_منفرد`، `مواصفة_غير_صالحة`، `نوع_غير_معروف`، `وسيط_مسمى`، `وسيط_مفقود`، `وسيط_غير_مستخدم`، `نوع_غير_مناسب`، `عدد_غير_صالح`، `فشل_الكتابة`، `فشل_مخصص`، `اسم_غير_معروف`، `اسم_مكرر`، `موضعي_بعد_مسمى`) | a format or formatting error |
 | | `formatter` / `fmt_spec` | `منسق` / `مواصفة_تنسيق` | the formatter and its format spec |
 | | `fmt_alignment` (`unknown`, `left`, `center`, `right`) | `محاذاة_تنسيق` (`بلا`، `يسار`، `وسط`، `يمين`) | `fmt::Alignment` |
 | | `fmt_kind` (`display`, `debug`, `lower_hex`, `upper_hex`, `octal`, `binary`, `lower_exp`, `upper_exp`, `debug_lower_hex`, `debug_upper_hex`) | `صيغة_تنسيق` (`عرض`، `تصحيح`، `ست_عشري`، `ست_عشري_كبير`، `ثماني`، `ثنائي`، `أسي`، `أسي_كبير`، `تصحيح_ست_عشري`، `تصحيح_ست_عشري_كبير`) | the placeholder's type: `{}` `{:?}` `{:x}` `{:X}` `{:o}` `{:b}` `{:e}` `{:E}` `{:x?}` `{:X?}` |
-| | `new_formatter` / `formatter_with_capacity` | `أنشئ_منسقا` / `أنشئ_منسقا_بسعة` | a formatter |
-| | `formatter_text` / `take_formatter_text` / `formatter_length` / `formatter_clear` | `نص_المنسق` / `خذ_نص_المنسق` / `طول_المنسق` / `امسح_المنسق` | copy, move out, length, empty keeping the buffer |
+| | `new_formatter` | `أنشئ_منسقا` | a formatter over a `Write` |
+| | `Write` (`write_str`, `write_char`) | `كاتب_نصي` (`اكتب_نصا`، `اكتب_حرفا`) | what a formatter writes to |
+| | `debug_struct` / `debug_tuple` / `debug_list` | `صحح_سجلا` / `صحح_صفا` / `صحح_قائمة` | the builders of the Debug form |
+| | `field` / `entry` / `finish` | `حقل` / `عنصر` / `أنه` | add a member, an element; write the end |
 | | `write_str` / `write_char` / `pad` | `اكتب_نصا_في_المنسق` / `اكتب_حرفا_في_المنسق` / `احش_نصا` | `Formatter::write_str`, `write_char`, `pad` |
 | | `formatter_width` / `formatter_precision` / `formatter_fill` / `formatter_align` | `عرض_المنسق` / `دقة_المنسق` / `حشو_المنسق` / `محاذاة_المنسق` | the placeholder's width, precision, fill, alignment |
 | | `formatter_alternate` / `formatter_sign_plus` / `formatter_sign_aware_zero_pad` / `formatter_kind` / `formatter_debug` | `المنسق_بديل` / `المنسق_بإشارة` / `المنسق_بأصفار` / `صيغة_المنسق` / `المنسق_للتصحيح` | `#`, `+`, `0`, the type, whether it is Debug |
+| | `ToString` (`to_string`) | `نص_القيمة` (`إلى_نص`) | the text of a value by its `Display` |
 | std.error.from_fmt | `error_from_fmt_error` | `فشل_من_خطأ_تنسيق` | `خطأ_تنسيق` as `فشل` |
-| std.text.float | `float_digits` / `f64_shortest_digits` / `f64_exact_digits` (and f32) | `أرقام_عائم` / `أرقام_ع64_الأقصر` / `أرقام_ع64_الدقيقة` (and ع32) | a float's decimal digits for formatters |
-| | `f64_fixed_digits` / `f64_significant_digits` (and f32) | `أرقام_ع64_بخانات_كسرية` / `أرقام_ع64_بخانات_معنوية` (and ع32) | digits rounded half to even to N places after the point / N significant digits |
+| std.text.float | `float_digits` / `f64_digits` (and f32) | `أرقام_عائم` / `أرقام_ع64` (and ع32) | a float's decimal digits for formatters |
+| | `digits_mode` | `نمط_الأرقام` | the shortest digits, the exact ones, or rounded half to even to N places after the point / N significant digits |
 
 ### Threads and synchronization (std.sync, std.os.wait_address)
 

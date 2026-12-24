@@ -21,9 +21,11 @@
 // - A larger composite is passed by address of a caller-made copy (B.4).
 // - Results follow the same classification; a larger composite returns
 //   through memory whose address the caller passes in x8.
-// SultanC types never need 16-byte alignment, so the even-register rule for
-// 16-byte-aligned composites (C.8) does not arise. The plan is the one of a
-// prototyped call: a C variadic call is placed afterwards by
+// - A composite of 16 bytes with a member of 16-byte alignment (a 128-bit
+//   integer) starts at an even x register (C.10) and a 16-byte-aligned stack
+//   slot (C.14). An alignment attribute on the composite itself does not
+//   count, except on Windows, as in Clang.
+// The plan is the one of a prototyped call: a C variadic call is placed afterwards by
 // طبق_حججا_متغيرة_على_خطة_خارجية_للهدف (Windows on Arm puts every argument
 // in the next x registers, floating-point ones too, then 8-byte stack slots:
 // ضع_حججا_متغيرة_في_سجلات_ويندوز_ذراع below), and LLVM does from the
@@ -56,6 +58,11 @@
     | اختياري.لا_شيء -> { };
     إذا (الوصف.الحجم <= 8) {
         أرجع نتيجة.نجح(قيمة_صحيحة_واحدة_خارجية(&الوصف));
+    };
+    ليكن المحاذاة: متغير طبيعي = الوصف.محاذاة_الأعضاء;
+    إذا ((*الهدف).المنصة.المنصة == هوية_منصة.ويندوز()) { المحاذاة := الوصف.المحاذاة; };
+    إذا (الوصف.الحجم == 16 && المحاذاة >= 16) {
+        أرجع نتيجة.نجح(قيمة_أجزاء_عريضة_خارجية(&الوصف, 16, خطأ));
     };
     إذا (الوصف.الحجم <= 16) {
         أرجع نتيجة.نجح(قيمة_أجزاء_خارجية(

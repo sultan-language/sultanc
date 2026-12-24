@@ -6,6 +6,7 @@
 // std.net.socket_names: an unconnected UDP socket sends to and receives from
 // an address, local and peer addresses of UDP and TCP sockets bound to port
 // 0.
+import std.fmt.fmt;
 import std.net.socket_address;
 import std.net.socket_names;
 import std.net.udp;
@@ -30,8 +31,8 @@ def exchange(a: &udp_socket, b: &udp_socket): int {
             | result.err(_) -> { return 10; }
             | result.ok(datagram) -> {
                 if (datagram.العدد != 3 || buffer[0] != 83 || buffer[2] != 108) { return 11; };
-                let sender: string = socket_addr_to_text(&datagram.المرسل);
-                let expected: string = socket_addr_to_text(&a_addr);
+                let sender: string = datagram.المرسل.to_string();
+                let expected: string = a_addr.to_string();
                 if (!texts_equal(&sender, &expected)) { return 12; };
             };
         };

@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/semantic/reexport_names/own_name_first.sn
+// The target of a public alias is the module's own declaration when it has
+// one, though an import brings in the name too; an alias may name an alias
+// written before it.
+import "first.sn";
+
+public def size(): int { return 21; }
+public alias width = size;
+public alias extent = width;
+
+def main(): int { return width() + extent(); }

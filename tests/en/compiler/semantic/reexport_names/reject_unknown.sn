@@ -1,0 +1,10 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/ar/compiler/semantic/reexport_names/reject_unknown.sn
+// A public alias of a name neither this module nor an import declares.
+import "first.sn";
+
+public alias width = missing;
+
+def main(): int { return width(); }

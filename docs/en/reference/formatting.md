@@ -2,7 +2,7 @@
 
 # Formatting
 
-`std.fmt.fmt` formats a format string and its arguments: to new text, into a formatter, to any
+`std.fmt.fmt` formats a format string and its arguments: to new text, into a formatter or a byte buffer, to any
 std.io writer, to standard output and error, and to a logger. A placeholder in braces selects an
 argument and a format spec (fill, alignment, sign, width, precision and a type such as Display,
 Debug or hexadecimal). The page covers the API, the format-string grammar, custom formatters and the
@@ -11,6 +11,7 @@ compile-time check, and is written for programmers who format text and for those
 
 ```sultan
 import std.fmt.fmt;
+import std.io.print_formatted;
 
 def main(): int {
     let name: string = "Sultan";
@@ -86,7 +87,8 @@ format("{x} {}", [fmt_arg.int(1), fmt_arg.named("x", fmt_arg.int(2))])   // "2 1
 | `format(template, args): result string, fmt_error` | new text |
 | `format_into(&mutable f, template, args): result uint, fmt_error` | a formatter, including the one a custom formatter is given |
 | `write_fmt(&dest, writer, template, args)` | any std.io `writer<S>` |
-| `write_fmt_with(&mutable f, &dest, writer, template, args)` | the same, reusing one formatter's buffer |
+| `format_to(&mutable out, template, args): result uint, fmt_error` | anything that implements `Write`: a `vector u8`, or a type of your own |
+| `write_fmt_with(&mutable buffer, &dest, writer, template, args)` | any std.io `writer<S>`, reusing the caller's `vector u8` |
 | `print_fmt`, `println_fmt`, `eprint_fmt`, `eprintln_fmt` | standard output or standard error, with or without a newline |
 | `log_fmt(&logger, level, template, args)` (`log.logger`, in the `log` package) | a logger, at a level |
 
@@ -94,9 +96,10 @@ The write and print functions return the number of bytes written. The English pr
 `_fmt` because `print` and `println` already name std.io's functions, and a program that imports
 both would find the names ambiguous.
 
-A `formatter` is one output buffer. `new_formatter`, `formatter_with_capacity`,
-`formatter_text` (a copy), `take_formatter_text` (moved out, no copy), `formatter_length` and
-`formatter_clear` (keeps the buffer) let a loop reuse one, as `write_fmt_with` does.
+A `formatter` writes into a `Write` and holds a placeholder's spec; it owns no buffer. The trait has one
+required function, `write_str(&mutable self, text: &str): result uint, fmt_error`, and `write_char`,
+which calls it. `vector u8` implements it, so `new_formatter(&mutable bytes)` writes at the end of
+`bytes`, and a loop that empties the vector (`truncate(bytes, 0)`) reuses its storage.
 
 ## The format string
 
@@ -143,8 +146,8 @@ A type that does not apply to an argument (`{:x}` of text, `{}` of a list) is th
 `mismatched_type`.
 
 Float digits come from `std.text.float`: the shortest decimal that reads back to the same value,
-or, with a precision, the exact value rounded half to even (`f64_fixed_digits`,
-`f64_significant_digits`). Both try Grisu
+or, with a precision, the exact value rounded half to even (the modes of `digits_mode`).
+Both try Grisu
 (shortest and counted modes) and fall back to the exact big-integer algorithm when Grisu cannot be
 sure (Grisu, then Dragon).
 
@@ -167,34 +170,72 @@ private-use and unassigned characters as `\u{…}`. A combining mark
 is escaped where it starts the value. A mark after a letter inside text is kept,
 so Arabic harakat stay readable. Width does not apply to Debug text or chars.
 
-## Custom formatters
+## Display and Debug for your own types
 
-A `custom` argument holds a closure that writes into the formatter: the Display and Debug forms of
-a user type.
+`Display` writes a value for `{}`, `Debug` for `{:?}`. Each is given the formatter and returns the
+bytes it wrote. `@@derive(Debug)` writes `Debug` from the type's members. `display_arg(&x)` and
+`debug_arg(&x)` make the argument of a value, and a placeholder that names a local (`{p}`, `{p:?}`)
+makes it itself.
 
 ```sultan
 import std.fmt.fmt;
+import std.io.print_formatted;
 
 struct Point { x: int, y: int }
 
-def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
-    if (formatter_debug(f)) {
-        return format_into(f, "Point {{ x: {}, y: {} }}", [fmt_arg.int((*p).x), fmt_arg.int((*p).y)]);
-    };
-    return format_into(f, "({}, {})", [fmt_arg.int((*p).x), fmt_arg.int((*p).y)]);
+impl Display for Point {
+    def fmt(self: &Self, f: &mutable formatter): result uint, fmt_error {
+        return format_into(f, "({}, {})", [fmt_arg.int((*self).x), fmt_arg.int((*self).y)]);
+    }
+}
+
+impl Debug for Point {
+    def fmt_debug(self: &Self, f: &mutable formatter): result uint, fmt_error {
+        return f.debug_struct(&"Point").field(&"x", &(*self).x).field(&"y", &(*self).y).finish();
+    }
 }
 
 def main(): int {
     let p: Point = { x: 1, y: 2 };
-    let r: result uint, fmt_error = println_fmt("{} {:?}", [
-        fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_point(&p, f)),
-        fmt_arg.int(3)
+    let _r: result uint, fmt_error = println_fmt("{p} {p:?}");
+    return 0;
+}
+```
+
+It prints `(1, 2) Point { x: 1, y: 2 }`.
+
+The builders `debug_struct(name)`, `debug_tuple(name)` and `debug_list()` write the Debug form, on one
+line or, for `{:#?}`, one member per line, indented by four spaces. `field` and `entry` take a value
+whose type implements `Debug` and give the builder back, so calls chain, and a loop assigns it again
+(`list := list.entry(&x)`). `finish` writes the end and returns the bytes written. The members receive
+the placeholder's spec: `{:02?}` pads each number.
+
+`value.to_string()` is the text of a value whose type implements `Display` (the trait `ToString`, declared
+with it and implemented for all of them). A `Display` that returns an error ends the program there.
+
+## Custom formatters
+
+A `custom` argument holds a closure that writes into the formatter, for a form that is not the type's
+`Display` or `Debug`:
+
+```sultan
+import std.fmt.fmt;
+import std.io.print_formatted;
+
+def show_minutes(seconds: int, f: &mutable formatter): result uint, fmt_error {
+    return format_into(f, "{}:{:02}", [fmt_arg.int(seconds / 60), fmt_arg.int(seconds % 60)]);
+}
+
+def main(): int {
+    let seconds: int = 125;
+    let _r: result uint, fmt_error = println_fmt("{}", [
+        fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_minutes(seconds, f))
     ]);
     return 0;
 }
 ```
 
-The closure can read the placeholder's spec with `formatter_width`, `formatter_precision`,
+The closure, as a `Display` or `Debug` impl, can read the placeholder's spec with `formatter_width`, `formatter_precision`,
 `formatter_fill`, `formatter_align`, `formatter_alternate`, `formatter_sign_plus`,
 `formatter_sign_aware_zero_pad`, `formatter_kind` and `formatter_debug`. It writes with
 `format_into`, `write_str` and `write_char`, and honors width, alignment and precision with `pad`.
@@ -206,9 +247,8 @@ spec. A custom element of a pretty-printed list is indented line by line.
 ### What a custom closure can capture
 
 SultanC closures capture plain values only: numbers, booleans, enums and records of them, and
-other closures. A value that owns text or vectors cannot be captured. Format it with its own
-function into a formatter and pass `take_formatter_text` as a `text` argument, which moves the text
-out without a copy.
+other closures. A value that owns text or vectors cannot be captured. Implement `Display` or `Debug` for
+its type instead: `display_arg` and `debug_arg` borrow the value.
 
 Capturing a reference, so that a formatter could borrow `&p` of a value that owns text, is not
 supported because it cannot be made sound. A closure value is a counted environment whose function
@@ -258,7 +298,8 @@ The tests are `tests/{ar,en}/stdlib/fmt/compile_check.sn` and `reject_format_*.s
 
 A format string that is not a literal is parsed and checked against the arguments at run time.
 Each error is a
-`fmt_error` value. On an error the formatter is left as it was and nothing is written or printed.
+`fmt_error` value. `format` then returns no text, and the write and print functions write nothing. What
+`format_into` and `format_to` wrote before the error stays written.
 
 | Variant | Payload |
 |---|---|
@@ -294,10 +335,10 @@ by `tools/generate/generate_fmt_tests.py`.
 
 ## Performance
 
-Each call uses one output buffer (or the reused formatter's), reserved once for the literal text
-and the arguments. Integers, text, chars and booleans are written into it directly. Padding needs
-the width of the content, which for text with a width or precision is its count of characters.
-Floats allocate their digits. A run of 10^5 mixed formatting rounds leaves
+`format` and the write and print functions use one output buffer (or the caller's), reserved once for the
+literal text and the arguments. The formatter allocates nothing itself: numbers, text, chars and booleans
+are written straight to the output, a number's digits from a buffer on the stack. Padding needs
+the width of the content, which for text with a width or precision is its count of characters. A run of 10^5 mixed formatting rounds leaves
 the allocator's live bytes unchanged (`tests/{en,ar}/stdlib/fmt/rss_flat.sn`).
 
 ## Limitations

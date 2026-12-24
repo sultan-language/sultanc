@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_va_list/main.sn
+// A va_list as a parameter: decayed to an address (System V), a 32-byte
+// structure passed by value (AAPCS64) or a pointer (Apple, Windows), called
+// directly and through a function pointer, copied by va_copy and moved
+// through its address.
+import "list.c";
+
+def main(): int {
+    let failure: i32 = check_lists();
+    if (failure != 0) { return failure as int; };
+    return 42;
+}

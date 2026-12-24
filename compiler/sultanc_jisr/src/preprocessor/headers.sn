@@ -6,9 +6,12 @@
 // target; <stdint.h> and <limits.h> defer to the C library's own header
 // when there is one, as Clang's do. The search directory "<jisr>" names
 // them; it comes right after /usr/local/include, where GCC's own is.
+// <xmmintrin.h> and <emmintrin.h>, the SSE and SSE2 intrinsics every x86-64
+// compiler has, are vector_headers.sn's.
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.تحويل;
+استورد sultanc_jisr.preprocessor.vector_headers;
 
 عرف أسطر_رأس_جسر(الأسطر: &متجه نص): نص {
     ليكن البايتات: متغير متجه ط8 = [];
@@ -237,33 +240,45 @@
     ليكن الأسطر: متجه نص = [
         «#ifndef __JISR_FLOAT_H»,
         «#define __JISR_FLOAT_H»,
-        «#define FLT_RADIX 2»,
-        «#define FLT_EVAL_METHOD 0»,
-        «#define DECIMAL_DIG 17»,
-        «#define FLT_DECIMAL_DIG 9»,
-        «#define DBL_DECIMAL_DIG 17»,
-        «#define FLT_MANT_DIG 24»,
-        «#define DBL_MANT_DIG 53»,
-        «#define FLT_DIG 6»,
-        «#define DBL_DIG 15»,
-        «#define FLT_MIN_EXP (-125)»,
-        «#define DBL_MIN_EXP (-1021)»,
-        «#define FLT_MIN_10_EXP (-37)»,
-        «#define DBL_MIN_10_EXP (-307)»,
-        «#define FLT_MAX_EXP 128»,
-        «#define DBL_MAX_EXP 1024»,
-        «#define FLT_MAX_10_EXP 38»,
-        «#define DBL_MAX_10_EXP 308»,
-        «#define FLT_MAX 3.40282347e+38F»,
-        «#define DBL_MAX 1.7976931348623157e+308»,
-        «#define FLT_EPSILON 1.19209290e-7F»,
-        «#define DBL_EPSILON 2.2204460492503131e-16»,
-        «#define FLT_MIN 1.17549435e-38F»,
-        «#define DBL_MIN 2.2250738585072014e-308»,
-        «#define FLT_TRUE_MIN 1.40129846e-45F»,
-        «#define DBL_TRUE_MIN 4.9406564584124654e-324»,
+        «#define FLT_RADIX __FLT_RADIX__»,
+        «#define FLT_EVAL_METHOD __FLT_EVAL_METHOD__»,
+        «#define DECIMAL_DIG __DECIMAL_DIG__»,
+        «#define FLT_DECIMAL_DIG __FLT_DECIMAL_DIG__»,
+        «#define DBL_DECIMAL_DIG __DBL_DECIMAL_DIG__»,
+        «#define FLT_MANT_DIG __FLT_MANT_DIG__»,
+        «#define DBL_MANT_DIG __DBL_MANT_DIG__»,
+        «#define FLT_DIG __FLT_DIG__»,
+        «#define DBL_DIG __DBL_DIG__»,
+        «#define FLT_MIN_EXP __FLT_MIN_EXP__»,
+        «#define DBL_MIN_EXP __DBL_MIN_EXP__»,
+        «#define FLT_MIN_10_EXP __FLT_MIN_10_EXP__»,
+        «#define DBL_MIN_10_EXP __DBL_MIN_10_EXP__»,
+        «#define FLT_MAX_EXP __FLT_MAX_EXP__»,
+        «#define DBL_MAX_EXP __DBL_MAX_EXP__»,
+        «#define FLT_MAX_10_EXP __FLT_MAX_10_EXP__»,
+        «#define DBL_MAX_10_EXP __DBL_MAX_10_EXP__»,
+        «#define FLT_MAX __FLT_MAX__»,
+        «#define DBL_MAX __DBL_MAX__»,
+        «#define FLT_EPSILON __FLT_EPSILON__»,
+        «#define DBL_EPSILON __DBL_EPSILON__»,
+        «#define FLT_MIN __FLT_MIN__»,
+        «#define DBL_MIN __DBL_MIN__»,
+        «#define FLT_TRUE_MIN __FLT_DENORM_MIN__»,
+        «#define DBL_TRUE_MIN __DBL_DENORM_MIN__»,
         «#define FLT_HAS_SUBNORM 1»,
         «#define DBL_HAS_SUBNORM 1»,
+        «#define LDBL_MANT_DIG __LDBL_MANT_DIG__»,
+        «#define LDBL_DIG __LDBL_DIG__»,
+        «#define LDBL_DECIMAL_DIG __LDBL_DECIMAL_DIG__»,
+        «#define LDBL_MIN_EXP __LDBL_MIN_EXP__»,
+        «#define LDBL_MAX_EXP __LDBL_MAX_EXP__»,
+        «#define LDBL_MIN_10_EXP __LDBL_MIN_10_EXP__»,
+        «#define LDBL_MAX_10_EXP __LDBL_MAX_10_EXP__»,
+        «#define LDBL_MAX __LDBL_MAX__»,
+        «#define LDBL_EPSILON __LDBL_EPSILON__»,
+        «#define LDBL_MIN __LDBL_MIN__»,
+        «#define LDBL_TRUE_MIN __LDBL_DENORM_MIN__»,
+        «#define LDBL_HAS_SUBNORM 1»,
         «#endif»
     ];
     أرجع أسطر_رأس_جسر(&الأسطر);
@@ -318,5 +333,7 @@
     إذا (نصان_متساويان(الاسم, &«stdalign.h»)) { أرجع اختياري.موجود(رأس_stdalign_جسر()); };
     إذا (نصان_متساويان(الاسم, &«stdnoreturn.h»)) { أرجع اختياري.موجود(رأس_stdnoreturn_جسر()); };
     إذا (نصان_متساويان(الاسم, &«iso646.h»)) { أرجع اختياري.موجود(رأس_iso646_جسر()); };
+    إذا (نصان_متساويان(الاسم, &«xmmintrin.h»)) { أرجع اختياري.موجود(أسطر_رأس_جسر(&أسطر_xmmintrin_جسر())); };
+    إذا (نصان_متساويان(الاسم, &«emmintrin.h»)) { أرجع اختياري.موجود(أسطر_رأس_جسر(&أسطر_emmintrin_جسر())); };
     أرجع اختياري.لا_شيء();
 }

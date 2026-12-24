@@ -713,8 +713,10 @@
 }
 
 // The values an operation reads that holds its operands to their source
-// Types: any but an integer comparison or conversion, an address's index or
-// a call of a program function (which the verifier holds to the MSIR type);
+// Types: any but an integer comparison, a truncation or reinterpretation (an
+// extension reads its source's sign: zext an unsigned one, sext a signed
+// one), an address's index or a call of a program function (which the
+// verifier holds to the MSIR type);
 // arithmetic among them (its result and constants share its operands'
 // Type); and everything such a value is computed from; and every value a
 // terminator reads.
@@ -730,7 +732,12 @@
             ليكن حرة: متغير منطقي = خطأ;
             طابق *العملية مع
             | عملية_مسير.مقارنة_صحيح(_) -> { حرة := صواب; }
-            | عملية_مسير.تحويل_صحيح(_) -> { حرة := صواب; }
+            | عملية_مسير.تحويل_صحيح(ح) -> {
+                طابق ح.العملية مع
+                | عملية_تحويل_صحيح.اقتطاع -> { حرة := صواب; }
+                | عملية_تحويل_صحيح.إعادة_تفسير -> { حرة := صواب; }
+                | _ -> { };
+            }
             | عملية_مسير.عنوان_عنصر(_) -> { حرة := صواب; }
             | عملية_مسير.نداء(ن) -> {
                 طابق ن.الهدف مع

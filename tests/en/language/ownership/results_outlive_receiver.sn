@@ -1,0 +1,68 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/ownership/results_outlive_receiver.sn
+// A result borrows as its type says: `Self`, an associated type, a type
+// parameter or a lifetime of the value's own type name no borrow of the
+// reference a method or `clone` was given, so the result may outlive the
+// value read through it.
+import std.sync.arc;
+
+trait source { type Item; def next(self: &mutable Self): option Self.Item; def look(self: &Self): Self.Item; def again(self: &Self): Self; }
+struct words<'a> { at: &'a string, left: int }
+impl<'a> source for words<'a> {
+    type Item = &'a string;
+    def next(self: &mutable Self): option (&'a string) {
+        if (self.left == 0) { return option.none(); };
+        self.left := self.left - 1;
+        return option.some(self.at);
+    }
+    def look(self: &Self): &'a string { return self.at; }
+    def again(self: &Self): Self { return { at: self.at, left: self.left }; }
+}
+def total<I: source>(it: I): int {
+    let c: mutable I = it;
+    let a: option I.Item = c.next();
+    let b: option I.Item = c.next();
+    let n: int = match a with | option.some(_) -> 1 | option.none -> 0;
+    return n + (match b with | option.some(_) -> 1 | option.none -> 0);
+}
+struct cell<T> { v: T }
+impl<T: Copy> cell<T> { def get(self: &Self): T { return self.v; } def same(self: &Self): cell<T> { return { v: self.v }; } }
+def keep<'a>(s: &'a string): &'a string { let w: words<'a> = { at: s, left: 1 }; return w.look(); }
+def twin<'a>(s: &'a string): words<'a> { let w: words<'a> = { at: s, left: 1 }; return w.again(); }
+def held<'a>(s: &'a string): &'a string { let c: cell<&'a string> = { v: s }; let d: cell<&'a string> = c.same(); return d.get(); }
+struct job { choose: fn(&string): &string }
+struct handle<T> { shared: arc<T> }
+struct ends { first: handle<job>, last: handle<job> }
+
+def other<T>(h: &handle<T>): handle<T> { return { shared: arc_clone(&h.shared) }; }
+def both(): ends {
+    let h: handle<job> = { shared: arc_new({ choose: fn(t: &string): &string -> t }) };
+    let o: handle<job> = other(&h);
+    return { first: h, last: o };
+}
+
+def dup<T: Clone>(x: &T): T { return clone(x); }
+def dup_reference<'a>(s: &'a string): &'a string { let r: &string = s; return clone(&r); }
+
+@@derive(Clone)
+enum part<'a> { text of &'a string, number of int }
+
+def dup_part<'a>(s: &'a string): part<'a> { let p: part<'a> = part.text(s); return clone(&p); }
+
+def main(): int {
+    let s: string = "ab";
+    let w: words = { at: &s, left: 5 };
+    let r: &string = &s;
+    let e: ends = both();
+    let c: fn(&string): &string = arc_get(&e.last.shared).choose;
+    if (length(*c(&s)) != 2) { return 5; };
+    if (total(w) != 2 || twin(&s).left != 1) { return 1; };
+    if (length(*keep(&s)) != 2 || length(*held(&s)) != 2) { return 2; };
+    if (length(*dup(&r)) != 2 || length(*dup_reference(&s)) != 2) { return 3; };
+    match dup_part(&s) with
+    | part.text(t) -> { return (length(*t) as int) - 2; }
+    | part.number(_) -> { return 4; };
+}

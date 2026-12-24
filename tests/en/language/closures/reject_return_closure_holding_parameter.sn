@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/closures/reject_return_closure_holding_parameter.sn
+// A function type in a result names no borrow of a parameter, so a closure
+// that took a reference parameter by value cannot be returned.
+def make(s: &string): fn(): int { return move fn(): int -> length(*s) as int; }
+
+def main(): int {
+    let a: string = "abc";
+    return make(&a)();
+}

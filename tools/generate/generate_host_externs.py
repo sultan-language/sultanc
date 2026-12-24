@@ -149,28 +149,14 @@ EXTRA_SOURCES = {
 }
 
 
-def arch_condition(text, pos):
-    """The architecture condition of the `@@تكوين` attributes right above the
-    declaration at pos: ("==", a) for `معمارية_الهدف = «a»`, ("!=", a) for
-    `ليس(معمارية_الهدف = «a»)`, or None."""
-    lines = text[:pos].split("\n")[:-1]
-    attributes = []
-    while lines and lines[-1].lstrip().startswith("@@"):
-        attributes.append(lines.pop())
-    header = " ".join(attributes)
-    m = re.search(r"ليس\(معمارية_الهدف\s*=\s*«([^»]+)»\)", header)
-    if m:
-        return ("!=", m.group(1))
-    m = re.search(r"معمارية_الهدف\s*=\s*«([^»]+)»", header)
-    if m:
-        return ("==", m.group(1))
-    return None
+# A call shape of a C variadic function, `SYMBOL...N` (N fixed parameters):
+# declared by that link name, and dispatched by SYMBOL, the name the program's
+# extern has.
+VARIADIC = re.compile(r"^(.*)\.\.\.\d+$")
 
 
-def collect(platform_dir, plat, recs, errors, per_arch):
+def collect(platform_dir, plat, recs, errors, shapes):
     seen = {}
-    variants = set()
-    arches = {}
     extra = [ROOT / "library/std" / rel for rel in EXTRA_SOURCES[plat]]
     for f in sorted((STD / platform_dir).rglob("*.sn")) + extra:
         text = f.read_text(encoding="utf-8")
@@ -181,6 +167,10 @@ def collect(platform_dir, plat, recs, errors, per_arch):
             if am:
                 ret, alias = am.group(1).strip(), am.group(2)
             link = alias or name
+            vm = VARIADIC.match(link)
+            if vm:
+                link = vm.group(1)
+                shapes[link] = alias
             where = f"{f.relative_to(ROOT)}: {link}"
             ps = []
             if params.strip():
@@ -207,46 +197,11 @@ def collect(platform_dir, plat, recs, errors, per_arch):
             if link in SHIM_ONLY[plat]:
                 continue
             if link in seen:
-                # The same symbol with another signature: std declares it per
-                # architecture (open and fcntl pass the variadic mode at a
-                # different position on Apple arm64). One table entry cannot
-                # hold both, and the dispatch function is one for every
-                # architecture, so the interpreter resolves it at run
-                # time and calls it with the program's own declaration.
+                # One symbol, one declaration in the table.
                 if [t for t, _ in seen[link][1]] != [t for t, _ in ps] or seen[link][2] != ret:
-                    variants.add(link)
+                    errors.append(f"{where}: declared before with another signature")
                 continue
             seen[link] = (lib, ps, ret, rk)
-    for link in variants:
-        seen.pop(link, None)
-    # Per-architecture declarations of one symbol (open and fcntl pass the
-    # variadic mode on the stack on Apple arm64): each architecture's table
-    # gets its own declaration and a same-named caller that takes the
-    # program's words, so the dispatch needs no `@@cfg` and the
-    # compiled compiler calls the symbol natively with the right arguments
-    # (the dynamic path has no stack arguments).
-    for f in sorted((STD / platform_dir).rglob("*.sn")) + extra:
-        text = f.read_text(encoding="utf-8")
-        for m in DECL.finditer(text):
-            lib, name, params, ret = m.group(1), m.group(2), m.group(3), m.group(4).strip()
-            am = re.match(r"^(.*?)\s*=\s*«([^»]*)»$", ret)
-            alias = am.group(2) if am else None
-            ret = am.group(1).strip() if am else ret
-            link = alias or name
-            if link not in variants:
-                continue
-            cond = arch_condition(text, m.start())
-            if cond is None:
-                errors.append(f"{f.relative_to(ROOT)}: {link}: per-architecture variant outside an architecture block")
-                continue
-            ps = [" ".join(p.split(":", 1)[1].split()) for p in params.split(",") if ":" in p]
-            ps = [(t, kind(t, recs)) for t in ps]
-            arches.setdefault(link, {})[cond] = (lib, ps, ret, kind(ret, recs))
-    for link, by_cond in arches.items():
-        if set(by_cond) != {("==", "aarch64"), ("!=", "aarch64")}:
-            errors.append(f"{plat}: {link}: variants {sorted(by_cond)} are not one aarch64 and one other declaration")
-            continue
-        per_arch[link] = by_cond
     return seen
 
 
@@ -280,29 +235,6 @@ def word_type(t, k):
     return "*ط8" if k[0] == "ptr" else t
 
 
-def call_lines(callee, ps, rk, indent):
-    """Lines that check the word count, call callee and return its result word."""
-    pad = " " * indent
-    out = [f"{pad}إذا ((الطول(*الكلمات) مثل طبيعي) != {len(ps)}) {{ أرجع اختياري.لا_شيء(); }};"]
-    args = []
-    for i, (t, k) in enumerate(ps):
-        if k[0] == "int":
-            args.append(f"(*الكلمات)[{i}] مثل {t}")
-        else:
-            args.append(f"مؤشر_من_عنوان_مضيف((*الكلمات)[{i}])")
-    call = f"{callee}({', '.join(args)})"
-    if rk[0] == "void":
-        out.append(f"{pad}{call};")
-        out.append(f"{pad}أرجع اختياري.موجود(0 مثل ط64);")
-    elif rk[0] == "ptr":
-        out.append(f"{pad}ليكن الناتج: *ط8 = {call};")
-        out.append(f"{pad}أرجع اختياري.موجود(عنوان_من_مؤشر_مضيف(الناتج));")
-    else:
-        out.append(f"{pad}ليكن الناتج: {rk[1]} = {call};")
-        out.append(f"{pad}أرجع اختياري.موجود(الناتج مثل ط64);")
-    return out
-
-
 def cfg(predicate):
     return f"@@تكوين({predicate})"
 
@@ -312,26 +244,12 @@ def arch_predicate(op, arch):
     return atom if op == "==" else f"ليس({atom})"
 
 
-def emit_platform(plat, entries, per_arch=None, unhosted=None):
+def emit_platform(plat, entries, shapes, unhosted=None):
     """The platform's declarations at module level, each under the
-    platform's `@@تكوين` (and an architecture's, for a per-architecture
-    one)."""
-    per_arch = per_arch or {}
+    platform's `@@تكوين`."""
     unhosted = unhosted or set()
     os_ = f"نظام_تشغيل_الهدف = «{plat}»"
     out = []
-    for link, by_cond in sorted(per_arch.items()):
-        for c_op, c_arch in [("==", "aarch64"), ("!=", "aarch64")]:
-            lib, ps, ret, rk = by_cond[(c_op, c_arch)]
-            params = ", ".join(f"م{i}: {word_type(t, k)}" for i, (t, k) in enumerate(ps))
-            result = "*ط8" if rk[0] == "ptr" else ret
-            both = cfg(f"كل({os_}, {arch_predicate(c_op, c_arch)})")
-            out.append(both)
-            out.append(f"خارجي «{lib}» عرف مضيف_{local(link)}({params}): {result} = «{link}»;")
-            out.append(both)
-            out.append(f"عرف نادي_مضيف_{local(link)}(الكلمات: &متجه ط64): اختياري ط64 {{")
-            out += call_lines(f"مضيف_{local(link)}", ps, rk, 4)
-            out.append("}")
     for link, (lib, ps, ret, rk) in sorted(entries.items()):
         if link in unhosted:
             continue
@@ -349,11 +267,11 @@ def emit_platform(plat, entries, per_arch=None, unhosted=None):
             out.append(f"{decl} = «{plain}»;")
             continue
         out.append(cfg(os_))
-        out.append(f"{decl} = «{link}»;")
+        out.append(f"{decl} = «{shapes.get(link, link)}»;")
     out.append("")
     out.append(cfg(os_))
     out.append("عام عرف دالة_خارجية_مضيف_معروفة(الاسم: &متجه ط8): منطقي {")
-    for link in sorted(list(entries) + list(per_arch)):
+    for link in sorted(entries):
         out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع صواب; }};")
     out.append("    أرجع خطأ;")
     out.append("}")
@@ -363,8 +281,6 @@ def emit_platform(plat, entries, per_arch=None, unhosted=None):
     out.append("// (0 for فراغ); لا_شيء for an unknown name or a wrong argument count.")
     out.append(cfg(os_))
     out.append("عام عرف نفذ_دالة_خارجية_مضيف(الاسم: &متجه ط8, الكلمات: &متجه ط64): اختياري ط64 {")
-    for link in sorted(per_arch):
-        out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{ أرجع نادي_مضيف_{local(link)}(الكلمات); }};")
     for link, (lib, ps, ret, rk) in sorted(entries.items()):
         out.append(f"    إذا (بايتات_تساوي_نص_خارجية(الاسم, «{link}»)) {{")
         out.append(f"        إذا ((الطول(*الكلمات) مثل طبيعي) != {len(ps)}) {{ أرجع اختياري.لا_شيء(); }};")
@@ -399,14 +315,10 @@ def emit_platform(plat, entries, per_arch=None, unhosted=None):
 def main():
     recs = records()
     errors = []
-    win_arch = {}
-    mac_arch = {}
-    win = collect("windows", "windows", recs, errors, win_arch)
-    mac = collect("unix/apple", "macos", recs, errors, mac_arch)
-    wasi_arch = {}
-    wasi = collect("wasi", "wasi", recs, errors, wasi_arch)
-    if wasi_arch:
-        errors.append("wasi: per-architecture extern variants are not expected (wasm32 only)")
+    shapes = {"windows": {}, "macos": {}, "wasi": {}}
+    win = collect("windows", "windows", recs, errors, shapes["windows"])
+    mac = collect("unix/apple", "macos", recs, errors, shapes["macos"])
+    wasi = collect("wasi", "wasi", recs, errors, shapes["wasi"])
     seed_imports = seed_host_imports(errors)
     wasi_unhosted = set()
     for link, (lib, ps, _, rk) in sorted(wasi.items()):
@@ -452,11 +364,11 @@ def main():
         "}",
         "",
     ]
-    lines += emit_platform("windows", win, win_arch)
+    lines += emit_platform("windows", win, shapes["windows"])
     lines.append("")
-    lines += emit_platform("macos", mac, mac_arch)
+    lines += emit_platform("macos", mac, shapes["macos"])
     lines.append("")
-    lines += emit_platform("wasi", wasi, unhosted=wasi_unhosted)
+    lines += emit_platform("wasi", wasi, shapes["wasi"], unhosted=wasi_unhosted)
     lines.append("")
     others = cfg("ليس(أي(نظام_تشغيل_الهدف = «windows», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «wasi»))")
     lines.append(others)

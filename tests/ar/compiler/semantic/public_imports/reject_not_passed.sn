@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-NAME-UNKNOWN
+// نظير: tests/en/compiler/semantic/public_imports/reject_not_passed.sn
+// يمرر الاستيراد العام الانتقائي أسماءه المسرودة وحدها.
+استورد tests.ar.compiler.semantic.public_imports.shapes;
+
+عرف الرئيسية(): عدد {
+    ليكن الدائرة: دائرة = أنشئ_دائرة(3);
+    أرجع قطر(&الدائرة);
+}

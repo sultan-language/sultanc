@@ -1,0 +1,21 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_long_double/main.sn
+// long double in compiled C: the x87 80-bit format on x86-64, double on Apple
+// arm64 (compiler/sultanc_jisr/src/translate/long_double.sn). Constants, the four
+// operations, comparisons, conversions both ways, storage in records and arrays,
+// parameters and results; every C function returns 0, or the line that failed.
+import "long_double.c";
+
+def main(): int {
+    let failure_0: i32 = ld_format();
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = ld_arithmetic(3);
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = ld_convert(7);
+    if (failure_2 != 0) { return 3; };
+    let failure_3: i32 = ld_storage(2);
+    if (failure_3 != 0) { return 4; };
+    return 42;
+}

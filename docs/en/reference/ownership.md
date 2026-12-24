@@ -281,7 +281,9 @@ The function itself may not return what it borrows through such a parameter (`re
 `SULTANC-LIFETIME-TOO-SHORT`). A parameter that names a type parameter the result names (`y: &'b T` with a result
 `&'a T`) may still lend the result the borrows its referent holds, and does when the argument's referent carries
 one. A result that names a struct or an enum without lifetime arguments, `Self`, a function type or a `dyn` type may
-hold borrows no lifetime names, and keeps every argument's borrows; a function value's type (`fn(&T): &U`) keeps its
+hold borrows no lifetime names, and keeps what every argument holds; of those, `Self`, a function type and a type
+parameter never hold the borrow a `&` parameter itself is, so `def again(self: &Self): Self` returns a value that may
+outlive the one it was called on. A function value's type (`fn(&T): &U`) keeps its
 lifetimes to itself.
 
 A struct or an enum that holds references declares their lifetimes in its own `<...>` list, before its type
@@ -305,7 +307,7 @@ a field that names a type with lifetime parameters without giving them (`struct 
 `struct outer<'a> { v: view<'a> }`). A signature may leave them out: one that names such a type without lifetime
 arguments (`view`, not `view<'a>`) keeps every argument's borrows.
 
-`tests/{ar,en}/language/ownership/lifetimes.sn` and `struct_lifetimes.sn`, and `diagnostics/e2e/lifetime_missing.sn`,
+`tests/{ar,en}/language/ownership/lifetimes.sn`, `struct_lifetimes.sn` and `results_outlive_receiver.sn`, and `diagnostics/e2e/lifetime_missing.sn`,
 `lifetime_undeclared.sn`, `lifetime_too_short.sn`, `lifetime_call_both.sn`, `lifetime_struct_undeclared.sn`,
 `lifetime_struct_missing.sn`, `lifetime_field_elided.sn`, `lifetime_field_path_elided.sn` and `lifetime_struct_escape.sn` cover it.
 
@@ -707,8 +709,16 @@ and leaves the local's function (returned, stored where the local does not reach
 `SULTANC-BORROW-CLOSURE-ESCAPE`, whose help suggests `move`. A reference parameter is such a local too: a
 closure that captures `target: &mutable int` by reference and is returned is rejected. A closure that takes everything by value but holds a
 borrow through what it captured (a vector of references) is `SULTANC-BORROW-REFERENCE-ESCAPE`. A function type in
-a signature names no borrow of a parameter: a call whose value carries borrows only in function values holds what
-its by-value arguments hold, not a reference argument's borrow.
+a signature names no borrow of a parameter. A call whose value carries borrows only in function values holds what
+its by-value arguments hold and what the closures behind its reference arguments hold, never a reference argument's
+own borrow. So a copy of a closure (or of a struct that has one, such as `arc`) taken through a reference may
+outlive the value it was taken from, and may not outlive what the closure borrows
+(`SULTANC-BORROW-REFERENCE-ESCAPE`). Such a function may not return a closure that took a reference parameter:
+`def make(s: &string): fn(): int { return move fn(): int -> length(*s) as int; }` is `SULTANC-LIFETIME-TOO-SHORT`. A
+result that names a reference (`arc<&'a int>`, `&'a fn(): int`) borrows as its lifetimes say.
+`tests/{ar,en}/language/closures/closure_values_through_references.sn`, `reject_closure_copied_past_borrow.sn`,
+`reject_return_closure_holding_parameter.sn`, `reject_shared_reference_outlives_block.sn` and
+`tests/{ar,en}/language/ownership/reject_move_under_returned_reference.sn` cover it.
 
 **Classification cost.** Lowering asks whether a type owns storage, with and without closures, at every store,
 argument and drop. The registry caches the answer per TypeID (`تصنيفات_ملكية_مسير`, filled once before function
@@ -750,7 +760,8 @@ the statement (a `let` binding or initializer, an assignment, a returned value) 
 `let n: int = *larger(&15, &20);` is accepted.
 
 `&` of another value that has no place (a vector or record literal, a call result) is accepted as a call argument
-when the call's result holds no reference, so the borrow cannot leave the call. MSIR lowering stores the value in a
+when the call's result names no reference, so the borrow cannot leave the call: a closure in the result, as in
+`arc_clone(&make())`, holds no borrow of the argument ([Capture modes](#capture-modes)). MSIR lowering stores the value in a
 slot the block owns and borrows the slot (`اخفض_عنوان_مؤقت_إلى_مسير`, `compiler/sultanc_msir_build/src/expressions/expression.sn`).
 `tests/{ar,en}/language/surface/literal_address_temporaries.sn`, `temporary_address_arguments.sn`,
 `reject_literal_address_kept.sn`, `reject_literal_address_returned.sn` and `reject_temporary_address_escape.sn`

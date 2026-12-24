@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-IMPORT-AMBIGUOUS
+// نظير: tests/ar/compiler/semantic/reexport_names/reject_ambiguous.sn
+// A public alias of a name two imports bring in names neither.
+import "first.sn";
+import "second.sn";
+
+public alias width = size;
+
+def main(): int { return width(); }

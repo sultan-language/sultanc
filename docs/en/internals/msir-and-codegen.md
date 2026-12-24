@@ -82,7 +82,7 @@ default:
 | `-O` | `مستوى_تحسين_مسير` | Passes |
 |---|---|---|
 | `-O0`, none | `بلا` | none; capture-free closures still get their static environment, named locals stay in their frame slots, every call stays a call |
-| `-O1` | `منخفض` | scalar promotion, control-flow simplification, a second promotion, static environments; no inlining |
+| `-O1` | `منخفض` | state machines, scalar promotion, control-flow simplification, a second promotion, static environments; no inlining |
 | `-O2` | `افتراضي` | `-O1` plus the inlining of small functions (3 rounds) |
 | `-O3` | `عال` | `-O2` with 6 inlining rounds, so deeper chains of small calls are inlined |
 
@@ -179,7 +179,8 @@ interpreter then compile everything they receive.
   function and an external global are written by their symbols too (`declare i64 @"write"(...)`,
   `@"environ" = external global ptr`), quoted so that both spellings keep a symbol as written; a
   symbol written again (another call shape of a variadic function) takes `.1`, `.2`, as LLVM makes a
-  clashing name unique, with the symbol itself in `!msir.name`. A global the module defines stays
+  clashing name unique, with the symbol itself in `!msir.name`. A global of which only the address is
+  taken (`!msir.address_only`) may name a symbol that a function or another global declares. A global the module defines stays
   `@global.N`. A `define` line
   carries no metadata: each function's source facts are debug metadata at the end of the module
   (below).
@@ -212,7 +213,7 @@ interpreter then compile everything they receive.
   markers `@msir.storage.live`, `@msir.initialize`, `@msir.move`, `@msir.drop`, which drop
   elaboration replaces before any consumer other than the ownership check sees the program.
 - **Facts LLVM keeps as metadata** are metadata attachments: `!msir.local` (a local's symbol),
-  `!msir.mutable`, `!msir.library`, `!msir.name`.
+  `!msir.mutable`, `!msir.library`, `!msir.name`, `!msir.address_only`.
 - **Checked arithmetic says its signedness**: `@msir.sadd.checked` / `@msir.uadd.checked` (and
   `sub`, `mul`, and `shl`: `@msir.sshl.checked` / `@msir.ushl.checked`, LLVM's `shl nsw` / `shl nuw`
   with a trap), as LLVM's `sadd.with.overflow` / `uadd.with.overflow`; codegen chooses from the
@@ -419,6 +420,13 @@ initializer and a writability flag. Native output materializes their layout once
 data model, and backends refer to the same global identity. The object writers decide how that
 identity is represented in Mach-O, ELF or WebAssembly.
 
+A mutable module-level vector owns its storage, so it starts empty and one routine gives it its elements before the
+program's first statement (in an object without an entry, when the loader runs the object's initializers). When its
+constant is longer than 64 bytes and its elements are integers of up to 64 bits, the constant is a read-only global of
+its own and the routine copies it in one block; a shorter one is built element by element
+(`أصدر_تهيئة_عوام_مملوكة_مسير`, `compiler/sultanc_interface/src/msir/module_builder.sn`). The MSIR verifier admits
+nothing else in that routine.
+
 An immutable top-level value built by an enum constructor (`let c: Color = Color.Red();`,
 `let s: Shape = Shape.Circle(2);`, `let o: option int = option.some(3);`) has no MSIR constant, since
 MSIR has no tagged constant. Lowering evaluates it once into a tagged value of constants
@@ -499,8 +507,9 @@ patterns and optionally ending in one irrefutable arm, lowers to one multiway br
 constructor tag (`compiler/sultanc_msir_build/src/statements/statement.sn`), before any sub-pattern is
 tested. The branch enters the first arm of each tag. A failing payload test
 continues with the next arm of the same tag and then with the final irrefutable arm or a trap.
-Other matches keep ordered tests, and so does any match with a guarded arm (a guard can fail
-after its pattern matched).
+A `match` whose arms are integer literals over an `i32` or a `u32` lowers to the same branch, on the
+value itself (each case by its 32-bit pattern). Other matches keep ordered tests, and so does any
+match with a guarded arm (a guard can fail after its pattern matched).
 
 An or-pattern whose alternatives bind names lowers each alternative's test in turn; the matched
 alternative branches to one join block with the values it bound, its position, and the positions
@@ -563,11 +572,21 @@ that moves payloads out of a local enum loads them through it, and drop elaborat
 payloads left behind through it. LLVM, the native x86-64, ARM64 and wasm32 selectors lower it,
 and the LLVM form the interpreter runs turns it into a byte address.
 
+### State machines
+
+A loop that switches on a local whose arms store the next state, a constant, and go back to the switch is a state
+machine; the block dispatcher of compiled C is one. `compiler/sultanc_msir_transform/src/scalar/dfa_jump_threading.sn`
+(`مرر_حالات_برنامج_مسير`), LLVM's DFAJumpThreading, runs before promotion at -O1 and above and sends each such edge
+straight to the case its state selects. The switch's block then holds only the load of the state, so nothing is cloned.
+After promotion every local of the function would be a parameter of that block, passed on every edge into it. An edge
+whose state is computed still goes through the switch. The result may have a cycle entered at two places; every
+backend compiles one.
+
 ### Scalar promotion
 
 Lowering keeps every local in a place (`cleanup.sn`, `ثبّت_محلي_خفض`), so each use of a local is a
 load and each assignment a store. One pass, `compiler/sultanc_msir_transform/src/utilities/promote_memory_to_register.sn`
-(`رقّ_محليات_برنامج_مسير`), the first of the optimization pipeline, promotes those places to SSA
+(`رق_محليات_برنامج_مسير`), the first of the optimization pipeline after it, promotes those places to SSA
 values (Cytron et al., TOPLAS 1991). At -O0 no pass runs and every local stays in its frame slot.
 A local of any other Type is promoted when it is stored once, before every load of it: each load
 becomes the stored value. A promoted place's debug variables move to its stored values and added

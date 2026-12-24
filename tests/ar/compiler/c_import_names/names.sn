@@ -1,0 +1,10 @@
+// جزء من tests/ar/compiler/c_import_names/main.sn: أسماء لملف shapes.c.
+استورد "shapes.c";
+
+عام مرادف point = point;
+عام مرادف نقطة = point;
+عام مرادف SIDES = SIDES;
+عام مرادف عدد_الأضلاع = SIDES;
+عام مرادف distance_of = distance_of;
+عام مرادف المسافة = distance_of;
+عام مرادف sides_by_thread = sides_by_thread;

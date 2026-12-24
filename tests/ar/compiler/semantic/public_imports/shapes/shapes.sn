@@ -1,0 +1,7 @@
+// Part of tests/ar/compiler/semantic/public_imports.
+// ملف المجلد الجذري: يقرؤه استيراد المجلد.
+عام استورد tests.ar.compiler.semantic.public_imports.shapes.circle;
+عام من tests.ar.compiler.semantic.public_imports.shapes.square استورد مربع, أنشئ_مربعا مثل مربع_جديد;
+
+// يحجب الاسم الذي تمرره وحدة الدائرة.
+عام عرف الصنف(): عدد { أرجع 1; }

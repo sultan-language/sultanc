@@ -35,6 +35,9 @@
 //   * مباشر: named by the link request or added by the linker itself (a
 //     default library, the host libLLVM, an extracted archive member, whose
 //     archive identity the archive registry owns);
+//   * حسب_الحاجة: named by the link request and linked as needed (the parts
+//     of the C library a program that compiles C may use), as --as-needed
+//     before a library on a linker's command line;
 //   * من_سكربت: named by the GNU input script with the first id (itself
 //     possibly named by an outer script, so nesting is the chain of parents),
 //     and linked as needed when the flag is set: named inside AS_NEEDED(...),
@@ -49,6 +52,7 @@
 @@اشتق(نسخ، استنساخ)
 عام تعداد أصل_مدخل_ربط {
     مباشر,
+    حسب_الحاجة,
     من_سكربت بنوع (معرف_مدخل_ربط, منطقي),
 }
 
@@ -69,6 +73,7 @@
 // a regular object uses one of its definitions.
 عام عرف مدخل_ربط_حسب_الحاجة(المدخل: &مدخل_ربط): منطقي {
     طابق (*المدخل).الأصل مع
+    | أصل_مدخل_ربط.حسب_الحاجة -> { أرجع صواب; }
     | أصل_مدخل_ربط.من_سكربت(_, حسب_الحاجة) -> { أرجع حسب_الحاجة; }
     | _ -> { أرجع خطأ; };
 }
@@ -215,12 +220,12 @@
     جرد_غير_المستخدم,
 }
 
-// A function the program declares as imported from a named platform library
+// A function or datum the program declares as imported from a named platform library
 // (`خارجي «kernel32.dll» عرف GetLastError(): ط32;`). الرمز is the canonical
 // linker name (the MSIR external's name, without a format's C prefix), المكتبة
-// the library as the target's loader names it: a PE DLL (`kernel32.dll`) or a
-// Mach-O install name (`/usr/lib/libSystem.B.dylib`). The COFF and Mach-O
-// linkers import a symbol no input defines from its declared library (the
+// the library as the target's loader names it: a PE DLL (`kernel32.dll`), a
+// Mach-O install name (`/usr/lib/libSystem.B.dylib`) or an ELF SONAME
+// (`libc.so.6`). The linkers import a symbol no input defines from its declared library (the
 // library of each import travels to the linker); WebAssembly objects carry
 // their import modules themselves. Previously the compiler held fixed
 // per-target symbol tables (runtime_symbol_query_context.sn).

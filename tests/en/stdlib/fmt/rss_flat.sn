@@ -1,8 +1,8 @@
 // اختبار: تشغيل
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
-// std.fmt ownership: 10^5 rounds of format, format_into on a reused
-// formatter, floats (shortest and exact digits), Arabic text measured in
+// std.fmt ownership: 10^5 rounds of format, format_to on a reused
+// buffer, floats (shortest and exact digits), Arabic text measured in
 // characters, lists, a custom formatter and a format error. The
 // allocator's live bytes after the loop equal those before it.
 // Counterpart: tests/ar/stdlib/fmt/rss_flat.sn. It has no pair directive:
@@ -16,7 +16,7 @@ def show_point(p: &Point, f: &mutable formatter): result uint, fmt_error {
     return format_into(f, "({}, {})", [fmt_arg.int((*p).x), fmt_arg.int((*p).y)]);
 }
 
-def round(i: int, out: &mutable formatter): int {
+def round(i: int, out: &mutable vector u8): int {
     let total: mutable int = 0;
     let name: string = "مُحَمَّد";
     let nums: vector int = [i, -i, 7];
@@ -28,8 +28,8 @@ def round(i: int, out: &mutable formatter): int {
     match format("{:>8}|{:^10}|{:.3}|{2:e}|{:?}|{}|{:#x}", args) with
     | result.ok(t) -> { total := total + (length(t) as int); }
     | result.err(_) -> { return -1; };
-    formatter_clear(out);
-    match format_into(out, "{0:08} {1:.2} {2} {3:#?} {4:?} {5}", [
+    truncate(*out, 0);
+    match format_to(out, "{0:08} {1:.2} {2} {3:#?} {4:?} {5}", [
         fmt_arg.int(i), fmt_arg.text(&name), fmt_arg.f64((i as f64) / 3.0), fmt_arg.ints(&nums),
         fmt_arg.custom(fn(f: &mutable formatter): result uint, fmt_error -> show_point(&p, f)), fmt_arg.u8(255)
     ]) with
@@ -44,10 +44,9 @@ def round(i: int, out: &mutable formatter): int {
 }
 
 def main(): int {
-    let out: mutable formatter = new_formatter();
-    // Warm up with the longest output, so the reused formatter's buffer has
-    // its final capacity before the count is taken: -99998 / 3 prints the
-    // most digits (-33332.666666666664) and -99998 the widest integers.
+    let out: mutable vector u8 = [];
+    // Warm up with the longest output, so the reused buffer has its final
+    // capacity before the count is taken: -99998 / 3 prints the most digits (-33332.666666666664) and -99998 the widest integers.
     if (round(-99998, &mutable out) < 0) { return 1; };
     let before: u64 = بايتات_حية_مخصص_النظام();
     let i: mutable int = 0;

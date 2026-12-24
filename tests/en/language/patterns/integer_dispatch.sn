@@ -1,0 +1,63 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/patterns/integer_dispatch.sn
+// A match of integer literals on an i32 or u32 is one switch on the value:
+// negative values, the ends of the type and values far apart select their own
+// arm, and every other value the last one.
+def near(x: i32): int {
+    return match x with
+    | -2 -> 1 | -1 -> 2 | 0 -> 3 | 1 -> 4 | 2 -> 5 | 5 -> 6
+    | _ -> 0;
+}
+def below(x: i32): int {
+    return match x with
+    | -8 -> 1 | -7 -> 2 | -6 -> 3 | -5 -> 4 | -3 -> 5
+    | _ -> 0;
+}
+def far(x: i32): int {
+    return match x with
+    | -2147483648 -> 1 | 2147483647 -> 2 | 40 -> 3 | 41 -> 4 | 43 -> 5
+    | _ -> 0;
+}
+def natural(x: u32): int {
+    return match x with
+    | 4294967295 -> 1 | 4294967294 -> 2 | 4294967292 -> 3 | 4294967291 -> 4
+    | _ -> 0;
+}
+def fixed(): int {
+    let x: i32 = -1;
+    return match x with | -1 -> 9 | 1 -> 1 | 2 -> 2 | _ -> 0;
+}
+// The next state of a machine that runs in one match.
+def machine(n: i32): int {
+    let state: mutable i32 = -1;
+    let left: mutable i32 = n;
+    let steps: mutable int = 0;
+    while (true) {
+        steps := steps + 1;
+        match state with
+        | -1 -> { state := 1; }
+        | 1 -> { left := left - 1; if (left < 0) { state := 4; } else { state := 2; }; }
+        | 2 -> { state := 3; }
+        | 3 -> { state := 1; }
+        | 4 -> { return steps; }
+        | _ -> { return 0; };
+    }
+    return 0;
+}
+
+def main(): int {
+    if (near(-2) != 1 || near(-1) != 2 || near(0) != 3 || near(1) != 4 || near(2) != 5 || near(5) != 6) { return 1; };
+    if (near(-3) != 0 || near(3) != 0 || near(6) != 0 || near(2147483647) != 0 || near(-2147483648) != 0) { return 2; };
+    if (below(-8) != 1 || below(-7) != 2 || below(-6) != 3 || below(-5) != 4 || below(-3) != 5) { return 3; };
+    if (below(-9) != 0 || below(-4) != 0 || below(-2) != 0 || below(0) != 0 || below(8) != 0) { return 4; };
+    if (far(-2147483648) != 1 || far(2147483647) != 2 || far(40) != 3 || far(41) != 4 || far(43) != 5) { return 5; };
+    if (far(42) != 0 || far(0) != 0 || far(-1) != 0) { return 6; };
+    if (natural(4294967295) != 1 || natural(4294967294) != 2 || natural(4294967292) != 3 || natural(4294967291) != 4) { return 7; };
+    if (natural(4294967293) != 0 || natural(4294967290) != 0 || natural(0) != 0) { return 8; };
+    if (fixed() != 9) { return 9; };
+    if (machine(5) != 18) { return 10; };
+    return 0;
+}

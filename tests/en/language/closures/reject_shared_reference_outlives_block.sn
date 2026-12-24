@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_shared_reference_outlives_block.sn
+// `arc<&int>` names a reference, so it holds the borrow it was made from.
+import std.sync.arc;
+
+def make<'a>(x: &'a int): arc<&'a int> { return arc_new(x); }
+
+def main(): int {
+    let a: int = 1;
+    let r: mutable arc<&int> = make(&a);
+    if (a == 1) {
+        let b: int = 5;
+        r := make(&b);
+    };
+    return **arc_get(&r);
+}

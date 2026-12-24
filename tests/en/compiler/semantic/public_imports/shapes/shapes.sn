@@ -1,0 +1,7 @@
+// Part of tests/en/compiler/semantic/public_imports.
+// The folder's root file: an import of the folder reads it.
+public import tests.en.compiler.semantic.public_imports.shapes.circle;
+public from tests.en.compiler.semantic.public_imports.shapes.square import Square, square_new as new_square;
+
+// Hides the name `circle` passes on.
+public def kind(): int { return 1; }

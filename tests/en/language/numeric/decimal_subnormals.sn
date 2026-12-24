@@ -1,0 +1,25 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/numeric/decimal_subnormals.sn
+// Decimal constants round to the nearest value, ties to even, down to the
+// smallest subnormal of f64 and f32.
+import std.math.float;
+
+def main(): int {
+    if (f64_to_bits(4.9406564584124654e-324) != 1) { return 1; };
+    if (f64_to_bits(2.4703282292062328e-324) != 1) { return 2; };
+    if (f64_to_bits(2.4703282292062327e-324) != 0) { return 3; };
+    if (f64_to_bits(2.2250738585072011e-308) != 4503599627370495) { return 4; };
+    if (f64_to_bits(1.5e-323) != 3) { return 5; };
+    if (f64_to_bits(1.7976931348623157e308) != 9218868437227405311) { return 6; };
+    let small: f32 = 1.4e-45;
+    if (f32_to_bits(small) != 1) { return 7; };
+    let half: f32 = 7.1e-46;
+    if (f32_to_bits(half) != 1) { return 8; };
+    let largest: f32 = 1.1754942e-38;
+    if (f32_to_bits(largest) != 8388607) { return 9; };
+    if (f64_to_bits(9007199254740993.0) != 4845873199050653696) { return 10; };
+    return 42;
+}

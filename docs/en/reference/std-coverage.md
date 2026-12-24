@@ -158,7 +158,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | split_whitespace, splitn, replacen, strip_prefix and suffix, ASCII case | `std.text.transform` | present |
 | count, char count, eq_ignore_ascii_case | `std.text.search` | present |
 | Builder, numbers, radix, compare | `std.text.builder`, `number`, `radix`, `compare` | present |
-| Float formatting and parsing | `std.text.float`: `f64_to_string` (shortest round trip, with a Grisu3 fast path), `parse_f64` (exact), and `f64_shortest_digits`, `f64_exact_digits`, `f64_fixed_digits`, `f64_significant_digits` (digits for formatters); the `f32` forms too | present |
+| Float formatting and parsing | `std.text.float`: `f64_to_string` (shortest round trip, with a Grisu3 fast path), `parse_f64` (exact), and `f64_digits` (digits for formatters: the shortest, all of them, or rounded, by `digits_mode`); the `f32` forms too | present |
 | Locales, bidi isolation | `std.text.language`, `bidi` | present |
 | Properties and case mapping | `std.unicode.**` (Unicode tables generated) | present |
 | Case folding | `std.unicode.case_folding` (`unicode_case_fold`, `unicode_case_fold_text`, `unicode_eq_ignore_case`: full default folding, without normalization) | present |
@@ -318,7 +318,7 @@ Several std modules build on language features with their own rules.
 ## Limitations
 
 - Closures capture plain values only, so a custom `std.fmt` formatter cannot borrow a value that
-  owns text or vectors. Such a value is formatted into a formatter first and passed as text.
+  owns text or vectors. Implement `Display` for the type of such a value.
 - The modules that the compiler itself imports (`std.math.integer`, `std.time.duration`,
   `std.env.system`, …) are built by the C Stage0 bootstrap compiler. Their companions
   (`std.time.duration_float`, `std.env.table`, `std.collections.vector`) are separate modules for

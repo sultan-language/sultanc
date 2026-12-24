@@ -1,0 +1,11 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-IMPORT-AMBIGUOUS
+// نظير: tests/en/compiler/semantic/reexport_names/reject_ambiguous.sn
+// المرادف العام لاسم يأتي به استيرادان لا يسمي أيا منهما.
+استورد "first.sn";
+استورد "second.sn";
+
+عام مرادف طول_الشيء = حجم;
+
+عرف الرئيسية(): عدد { أرجع طول_الشيء(); }

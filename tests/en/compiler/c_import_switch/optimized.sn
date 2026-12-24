@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/ar/compiler/c_import_switch/optimized.sn
+// The gotos and switches of main.sn, optimized: the
+// dispatcher over the blocks becomes direct jumps (sultanc_msir_transform/src/
+// scalar/dfa_jump_threading.sn), a loop entered by a label included.
+import "switch.c";
+
+def main(): int {
+    if (switch_shapes() != 0) { return 1; };
+    if (switch_goto() != 0) { return 2; };
+    if (switch_large() != 0) { return 3; };
+    return 42;
+}

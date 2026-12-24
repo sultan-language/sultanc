@@ -1,0 +1,37 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/comptime/raw_pointers.sn
+// Compile-time code reads and writes through raw pointers into values it
+// owns: a field of a record, some of the bytes of an integer, an element of
+// a vector of bytes. The same function gives the same result at run time.
+struct words { a: u64, b: u32, c: u32 }
+def byte_at(w: &words, i: uint): u8 {
+    unsafe { return *((((w as *words) as uint) + i) as *u8); };
+}
+def put_half(w: &mutable words, i: uint, value: u16): unit {
+    unsafe {
+        let p: *mutable u16 = (((w as *mutable words) as uint) + i) as *mutable u16;
+        *p := value;
+    };
+}
+def compute(): int {
+    let w: mutable words = { a: 0x0807060504030201, b: 0x0C0B0A09, c: 0 };
+    let sum: mutable int = 0;
+    let i: mutable uint = 0;
+    while (i < 12) { sum := sum + byte_at(&w, i) as int; i := i + 1; }
+    put_half(&mutable w, 14, 0x0102);
+    let v: vector u8 = [5, 6, 7];
+    let third: mutable u8;
+    unsafe {
+        let first: *u8 = (&v[0]) as *u8;
+        third := *(((first as uint) + 2) as *u8);
+    };
+    return sum + (w.c >> 16) as int + third as int;
+}
+def main(): int {
+    let early: int = comptime { compute() };
+    if (early != compute()) { return 1; };
+    if (early != 78 + 0x0102 + 7) { return 2; };
+    return 42;
+}

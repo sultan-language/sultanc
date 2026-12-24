@@ -550,21 +550,25 @@ python3 tools/rename/rename_tokens.py --wave 3 --segments path/to/sources   # أ
 | الوحدة | الإنجليزية | العربية | المعنى |
 | --- | --- | --- | --- |
 | std.fmt.fmt | `format` / `format_into` | `نسق` / `نسق_في` | التنسيق إلى نص جديد / إلى نص أو منسق موجود |
-| | `write_fmt` / `write_fmt_with` | `اكتب_منسقا` / `اكتب_منسقا_بمنسق` | `write!` إلى كاتب في std.io (بمنسِّق يُعاد استعماله) |
+| | `write_fmt` / `write_fmt_with` | `اكتب_منسقا` / `اكتب_منسقا_بمخزن` | نص منسق إلى كاتب في std.io (بمخزن يعاد استعماله) |
+| | `format_to` | `نسق_إلى` | التنسيق إلى `كاتب_نصي` |
 | | `print_fmt` / `println_fmt` / `eprint_fmt` / `eprintln_fmt` | `اطبع_منسقا` / `اطبع_سطرا_منسقا` / `اطبع_خطأ_منسقا` / `اطبع_سطر_خطأ_منسقا` | `print!` / `println!` / `eprint!` / `eprintln!` |
 | | `fmt_arg` (`int`, `uint`, `i8`…`u64`, `f32`, `f64`, `bool`, `char`, `text`, `bytes`, `ints`, `texts`, `list`, `custom`, `named`) | `قيمة_تنسيق` (`عدد`، `طبيعي`، `ص8`…`ط64`، `ع32`، `ع64`، `منطقي`، `حرف`، `نص`، `بايتات`، `أعداد`، `نصوص`، `قائمة`، `مخصص`، `مسمى`) | وسيط واحد؛ و`مخصص` يحمل دالة مغلقة (closure) تعرض نوعًا يعرّفه المستخدم بصيغة العرض أو التصحيح |
 | | `fmt_error` (`unclosed_brace`, `unmatched_close_brace`, `invalid_spec`, `unknown_type`, `named_argument`, `missing_argument`, `unused_argument`, `mismatched_type`, `invalid_count`, `write_failed`, `custom_failed`, `unknown_name`, `duplicate_name`, `positional_after_named`) | `خطأ_تنسيق` (`قوس_غير_مغلق`، `قوس_إغلاق_منفرد`، `مواصفة_غير_صالحة`، `نوع_غير_معروف`، `وسيط_مسمى`، `وسيط_مفقود`، `وسيط_غير_مستخدم`، `نوع_غير_مناسب`، `عدد_غير_صالح`، `فشل_الكتابة`، `فشل_مخصص`، `اسم_غير_معروف`، `اسم_مكرر`، `موضعي_بعد_مسمى`) | خطأ في صيغة التنسيق أو في التنسيق |
 | | `formatter` / `fmt_spec` | `منسق` / `مواصفة_تنسيق` | المنسق ومواصفة التنسيق |
 | | `fmt_alignment` (`unknown`, `left`, `center`, `right`) | `محاذاة_تنسيق` (`بلا`، `يسار`، `وسط`، `يمين`) | `fmt::Alignment` |
 | | `fmt_kind` (`display`, `debug`, `lower_hex`, `upper_hex`, `octal`, `binary`, `lower_exp`, `upper_exp`, `debug_lower_hex`, `debug_upper_hex`) | `صيغة_تنسيق` (`عرض`، `تصحيح`، `ست_عشري`، `ست_عشري_كبير`، `ثماني`، `ثنائي`، `أسي`، `أسي_كبير`، `تصحيح_ست_عشري`، `تصحيح_ست_عشري_كبير`) | نوع العنصر النائب: `{}` `{:?}` `{:x}` `{:X}` `{:o}` `{:b}` `{:e}` `{:E}` `{:x?}` `{:X?}` |
-| | `new_formatter` / `formatter_with_capacity` | `أنشئ_منسقا` / `أنشئ_منسقا_بسعة` | منسِّق |
-| | `formatter_text` / `take_formatter_text` / `formatter_length` / `formatter_clear` | `نص_المنسق` / `خذ_نص_المنسق` / `طول_المنسق` / `امسح_المنسق` | النسخ، والنقل إلى الخارج، والطول، والتفريغ مع الإبقاء على المخزن |
+| | `new_formatter` | `أنشئ_منسقا` | منسق فوق `كاتب_نصي` |
+| | `Write` (`write_str`, `write_char`) | `كاتب_نصي` (`اكتب_نصا`، `اكتب_حرفا`) | ما يكتب فيه المنسق |
+| | `debug_struct` / `debug_tuple` / `debug_list` | `صحح_سجلا` / `صحح_صفا` / `صحح_قائمة` | بانيات صيغة التصحيح |
+| | `field` / `entry` / `finish` | `حقل` / `عنصر` / `أنه` | إضافة عضو، وإضافة عنصر، وكتابة الخاتمة |
 | | `write_str` / `write_char` / `pad` | `اكتب_نصا_في_المنسق` / `اكتب_حرفا_في_المنسق` / `احش_نصا` | `Formatter::write_str`، `write_char`، `pad` |
 | | `formatter_width` / `formatter_precision` / `formatter_fill` / `formatter_align` | `عرض_المنسق` / `دقة_المنسق` / `حشو_المنسق` / `محاذاة_المنسق` | عرض العنصر النائب ودقته وحرف ملئه ومحاذاته |
 | | `formatter_alternate` / `formatter_sign_plus` / `formatter_sign_aware_zero_pad` / `formatter_kind` / `formatter_debug` | `المنسق_بديل` / `المنسق_بإشارة` / `المنسق_بأصفار` / `صيغة_المنسق` / `المنسق_للتصحيح` | `#`، `+`، `0`، والنوع، وهل هو للتصحيح (Debug) |
+| | `ToString` (`to_string`) | `نص_القيمة` (`إلى_نص`) | نص القيمة بـ`عرض` الذي ينفذه نوعها |
 | std.error.from_fmt | `error_from_fmt_error` | `فشل_من_خطأ_تنسيق` | `خطأ_تنسيق` في صورة `فشل` |
-| std.text.float | `float_digits` / `f64_shortest_digits` / `f64_exact_digits` (وكذلك f32) | `أرقام_عائم` / `أرقام_ع64_الأقصر` / `أرقام_ع64_الدقيقة` (وكذلك ع32) | الأرقام العشرية لعدد عائم لاستعمال المنسِّقات |
-| | `f64_fixed_digits` / `f64_significant_digits` (وكذلك f32) | `أرقام_ع64_بخانات_كسرية` / `أرقام_ع64_بخانات_معنوية` (وكذلك ع32) | أرقام مقرّبة (عند التساوي إلى الزوجي) إلى N خانة بعد الفاصلة / إلى N رقمًا معنويًا |
+| std.text.float | `float_digits` / `f64_digits` (وكذلك f32) | `أرقام_عائم` / `أرقام_ع64` (وكذلك ع32) | الأرقام العشرية لعدد عائم لاستعمال المنسقات |
+| | `digits_mode` | `نمط_الأرقام` | الأرقام الأقصر، أو الدقيقة، أو مقربة (عند التساوي إلى الزوجي) إلى N خانة بعد الفاصلة / إلى N رقما معنويا |
 
 ### الخيوط والتزامن (std.sync، std.os.wait_address)
 

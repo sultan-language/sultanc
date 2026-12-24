@@ -1,0 +1,38 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/macros/include_bytes_places.sn
+// The bytes of include_bytes! stay one run in the compiler: a file of 20,480
+// bytes (0 to 255, 80 times) as a module-level value, a local, an argument,
+// a record field, a vector element, a returned value and a compile-time
+// value. Every use is a new vector: a change of one leaves the others.
+let table: vector u8 = include_bytes!("data/all_bytes.bin");
+struct Holder { data: vector u8 }
+
+def make(): vector u8 { return include_bytes!("data/all_bytes.bin"); }
+
+def total(values: &vector u8): u64 {
+    let sum: mutable u64 = 0;
+    let i: mutable int = 0;
+    while (i < length(*values)) { sum := sum + ((*values)[i] as u64); i := i + 1; }
+    return sum;
+}
+
+def compiled(): int { let b: vector u8 = include_bytes!("data/hello.txt"); return b[1] as int; }
+
+def main(): int {
+    if (length(table) != 20480 || table[20479] != 255) { return 1; };
+    let first: mutable vector u8 = include_bytes!("data/all_bytes.bin");
+    first[0] := 9;
+    append(first, 7);
+    let second: vector u8 = include_bytes!("data/all_bytes.bin");
+    if (length(first) != 20481 || first[0] != 9 || first[20480] != 7) { return 2; };
+    if (length(second) != 20480 || second[0] != 0 || second[128] != 128) { return 3; };
+    if (total(&make()) != 2611200) { return 4; };
+    let holder: Holder = { data: include_bytes!("data/all_bytes.bin") };
+    if (total(&holder.data) != 2611200) { return 5; };
+    let both: vector (vector u8) = [include_bytes!("data/hello.txt"), include_bytes!("data/all_bytes.bin")];
+    if (both[0][1] != 101 || both[1][255] != 255) { return 6; };
+    if (comptime { compiled() } != 101) { return 7; };
+    return 42;
+}

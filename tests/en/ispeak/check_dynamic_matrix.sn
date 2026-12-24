@@ -9,7 +9,7 @@ import sultanc_error_messages.format.facts;
 import sultanc_error_codes.schema;
 import sultanc_error_messages.ispeak;
 
-// Every one of the 1060 active identities must preserve each of the 22
+// Every one of the 1059 active identities must preserve each of the 22
 // named context facts in both languages, without falling back to fixed text.
 def check(language: لغة_تشخيص, key: مفتاح_رسالة_تشخيص, payload: حقائق_رسالة): bool {
     match رسالة_تشخيص_بحجج(language, key, payload) with
@@ -126,6 +126,6 @@ def main(): int {
         count := count + 1;
         number_value := number_value + 1;
     }
-    if (count != (1060 as uint)) { return 3; };
+    if (count != (1059 as uint)) { return 3; };
     return 0;
 }

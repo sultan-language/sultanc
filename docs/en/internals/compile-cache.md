@@ -14,7 +14,7 @@ is `compiler/sultanc_interface/src/session/compile_cache.sn` and the request key
 One compilation: a build of an executable, an object (`-c`), a shared library, a relocatable object or a
 target module written to a file. Assembly, LLVM IR and MSIR text (`--emit=asm`, `llvm-ir`, `msir`),
 `run`, `check` and `test` are not cached, and neither is the executable `run` builds for a program with C
-imports.
+imports. A build of such a program is cached as any other.
 
 The compiler is a whole-program pipeline: every module of a program is loaded, analysed and lowered into
 one MSIR program, which is optimized and generated as one unit. There is no per-module object or
@@ -33,13 +33,18 @@ A lookup has two parts.
   directories, every link input by content (the direct ones and the file each `-l` resolves to), the
   package graph (`--package-graph`) by path and content, the language of the program's runtime failures
   and the compile-time budget;
-- `SULTANC_STD`, `SULTANC_LINKER` and the working directory.
+- `SULTANC_STD`, `SULTANC_LINKER`, the variables a C import reads (`SULTANC_C_INCLUDE`, `SULTANC_C_SYSROOT`,
+  `SULTANC_C_COMPILER`, `SULTANC_C_PREPROCESSOR`, `SULTANC_C_DUMP`) and the working directory.
 
 **The manifest** of a stored compilation lists what it read, from its own source map: every module source
 with the content hash of the exact text compiled, the module listing (subdirectories, `.sn` files,
 `Supax.toml`) of every directory those sources come from and of up to eight of its ancestors, each such
 directory's folder root file (`<dir>/<dir>.sn`, module spellings) and `Supax.toml` by content or absence,
-and the output's content hash and mode. One request key can have several manifests (the same command over
+every file outside the source map that a C import or a `link` clause read or looked for
+(`compiler/sultanc_span/src/source_map/read_files.sn`), and the output's content hash and mode. Those files are the C
+sources, headers and `#embed` resources by content, the paths searched before each was found by absence (a header
+that appears earlier in the search is another program), the system include directories by existence, and the
+libraries by content. One request key can have several manifests (the same command over
 different source versions). A content hash is 128 bits, two XXH64 lanes with different seeds: every
 compilation hashes every module it loads, so it is the fast hash; what it guards against is a stale
 entry, not an adversary, since the cache is the user's own. Request keys and manifest names are SHA-256.
@@ -56,10 +61,11 @@ A compilation is stored only when it succeeded, wrote its output file, and nothi
 the manifest could have decided it:
 
 - it showed warnings (a hit would show none);
-- a source is a C import (`.h`, `.c`): the C bridge reads headers the source map does not hold;
+- a C import is preprocessed or compiled by the system C compiler, which reads files nothing records, or its
+  translation is written out (`SULTANC_C_DUMP`);
 - a source uses `ضمن_ملف` / `embed_file` (the embedded file is read by the parser, outside the source map;
   any source containing the word is excluded), or `include_text!` / `include_bytes!` (`ضمن_نصا!` /
-  `ضمن_بايتات!`, read by the macro expansion, likewise);
+  `ضمن_بايتات!`, which expand to it, likewise);
 - the output was linked by an external linker;
 - a source's text is not its file's (an editor's overlay); the one generated source accepted is std's
   `process/failure_text.sn`, whose text is a function of the language in the request key;
@@ -102,7 +108,7 @@ for `verify`, `seed-check`, `seed-update` and `chain` (every compiler they run, 
 `bootstrap/chain.sh` sets it too, and the test runner passes `--no-cache` to the fixpoint, the RSS
 measurements and the determinism check of objects. The runner's other builds use the cache, and its suite
 `اختبر_خزن_التجميع` checks a store, a hit with the same bytes, `--no-cache` and the miss after a source
-changes.
+changes; `اختبر_خزن_استيراد_سي` checks a C import whose header changes or appears earlier in the search.
 
 ## Limits
 

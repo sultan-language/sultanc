@@ -35,7 +35,9 @@
     // The name of each module item a false predicate removed, for the note
     // an unknown name of the same spelling takes. Recorded after the item's
     // removal, so no snapshot drops it.
-    أسماء_مستبعدة_بالتكوين: متجه نطاق
+    أسماء_مستبعدة_بالتكوين: متجه نطاق,
+    // The span of each public import the unit keeps, recorded with it.
+    استيرادات_علنية: متجه نطاق
 }
 
 // Where the parser stood, to return to it after a form it tried: the
@@ -159,6 +161,17 @@
     أرجع الناتج;
 }
 
+عام عرف سجل_استيرادا_علنيا_في_مؤشر(المؤشر: &متغير مؤشر, النطاق: نطاق): فراغ {
+    ألحق((*المؤشر).استيرادات_علنية, النطاق);
+}
+
+// The public imports the parse read, taken out of the cursor for the unit.
+عام عرف خذ_استيرادات_علنية_مؤشر(المؤشر: &متغير مؤشر): متجه نطاق {
+    ليكن الناتج: متجه نطاق = استنسخ(&(*المؤشر).استيرادات_علنية);
+    اقتطع((*المؤشر).استيرادات_علنية, 0);
+    أرجع الناتج;
+}
+
 // The calls the parse read, taken out of the cursor for the unit.
 عام عرف خذ_نداءات_مؤشر(المؤشر: &متغير مؤشر): متجه نداء_مجمل {
     ليكن الناتج: متغير متجه نداء_مجمل = [];
@@ -183,7 +196,8 @@
         فهرس_التكوين: اختياري.لا_شيء(),
         تكوينات_غير_متوقعة: [],
         المستبعدة_بالتكوين: [],
-        أسماء_مستبعدة_بالتكوين: []
+        أسماء_مستبعدة_بالتكوين: [],
+        استيرادات_علنية: []
     };
     أرجع الناتج;
 }

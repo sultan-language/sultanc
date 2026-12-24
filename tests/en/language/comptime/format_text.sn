@@ -1,0 +1,33 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/comptime/format_text.sn
+// Formatting runs at compile time and gives the text it gives at run time:
+// integers and floats held in the formatter's own storage, a width, a
+// precision, a debug form, and a Display implementation that writes through
+// its formatter.
+from std.fmt import format, display_arg, debug_arg, formatter, Display, fmt_error, format_into;
+struct place { x: int, y: int }
+impl Display for place {
+    def fmt(self: &place, f: &mutable formatter): result uint, fmt_error {
+        return format_into(f, "<{}|{}>", [display_arg(&(*self).x), display_arg(&(*self).y)]);
+    }
+}
+def text(): string {
+    let n: int = -42;
+    let half: f64 = 2.5;
+    let third: f64 = 1.0 / 3.0;
+    let word: string = "a\nb";
+    let p: place = { x: 3, y: -4 };
+    return match format("{:>6}|{:08.3}|{:x}|{:?}|{}|{}", [
+        display_arg(&n), display_arg(&third), display_arg(&255), debug_arg(&word), display_arg(&half), display_arg(&p)
+    ]) with
+    | result.ok(t) -> t
+    | result.err(_) -> "error";
+}
+def main(): int {
+    let early: string = comptime { text() };
+    if (early != text()) { return 1; };
+    if (early != "   -42|0000.333|ff|\"a\\nb\"|2.5|<3|-4>") { return 2; };
+    return 42;
+}

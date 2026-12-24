@@ -1,5 +1,0 @@
-// اختبار: رفض
-// تشخيص: SULTANC-PARSE-SYNTAX
-// نظير: tests/ar/frontend/parser/negative/extern_library_data.sn
-extern "kernel32.dll" let counter: u64 = "counter";
-def main(): int { return 0; }

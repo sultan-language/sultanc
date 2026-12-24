@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_initializers/main.sn
+// Initializers in compiled C (C17 6.7.9): arrays completed by their initializer
+// before the constant expressions that measure them, members after a designator,
+// designators through anonymous members, repeated ranges, a braced list that
+// overrides an object, and compound literals inside and outside functions. Every C
+// function returns 0, or the line that failed.
+import "initializers.c";
+
+def main(): int {
+    let failure_0: i32 = completed_arrays(1);
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = designated_members();
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = overridden_members(1);
+    if (failure_2 != 0) { return 3; };
+    let failure_3: i32 = compound_literals(1);
+    if (failure_3 != 0) { return 4; };
+    return 42;
+}

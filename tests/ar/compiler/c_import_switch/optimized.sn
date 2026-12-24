@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/en/compiler/c_import_switch/optimized.sn
+// قفزات goto وجمل switch في main.sn محسنة: يصير الموزع
+// على الكتل قفزات مباشرة (sultanc_msir_transform/src/scalar/
+// dfa_jump_threading.sn)، ومنها حلقة يدخل إليها من لافتة.
+استورد "switch.c";
+
+عرف الرئيسية(): عدد {
+    إذا (switch_shapes() != 0) { أرجع 1; };
+    إذا (switch_goto() != 0) { أرجع 2; };
+    إذا (switch_large() != 0) { أرجع 3; };
+    أرجع 42;
+}

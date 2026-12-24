@@ -1,4 +1,5 @@
 // Parse and print IPv4: dns_lookup.
+import std.fmt.fmt;
 import std.io.println;
 import std.net.ip;
 
@@ -6,7 +7,7 @@ import std.net.ip;
 def main(): int {
     let address: string = "127.0.0.4";
     match parse_ipv4(&address) with
-    | result.ok(ip) -> { println(ipv4_to_text(&ip)); }
+    | result.ok(ip) -> { println(ip.to_string()); }
     | result.err(_) -> { println("invalid IP"); };
     return 0;
 }

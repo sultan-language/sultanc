@@ -1,0 +1,39 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/ownership/borrow_holder_reassigned.sn
+// A struct that holds an exclusive reference moves into a call and gets the
+// call's result back: the assignment gives it a value again, in a loop, in
+// both branches, and before a break, and a new holder takes over what the old
+// one borrowed.
+struct sink<'a> { items: &'a mutable vector int }
+
+def push<'a>(out: sink<'a>, x: int): sink<'a> {
+    append(*out.items, x);
+    return out;
+}
+
+def count(out: sink): int { return length(*out.items) as int; }
+
+def main(): int {
+    let items: mutable vector int = [];
+    let out: mutable sink = { items: &mutable items };
+    let i: mutable int = 0;
+    while (i < 3) { out := push(out, i); i := i + 1; }
+    out := push(push(out, 3), 4);
+    let next: sink = push(out, 5);
+    if (i == 3) { out := next; } else { out := push(next, 9); };
+    while (true) {
+        let held: sink = push(out, i);
+        if (i > 4) { i := count(held); break; };
+        out := held;
+        i := i + 1;
+    }
+    // 3 + 3 elements, then one for each of i = 3, 4, 5.
+    if (i != 9) { return 1; };
+    let total: mutable int = 0;
+    for x in items { total := total + x; }
+    // 0 + 1 + 2 + 3 + 4 + 5, then 3 + 4 + 5.
+    return total + 15;
+}

@@ -25,6 +25,12 @@
     قابل_للكتابة: منطقي,
     // Nonempty only for imported linker storage. No initializer is emitted.
     الاسم_الخارجي: اختياري متجه ط8,
+    // The library its declaration names, as دالة_خارجية_مسير.المكتبة.
+    المكتبة: اختياري متجه ط8,
+    // Only the symbol's address is taken (an `&SYMBOL` extern): the symbol is
+    // a function or datum that another declaration of the program may name
+    // too, and its storage is never read or written through this global.
+    عنوان_فقط: منطقي,
     // LLVM's `thread_local`: each thread has its own instance, and the
     // global's address is the running thread's (docs/en/internals/
     // thread-local-storage.md). Only a writable global the program defines
@@ -40,6 +46,8 @@
         التهيئة: انسخ_مملوكا_ثابت_مسير(&(*القيمة).التهيئة),
         قابل_للكتابة: (*القيمة).قابل_للكتابة,
         الاسم_الخارجي: انسخ_اختيار_بايتات(&(*القيمة).الاسم_الخارجي),
+        المكتبة: انسخ_اختيار_بايتات(&(*القيمة).المكتبة),
+        عنوان_فقط: (*القيمة).عنوان_فقط,
         محلي_الخيط: (*القيمة).محلي_الخيط
     };
     أرجع الناتج;

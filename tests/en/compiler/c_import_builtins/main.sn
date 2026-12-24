@@ -1,0 +1,26 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_builtins/main.sn
+// GCC and Clang builtins in compiled C (compiler/sultanc_jisr/src/translate/
+// builtin_operations.sn): bit operations, checked arithmetic, the __atomic and
+// __sync families, floating classes, memory and string builtins, and the ones an
+// integer constant expression may call. Every C function returns 0, or the line
+// that failed.
+import "builtins.c";
+
+def main(): int {
+    let failure_0: i32 = bit_builtins(8);
+    if (failure_0 != 0) { return 1; };
+    let failure_1: i32 = overflow_builtins(1);
+    if (failure_1 != 0) { return 2; };
+    let failure_2: i32 = atomic_builtins();
+    if (failure_2 != 0) { return 3; };
+    let failure_3: i32 = float_builtins(2.0);
+    if (failure_3 != 0) { return 4; };
+    let failure_4: i32 = memory_builtins();
+    if (failure_4 != 0) { return 5; };
+    let failure_5: i32 = constant_builtins(3);
+    if (failure_5 != 0) { return 6; };
+    return 42;
+}

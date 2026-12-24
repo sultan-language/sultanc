@@ -15,6 +15,7 @@
 استورد sultanc_msir_transform.scalar.dead_store_elimination;
 استورد sultanc_msir_transform.scalar.scalar_replacement_of_aggregates;
 استورد sultanc_msir_transform.scalar.block_threading;
+استورد sultanc_msir_transform.scalar.dfa_jump_threading;
 استورد sultanc_msir_transform.utilities.simplify_control_flow_graph;
 استورد sultanc_msir_transform.interprocedural.static_closure_environments;
 استورد sultanc_msir_transform.instruction_combining.instruction_combining;
@@ -30,6 +31,8 @@
 // consumer therefore receives the same optimized, verified program; only what
 // consumes it differs (and which functions it keeps, below). The passes, in order:
 //
+// 0. state machines (sultanc_msir_transform/src/scalar/dfa_jump_threading.sn): a switch on a local that
+//    each arm sets to a constant before it goes back becomes direct jumps;
 // 1. scalar promotion (sultanc_msir_transform/src/utilities/promote_memory_to_register.sn): scalar local places become SSA
 //    values, single-store locals of any Type become their stored value;
 // 2. inlining of small functions (sultanc_msir_transform/src/interprocedural/inliner.sn), a few rounds;
@@ -150,6 +153,11 @@
     // is gone (debug_information_metadata.sn, مكان_معامل_تصحيح_مسير).
     اربط_أماكن_معاملات_تصحيح_مسير(التصحيح);
     ليكن المحسنة: متجه منطقي = دوال_محسنة_مسير(البرنامج);
+    // A state machine's switch on a local (a C function's gotos) becomes
+    // direct jumps while that local is still a slot
+    // (sultanc_msir_transform/src/scalar/dfa_jump_threading.sn, LLVM's
+    // DFAJumpThreading).
+    ليكن الموجهة: متجه منطقي = مرر_حالات_برنامج_مسير(البرنامج, &المحسنة);
     ليكن المرقاة: متجه منطقي = رقّ_محليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     ليكن المضمن_فيها: متجه منطقي = ضمّن_الدوال_الصغيرة_مسير_بجولات(
@@ -278,7 +286,7 @@
     ليكن المتغيرة: متغير متجه منطقي = [];
     ليكن د: متغير طبيعي = 0;
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
-        ألحق(المتغيرة, المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
+        ألحق(المتغيرة, الموجهة[د] || المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
             || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د] || المرتبة[د] || المرقمة[د]
             || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د] || بلا_ذيلية[د] || بلا_تخصيص[د] || المحولة[د]);
         د := د + 1;

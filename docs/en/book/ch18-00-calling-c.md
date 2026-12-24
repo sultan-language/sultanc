@@ -107,6 +107,9 @@ Compile it as any other program; the compiler finds `geometry.c` beside `main.sn
 $ sultanc main.sn -o shapes
 ```
 
+A program that compiles C is linked with the C library, and with the parts of it kept in libraries of their own
+that the program uses, such as the math library, so C code that calls `sqrt` or starts a thread needs no `-l`.
+
 ## Naming the library with the import
 
 A header declares a library's functions; the library itself still has to be linked. Instead of adding
@@ -136,7 +139,7 @@ structs that are only declared, become *opaque* types, used only through pointer
 A C string is a pointer to bytes ending in a zero byte. `nul_terminated_bytes_from_text`, from
 `std.text.from_bytes`, makes such bytes from a `string`, and `&word[0]` points at the first of them.
 
-Some C declarations have no SultanC form: `long double`, and function-like macros other than those
+Some C declarations have no SultanC form: those that use `long double`, and function-like macros other than those
 that only call a C function. They are left out of the module, and the compiler says so with a warning
 that names each one. A macro whose body is one call of a C function, with each of its parameters passed
 as a whole argument, becomes a function with the callee's parameter types: zlib's

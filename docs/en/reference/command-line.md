@@ -228,6 +228,15 @@ sultanc check --target wasm32-wasi src/main.sn
 It exits with status 0 when the program is accepted and 1 when diagnostics report an error. With `--target`
 it checks for that target, which matters for code that depends on the platform. Without it the host is assumed.
 
+Several sources of one package are checked in one compilation, each with the modules it imports:
+
+```sh
+sultanc check src/shapes.sn src/circle.sn src/square.sn
+```
+
+A module that no other module imports is checked only when it is named. The unused-name warnings cover the
+whole package.
+
 ## Formatting source files
 
 `sultanc fmt` rewrites source files in the canonical layout; `sultanc fmt --check` reports the files whose

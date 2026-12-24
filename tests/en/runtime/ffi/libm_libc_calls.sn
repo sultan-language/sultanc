@@ -1,7 +1,7 @@
 // اختبار: قبول
 // C functions of the platform's math and C libraries, called with mixed
 // integer and floating-point arguments, an f32 argument and result, an
-// out-pointer and C strings. Natively (Linux: -l c -l m) and interpreted
+// out-pointer and C strings. Natively and interpreted
 // (sultanc interpret, which finds them at run time) the output is the same;
 // tools/tests/interp_ffi_check.sh compares the two on Linux and under wine,
 // and checks the macOS imports.

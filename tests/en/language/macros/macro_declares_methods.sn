@@ -1,0 +1,31 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/macros/macro_declares_methods.sn
+// Declarations a macro writes: an impl whose text uses `Self` and `self`,
+// and two functions of one expansion with parameters and locals of the same
+// names, each its own.
+macro counter {
+    ($name: ident, $start: expr) -> {
+        struct $name { value: int }
+        impl $name {
+            public def new(): Self { return { value: $start }; }
+            public def get(self: &Self): int { return self.value; }
+            public def add(self: &mutable Self, amount: int): unit { self.value := self.value + amount; }
+        }
+    };
+}
+macro pair {
+    () -> {
+        def double(own: int): int { let result: int = own * 2; return result; }
+        def next(own: int): int { let result: int = own + 1; return result; }
+    };
+}
+counter!(ticks, 10);
+pair!();
+
+def main(): int {
+    let t: mutable ticks = ticks.new();
+    t.add(5);
+    if (t.get() != 15) { return 1; };
+    return double(t.get()) + next(t.get()) - 4;
+}

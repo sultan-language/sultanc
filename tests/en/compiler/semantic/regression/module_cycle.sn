@@ -1,5 +1,7 @@
-// اختبار: رفض
-// خروج: 1
-// مرحلة0: نعم
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/semantic/regression/module_cycle.sn
+// Two modules of one package that import and call each other.
 import "modules/cycle_a.sn";
-def main(): int { return 42; }
+
+def main(): int { return cycle_a(20); }

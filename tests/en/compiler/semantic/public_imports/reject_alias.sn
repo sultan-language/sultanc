@@ -1,0 +1,8 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-PARSE-ITEM
+// نظير: tests/ar/compiler/semantic/public_imports/reject_alias.sn
+// A public import passes names on, so the module takes no alias.
+public import tests.en.compiler.semantic.public_imports.shapes.circle as round;
+
+def main(): int { return 0; }

@@ -14,7 +14,9 @@
 // - without shapes, parts are the 8-byte integer chunks of the value;
 // - a consecutive register block (كتلة_متصلة) travels as one [N x part] array
 //   value, which LLVM's AArch64 and PowerPC lowering never splits between
-//   registers and the stack, as AAPCS64 and ELFv2 require.
+//   registers and the stack, as AAPCS64 and ELFv2 require; a block of two
+//   8-byte chunks with 16-byte alignment is one i128, which AArch64 starts at
+//   an even register (Clang's AArch64ABIInfo::classifyArgumentType, LLVM 18).
 // Values are copied through a padded temporary when the IR parts cover more
 // bytes than the value, so no load or store reaches past the value.
 
@@ -67,7 +69,16 @@
 }
 
 عام عرف أجزاء_ككتلة_إل_إل_في_إم(التصنيف: &تصنيف_قيمة_واجهة): منطقي {
-    أرجع (*التصنيف).كتلة_متصلة && (*التصنيف).عدد_الأجزاء > 1;
+    أرجع (*التصنيف).كتلة_متصلة && ((*التصنيف).عدد_الأجزاء > 1 || (*التصنيف).الحجم > 8);
+}
+
+// Whether a block is one i128 (above).
+عرف كتلة_عدد_عريض_إل_إل_في_إم(
+    التصنيف: &تصنيف_قيمة_واجهة,
+    الأشكال: &متجه شكل_جزء_واجهة
+): منطقي {
+    إذا ((*التصنيف).المحاذاة < 16 || (*التصنيف).الحجم != 16 || (*التصنيف).عدد_الأجزاء != 2) { أرجع خطأ; };
+    أرجع !أشكال_موجودة_إل_إل_في_إم(الأشكال, 2) || (*الأشكال)[0].الفئة == فئة_سجل_واجهة.عدد_صحيح();
 }
 
 // A block's element type is the type of its widest part (block parts share
@@ -102,6 +113,9 @@
     التصنيف: &تصنيف_قيمة_واجهة,
     الأشكال: &متجه شكل_جزء_واجهة
 ): مرجع_نوع_إل_إل_في_إم {
+    إذا (كتلة_عدد_عريض_إل_إل_في_إم(التصنيف, الأشكال)) {
+        أرجع نوع_صحيح_إل_إل_في_إم((*الحالة).السياق, 128);
+    };
     أرجع نوع_مصفوفة_إل_إل_في_إم(
         نوع_عنصر_كتلة_إل_إل_في_إم(الحالة, التصنيف, الأشكال),
         (*التصنيف).عدد_الأجزاء مثل ط64

@@ -55,7 +55,7 @@
 عام عرف نص_شرح_اسم_غير_محلول(): نص { أرجع «The name could not be bound to a declaration. Check that it is declared and imported.»; }
 عام عرف نص_شرح_منشئ_غير_مستدعى(): نص { أرجع «A constructor is called to make a value: with `()` when it has no payload (`Color.Red()`), with its arguments otherwise.»; }
 عام عرف نص_شرح_استيراد_غامض(): نص { أرجع «Two imports provide the same name. Import only one, or use a qualified name.»; }
-عام عرف نص_شرح_دورة_استيراد(): نص { أرجع «Modules import each other in a cycle. Move shared code to a module both can import.»; }
+عام عرف نص_شرح_دورة_استيراد(): نص { أرجع «A module imports itself, or packages import each other. Move shared code to a package both can import.»; }
 عام عرف نص_شرح_نوعان_غير_متوافقين(): نص { أرجع «Types disagree. Compare expected and actual types in the diagnostic.»; }
 عام عرف نص_شرح_نوع_غير_محلول(): نص { أرجع «This type name does not refer to a known type. Check its spelling and imports.»; }
 عام عرف نص_شرح_تعريف_نوع_غير_صالح(): نص { أرجع «This type definition breaks a rule for type declarations. Check its fields and constructors.»; }
@@ -215,7 +215,7 @@
 عام عرف نص_شرح_رمز_إل_إل_في_إم_غير_محلول(): نص { أرجع «The selected libLLVM does not provide the required LLVM C API symbol.»; }
 عام عرف نص_شرح_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «Compile-time code rejected its input. Correct the issue described by the diagnostic.»; }
 عام عرف نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.debug.location `source_location` parameter that each call fills with its place.»; }
-عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar or raw-pointer parameters and result. C calls it at `c_function_address(f)`; it is no function value.»; }
+عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`; it is no function value.»; }
 عام عرف نص_شرح_حجة_موقع_المستدعي_صريحة(): نص { أرجع «A call of a `@@track_caller` function passes every argument but the last: the compiler passes the place of the call there (inside another marked function, the location that function received).»; }
 عام عرف نص_شرح_سمة_تصريح_غير_مدعومة(): نص { أرجع «This declaration attribute is not supported by the current annotation processor.»; }
 عام عرف نص_شرح_محلي_خيط_غير_صالح(): نص { أرجع «`@@thread_local` marks a module-level `let` with a type and an initializer, not external and with no other attribute. Functions, types and locals cannot be thread-local.»; }

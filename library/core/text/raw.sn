@@ -1,0 +1,23 @@
+// Text viewed in place: no heap, so core.
+
+// The words of a text's header: the address of its bytes, their number and
+// the capacity (docs/en/reference/type-system.md, "Text slices and `str`"),
+// each as wide as an address.
+بنية رأس_نص_خام {
+    البيانات: *ط8,
+    العدد: *ط8,
+    السعة: *ط8
+}
+
+// The العدد bytes at العنوان, viewed as text for `'a`. The caller answers for
+// the address: the bytes are valid UTF-8, readable, and neither change nor go
+// away while the view is used.
+عام عرف نصي_من_أجزاء_خام<'a>(العنوان: طبيعي, العدد: طبيعي): &'a نصي {
+    خطر {
+        ليكن الرأس: رأس_نص_خام = { البيانات: العنوان مثل *ط8, العدد: العدد مثل *ط8, السعة: العدد مثل *ط8 };
+        ليكن النص: *نص = (((&الرأس) مثل *رأس_نص_خام) مثل طبيعي) مثل *نص;
+        أرجع &*النص;
+    };
+}
+
+عام مرادف from_raw_parts = نصي_من_أجزاء_خام;
