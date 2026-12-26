@@ -57,8 +57,8 @@
     // (x86_features.sn).
     المعالج: نص,
     ميزات_المعالج: متجه نص,
-    // Another link reads the output (an object, a shared library), so the C
-    // definitions in it have their C names.
+    // The output is linked with other files, now (an executable) or later, so
+    // the C definitions in it have their C names.
     أسماء_ربط: منطقي
 }
 

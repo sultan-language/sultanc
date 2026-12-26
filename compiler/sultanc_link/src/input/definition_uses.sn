@@ -1,0 +1,75 @@
+استورد sultanc_link.context;
+استورد sultanc_link.model;
+استورد sultanc_link.provider;
+استورد sultanc_link.input.input_ingest;
+استورد sultanc_link.symbols.resolution;
+استورد sultanc_link.symbols.symbol_model;
+استورد sultanc_link.symbols.symbol_table;
+استورد sultanc_link.elf.dynamic_symbols;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+
+// Which definitions of a program that is still being compiled the other
+// inputs of its link name: the rest are the program's alone. As LLD resolves
+// the symbols of a module before it is compiled (lld/ELF/LTO.cpp:251,
+// LLVM 20.1.2): VisibleToRegularObj is what an object names
+// (isUsedInRegularObj) or a shared library does (isExported).
+
+// A definition's symbol, as the target's object format spells it.
+عام بنية تعريف_برنامج_ربط {
+    الرمز: متجه ط8,
+    ضعيف: منطقي
+}
+
+// For each of التعريفات, whether an input of الخطة, or one of المراجع, names
+// it. المراجع are the symbols the program itself takes from the link: they
+// extract the members of the archives that define them, and what those
+// members name counts too. لا_شيء when an input cannot be read, which the
+// link itself reports.
+عام عرف تعريفات_يسميها_الربط(
+    الخطة: خطة_ربط, التعريفات: &متجه تعريف_برنامج_ربط, المراجع: &متجه تعريف_برنامج_ربط
+): اختياري متجه منطقي {
+    ليكن وصف_الهدف: واصف_هدف;
+    طابق حل_بمعرف_هدف(الخطة.الهدف) مع
+    | نتيجة_حل_هدف.محلول(الوصف) -> { وصف_الهدف := الوصف; }
+    | نتيجة_حل_هدف.غير_مسجل -> { أرجع اختياري.لا_شيء(); };
+    ليكن السياق: متغير سياق_ربط = أنشئ_سياق_ربط(الخطة, وصف_الهدف);
+    // The program is no input yet: its symbols are given an input's number
+    // past those of the files.
+    ليكن البرنامج: معرف_مدخل_ربط = معرف_مدخل_ربط_من(0xFFFFFFFF);
+    ليكن المعرفات: متغير متجه طبيعي = [];
+    لكل التعريف في التعريفات {
+        ليكن القوة: متغير قوة_تعريف_رمز_ربط = قوة_تعريف_رمز_ربط.قوي();
+        إذا ((*التعريف).ضعيف) { القوة := قوة_تعريف_رمز_ربط.ضعيف(); };
+        طابق سجل_تعريف_رمز_للربط(&متغير السياق.الرموز, &(*التعريف).الرمز, البرنامج, القوة) مع
+        | نتيجة_تسجيل_رمز_ربط.نجح(المعرف) -> { ألحق(المعرفات, المعرف.القيمة مثل طبيعي); }
+        | _ -> { أرجع اختياري.لا_شيء(); };
+    }
+    // The definitions themselves are no use of the names.
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(السياق.الرموز.الرموز) مثل طبيعي)) { السياق.الرموز.الرموز[ف].مستخدم := خطأ; ف := ف + 1; }
+    لكل المرجع في المراجع {
+        ليكن النتيجة: نتيجة_تسجيل_رمز_ربط = إذا ((*المرجع).ضعيف) {
+            سجل_مرجعا_ضعيفا_في_سياق_الربط(&متغير السياق, &(*المرجع).الرمز, البرنامج)
+        } وإلا {
+            سجل_رمزا_غير_معرف_في_سياق_الربط(&متغير السياق, &(*المرجع).الرمز, البرنامج)
+        };
+        طابق النتيجة مع
+        | نتيجة_تسجيل_رمز_ربط.نجح(_) -> { }
+        | _ -> { أرجع اختياري.لا_شيء(); };
+    }
+    طابق استوعب_كائنات_خطة_الربط_في_السياق(&متغير السياق) مع
+    | نتيجة_استيعاب_مدخل_ربط.نجح -> { }
+    | نتيجة_استيعاب_مدخل_ربط.خطأ(_) -> { أرجع اختياري.لا_شيء(); };
+    ليكن مسماة: متغير متجه منطقي = [];
+    إذا (مزود_ربط_للهدف(&السياق.الهدف) == هوية_مزود_ربط.إلف()) {
+        ليكن الحقائق: حقائق_رموز_مكتبات_إلف = حقائق_رموز_مكتبات_إلف_للسياق(&السياق);
+        مسماة := الحقائق.مسماة;
+    };
+    ليكن الناتج: متغير متجه منطقي = [];
+    لكل المعرف في &المعرفات {
+        ليكن م: طبيعي = *المعرف;
+        ألحق(الناتج, السياق.الرموز.الرموز[م].مستخدم || (م < (الطول(مسماة) مثل طبيعي) && مسماة[م]));
+    }
+    أرجع اختياري.موجود(الناتج);
+}

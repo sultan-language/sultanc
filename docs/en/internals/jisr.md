@@ -516,8 +516,9 @@ cc main.c libshapes.so -o program
 
 Linux, Android, FreeBSD, macOS and Windows have shared libraries, on x86-64 and ARM64. Those of the ELF systems are
 linked with the C library, which the program that loads them has. Any program loads them with the system's
-loader (`dlopen`, `LoadLibrary`). An executable keeps no C name
-but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال` and `أسماء_ربط_العوام`).
+loader (`dlopen`, `LoadLibrary`). An executable keeps the C names that its other link inputs use: an object, a member of
+an archive the program needs, or a shared library (`sultanc_interface/src/output/program_names.sn`). So C code given to
+the link calls the program back by name. No other C name but `main` stays in it.
 
 A program's own definition of a name comes before the one of an ELF library it is linked with. So the library calls an
 exported function through its procedure linkage table and reads an exported variable through its global offset table.

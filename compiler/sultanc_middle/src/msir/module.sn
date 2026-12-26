@@ -152,7 +152,8 @@
     // The link names of the functions other files call by name, by FunctionID,
     // empty for the others: `@@export_name` and the C entry of a compiled C
     // function. A `~` before one makes the definition weak
-    // (weak_symbol.sn). Only outputs that another link reads keep them.
+    // (weak_symbol.sn). An executable keeps those its other link inputs name
+    // (sultanc_interface/src/output/program_names.sn).
     أسماء_ربط_الدوال: متجه متجه ط8,
     // The same for the globals, by GlobalID: the objects of compiled C.
     أسماء_ربط_العوام: متجه متجه ط8,

@@ -1,0 +1,14 @@
+// A program whose link has C code that names its definitions
+// (tests/runner/suites/objects.sn).
+import "kept.c" as kept;
+
+extern def call_back(): i32;
+
+@@c_abi @@export_name("doubled") public def twice(value: i32): i32 { return value * 2; }
+
+def main(): int {
+    let result: i32;
+    unsafe { result := call_back(); }
+    if (kept.next_level() != 12) { return 1; };
+    return result as int;
+}
