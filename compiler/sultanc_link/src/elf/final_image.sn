@@ -4,6 +4,7 @@
 استورد sultanc_link.layout.section_model;
 استورد sultanc_link.symbols.symbol_model;
 استورد sultanc_link.symbols.symbol_table;
+استورد sultanc_link.symbols.reachability;
 استورد sultanc_link.layout.relocation_model;
 استورد sultanc_link.elf.encoding;
 استورد sultanc_link.elf.reader;
@@ -18,6 +19,7 @@
 استورد sultanc_runtime.primitives.primitive_runtime_abi;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.symbols.dynamic_link_query_context;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.مجموعات.تجزئة.خريطة;
 
@@ -3037,6 +3039,69 @@
     };
 }
 
+// The width of the field of a relocation that is an address or an offset in
+// thread-local storage, on the machines whose images are written here; 0 for
+// any other relocation.
+عرف عرض_إزاحة_مطلقة_إلف(الهوية: هوية_معمارية, النوع: طبيعي): طبيعي {
+    طابق الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
+        // R_X86_64_64 and DTPOFF64; 32, 32S and DTPOFF32.
+        إذا (النوع == 1 || النوع == 17) { أرجع 8; };
+        إذا (النوع == 10 || النوع == 11 || النوع == 21) { أرجع 4; };
+    }
+    | هوية_معمارية.ذراع_أربعة_وستون -> {
+        // R_AARCH64_ABS64 and ABS32.
+        إذا (النوع == 257) { أرجع 8; };
+        إذا (النوع == 258) { أرجع 4; };
+    }
+    | _ -> {
+        // R_RISCV_64 and 32, R_LARCH_64 and 32.
+        إذا (النوع == 2) { أرجع 8; };
+        إذا (النوع == 1) { أرجع 4; };
+    };
+    أرجع 0;
+}
+
+// A reference from a section that is not loaded to what the image does not
+// have: no code is described there, so its address is 0, or 1 in `.debug_loc`
+// and `.debug_ranges`, where a pair of zeros ends the list, and all ones in
+// `.debug_names` (lld/ELF/InputSection.cpp:1017 and 1076, LLVM 20,
+// relocateNonAlloc). Any other relocation leaves its field. False when the
+// reference is not such a one.
+عرف اكتب_مرجع_إلى_محذوف_إلف(
+    الصورة: &متغير متجه ط8, السياق: &سياق_ربط, الحافة: &حافة_إزاحة_ربط, الصيغة: &صيغة_صورة_إلف
+): منطقي {
+    ليكن القسم: &قسم_ربط;
+    طابق ابحث_قسم_ربط_بالمعرف(السياق, (*الحافة).القسم) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(القيمة) -> { القسم := القيمة; };
+    إذا (!قسم_إلف_غير_محمل(القسم)) { أرجع خطأ; };
+    طابق قيمة_قاعدة_مرجع_إلف(السياق, &(*الحافة).المرجع) مع
+    | اختياري.موجود(_) -> { أرجع خطأ; }
+    | اختياري.لا_شيء -> { };
+    ليكن العرض: طبيعي = عرض_إزاحة_مطلقة_إلف((*السياق).الهدف.المعمارية.الهوية, (*الحافة).رمز_صيغة);
+    إذا (العرض == 0) { أرجع صواب; };
+    ليكن القيمة: متغير طبيعي = 0;
+    ليكن الاسم: نص = من_بايتات(&(*القسم).الاسم.اسم_القسم);
+    إذا (نصان_متساويان(&الاسم, &«.debug_loc») || نصان_متساويان(&الاسم, &«.debug_ranges»)) { القيمة := 1; };
+    إذا (نصان_متساويان(&الاسم, &«.debug_names»)) {
+        القيمة := 0xFFFFFFFF;
+        إذا (العرض == 8) { القيمة := 0xFFFFFFFFFFFFFFFF; };
+    };
+    طابق (*السياق).التخطيط مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(التخطيط) -> {
+        طابق ابحث_موضع_قسم_خرج_ربط(&التخطيط, (*الحافة).القسم) مع
+        | اختياري.لا_شيء -> { أرجع خطأ; }
+        | اختياري.موجود(الموضع) -> {
+            إذا ((*الحافة).الإزاحة > الموضع.حجم_الملف || العرض > الموضع.حجم_الملف - (*الحافة).الإزاحة) { أرجع خطأ; };
+            ليكن المكان: طبيعي = الموضع.إزاحة_الملف + (*الحافة).الإزاحة;
+            إذا (العرض == 4) { أرجع اكتب_ط32_إلف_بترتيب_في(الصورة, المكان, القيمة, (*الصيغة).الترتيب); };
+            أرجع اكتب_ط64_إلف_بترتيب_في(الصورة, المكان, القيمة, (*الصيغة).الترتيب);
+        };
+    };
+}
+
 // Resolve the ELF constructor range from the same canonical section layout
 // used for every other absolute and PC-relative relocation. The section
 // writer already retained SHT_INIT_ARRAY as a reachability root.
@@ -4849,6 +4914,10 @@
         | اختياري.موجود(القسم) -> { المصدر_حي := القسم.حي; };
         // R_*_NONE is 0 on every machine.
         إذا ((*الحافة).رمز_صيغة == 0) { فهرس_الإزاحة := فهرس_الإزاحة + 1; استمر; };
+        إذا (المصدر_حي && اكتب_مرجع_إلى_محذوف_إلف(&متغير الصورة, السياق, الحافة, &صيغة_الصورة)) {
+            فهرس_الإزاحة := فهرس_الإزاحة + 1;
+            استمر;
+        };
         إذا (المصدر_حي && منقولة) {
             طابق اكتب_إزاحة_إلف_منقولة_في_الصورة(&متغير الصورة, السياق, الحافة, &حالة_المنقولة) مع
             | نتيجة_صورة_إلف_تنفيذية.نجح(_) -> { }

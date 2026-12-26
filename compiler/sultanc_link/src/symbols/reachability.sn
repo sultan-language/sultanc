@@ -88,6 +88,15 @@
     };
 }
 
+// An ELF section that is not loaded: it is kept, but what it refers to, such
+// as the code debugging information describes, is not kept for it
+// (lld/ELF/MarkLive.cpp:287, LLVM 20: marked, not enqueued).
+عام عرف قسم_إلف_غير_محمل(القسم: &قسم_ربط): منطقي {
+    طابق (*القسم).حقائق_الصيغة مع
+    | حقائق_صيغة_قسم_ربط.إلف(_, الأعلام) -> { أرجع (الأعلام & 2) == 0; }
+    | _ -> { أرجع خطأ; };
+}
+
 // Roots plus relocation edges define the generic liveness graph. Relocation
 // opcode semantics stay format/architecture-specific; reachability needs only
 // the already-resolved reference target.
@@ -117,7 +126,8 @@
             ليكن الحافة: حافة_إزاحة_ربط = (*الإزاحات)[فهرس_الحافة];
             ليكن المصدر_حي: متغير منطقي = خطأ;
             إذا ((الحافة.القسم.القيمة مثل طبيعي) < (الطول(*الأقسام) مثل طبيعي)) {
-                المصدر_حي := (*الأقسام)[الحافة.القسم.القيمة].حي;
+                المصدر_حي := (*الأقسام)[الحافة.القسم.القيمة].حي
+                    && !قسم_إلف_غير_محمل(&(*الأقسام)[الحافة.القسم.القيمة]);
             };
             إذا (المصدر_حي) {
                 ليكن تغير_الحافة: متغير منطقي;

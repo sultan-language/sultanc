@@ -7,6 +7,8 @@
 استورد sultanc_link.elf.relocatable;
 استورد sultanc_link.elf.reader;
 استورد sultanc_link.elf.target_policy;
+استورد sultanc_link.layout.section_model;
+استورد sultanc_link.symbols.reachability;
 استورد sultanc_link.symbols.symbol_table;
 استورد sultanc_link.symbols.symbol_model;
 استورد sultanc_link.symbols.resolution;
@@ -199,7 +201,9 @@
 }
 
 // By symbol position: whether a relocation other than R_*_NONE (type 0 on
-// every ELF machine) names the symbol.
+// every ELF machine) names the symbol, in a section the image keeps and loads:
+// what is dropped, or only describes the program, needs no definition
+// (lld/ELF/Relocations.cpp:1698, LLVM 20, scanRelocations).
 عرف رموز_إلف_مستعملة_في_الإزاحات(السياق: &سياق_ربط): متجه منطقي {
     ليكن الناتج: متغير متجه منطقي = [];
     ليكن ف: متغير طبيعي = 0;
@@ -209,7 +213,8 @@
     }
     ف := 0;
     طالما (ف < (الطول((*السياق).الإزاحات) مثل طبيعي)) {
-        إذا ((*السياق).الإزاحات[ف].رمز_صيغة != 0) {
+        إذا ((*السياق).الإزاحات[ف].رمز_صيغة != 0
+            && قسم_إلف_باق_محمل(السياق, (*السياق).الإزاحات[ف].القسم)) {
             طابق (*السياق).الإزاحات[ف].المرجع مع
             | مرجع_إزاحة_ربط.رمز(المعرف) -> {
                 ليكن الموضع: طبيعي = المعرف.القيمة مثل طبيعي;
@@ -220,6 +225,12 @@
         ف := ف + 1;
     }
     أرجع الناتج;
+}
+
+عرف قسم_إلف_باق_محمل(السياق: &سياق_ربط, المعرف: معرف_قسم_ربط): منطقي {
+    طابق ابحث_قسم_ربط_بالمعرف(السياق, المعرف) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(القسم) -> { أرجع (*القسم).حي && !قسم_إلف_غير_محمل(القسم); };
 }
 
 // The calls to __tls_get_addr that the rewrites of thread_local_relaxation.sn
