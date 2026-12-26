@@ -494,7 +494,7 @@
 }
 
 // The fix that imports المسار (a logical module path such as
-// `std.io.writer`) into the source of النطاق. Machine-applicable when it is
+// `std.io.write`) into the source of النطاق. Machine-applicable when it is
 // the only std module that declares the name, else maybe-incorrect.
 عام عرف أضف_إصلاح_استيراد_وحدة(
     التشخيص: &متغير تشخيص,

@@ -1330,7 +1330,7 @@
     أرجع الناتج;
 }
 
-// std.async's tokens: a suspended context's slot under this tag.
+// the async package's tokens: a suspended context's slot under this tag.
 عرف وسم_سياق_مهمة_مضيف(): ط64 { أرجع 0xC5A5000000000000; }
 
 // Pushes the first frame of a function on the running context (its

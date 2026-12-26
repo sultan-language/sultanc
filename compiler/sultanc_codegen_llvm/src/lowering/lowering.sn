@@ -44,6 +44,7 @@
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.msir.value;
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 استورد المكتبة.نصوص.أعداد;
 
 // هذا الملف هو المالك الوحيد لتحويل MSIR المتحقق إلى LLVM IR.
@@ -5744,7 +5745,7 @@
     أرجع اختياري.لا_شيء();
 }
 
-// std.async's task context switch (اسم_تبديل_سياق_المهام_أساسي) on System V
+// the async package's task context switch (اسم_تبديل_سياق_المهام_أساسي) on System V
 // x86_64 and AAPCS64: a naked function of fixed assembly, the same routine
 // and saved-frame layout as the native encoders. LLVM passes the closure
 // environment first, so the save address and the new stack are the second

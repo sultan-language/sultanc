@@ -2195,7 +2195,7 @@
         طابق (*البرنامج).الأنواع.الأنواع[الموضع] مع
         | نوع_مسير.بنية_مسماة(_, الأعضاء) -> { أرجع اختياري.موجود(الطول(الأعضاء) مثل طبيعي); }
         | نوع_مسير.بنية_حرفية(الأعضاء) -> { أرجع اختياري.موجود(الطول(الأعضاء) مثل طبيعي); }
-        // A record of core.simd: its lanes.
+        // A record of std.simd: its lanes.
         | نوع_مسير.متجه_آلي(العدد, _) -> { أرجع اختياري.موجود(العدد); }
         // A 128-bit integer split into its 64-bit words for the consumers
         // that need it (sultanc_msir_transform/src/scalar/expand_wide_integers.sn).

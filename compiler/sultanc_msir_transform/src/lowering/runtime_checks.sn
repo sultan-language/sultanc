@@ -1697,7 +1697,7 @@
 }
 
 // An executable's entry calls std's stack-overflow report first
-// (std/os/stack_overflow.sn ثبت_تقرير_فيض_المكدس: its signal handler and
+// (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn ثبت_تقرير_فيض_المكدس: its signal handler and
 // alternate stack), right after its module initializer (which gives std's
 // owned globals their values) and before its own body. The
 // entry's position when it was changed; none without an entry or a report

@@ -317,7 +317,7 @@
     ألحق_سطرا_وصفيا(الناتج, «dynamic_interfaces», اختياري.لا_شيء());
     ألحق_أعدادا_وصفية(الناتج, &(*البرنامج).طرق_الواجهات_الديناميكية);
     ألحق_بايتات_نص(الناتج, "\n");
-    // The records of core.simd, by symbol: each is a vector of its lanes
+    // The records of std.simd, by symbol: each is a vector of its lanes
     // (code_generation_types.sn), which the reader cannot tell otherwise.
     إذا ((الطول((*الأنواع).رموز_أنواع_الحزم) مثل طبيعي) > 0) {
         ليكن الحزم: متغير متجه طبيعي = [];

@@ -20,8 +20,8 @@
 استورد sultanc_errors.output.terminal;
 استورد sultanc_runtime.failure_identity;
 استورد sultanc_error_messages.ispeak;
-استورد المكتبة.بيئة.نظام;
-استورد المكتبة.دخ.اطبع;
+استورد المكتبة.نظام.بيئة;
+استورد المكتبة.دخ.دخ_قياسي.طباعة;
 
 عرف أضف_سبب_مفسر(التشخيص: &متغير تشخيص, السبب: سبب_تشخيص): فراغ {
     ليكن _أضيف: منطقي = أضف_سبب_تشخيص(التشخيص, السبب
@@ -448,10 +448,10 @@
 // ---- A stack overflow -----------------------------------------------------
 //
 // A program that runs out of the interpreter's call depth at run time stops
-// as an executable whose stack overflows does (std/os/stack_overflow.sn):
+// as an executable whose stack overflows does (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn):
 // the frame "the program stopped" and the words of a stack overflow, each on
 // its line, on standard error, in the language the program's own failure path
-// would choose (std.text.system_language: the first of SULTANC_LANG, LC_ALL,
+// would choose (std.env.system_language: the first of SULTANC_LANG, LC_ALL,
 // LC_MESSAGES and LANG that carries a language, else the language it was
 // compiled with), and the run ends with status 1. Compile-time work keeps its
 // diagnostic.

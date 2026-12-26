@@ -30,7 +30,7 @@
 
 // The step budget of one compile-time evaluation: --comptime-budget, or
 // $SULTANC_COMPTIME_BUDGET, which the CLI reads (المطلوبة > 0), else ten
-// million. A block can raise its own (std.meta.comptime_budget).
+// million. A block can raise its own (std.mem.type_info.comptime_budget).
 عرف ميزانية_وقت_الترجمة_افتراضية(): طبيعي { أرجع 10000000; }
 
 عام عرف ميزانية_وقت_الترجمة_الفعلية(المطلوبة: طبيعي): طبيعي {

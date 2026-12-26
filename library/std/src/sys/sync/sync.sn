@@ -1,0 +1,65 @@
+// Waiting on an address (docs/en/reference/concurrency.md, "Waiting and waking"): the one
+// blocking primitive std.sync's Mutex, Condvar, Once, RwLock and channels are
+// built on. A thread
+// sleeps while a 32-bit atomic cell holds an expected value, and another
+// thread wakes one or every sleeper on that cell. The check and the sleep are
+// one step in the kernel, so a wake that happens between a caller's load and
+// its wait is never lost.
+//
+// - Linux, Android: futex FUTEX_WAIT_PRIVATE / FUTEX_WAKE_PRIVATE.
+// - FreeBSD: _umtx_op UMTX_OP_WAIT_UINT_PRIVATE / UMTX_OP_WAKE_PRIVATE.
+// - macOS: __ulock_wait2 / __ulock_wake (UL_COMPARE_AND_WAIT).
+// - Windows: WaitOnAddress / WakeByAddressSingle / WakeByAddressAll.
+// - WASI and every other target run one thread: nothing can change the cell
+//   while the caller sleeps, so a wait returns at once (a timed wait reports
+//   the timeout) and a wake has no one to wake.
+//
+// A wait may return without a wake (a signal, a spurious wake-up); callers
+// re-check their condition in a loop, as with every futex. It answers خطأ
+// only when the timeout passed. The timeout is relative, in nanoseconds;
+// none waits without a deadline.
+
+module futex { ar: فيوتكس };
+
+عام استورد المكتبة.نظام.مزامنة.فيوتكس;
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+استورد الأساس.مزامنة.ذري;
+
+// One thread: a cell that holds the expected value can never change
+// while the caller waits, so waiting forever would be a deadlock. The
+// wait returns at once and reports a passed timeout when one was given.
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام عرف انتظر_عند_العنوان(الخلية: &ذرة_ط32, المتوقعة: ط32, المهلة_بالنانو: اختياري عدد): منطقي {
+    طابق المهلة_بالنانو مع
+    | اختياري.موجود(_) -> { أرجع احمل_ط32(الخلية, ترتيب_ذاكرة.تسلسلي()) != المتوقعة; }
+    | اختياري.لا_شيء -> { أرجع صواب; };
+}
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام عرف أيقظ_واحدا_عند_العنوان(الخلية: &ذرة_ط32): فراغ { }
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام عرف أيقظ_الكل_عند_العنوان(الخلية: &ذرة_ط32): فراغ { }
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام عرف هل_الانتظار_عند_العنوان_مدعوم(): منطقي { أرجع خطأ; }
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عرف انتظر_عند_خلية_المنصة(الخلية: &ط32, المتوقعة: ط32, المهلة_بالنانو: اختياري عدد): منطقي {
+    طابق المهلة_بالنانو مع
+    | اختياري.موجود(_) -> { أرجع *الخلية != المتوقعة; }
+    | اختياري.لا_شيء -> { أرجع صواب; };
+}
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «freebsd», نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عرف أيقظ_عند_خلية_المنصة(_الخلية: &ط32, _الكل: منطقي): فراغ { }
+
+// The same on a bare 32-bit cell (a scalar module variable used as a lock
+// word, which cannot be an atomic record): the caller changes the cell only
+// through the atomic intrinsics.
+عام عرف انتظر_عند_الخلية(الخلية: &ط32, المتوقعة: ط32, المهلة_بالنانو: اختياري عدد): منطقي {
+    أرجع انتظر_عند_خلية_المنصة(الخلية, المتوقعة, المهلة_بالنانو);
+}
+عام عرف أيقظ_واحدا_عند_الخلية(الخلية: &ط32): فراغ { أيقظ_عند_خلية_المنصة(الخلية, خطأ); }
+
+عام مرادف wait_on_address = انتظر_عند_العنوان;
+عام مرادف wake_by_address_single = أيقظ_واحدا_عند_العنوان;
+عام مرادف wake_by_address_all = أيقظ_الكل_عند_العنوان;
+عام مرادف wait_on_address_supported = هل_الانتظار_عند_العنوان_مدعوم;
+عام مرادف wait_on_cell = انتظر_عند_الخلية;
+عام مرادف wake_one_on_cell = أيقظ_واحدا_عند_الخلية;

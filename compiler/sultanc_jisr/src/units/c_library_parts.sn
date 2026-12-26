@@ -6,10 +6,11 @@
 // compiles the ones a C import names, as modules of the program, and the
 // import's external declarations bind to them (compiler/sultanc_msir_build/src/functions/code_generation_function.sn).
 // How they are built is <library>/libc/glibc/jisr.h.
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_target.spec.c_library;
 استورد sultanc_target.spec.target_model;

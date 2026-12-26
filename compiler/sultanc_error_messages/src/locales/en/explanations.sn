@@ -214,7 +214,7 @@
 عام عرف نص_شرح_مكتبة_إل_إل_في_إم_للهدف_مفقودة(): نص { أرجع «The output target needs its own libLLVM shared library. Supply a compatible target library.»; }
 عام عرف نص_شرح_رمز_إل_إل_في_إم_غير_محلول(): نص { أرجع «The selected libLLVM does not provide the required LLVM C API symbol.»; }
 عام عرف نص_شرح_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «Compile-time code rejected its input. Correct the issue described by the diagnostic.»; }
-عام عرف نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.debug.location `source_location` parameter that each call fills with its place.»; }
+عام عرف نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.panic.location `source_location` parameter that each call fills with its place.»; }
 عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`; it is no function value.»; }
 عام عرف نص_شرح_حجة_موقع_المستدعي_صريحة(): نص { أرجع «A call of a `@@track_caller` function passes every argument but the last: the compiler passes the place of the call there (inside another marked function, the location that function received).»; }
 عام عرف نص_شرح_سمة_تصريح_غير_مدعومة(): نص { أرجع «This declaration attribute is not supported by the current annotation processor.»; }
@@ -230,7 +230,7 @@
 عام عرف نص_شرح_نفاد_ذاكرة_المترجم(): نص { أرجع «The compiler ran out of memory. Free memory or compile a smaller program.»; }
 عام عرف نص_شرح_رمز_ربط_بنوع_غير_متطابق(): نص { أرجع «A symbol is defined as one kind, such as data, and used as another, such as a function. Make both agree.»; }
 عام عرف نص_شرح_رمز_خارجي_بتوقيعين(): نص { أرجع «One linker symbol's external declarations must agree: the same parameter and result types for a function, one type for data. Keep one extern and reach other shapes through ordinary functions.»; }
-عام عرف نص_شرح_معالج_انهيار_غير_صالح(): نص { أرجع «A program has at most one `@@panic_handler` besides std's. It takes the message (`text`) and never returns: every path ends in `exit`, `panic` or an endless loop.»; }
+عام عرف نص_شرح_معالج_انهيار_غير_صالح(): نص { أرجع «A program has at most one `@@panic_handler` besides std's. It takes what panicked (`&PanicInfo`) and never returns: every path ends in `exit`, `panic` or an endless loop.»; }
 عام عرف نص_شرح_مخصص_عام_غير_صالح(): نص { أرجع «Mark all three or none: `@@global_alloc` (size: W): W, `@@global_realloc` (address: W, size: W): W, `@@global_dealloc` (address: W): unit, W the pointer-width unsigned integer.»; }
 عام عرف نص_شرح_رمز_خارجي_غير_مدعوم(): نص { أرجع «The linker cannot bind this external symbol for the target. Provide it from a supported library.»; }
 عام عرف نص_شرح_إعادة_توطين_غير_مدعومة(): نص { أرجع «The output needs a relocation its object format cannot express. Try another backend or target.»; }

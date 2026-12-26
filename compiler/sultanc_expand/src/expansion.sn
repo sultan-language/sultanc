@@ -913,7 +913,7 @@
 // that names it (`اشتقاق`, after the declaration), an annotation that names it
 // (`وسم`, in place of the declaration), a call `name!(…)` (`نداء`, in place of
 // the call). It gives the generator the syntax there as text records (the
-// format of library/core/meta/syntax.sn) through المشغل, which runs it in
+// format of library/proc_macro/src/proc_macro.sn) through المشغل, which runs it in
 // the compile-time evaluator (sultanc_interface/src/analysis/semantic_pipeline.sn), and writes the
 // tokens it returns in place.
 
@@ -939,7 +939,7 @@
     اسم_المصدر: نص
 }
 
-// One token a generator returned: its kind (library/core/meta/syntax.sn,
+// One token a generator returned: its kind (library/proc_macro/src/proc_macro.sn,
 // صنف_اسم__ …), its text and its place. A place in the program being
 // compiled has its source raised by إزاحة_مصدر_مولد(); any other place is
 // the generator's own.
@@ -1701,7 +1701,7 @@
 // Quotes (docs/en/reference/macros.md, "Quotes")
 //
 // `quote { template }` is written where it stands as a match whose one arm
-// builds the tokens with the functions of library/core/meta/syntax.sn (its
+// builds the tokens with the functions of library/proc_macro/src/proc_macro.sn (its
 // comment shows the shape). Those names are looked up in that module (the
 // quote's expansion is hygienic, with it as its defining module); the
 // expressions `$x` and `$( … )` insert are the caller's own tokens.
@@ -2021,7 +2021,7 @@
 }
 
 // The expansion of the quote النداء: `(match 0 with | _ -> { … مقتبس__ })`.
-// Its names are looked up first in the module of library/core/meta/syntax.sn
+// Its names are looked up first in the module of library/proc_macro/src/proc_macro.sn
 // (وحدة_النحو).
 عرف وسع_اقتباسا(
     الخريطة: &خريطة_مصادر,
@@ -2335,7 +2335,7 @@
     الوحدة: طبيعي,
     الهدف: &اختياري واصف_هدف,
     الصحة: &متغير متجه مقطع_صحة,
-    // The module of library/core/meta/syntax.sn, when it is loaded (a quote
+    // The module of library/proc_macro/src/proc_macro.sn, when it is loaded (a quote
     // needs it), the generators the unit sees and what runs one.
     وحدة_النحو: اختياري طبيعي,
     المولدات: &متجه مولد_مرئي,

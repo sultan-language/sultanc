@@ -83,7 +83,7 @@
 }
 
 // `@@track_caller` / `@@يتتبع_المستدعي` marks a function whose last
-// parameter is a std.debug.location source location that each call fills
+// parameter is a std.panic.location source location that each call fills
 // with its own place: one built-in attribute,
 // no arguments. It leaves the declaration here and sets يتتبع_المستدعي; the
 // Type pass checks the signature and the calls (sultanc_typeck/src/semantic_pipeline.sn)
@@ -98,9 +98,9 @@
 
 // `@@panic_handler` / `@@معالج_الانهيار` marks the program's panic handler,
 // one built-in attribute, no arguments. The
-// function takes the message (نص) and never returns; core's إنهيار calls it
+// function takes what panicked (&معلومات_الانهيار) and never returns; core's إنهيار calls it
 // (sultanc_interface/src/msir/module_builder.sn, اربط_معالج_الانهيار_مسير). std's,
-// std.process.panic_handler, is bound by name; a program's own replaces it.
+// std.panicking, is bound by name; a program's own replaces it.
 عام عرف سمة_معالج_الانهيار(الأصل: &متجه ط8, السمة: &سمة_تصريح): منطقي {
     إذا (!(*السمة).عند_التعريف || (الطول((*السمة).المسار) مثل طبيعي) != 1
         || (الطول((*السمة).الحجج) مثل طبيعي) != 0) { أرجع خطأ; };
@@ -124,7 +124,7 @@
 
 // `@@global_alloc`, `@@global_realloc`, `@@global_dealloc` (`@@تخصيص_عام`,
 // `@@إعادة_تخصيص_عام`, `@@تحرير_عام`) mark the global allocator's three
-// entry points (library/core/memory/allocator.sn), the allocate, reallocate
+// entry points (library/core/src/alloc/layout.sn), the allocate, reallocate
 // and release functions generated code calls: one built-in attribute each, no arguments. The
 // result is the entry point (1, 2, 3), or 0. std's are std.os.
 // allocation_cache's; a program that marks its own replaces them.

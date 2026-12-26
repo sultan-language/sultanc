@@ -27,16 +27,6 @@ REQUIRED = (
     "PropList.txt",
     "SpecialCasing.txt",
     "CaseFolding.txt",
-    "CompositionExclusions.txt",
-    "DerivedNormalizationProps.txt",
-    "NormalizationTest.txt",
-    "auxiliary/GraphemeBreakProperty.txt",
-    "auxiliary/WordBreakProperty.txt",
-    "auxiliary/SentenceBreakProperty.txt",
-    "auxiliary/GraphemeBreakTest.txt",
-    "auxiliary/WordBreakTest.txt",
-    "auxiliary/SentenceBreakTest.txt",
-    "emoji/emoji-data.txt",
 )
 UCD_SCALAR = re.compile(rb"^[0-9A-F]{4,6}$")
 HEADER_VERSION = re.compile(rb"(?:\A|\n)#\s*\S+?-(\d+\.\d+\.\d+)\.txt\s*(?:\n|\r\n)")
@@ -87,7 +77,7 @@ def validated_data(path: str, raw: bytes, readme: bytes) -> bytes:
             if not content:
                 continue
             fields = [x.strip() for x in content.split(b";")]
-            if (len(fields) != 3 or not UCD_SCALAR.fullmatch(fields[0])
+            if (len(fields) != 4 or not UCD_SCALAR.fullmatch(fields[0])
                     or fields[1] not in (b"C", b"F", b"S", b"T")
                     or not fields[2] or any(not UCD_SCALAR.fullmatch(c) for c in fields[2].split())):
                 raise ValueError(f"CaseFolding.txt:{number}: invalid mapping")
@@ -97,7 +87,7 @@ def validated_data(path: str, raw: bytes, readme: bytes) -> bytes:
             if not content:
                 continue
             fields = [x.strip() for x in content.split(b";")]
-            if (len(fields) != 5 or not UCD_SCALAR.fullmatch(fields[0])
+            if (len(fields) not in (5, 6) or not UCD_SCALAR.fullmatch(fields[0])
                     or any(not all(UCD_SCALAR.fullmatch(c) for c in mapping.split())
                            for mapping in fields[1:4])):
                 raise ValueError(f"SpecialCasing.txt:{number}: invalid mapping")

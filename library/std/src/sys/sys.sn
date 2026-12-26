@@ -1,0 +1,22 @@
+module alloc { ar: تخصيص };
+module args { ar: وسائط };
+module backtrace { ar: أثر_المكدس };
+module env { ar: بيئة };
+module fd { ar: واصف };
+module fs { ar: ملفات };
+module helpers { ar: مساعدات };
+module io { ar: دخ };
+module net { ar: شبكة };
+module pal { ar: طبقة_المنصة };
+module path { ar: مسار };
+module paths { ar: مسارات };
+module pipe { ar: أنبوب };
+module process { ar: عمليات };
+module random { ar: عشوائية };
+module stdio { ar: دخ_قياسي };
+module sync { ar: مزامنة };
+module thread { ar: خيوط };
+module time { ar: وقت };
+
+عام استورد المكتبة.نظام.طبقة_المنصة;
+عام استورد المكتبة.نظام.مساعدات;

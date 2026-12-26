@@ -1,4 +1,4 @@
-استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نظام.بيئة;
 استورد المكتبة.نصوص.من_بايتات;
 
 // The host process environment an interpreted program starts with. On Unix
@@ -8,7 +8,7 @@
 // environment through its kernel32 externs, which the foreign-call bridge
 // runs), so this returns لا_شيء there.
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos»))
-استورد المكتبة.نظام_التشغيل.منصات.يونكس.بدء_العملية;
+استورد المكتبة.نظام.طبقة_المنصة.يونكس.بدء_العملية;
 
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos»))
 عام عرف بيئة_المضيف_لمفسر(): اختياري متجه متجه ط8 {
@@ -26,7 +26,7 @@
 // sees the language variables of the interpreter's environment
 // (SULTANC_LANG, LC_ALL, LC_MESSAGES, LANG) as `NAME=value` entries, so it
 // chooses the language of its runtime failures as a compiled one does
-// (std.process.failure).
+// (std.panicking.failure).
 عام عرف مدخلات_بيئة_مفسر(): متجه متجه ط8 {
     طابق بيئة_المضيف_لمفسر() مع
     | اختياري.موجود(البيئة) -> { أرجع البيئة; }

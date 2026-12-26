@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Writes library/std/intrinsics/intrinsics.sn: std.intrinsics (Arabic
+"""Writes library/core/src/intrinsics.sn: std.intrinsics (Arabic
 المكتبة.مضمنات), the safe compiler primitives SultanC offers instead of inline
 assembly (docs/en/reference/intrinsics.md). Each bit operation exists for
 every integer type of 8 to 64 bits; the hints, fences and the cycle counter
 once. Also writes the differential test of every bit operation at each
-type's boundaries, tests/{en,ar}/stdlib/intrinsics/bit_operations.sn, with
+type's boundaries, library/coretests/tests/{en,ar}/intrinsics/bit_operations.sn, with
 the expected values computed here independently of the compiler.
 
 Regenerate with: python3 tools/generate/generate_intrinsics.py
@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "library/std/intrinsics/intrinsics.sn"
-TEST_EN = ROOT / "tests/en/stdlib/intrinsics/bit_operations.sn"
-TEST_AR = ROOT / "tests/ar/stdlib/intrinsics/bit_operations.sn"
+OUTPUT = ROOT / "library/core/src/intrinsics.sn"
+TEST_EN = ROOT / "library/coretests/tests/en/intrinsics/bit_operations.sn"
+TEST_AR = ROOT / "library/coretests/tests/ar/intrinsics/bit_operations.sn"
 
 # (Arabic type, English suffix, bits, signed)
 TYPES = [
@@ -53,7 +53,6 @@ PRIMITIVES = [
 HEADER = """\
 // Arabic spellings of this folder's modules (docs/en/reference/modules-and-imports.md,
 // "Module spellings"): `استورد المكتبة....` names the same modules as `import std....`.
-module intrinsics { ar: مضمنات };
 
 // std.intrinsics: safe compiler primitives in place of inline assembly, which
 // SultanC does not have (docs/en/reference/intrinsics.md). Each one is a
@@ -183,11 +182,11 @@ def generate_test(arabic):
         w("// أهداف: arm64-darwin,x86_64-linux")
         w("// خروج: 42")
         w("// تفاضلي: نعم")
-        w("// نظير: tests/en/stdlib/intrinsics/bit_operations.sn")
+        w("// نظير: library/coretests/tests/en/intrinsics/bit_operations.sn")
         w("// عمليات البتات في المكتبة.مضمنات لكل نوع صحيح على حدوده: الأصفار البادئة")
         w("// والتابعة والآحاد (والعرض للصفر)، وقلب البايتات، والتدوير بمقادير عند العرض")
         w("// وفوقه وبعيدا عنه، مقارنة بقيم محسوبة باستقلال (tools/generate/generate_intrinsics.py).")
-        w("استورد المكتبة.مضمنات.مضمنات;")
+        w("استورد المكتبة.مضمنات;")
         w("")
         w("عرف الرئيسية(): عدد {")
         w("    ليكن الإخفاقات: متغير عدد = 0;")
@@ -197,12 +196,12 @@ def generate_test(arabic):
         w("// أهداف: arm64-darwin,x86_64-linux")
         w("// خروج: 42")
         w("// تفاضلي: نعم")
-        w("// نظير: tests/ar/stdlib/intrinsics/bit_operations.sn")
+        w("// نظير: library/coretests/tests/ar/intrinsics/bit_operations.sn")
         w("// std.intrinsics bit operations for every integer type at its boundaries:")
         w("// leading and trailing zeros and one bits (the width for zero), byte swaps,")
         w("// and rotations by amounts at, above and far beyond the width, against")
         w("// values computed independently (tools/generate/generate_intrinsics.py).")
-        w("import std.intrinsics.intrinsics;")
+        w("import std.intrinsics;")
         w("")
         w("def main(): int {")
         w("    let failures: mutable int = 0;")

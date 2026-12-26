@@ -22,7 +22,7 @@
 استورد sultanc_middle.types.language_traits;
 استورد sultanc_ast.for_in;
 استورد sultanc_lexer.scan.identifiers;
-استورد المكتبة.ترميز.يوتيف8;
+استورد المكتبة.شرائح_نصية.تحقق;
 استورد sultanc_resolve.suggestions;
 استورد المكتبة.نصوص.من_بايتات;
 
@@ -356,9 +356,9 @@
     ليكن ت: نوع_تركيبي = *النوع;
     طابق ت مع
     | نوع_تركيبي.مسمى(_س, الاسم, الحجج, _) -> {
-        // `simd<f32, 4>`: core.simd's record for its shape, found as a
+        // `simd<f32, 4>`: std.simd's record for its shape, found as a
         // language item; unbound (an unknown name, SULTANC-TYPE-SIMD-SHAPE)
-        // for an unsupported shape or without core.simd loaded.
+        // for an unsupported shape or without std.simd loaded.
         إذا (الاسم.الصنف == صنف_اسم_تركيبي.حزمة()) {
             طابق شكل_حزمة_مكتوب(&(*المصدر).المحتوى, الاسم.النطاق.البداية.البايت مثل طبيعي, الاسم.النطاق.النهاية.البايت مثل طبيعي) مع
             | اختياري.موجود(الشكل) -> {

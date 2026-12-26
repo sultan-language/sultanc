@@ -1,4 +1,4 @@
-استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نظام.بيئة;
 استورد المكتبة.ملفات.بيانات_وصفية;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد المكتبة.ملفات.كتابة_بايتات;
@@ -11,7 +11,7 @@
 استورد sultanc_link.linker;
 استورد sultanc_target.symbols.dynamic_link_query_context;
 استورد sultanc_interface.packages.library_search;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.مسار;
 
 // System linking for ELF executables SultanC's own ELF linker does not lay
 // out (sultanc_link/src/elf/target_policy.sn يستخدم_رابط_إلف_خارجي). The program object

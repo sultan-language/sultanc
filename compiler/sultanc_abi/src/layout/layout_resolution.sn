@@ -344,7 +344,7 @@
             };
             ف := ف + 1;
         }
-        // A record of core.simd is a vector of its lanes: aligned to its size
+        // A record of std.simd is a vector of its lanes: aligned to its size
         // when that is a power of two (16 for the
         // 128-bit shapes), so its loads and stores are aligned vector moves.
         إذا (هل_نوع_حزمة(الأنواع, النوع)) {

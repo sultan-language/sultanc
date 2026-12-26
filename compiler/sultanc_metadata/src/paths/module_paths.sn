@@ -1,6 +1,6 @@
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.بايتات.مقارنة;
-استورد المكتبة.بايتات.نطاق;
+استورد المكتبة.شرائح.مقارنة;
+استورد المكتبة.شرائح;
 // Logical module paths are language-level identities. They never contain a
 // filesystem-root bit and are never derived from a physical source location.
 @@اشتق(استنساخ)
@@ -199,7 +199,7 @@
 }
 
 // The import reference a dotted module spelling names, exactly as the named
-// import `import std.text.compare;` produces it. A path spelling (with `/` or
+// import `import std.str.traits;` produces it. A path spelling (with `/` or
 // `\`), an empty segment (`a..b`, `.a`, `a.`) or an empty spelling is none.
 عام عرف مرجع_استيراد_من_تهجئة_منقوطة(التهجئة: &نص): اختياري متجه ط8 {
     ليكن الأصل: نص = *التهجئة;

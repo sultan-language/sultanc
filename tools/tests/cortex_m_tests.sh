@@ -9,7 +9,7 @@
 #   link    the object, which carries the vector table and reset handler the
 #           compiler emits for a Cortex-M program, is linked by an explicit
 #           `ld.lld -T` with the board's linker script and semihosting.ld
-#           (library/std/os/platform/none/arm/cortex_m). SultanC's own ELF
+#           (library/std/src/sys/pal/none/arm/cortex_m). SultanC's own ELF
 #           linker does not link these targets yet, so this step is visible
 #           and external;
 #   run     under qemu-system-arm with semihosting, on every board of the
@@ -27,7 +27,7 @@
 set -u
 SC=${SC:-./build/sultanc}
 OUT=${OUT:-build/cortex-m-tests}
-SUPPORT=library/std/os/platform/none/arm/cortex_m
+SUPPORT=library/std/src/sys/pal/none/arm/cortex_m
 rm -rf "$OUT"; mkdir -p "$OUT"
 only=" $* "
 

@@ -1,0 +1,37 @@
+استورد المكتبة.مزامنة.قفل_مرة;
+
+// A value made on first use (LazyLock): a once cell and the function that
+// makes its value. The first thread to read it runs الصانع, under the cell's
+// Once; racing readers wait for that value, and every later read is one
+// acquire load.
+عام بنية خلية_كسولة<ق> {
+    الخلية: خلية_مرة<ق>,
+    الصانع: دالة(): ق + إرسال
+}
+عام مرادف lazy_lock = خلية_كسولة;
+
+// The maker runs on whichever thread reads first, so it must be safe to
+// send; the value is shared like a once cell's.
+خطر نفذ<ق: إرسال> إرسال لكل خلية_كسولة<ق> { }
+خطر نفذ<ق: إرسال + تزامن> تزامن لكل خلية_كسولة<ق> { }
+خطر نفذ<ق: مستقل> مستقل لكل خلية_كسولة<ق> { }
+
+// A lazy value that الصانع makes on first read.
+عام عرف أنشئ_خلية_كسولة<ق>(الصانع: دالة(): ق + إرسال): خلية_كسولة<ق> {
+    ليكن الناتج: خلية_كسولة<ق> = { الخلية: أنشئ_خلية_مرة(), الصانع: الصانع };
+    أرجع الناتج;
+}
+عام مرادف lazy_lock_new = أنشئ_خلية_كسولة;
+
+// The value, made now if no thread has made it yet.
+عام عرف اقرأ_خلية_كسولة<ق>(الكسولة: &خلية_كسولة<ق>): &ق {
+    ليكن الصانع: دالة(): ق + إرسال = (*الكسولة).الصانع;
+    أرجع اقرأ_أو_هيئ_خلية_مرة(&(*الكسولة).الخلية, الصانع);
+}
+عام مرادف lazy_lock_force = اقرأ_خلية_كسولة;
+
+// The value if it has been made, without making it.
+عام عرف اقرأ_خلية_كسولة_إن_صنعت<ق>(الكسولة: &خلية_كسولة<ق>): اختياري &ق {
+    أرجع اقرأ_خلية_مرة(&(*الكسولة).الخلية);
+}
+عام مرادف lazy_lock_get = اقرأ_خلية_كسولة_إن_صنعت;

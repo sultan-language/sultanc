@@ -2,16 +2,17 @@
 """Which functions of the standard library's core and alloc need the heap, exactly.
 
 A function needs the heap when its compiled code reaches the allocator's
-entry points (the canonical allocator interface, library/core/memory/
-allocator.sn): it allocates, grows a vector, or drops an owned value (a
+entry points (the canonical allocator interface, library/core/src/alloc/
+layout.sn): it allocates, grows a vector, or drops an owned value (a
 drop frees). Core, in Rust's sense, is the code that needs neither the heap
 nor the OS; alloc is the code that needs the heap only.
 
 The answer comes from the compiler, not from reading the source: each module
 is compiled on its own to LLVM IR at -O0 (no inlining), and the call graph is
 walked from every function the module defines, through the debug info that
-names each function's source file. A function reaches the OS when it reaches
-an external function other than an LLVM intrinsic, or code under std/os
+names each function's source file. A panic ends a path: which handler runs is
+the program's choice. A function reaches the OS when it reaches
+an external function other than an LLVM intrinsic, or code under std.sys
 other than the allocator.
 
 Needs a compiler built with the LLVM backend (./build.sh --enable-llvm).
@@ -21,7 +22,7 @@ Needs a compiler built with the LLVM backend (./build.sh --enable-llvm).
 With no modules, every module of library/core and library/alloc is audited,
 and a function of library/core that needs the heap is an error (exit 1):
 core is the code that runs without an allocator. Name modules as
-LIBRARY:a.b (core:text.compare) or a.b (looked up in core, alloc, std).
+LIBRARY:a.b (core:str.traits) or a.b (looked up in core, alloc, std).
 """
 from __future__ import annotations
 
@@ -36,24 +37,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = ROOT / "library"
-ALLOCATOR_FILES = ("os/allocation.sn", "os/allocation_cache.sn")
+# What a failed check or a panic runs: the program's panic handler, which core
+# only calls (rustc's library/core/src/panicking.rs:60-80 @1.100.1, whose
+# panic_impl is defined by another crate). A path ends there.
+PANIC_FILES = re.compile(r"/std/src/panicking/.*\.sn$")
+ALLOCATOR_FILES = re.compile(r"/std/src/(alloc/alloc|sys/alloc/.*)\.sn$")
 
 
 def library_modules(library: str) -> list[str]:
     """LIBRARY:a.b for every module file of library/LIBRARY (root files with
     nothing but spellings are skipped)."""
     found = []
-    base = LIBRARY / library
+    base = LIBRARY / library / "src"
     for path in sorted(base.rglob("*.sn")):
         rel = path.relative_to(base).with_suffix("")
         parts = rel.parts
         is_root = (len(parts) == 1 and parts[0] == library) or (len(parts) >= 2 and parts[-1] == parts[-2])
         if is_root:
             code = [line for line in path.read_text(encoding="utf-8").splitlines()
-                    if line.strip() and not line.lstrip().startswith(("//", "module ", "وحدة "))]
+                    if line.strip() and not line.lstrip().startswith(("//", "@@", "module ", "public import ", "عام استورد "))]
             if not code:
                 continue
-        found.append(f"{library}:{'.'.join(parts)}")
+        found.append(f"{library}:{'.'.join(parts[:-1] if is_root and len(parts) > 1 else parts)}")
     return found
 
 
@@ -61,12 +66,19 @@ def module_file(module: str) -> tuple[str, str]:
     """The library and the module's file path below it."""
     if ":" in module:
         library, name = module.split(":", 1)
-        return library, name.replace(".", "/") + ".sn"
-    name = module.replace(".", "/") + ".sn"
+        return library, file_of(library, name)
     for library in ("core", "alloc", "std"):
-        if (LIBRARY / library / name).is_file():
-            return library, name
-    return "std", name
+        if (LIBRARY / library / file_of(library, module)).is_file():
+            return library, file_of(library, module)
+    return "std", file_of("std", module)
+
+
+def file_of(library: str, name: str) -> str:
+    """The file of module a.b below library/LIBRARY: src/a/b.sn, or src/a/b/b.sn for a folder."""
+    path = "src/" + name.replace(".", "/")
+    if (LIBRARY / library / path).is_dir():
+        return f"{path}/{path.rsplit('/', 1)[1]}.sn"
+    return path + ".sn"
 
 
 def decode(name: str) -> str:
@@ -100,12 +112,12 @@ def analyse(ir: str, module_file: str) -> list[dict]:
         return functions.get(symbol, ("", ""))[1].replace("\\", "/")
 
     def is_allocator(symbol: str) -> bool:
-        return source(symbol).endswith(ALLOCATOR_FILES)
+        return ALLOCATOR_FILES.search(source(symbol)) is not None
 
     def is_os(symbol: str) -> bool:
         if symbol in externals:
             return not symbol.startswith("llvm.")
-        return "/os/" in source(symbol) and not is_allocator(symbol)
+        return "/std/src/sys/" in source(symbol) and not is_allocator(symbol)
 
     def path_to(start: str, goal) -> list[str]:
         queue = collections.deque([(start, [start])])
@@ -114,6 +126,8 @@ def analyse(ir: str, module_file: str) -> list[dict]:
             symbol, path = queue.popleft()
             if symbol != start and goal(symbol):
                 return path
+            if symbol != start and PANIC_FILES.search(source(symbol)):
+                continue
             for callee in calls.get(symbol, ()):
                 if callee not in seen:
                     seen.add(callee)
@@ -164,7 +178,7 @@ def main() -> int:
                 [args.compiler, "--lang", "en", "-O0", "--emit=llvm-ir", "--target", "x86_64-linux",
                  str(Path("library") / library / relative), "-o", str(out)],
                 cwd=ROOT, capture_output=True, text=True, timeout=600)
-            key = f"{library}:{relative[:-3].replace('/', '.')}"
+            key = module if ":" in module else f"{library}:{module}"
             if run.returncode != 0:
                 report[key] = {"error": (run.stderr or run.stdout)[:400]}
                 continue

@@ -1,0 +1,20 @@
+[package]
+name = "std"
+version = "0.1.2"
+description = "The SultanC standard library"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "المكتبة"
+
+[dependencies]
+alloc = { path = "../alloc" }
+core = { path = "../core" }
+backtrace = { path = "../backtrace" }
+core_simd = { path = "../portable-simd/crates/core_simd" }
+hashbrown = "0.1.2"
+libm = { path = "../compiler-builtins/libm" }
+
+[lib]
+path = "src/std.sn"

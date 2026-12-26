@@ -1,0 +1,43 @@
+// Decimal integer parsing on borrowed text: no heap, so core. The formatting,
+// which builds text, is alloc's (alloc.num), which re-exports these at
+// the same path.
+
+عام تعداد خطأ_تحليل_عدد {
+    نص_فارغ,
+    إشارة_بلا_أرقام,
+    رقم_غير_صالح بنوع طبيعي,
+    تجاوز,
+    سالب_لطبيعي,
+}
+
+عام مرادف integer_parse_error = خطأ_تحليل_عدد;
+عام مرادف integer_parse_error.empty_text = خطأ_تحليل_عدد.نص_فارغ;
+عام مرادف integer_parse_error.sign_without_digits = خطأ_تحليل_عدد.إشارة_بلا_أرقام;
+عام مرادف integer_parse_error.invalid_digit = خطأ_تحليل_عدد.رقم_غير_صالح;
+عام مرادف integer_parse_error.overflow = خطأ_تحليل_عدد.تجاوز;
+عام مرادف integer_parse_error.negative_unsigned = خطأ_تحليل_عدد.سالب_لطبيعي;
+عام مرادف خطأ_تحليل_عدد.سالب_لغير_موقع = خطأ_تحليل_عدد.سالب_لطبيعي;
+
+// Integer parsing in radix 2..36 on borrowed text: no heap, so core. The
+// formatting, which builds text, is alloc's (alloc.num), which re-exports
+// these at the same path.
+
+عام تعداد خطأ_قاعدة_عدد {
+    قاعدة_غير_صالحة,
+    نص_فارغ,
+    إشارة_بلا_أرقام,
+    رقم_غير_صالح بنوع طبيعي,
+    رقم_خارج_القاعدة بنوع طبيعي,
+    تجاوز,
+    سالب_لطبيعي,
+}
+
+عام مرادف radix_error = خطأ_قاعدة_عدد;
+عام مرادف radix_error.invalid_radix = خطأ_قاعدة_عدد.قاعدة_غير_صالحة;
+عام مرادف radix_error.empty_text = خطأ_قاعدة_عدد.نص_فارغ;
+عام مرادف radix_error.sign_without_digits = خطأ_قاعدة_عدد.إشارة_بلا_أرقام;
+عام مرادف radix_error.invalid_digit = خطأ_قاعدة_عدد.رقم_غير_صالح;
+عام مرادف radix_error.digit_out_of_radix = خطأ_قاعدة_عدد.رقم_خارج_القاعدة;
+عام مرادف radix_error.overflow = خطأ_قاعدة_عدد.تجاوز;
+عام مرادف radix_error.negative_unsigned = خطأ_قاعدة_عدد.سالب_لطبيعي;
+عام مرادف خطأ_قاعدة_عدد.سالب_لغير_موقع = خطأ_قاعدة_عدد.سالب_لطبيعي;

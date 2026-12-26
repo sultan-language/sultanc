@@ -62,7 +62,7 @@
 }
 
 // Calls one of the program's std allocation providers (std
-// os/allocation.sn). Its record is the canonical declaration: a hidden
+// sys/alloc). Its record is the canonical declaration: a hidden
 // closure-environment pointer (null here) then pointer-width integer operands,
 // a pointer-width integer result for allocate/reallocate. Pointers cross the
 // call as those integers; any other shape fails closed.

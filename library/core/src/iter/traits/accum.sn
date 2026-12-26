@@ -1,0 +1,19 @@
+// The item types `sum` adds: the integer and float types, for each of which
+// std implements it (its zero is that type's `0`, written `0 as T`).
+عام سمة مجموع { }
+عام مرادف Sum = مجموع;
+
+// ---- Sum: the number types, and their zero ----
+
+نفذ مجموع لكل عدد { }
+نفذ مجموع لكل طبيعي { }
+نفذ مجموع لكل ص8 { }
+نفذ مجموع لكل ص16 { }
+نفذ مجموع لكل ص32 { }
+نفذ مجموع لكل ص64 { }
+نفذ مجموع لكل ط8 { }
+نفذ مجموع لكل ط16 { }
+نفذ مجموع لكل ط32 { }
+نفذ مجموع لكل ط64 { }
+نفذ مجموع لكل ع32 { }
+نفذ مجموع لكل ع64 { }

@@ -34,7 +34,7 @@
 // function's own parameter types. Declaring d's function parameter `comptime`
 // makes every application a compile-time specialization of d with a direct
 // function value (sultanc_const_eval), where d may also validate its
-// compile-time arguments (comptime blocks, std.meta.reflect, compile_error).
+// compile-time arguments (comptime blocks, std.mem.type_info, compile_error).
 //
 // The expansion is source text: the wrappers are generated as SultanC text
 // appended after the unit's own text in the source map and parsed by the

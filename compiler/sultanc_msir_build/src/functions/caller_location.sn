@@ -20,7 +20,7 @@
 
 // `@@track_caller` (`@@يتتبع_المستدعي`, docs/en/book/ch11-01-writing-tests.md): a
 // marked function reports its caller's place. A marked function's last parameter is a
-// std.debug.location `موقع_مصدر`: { a reference to the file's path, the
+// std.panic.location `موقع_مصدر`: { a reference to the file's path, the
 // line, the column }, a plain record. The Type pass gives every use of the
 // function its Type without that parameter (sultanc_typeck/src/semantic_pipeline.sn,
 // نوع_رمز_لتعبير_داخلي), so a call passes every other argument and lowering

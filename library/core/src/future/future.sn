@@ -1,0 +1,46 @@
+// Values that come later (core/src/future @834b3b6309a8): the trait `Future`,
+// what it is made from, and the simplest futures. This file is the folder's
+// root file too: the Arabic spellings of its modules
+// (docs/en/reference/modules-and-imports.md, "Module spellings").
+//
+// A future does nothing until it is polled. `poll` answers its value, or that
+// it is pending once it has kept a waker of the task that polled it
+// (core.task.wake), which it wakes when a further poll may go on.
+//
+// `poll` takes `&mutable Self` where the reference design takes a pinned one:
+// pinning is for values that hold addresses into themselves
+// (core/src/pin.rs, "Address-sensitive values"), and no SultanC value does,
+// since its lifetimes reject a borrow of a value kept inside that value.
+// There every type is `Unpin`, for which the two are the same.
+
+module into_future { ar: إلى_مستقبل };
+module pending { ar: معلق };
+module poll_fn { ar: من_دالة };
+module ready { ar: جاهز };
+
+عام استورد الأساس.مستقبل.إلى_مستقبل;
+عام استورد الأساس.مستقبل.جاهز;
+عام استورد الأساس.مستقبل.معلق;
+عام استورد الأساس.مستقبل.من_دالة;
+استورد الأساس.مهام.إيقاظ;
+استورد الأساس.مهام.استطلاع;
+
+عام سمة قيمة_مستقبلية {
+    نوع الناتج;
+    عرف استطلع مرادف poll(هذا: &متغير الذات, السياق: &متغير سياق_مهمة): نتيجة_استطلاع<الذات.الناتج>;
+}
+عام مرادف Future = قيمة_مستقبلية;
+
+// A writable reference to a future and a writable box of one poll it.
+نفذ<م: قيمة_مستقبلية> قيمة_مستقبلية لكل &متغير م {
+    نوع الناتج = م.الناتج;
+    عرف استطلع(هذا: &متغير الذات, السياق: &متغير سياق_مهمة): نتيجة_استطلاع<م.الناتج> {
+        أرجع قيمة_مستقبلية.استطلع(&متغير *(*هذا), السياق);
+    }
+}
+نفذ<م: قيمة_مستقبلية> قيمة_مستقبلية لكل صندوق متغير م {
+    نوع الناتج = م.الناتج;
+    عرف استطلع(هذا: &متغير الذات, السياق: &متغير سياق_مهمة): نتيجة_استطلاع<م.الناتج> {
+        أرجع قيمة_مستقبلية.استطلع(&متغير *(*هذا), السياق);
+    }
+}

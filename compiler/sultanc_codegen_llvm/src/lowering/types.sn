@@ -140,7 +140,7 @@
 // (sultanc_middle/src/msir/type.sn): iN, float, double, ptr, an
 // identified structure `%tN` for a record, a literal structure for a tuple
 // and a header, `[N x iA]` for an enum, `<N x T>` for a record of
-// core.simd; none for a type with no size.
+// std.simd; none for a type with no size.
 عام عرف نوع_إل_إل_في_إم_لنوع_مسير(
     الحالة: &متغير حالة_مزود_إل_إل_في_إم,
     الحقائق: &سياق_استعلام_اختيار_خلفية,

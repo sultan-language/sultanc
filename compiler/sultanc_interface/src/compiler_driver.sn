@@ -10,8 +10,8 @@
 استورد sultanc_jisr.translate.translate;
 استورد sultanc_jisr.units.system_headers;
 استورد sultanc_interface.session.program_failure_text;
-استورد المكتبة.ملفات.مسار;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.مسار;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد sultanc_span.cancellation;
 استورد sultanc_interface.analysis.semantic_pipeline;
 استورد sultanc_metadata.locator.logical_environment;
@@ -75,7 +75,7 @@
 استورد sultanc_codegen_llvm.llvm_codegen;
 استورد sultanc_interface.session.compile_cache;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.بحث;
+استورد المكتبة.شرائح_نصية;
 استورد المكتبة.نصوص.أعداد;
 استورد sultanc_link.input.input_kind;
 استورد sultanc_link.macho.text_stub;
@@ -90,7 +90,7 @@
 استورد sultanc_link.diagnostic_translation;
 استورد sultanc_target.layout.layout_model;
 استورد sultanc_interpreter.execution.host_requirements;
-استورد المكتبة.نظام_التشغيل.تخصيص;
+استورد المكتبة.نظام.تخصيص.كومة;
 استورد sultanc_interpreter.interpreter;
 استورد sultanc_interpreter.runtime_failures;
 استورد sultanc_interpreter.diagnostic_translation;
@@ -102,8 +102,8 @@
 استورد sultanc_test_harness.harness;
 استورد sultanc_test_harness.validation;
 استورد sultanc_test_harness.selection;
-استورد std.io.println;
-استورد std.fs.read_file;
+import std.io.stdio.println;
+import std.fs.read_file;
 استورد sultanc_interface.msir.msir_parser;
 استورد sultanc_middle.types.type_registry;
 استورد sultanc_middle.msir.instruction_builder;
@@ -823,7 +823,7 @@
         | اختياري.موجود(المفتاح) -> { ألحق(الناتج, المفتاح); }
         | اختياري.لا_شيء -> { };
     };
-    // `sultanc test`: std.testing.harness, the runtime of the synthesized
+    // `sultanc test`: test, the runtime of the synthesized
     // entry (sultanc_test_harness/src/harness.sn), joins the program the same way.
     إذا (طلب_اختبار_مترجم(الطلب)) {
         ليكن مسار_الاختبار: نص = «test/test.sn»;
@@ -1637,7 +1637,7 @@
     //      glue), so nothing below receives unchecked or unfinalized MSIR;
     //   1. `sultanc test`'s harness becomes the entry;
     //   2. the target's facts in run-time code are folded in every function
-    //      (target_folding.sn): the type facts of std.meta.reflect, and the
+    //      (target_folding.sn): the type facts of std.mem.type_info, and the
     //      compile_error and comptime_budget calls removed (the compile-time
     //      work itself was the type checker's, so the lowered program holds
     //      its constants and the instances of functions with compile-time

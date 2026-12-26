@@ -201,6 +201,31 @@ def tracked(root, paths):
     return files
 
 
+def ship_library(root, directory):
+    """library/ with the packages it takes from the registry in library/vendor/,
+    and a package graph that names them there."""
+    for path in tracked(root, ["library"]):
+        install(os.path.join(root, path), os.path.join(directory, path), 0o644)
+    import tomllib
+    source = os.path.join(root, "library")
+    with open(os.path.join(source, "package-graph.toml"), encoding="utf-8") as f:
+        graph = f.read()
+    for package in tomllib.loads(graph)["package"]:
+        sources = package["source_root"]
+        if not sources.startswith("../"):
+            continue
+        fetched, vendored = os.path.dirname(sources), "vendor/" + package["id"]
+        for folder, folders, names in os.walk(os.path.join(source, fetched)):
+            folders[:] = [n for n in folders if n not in (".git", ".github", "tests", "build")]
+            for name in names:
+                path = os.path.join(folder, name)
+                install(path, os.path.join(directory, "library", vendored,
+                                           os.path.relpath(path, os.path.join(source, fetched))), 0o644)
+        graph = graph.replace(f'"{sources}"', f'"{vendored}/{os.path.basename(sources)}"')
+    with open(os.path.join(directory, "library", "package-graph.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(graph)
+
+
 def install(source, destination, mode):
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     shutil.copyfile(source, destination)
@@ -536,8 +561,7 @@ def cmd_package(args):
             raise Failure(f"no {source}: {binary} was not built")
         install(found, os.path.join(directory, "bin", binary + exe), 0o755)
     shipped = ship_llvm(root, directory, windows) if args.llvm else ""
-    for path in tracked(root, ["library"]):
-        install(os.path.join(root, path), os.path.join(directory, path), 0o644)
+    ship_library(root, directory)
     for path in ("LICENSE", "README.md"):
         install(os.path.join(root, path), os.path.join(directory, path), 0o644)
     archive_name = name + (".zip" if windows else ".tar.gz")

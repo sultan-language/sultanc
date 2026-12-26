@@ -132,7 +132,7 @@ SEED_CHECK_HOST = "linux-x86_64"
 # if-conversion, self tail calls, box removal, inline and cold, repr,
 # thread-local values).
 LLVM_TESTS = ["language"]
-LLVM_SMOKE = ["language/optimization", "language/layout", "stdlib/thread_local"]
+LLVM_SMOKE = ["language/optimization", "language/layout", "library/std/thread_local"]
 
 # Paths that are documentation only.
 DOCS = re.compile(r"^(docs/|LICENSE$)|\.md$")
@@ -163,7 +163,8 @@ PR_PIPELINES = ["native-linux-x86_64"]
 # --- Test modules ------------------------------------------------------------
 # The test modules are the folders of tests/en and tests/ar (the same folder
 # in both languages is one module; tests/ar/abi, which has no English twin,
-# goes with codegen), and `runner`, the runner's own suites. Every pipeline
+# goes with codegen), `library`, the tests of the library packages (each in
+# its own tests/en and tests/ar), and `runner`, the runner's own suites. Every pipeline
 # runs each module twice, once compiled and once interpreted
 # (SULTANC_TEST_MODE), the same modules on every host and route; the runner's
 # suites and the iSpeak suite run compiled only.
@@ -181,7 +182,7 @@ TEST_MODULES = [
     ("object", ["object"]),
     ("programs", ["programs"]),
     ("runtime", ["runtime"]),
-    ("stdlib", ["stdlib"]),
+    ("library", ["library"]),
     ("stress", ["stress"]),
     ("target", ["target"]),
     ("torture", ["torture"]),
@@ -214,7 +215,7 @@ PLATFORM_MODULES = ["codegen", "object", "target", "runtime", "debugger"]
 
 # On macOS the small modules (each under ten minutes there in a nightly run)
 # run a few to a job, so the host needs fewer of its five runners; the big
-# ones (compiler, stdlib, language, ispeak) keep a job each.
+# ones (compiler, library, language, ispeak) keep a job each.
 MACOS_GROUPS = [
     PLATFORM_MODULES,
     ["msir", "stress", "torture", "generated", "programs"],
@@ -238,18 +239,18 @@ TEST_TRIGGERS = [
     # the change check them; the tests run in the next full run.
     (re.compile(r"^\.github/"), []),
     (re.compile(r"^(tests/runner|tools/tests|tools/build|bootstrap-wasm|bootstrap)/|^build\.sh$"
-                r"|^compiler/sultanc/|^compiler/sultanc_span/|^library/core/"), ALL),
+                r"|^compiler/sultanc/|^compiler/sultanc_span/|^library/core/|^library/Supax\."), ALL),
     # The interpreter runs programs under `sultanc run` only: every module,
     # in the Interpreter root.
     (re.compile(r"^compiler/sultanc_interpreter/"), ALL, INTERP),
-    (re.compile(r"^compiler/sultanc_const_eval/"), ["language", "stdlib", "compiler", "diagnostics"]),
+    (re.compile(r"^compiler/sultanc_const_eval/"), ["language", "library", "compiler", "diagnostics"]),
     (re.compile(r"^compiler/sultanc_ide/"), ["compiler"]),
     (re.compile(r"^compiler/sultanc_(lexer|parse|ast)/"),
      ["frontend", "language", "diagnostics", "compiler", "format"]),
     (re.compile(r"^compiler/sultanc_trait_selection/src/memory/"), ["language", "diagnostics"]),
     (re.compile(r"^compiler/sultanc_(attr_parsing|expand|resolve|metadata|trait_selection|pattern_analysis"
                 r"|typeck|lint)/|^compiler/sultanc_middle/src/(names|types|patterns|const_values)/"),
-     ["frontend", "language", "compiler", "diagnostics", "stdlib", "format"]),
+     ["frontend", "language", "compiler", "diagnostics", "library", "format"]),
     (re.compile(r"^compiler/sultanc_format/"), ["format", "compiler"]),
     (re.compile(r"^compiler/sultanc_(errors|error_codes|error_messages)/"), ["diagnostics", "compiler", "ispeak"]),
     (re.compile(r"^compiler/sultanc_ssf/"), ["language", "msir", "runtime"]),
@@ -263,22 +264,30 @@ TEST_TRIGGERS = [
     (re.compile(r"^compiler/sultanc_(codegen_ssa|codegen_llvm|target|link)/"),
      ["codegen", "object", "target", "runtime", "debugger", "compiler"], COMPILED),
     (re.compile(r"^compiler/sultanc_jisr/"), ["compiler", "runtime"]),
-    (re.compile(r"^compiler/sultanc_runtime/"), ["runtime", "stdlib", "language"]),
+    (re.compile(r"^compiler/sultanc_runtime/"), ["runtime", "library", "language"]),
     (re.compile(r"^compiler/sultanc_test_harness/|^compiler/sultanc_driver/src/version\.sn$"), ["runner"]),
     (re.compile(r"^compiler/sultanc_interface/src/analysis/"),
-     ["frontend", "language", "compiler", "diagnostics", "stdlib", "format"]),
+     ["frontend", "language", "compiler", "diagnostics", "library", "format"]),
     (re.compile(r"^compiler/sultanc_(driver|interface)/"),
      ["runtime", "compiler", "diagnostics", "programs", "target", "runner"]),
-    (re.compile(r"^library/std/os/"), ["stdlib", "runtime", "compiler"]),
-    (re.compile(r"^library/std/(thread|sync|async)/"), ["stdlib", "language", "runtime"]),
-    (re.compile(r"^library/(std|alloc)/fmt/"), ["stdlib", "language"]),
-    (re.compile(r"^library/"), ["stdlib", "runtime"]),
+    (re.compile(r"^library/(std/src/sys|backtrace)/"), ["library", "runtime", "compiler"]),
+    (re.compile(r"^library/std/src/(thread|sync)/"), ["library", "language", "runtime"]),
+    (re.compile(r"^library/alloc/src/fmt/"), ["library", "language"]),
+    (re.compile(r"^library/"), ["library", "runtime"]),
     (re.compile(r"^examples/"), ["runner", "programs"]),
 ]
 
 
+def test_path(path):
+    """A test file's test path (tests/runner/common.sn), without its language:
+    language/x.sn for tests/en/language/x.sn, library/std/fs/x.sn for
+    library/std/tests/en/fs/x.sn; None for a file that is no test."""
+    m = re.match(r"^(library/(?:coretests|alloctests|std)/|)tests/(?:en|ar)/(.+)$", path)
+    return m.group(1) + m.group(2) if m else None
+
+
 def path_matches(rel, prefix):
-    """Whether a path relative to tests/<lang>/ is under a module path."""
+    """Whether a test path is under a module path."""
     if prefix.endswith("*"):
         return rel.startswith(prefix[:-1])
     return rel.startswith(prefix + "/")
@@ -289,7 +298,7 @@ def modules_of_test(rel):
 
 
 def check_modules(root):
-    """Every test file under tests/en and tests/ar in exactly one module,
+    """Every test file in exactly one module,
     and in a sharded module (SHARDS) in exactly one shard, and the modules
     and paths LLVM_TESTS and LLVM_SMOKE name exist: the problems, or an
     empty list."""
@@ -299,28 +308,31 @@ def check_modules(root):
             problems.append(f"LLVM_TESTS names {name}, which is no test module (plan.py)")
     for path in LLVM_SMOKE:
         for lang in ("en", "ar"):
-            if not os.path.isdir(os.path.join(root, "tests", lang, path)):
-                problems.append(f"LLVM_SMOKE names tests/{lang}/{path}, which is no directory (plan.py)")
-    for lang in ("en", "ar"):
-        base = os.path.join(root, "tests", lang)
-        if not os.path.isdir(base):
-            problems.append(f"tests/{lang} is missing")
-            continue
-        for dirpath, _, files in os.walk(base):
-            for f in files:
-                if not f.endswith(".sn"):
-                    continue
-                rel = os.path.relpath(os.path.join(dirpath, f), base).replace(os.sep, "/")
-                owners = modules_of_test(rel)
-                if len(owners) != 1:
-                    where = "no module" if not owners else "modules " + ", ".join(owners)
-                    problems.append(f"tests/{lang}/{rel}: {where} (plan.py, TEST_MODULES)")
-                elif owners[0] in SHARDS:
-                    shards = [str(i) for i, paths in enumerate(SHARDS[owners[0]], 1)
-                              if any(path_matches(rel, p) for p in paths)]
-                    if len(shards) != 1:
-                        where = "no shard" if not shards else "shards " + ", ".join(shards)
-                        problems.append(f"tests/{lang}/{rel}: {where} of {owners[0]} (plan.py, SHARDS)")
+            m = re.match(r"^(library/\w+/|)(.+)$", path)
+            folder = f"{m.group(1)}tests/{lang}/{m.group(2)}"
+            if not os.path.isdir(os.path.join(root, folder)):
+                problems.append(f"LLVM_SMOKE names {folder}, which is no directory (plan.py)")
+    for tests in ("tests", "library/coretests/tests", "library/alloctests/tests", "library/std/tests"):
+        for lang in ("en", "ar"):
+            if not os.path.isdir(os.path.join(root, tests, lang)):
+                problems.append(f"{tests}/{lang} is missing")
+                continue
+            for dirpath, _, files in os.walk(os.path.join(root, tests, lang)):
+                for f in files:
+                    if not f.endswith(".sn"):
+                        continue
+                    path = os.path.relpath(os.path.join(dirpath, f), root).replace(os.sep, "/")
+                    rel = test_path(path)
+                    owners = modules_of_test(rel)
+                    if len(owners) != 1:
+                        where = "no module" if not owners else "modules " + ", ".join(owners)
+                        problems.append(f"{path}: {where} (plan.py, TEST_MODULES)")
+                    elif owners[0] in SHARDS:
+                        shards = [str(i) for i, paths in enumerate(SHARDS[owners[0]], 1)
+                                  if any(path_matches(rel, p) for p in paths)]
+                        if len(shards) != 1:
+                            where = "no shard" if not shards else "shards " + ", ".join(shards)
+                            problems.append(f"{path}: {where} of {owners[0]} (plan.py, SHARDS)")
     return problems
 
 
@@ -335,9 +347,9 @@ def test_selection(changed):
         if DOCS.search(path):
             continue
         rule, roots = None, BOTH
-        m = re.match(r"^tests/(en|ar)/(.+)$", path)
-        if m:
-            rule = modules_of_test(m.group(2)) or None
+        test = test_path(path)
+        if test:
+            rule = modules_of_test(test) or None
         else:
             for trigger in TEST_TRIGGERS:
                 if trigger[0].search(path):

@@ -1,0 +1,43 @@
+module blocks { ar: كتل };
+module heap { ar: كومة };
+module pages { ar: صفحات };
+module stack_slots { ar: خانات_المكدس };
+module statistics { ar: إحصاءات };
+module thread_cache { ar: مخبأ_الخيط };
+module unix { ar: يونكس };
+module windows { ar: ويندوز };
+
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام استورد المكتبة.نظام.تخصيص.ويندوز;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos»))
+عام استورد المكتبة.نظام.تخصيص.يونكس;
+
+// std.sys.alloc (المكتبة.نظام.تخصيص): what the heap
+// allocator (std.sys.alloc) needs from the operating system, and nothing
+// else: one file per platform behind one interface; a new platform
+// implements these functions
+// and the allocator runs on it unchanged:
+//
+//   Page source (native targets):
+//     أكبر_حجز_كومة_الآلة(): ط64                 the largest range to reserve
+//     احجز_صفحات_كومة_الآلة(الطول): ط64           reserve without committing; 0 = refused
+//     ثبت_صفحات_كومة_الآلة(العنوان, الطول): منطقي   commit reserved pages
+//     استرد_صفحات_كومة_الآلة(العنوان, الطول): منطقي  return pages to the system
+//     صفحة_إرجاع_مخصص(): ط64                    the size returned pages are cut to
+//     صفحات_مستردة_تحتاج_تثبيتا(): منطقي          whether returned pages must be
+//                                               committed again before reuse (Windows)
+//   Lock (targets with threads):
+//     نم_على_خلية_المخصص(&الخلية)                sleep while the word is 2
+//     أيقظ_نائما_على_خلية_المخصص(&الخلية)         wake one sleeper
+//   مصدر_صفحات_أصلي_للمخصص(): منطقي            whether the target has the page source
+//
+// wasm32 grows its linear memory with the memory.grow instruction instead,
+// in std.sys.alloc itself. Nothing here allocates.
+
+// Whether the target has a native page source here (wasm32 grows linear
+// memory instead; a target with neither has no heap from std).
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف مصدر_صفحات_أصلي_للمخصص(): منطقي { أرجع صواب; }
+
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام عرف مصدر_صفحات_أصلي_للمخصص(): منطقي { أرجع خطأ; }

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-FORMAT-STRING
+// نظير: library/coretests/tests/ar/fmt/reject_format_duplicate_name.sn
+// Reason: format.duplicate-name. Two named arguments have one name.
+import std.fmt.rt;
+import std.fmt;
+
+def main(): int {
+    match format("{x}", [fmt_arg.named("x", fmt_arg.int(1)), fmt_arg.named("x", fmt_arg.int(2))]) with
+    | result.ok(_) -> { return 0; }
+    | result.err(_) -> { return 1; };
+}

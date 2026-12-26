@@ -130,7 +130,7 @@
     رمز_سمة_الإرسال: اختياري معرف_رمز,
     رمز_سمة_التزامن: اختياري معرف_رمز,
     رمز_سمة_الاستقلال: اختياري معرف_رمز,
-    // The records of core.simd that `simd<T, N>` names (sultanc_middle/src/types/language_traits.sn,
+    // The records of std.simd that `simd<T, N>` names (sultanc_middle/src/types/language_traits.sn,
     // أول_موضع_نوع_حزمة): laid out as a vector, aligned to their size
     // (sultanc_abi/src/layout/layout_resolution.sn). Set by the
     // Type pass.

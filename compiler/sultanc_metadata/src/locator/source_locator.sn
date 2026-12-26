@@ -6,10 +6,10 @@
 استورد sultanc_metadata.paths.module_spellings;
 استورد sultanc_metadata.locator.source_provider;
 استورد المكتبة.ملفات.قراءة_ملف;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.مسار;
 استورد المكتبة.ملفات.مجلد;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد sultanc_jisr.translate.translate;
 // Source location is downstream metadata. A Canonical Module Key resolves either
 // through an exact configured source or deterministically under its configured
@@ -209,7 +209,7 @@
 
 // A folder's modules: its own files, in name order, then the modules its
 // root file re-exports (module_spellings.sn), each with the key of the
-// library that owns it, so `من المكتبة.نصوص استورد ...` reaches the text
+// library that owns it, so `من المكتبة.شرائح_نصية استورد ...` reaches the text
 // modules std re-exports from alloc and core. Nothing else of another
 // library is a member.
 عام عرف اكتشف_أعضاء_حزمة_مصدر(

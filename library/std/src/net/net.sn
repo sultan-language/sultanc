@@ -1,0 +1,16 @@
+module ip_addr { ar: عنوان_آيبي };
+module options { ar: خيارات };
+module socket_addr { ar: عنوان_مقبس };
+module socket_names { ar: أسماء_المقابس };
+module tcp { ar: تي_سي_بي };
+module udp { ar: يو_دي_بي };
+module display_buffer = core.net.display_buffer { ar: مخزن_عرض };
+module parser = core.net.parser { ar: محلل };
+
+عام استورد الأساس.شبكة;
+عام استورد المكتبة.شبكة.أسماء_المقابس;
+عام استورد المكتبة.شبكة.تي_سي_بي;
+عام استورد المكتبة.شبكة.خيارات;
+عام استورد المكتبة.شبكة.عنوان_آيبي;
+عام استورد المكتبة.شبكة.عنوان_مقبس;
+عام استورد المكتبة.شبكة.يو_دي_بي;

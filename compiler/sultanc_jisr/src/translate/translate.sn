@@ -21,25 +21,26 @@
 // selects the system C compiler instead (host target only): its object is
 // linked (sultanc_interface/src/sources/c_sources.sn via كائنات_مصادر_سي) and the file's
 // non-static functions become externs.
-استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نظام.بيئة;
 استورد sultanc_span.source_map.read_files;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد المكتبة.ملفات.كتابة_ملف;
 استورد المكتبة.ملفات.تعديل;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.مسار;
 استورد sultanc_span.source_map.source_file;
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.بحث;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية;
 استورد المكتبة.عمليات.عملية_ابن;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.نظام_التشغيل.عشوائية;
+استورد المكتبة.نظام.عشوائية;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.spec.target_registry;
 استورد sultanc_error_codes.reason;
 استورد sultanc_errors.foreign_c;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.units.target;
 استورد sultanc_jisr.units.system_headers;
@@ -339,7 +340,7 @@
             ليكن المصادر: متغير مصادر_مقتطفات_جسر = مصادر_مقتطفات_جديدة_جسر();
             أبلغ_تشخيص_جسر(&متغير المصادر, &التشخيص, &بلا_سلسلة);
             ليكن الأجزاء: متجه نص = [«// SULTANC_C_PREPROCESSOR is neither jisr nor cc.», سطر_جديد_سي(),
-                «import std.meta.reflect;», سطر_جديد_سي(),
+                «import std.mem.type_info;», سطر_جديد_سي(),
                 «def jisr_c_errors(): unit { comptime { compile_error("SULTANC-C-INVALID-PREPROCESSOR"); }; }»,
                 سطر_جديد_سي()];
             الناتج := نتيجة.نجح(صل_النصوص(&الأجزاء, &«»));

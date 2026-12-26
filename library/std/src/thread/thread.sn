@@ -1,0 +1,51 @@
+// OS threads (docs/en/reference/concurrency.md). `أطلق` moves a
+// closure to a new thread and returns a join handle; `انضم` waits for the
+// thread and reclaims its stack. The closure is `Send` and `Detached`
+// (docs/en/reference/traits.md, "Send, Sync and Detached"): every value it
+// captures may move to another thread, and it holds no borrow, since the
+// thread may outlive the frame that spawned it. A raw pointer is not `Send`
+// (a type that holds one is, by its author's `unsafe impl Send`), a
+// reference or a view is not `Detached`. Shared state goes through
+// std.sync (Arc, Mutex, atomics) and the channels; borrowed state through
+// scoped threads (`بنطاق_خيوط` / `scope` and `نطاق_خيوط`, below).
+//
+// The thread owns its closure and drops it when the closure returns: what
+// it captured (an Arc, a channel's
+// sender) is released when the thread finishes, not when (or if) it is
+// joined.
+//
+// `أطلق_بقيمة` / `انضم_بقيمة`: the closure's result
+// is handed back by join. A panic (`إنهيار`) in any thread ends the whole
+// process (panic=abort), so join never observes a
+// thread error.
+//
+// Threads start on Linux and Android (every architecture), FreeBSD, macOS
+// and Windows (os.threads). On WASI and every other target `أطلق` returns
+// `خطأ_خيط.غير_مدعوم` and the program stays single-threaded; atomics and the
+// std.sync types still work everywhere. The interpreter runs each spawned
+// thread on a host thread of its own (docs/en/internals/interpreter.md,
+// "Threads and tasks").
+// Arabic spellings of this folder's modules (docs/en/reference/modules-and-imports.md,
+// "Module spellings"): `استورد المكتبة....` names the same modules as `import std....`.
+
+module current { ar: حالي };
+module functions { ar: دوال };
+module join_handle { ar: مقبض_انضمام };
+module lifecycle { ar: دورة_الحياة };
+module local { ar: محلي };
+module scoped { ar: محدود_النطاق };
+
+عام استورد المكتبة.خيوط.حالي;
+عام استورد المكتبة.خيوط.دوال;
+عام استورد المكتبة.خيوط.دورة_الحياة;
+عام استورد المكتبة.خيوط.محدود_النطاق;
+عام استورد المكتبة.خيوط.محلي;
+عام استورد المكتبة.خيوط.مقبض_انضمام;
+استورد المكتبة.نظام.دخ.أخطاء;
+
+
+عام تعداد خطأ_خيط {
+    غير_مدعوم,
+    نظام بنوع خطأ_نظام_أصلي,
+}
+عام مرادف thread_error = خطأ_خيط;

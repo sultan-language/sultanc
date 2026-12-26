@@ -1,0 +1,24 @@
+// Portable classification is an annotation of an actual native error, never
+// a replacement for its platform namespace and original code. Only the
+// platform implementation can translate the issuing ABI's error values.
+@@اشتق(نسخ, استنساخ)
+عام تعداد صنف_خطأ_نظام {
+    غير_معروف,
+    غير_موجود,
+    موجود_مسبقا,
+    وصول_مرفوض,
+    وسيط_غير_صالح,
+    مورد_مشغول,
+    استنفاد_الموارد,
+    عملية_ستحظر,
+    عملية_انقطعت,
+    انتهت_المهلة,
+    اتصال_مرفوض,
+    اتصال_انقطع,
+    شبكة_غير_متاحة,
+    غير_مدعوم,
+    هو_دليل,
+    ليس_دليلا,
+}
+
+عام مرادف os_error_kind = صنف_خطأ_نظام;

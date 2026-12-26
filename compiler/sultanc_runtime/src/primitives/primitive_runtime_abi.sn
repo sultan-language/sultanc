@@ -11,7 +11,7 @@
     | _ -> { ليكن ن: متجه ط8 = []; أرجع ن; };
 }
 
-// Canonical spelling of the source-defined std.os.process exit provider. MSIR
+// Canonical spelling of the source-defined std.sys.process exit provider. MSIR
 // lowering binds the unique public definition with this name as the program's
 // process-exit fact; the native Linux entry calls that definition directly.
 // This is an ABI spelling, not OS code.
@@ -20,7 +20,7 @@
     أرجع الاسم;
 }
 
-// Canonical spelling of the std.async task context switch
+// Canonical spelling of the async package's task context switch
 // `(الحفظ: ط64, المكدس_الجديد: ط64): ط64`. MSIR binds its unique public
 // definition as a program fact; the native and LLVM backends that can switch
 // stacks (x86_64 System V, arm64 AAPCS) replace its body with a fixed routine:
@@ -120,7 +120,7 @@
 // module as an additional root.
 عام عرف وحدة_خروج_عملية_نظام_أساسي(): نص { أرجع «std/sys/process/process.sn»; }
 
-// The canonical allocator interface (library/core/memory/allocator.sn) has
+// The canonical allocator interface (library/core/src/alloc/layout.sn) has
 // no names here: its three entry points are the functions marked
 // `@@global_alloc`, `@@global_realloc` and `@@global_dealloc`, which MSIR
 // lowering binds as a program fact (compiler/sultanc_interface/src/msir/module_builder.sn,

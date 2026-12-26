@@ -3,13 +3,14 @@
 استورد sultanc_codegen_llvm.ffi.types;
 استورد sultanc_target.spec.target_model;
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.واجهة_سي.نص_سي;
 
 // The process start of a Cortex-M program (thumbv6m, thumbv7m, thumbv7em
 // none-eabi[hf]): the hardware, not an operating system, enters it. Emitted,
 // like the `_start` of the hosted targets (entry.sn), as module assembly into
 // the object of every program with an entry, since these targets are linked
 // outside the compiler with an explicit linker script
-// (library/std/os/platform/none/arm/cortex_m/cortex_m.ld):
+// (library/std/src/sys/pal/none/arm/cortex_m/cortex_m.ld):
 // - `.vector_table`: the initial stack pointer (`__stack_top`), the reset
 //   handler and the 14 system exceptions, each a weak alias of a
 //   `Default_Handler` that spins;

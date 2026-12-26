@@ -11,12 +11,12 @@
 استورد sultanc_link.elf.symbol_output;
 استورد sultanc_target.spec.target_model;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.مجموعات.خريطة;
+استورد المكتبة.مجموعات.تجزئة.خريطة;
 استورد فنڤ.تجزئة;
 
 // Bare-metal ELF32 images laid out by a linker script (sultanc_link/src/elf/layout_script.sn),
 // as LLD's LinkerScript lays out a Cortex-M program
-// (library/std/os/platform/none/arm/cortex_m): no dynamic sections, PLT,
+// (library/std/src/sys/pal/none/arm/cortex_m): no dynamic sections, PLT,
 // GOT or TLS.
 //   * Input sections go to the first output section with a description that
 //     matches them, in input order (SORT_BY_INIT_PRIORITY: by the number

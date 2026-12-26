@@ -1,0 +1,16 @@
+[package]
+name = "test"
+version = "0.1.2"
+description = "The runtime of `sultanc test`"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "الاختبار"
+
+[dependencies]
+core = { path = "../core" }
+std = { path = "../std" }
+
+[lib]
+path = "src/test.sn"

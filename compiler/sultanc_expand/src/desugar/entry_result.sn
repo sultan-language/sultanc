@@ -25,7 +25,7 @@
 //
 // so every backend and the interpreter see an ordinary entry with an exit
 // status (T must be one, as for any entry), and the error goes through the
-// one runtime-failure path of a program (std.process.failure): the iSpeak
+// one runtime-failure path of a program (std.panicking.failure): the iSpeak
 // frame "the program ended with an error" in the program's language, the
 // error's صف_فشل text under it, exit status 1. The error is the std فشل
 // (E must be it). The expansion is source text appended after the unit's own
@@ -140,7 +140,7 @@
     ليكن نهاية_المخفي: طبيعي = الطول(المولد) مثل طبيعي;
     ألحق_بايتات_نص(&متغير المولد, "\n");
     ليكن بداية_المولد: طبيعي = الطول(المولد) مثل طبيعي;
-    ألحق_بايتات_نص(&متغير المولد, "استورد std.process.failure;\n");
+    ألحق_بايتات_نص(&متغير المولد, "استورد std.panicking.failure;\n");
     ألحق_بايتات_نص(&متغير المولد, «عرف »);
     ألحق_نطاق_مصدر_لنقطة_دخول(&متغير المولد, &الأصل, الأصلية.الاسم.النطاق);
     ألحق_بايتات_نص(&متغير المولد, «(): »);

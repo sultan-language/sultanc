@@ -1,0 +1,11 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// خرج-قياسي: <فارغ>
+// نظير: library/coretests/tests/ar/panicking/assert_failure.sn
+import std.panicking;
+
+def main(): int {
+    assert(false);
+    return 42;
+}

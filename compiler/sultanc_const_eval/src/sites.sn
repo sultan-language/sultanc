@@ -575,7 +575,7 @@
 
 // Whether the function الرمز is compile_error itself: a function whose body
 // calls the compile_error primitive as a statement of its own
-// (std.meta.reflect's فشل_وقت_الترجمة). A call of it is compile_error.
+// (std.mem.type_info's فشل_وقت_الترجمة). A call of it is compile_error.
 عرف دالة_فشل_مطلوب_ترجمة(ح: &حقائق_تقييم_ترجمة, الرمز: معرف_رمز): منطقي {
     طابق مقبض_تصريح_عند(&(*ح).التصريحات, الرمز) مع
     | اختياري.موجود(المقبض) -> {

@@ -1,0 +1,21 @@
+module type_info { ar: معلومات_النوع };
+
+// Compile-time type reflection and validation. Each fact belongs to the type
+// the reference argument refers to and is folded by the compiler into a
+// constant for the selected target before code generation (no run-time cost,
+// no evaluation of the referenced value). Size and alignment are the target's
+// layout; a type whose layout is not fixed (text, vectors, slices, function
+// values) is rejected at compile time.
+
+// Byte size of the referenced type on the target.
+عام عرف حجم_النوع<ن>(القيمة: &ن): ط64 {
+    أرجع بدائي_حجم_النوع(القيمة);
+}
+
+// Byte alignment of the referenced type on the target.
+عام عرف محاذاة_النوع<ن>(القيمة: &ن): ط64 {
+    أرجع بدائي_محاذاة_النوع(القيمة);
+}
+
+عام مرادف size_of = حجم_النوع;
+عام مرادف align_of = محاذاة_النوع;

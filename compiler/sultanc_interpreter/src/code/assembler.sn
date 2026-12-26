@@ -2691,7 +2691,7 @@
 // The arguments of a function's direct calls computed in place, as pairs
 // (value, the callee's parameter register): defined in the call's block by
 // an operation that pushes no frame, read by nothing but the call, with only
-// such operations between the definition and the call. A call of std.async's
+// such operations between the definition and the call. A call of the async package's
 // context switch or of std.backtrace's frame query is no call
 // (تع_تبديل_مهام and تع_إطار_مفسر read their operands in the caller's
 // registers): its arguments stay where they are defined.

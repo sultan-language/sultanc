@@ -1,0 +1,31 @@
+استورد المكتبة.نظام.مساعدات.نص_سي_صغير;
+
+// The directory for temporary files is a convention of the system, not a
+// kernel syscall: TMPDIR when the environment has it, otherwise the
+// directory the system provides for every program.
+@@اشتق(نسخ, استنساخ)
+عام تعداد خطأ_دليل_مؤقت_لينكس {
+    مسار_غير_صالح,
+}
+
+// Android has no global temporary directory; this one is for programs
+// started outside an application.
+@@تكوين(نظام_تشغيل_الهدف = «android»)
+عرف الدليل_المؤقت_المبدئي(): نص { أرجع «/data/local/tmp»; }
+@@تكوين(ليس(نظام_تشغيل_الهدف = «android»))
+عرف الدليل_المؤقت_المبدئي(): نص { أرجع «/tmp»; }
+
+// Takes the value of TMPDIR, which the caller reads from the environment.
+عام عرف اختر_دليل_مؤقت_لينكس(
+    قيمة_متغير_مؤقت: اختياري نص
+): نتيجة نص, خطأ_دليل_مؤقت_لينكس {
+    طابق قيمة_متغير_مؤقت مع
+    | اختياري.لا_شيء -> { أرجع نتيجة.نجح(الدليل_المؤقت_المبدئي()); }
+    | اختياري.موجود(المسار) -> {
+        إذا (الطول(المسار) == 0 || المسار[0] != 47
+            || !مسار_نظام_بلا_صفر_مدمج(&المسار)) {
+            أرجع نتيجة.فشل(خطأ_دليل_مؤقت_لينكس.مسار_غير_صالح());
+        };
+        أرجع نتيجة.نجح(المسار);
+    };
+}

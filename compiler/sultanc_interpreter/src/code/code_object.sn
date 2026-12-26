@@ -124,7 +124,7 @@
     مقابض_المكتبات: متجه ط64,
     دالة_الدخول: ط64,
     له_ناتج: منطقي,
-    // std.async's context switch (برنامج_مسير.دالة_تبديل_سياق_المهام), لا_سجل_مضيف for none.
+    // the async package's context switch (برنامج_مسير.دالة_تبديل_سياق_المهام), لا_سجل_مضيف for none.
     مبدل_المهام: ط64,
     // std.backtrace's query of the interpreter's frames
     // (برنامج_مسير.دالة_إطار_المفسر), لا_سجل_مضيف for none.

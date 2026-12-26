@@ -43,16 +43,17 @@
 //     marked used), and va_arg reads any list of the platform.
 // Public wrappers with the C signature (typed pointers, records by value)
 // are written for the functions with external linkage.
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.رياضيات.التفاف;
+استورد المكتبة.أعداد.أعداد_بإشارة;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
 استورد sultanc_error_codes.reason;
 استورد sultanc_errors.foreign_c;
-استورد المكتبة.نصوص.أساس;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.أعداد;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.units.shared;
 استورد sultanc_target.spec.target_model;
@@ -420,7 +421,7 @@
     أرجع صل_النصوص(&الأجزاء, &«»);
 }
 
-// The width of a SultanC scalar spelling (`i32` -> 32; std.text.radix).
+// The width of a SultanC scalar spelling (`i32` -> 32; std.num).
 عرف عرض_نص_تمثيل_جسر(التمثيل: &نص): طبيعي {
     ليكن الأرقام: متغير نص = «»;
     إذا ((الطول(*التمثيل) مثل طبيعي) > (1)) {
@@ -4105,7 +4106,8 @@
     // The text.
     ليكن الناتج: متغير متجه ط8 = [];
     سطر_جسر(&متغير الناتج, صل_ثلاثة_نصوص(&«// The C code of », الملف, &«, compiled by Jisr (compiler/sultanc_jisr/src/translate/lower.sn).»));
-    سطر_جسر(&متغير الناتج, «import std.math.wrapping;»);
+    سطر_جسر(&متغير الناتج, «import std.num.int_macros;»);
+    سطر_جسر(&متغير الناتج, «import std.num.uint_macros;»);
     إذا (رئيسية_سي_جسر(م, &ش) != 0 && !بدء_يونكس_جسر(م)) { سطر_جسر(&متغير الناتج, «import std.process.arguments;»); };
     إذا (ل.نهاية_الخيط > 0) {
         // Thread-local objects in the data block: a thread-local key
@@ -4115,10 +4117,13 @@
     ليكن الرتب_البرمجية: متجه ط8 = رتب_عائمة_برمجية_جسر(م, &ش);
     ليكن بعائم_طويل: منطقي = (الطول(الرتب_البرمجية) مثل طبيعي) > 0;
     // The bits of a float, for its conversions.
-    إذا (بعائم_طويل || ل.يستعمل_ذرة_عائمة || يستعمل_جذرا_جسر(&ش)) { سطر_جسر(&متغير الناتج, «import std.math.float;»); };
+    إذا (بعائم_طويل || ل.يستعمل_ذرة_عائمة || يستعمل_جذرا_جسر(&ش)) {
+        سطر_جسر(&متغير الناتج, «import std.num.f32;»);
+        سطر_جسر(&متغير الناتج, «import std.num.f64;»);
+    };
     ليكن بمدمج: منطقي = ل.يستعمل_الذرات || يستعمل_مدمجا_جسر(&ش);
     إذا (بمدمج) {
-        سطر_جسر(&متغير الناتج, «import std.intrinsics.intrinsics;»);
+        سطر_جسر(&متغير الناتج, «import std.intrinsics;»);
         سطر_جسر(&متغير الناتج, «import std.sync.atomic;»);
     };
     اكتب_مساعدات_جسر(&متغير الناتج, م);
@@ -4177,7 +4182,7 @@
     أرجع خطأ;
 }
 
-// Whether the compiled code takes a square root (std.math.float's).
+// Whether the compiled code takes a square root (std.num.f64's).
 عرف يستعمل_جذرا_جسر(ش: &شجرة_جسر): منطقي {
     لكل التعبير في &(*ش).التعابير {
         إذا ((*التعبير).الصنف == 33 && (*التعبير).القيمة == 64) { أرجع صواب; };
@@ -4775,7 +4780,7 @@
 // The helpers the compiled code calls, and the frame block types.
 عرف اكتب_مساعدات_جسر(الناتج: &متغير متجه ط8, م: &محلل_جسر): فراغ {
     ليكن ك: نص = كلمة_ل_جسر(م);
-    // Wrapping arithmetic, one instruction each (std.math.wrapping's
+    // Wrapping arithmetic, one instruction each (std.num.int_macros's
     // functions are calls until they are inlined).
     سطر_جسر(الناتج, «alias ج_جمع = بدائي_جمع_ملتف;»);
     سطر_جسر(الناتج, «alias ج_طرح = بدائي_طرح_ملتف;»);

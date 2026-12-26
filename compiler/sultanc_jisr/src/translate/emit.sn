@@ -16,22 +16,21 @@
 //     type.
 // Errors (in the imported file's family) become a compile-time failure of
 // the module, SULTANC-COMPTIME-FAILED carrying the C diagnostics.
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.بحث;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية;
 استورد المكتبة.نصوص.أساس;
-استورد المكتبة.ترميز.يوتيف8;
+استورد المكتبة.شرائح_نصية.تحقق;
 استورد ترميز_البيانات.سداسي;
-استورد خوارزميات_يونيكود.نص_نقطة;
-استورد المكتبة.حروف.أسكي;
+استورد المكتبة.أعداد.أسكي;
 استورد sultanc_lexer.scan.identifiers;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.رياضيات.التفاف;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
 استورد sultanc_error_codes.reason;
 استورد sultanc_error_codes.registry;
 استورد sultanc_errors.foreign_c;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.parser.literals;
@@ -737,7 +736,7 @@
             استمر;
         };
         إذا (محرف_أسكي(ب)) { ألحق(الناتج, ب); ف := ف + 1; استمر; };
-        // A UTF-8 sequence, kept as is when valid (std.encoding.utf8).
+        // A UTF-8 sequence, kept as is when valid (std.str.validations).
         ليكن المفكوك: فك_يوتيف8 = فك_محرف_يوتيف8_من_بايتات(البايتات, ف);
         إذا (!المفكوك.صالح) { أرجع اختياري.لا_شيء(); };
         ليكن ي: متغير طبيعي = 0;
@@ -1339,7 +1338,7 @@
     }
     إذا ((الطول(أخطاء) مثل طبيعي) > 0) {
         // The import fails at compile time with the C diagnostics.
-        سطر_جسر(&متغير الناتج, «import std.meta.reflect;»);
+        سطر_جسر(&متغير الناتج, «import std.mem.type_info;»);
         ليكن البايتات: متغير متجه ط8 = [];
         ف := 0;
         طالما (ف < (الطول(أخطاء) مثل طبيعي)) {

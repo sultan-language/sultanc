@@ -55,11 +55,11 @@
     الدوال_الخارجية: متجه دالة_خارجية_مسير,
     العوام: متجه عام_مسير,
     دالة_بدء_البرنامج: اختياري معرف_دالة_مسير,
-    // The STD process-exit provider (std.os.process) called by a native
+    // The STD process-exit provider (std.sys.process) called by a native
     // executable's startup after the language entry returns. A program fact,
     // so backends call the canonical definition directly, never by name.
     دالة_خروج_العملية: اختياري معرف_دالة_مسير,
-    // The STD task context switch (std.async): backends that can switch
+    // The STD task context switch (the async package): backends that can switch
     // stacks replace its body with their fixed save/restore routine.
     دالة_تبديل_سياق_المهام: اختياري معرف_دالة_مسير,
     // std.backtrace's capture of its caller's machine context: backends
@@ -68,7 +68,7 @@
     // std.backtrace's query of the interpreter's frames, which the
     // interpreter answers itself (اسم_إطار_المفسر_أساسي).
     دالة_إطار_المفسر: اختياري معرف_دالة_مسير,
-    // The STD allocation-service providers (std os/allocation.sn) on targets
+    // The STD allocation-service providers (std sys/alloc) on targets
     // whose runtime has no C allocator. A program fact, like the exit
     // provider: backends call these definitions for the compiler's storage
     // services instead of an external malloc/realloc/free.
@@ -83,7 +83,7 @@
     // calls it: what else the entry calls before its own body
     // (أضف_نداء_للدخول_مسير, runtime_checks.sn) goes after that call.
     دالة_تهيئة_الدخول: اختياري معرف_دالة_مسير,
-    // std's allocation counters (os/allocation.sn, os/allocation_cache.sn),
+    // std's allocation counters (sys/alloc, sys/alloc/thread_cache.sn),
     // in the order of أسماء_عدادات_التخصيص_أساسية: an interpreter that
     // serves storage itself answers them from its own counts.
     دوال_عدادات_التخصيص: متجه اختياري معرف_دالة_مسير,
@@ -148,7 +148,7 @@
     // bounds check calls it with its kind and source place
     // (runtime_checks.sn). None keeps the trap (bare metal without std).
     دالة_فشل_فحص_التشغيل: اختياري معرف_دالة_مسير,
-    // std's stack-overflow report (std/os/stack_overflow.sn), when it is
+    // std's stack-overflow report (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn), when it is
     // loaded and the target has it: the function an executable's entry calls
     // first, ثبت_تقرير_فيض_المكدس (runtime_checks.sn,
     // ثبت_تقرير_فيض_المكدس_مسير), and its signal handler, معالج_فيض_المكدس,

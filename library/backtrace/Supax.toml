@@ -1,0 +1,16 @@
+[package]
+name = "backtrace"
+version = "0.1.2"
+description = "Reads the debug information of a program for its backtraces"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "أثر_المكدس"
+
+[dependencies]
+alloc = { path = "../alloc" }
+core = { path = "../core" }
+
+[lib]
+path = "src/backtrace.sn"

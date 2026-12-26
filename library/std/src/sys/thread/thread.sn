@@ -1,0 +1,72 @@
+module unix { ar: يونكس };
+module unsupported { ar: غير_مدعوم };
+module windows { ar: ويندوز };
+
+@@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))
+عام استورد المكتبة.نظام.خيوط.غير_مدعوم;
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+عام استورد المكتبة.نظام.خيوط.ويندوز;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos»))
+عام استورد المكتبة.نظام.خيوط.يونكس;
+
+// OS threads, one cfg-selected branch per OS (docs/en/reference/concurrency.md); std.thread
+// builds its API on it. A started thread runs a
+// `() -> ()` closure given by the address of its environment
+// (بدائي_عنوان_دالة, taken by std.thread's spawn, which is what makes the
+// spawn capture check treat spawn's closure as sent to another thread). The
+// thread owns that one reference, which join drops after the thread ended
+// (بدائي_دالة_من_عنوان), so a joined thread leaves nothing behind; a handle
+// dropped without join leaks the thread's stack and that reference, as a
+// detached thread keeps its own. On an error the reference is dropped.
+//
+// - Linux and Android, every architecture: clone onto a stack std maps,
+//   futex join on the tid the kernel clears (sys.thread.unix.linux);
+//   gettid, sched_yield, sched_getaffinity.
+//   A program linked with the C library starts them with pthread_create
+//   instead, on the same stack (sys.thread.unix.c_library).
+// - FreeBSD: thr_new onto a stack std maps, _umtx_op join on thr_exit's
+//   state word (sys.thread.unix.freebsd); thr_self, sched_yield,
+//   cpuset_getaffinity then sysctl hw.ncpu.
+// - macOS: pthread_create / pthread_join (sys.thread.unix.apple);
+//   pthread_threadid_np, pthread_yield_np, sysctlbyname hw.logicalcpu.
+// - Windows: CreateThread / WaitForSingleObject / GetExitCodeThread /
+//   CloseHandle (sys.thread.windows); GetCurrentThreadId,
+//   SwitchToThread, GetSystemInfo.
+// - Every other target (WASI preview 1 has no thread creation): not
+//   supported; std.thread reports it.
+//
+// Thread-local storage (docs/en/internals/thread-local-storage.md): on Linux,
+// Android and FreeBSD std carves each new thread's block from the top of its
+// stack, laid out as the linker lays out the main thread's, and gives the
+// kernel its thread pointer (CLONE_SETTLS, thr_new's tls_base); dyld on macOS
+// and the PE loader on Windows give every thread its block themselves.
+//
+// The handle's words: the thread id, the OS handle (the tid cell, the
+// pthread_t or the HANDLE), the stack mapping std made (0 where the OS owns
+// the stack) and the environment address to drop at join (0 for a thread of
+// the C library, which drops it itself). معرف_خيط_نظام reads the id: a thread of
+// the C library reports its own once it runs, and المعرف is 0 until then.
+عام بنية خيط_نظام {
+    المعرف: ط64,
+    المقبض: ط64,
+    قاعدة_المكدس: ط64,
+    حجم_المكدس: ط64,
+    قمة_المكدس: ط64,
+    عنوان_الإغلاق: ط64
+}
+
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
+مرادف إغلاق_من_عنوان_نظام = بدائي_دالة_من_عنوان;
+
+@@تكوين(كل(نظام_تشغيل_الهدف = «freebsd», أي(معمارية_الهدف = «x86_64», معمارية_الهدف = «aarch64», معمارية_الهدف = «riscv64»)))
+مرادف إغلاق_من_عنوان_نظام = بدائي_دالة_من_عنوان;
+
+@@تكوين(نظام_تشغيل_الهدف = «macos»)
+مرادف إغلاق_من_عنوان_نظام = بدائي_دالة_من_عنوان;
+@@تكوين(نظام_تشغيل_الهدف = «macos»)
+مرادف مدخل_سي_نظام = بدائي_مدخل_سي_لدالة;
+
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+مرادف إغلاق_من_عنوان_نظام = بدائي_دالة_من_عنوان;
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+مرادف مدخل_سي_نظام = بدائي_مدخل_سي_لدالة;

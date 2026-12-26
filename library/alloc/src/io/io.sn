@@ -1,0 +1,18 @@
+module buf_read { ar: قراءة_مخزنة };
+module buffered { ar: مخزن_مؤقت };
+module copy { ar: نسخ };
+module cursor { ar: مؤشر };
+module read { ar: قراءة };
+module util { ar: أدوات };
+module error = core.io.error { ar: أخطاء };
+module io_slice = core.io.io_slice { ar: شريحة_دخ };
+module seek = core.io.seek { ar: انتقال };
+module write = core.io.write { ar: كتابة };
+
+عام استورد الأساس.دخ;
+عام استورد التخصيص.دخ.أدوات;
+عام استورد التخصيص.دخ.قراءة;
+عام استورد التخصيص.دخ.قراءة_مخزنة;
+عام استورد التخصيص.دخ.مؤشر;
+عام استورد التخصيص.دخ.مخزن_مؤقت;
+عام استورد التخصيص.دخ.نسخ;

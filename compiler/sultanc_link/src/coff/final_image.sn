@@ -13,10 +13,10 @@
 استورد sultanc_link.coff.names;
 استورد sultanc_link.coff.directive_syntax;
 استورد sultanc_target.spec.target_model;
-استورد المكتبة.بايتات.مقارنة;
+استورد المكتبة.شرائح.مقارنة;
 استورد sultanc_link.coff.target_policy;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.مجموعات.ترتيب;
+استورد المكتبة.شرائح.ترتيب.غير_مستقر.ترتيب_بالكومة;
 
 عام تعداد خطأ_صورة_كوف_بي_إي {
     هدف_غير_مدعوم,
@@ -2434,7 +2434,7 @@
     // version 6.0 and a 64 MiB reserve / 4 KiB commit stack: the main-thread
     // stack a SultanC program has on macOS (the Mach-O writer's LC_MAIN
     // stacksize) and on Linux (the compiler raises its soft limit to it at
-    // startup, std.os.stack_limit). Deeply nested sources recurse through
+    // startup, std.sys.pal.unix.stack_overflow.stack_limit). Deeply nested sources recurse through
     // every compiler phase; link.exe's 1 MiB default overflows on `check` of
     // a one-line file. The reserve is address space only.
     ليكن النظام_الفرعي: متغير طبيعي = 3;

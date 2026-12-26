@@ -1,0 +1,15 @@
+[package]
+name = "libm"
+version = "0.1.2"
+description = "The mathematical functions of floating-point numbers"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "دوال_رياضية"
+
+[dependencies]
+core = { path = "../../core" }
+
+[lib]
+path = "src/libm.sn"

@@ -3194,7 +3194,7 @@
         // gives. macOS sizes the main stack at exec time (0 means the 8 MiB
         // default) and raising RLIMIT_STACK afterwards has no effect there,
         // unlike Linux, where the compiler raises its soft limit to 64 MiB at
-        // startup (std.os.stack_limit). Deeply nested sources recurse through
+        // startup (std.sys.pal.unix.stack_overflow.stack_limit). Deeply nested sources recurse through
         // every compiler phase. The reserve is address space only.
         ألحق_ط64_ماتشو_ربط(&متغير الصورة, 67108864);
     };

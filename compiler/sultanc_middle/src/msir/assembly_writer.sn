@@ -674,7 +674,7 @@
     | اختياري.لا_شيء -> { ألحق_بايتات_نص(الناتج, «void»); };
 }
 
-// Whether the value is a record of core.simd (`<N x T>`).
+// Whether the value is a record of std.simd (`<N x T>`).
 عرف قيمة_آلية_نص_مسير(الكاتب: &كاتب_نص_مسير, القيمة: معرف_قيمة_مسير): منطقي {
     ليكن ق: طبيعي = القيمة.القيمة مثل طبيعي;
     إذا (ق >= (الطول((*الكاتب).أنواع_القيم) مثل طبيعي)) { أرجع خطأ; };
@@ -864,7 +864,7 @@
     }
     | عملية_مسير.نقل_تسلسل_مملوك(ن) -> { ألحق_جوهر_واحد_نص_مسير(الناتج, الكاتب, «sequence.move», ن.المصدر); }
     // `extractvalue %T %v, 2`.
-    // A lane of a record of core.simd: `extractelement <4 x float> %v, i32 2`.
+    // A lane of a record of std.simd: `extractelement <4 x float> %v, i32 2`.
     | عملية_مسير.استخراج_حقل(الاستخراج) -> {
         ليكن آلي: منطقي = قيمة_آلية_نص_مسير(الكاتب, الاستخراج.المصدر);
         إذا (آلي) { ألحق_بايتات_نص(الناتج, «extractelement »); } وإلا { ألحق_بايتات_نص(الناتج, «extractvalue »); };
@@ -1386,7 +1386,7 @@
 
 // `insertvalue %T %agg, i64 %v, 1`, or `insertvalue %T poison, ...` for
 // the first member of a value built member by member.
-// A lane of a record of core.simd: `insertelement <4 x float> %v, float %x,
+// A lane of a record of std.simd: `insertelement <4 x float> %v, float %x,
 // i32 2`.
 عرف ألحق_إدراج_قيمة_نص_مسير(الناتج: &متغير متجه ط8, الكاتب: &متغير كاتب_نص_مسير, الإدراج: &إدراج_قيمة_مسير): فراغ {
     ليكن آلي: متغير منطقي = خطأ;

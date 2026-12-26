@@ -64,7 +64,7 @@
 استورد sultanc_metadata.loader.module_metadata;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.نظام_التشغيل.منصات.يونكس.لينكس.نداءات_النظام.عمليات;
+استورد المكتبة.نظام.طبقة_المنصة.يونكس.لينكس.نداءات_النظام.عمليات;
 استورد sultanc_runtime.primitives.primitive_semantic_contract;
 استورد sultanc_lexer.result;
 استورد sultanc_lexer.tokens.token;
@@ -100,7 +100,8 @@
 استورد sultanc_errors.engine;
 استورد sultanc_errors.primitive_names;
 استورد sultanc_middle.types.type_context;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد sultanc_error_messages.keys.surface;
 استورد sultanc_middle.const_values.values;
 استورد sultanc_middle.const_values.results;
@@ -469,7 +470,7 @@
     // its definitions are the ones an object keeps unreached.
     وحدات_الحزمة: متجه منطقي,
     أصل_نواة_لينكس: اختياري أصل_نواة_موثق_واجهة,
-    // Functions that never return (the stop primitive, std.process.panic):
+    // Functions that never return (the stop primitive, std.panicking):
     // lowering ends the caller's path after a call to one.
     رموز_لا_تعود: متجه معرف_رمز,
     // std.fmt's compile-time checker, then the format functions it checks
@@ -892,47 +893,59 @@
     أرجع المجموعة;
 }
 
-// The import path (`std.text.compare`) of a loaded module of the standard
+// The name an importer writes for the package of a library root: core's and
+// alloc's modules are std's at the same paths. None for a package that only
+// the library itself depends on.
+عرف حزمة_استيراد_قياسية(البيئة: &بيئة_وحدات_منطقية, الجذر: معرف_جذر_مكتبة): اختياري نص {
+    إذا (!جذر_قياسي(البيئة, الجذر)) { أرجع اختياري.لا_شيء(); };
+    طابق اسم_حزمة_لجذر(البيئة, الجذر) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(البايتات) -> {
+        ليكن الاسم: نص = من_بايتات(&البايتات);
+        إذا (نصان_متساويان(&الاسم, &«std») || نصان_متساويان(&الاسم, &«alloc») || نصان_متساويان(&الاسم, &«core»)) {
+            أرجع اختياري.موجود(«std»);
+        };
+        إذا (نصان_متساويان(&الاسم, &«proc_macro») || نصان_متساويان(&الاسم, &«test»)) { أرجع اختياري.موجود(الاسم); };
+        أرجع اختياري.لا_شيء();
+    };
+}
+
+// The import path (`std.str.traits`) of a loaded module of the standard
 // library, or none: for another root the spelling an importer would use is
-// not known here, so no import is suggested.
+// not known here, so no import is suggested. std.sys is the library's own.
 عرف مسار_استيراد_قياسي_لوحدة(
     البيئة: &بيئة_وحدات_منطقية,
     المحمل: &محمل_وحدات,
     الوحدة: معرف_وحدة
 ): اختياري نص {
-    ليكن القياسي: معرف_جذر_مكتبة;
-    طابق جذر_قياسي_موثوق_لبيئة(البيئة) مع
-    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
-    | اختياري.موجود(الجذر) -> { القياسي := الجذر; };
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*المحمل).المحملة) مثل طبيعي)) {
         ليكن المحملة: &وحدة_مصدر_محملة = &(*المحمل).المحملة[ف];
         ف := ف + 1;
         إذا (!معرفا_وحدة_متساويان((*المحملة).الوحدة, الوحدة)) { استمر; };
-        إذا (!معرفا_جذر_مكتبة_متساويان((*المحملة).المفتاح.الجذر, القياسي) && !جذر_قياسي(البيئة, (*المحملة).المفتاح.الجذر)) { أرجع اختياري.لا_شيء(); };
-        ليكن الأجزاء: &متجه جزء_مسار_وحدة_منطقي = &(*المحملة).المفتاح.المسار.الأجزاء;
-        إذا ((الطول(*الأجزاء) مثل طبيعي) == 0) { أرجع اختياري.لا_شيء(); };
         ليكن الناتج: متغير متجه ط8 = [];
-        ألحق_بايتات_نص(&متغير الناتج, «std»);
+        طابق حزمة_استيراد_قياسية(البيئة, (*المحملة).المفتاح.الجذر) مع
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+        | اختياري.موجود(الحزمة) -> { ألحق_بايتات_نص(&متغير الناتج, الحزمة); };
+        ليكن الأجزاء: &متجه جزء_مسار_وحدة_منطقي = &(*المحملة).المفتاح.المسار.الأجزاء;
+        ليكن العدد: طبيعي = الطول(*الأجزاء) مثل طبيعي;
+        إذا (العدد == 0 || من_بايتات(&(*الأجزاء)[0].البايتات) == «sys») { أرجع اختياري.لا_شيء(); };
+        // A module key's last part is the file name (`panic.sn`).
+        ليكن اسم_الملف: متغير متجه ط8 = استنسخ(&(*الأجزاء)[العدد - 1].البايتات);
+        إذا (ينتهي_بـ(&من_بايتات(&اسم_الملف), &«.sn»)) { اقتطع(اسم_الملف, (الطول(اسم_الملف) مثل طبيعي) - 3); };
+        ليكن ملف: نص = من_بايتات(&اسم_الملف);
         ليكن ج: متغير طبيعي = 0;
-        طالما (ج < (الطول(*الأجزاء) مثل طبيعي)) {
-            ألحق(الناتج, 0x2E مثل ط8);
-            // A module key's last part is the file name (`panic.sn`).
-            ليكن طول_الجزء: متغير طبيعي = الطول((*الأجزاء)[ج].البايتات) مثل طبيعي;
-            إذا (ج + 1 == (الطول(*الأجزاء) مثل طبيعي) && طول_الجزء > 3
-                && (*الأجزاء)[ج].البايتات[طول_الجزء - 3] == 0x2E
-                && (*الأجزاء)[ج].البايتات[طول_الجزء - 2] == 0x73
-                && (*الأجزاء)[ج].البايتات[طول_الجزء - 1] == 0x6E) {
-                طول_الجزء := طول_الجزء - 3;
+        طالما (ج < العدد) {
+            ليكن الجزء: متغير نص = من_بايتات(&(*الأجزاء)[ج].البايتات);
+            إذا (ج + 1 == العدد) {
+                // A folder's root file (`fmt/fmt.sn`) is the folder's path.
+                إذا (العدد > 1 && ملف == من_بايتات(&(*الأجزاء)[ج - 1].البايتات)) { اخرج; };
+                الجزء := انسخ_نص(&ملف);
             };
-            ليكن ب: متغير طبيعي = 0;
-            طالما (ب < طول_الجزء) {
-                ليكن البايت: ط8 = (*الأجزاء)[ج].البايتات[ب];
-                // A segment that is not a plain identifier part is not spelled here.
-                إذا (البايت == 0x2E || البايت == 0x2F) { أرجع اختياري.لا_شيء(); };
-                ألحق(الناتج, البايت);
-                ب := ب + 1;
-            }
+            // A segment that is not a plain identifier part is not spelled here.
+            إذا (يحتوي_نصا(&الجزء, &«.») || يحتوي_نصا(&الجزء, &«/»)) { أرجع اختياري.لا_شيء(); };
+            ألحق(الناتج, 0x2E مثل ط8);
+            ألحق_بايتات_نص(&متغير الناتج, الجزء);
             ج := ج + 1;
         }
         أرجع اختياري.موجود(من_بايتات(&الناتج));
@@ -1337,7 +1350,7 @@
     }
 }
 
-// A `simd<T, N>` Name left unbound: an unsupported shape, or core.simd not
+// A `simd<T, N>` Name left unbound: an unsupported shape, or std.simd not
 // loaded (SULTANC-TYPE-SIMD-SHAPE, sultanc_middle/src/types/language_traits.sn).
 عرف تشخيص_حزمة_غير_مربوطة(المحمل: &خريطة_مصادر, النطاق: نطاق): اختياري تشخيص {
     // The source is read in place in the source map, not copied.
@@ -2145,7 +2158,7 @@
             };
             ن := ن + 1;
         }
-        // The records `simd<T, N>` names (core.simd, sultanc_middle/src/types/language_traits.sn,
+        // The records `simd<T, N>` names (std.simd, sultanc_middle/src/types/language_traits.sn,
         // شكل_حزمة_مكتوب): each by its declared name, at its position.
         ليكن مسار_الحزم: نص = وحدة_أنواع_الحزم();
         إذا (مفتاح_هو_وحدة_مكتبة(البيئة, المفتاح, &مسار_الحزم)) {
@@ -4911,7 +4924,7 @@
     (*المسجلة)[المعرف.القيمة] := صواب;
 }
 
-// The module path as written in an import (`std.text`), or the whole import
+// The module path as written in an import (`std.str`), or the whole import
 // when it has no name path.
 عرف نطاق_مسار_استيراد_واجهة(الاستيراد: &استيراد): نطاق {
     ليكن القيمة: استيراد = *الاستيراد;
@@ -6325,7 +6338,7 @@
     أرجع الناتج;
 }
 
-// The loaded module of library/core/meta/syntax.sn, which a quote needs.
+// The loaded module of library/proc_macro/src/proc_macro.sn, which a quote needs.
 عرف وحدة_النحو_واجهة(المحمل: &محمل_وحدات, سياق_المصادر: &خريطة_مصادر): اختياري طبيعي {
     ليكن الوحدة: نص = «proc_macro/proc_macro.sn»;
     ليكن ف: متغير طبيعي = 0;
@@ -6439,7 +6452,7 @@
 }
 
 // Runs a generator (المشغل of وسع_مجملات_وحدة): its module's program is
-// built (or reused) and std.meta.syntax's wrapper for its kind called on
+// built (or reused) and proc_macro's wrapper for its kind called on
 // its function and input; the output records are its tokens or its error.
 عرف شغل_مولدا_واجهة(الطلب: &طلب_مولد): ناتج_مولد {
     ليكن البيئات: متغير متجه بيئة_وحدات_منطقية;
@@ -6607,7 +6620,7 @@
     أرجع الناتج;
 }
 
-// The records a generator's wrapper wrote (library/core/meta/syntax.sn,
+// The records a generator's wrapper wrote (library/proc_macro/src/proc_macro.sn,
 // اكتب_ناتجا__): T records, its tokens, or one E record, its error. An
 // error's place in the program (its source raised by إزاحة_مصدر_مولد()) is
 // that place; any other is the generator's site.
@@ -7752,7 +7765,7 @@
     // it makes no executable (rustc_metadata/src/creader.rs,
     // inject_panic_runtime), a tooling request loads none of them.
     ليكن للتشغيل: منطقي = تخدم && !احتفظ_بحقائق_الأدوات;
-    // std's runtime-check report (library/std/process/runtime_check.sn)
+    // std's runtime-check report (library/std/src/panicking/runtime_check.sn)
     // joins a program compiled on a target std serves: each integer operation and
     // bounds check that fails calls it (sultanc_msir_transform/src/lowering/runtime_checks.sn). It panics,
     // so core's process.panic and the handler below come with it.
@@ -7770,7 +7783,7 @@
         | اختياري.لا_شيء -> { };
     };
 
-    // std.fmt (library/alloc/fmt/fmt.sn) joins a program on a target std
+    // std.fmt (library/core/src/fmt/fmt.sn) joins a program on a target std
     // serves only when one of its modules derives Debug: the impl
     // `@@derive(Debug)` writes calls the impls std.fmt holds for the built-in
     // types, as rustc's derive writes `::core::fmt` paths
@@ -7791,7 +7804,7 @@
         | اختياري.لا_شيء -> { };
     };
 
-    // std's stack-overflow report (library/std/os/stack_overflow.sn) joins
+    // std's stack-overflow report (library/std/src/sys/pal/unix/stack_overflow/stack_overflow.sn) joins
     // a program compiled on a target std serves: an executable's entry installs it
     // (sultanc_msir_transform/src/lowering/runtime_checks.sn). Its body is guarded by target, so on a target
     // without the report it is an empty module.
@@ -7809,7 +7822,7 @@
         | اختياري.لا_شيء -> { };
     };
 
-    // std's panic handler (library/std/process/panic_handler.sn) joins a
+    // std's panic handler (library/std/src/panicking/panicking.sn) joins a
     // compiled program that can panic:
     // when core's process.panic is loaded and std serves the target.
     إذا (للتشغيل && انهيار_الأساس_محمل(&الحالة.سياق_المصادر)) {

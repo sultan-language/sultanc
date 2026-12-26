@@ -2,10 +2,10 @@
 استورد sultanc_metadata.locator.library_root_identity;
 استورد sultanc_metadata.paths.module_paths;
 استورد sultanc_metadata.locator.source_provider;
-استورد المكتبة.بايتات.مقارنة;
-استورد المكتبة.نصوص.مقارنة;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.شرائح.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.مسار;
 استورد المكتبة.ملفات.مجلد;
 // Canonical Module Key is RootID + normalized logical module path only.
 @@اشتق(استنساخ)
@@ -82,8 +82,8 @@
     الاسم: متجه ط8
 }
 
-// One edge of the standard library's layering (library/core, library/alloc,
-// library/std): الجذر sees السفلى's modules at the same paths, as its own
+// One edge of the standard library's layering (core, alloc,
+// std): الجذر sees السفلى's modules at the same paths, as its own
 // (std re-exports alloc and core, alloc re-exports core). Order matters: the
 // nearest lower library is listed first.
 @@اشتق(استنساخ)

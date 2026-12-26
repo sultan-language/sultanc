@@ -1,0 +1,11 @@
+استورد الحزم.متجهات;
+
+// The lesser of each pair of lanes (a float NaN lane gives the other).
+عام عرف الأصغر<ح: مسارات_حزمة>(أ: ح, ب: ح): ح { أرجع أ.أصغر_حزمة(&ب); }
+عام مرادف min = الأصغر;
+// The greater of each pair of lanes (a float NaN lane gives the other).
+عام عرف الأكبر<ح: مسارات_حزمة>(أ: ح, ب: ح): ح { أرجع أ.أكبر_حزمة(&ب); }
+عام مرادف max = الأكبر;
+// The lanes added, from the first (integer lanes wrap).
+عام عرف المجموع<ح: مسارات_حزمة>(الحزمة: ح): ح.المسار { أرجع الحزمة.مجموع_حزمة(); }
+عام مرادف sum = المجموع;

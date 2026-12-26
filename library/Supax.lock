@@ -1,0 +1,81 @@
+# يكتب سوباكس هذا الملف تلقائيا؛ لا تعدّله يدويا. Written by Supax; do not edit by hand.
+version = 1
+
+[[package]]
+name = "alloctests"
+version = "0.1.2"
+source = "root"
+
+[[package]]
+name = "alloc"
+version = "0.1.2"
+source = "path"
+path = "alloc"
+dependencies = ["core"]
+
+[[package]]
+name = "backtrace"
+version = "0.1.2"
+source = "path"
+path = "backtrace"
+dependencies = ["alloc", "core"]
+
+[[package]]
+name = "core_simd"
+version = "0.1.2"
+source = "path"
+path = "portable-simd/crates/core_simd"
+dependencies = ["core"]
+
+[[package]]
+name = "coretests"
+version = "0.1.2"
+source = "root"
+
+[[package]]
+name = "core"
+version = "0.1.2"
+source = "path"
+path = "core"
+
+[[package]]
+name = "hashbrown"
+version = "0.1.2"
+source = "registry"
+registry = "https://github.com/sultan-language/index"
+git = "https://github.com/supax0/hashbrown.git"
+commit = "95a5b78255c0f4d3427359b0439045ffdef24f66"
+checksum = "sha256:cc0a906a0b449e49f4cb48ba643aa6c35732aacedf5cd04e357cd16ba2ca43de"
+
+[[package]]
+name = "libm"
+version = "0.1.2"
+source = "path"
+path = "compiler-builtins/libm"
+dependencies = ["core"]
+
+[[package]]
+name = "proc_macro"
+version = "0.1.2"
+source = "path"
+path = "proc_macro"
+dependencies = ["core", "std"]
+
+[[package]]
+name = "std"
+version = "0.1.2"
+source = "root"
+dependencies = ["alloc", "backtrace", "core", "core_simd", "hashbrown", "libm"]
+
+[[package]]
+name = "sysroot"
+version = "0.1.2"
+source = "root"
+dependencies = ["proc_macro", "std", "test"]
+
+[[package]]
+name = "test"
+version = "0.1.2"
+source = "path"
+path = "test"
+dependencies = ["core", "std"]

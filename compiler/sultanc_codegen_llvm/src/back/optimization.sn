@@ -7,7 +7,7 @@
 استورد sultanc_codegen_llvm.ffi.types;
 استورد sultanc_codegen_llvm.ffi.debuginfo;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نظام.بيئة;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_middle.msir.module;
 
@@ -89,7 +89,7 @@
 // it page by page in the prologue ("probe-stack"="inline-asm",
 // "stack-probe-size"="4096"), so it faults in the guard page at the
 // stack's end, where the stack-overflow report finds it
-// (std/os/stack_overflow.sn), and never steps over it. A target whose code
+// (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn), and never steps over it. A target whose code
 // generator has no inline probe keeps its frames as they are.
 عام عرف علّم_جداول_فك_المكدس_إل_إل_في_إم(
     الحالة: &حالة_مزود_إل_إل_في_إم,

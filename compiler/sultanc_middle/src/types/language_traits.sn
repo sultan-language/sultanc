@@ -14,41 +14,33 @@
 // names a std trait; a trait whose module the library does not declare yet
 // still has its names here, for the messages and fixes that name it.
 //
-//   Sized    محدد_الحجم   core/marker.sn        the implicit bound; a bound names it without an import
-//   Copy     نسخ          core/marker.sn        a read copies the value; every program sees it
-//   Clone    استنساخ      core/clone.sn         `clone` / `استنسخ`; every program sees it
-//   Eq       تساوي        core/ops/compare.sn   `==` and `!=` (a later phase declares it)
-//   Ord      ترتيب        core/ops/compare.sn   `<`, `<=`, `>`, `>=` (a later phase declares it)
-//   Send     إرسال        core/marker.sn        an auto trait: a value may move to another thread
-//   Sync     تزامن        core/marker.sn        an auto trait: a shared reference may be used from several threads
-//   Detached مستقل        core/marker.sn        an auto trait: the type holds no borrow
-//   Sized       محدد_الحجم       core/marker.sn          the implicit bound; a bound names it without an import
-//   Copy        نسخ              core/marker.sn          a read copies the value; every program sees it
-//   Clone       استنساخ          core/clone.sn           `clone` / `استنسخ`; every program sees it
-//   PartialEq   تساوي_جزئي       core/ops/compare.sn     `==` and `!=` on a type that is not built-in
-//   Eq          تساوي            core/ops/compare.sn     the marker of an equivalence
-//   PartialOrd  ترتيب_جزئي       core/ops/compare.sn     `<`, `<=`, `>`, `>=` on a type that is not built-in
-//   Ord         ترتيب            core/ops/compare.sn     a total order
-//   Display     عرض              alloc/fmt/fmt.sn        a value as text for people (compiler-owned)
-//   Debug       تصحيح            alloc/fmt/fmt.sn        a value as text for programmers (compiler-owned)
-//   Add ... Neg جمع ... سالب       core/ops/arithmetic.sn  `+ - * / %`, unary `-`
-//   BitAnd ...  و_بتي ... نفي      core/ops/bits.sn        `& | ^ << >>`, `!` and `~`
-//   Index       فهرسة            core/ops/index.sn       `v[k]` on a type that is not built-in
-//   IndexMutable فهرسة_متغيرة    core/ops/index.sn       `v[k] := x`, `&mutable v[k]`
-//   Iterator    مكرر             core/iter/iterator.sn   `next`
-//   IntoIterator قابل_للتكرار    core/iter/iterator.sn   what `for … in` iterates
-//   Step        خطوة             core/iter/iterator.sn   what a range iterates
-//   (text)      نص_مكرر          core/iter/iterator.sn   `s.bytes()` on any text
-//   Drop        إسقاط            core/ops/drop.sn        what runs when a value is destroyed
-//   Default     افتراضي          core/default.sn         `default` / `افتراضي`, a type's default value
-//   Hash        تجزئة            core/hash/hasher.sn     `hash` / `جزئ`, a value fed to a hasher
-//   Hasher      مجزئ             core/hash/hasher.sn     `write`, `finish`: folds bytes into a hash
-//   Fn          قابل_للاستدعاء         core/ops/function.sn  called through shared access
-//   FnMut       قابل_للاستدعاء_بتغيير  core/ops/function.sn  called through exclusive access
-//   FnOnce      قابل_للاستدعاء_مرة     core/ops/function.sn  called by value, once
-//   Future      قيمة_مستقبلية    core/future/future.sn  `poll`: a value that comes later
-//   IntoFuture  قابل_للاستقبال   core/future/future.sn  what a future is made from
-//   BuildHasher باني_مجزئ        core/hash/hasher.sn     `build_hasher`: makes hashers
+//   Sized       محدد_الحجم      core/marker.sn               the implicit bound; a bound names it without an import
+//   Copy        نسخ             core/marker.sn               a read copies the value; every program sees it
+//   Clone       استنساخ         core/clone.sn                `clone` / `استنسخ`; every program sees it
+//   PartialEq   تساوي_جزئي      core/cmp.sn                  `==` and `!=` on a type that is not built-in
+//   Eq          تساوي           core/cmp.sn                  the marker of an equivalence
+//   PartialOrd  ترتيب_جزئي      core/cmp.sn                  `<`, `<=`, `>`, `>=` on a type that is not built-in
+//   Ord         ترتيب           core/cmp.sn                  a total order
+//   Display     عرض             core/fmt/fmt.sn              a value as text for people (compiler-owned)
+//   Debug       تصحيح           core/fmt/fmt.sn              a value as text for programmers (compiler-owned)
+//   Add ... Neg جمع ... سالب    core/ops/arith.sn            `+ - * / %`, unary `-`
+//   BitAnd ...  و_بتي ... نفي   core/ops/bit.sn              `& | ^ << >>`, `!` and `~`
+//   Index       فهرسة           core/ops/index.sn            `v[k]` on a type that is not built-in
+//   IndexMutable فهرسة_متغيرة   core/ops/index.sn            `v[k] := x`, `&mutable v[k]`
+//   Iterator    مكرر            core/iter/traits/iterator.sn `next`
+//   IntoIterator قابل_للتكرار   core/iter/traits/collect.sn  what `for … in` iterates
+//   Step        خطوة            core/iter/range.sn           what a range iterates
+//   (text)      نص_مكرر         core/str/iter.sn             `s.bytes()` on any text
+//   Drop        إسقاط           core/ops/drop.sn             what runs when a value is destroyed
+//   Default     افتراضي         core/default.sn              `default` / `افتراضي`, a type's default value
+//   Hash        تجزئة           core/hash/hash.sn            `hash` / `جزئ`, a value fed to a hasher
+//   Hasher      مجزئ            core/hash/hash.sn            `write`, `finish`: folds bytes into a hash
+//   Fn          قابل_للاستدعاء  core/ops/function.sn         called through shared access
+//   FnMut       قابل_للاستدعاء_بتغيير  core/ops/function.sn         called through exclusive access
+//   FnOnce      قابل_للاستدعاء_مرة  core/ops/function.sn         called by value, once
+//   Future      قيمة_مستقبلية   core/future/future.sn        `poll`: a value that comes later
+//   IntoFuture  قابل_للاستقبال  core/future/into_future.sn   what a future is made from
+//   BuildHasher باني_مجزئ       core/hash/hash.sn            `build_hasher`: makes hashers
 // (Future and its Output are language items in rustc too: the `lang`
 // attributes of core/src/future/future.rs:30-46 @834b3b6309a8.)
 //
@@ -894,7 +886,7 @@
 
 // ---- SIMD types (docs/en/reference/simd.md) ----
 
-// The records core.simd declares for the shapes `simd<T, N>` names, at the
+// The records std.simd declares for the shapes `simd<T, N>` names, at the
 // positions of the language items from أول_موضع_نوع_حزمة on.
 عام عرف أول_موضع_نوع_حزمة(): طبيعي { أرجع 3000; }
 عام عرف وحدة_أنواع_الحزم(): نص { أرجع «core_simd/vector.sn»; }

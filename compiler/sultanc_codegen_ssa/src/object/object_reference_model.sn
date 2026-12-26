@@ -262,7 +262,7 @@
     أرجع انسخ_مرجع_رمز_كائن(المرجع);
 }
 
-// The program's std storage providers (std os/allocation.sn, bound in MSIR).
+// The program's std storage providers (std sys/alloc, bound in MSIR).
 // No target has a C allocator: machine code requests the storage services
 // symbolically (خدمة_تشغيل) and every such reference is bound here, before
 // object emission, to the provider function itself.

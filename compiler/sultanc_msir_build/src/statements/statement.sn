@@ -578,7 +578,7 @@
 }
 
 // A direct call of a function that never returns (the stop primitive إنهيار,
-// std.process.panic): the path after it ends, so a function returning a
+// std.panicking): the path after it ends, so a function returning a
 // value needs no return after the call.
 عرف استدعاء_دالة_لا_تعود(
     التعبير: &تعبير,

@@ -5,12 +5,12 @@
 // gas/expr.c, operand and expr; gas/read.c, the directives). A statement may
 // name labels of its own text, and the functions its `s` operands stand for
 // (a relocation each).
-استورد المكتبة.رياضيات.التفاف;
-استورد المكتبة.حروف.أسكي;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
+استورد المكتبة.أعداد.أسكي;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد المكتبة.نصوص.أعداد;
 استورد sultanc_codegen_native.inline_assembly_float;
 

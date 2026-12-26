@@ -2,11 +2,11 @@
 
 // Who implements the compiler's storage services (allocate, reallocate,
 // free) on a target. SultanC links no C allocator anywhere: std's allocator
-// (std os/allocation.sn) is the only implementation. It needs a page source,
+// (std sys/alloc) is the only implementation. It needs a page source,
 // which std provides for wasm32 (linear memory), Linux and FreeBSD (raw
 // kernel calls), macOS (libSystem, the Darwin kernel interface) and Windows
 // (kernel32 VirtualAlloc). The
-// guards in os/allocation.sn must name exactly these targets. Elsewhere the
+// guards in sys/alloc must name exactly these targets. Elsewhere the
 // services do not exist and a program that allocates fails closed at backend
 // selection. MSIR binds the std functions as program facts and backends call
 // them directly; there are no storage-service symbols. Previously Linux

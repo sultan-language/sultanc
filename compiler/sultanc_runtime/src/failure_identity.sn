@@ -6,7 +6,7 @@
     وسيط_خارج_المدى,
     عملية_غير_صالحة,
     إدخال_إخراج,
-    // A failed runtime check (std.process.runtime_check): its words are
+    // A failed runtime check (std.panicking.runtime_check): its words are
     // templates, where {0} and {1} stand for the index and the length (for a
     // shift, its amount and the width) and {2} for the place
     // `file:line:column`.
@@ -27,11 +27,11 @@
     // the text's length.
     إزاحة_داخل_حرف,
     // A stack overflow: a program's call stack ran past its end
-    // (std/os/stack_overflow.sn; the interpreters' call-depth limit). No
+    // (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn; the interpreters' call-depth limit). No
     // place: the report is written from a signal handler.
     فيض_المكدس,
     // The note under a panic's report when no backtrace is shown, naming the
-    // environment variable that shows one (std.backtrace.print), and the
+    // environment variable that shows one (std.sys.backtrace), and the
     // heading of a backtrace that is shown, and the place of one of its frames.
     ملاحظة_أثر_المكدس,
     عنوان_أثر_المكدس,

@@ -287,7 +287,7 @@
 // The Linux kernel ABIs SultanC enters directly (Android is the same kernel
 // ABI without libc): every 64-bit one SultanC targets, plus i386 and ARM
 // EABI. std supplies the operating-system layer for them
-// (library/std/os/platform/unix/linux, one generated syscall table and UAPI
+// (library/std/src/sys/pal/unix/linux, one generated syscall table and UAPI
 // block per architecture) and the backends emit only the kernel entry.
 عام عرف هدف_نواة_لينكس_مباشر(الهدف: &واصف_هدف): منطقي {
     إذا ((*الهدف).المنصة.المنصة != هوية_منصة.لينكس()
@@ -318,7 +318,7 @@
 // The FreeBSD kernel ABIs SultanC enters directly (raw system calls, no
 // libc, static executables): amd64, arm64 and riscv64. std's direct-kernel
 // provider serves them with FreeBSD's system-call numbers and kernel ABI
-// values (library/std/os/platform/unix/freebsd, generated from FreeBSD's
+// values (library/std/src/sys/pal/unix/freebsd, generated from FreeBSD's
 // headers); the backends emit only the kernel entry and `_start`.
 عام عرف هدف_نواة_فري_بي_إس_دي_مباشر(الهدف: &واصف_هدف): منطقي {
     إذا ((*الهدف).المنصة.المنصة != هوية_منصة.فري_بي_إس_دي()
@@ -470,7 +470,7 @@
 
 // The widest integer the target has atomic read-modify-write instructions
 // (swap, compare-and-swap, fetch-and-op) for: 64, 32 or 0. std declares
-// its atomics only up to it (library/core/sync/atomic.sn, whose `@@cfg`
+// its atomics only up to it (library/core/src/sync/atomic.sn, whose `@@cfg`
 // attributes spell the Cortex-M targets out), and the LLVM provider rejects wider
 // ones (sultanc_codegen_llvm/src/freestanding/freestanding_check.sn). Atomic loads
 // and stores exist up to 32 bits everywhere. ARMv7-M has LDREX/STREX but no

@@ -491,7 +491,7 @@
         | اختياري.موجود(النداء) -> { أرجع اختياري.موجود(نوع_تركيبي.أي(النداء.النطاق)); };
     };
     // `simd<T, N>` / `حزمة<T، N>` (docs/en/reference/simd.md): a contextual
-    // word before `<`; Name binds it to core.simd's record for the shape.
+    // word before `<`; Name binds it to std.simd's record for the shape.
     إذا (النوع == رمز.معرف() && نوع_التالي(الرموز, المؤشر) == رمز.أصغر()
         && هل_كلمة_حزمة(المصدر, نطاق_الحالي(الرموز, المؤشر))) {
         أرجع حلل_نوع_حزمة(المصدر, الرموز, المؤشر);

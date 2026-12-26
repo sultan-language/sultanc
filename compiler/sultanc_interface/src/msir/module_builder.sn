@@ -1477,7 +1477,7 @@
     // provider. Bind its canonical definition once as a program fact; the ABI
     // spelling is owned by sultanc_runtime.primitives.primitive_runtime_abi.
     البرنامج.دالة_خروج_العملية := مزود_خروج_عملية_مسير(&البرنامج, &التصحيح);
-    // The std task context switch, when std.async is loaded.
+    // The std task context switch, when the async package is loaded.
     ليكن اسم_تبديل_السياق: متجه ط8 = اسم_تبديل_سياق_المهام_أساسي();
     البرنامج.دالة_تبديل_سياق_المهام := دالة_علنية_وحيدة_باسم_مسير(&البرنامج, &التصحيح, &اسم_تبديل_السياق);
     // std.backtrace's machine-context capture and interpreter-frame query,
@@ -1713,7 +1713,7 @@
 // A function marked `@@panic_handler` / `@@معالج_الانهيار`.
 بنية معالج_انهيار_للخفض {
     الرمز: معرف_رمز,
-    // std's own (std/process/panic_handler.sn), which a program's replaces.
+    // std's own (std/src/panicking/panicking.sn), which a program's replaces.
     من_المكتبة: منطقي,
     النطاق: نطاق,
     الاسم: متجه ط8
@@ -1777,7 +1777,7 @@
     ألحق(*المعالجات, المعالج);
 }
 
-// std's runtime-check report (library/std/process/runtime_check.sn), bound
+// std's runtime-check report (library/std/src/panicking/runtime_check.sn), bound
 // by its file and name as std's panic handler is.
 عرف سجل_دالة_فحص_تشغيل_للخفض(
     المصدر: &مصدر,
@@ -1793,7 +1793,7 @@
     | اختياري.لا_شيء -> { };
 }
 
-// std's stack-overflow report (std/os/stack_overflow.sn): the function of
+// std's stack-overflow report (std/src/sys/pal/unix/stack_overflow/stack_overflow.sn): the function of
 // that file named الاسم, public or not, which only that file can define.
 عرف سجل_دالة_فيض_مكدس_للخفض(
     المصدر: &مصدر,
@@ -1833,7 +1833,7 @@
 // process, so every call of the function سجل_دالة_انهيار_للخفض recorded
 // becomes a call of the program's panic handler, which takes the same
 // argument. A handler the program defines replaces std's
-// (std/process/panic_handler.sn), as a program's allocator replaces std's;
+// (std/src/panicking/panicking.sn), as a program's allocator replaces std's;
 // a second one, or one whose signature is not that function's, is an error. The
 // handler's own calls stay core's, so a panic inside it does not recurse.
 // With no handler (bare metal without std), إنهيار waits forever.
@@ -2223,7 +2223,7 @@
     الرمز: معرف_رمز,
     // 1 allocate, 2 reallocate, 3 free; 255: marked as two of them.
     الدور: ط8,
-    // std's (std/os/allocation_cache.sn), which a program's replaces.
+    // std's (std/src/sys/alloc/thread_cache.sn), which a program's replaces.
     من_المكتبة: منطقي,
     النطاق: نطاق,
     الاسم: متجه ط8
@@ -2252,7 +2252,7 @@
 }
 
 // Whether النوع is the unsigned integer of the target's pointer width (W of
-// library/core/memory/allocator.sn): ط64, or ط32 where pointers are 32 bits.
+// library/core/src/alloc/layout.sn): ط64, or ط32 where pointers are 32 bits.
 عرف نوع_كلمة_عنوان_للخفض(الأنواع: &متغير سجل_أنواع, النوع: معرف_نوع, العرض: طبيعي): منطقي {
     طابق معرف_نوع_أساس_عند(الأنواع, النوع) مع
     | اختياري.لا_شيء -> { أرجع خطأ; }
@@ -2272,12 +2272,12 @@
 // `@@global_alloc` (الحجم: W): W, `@@global_realloc` (العنوان: W, الحجم: W): W
 // and `@@global_dealloc` (العنوان: W): فراغ (`@@تخصيص_عام`,
 // `@@إعادة_تخصيص_عام`, `@@تحرير_عام`), W the target's pointer-width unsigned
-// integer (library/core/memory/allocator.sn). The marks are the one
+// integer (library/core/src/alloc/layout.sn). The marks are the one
 // registration: generated code calls the bound functions through the
 // program fact مزودات_تخصيص_الذاكرة, whatever their names.
 //
 // A program that marks any entry point marks all three, each once, and they
-// replace std's (std/os/allocation_cache.sn, whose `@@cfg` attributes leave one
+// replace std's (std/src/sys/alloc/thread_cache.sn, whose `@@cfg` attributes leave one
 // definition of each); std's are the default only when the program marks
 // none. A partial set, a second mark of one entry point, one function marked
 // twice, or a signature that is not the interface's for the target is an

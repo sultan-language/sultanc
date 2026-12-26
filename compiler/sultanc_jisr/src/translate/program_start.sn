@@ -5,12 +5,12 @@
 // The generated parts are C text of Jisr's own (أضف_نص_سي_جسر), so the C
 // functions they call are called as C calls them, and SultanC functions
 // that initialize the module first (ج_هيئ, lower.sn).
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_error_codes.reason;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.parser.parser;
@@ -218,7 +218,7 @@
 }
 
 // Whether the target's program entry stores argc, argv and envp in the
-// startup words (library/std/os/platform/unix/process_startup.sn).
+// startup words (library/std/src/sys/pal/unix/process_startup.sn).
 عام عرف بدء_يونكس_جسر(م: &محلل_جسر): منطقي {
     أرجع (*م).النموذج.لينكس || (*م).النموذج.أندرويد || (*م).النموذج.فري_بي_إس_دي || (*م).النموذج.داروين;
 }

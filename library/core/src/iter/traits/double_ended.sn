@@ -1,0 +1,7 @@
+استورد الأساس.تكرار.سمات.مكررات;
+
+// An iterator that also gives its items from the last: what `rev` reverses.
+عام سمة مكرر_مزدوج: مكرر {
+    عرف التالي_من_الخلف مرادف next_back(هذا: &متغير الذات): اختياري الذات.العنصر;
+}
+عام مرادف DoubleEndedIterator = مكرر_مزدوج;

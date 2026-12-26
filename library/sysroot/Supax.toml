@@ -1,0 +1,14 @@
+[package]
+name = "sysroot"
+version = "0.1.2"
+description = "Depends on every package a program can import, so that all of them are built"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[dependencies]
+proc_macro = { path = "../proc_macro" }
+std = { path = "../std" }
+test = { path = "../test" }
+
+[lib]
+path = "src/sysroot.sn"

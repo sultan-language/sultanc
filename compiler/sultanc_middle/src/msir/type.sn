@@ -24,7 +24,7 @@
     // [N x T]: an array; an enum is one, of integers as wide as its
     // alignment, as many as its size takes (code_generation_types.sn).
     مصفوفة بنوع (طبيعي, طبيعي),
-    // <N x T>: a vector of lanes (a record of core.simd).
+    // <N x T>: a vector of lanes (a record of std.simd).
     متجه_آلي بنوع (طبيعي, طبيعي),
     // %tN = type opaque: a type with no layout (a type parameter, a `dyn`
     // type, an opaque source type), only ever behind a pointer; the kind

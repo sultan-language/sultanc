@@ -1,10 +1,10 @@
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.حروف.أسكي;
+استورد المكتبة.أعداد.أسكي;
 استورد المكتبة.ملفات.قراءة_ملف;
 
 // GNU linker scripts that lay out an image (ld manual "Linker Scripts";
 // LLD's ScriptParser), the subset a bare-metal image is described with, as
-// the Cortex-M scripts of library/std/os/platform/none/arm/cortex_m:
+// the Cortex-M scripts of library/std/src/sys/pal/none/arm/cortex_m:
 //   * MEMORY { NAME (attrs) : ORIGIN = expr, LENGTH = expr ... }, with
 //     ORIGIN/org/o and LENGTH/len/l, numbers in hex, octal or decimal with
 //     a K or M suffix;

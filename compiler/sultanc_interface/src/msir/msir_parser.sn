@@ -916,7 +916,7 @@
         أرجع عملية_مسير.تخزين(التخزين);
     };
     // `extractvalue %T %v, K`; `extractelement <4 x float> %v, i32 K`, a
-    // lane of a record of core.simd.
+    // lane of a record of std.simd.
     إذا (رمز_مسير_هو(&الكلمة, «extractvalue») || رمز_مسير_هو(&الكلمة, «extractelement»)) {
         ليكن أ: طبيعي = خذ_معاملا_بنوع(ق); توقع(ق, «,»);
         إذا (رمز_مسير_هو(&الكلمة, «extractelement»)) { تخط_نوعا_داخل(ق); };

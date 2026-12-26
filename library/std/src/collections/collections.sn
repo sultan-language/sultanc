@@ -1,0 +1,8 @@
+module hash { ar: تجزئة };
+module binary_heap = alloc.collections.binary_heap { ar: كومة_ثنائية };
+module btree = alloc.collections.btree { ar: شجرة_بي };
+module linked_list = alloc.collections.linked_list { ar: قائمة_مترابطة };
+module vec_deque = alloc.collections.vec_deque { ar: طابور };
+
+عام استورد التخصيص.مجموعات;
+عام استورد المكتبة.مجموعات.تجزئة;

@@ -26,7 +26,7 @@
 // and the operations that read it carry it. Every type is what
 // compiler/sultanc_abi lays it out as, so its DataLayout size, alignment
 // and member offsets are the backends': a record is an identified
-// structure of its fields (a vector of its lanes for core.simd), a tuple a
+// structure of its fields (a vector of its lanes for std.simd), a tuple a
 // literal structure, text, a vector, a slice and `&string` the header
 // `{ ptr, iP, iP }`, a `dyn` reference `{ ptr, ptr }`, and an enum (an
 // option, a result) its bytes as an array of integers as wide as its
@@ -167,7 +167,7 @@
     | صنف_نوع_بدائي.غير_معروف -> { أرجع نوع_معتم_لنوع(الباني, ق, صنف_معتم_أي_مسير()); };
 }
 
-// A record: an identified structure of its fields; a record of core.simd
+// A record: an identified structure of its fields; a record of std.simd
 // whose lanes are one scalar type and fill a power of two of at most 64
 // bytes, a vector of them (aligned to its size, as compiler/sultanc_abi
 // aligns it).

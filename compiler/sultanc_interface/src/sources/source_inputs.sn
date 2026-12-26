@@ -10,12 +10,12 @@
 استورد sultanc_interface.packages.std_location;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد sultanc_span.source_map.source_kind;
-استورد المكتبة.بايتات.مقارنة;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.شرائح.مقارنة;
+استورد المكتبة.مسار;
 استورد المكتبة.ملفات.مسار_قانوني;
 استورد المكتبة.بيئة.بيئة_العمل;
 استورد sultanc_error_messages.keys.surface;
-استورد المكتبة.دخ.اقرأ_سطر;
+استورد المكتبة.دخ.دخ_قياسي.اقرأ_سطر;
 // Driver source-input ownership only: filesystem paths -> canonical Frontend module environment.
 // Canonical module identity/loading semantics remain in Frontend.
 // Direct/bootstrap source-file paths are configuration input only. They are reduced
@@ -27,7 +27,7 @@
 // Every source path is made absolute before it is split (std.fs.canonical:
 // the working directory joined to a relative path), so a ".." can be folded
 // against real parents instead of being rejected or left to disagree with
-// std.fs.path. الأجزاء[0] is the root as written in the host flavor ("/",
+// std.path. الأجزاء[0] is the root as written in the host flavor ("/",
 // "C:\\", a UNC share): paths on different drives never share a root.
 // مطلق records whether the caller wrote an absolute path; عمق_دليل_العمل is
 // the number of parts of the working directory, the configured root of

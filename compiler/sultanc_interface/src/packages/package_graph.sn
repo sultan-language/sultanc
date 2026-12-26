@@ -1,8 +1,8 @@
 استورد تومل.محلل;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد المكتبة.ملفات.مجلد;
-استورد المكتبة.ملفات.مسار;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.مسار;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_lexer.names.identifier_queries;
 استورد sultanc_lexer.keywords.keyword_registry;
@@ -42,7 +42,7 @@
 //
 // Spellings of the modules inside a package are no part of the graph: a
 // folder's root file declares them with `module` (module_spellings.sn).
-// A source_root is cleaned lexically (std.fs.path نظف_المسار), so
+// A source_root is cleaned lexically (std.path نظف_المسار), so
 // `app/../util` is `util` in every source name and diagnostic,
 // and two packages whose source roots clean to one directory are an error.
 

@@ -8,11 +8,13 @@
 // whether it starts a line or follows white space, which the preprocessor
 // needs for directives, stringizing and function-like macro calls.
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.حروف.أسكي;
-استورد المكتبة.ترميز.يوتيف8;
-استورد المكتبة.يونيكود.خصائص;
+استورد المكتبة.أعداد.أسكي;
+استورد المكتبة.شرائح_نصية.تحقق;
+استورد المكتبة.نصوص.يوتيف8;
+استورد المكتبة.حروف.توابع;
 استورد sultanc_error_codes.reason;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح_نصية.مقطع;
+استورد معرفات_يونيكود;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.parser.literals;
 
@@ -21,7 +23,7 @@
 // and digits; beyond ASCII, a character written in UTF-8 or as a
 // universal character name (\u hhhh, \U hhhhhhhh) may start one when it
 // is XID_Start and continue one when it is XID_Continue (C23 6.4.2.1,
-// Unicode's Default Identifier Syntax; std.unicode). A universal name
+// Unicode's Default Identifier Syntax; unicode_ident). A universal name
 // must also name an allowed character (literals.sn). Any other character
 // beyond ASCII is a token of its own, flagged so that its use is an error.
 
@@ -65,7 +67,7 @@
 
 // A character written as itself in one byte is ASCII (UTF-8); a universal
 // name may not name an ASCII character other than `$`, `@` and `` ` ``
-// (اسم_محرف_عام_مسموح_جسر), none of which std's XID properties allow.
+// (اسم_محرف_عام_مسموح_جسر), none of which the XID properties allow.
 عرف يبدأ_معرفا_جسر(المحرف: &محرف_معرف_جسر): منطقي {
     إذا ((*المحرف).العرض == 0) { أرجع خطأ; };
     ليكن ق: ط32 = (*المحرف).القيمة;

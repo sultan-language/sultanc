@@ -64,7 +64,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "compiler/sultanc_interpreter/src/execution/host_externs_generated.sn"
-STD = ROOT / "library/std/os/platform"
+STD = ROOT / "library/std/src/sys"
 SEED_HOST = ROOT / "bootstrap-wasm/wasm2c/module.c"
 # WASI's ENOSYS: the answer of a std import the seed's host does not provide.
 WASI_ENOSYS = 52
@@ -138,15 +138,19 @@ def kind(t, recs):
     return None
 
 
-# std modules outside os/platform/ whose externs are audited with a
-# platform's (their declarations carry that platform's `@@تكوين`).
-EXTRA_SOURCES = {
-    "macos": ["os/poll.sn"],
-    # The allocator's thread-local cache slot (TlsAlloc, TlsGetValue,
-    # TlsSetValue: integer words only).
-    "windows": ["os/allocation.sn"],
-    "wasi": [],
-}
+# The platform a file of std.sys is for, by the folder or file name that says
+# so. The heap's thread-local cache slot (TlsAlloc, TlsGetValue, TlsSetValue:
+# integer words only) and dladdr are in files every platform shares; their
+# declarations carry the platform's `@@تكوين`.
+PLATFORM_NAMES = {"windows": "windows", "apple": "macos", "wasi": "wasi", "wasip1": "wasi"}
+SHARED_FILES = {"alloc/heap.sn": "windows", "pal/unix/weak/dlsym.sn": "macos"}
+
+
+def platform_of(rel):
+    if rel in SHARED_FILES:
+        return SHARED_FILES[rel]
+    found = {PLATFORM_NAMES[part] for part in rel[:-3].split("/") if part in PLATFORM_NAMES}
+    return found.pop() if len(found) == 1 else None
 
 
 # A call shape of a C variadic function, `SYMBOL...N` (N fixed parameters):
@@ -155,10 +159,11 @@ EXTRA_SOURCES = {
 VARIADIC = re.compile(r"^(.*)\.\.\.\d+$")
 
 
-def collect(platform_dir, plat, recs, errors, shapes):
+def collect(plat, recs, errors, shapes):
     seen = {}
-    extra = [ROOT / "library/std" / rel for rel in EXTRA_SOURCES[plat]]
-    for f in sorted((STD / platform_dir).rglob("*.sn")) + extra:
+    for f in sorted(STD.rglob("*.sn")):
+        if platform_of(f.relative_to(STD).as_posix()) != plat:
+            continue
         text = f.read_text(encoding="utf-8")
         for m in DECL.finditer(text):
             lib, name, params, ret = m.group(1), m.group(2), m.group(3), m.group(4).strip()
@@ -316,9 +321,9 @@ def main():
     recs = records()
     errors = []
     shapes = {"windows": {}, "macos": {}, "wasi": {}}
-    win = collect("windows", "windows", recs, errors, shapes["windows"])
-    mac = collect("unix/apple", "macos", recs, errors, shapes["macos"])
-    wasi = collect("wasi", "wasi", recs, errors, shapes["wasi"])
+    win = collect("windows", recs, errors, shapes["windows"])
+    mac = collect("macos", recs, errors, shapes["macos"])
+    wasi = collect("wasi", recs, errors, shapes["wasi"])
     seed_imports = seed_host_imports(errors)
     wasi_unhosted = set()
     for link, (lib, ps, _, rk) in sorted(wasi.items()):
@@ -331,14 +336,14 @@ def main():
         elif seed_imports[link] != wasm_signature(ps, rk):
             errors.append(f"wasi: {link}: signature {wasm_signature(ps, rk)}, the seed's WASI host "
                           f"(bootstrap-wasm/wasm2c/module.c) implements {seed_imports[link]}")
-    # An extern outside the per-OS directories could reach macOS or Windows
-    # without being audited here: std keeps every extern in os/platform.
-    for f in sorted((ROOT / "library/std").rglob("*.sn")):
-        rel = f.relative_to(ROOT / "library/std").as_posix()
-        if rel.startswith("os/platform/") or any(rel in v for v in EXTRA_SOURCES.values()):
+    # An extern outside a platform's files could reach macOS or Windows
+    # without being audited here.
+    for f in sorted((ROOT / "library").rglob("*.sn")):
+        rel = f.relative_to(ROOT / "library").as_posix()
+        if rel.startswith("std/src/sys/") and platform_of(rel[len("std/src/sys/"):]):
             continue
         if DECL.search(f.read_text(encoding="utf-8")):
-            errors.append(f"library/std/{rel}: extern outside os/platform/ (not audited for the interpreter)")
+            errors.append(f"library/{rel}: extern outside a platform's files of std.sys (not audited for the interpreter)")
     if errors:
         for e in errors:
             print(f"generate_host_externs: {e}", file=sys.stderr)

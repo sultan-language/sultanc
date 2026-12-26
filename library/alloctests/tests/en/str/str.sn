@@ -1,0 +1,21 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: library/alloctests/tests/ar/str/str.sn
+import std.str;
+import std.str.transform;
+import std.str.traits;
+
+def main(): int {
+    let source: string = "  SultanC compiler  ";
+    let trimmed: string = trim(&source);
+    let expected: string = "SultanC compiler";
+    if (!texts_equal(&trimmed, &expected)) { return 1; };
+
+    let prefix: string = "SultanC";
+    let needle: string = "compiler";
+    if (!starts_with(&trimmed, &prefix)) { return 2; };
+    if (!contains(&trimmed, &needle)) { return 3; };
+    return 42;
+}

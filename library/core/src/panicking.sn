@@ -1,0 +1,40 @@
+استورد الأساس.انهيار.معلومات_الانهيار;
+استورد الأساس.انهيار.موقع;
+
+// The compiler makes this call the program's panic handler's. With no handler
+// (bare metal without std) there is nowhere to report to: the program waits
+// here forever.
+عرف نداء_معالج_الانهيار(_المعلومات: &معلومات_الانهيار): فراغ {
+    طالما (صواب) { }
+}
+
+عام عرف إنهيار(الرسالة: نص): فراغ {
+    ليكن المعلومات: معلومات_الانهيار = { الرسالة: &الرسالة, الموقع: اختياري.لا_شيء(), تأكيد_فاشل: خطأ };
+    نداء_معالج_الانهيار(&المعلومات);
+}
+عام مرادف panic = إنهيار;
+
+// Assertions remain active in all build modes. The condition is evaluated
+// once. A failed assertion stops the program as a panic does, with the place
+// of the call (both functions are `@@track_caller`, so a marked helper gives
+// the place it was called from).
+@@يتتبع_المستدعي
+عام عرف تأكد(الشرط: منطقي, الموقع: موقع_مصدر): فراغ {
+    إذا (!الشرط) {
+        ليكن بلا_رسالة: نص = «»;
+        ليكن المعلومات: معلومات_الانهيار = { الرسالة: &بلا_رسالة, الموقع: اختياري.موجود(&الموقع), تأكيد_فاشل: صواب };
+        نداء_معالج_الانهيار(&المعلومات);
+    };
+}
+
+// An optional message, evaluated by the caller before the call, printed
+// under the frame.
+@@يتتبع_المستدعي
+عام عرف تأكد_برسالة(الشرط: منطقي, الرسالة: &نصي, الموقع: موقع_مصدر): فراغ {
+    إذا (!الشرط) {
+        ليكن المعلومات: معلومات_الانهيار = { الرسالة: الرسالة, الموقع: اختياري.موجود(&الموقع), تأكيد_فاشل: صواب };
+        نداء_معالج_الانهيار(&المعلومات);
+    };
+}
+عام مرادف assert = تأكد;
+عام مرادف assert_with_message = تأكد_برسالة;

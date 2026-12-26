@@ -1,0 +1,15 @@
+[package]
+name = "alloc"
+version = "0.1.2"
+description = "The SultanC library of memory allocation and collections"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "التخصيص"
+
+[dependencies]
+core = { path = "../core" }
+
+[lib]
+path = "src/alloc.sn"

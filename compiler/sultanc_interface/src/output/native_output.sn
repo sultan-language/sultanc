@@ -71,7 +71,7 @@
 استورد sultanc_middle.msir.debug_information_metadata;
 استورد sultanc_middle.debuginfo.model;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.مجموعات.متجهات;
+استورد المكتبة.متجهات;
 
 // B8 هو حد تركيب فقط: Target يقرر اكتمال القدرة، وكل مرحلة لاحقة تبقى عند مالكها.
 // كل طبقة تضيف سياقها ولا تحذف خطأ المالك الأدنى.
@@ -1996,9 +1996,9 @@
     | نتيجة_مخرج_أصلي_مفصل.أخفق(الفشل) -> { أرجع نتيجة_مخرج_أصلي.أخفق(الفشل); };
 }
 
-// The std functions whose bodies are fixed machine code: std.async's task
+// The std functions whose bodies are fixed machine code: the async package's task
 // context switch (اسم_تبديل_سياق_المهام_أساسي), whose layouts are the
-// contract std.async builds a new task's first frame from, and
+// contract the async package builds a new task's first frame from, and
 // std.backtrace's capture of its caller's context
 // (اسم_التقاط_سياق_المستدعي_أساسي). An empty routine: the function is
 // compiled from its source.

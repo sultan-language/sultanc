@@ -12,7 +12,7 @@
 استورد sultanc_middle.const_values.results;
 استورد sultanc_middle.msir.instruction_builder;
 استورد sultanc_middle.msir.debug_information_metadata;
-استورد المكتبة.مجموعات.خريطة;
+استورد المكتبة.مجموعات.تجزئة.خريطة;
 استورد sultanc_trait_selection.memory.memory_facts;
 استورد sultanc_middle.msir.lowering_error;
 
@@ -422,7 +422,7 @@
     // for none.
     فهارس_الإيداع: متجه ط32,
     أقنعة_الإيداع: متجه متجه ط64,
-    // Functions that never return (std.process.panic's إنهيار): a call
+    // Functions that never return (std.panicking's إنهيار): a call
     // statement to one ends its block in a trap.
     رموز_لا_تعود: متجه معرف_رمز,
     // `@@track_caller` (caller_location.sn): the marked functions with their

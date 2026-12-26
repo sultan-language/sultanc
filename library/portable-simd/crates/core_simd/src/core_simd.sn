@@ -1,0 +1,11 @@
+// The SIMD types (docs/en/reference/simd.md): `simd<T, N>` / `حزمة<T، N>` is the record
+// of N lanes of T below for each shape that fills 128 bits; the compiler names it
+// for the written type (`simd<f32, 4>` is `حزمة_ع32_4`). Each is Copy; its
+// operators work lane by lane (integer lanes wrap, float lanes follow IEEE 754); the
+// comparisons give a mask of unsigned lanes, all ones where they hold.
+
+module ops { ar: عوامل };
+module select { ar: انتقاء };
+module simd { ar: حزم };
+module vector { ar: متجهات };
+

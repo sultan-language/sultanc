@@ -494,7 +494,7 @@
 // prologue moves RSP: RSP itself steps down one page (4096 bytes) at a time
 // and each step reads the new top, so the first access past the stack's end
 // faults in its guard page (where the stack-overflow report finds it,
-// std/os/stack_overflow.sn) and no access lands beyond it; the kernel grows
+// std/src/sys/pal/unix/stack_overflow/stack_overflow.sn) and no access lands beyond it; the kernel grows
 // the main thread's stack on the faults at RSP as on any push. RSP is then
 // set back and the prologue allocates the frame as usual. R10 and R11 hold
 // no SultanC argument at entry.

@@ -1,0 +1,37 @@
+استورد الأساس.انهيار.موقع;
+
+// How a program that cannot go on stops (docs/en/reference/errors.md, layer
+// 1c). These are core's: they need neither the heap nor the OS, so core and
+// alloc may panic too (core/src/panicking.rs @20ddd01716a8).
+//
+// What a panic does is the program's panic handler, a function marked
+// `@@panic_handler` (`@@معالج_الانهيار`) that takes a معلومات_الانهيار
+// (`PanicInfo`) and never returns: the compiler makes the call of
+// نداء_معالج_الانهيار a call of the handler. std supplies the default
+// (std.panicking): it writes the iSpeak frame "the program stopped" in the
+// program's language with the message under it to standard error, then ends
+// the process with status 1. A program may supply its own; a bare-metal
+// program, which has no std, supplies one to report anything.
+//
+// None of them returns: the compiler ends the caller's path after the call,
+// so a function returning a value needs no return after it. The process ends
+// at once (abort semantics): owned values that are still alive are not
+// dropped, and the operating system reclaims the process's memory.
+
+// What a panic handler learns: the message (empty when there is none), where
+// the program stopped when that is known, and whether an assertion failed.
+عام بنية معلومات_الانهيار<'a> {
+    الرسالة: &'a نصي,
+    الموقع: اختياري &'a موقع_مصدر<'a>,
+    تأكيد_فاشل: منطقي
+}
+عام مرادف PanicInfo = معلومات_الانهيار;
+
+عام عرف رسالة_الانهيار<'a>(المعلومات: &معلومات_الانهيار<'a>): &'a نصي { أرجع (*المعلومات).الرسالة; }
+عام عرف موقع_الانهيار<'a>(المعلومات: &معلومات_الانهيار<'a>): اختياري &'a موقع_مصدر<'a> {
+    أرجع (*المعلومات).الموقع;
+}
+عام عرف انهيار_من_تأكيد(المعلومات: &معلومات_الانهيار): منطقي { أرجع (*المعلومات).تأكيد_فاشل; }
+عام مرادف panic_message = رسالة_الانهيار;
+عام مرادف panic_location = موقع_الانهيار;
+عام مرادف panic_is_assertion = انهيار_من_تأكيد;

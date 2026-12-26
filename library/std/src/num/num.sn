@@ -1,0 +1,11 @@
+module f32 { ar: عائم32 };
+module f64 { ar: عائم64 };
+module ascii = core.num.ascii { ar: أسكي };
+module complex = core.num.complex { ar: مركب };
+module error = core.num.error { ar: أخطاء };
+module float_parse = core.num.float_parse { ar: تحليل_العائم };
+module imp = core.num.imp { ar: تنفيذ };
+module int_macros = core.num.int_macros { ar: أعداد_بإشارة };
+module uint_macros = core.num.uint_macros { ar: أعداد_بلا_إشارة };
+
+عام استورد الأساس.أعداد;

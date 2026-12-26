@@ -4,7 +4,7 @@
 #   SC=<sultanc> tools/tests/format_corpus.sh [work-dir]
 #
 # 1. Copies the checkout to <work-dir>/original and <work-dir>/formatted and formats
-#    compiler/ and library/{std,alloc,core}/ of the formatted copy.
+#    compiler/ and library/ of the formatted copy.
 # 2. Every formatted file must hold the same tokens, comments and marks as the
 #    original (tools/tests/format_tokens.sn, the compiler's own lexer).
 # 3. A second run must change nothing (--check).

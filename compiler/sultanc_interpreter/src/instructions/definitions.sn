@@ -242,7 +242,7 @@
 //
 // The operations and primitives the LLVM provider lowers inline
 // (sultanc_codegen_llvm/src/lowering/lowering.sn), each as that lowering computes it.
-// What calls the program's allocation providers (std os/allocation.sn) is
+// What calls the program's allocation providers (std sys/alloc) is
 // assembled as an ordinary call around them, as the lowering emits one.
 
 // [80, ر, ث الخانة, ث البيانات, ث الطول, ث إ_البيانات, ث إ_الطول, ث إ_السعة]:
@@ -326,7 +326,7 @@
 // [101, ر, ر العنوان] / [102, ر العنوان, ر القيمة]: a machine word at an address.
 عام عرف تع_قراءة_آلة(): ط64 { أرجع 101; }
 عام عرف تع_كتابة_آلة(): ط64 { أرجع 102; }
-// [104, ر, ر الحفظ, ر الجديد]: std.async's context switch
+// [104, ر, ر الحفظ, ر الجديد]: the async package's context switch
 // (برنامج_مسير.دالة_تبديل_سياق_المهام), as a switch of stacks of frames.
 عام عرف تع_تبديل_مهام(): ط64 { أرجع 104; }
 // [106, ر, ر العمق, ر الحقل, ر الفهرس]: std.backtrace's query of the

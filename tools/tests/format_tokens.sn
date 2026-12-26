@@ -1,6 +1,6 @@
-استورد std.process.argument;
-استورد std.fs.read_file;
-استورد std.text.from_bytes;
+import std.env.argument;
+import std.fs.read_file;
+import std.string.from_bytes;
 استورد sultanc_span.source_map.source_file;
 استورد sultanc_lexer.lexer;
 استورد sultanc_lexer.scan.trivia;

@@ -12,17 +12,18 @@
 // declarator parsed after the suffixes of the type it wraps. Function
 // bodies and initializers are skipped (Jisr imports declarations; it does
 // not compile C code).
-استورد المكتبة.حروف.أسكي;
-استورد المكتبة.نصوص.مقطع;
-استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.أعداد.أسكي;
+استورد المكتبة.شرائح_نصية.مقطع;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية.تحويل;
 استورد sultanc_error_codes.schema;
 استورد sultanc_error_codes.reason;
 استورد sultanc_errors.foreign_c;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.مضمنات.مضمنات;
-استورد المكتبة.رياضيات.التفاف;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.مضمنات;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.units.target;
 استورد sultanc_jisr.parser.literals;

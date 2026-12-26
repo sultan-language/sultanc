@@ -55,12 +55,13 @@ seed_stage1() {
     printf '%s' "$stamp" > "$seed_dir/seed.stamp"
 }
 
-# The packages the compiler and the driver import, into build/packages/, when
-# the ones there are not those of Supax.lock. bootstrap.c fetches them and
+# The packages the compiler, the driver and the library import, into
+# build/packages/, when the ones there are not those of the lock files. bootstrap.c fetches them and
 # writes the stamp (stamp_of).
 fetch_packages() {
-    stamp=$(sha256 Supax.toml Supax.lock bootstrap-wasm/supax-release | digest)
-    if [ -f build/packages/package-graph.toml ] && [ "$(cat build/packages/packages.stamp 2>/dev/null)" = "$stamp" ]; then
+    stamp=$(sha256 Supax.toml Supax.lock library/Supax.toml library/Supax.lock bootstrap-wasm/supax-release | digest)
+    if [ -f build/packages/package-graph.toml ] && [ -f library/package-graph.toml ] \
+        && [ "$(cat build/packages/packages.stamp 2>/dev/null)" = "$stamp" ]; then
         return
     fi
     mkdir -p "$seed_dir"

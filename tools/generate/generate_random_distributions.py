@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes library/core/random/distribution.sn: the traits Rng and
+"""Writes library/core/src/random.sn: the traits Rng and
 Distribution, and the draws of every integer type and bool. The draws are
 those of core/src/random.rs @834b3b6309a8: a full range takes the type's
 bytes, little-endian; a range takes an offset below its size without bias
@@ -10,7 +10,7 @@ Regenerate with: python3 tools/generate/generate_random_distributions.py
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "library/core/random/distribution.sn"
+OUTPUT = ROOT / "library/core/src/random.sn"
 
 # (type, bits, its unsigned type, the unsigned type its offsets are drawn in)
 TYPES = [
@@ -28,9 +28,9 @@ HEADER = """// Drawing random values (core/src/random.rs @834b3b6309a8).
 // `مصدر_عشوائية` (`Rng`) gives random bytes. `توزيع<T>` (`Distribution`) draws
 // a value of T from one: `..` draws any value of an integer type or bool, and
 // `a..=b` any integer from a through b, each as likely as the others.
-استورد عوامل.مديات;
-استورد عمليات.انهيار;
-استورد رياضيات.حمل;
+استورد الأساس.أعداد.أعداد_بلا_إشارة;
+استورد الأساس.إطلاق_الانهيار;
+استورد الأساس.عوامل.نطاق;
 
 مرادف جمع_ملتف_عشوائي = بدائي_جمع_ملتف;
 مرادف طرح_ملتف_عشوائي = بدائي_طرح_ملتف;

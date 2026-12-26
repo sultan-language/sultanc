@@ -1,0 +1,20 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: library/std/tests/ar/thread/reject_scoped_helper_lends_twice.sn
+// A function that starts a scoped thread keeps what it is lent lent to the
+// scope's end: the same exclusive reference is not lent to it twice.
+import std.thread.scoped;
+
+def write(slot: &mutable int): unit { *slot := *slot + 1; }
+def start(threads: &mutable thread_scope, slot: &mutable int): unit { threads.spawn(fn(): unit -> write(slot)); }
+def twice(threads: &mutable thread_scope, slot: &mutable int): unit {
+    start(threads, slot);
+    start(threads, slot);
+}
+
+def main(): int {
+    let number: mutable int = 0;
+    let slot: &mutable int = &mutable number;
+    scope(fn(threads: &mutable thread_scope): unit -> twice(threads, slot));
+    return number;
+}

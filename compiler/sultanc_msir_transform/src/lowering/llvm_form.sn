@@ -56,7 +56,7 @@
 //   the address itself (text's reference is its header: it is stored to a
 //   slot to be addressed, and loaded to be referenced); a raw pointer's
 //   address as an integer and back stay, written `ptrtoint` and `inttoptr`;
-// - a record of core.simd is built lane by lane with `insertelement` and
+// - a record of std.simd is built lane by lane with `insertelement` and
 //   read with `extractelement` (the text writes `insertvalue` and
 //   `extractvalue` of a vector so), and a lane's place is
 //   `getelementptr T, ptr %v, i64 K`.
@@ -514,7 +514,7 @@
     | عملية_مسير.مكان_حقل(م) -> {
         طابق نوع_مسير_للمعرف_صورة(البرنامج, الحالة, م.الأصل) مع
         | اختياري.موجود(الموضع) -> {
-            // A lane of a record of core.simd: `getelementptr T, ptr %v, i64 K`.
+            // A lane of a record of std.simd: `getelementptr T, ptr %v, i64 K`.
             طابق (*البرنامج).الأنواع.الأنواع[الموضع] مع
             | نوع_مسير.متجه_آلي(_, المسار) -> {
                 ليكن عنوان_المسار: عنوان_عنصر_مسير = {
@@ -1026,7 +1026,7 @@
 }
 
 // A record or a tuple from its members: `insertvalue` from `poison`, one
-// member at a time (a unit member holds nothing); a record of core.simd
+// member at a time (a unit member holds nothing); a record of std.simd
 // likewise, one `insertelement` per lane.
 عرف ابن_تجميعا_صورة(
     البرنامج: &متغير برنامج_مسير,
@@ -1040,7 +1040,7 @@
     طابق نوع_مسير_للمعرف_صورة(البرنامج, الحالة, الناتج) مع
     | اختياري.موجود(م) -> { الموضع := م; }
     | اختياري.لا_شيء -> { أرجع خطأ; };
-    // A record of core.simd: `insertelement` of each lane (lanes are never
+    // A record of std.simd: `insertelement` of each lane (lanes are never
     // unit).
     ليكن متجه_آلي: منطقي = نوع_مسير_متجه_آلي_صورة(البرنامج, الموضع);
     إذا (!نوع_مسير_بنية_صورة(البرنامج, الموضع) && !متجه_آلي) { أرجع خطأ; };

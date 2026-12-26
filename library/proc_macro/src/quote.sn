@@ -1,0 +1,34 @@
+استورد المولدات;
+استورد المولدات.إلى_رموز;
+
+// ---- The functions `quote` is written with ------------------------------------
+//
+// `quote { a $x $( b $(y.name()) ),* }` is, where it stands:
+//
+//   match 0 with | _ -> {
+//       let q: mutable tokens = رموز_فارغة();
+//       ألحق_رمزا__(&mutable q, KIND, "a", SOURCE, START, END);
+//       ألحق_مقتبسا__(&mutable q, &x);
+//       let n: uint = length(y);
+//       for (let i: mutable uint = 0; i < n; i := i + 1) {
+//           if (i > 0) { ألحق_رمزا__(&mutable q, KIND, ",", ...); };
+//           ألحق_رمزا__(&mutable q, KIND, "b", ...);
+//           ألحق_مقتبسا__(&mutable q, &(y[i].name()));
+//       }
+//       q
+//   }
+//
+// (sultanc_expand/src/expansion.sn, وسع_اقتباسا). Inside a repetition each
+// name a `$` inserts, or the first name of a `$( ... )`, is a vector, and the
+// repetition goes over the elements of the first.
+
+عام عرف ألحق_رمزا__(
+    الناتج: &متغير رموز, الصنف: طبيعي, النص: نص, المصدر: طبيعي, البداية: طبيعي, النهاية: طبيعي
+): فراغ {
+    ليكن الرمز: رمز = { الصنف: الصنف, النص: النص, المصدر: المصدر, البداية: البداية, النهاية: النهاية };
+    ألحق(الناتج.العناصر, الرمز);
+}
+
+عام عرف ألحق_مقتبسا__<ق: إلى_رموز>(الناتج: &متغير رموز, القيمة: &ق): فراغ {
+    إلى_رموز.ألحق_إلى(القيمة, الناتج);
+}

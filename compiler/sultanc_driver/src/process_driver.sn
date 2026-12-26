@@ -3,7 +3,7 @@
 استورد sultanc_codegen_llvm.lowering.model;
 استورد sultanc_error_codes.reason;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد sultanc_driver.driver_model;
 استورد sultanc_interface.session.compile_request;
 استورد sultanc_target.spec.configuration;
@@ -25,30 +25,31 @@
 استورد sultanc_errors.output.render;
 استورد sultanc_error_codes.schema;
 استورد sultanc_error_messages.ispeak;
-استورد المكتبة.نظام_التشغيل.حد_المكدس;
+استورد المكتبة.نظام.طبقة_المنصة.يونكس.فيض_المكدس.حد_المكدس;
 استورد sultanc_error_messages.keys.surface;
 استورد sultanc_interpreter.runtime_failures;
 استورد المكتبة.ملفات.كتابة_بايتات;
-استورد المكتبة.ملفات.مسار;
-استورد خوارزميات_يونيكود.عناقيد;
-استورد المكتبة.دخ.اطبع;
-استورد المكتبة.نظام_التشغيل.ملف;
-استورد المكتبة.نظام_التشغيل.أخطاء;
+استورد المكتبة.مسار;
+استورد تقطيع_يونيكود;
+استورد المكتبة.دخ.دخ_قياسي.طباعة;
+استورد المكتبة.نظام.ملفات;
+استورد المكتبة.نظام.دخ.أخطاء;
 استورد المكتبة.عمليات.عملية_ابن;
 استورد المكتبة.عمليات.أمر;
-استورد المكتبة.عمليات.انهيار;
-استورد المكتبة.خيوط.خيط;
+استورد المكتبة.إطلاق_الانهيار;
+استورد المكتبة.خيوط.مقبض_انضمام;
+استورد المكتبة.خيوط.دوال;
 استورد المكتبة.نصوص.أعداد;
 استورد المكتبة.بيئة.البرنامج_الحالي;
-استورد المكتبة.عمليات.وسيطة;
-استورد المكتبة.عمليات.عدد_الوسائط;
+استورد المكتبة.بيئة.وسيطة;
+استورد المكتبة.بيئة.عدد_الوسائط;
 استورد المكتبة.ملفات.تعديل;
 استورد sultanc_jisr.translate.translate;
 استورد sultanc_interface.session.compile_cache;
 استورد sultanc_driver.repl;
 استورد sultanc_middle.msir.assembly_vocabulary;
-استورد std.env.environment;
-استورد std.text.transform;
+import std.env.environment;
+import std.slice.join;
 
 عرف اكتب_بايتات_تنفيذية_عملية(
     المسار: &نص,
@@ -520,7 +521,7 @@
 }
 
 // The place a failed test reported: the first line of its standard error
-// that is `--> <place>` after its indentation (std.debug.assert writes one
+// that is `--> <place>` after its indentation (std.panicking writes one
 // for a failed assertion: the place of the `@@track_caller` call), and the
 // standard error without that line.
 بنية موقع_مبلغ_اختبار { الموقع: نص, الباقي: متجه ط8 }
@@ -564,7 +565,7 @@
 // One test, in its own process (الأمر: `<executable> <index>`, or for
 // --interpret this compiler with --test-index). Prints PASS or FAIL with
 // what ended it (its returned error, a stop or failed assertion as
-// std.process.failure wrote it, an exit status or a signal) and answers
+// std.panicking.failure wrote it, an exit status or a signal) and answers
 // whether it passed. Statuses: std/testing/harness.sn.
 // Runs الأمر with البيانات as its standard input and collects its output
 // and error. A second thread writes the input while this one reads the

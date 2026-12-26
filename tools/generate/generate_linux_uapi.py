@@ -11,7 +11,7 @@ import argparse, re, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_FILE = ROOT / "library/std/os/platform/unix/linux/uapi.sn"
+OUT_FILE = ROOT / "library/std/src/sys/pal/unix/linux/uapi.sn"
 HEADERS = ["asm/fcntl.h", "linux/mman.h", "asm/socket.h", "asm/signal.h", "asm/errno.h",
            "linux/fcntl.h", "linux/time.h", "linux/in.h", "linux/in6.h"]
 

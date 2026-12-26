@@ -1,9 +1,10 @@
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.مسار;
 استورد المكتبة.ملفات.مجلد;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
-استورد المكتبة.بايتات.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح.مقارنة;
+استورد المكتبة.شرائح;
 استورد sultanc_span.source_map.source_file;
 استورد sultanc_span.source_map.source_map;
 استورد sultanc_span.span;
@@ -23,20 +24,20 @@
 //   وحدة نصوص_مثال { en: sample };
 //
 // A folder's root file is FOLDER/FOLDER.sn; a package's source root has the
-// root file SOURCE_ROOT/PACKAGE.sn (std: library/std/std.sn). Only a root
+// root file SOURCE_ROOT/PACKAGE.sn (std: library/std/src/std.sn). Only a root
 // file may hold `module` declarations.
 //
 // A declaration may also re-export another library's module or folder as one
 // of the folder's children, as std does for parts of core:
 //
-//   module compare = core.text.compare { ar: مقارنة };
+//   module compare = core.str.traits { ar: مقارنة };
 //   module json = alloc.json { ar: جيسون };
 //
 // The target is a library the declaring one sees (std sees alloc and core,
 // alloc sees core, core only itself) and the canonical names below it. The
 // child must not exist in the folder: one path, one module. Resolution
-// follows the re-export into the target library, so `std.text.compare` is
-// the module of library/core/text/compare.sn, with core's ModuleKey: one
+// follows the re-export into the target library, so `std.str.traits` is
+// the module of library/core/src/str/traits.sn, with core's ModuleKey: one
 // file, one module identity. Nothing else reaches into another library: a
 // path a root file does not re-export is a path of the importer's library
 // only.
@@ -46,7 +47,7 @@
 // reads such a path as the folder (module_loader.sn).
 //
 // An import path is canonicalized component by component before it is
-// resolved: in `المكتبة.دخ.print`, the root spelling المكتبة names std (the
+// resolved: in `المكتبة.دخ.دخ_قياسي.طباعة`, the root spelling المكتبة names std (the
 // logical environment), std.sn maps دخ to io, and io/io.sn may map print;
 // a name no root file maps stays as written. A spelling is one more name of
 // one module, never a second module identity. Each root file is read once,
@@ -700,8 +701,8 @@
 }
 
 // The modules a folder's root file re-exports, each with the key of the
-// library that owns it (std.text's compare is core's text/compare.sn): the
-// selective import `from std.text import contains;` sees them as members of
+// library that owns it (std.str's compare is core's text/compare.sn): the
+// selective import `from std.str import contains;` sees them as members of
 // the folder, with the folder's own files (source_locator.sn). A re-exported
 // folder is not a member, as a subfolder is not.
 عام عرف أعضاء_معاد_تصديرها_في_مجلد(

@@ -19,15 +19,15 @@
 //   one goes to the defining unit's slot entry as a call between imports
 //   does (MSIR binds the call shape's marshaller, lower.sn), and so does one
 //   the units declare with different types.
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.بحث;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح_نصية;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.حروف.أسكي;
-استورد المكتبة.نصوص.مقطع;
-استورد المكتبة.مجموعات.خريطة;
-استورد المكتبة.مجموعات.مجزأة;
+استورد المكتبة.أعداد.أسكي;
+استورد المكتبة.شرائح_نصية.مقطع;
+استورد المكتبة.مجموعات.تجزئة.خريطة;
 
 // النص with each identifier that starts with `ج_` or `خ_` (outside string
 // literals and comments) given the unit number الرقم after its letter, and

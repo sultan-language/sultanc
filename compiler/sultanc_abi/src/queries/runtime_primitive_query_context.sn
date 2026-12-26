@@ -178,8 +178,8 @@
 // ROUNDSD (SSE4.1). Fused multiply-add: AArch64 (FMADD), RISC-V with D
 // (FMADD.D), POWER (FMADD), z/Architecture (MADBR) and LoongArch (FMADD.D).
 // Elsewhere LLVM would call libm's floor or fma, which SultanC executables do
-// not link, so std.math selects its exact software forms on those
-// architectures (library/core/math/float.sn).
+// not link, so std.num selects its exact software forms on those
+// architectures (library/core/src/num/f64.sn).
 عام عرف يدعم_عملية_عائمة_للهدف(الهدف: &واصف_هدف, العملية: عملية_عائمة_بدائية): منطقي {
     ليكن المعمارية: هوية_معمارية = (*الهدف).المعمارية.الهوية;
     إذا (عملية_عائمة_تقريب_صحيح(العملية)) {
@@ -282,7 +282,7 @@
 // Release (`حرر`) of an affine box adapts the canonical release service: every
 // backend lowers it as an ordinary SultanC call to the std release provider
 // that MSIR binds as a program fact (`مزودات_تخصيص_الذاكرة.التحرير`, std
-// os/allocation.sn), passing the box pointer. The provider ignores addresses
+// sys/alloc), passing the box pointer. The provider ignores addresses
 // that are not live heap blocks. Previously both backends emitted a call to
 // the retired runtime helper `تشغيل_تحرير`, which nothing defines, so every
 // program closing a file, socket or TLS stream failed to link.

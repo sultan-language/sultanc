@@ -1,0 +1,86 @@
+استورد الأساس.تنسيق;
+
+// ---- Public types --------------------------------------------------------
+
+// One argument. Text and vectors are borrowed, for `'a`: formatting copies nothing.
+// A named argument owns its name, so an argument moves; `clone` copies one
+// for a second call.
+@@اشتق(استنساخ)
+عام تعداد قيمة_تنسيق<'a> {
+    عدد بنوع عدد,
+    طبيعي بنوع طبيعي,
+    ص8 بنوع ص8,
+    ص16 بنوع ص16,
+    ص32 بنوع ص32,
+    ص64 بنوع ص64,
+    ط8 بنوع ط8,
+    ط16 بنوع ط16,
+    ط32 بنوع ط32,
+    ط64 بنوع ط64,
+    ع32 بنوع ع32,
+    ع64 بنوع ع64,
+    منطقي بنوع منطقي,
+    حرف بنوع حرف,
+    نص بنوع &'a نصي,
+    بايتات بنوع &'a متجه ط8,
+    أعداد بنوع &'a متجه عدد,
+    نصوص بنوع &'a متجه نص,
+    قائمة بنوع &'a متجه قيمة_تنسيق<'a>,
+    مخصص بنوع دالة(&متغير منسق): نتيجة طبيعي, خطأ_تنسيق,
+    // Last, so the compile-time check's kind numbers of the others stay.
+    ص128 بنوع ص128,
+    ط128 بنوع ط128,
+    // A borrowed value written through its Debug impl (`{:?}`, `{:#?}`) or
+    // its Display impl (`{}`): `fmt_arg.debug(&x)`, `fmt_arg.display(&x)`.
+    بتصحيح بنوع &'a ديناميكي تصحيح,
+    بعرض بنوع &'a ديناميكي عرض,
+    // An argument a placeholder names (`{name}`, `{:w$}`): its name and its
+    // value, made by `fmt_arg.named(name, value)` (قيمة_تنسيق.مسمى) and by
+    // the compiler for a captured local (`{x}`, docs/en/reference/formatting.md).
+    بمسمى بنوع (نص, صندوق قيمة_تنسيق<'a>),
+    // A captured value placeholders write both ways (`{x} {x:?}`): its
+    // Display impl and its Debug impl.
+    بعرض_وتصحيح بنوع (&'a ديناميكي عرض, &'a ديناميكي تصحيح),
+}
+
+نفذ<'a> تصحيح لكل قيمة_تنسيق<'a> {
+    عرف اعرض_للتصحيح(هذا: &قيمة_تنسيق<'a>, المنسق: &متغير منسق): نتيجة طبيعي, خطأ_تنسيق { أرجع اكتب_قيمة(المنسق, هذا, 0); }
+}
+
+// `fmt_arg.debug(&x)`, `fmt_arg.display(&x)`: an argument a format string
+// writes with `{:?}` / `{:#?}` (Debug, the pretty form under `#`) or `{}`
+// (Display).
+عام عرف قيمة_تصحيح<ق: تصحيح>(القيمة: &ق): قيمة_تنسيق {
+    أرجع قيمة_تنسيق.بتصحيح(القيمة);
+}
+
+عام عرف قيمة_عرض<ق: عرض>(القيمة: &ق): قيمة_تنسيق {
+    أرجع قيمة_تنسيق.بعرض(القيمة);
+}
+
+عام مرادف fmt_arg = قيمة_تنسيق;
+عام مرادف fmt_arg.int = قيمة_تنسيق.عدد;
+عام مرادف fmt_arg.uint = قيمة_تنسيق.طبيعي;
+عام مرادف fmt_arg.i8 = قيمة_تنسيق.ص8;
+عام مرادف fmt_arg.i16 = قيمة_تنسيق.ص16;
+عام مرادف fmt_arg.i32 = قيمة_تنسيق.ص32;
+عام مرادف fmt_arg.i64 = قيمة_تنسيق.ص64;
+عام مرادف fmt_arg.u8 = قيمة_تنسيق.ط8;
+عام مرادف fmt_arg.u16 = قيمة_تنسيق.ط16;
+عام مرادف fmt_arg.u32 = قيمة_تنسيق.ط32;
+عام مرادف fmt_arg.u64 = قيمة_تنسيق.ط64;
+عام مرادف fmt_arg.i128 = قيمة_تنسيق.ص128;
+عام مرادف fmt_arg.u128 = قيمة_تنسيق.ط128;
+عام مرادف fmt_arg.f32 = قيمة_تنسيق.ع32;
+عام مرادف fmt_arg.f64 = قيمة_تنسيق.ع64;
+عام مرادف fmt_arg.bool = قيمة_تنسيق.منطقي;
+عام مرادف fmt_arg.char = قيمة_تنسيق.حرف;
+عام مرادف fmt_arg.text = قيمة_تنسيق.نص;
+عام مرادف fmt_arg.bytes = قيمة_تنسيق.بايتات;
+عام مرادف fmt_arg.ints = قيمة_تنسيق.أعداد;
+عام مرادف fmt_arg.texts = قيمة_تنسيق.نصوص;
+عام مرادف fmt_arg.list = قيمة_تنسيق.قائمة;
+عام مرادف fmt_arg.custom = قيمة_تنسيق.مخصص;
+
+عام مرادف debug_arg = قيمة_تصحيح;
+عام مرادف display_arg = قيمة_عرض;

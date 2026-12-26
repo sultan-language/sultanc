@@ -250,7 +250,7 @@
 // operation's (الكتلة none, القيمة its result) or a bounds check's (الكتلة
 // the block that traps, القيمة the index and الطول the length, both 64-bit
 // unsigned), and the start of the source span it reports. الصنف is the kind
-// a bounds check reports (std.process.runtime_check): 1 an index, 5 a
+// a bounds check reports (std.panicking.runtime_check): 1 an index, 5 a
 // slice's start, 6 a slice's end, 7 a slice whose end is before its start
 // (القيمة the start, الطول the end), 8 a split index (split_mutable); an
 // integer operation's is 0.

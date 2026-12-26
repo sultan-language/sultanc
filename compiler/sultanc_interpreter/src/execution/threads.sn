@@ -27,7 +27,7 @@
 استورد sultanc_interpreter.diagnostic_translation;
 استورد sultanc_error_codes.schema;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.دخ.اطبع;
+استورد المكتبة.دخ.دخ_قياسي.طباعة;
 استورد المكتبة.عمليات.خروج;
 
 مرادف عنوان_إغلاق_مضيف_خيوط = بدائي_عنوان_دالة;
@@ -49,7 +49,9 @@
 // does the same, as that thread's first and last work, before the loop's
 // code allocates on it.
 @@تكوين(نظام_تشغيل_الهدف = «windows»)
-استورد المكتبة.نظام_التشغيل.تخصيص;
+استورد المكتبة.نظام.تخصيص.كومة;
+@@تكوين(نظام_تشغيل_الهدف = «windows»)
+استورد المكتبة.نظام.تخصيص.مخبأ_الخيط;
 
 @@تكوين(نظام_تشغيل_الهدف = «windows»)
 عرف شغل_بمخبأ_مضيف(المخبأ: ط64, الدالة: دالة(ط64): فراغ, الوسيط: ط64): فراغ {
@@ -81,7 +83,7 @@
     // per thread (thread_state.sn), not the host thread's: a TLS word
     // the program passes (CLONE_SETTLS, 0x80000) is not the host's. Without
     // the flag the kernel does not read that word, which is the fourth or the
-    // fifth, by the architecture (std os/platform/unix/linux/threads.sn); the
+    // fifth, by the architecture (std sys/thread/unix/linux.sn); the
     // other one is the child tid cell join waits on, so both pass unchanged.
     ليكن الأعلام_المضيف: ط64 = الأعلام & ~(0x80000 مثل ط64);
     ليكن الناتج: متغير ط64;
@@ -110,12 +112,14 @@
 @@تكوين(كل(ليس(نظام_تشغيل_الهدف = «macos»), ليس(نظام_تشغيل_الهدف = «windows»)))
 عام عرف مدخل_سي_مضيف(العنوان: ط64): ط64 { أرجع 0; }
 
-// std's allocator lock in the compiler's own process (std os/allocation.sn
+// std's allocator lock in the compiler's own process (std sys/alloc
 // فعّل_قفل_المخصص), set before a thread of the program starts: the loop's
 // own work allocates on every thread. std declares it where its allocator
 // serves threads.
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
-استورد المكتبة.نظام_التشغيل.تخصيص;
+استورد المكتبة.نظام.تخصيص.كومة;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+استورد المكتبة.نظام.تخصيص.مخبأ_الخيط;
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
 عام عرف فعّل_قفل_المخصص_مضيف(): فراغ { فعّل_قفل_المخصص(); }
 @@تكوين(ليس(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»)))

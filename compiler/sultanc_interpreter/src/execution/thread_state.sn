@@ -9,9 +9,9 @@
 // thread's local memory is on its own host stack instead, as compiled code's
 // frames are: the stack the program gave the thread (std's thread-stack
 // slot), so the address of a local names the running thread as it does in
-// an executable (std's per-thread allocation caches, os/allocation.sn
+// an executable (std's per-thread allocation caches, sys/alloc
 // مخبأ_من_عنوان_مكدس_مخصص). A thread runs one
-// context; std.async's tasks are contexts of their own that the thread
+// context; the async package's tasks are contexts of their own that the thread
 // switches between (a coroutine with a stack of its own), so a task switch
 // changes contexts, never the host stack.
 

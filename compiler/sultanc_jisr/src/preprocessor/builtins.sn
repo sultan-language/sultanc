@@ -5,10 +5,11 @@
 // (`__builtin_add_overflow`, `__atomic_load_n`, `__builtin_isnan`, ...) are
 // expressions of their own (translate/body.sn).
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.نصوص.مقارنة;
-استورد المكتبة.نصوص.بحث;
-استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_jisr.preprocessor.x86_builtins;
 استورد sultanc_jisr.preprocessor.arm64_builtins;
 استورد sultanc_jisr.preprocessor.library_builtins;

@@ -1,9 +1,9 @@
-استورد std.process.arguments;
-استورد std.text.search;
-استورد std.text.number;
-استورد std.text.from_bytes;
-استورد std.io.println;
-استورد std.env.variables;
+import std.env.arguments;
+import std.str;
+import std.num;
+import std.string.from_bytes;
+import std.io.stdio.println;
+import std.env.variables;
 استورد "support.sn";
 استورد "steps.sn";
 استورد "chain.sn";

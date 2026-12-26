@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the stdlib tests that meet host memory (the macOS foreign-call
+# Runs the library tests that meet host memory (the macOS foreign-call
 # bridge: errno, getcwd, posix_spawnp, readdir, getaddrinfo, the current
 # executable) natively and interpreted, and prints one row per test:
 #   test  native-exit  interpreted-exit  same|different
@@ -19,7 +19,7 @@ if [ ! -x "$SC" ]; then
     echo "mac_interp_check.sh: missing compiler $SC (build it, or set SC)" >&2
     exit 2
 fi
-if [ ! -d tests/en/stdlib ]; then
+if [ ! -d library/std/tests/en ]; then
     echo "mac_interp_check.sh: run from the repository root" >&2
     exit 2
 fi
@@ -33,12 +33,12 @@ different=0
 printf '%-46s %7s %7s  %s\n' "test" "native" "interp" "result"
 printf '%-46s %7s %7s  %s\n' "----" "------" "------" "------"
 
-# One test: $1 = language (ar|en), $2 = directory under stdlib, $3 = name.
+# One test: $1 = language (ar|en), $2 = directory under library/std/tests/<lang>, $3 = name.
 check_one() {
     lang=$1
     dir=$2
     name=$3
-    src="tests/$lang/stdlib/$dir/$name.sn"
+    src="library/std/tests/$lang/$dir/$name.sn"
     base="$OUT/${lang}_${dir}_${name}"
     label="$lang/$dir/$name"
     if [ ! -f "$src" ]; then
@@ -78,12 +78,11 @@ check_one() {
 }
 
 for lang in en ar; do
-    for name in socket_names env_variables process_kill unix_sockets fs_lock \
-        process_spawn env_set_remove socket_timeout fs_links_attributes \
-        process_command env_executable host_bridge; do
-        check_one "$lang" behavior "$name"
+    for test in net/socket_names env/variables process/kill net/unix_sockets fs/lock \
+        process/spawn env/set_remove net/socket_timeout fs/links_attributes \
+        process/command env/executable fs/host_bridge error/convert_os; do
+        check_one "$lang" "${test%/*}" "${test#*/}"
     done
-    check_one "$lang" error convert_os
 done
 
 echo

@@ -77,8 +77,8 @@ smoke() {
     [ -f "$exe" ] || build
     failed=0
     check "run: println" 0 "Hello from SultanC" --lang en run examples/en/basics/hello.sn
-    check "run: std on the machine engine" 42 "" --lang en run tests/en/stdlib/behavior/binary_offset_writes.sn
-    check "run: std on the interpreter" 42 "" --lang en run tests/en/stdlib/behavior/unicode_package.sn
+    check "run: std on the machine engine" 42 "" --lang en run library/coretests/tests/en/num/binary_offset_writes.sn
+    check "run: std on the interpreter" 42 "" --lang en run library/alloctests/tests/en/str/unicode.sn
     check "run: runtime check report" 1 "SULTANC-RUNTIME-PROGRAM-STOPPED" \
         --lang en --color never run tests/runner/fixtures/thread_trap/main_trap.sn
     check "test: native" 1 "FAIL exits_seven: exit status 7" \

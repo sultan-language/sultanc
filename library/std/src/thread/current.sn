@@ -1,0 +1,7 @@
+استورد المكتبة.نظام.خيوط;
+
+// The calling thread's OS id: gettid on Linux, thr_self on FreeBSD,
+// pthread_threadid_np on macOS, GetCurrentThreadId on Windows; 1 where a
+// program has one thread.
+عام عرف معرف_الخيط_الحالي(): ط64 { أرجع معرف_الخيط_الحالي_نظام(); }
+عام مرادف current_id = معرف_الخيط_الحالي;

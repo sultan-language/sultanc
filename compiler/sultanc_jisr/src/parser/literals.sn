@@ -1,13 +1,14 @@
 // C literals: integer constants (C17 6.4.4.1, with C23 binary and digit
 // separators), floating constants (recognized, kept as spelled), character
 // constants and string literals (escape sequences decoded to bytes).
-استورد المكتبة.رياضيات.التفاف;
-استورد المكتبة.حروف.أسكي;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
+استورد المكتبة.أعداد.أسكي;
 استورد المكتبة.نصوص.أساس;
 استورد المكتبة.نصوص.أعداد;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.ترميز.يوتيف8;
-استورد المكتبة.يونيكود.قيم_قياسية;
+استورد المكتبة.شرائح_نصية.تحقق;
+استورد المكتبة.نصوص.يوتيف8;
+استورد المكتبة.حروف.تحويل;
 
 @@اشتق(نسخ، استنساخ)
 عام بنية عدد_حرفي_جسر {
@@ -40,7 +41,7 @@
     طالما (ف < ن) {
         ليكن ب: ط8 = (*النص)[ف];
         إذا (ب == 0x27) { ف := ف + 1; استمر; };
-        // The digit's value in bases up to 36 (std.chars.ascii; -1: none).
+        // The digit's value in bases up to 36 (std.num.ascii; -1: none).
         ليكن الرقم_ع: عدد = قيمة_رقم_أسكي(ب);
         إذا (الرقم_ع < 0 || (الرقم_ع مثل ط64) >= الأساس) { اخرج; };
         ليكن الرقم: ط64 = الرقم_ع مثل ط64;
@@ -313,7 +314,7 @@
 // السبب when it fails: 1 a malformed escape sequence, 2 a universal
 // character name that names no allowed character (C17 6.4.3: a surrogate,
 // above U+10FFFF, or below U+00A0 other than $ @ `), 3 bytes that are not
-// UTF-8 (std.encoding.utf8: overlong, surrogate, above U+10FFFF, truncated
+// UTF-8 (std.string.utf8: overlong, surrogate, above U+10FFFF, truncated
 // or a stray continuation byte); الموضع is the byte of the spelling where it
 // was found and القيمة the code point of a rejected universal name.
 عام بنية حرفي_مفكوك_جسر {
@@ -400,7 +401,7 @@
         وإلا إذا (ت == 0x65) { ألحق(الوحدات, 27); }
         وإلا إذا (ت == 0x5C || ت == 0x27 || ت == 0x22 || ت == 0x3F) { ألحق(الوحدات, ت مثل ط64); }
         وإلا إذا (رقم_ثماني(ت)) {
-            // An octal escape: one to three octal digits (std.chars.ascii).
+            // An octal escape: one to three octal digits (std.num.ascii).
             ليكن القيمة: متغير ط64 = قيمة_رقم_أسكي(ت) مثل ط64;
             ليكن ك: متغير طبيعي = 1;
             طالما (ك < 3 && ف + 1 < ن && رقم_ثماني((*النص)[ف])) {
@@ -432,7 +433,7 @@
             إذا (أرقام != الحد) { أرجع فشل_حرفي_جسر(البادئة, 1, بداية_الهروب, 0); };
             إذا (!اسم_محرف_عام_مسموح_جسر(القيمة)) { أرجع فشل_حرفي_جسر(البادئة, 2, بداية_الهروب, القيمة); };
             إذا (البادئة == 0) {
-                // In a narrow literal: the UTF-8 bytes (std.encoding.utf8).
+                // In a narrow literal: the UTF-8 bytes (std.string.utf8).
                 ليكن البايتات: متجه ط8 = [];
                 طابق ألحق_محرف_يوتيف8(البايتات, القيمة مثل ط32) مع
                 | نتيجة_ترميز_يوتيف8.مشفر(المشفر) -> {

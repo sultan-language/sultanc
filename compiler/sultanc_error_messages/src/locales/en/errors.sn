@@ -8,7 +8,7 @@
 عام عرف نص_خطأ_مكتبة_إل_إل_في_إم_للهدف_مفقودة(): نص { أرجع «the output calls the LLVM C API and no libLLVM for its target was supplied»; }
 عام عرف نص_خطأ_رمز_إل_إل_في_إم_غير_محلول(): نص { أرجع «the supplied libLLVM does not define an LLVM C API symbol»; }
 عام عرف نص_خطأ_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «compile-time evaluation failed»; }
-عام عرف نص_خطأ_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «`@@track_caller` needs an ordinary function whose last parameter is a `source_location` (std.debug.location)»; }
+عام عرف نص_خطأ_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «`@@track_caller` needs an ordinary function whose last parameter is a `source_location` (std.panic.location)»; }
 عام عرف نص_خطأ_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «`@@c_abi` needs an ordinary function with C-compatible parameters and result, called directly or by address through `c_function_address`»; }
 عام عرف نص_خطأ_حجة_موقع_المستدعي_صريحة(): نص { أرجع «this location is filled by the call: a `@@track_caller` function takes every argument but its last»; }
 عام عرف نص_خطأ_سمة_تصريح_غير_مدعومة(): نص { أرجع «this annotation cannot be applied: declaration decorator processing is not yet supported»; }

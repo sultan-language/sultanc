@@ -1,0 +1,14 @@
+module stdio { ar: دخ_قياسي };
+module buf_read = alloc.io.buf_read { ar: قراءة_مخزنة };
+module buffered = alloc.io.buffered { ar: مخزن_مؤقت };
+module copy = alloc.io.copy { ar: نسخ };
+module cursor = alloc.io.cursor { ar: مؤشر };
+module read = alloc.io.read { ar: قراءة };
+module util = alloc.io.util { ar: أدوات };
+module error = core.io.error { ar: أخطاء };
+module io_slice = core.io.io_slice { ar: شريحة_دخ };
+module seek = core.io.seek { ar: انتقال };
+module write = core.io.write { ar: كتابة };
+
+عام استورد التخصيص.دخ;
+عام استورد المكتبة.دخ.دخ_قياسي;

@@ -1,0 +1,12 @@
+module barrier { ar: حاجز };
+module lazy_lock { ar: قفل_كسول };
+module mpmc { ar: متعدد_المنتجين_والمستهلكين };
+module nonpoison { ar: بلا_تسميم };
+module once { ar: مرة };
+module once_lock { ar: قفل_مرة };
+module atomic = core.sync.atomic { ar: ذري };
+
+عام استورد التخصيص.مزامنة;
+عام استورد المكتبة.مزامنة.حاجز;
+عام استورد المكتبة.مزامنة.قفل_كسول;
+عام استورد المكتبة.مزامنة.قفل_مرة;

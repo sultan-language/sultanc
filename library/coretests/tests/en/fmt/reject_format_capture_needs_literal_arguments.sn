@@ -1,0 +1,16 @@
+// اختبار: رفض
+// خروج: 1
+// تشخيص: SULTANC-FORMAT-STRING
+// نظير: library/coretests/tests/ar/fmt/reject_format_capture_needs_literal_arguments.sn
+// Reason: format.capture-needs-literal-arguments. A captured local is added to
+// the arguments, so they are a vector literal, not a variable.
+import std.fmt.rt;
+import std.fmt;
+
+def main(): int {
+    let count: int = 3;
+    let args: vector fmt_arg = [fmt_arg.int(1)];
+    match format("{} {count}", args) with
+    | result.ok(_) -> { return count - 3; }
+    | result.err(_) -> { return 1; };
+}

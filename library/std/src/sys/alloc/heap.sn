@@ -1,0 +1,554 @@
+// Compiler storage services: allocate, reallocate, free.
+//
+// std's implementation of the canonical allocator interface
+// (std.alloc.layout, which states the contract): this module is the
+// algorithm; what it needs from the OS, the page source and the lock waits,
+// is std.sys.alloc, and the entry points generated code calls are
+// std.alloc.
+//
+// These are the compiler's three storage services (see
+// compiler/sultanc_runtime/src/services/service_identity.sn) on every target where std has a page
+// source. No C allocator is used anywhere: MSIR lowering binds the public
+// functions below by their canonical names as the program's allocation
+// providers (compiler/sultanc_runtime/src/primitives/primitive_runtime_abi.sn), every backend calls
+// them directly, and the driver loads this module for each compilation that
+// generates code for such a target (runtime_symbol_query_context.sn,
+// مزود_خدمات_ذاكرة_للهدف, owns the target list; it must match the `@@cfg` attributes here).
+//
+// Page sources:
+//   wasm32          the module's linear memory (memory.grow), u32 addresses;
+//   Linux x86_64/aarch64  one reserved address range from raw mmap, committed
+//                   by mprotect (sys.alloc.unix.linux);
+//   macOS           the same through libSystem's mmap/mprotect, the supported
+//                   Darwin kernel interface (sys.alloc.unix.apple);
+//   Windows         the same through kernel32's VirtualAlloc reserve and commit
+//                   (sys.alloc.windows).
+// 0 is a failed allocation, which the generated code turns into a trap.
+//
+// Layout (word W = 4 bytes on wasm32, 8 on 64-bit native targets). The state
+// block starts the heap (wasm32: the first 16-byte boundary at or after
+// __heap_base; native: the start of the reserved range): [+0] state tag,
+// [+W] top (the first unused address), [+16 + W c] list head c; it ends 8
+// bytes past a 16-byte boundary. Blocks are carved from the top,
+// contiguously, each a multiple of 16 bytes starting 8 bytes past a 16-byte
+// boundary, with an 8-byte header (field u32 at payload-8, tag u32 at
+// payload-4), so every payload is 16-byte aligned (the contract's
+// محاذاة_المخصص, core/memory/allocator.sn: a vector of 16-byte aligned
+// elements, such as the simd types, has every element aligned). The field holds the block size
+// / 16 in bits 0-30; bit 31 says the block just before is a free large block.
+//   Small blocks (at most 4 KiB: requests up to 4088 bytes) round up to 16
+//   bytes. A free small block is pushed on the list of its size (c = size /
+//   16, 1..256; the link is the first payload word) and reused for the same
+//   size only.
+//   Large blocks (over 4 KiB) have the exact rounded size. A free large block
+//   has two links (next, previous) at the start of its payload and its
+//   payload address in its last word, and sits in the bin of its size: bin c
+//   (257 <= c) holds sizes in [2^k (4 + q) / 4 + 16, the next bound), with
+//   c = 257 + 4 (k - 12) + q, q = 0..3. A large request takes the first
+//   fitting block of the first bin that can hold it and splits off the rest
+//   (a large or a small free block).
+//   Freeing merges the block with free large neighbours (both sides). A free
+//   block that ends at the top lowers the top instead. On native targets the
+//   fully interior 64 KiB ranges of a free large block are returned to the
+//   OS (never its header, links or last word), and when the top falls 8 MiB
+//   below the committed end, the pages above it are returned as well.
+//   Windows recommits those ranges before a block is reused. Released small
+//   blocks never merge; أعد_الذاكرة_الحرة_للنظام (a program between phases)
+//   merges every run of adjacent free blocks and returns their pages too.
+// The block that ends at the top grows in place when reallocated (unless a
+// free block of a small target size is ready), and a block followed by a
+// free large block grows into it, so a growing vector rarely needs a copy.
+// Releasing an address outside the heap does nothing: owned values may point
+// at static storage (a text literal passed as an owned value), and their drop
+// releases it. Inside the heap, releasing or reallocating an address that is
+// not a live block (released twice, inside a block, past the top) traps. One allocator
+// instance per program image; not thread-safe (SultanC programs are
+// single-threaded).
+//
+// Nothing here may allocate: only integer arithmetic, the memory primitives
+// and the page-source calls are used.
+
+// What the allocator needs from the OS: its page source and lock waits.
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+استورد المكتبة.نظام.تخصيص;
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+استورد المكتبة.نظام.تخصيص.إحصاءات;
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+استورد المكتبة.نظام.تخصيص.كتل;
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+استورد المكتبة.نظام.تخصيص.مخبأ_الخيط;
+
+// Native heap position: start of the reserved range (0 until first use), its
+// end, and the committed prefix end. Unused on wasm32 (linear memory itself
+// records the heap there).
+عام ليكن قاعدة_كومة_الآلة: متغير ط64 = 0;
+@@تكوين(ليس(معمارية_الهدف = «wasm32»))
+ليكن نهاية_حجز_كومة_الآلة: متغير ط64 = 0;
+عام ليكن نهاية_تثبيت_كومة_الآلة: متغير ط64 = 0;
+// The state block's address once it is initialized (0 before), so every
+// operation after the first skips placing it again.
+عام ليكن حالة_المخصص_المهيأة: متغير ط64 = 0;
+// Thread safety (docs/en/reference/concurrency.md). One global allocator instance serves
+// every thread, so a lock serializes allocate/reallocate/free once threads
+// exist. قفل_المخصص_مفعل is set by فعّل_قفل_المخصص before the first
+// thread is spawned (std.thread), or at the entry of a program C code can
+// call back (std/src/alloc/alloc.sn), and never cleared; a single-threaded
+// program (and the compiler, which is single-threaded) leaves it clear and takes
+// one predictable-not-taken branch per allocation, no atomic.
+//
+// Once threads exist the lock is std.sync's three-state futex mutex
+// (sync/mutex.sn; Drepper's mutex2): 0 unlocked,
+// 1 locked, 2 locked with possible sleepers. An uncontended lock is one
+// compare-exchange and an uncontended unlock one swap, no system call. A
+// contended lock spins briefly (the critical section is a few hundred
+// instructions), then sleeps on the word in the kernel, so a waiting thread
+// burns no CPU; an unlock that finds 2 wakes one sleeper. The word is 32
+// bits on every ABI, the width every OS wait-on-address call takes.
+@@تكوين(ليس(معمارية_الهدف = «wasm32»))
+ليكن قفل_المخصص: متغير ط32 = 0;
+عام ليكن قفل_المخصص_مفعل: متغير منطقي = خطأ;
+
+// Whether a thread was ever spawned (the allocator lock is on): std's other
+// process-wide tables (std.sys.env.common) take their locks only from then on.
+عام عرف هل_بدأت_خيوط(): منطقي { خطر { أرجع قفل_المخصص_مفعل; } }
+
+// Compiler intrinsics bind only through private aliases.
+@@تكوين(معمارية_الهدف = «wasm32»)
+مرادف انم_الذاكرة_الخطية = بدائي_نمو_الذاكرة_الخطية;
+@@تكوين(معمارية_الهدف = «wasm32»)
+مرادف اقرأ_الذاكرة_الخطية = بدائي_اقرأ_الذاكرة_الخطية;
+@@تكوين(معمارية_الهدف = «wasm32»)
+مرادف اكتب_الذاكرة_الخطية = بدائي_اكتب_الذاكرة_الخطية;
+@@تكوين(معمارية_الهدف = «wasm32»)
+مرادف انسخ_الذاكرة_الخطية = بدائي_انسخ_الذاكرة_الخطية;
+@@تكوين(معمارية_الهدف = «wasm32»)
+مرادف قاعدة_الكومة_الخطية = بدائي_قاعدة_الكومة_الخطية;
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف كلمة_المخصص(): ط64 { أرجع 4; }
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف اقرأ_كلمة_مخصص(العنوان: ط64): ط64 {
+    أرجع اقرأ_الذاكرة_الخطية(العنوان مثل ط32) مثل ط64;
+}
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف اكتب_كلمة_مخصص(العنوان: ط64, القيمة: ط64): فراغ {
+    اكتب_الذاكرة_الخطية(العنوان مثل ط32, القيمة مثل ط32);
+}
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف انسخ_ذاكرة_مخصص(الوجهة: ط64, المصدر: ط64, الطول: ط64): فراغ {
+    انسخ_الذاكرة_الخطية(الوجهة مثل ط32, المصدر مثل ط32, الطول مثل ط32);
+}
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف نهاية_كومة_مخصص(): ط64 { أرجع 4294967296; }
+
+// Makes linear memory cover [0, النهاية). Grows by at least 1 MiB so small
+// allocations rarely reach memory.grow, falling back to the exact need.
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف اضمن_كومة_مخصص(النهاية: ط64): منطقي {
+    إذا (النهاية > نهاية_كومة_مخصص()) { أرجع خطأ; };
+    ليكن فشل_النمو: ط32 = 0xFFFFFFFF;
+    ليكن الصفحات: ط64 = انم_الذاكرة_الخطية(0) مثل ط64;
+    ليكن المتاح: ط64 = الصفحات * 65536;
+    إذا (النهاية <= المتاح) { أرجع صواب; };
+    ليكن المطلوب: ط64 = (النهاية - المتاح + 65535) / 65536;
+    ليكن الدفعة: متغير ط64 = المطلوب;
+    إذا (الدفعة < 16) { الدفعة := 16; };
+    إذا (الصفحات + الدفعة > 65536) { الدفعة := المطلوب; };
+    إذا (انم_الذاكرة_الخطية(الدفعة مثل ط32) != فشل_النمو) { أرجع صواب; };
+    إذا (الدفعة != المطلوب) {
+        إذا (انم_الذاكرة_الخطية(المطلوب مثل ط32) != فشل_النمو) { أرجع صواب; };
+    };
+    أرجع خطأ;
+}
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف قلص_القمة_مخصص(القمة: ط64): فراغ { }
+
+// The state block address: the heap's first 16-byte boundary.
+@@تكوين(معمارية_الهدف = «wasm32»)
+عرف بداية_كومة_مخصص(): ط64 {
+    ليكن القاعدة: ط64 = قاعدة_الكومة_الخطية() مثل ط64;
+    أرجع (القاعدة + 15) / 16 * 16;
+}
+
+// Static data and the shadow stack lie below the heap base.
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف في_الكومة_مخصص(العنوان: ط64): منطقي {
+    أرجع العنوان >= بداية_كومة_مخصص() && العنوان < نهاية_كومة_مخصص();
+}
+
+// Merges the heap's free blocks (اجمع_الكتل_الحرة_مخصص); linear memory
+// never shrinks, so nothing goes back to the host.
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف أعد_الذاكرة_الحرة_للنظام(): فراغ { اجمع_الكتل_الحرة_مخصص(); }
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام مرادف release_free_memory = أعد_الذاكرة_الحرة_للنظام;
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف خصص_ذاكرة_التشغيل(الحجم: ط32): ط32 {
+    عد_تخصيص_مخصص(الحجم مثل ط64);
+    أرجع خصص_كتلة_مخصص(الحجم مثل ط64) مثل ط32;
+}
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف حرر_ذاكرة_التشغيل(العنوان: ط32): فراغ {
+    عد_تحرير_مخصص(العنوان مثل ط64);
+    حرر_كتلة_مخصص(العنوان مثل ط64);
+}
+
+@@تكوين(معمارية_الهدف = «wasm32»)
+عام عرف أعد_تخصيص_ذاكرة_التشغيل(العنوان: ط32, الحجم: ط32): ط32 {
+    عد_إعادة_تخصيص_مخصص(الحجم مثل ط64);
+    أرجع أعد_تخصيص_كتلة_مخصص(العنوان مثل ط64, الحجم مثل ط64) مثل ط32;
+}
+
+// Native 64-bit targets with a std page source.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+مرادف اقرأ_ذاكرة_الآلة = بدائي_اقرأ_ذاكرة_الآلة;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+مرادف اكتب_ذاكرة_الآلة = بدائي_اكتب_ذاكرة_الآلة;
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف كلمة_المخصص(): ط64 { أرجع 8; }
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف اقرأ_كلمة_مخصص(العنوان: ط64): ط64 { أرجع اقرأ_ذاكرة_الآلة(العنوان); }
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف اكتب_كلمة_مخصص(العنوان: ط64, القيمة: ط64): فراغ { اكتب_ذاكرة_الآلة(العنوان, القيمة); }
+
+// Block capacities are multiples of 8, so whole words are copied.
+// Four words per step, then single words (blocks never overlap).
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف انسخ_ذاكرة_مخصص(الوجهة: ط64, المصدر: ط64, الطول: ط64): فراغ {
+    ليكن ف: متغير ط64 = 0;
+    ليكن الرباعي: ط64 = الطول - الطول % 32;
+    طالما (ف < الرباعي) {
+        ليكن أ: ط64 = اقرأ_ذاكرة_الآلة(المصدر + ف);
+        ليكن ب: ط64 = اقرأ_ذاكرة_الآلة(المصدر + ف + 8);
+        ليكن ج: ط64 = اقرأ_ذاكرة_الآلة(المصدر + ف + 16);
+        ليكن د: ط64 = اقرأ_ذاكرة_الآلة(المصدر + ف + 24);
+        اكتب_ذاكرة_الآلة(الوجهة + ف, أ);
+        اكتب_ذاكرة_الآلة(الوجهة + ف + 8, ب);
+        اكتب_ذاكرة_الآلة(الوجهة + ف + 16, ج);
+        اكتب_ذاكرة_الآلة(الوجهة + ف + 24, د);
+        ف := ف + 32;
+    }
+    طالما (ف < الطول) {
+        اكتب_ذاكرة_الآلة(الوجهة + ف, اقرأ_ذاكرة_الآلة(المصدر + ف));
+        ف := ف + 8;
+    }
+}
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف نهاية_كومة_مخصص(): ط64 { خطر { أرجع نهاية_حجز_كومة_الآلة; } }
+
+// The reserved range; static data and stacks lie outside it.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف في_الكومة_مخصص(العنوان: ط64): منطقي {
+    خطر { أرجع قاعدة_كومة_الآلة != 0 && العنوان >= قاعدة_كومة_الآلة && العنوان < نهاية_حجز_كومة_الآلة; }
+}
+
+// Reserves one address range on first use: the page source's largest
+// reservation (64 GiB; 1 GiB on 32-bit address spaces), halved while
+// the system refuses (address-space limits), down to 64 MiB.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عرف بداية_كومة_مخصص(): ط64 {
+    خطر { إذا (قاعدة_كومة_الآلة != 0) { أرجع قاعدة_كومة_الآلة; } };
+    ليكن الطول: متغير ط64 = أكبر_حجز_كومة_الآلة();
+    طالما (الطول >= 67108864) {
+        ليكن العنوان: ط64 = احجز_صفحات_كومة_الآلة(الطول);
+        إذا (العنوان != 0) {
+            خطر { قاعدة_كومة_الآلة := العنوان; }
+            خطر { نهاية_حجز_كومة_الآلة := العنوان + الطول; }
+            خطر { نهاية_تثبيت_كومة_الآلة := العنوان; }
+            أرجع العنوان;
+        };
+        الطول := الطول / 2;
+    }
+    أرجع 0;
+}
+
+// Commits the reserved range up to النهاية, 4 MiB at a time at least.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف اضمن_كومة_مخصص(النهاية: ط64): منطقي {
+    خطر { إذا (قاعدة_كومة_الآلة == 0 || النهاية > نهاية_حجز_كومة_الآلة) { أرجع خطأ; } };
+    خطر { إذا (النهاية <= نهاية_تثبيت_كومة_الآلة) { أرجع صواب; } };
+    ليكن الهدف_الجديد: متغير ط64 = (النهاية + 4194303) / 4194304 * 4194304;
+    خطر { إذا (الهدف_الجديد > نهاية_حجز_كومة_الآلة) { الهدف_الجديد := نهاية_حجز_كومة_الآلة; } };
+    خطر { إذا (!ثبت_صفحات_كومة_الآلة(نهاية_تثبيت_كومة_الآلة, الهدف_الجديد - نهاية_تثبيت_كومة_الآلة)) {
+        أرجع خطأ;
+    } };
+    خطر { نهاية_تثبيت_كومة_الآلة := الهدف_الجديد; }
+    أرجع صواب;
+}
+// The top fell to القمة: once the committed end is 8 MiB above it, return
+// the pages above the next 4 MiB boundary (committing restarts there).
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف قلص_القمة_مخصص(القمة: ط64): فراغ {
+    ليكن الحد: ط64 = (القمة + 4194303) / 4194304 * 4194304;
+    خطر { إذا (نهاية_تثبيت_كومة_الآلة <= الحد) { أرجع; } };
+    خطر { إذا (نهاية_تثبيت_كومة_الآلة - الحد < 8388608) { أرجع; } };
+    خطر { إذا (استرد_صفحات_كومة_الآلة(الحد, نهاية_تثبيت_كومة_الآلة - الحد)) {
+        نهاية_تثبيت_كومة_الآلة := الحد;
+    } };
+}
+
+// Sleeping and waking on the lock word are the OS's (std.sys.alloc).
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+عرف نم_على_قفل_المخصص(): فراغ { خطر { نم_على_خلية_المخصص(&قفل_المخصص); } }
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+عرف أيقظ_نائما_على_قفل_المخصص(): فراغ { خطر { أيقظ_نائما_على_خلية_المخصص(&قفل_المخصص); } }
+
+// Compiler intrinsics bind only through private aliases.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+مرادف قارن_وبدل_ذري_مخصص = بدائي_ذري_قارن_وبدل;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+مرادف بدل_ذري_مخصص = بدائي_ذري_تبديل;
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+مرادف احمل_ذري_مخصص = بدائي_ذري_حمل;
+
+// Spin while the holder runs without sleepers (it is likely to release
+// the lock soon), at most 100 rounds; answer the last state seen.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+عرف دور_على_قفل_المخصص(): ط32 {
+    ليكن المرات: متغير عدد = 100;
+    طالما (صواب) {
+        ليكن الحالية: متغير ط32;
+        خطر { الحالية := احمل_ذري_مخصص(&متغير قفل_المخصص, 0); }
+        إذا (الحالية != (1 مثل ط32) || المرات == 0) { أرجع الحالية; };
+        المرات := المرات - 1;
+    }
+    أرجع 0 مثل ط32;
+}
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+عام عرف اقفل_المخصص(): فراغ {
+    خطر { إذا (!قفل_المخصص_مفعل) { أرجع; } };
+    خطر { إذا (قارن_وبدل_ذري_مخصص(&متغير قفل_المخصص, 0 مثل ط32, 1 مثل ط32, 4, 2) == (0 مثل ط32)) { أرجع; } };
+    ليكن الحالية: متغير ط32 = دور_على_قفل_المخصص();
+    // Unlocked after spinning: take it without marking contention.
+    إذا (الحالية == (0 مثل ط32)) {
+        خطر { إذا (قارن_وبدل_ذري_مخصص(&متغير قفل_المخصص, 0 مثل ط32, 1 مثل ط32, 4, 2) == (0 مثل ط32)) { أرجع; } };
+    };
+    طالما (صواب) {
+        // Mark the lock contended (2). If it was unlocked, it is now
+        // ours; holding it as 2 only costs one spurious wake at unlock.
+        إذا (الحالية != (2 مثل ط32)) {
+            خطر { إذا (بدل_ذري_مخصص(&متغير قفل_المخصص, 2 مثل ط32, 4) == (0 مثل ط32)) { أرجع; } };
+        };
+        نم_على_قفل_المخصص();
+        الحالية := دور_على_قفل_المخصص();
+    }
+}
+
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), كل(أي(نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»)))
+عام عرف حرر_قفل_المخصص(): فراغ {
+    خطر { إذا (!قفل_المخصص_مفعل) { أرجع; } };
+    خطر { إذا (بدل_ذري_مخصص(&متغير قفل_المخصص, 0 مثل ط32, 4) == (2 مثل ط32)) {
+        أيقظ_نائما_على_قفل_المخصص();
+    } };
+}
+
+// The allocation entry points the backends call take and return
+// pointer-width integers (sultanc_codegen_llvm/src/freestanding/runtime.sn).
+// std.thread sets this before the first thread exists, so every allocation
+// after a spawn locks on every thread; nothing clears it.
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف فعّل_قفل_المخصص(): فراغ { خطر { قفل_المخصص_مفعل := صواب; } }
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف عدد_خانات_مكادس_الخيوط(): ط64 { أرجع 1024; }
+
+// Gives the heap's free pages back to the system (اجمع_الكتل_الحرة_مخصص),
+// the main thread's cached blocks first when no thread was ever started
+// (the caller is then the main thread, the only one using that cache).
+// For a program between phases: the walk is linear in the heap's blocks.
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف أعد_الذاكرة_الحرة_للنظام(): فراغ {
+    اقفل_المخصص();
+    خطر { إذا (مخبأ_الخيط_الرئيسي != 0 && !قفل_المخصص_مفعل) {
+        ليكن الفئة: متغير ط64 = 1;
+        طالما (الفئة <= 256) {
+            ليكن الكتلة: متغير ط64 = اقرأ_كلمة_مخصص(رأس_مخبأ_الخيط(مخبأ_الخيط_الرئيسي, الفئة));
+            طالما (الكتلة != 0) {
+                ليكن التالية: ط64 = اقرأ_كلمة_مخصص(الكتلة);
+                حرر_كتلة_مخصص(الكتلة);
+                الكتلة := التالية;
+            }
+            اكتب_كلمة_مخصص(رأس_مخبأ_الخيط(مخبأ_الخيط_الرئيسي, الفئة), 0);
+            اكتب_كلمة_مخصص(عدد_مخبأ_الخيط(مخبأ_الخيط_الرئيسي, الفئة), 0);
+            الفئة := الفئة + 1;
+        }
+        بايتات_مخبأ_رئيسي := 0;
+    } };
+    اجمع_الكتل_الحرة_مخصص();
+    حرر_قفل_المخصص();
+}
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام مرادف release_free_memory = أعد_الذاكرة_الحرة_للنظام;
+
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف خصص_ذاكرة_التشغيل(الحجم: ط64): ط64 { أرجع خصص_بمخبأ_مخصص(0, الحجم); }
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف حرر_ذاكرة_التشغيل(العنوان: ط64): فراغ { حرر_بمخبأ_مخصص(0, العنوان); }
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف أعد_تخصيص_ذاكرة_التشغيل(العنوان: ط64, الحجم: ط64): ط64 {
+    أرجع أعد_تخصيص_بمخبأ_مخصص(0, العنوان, الحجم);
+}
+@@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
+عام خارجي «kernel32.dll» عرف TlsAlloc(): ط32;
+@@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
+عام خارجي «kernel32.dll» عرف TlsGetValue(الفهرس: ط32): ط64;
+@@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
+عام خارجي «kernel32.dll» عرف TlsSetValue(الفهرس: ط32, القيمة: ط64): ص32;
+
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف فعّل_قفل_المخصص(): فراغ { خطر { قفل_المخصص_مفعل := صواب; } }
+
+// Gives the heap's free pages back to the system (اجمع_الكتل_الحرة_مخصص).
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف أعد_الذاكرة_الحرة_للنظام(): فراغ {
+    اقفل_المخصص();
+    اجمع_الكتل_الحرة_مخصص();
+    حرر_قفل_المخصص();
+}
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام مرادف release_free_memory = أعد_الذاكرة_الحرة_للنظام;
+
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف خصص_ذاكرة_التشغيل(الحجم: ط32): ط32 {
+    اقفل_المخصص();
+    عد_تخصيص_مخصص(الحجم مثل ط64);
+    ليكن الناتج: ط32 = خصص_كتلة_مخصص(الحجم مثل ط64) مثل ط32;
+    حرر_قفل_المخصص();
+    أرجع الناتج;
+}
+
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف حرر_ذاكرة_التشغيل(العنوان: ط32): فراغ {
+    اقفل_المخصص();
+    عد_تحرير_مخصص(العنوان مثل ط64);
+    حرر_كتلة_مخصص(العنوان مثل ط64);
+    حرر_قفل_المخصص();
+}
+
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف أعد_تخصيص_ذاكرة_التشغيل(العنوان: ط32, الحجم: ط32): ط32 {
+    اقفل_المخصص();
+    عد_إعادة_تخصيص_مخصص(الحجم مثل ط64);
+    ليكن الناتج: ط32 = أعد_تخصيص_كتلة_مخصص(العنوان مثل ط64, الحجم مثل ط64) مثل ط32;
+    حرر_قفل_المخصص();
+    أرجع الناتج;
+}
+
+// The page source's accounting that reads this allocator's own counters.
+@@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف احسب_بايتات_مثبتة_مخصص(المدى: ط64): ط64 {
+    إذا (صفحات_مستردة_تحتاج_تثبيتا()) { خطر { أرجع المدى - بايتات_مستردة_المخصص; } };
+    أرجع المدى;
+}
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عرف وسم_حالة_مخصص(): ط64 { أرجع 0x53554C53; }
+// Past a 16-byte boundary by 8: the first block's header ends, and its
+// payload starts, on a 16-byte boundary.
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف حجم_حالة_مخصص(): ط64 {
+    أرجع (16 + كلمة_المخصص() * عدد_فئات_مخصص() + 15) / 16 * 16 + 8;
+}
+
+// The state block, initialized on first use; 0 when it cannot be placed.
+// Fresh pages are zeroed, so every list starts empty.
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف حالة_المخصص(): ط64 {
+    خطر { إذا (حالة_المخصص_المهيأة != 0) { أرجع حالة_المخصص_المهيأة; } };
+    ليكن الحالة: ط64 = بداية_كومة_مخصص();
+    إذا (الحالة == 0) { أرجع 0; };
+    إذا (!اضمن_كومة_مخصص(الحالة + حجم_حالة_مخصص())) { أرجع 0; };
+    إذا (اقرأ_كلمة_مخصص(الحالة) != وسم_حالة_مخصص()) {
+        اكتب_كلمة_مخصص(الحالة + كلمة_المخصص(), الحالة + حجم_حالة_مخصص());
+        اكتب_كلمة_مخصص(الحالة, وسم_حالة_مخصص());
+    };
+    خطر { حالة_المخصص_المهيأة := الحالة; }
+    أرجع الحالة;
+}
+
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف قمة_المخصص(الحالة: ط64): ط64 { أرجع اقرأ_كلمة_مخصص(الحالة + كلمة_المخصص()); }
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف ضع_قمة_المخصص(الحالة: ط64, القمة: ط64): فراغ {
+    اكتب_كلمة_مخصص(الحالة + كلمة_المخصص(), القمة);
+}
+
+// Stops the program on a release or reallocation of an address that is
+// not a live block of this allocator (never allocated here, released
+// twice, inside a block) or on a corrupted heap. The checked subtraction
+// takes 1 from 0, which traps in the generated code, so it never returns.
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف أوقف_المخصص(القيمة: ط64): ط64 {
+    ليكن الصفر: ط64 = القيمة - القيمة;
+    أرجع الصفر - 1;
+}
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف سابقها_حر_مخصص(الكتلة: ط64): منطقي { أرجع (فئة_رأس_مخصص(الكتلة) & 0x80000000) != 0; }
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف حدث_علم_السابق_مخصص(الكتلة: ط64, سابقها_حر: منطقي): فراغ {
+    اكتب_كتلة_مخصص(الكتلة, حجم_كتلة_مخصص(الكتلة), وسم_رأس_مخصص(الكتلة), سابقها_حر);
+}
+// Merged free blocks stay below 2^31 * 16 bytes, the header's limit.
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف حد_الدمج_مخصص(): ط64 { أرجع 34359738368; }
+
+// The block size for a request of البايتات payload bytes; 0 when too
+// large. A payload always holds at least one list word.
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف حجم_طلب_مخصص(البايتات_المطلوبة: ط64): ط64 {
+    ليكن البايتات: متغير ط64 = البايتات_المطلوبة;
+    إذا (البايتات < كلمة_المخصص()) { البايتات := كلمة_المخصص(); };
+    إذا (البايتات > ((1 مثل ط64) << أعلى_فئة_مخصص())) { أرجع 0; };
+    أرجع (البايتات + 8 + 15) / 16 * 16;
+}
+
+// A new block of الحجم bytes at the top. The block before the top is
+// never a free large block (one that reaches the top lowers it instead).
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف اقتطع_من_القمة_مخصص(الحالة: ط64, الحجم: ط64): ط64 {
+    ليكن البداية: ط64 = قمة_المخصص(الحالة);
+    ليكن النهاية: ط64 = البداية + الحجم;
+    إذا (النهاية >= نهاية_كومة_مخصص() || !اضمن_كومة_مخصص(النهاية)) { أرجع 0; };
+    ضع_قمة_المخصص(الحالة, النهاية);
+    اكتب_كتلة_مخصص(البداية + 8, الحجم, وسم_كتلة_مخصصة(), خطأ);
+    أضف_حيا_مخصص(الحجم);
+    أرجع البداية + 8;
+}
+
+// Ends a run of free blocks from البداية (الكلي bytes). One block that
+// never left its list stays as it is (a small one goes back on its
+// list); a merged run becomes one free block, or lowers the top when it
+// ends there (unless a free large block that could not be merged lies
+// just before it: the block before the top is never one).
+@@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
+عام عرف أنه_مسارا_حرا_مخصص(الحالة: ط64, البداية: ط64, الكلي: ط64, خرجت: منطقي): فراغ {
+    ليكن عند_القمة: منطقي = البداية - 8 + الكلي == قمة_المخصص(الحالة) && !سابقها_حر_مخصص(البداية);
+    ليكن مدمجة: متغير منطقي = خرجت;
+    إذا (!مدمجة && عند_القمة) { مدمجة := أخرج_للدمج_مخصص(الحالة, البداية, الكلي); };
+    إذا (!مدمجة) {
+        إذا (!كتلة_كبيرة_مخصص(الكلي)) {
+            ليكن الرأس: ط64 = رأس_قائمة_فئة(الحالة, الكلي / 16);
+            اكتب_كلمة_مخصص(البداية, اقرأ_كلمة_مخصص(الرأس));
+            اكتب_كلمة_مخصص(الرأس, البداية);
+        } وإلا {
+            أرجع_صفحات_كتلة_حرة_مخصص(البداية, الكلي);
+        };
+        أرجع;
+    };
+    إذا (عند_القمة) {
+        ضع_قمة_المخصص(الحالة, البداية - 8);
+        قلص_القمة_مخصص(البداية - 8);
+        أرجع;
+    };
+    ضع_كتلة_حرة_مخصص(الحالة, البداية, الكلي, سابقها_حر_مخصص(البداية), صواب);
+    أرجع_صفحات_كتلة_حرة_مخصص(البداية, الكلي);
+}

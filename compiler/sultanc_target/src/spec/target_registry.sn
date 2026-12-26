@@ -38,7 +38,7 @@
     };
     ليكن مزود_التشغيل: متغير مزود_تشغيل_هدف = مزود_تشغيل_هدف.غير_متاح();
     // WASI command targets reach the host only through WASI imports; the
-    // compiler storage services come from std (library/std/os/allocation.sn),
+    // compiler storage services come from std (library/std/src/sys/alloc/alloc.sn),
     // never from a C library.
     إذا (هوية_المنصة == هوية_منصة.واسي() && صيغة_الكائن == صيغة_كائن_هدف.ويب_أسمبلي()) {
         مزود_التشغيل := مزود_تشغيل_هدف.واسي();

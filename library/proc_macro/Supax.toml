@@ -1,0 +1,16 @@
+[package]
+name = "proc_macro"
+version = "0.1.2"
+description = "The library of SultanC generators"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "المولدات"
+
+[dependencies]
+core = { path = "../core" }
+std = { path = "../std" }
+
+[lib]
+path = "src/proc_macro.sn"

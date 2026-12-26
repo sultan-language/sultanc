@@ -1,7 +1,7 @@
-استورد std.process.child;
-استورد std.text.search;
-استورد std.text.number;
-استورد std.text.transform;
+import std.process.child;
+import std.str;
+import std.string.number;
+import std.str.transform;
 استورد "support.sn";
 استورد "steps.sn";
 
@@ -113,8 +113,8 @@
 }
 
 // A directory holding the compiler/ and the library/ of الالتزام (git archive)
-// and, when the commit pins packages, build/packages/ with them, fetched by the
-// Supax that fetched this checkout's.
+// or, when the commit pins packages, all of it, with the packages: its own
+// bootstrap.c fetches them, with the Supax that fetched this checkout's.
 عرف شجرة_الالتزام(الالتزام: &نص): اختياري نص {
     ليكن الشجرة: نص = صل(&[دليل_السلسلة(), «/tree-», جزء_من(الالتزام, 0, 12)]);
     ليكن الرئيسي: نص = صل(&[استنسخ(&الشجرة), «/compiler/main.sn»]);
@@ -132,7 +132,7 @@
     ليكن sh: نص = «/bin/sh»;
     ليكن و: متجه نص = [
         «-c»,
-        «set -e; p=; if git cat-file -e "$1:Supax.lock" 2>/dev/null; then p="Supax.toml Supax.lock"; fi; git archive "$1" compiler library $p | tar -x -C "$2"; if [ -n "$p" ]; then s=${SUPAX:-$PWD/build/packages/supax}; cd "$2"; mkdir -p build/packages; SUPAX_HOME="$PWD/build/packages/home" "$s" metadata --locked --relative --output=build/packages/package-graph.toml; fi»,
+        «set -e; if ! git cat-file -e "$1:Supax.lock" 2>/dev/null; then git archive "$1" compiler library | tar -x -C "$2"; exit 0; fi; git archive "$1" | tar -x -C "$2"; export SUPAX="${SUPAX:-$PWD/build/packages/supax}"; cd "$2"; ${CC:-cc} -O2 -o build-bootstrap bootstrap-wasm/bootstrap.c; ./build-bootstrap --packages-only»,
         «sh», استنسخ(الالتزام), استنسخ(&الشجرة)
     ];
     إذا (!نفذ_الأمر(&sh, &و)) { أرجع اختياري.لا_شيء(); };

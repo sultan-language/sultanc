@@ -1,0 +1,67 @@
+استورد الأساس.مزامنة.ذري;
+استورد التخصيص.مزامنة;
+استورد المكتبة.خيوط.دورة_الحياة;
+استورد المكتبة.مزامنة.بلا_تسميم.قفل;
+استورد المكتبة.نظام.خيوط;
+
+// A join handle: the OS thread's words (all scalars), whether it was joined,
+// and the flag the thread sets when its closure has returned (an Arc'd
+// atomic, so the handle is itself safe to move between threads).
+عام بنية مقبض_خيط {
+    الخيط: خيط_نظام,
+    منضم: منطقي,
+    المنتهي: مشترك<ذرة_ط32>
+}
+عام مرادف join_handle = مقبض_خيط;
+
+// Waits for the thread to end; a second join does nothing.
+عام عرف انضم(المقبض: &متغير مقبض_خيط): فراغ {
+    إذا ((*المقبض).منضم) { أرجع; };
+    // Read while the thread's stack is there; the handle keeps answering it.
+    (*المقبض).الخيط.المعرف := معرف_خيط_نظام(&(*المقبض).الخيط);
+    انضم_خيط_نظام(&(*المقبض).الخيط);
+    (*المقبض).منضم := صواب;
+}
+عام مرادف join = انضم;
+
+// The id of the thread a handle started (the id that thread's
+// `معرف_الخيط_الحالي` answers).
+عام عرف معرف_المقبض(المقبض: &مقبض_خيط): ط64 { أرجع معرف_خيط_نظام(&(*المقبض).الخيط); }
+عام مرادف join_handle_id = معرف_المقبض;
+
+// Whether the thread's closure has returned (it may still be ending; join
+// then waits briefly). A finished thread is still joined to reclaim it.
+عام عرف هل_انتهى_خيط_المقبض(المقبض: &مقبض_خيط): منطقي { أرجع هل_العلم_مرفوع(&(*المقبض).المنتهي); }
+عام مرادف join_handle_is_finished = هل_انتهى_خيط_المقبض;
+
+// A join handle with a value (an Arc the thread and the handle share):
+// the thread runs a wrapper that pushes the closure's result into a
+// Mutex-guarded vector both hold through an Arc (std.sync); join pops it
+// after the thread ended. The thread drops its Arc when it finishes, the
+// handle when it is dropped, and the cell is freed with the last one.
+عام بنية مقبض_خيط_بقيمة<ق> {
+    المقبض: مقبض_خيط,
+    الخانة: مشترك<قفل<متجه ق>>
+}
+عام مرادف value_join_handle = مقبض_خيط_بقيمة;
+
+// Waits for the thread and answers its closure's result; a second join
+// answers لا_شيء.
+عام عرف انضم_بقيمة<ق>(المقبض: &متغير مقبض_خيط_بقيمة<ق>): اختياري ق {
+    انضم(&متغير (*المقبض).المقبض);
+    ليكن القفل: &قفل<متجه ق> = اقرأ_مشترك(&(*المقبض).الخانة);
+    اقفل_خام(القفل);
+    ليكن القيم: *متغير متجه ق = مؤشر_قيمة_القفل(القفل);
+    ليكن الناتج: اختياري ق;
+    خطر { الناتج := أزل_الأخير((*القيم)); }
+    افتح_خام(القفل);
+    أرجع الناتج;
+}
+عام مرادف join_value = انضم_بقيمة;
+
+// Whether the thread's closure has returned, so join_value will not wait
+// for its result.
+عام عرف هل_انتهى_خيط_المقبض_بقيمة<ق>(المقبض: &مقبض_خيط_بقيمة<ق>): منطقي {
+    أرجع هل_انتهى_خيط_المقبض(&(*المقبض).المقبض);
+}
+عام مرادف value_join_handle_is_finished = هل_انتهى_خيط_المقبض_بقيمة;

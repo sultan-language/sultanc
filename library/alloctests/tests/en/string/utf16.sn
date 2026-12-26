@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: library/alloctests/tests/ar/string/utf16.sn
+// std.string.utf16: text to UTF-16 code units and back.
+import std.string.utf16;
+import std.str.traits;
+
+def main(): int {
+    let unicode_text: string = "A😀";
+    match text_to_utf16(&unicode_text) with
+    | result.err(_) -> { return 6; }
+    | result.ok(units) -> {
+        if (length(units) != 3) { return 7; };
+        if ((units[0] != 0x0041) || (units[1] != 0xD83D) || (units[2] != 0xDE00)) { return 8; };
+        match utf16_to_text(&units) with
+        | result.err(_) -> { return 9; }
+        | result.ok(roundtrip) -> {
+            if (!texts_equal(&roundtrip, &unicode_text)) { return 10; };
+        };
+    };
+    return 42;
+}

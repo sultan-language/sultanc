@@ -1,0 +1,12 @@
+[package]
+name = "core"
+version = "0.1.2"
+description = "The core of the SultanC library: what needs neither memory allocation nor a system"
+license = "MIT"
+repository = "https://github.com/sultan-language/sultanc"
+
+[package.names]
+ar = "الأساس"
+
+[lib]
+path = "src/core.sn"

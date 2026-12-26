@@ -1,7 +1,7 @@
 استورد sultanc_codegen_llvm.lowering.model;
-استورد المكتبة.بيئة.نظام;
+استورد المكتبة.نظام.بيئة;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.نصوص.أعداد;
+استورد المكتبة.أعداد;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_errors.record;
 استورد sultanc_error_codes.schema;
@@ -125,7 +125,7 @@
     أرجع الناتج;
 }
 
-// The rule of std.text.system_language (لغة_من_البيئة), for the compiler's
+// The rule of std.env.system_language (لغة_من_البيئة), for the compiler's
 // own messages: the first of SULTANC_LANG, LC_ALL, LC_MESSAGES and LANG that
 // carries a language decides. A value's language is the text before «.» or
 // «@» (POSIX «ar_SA.UTF-8», BCP 47 «ar-EG»); an empty value, «C», «C.…» and

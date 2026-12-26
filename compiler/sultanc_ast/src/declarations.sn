@@ -145,7 +145,7 @@
     المكتبة_الخارجية: اختياري متجه ط8,
     اسم_الربط: اختياري متجه ط8,
     // `@@track_caller` (`@@يتتبع_المستدعي`): its last parameter, a
-    // std.debug.location source location, is the place of each call
+    // std.panic.location source location, is the place of each call
     // (sultanc_attr_parsing/src/definition_decorators.sn).
     يتتبع_المستدعي: منطقي,
     // `@@test` (`@@اختبار`): `sultanc test` runs it, so it is in use without
