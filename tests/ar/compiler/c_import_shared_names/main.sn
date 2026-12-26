@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_shared_names/main.sn
+// ملفات سي تعطي وسما واحدا لسجلين مختلفين (C11 6.2.7، أنواع وحدات الترجمة
+// المنفصلة): يشارك both.c السجل `struct scale` مع scaled_point.c، ولا يأخذ
+// معه السجل `struct point` الذي في scaled_point.c.
+استورد "point.c";
+استورد "wide_point.c" مثل العريضة;
+استورد "scaled_point.c" مثل المكبرة;
+استورد "both.c" مثل المجتمعة;
+
+عرف الرئيسية(): عدد { أرجع المجتمعة.both() مثل عدد; }

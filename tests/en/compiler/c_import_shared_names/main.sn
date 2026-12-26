@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_shared_names/main.sn
+// C files that give one tag to two records (C11 6.2.7: types of separate
+// translation units): both.c shares `struct scale` with scaled_point.c, and
+// is not given scaled_point.c's `struct point` with it.
+import "point.c";
+import "wide_point.c" as wide;
+import "scaled_point.c" as scaled;
+import "both.c" as together;
+
+def main(): int { return together.both() as int; }
