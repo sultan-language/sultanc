@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_drop_outlives_borrowed.sn
+// Locals are destroyed in reverse order: `later` goes before `w`, whose impl
+// of Drop would read its freed text.
+struct tag { name: string }
+struct watcher<'a> { at: &'a tag }
+
+impl<'a> Drop for watcher<'a> {
+    def drop(self: &mutable Self): unit { let total: int = length((*(*self).at).name) as int; }
+}
+
+def main(): int {
+    let first: tag = { name: "a" };
+    let w: mutable watcher = { at: &first };
+    let later: tag = { name: "b" };
+    w := { at: &later };
+    return 3;
+}

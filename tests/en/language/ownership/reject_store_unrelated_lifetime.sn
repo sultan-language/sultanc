@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_store_unrelated_lifetime.sn
+// The two parameters name no common lifetime, so the caller is not told that
+// the vector keeps the second one: `def keep<'a>(list: &mutable vector &'a
+// pair, value: &'a pair)` says it.
+struct pair { a: int, b: int }
+
+def keep(list: &mutable vector &pair, value: &pair): unit { append(*list, value); }
+
+def main(): int { return 0; }

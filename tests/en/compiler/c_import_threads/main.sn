@@ -1,0 +1,71 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// Counterpart: tests/ar/compiler/c_import_threads/main.sn (no pair
+// directive: the interpreter runs one OS thread and stops at a spawn).
+// A thread std.thread starts in a program linked with the C library is a
+// thread of that library (library/std/os/platform/unix/linux/c_library.sn):
+// errno, the number conversions, the streams, the heap and thread-local
+// objects work on it as on the main thread, four threads at a time and
+// sixteen one after the other. A handle still answers the thread's id, before
+// and after the join. The table of addresses of table.c, which threads read
+// first, is filled before the program starts
+// (compiler/sultanc_msir_transform/src/lowering/c_threads.sn).
+import "state.c";
+import "table.c";
+import std.thread.thread;
+import std.sync.arc;
+import std.sync.atomic;
+
+struct outcome { failure: atomic_u64, id: atomic_u64 }
+
+def work(shared: &arc<outcome>): unit {
+    let mine: &outcome = arc_get(shared);
+    let words: i32 = read_words();
+    let failure: mutable i32 = check_thread();
+    if (words != 205824) { failure := 10; };
+    atomic_u64_store(&(*mine).failure, failure as u64, memory_ordering.seq_cst());
+    atomic_u64_store(&(*mine).id, current_id(), memory_ordering.seq_cst());
+}
+
+def round(count: int): int {
+    let handles: mutable vector join_handle = [];
+    let outcomes: mutable vector arc<outcome> = [];
+    let i: mutable int = 0;
+    while (i < count) {
+        let made: outcome = { failure: atomic_u64_new(99), id: atomic_u64_new(0) };
+        let shared: arc<outcome> = arc_new(made);
+        let mine: arc<outcome> = arc_clone(&shared);
+        match spawn(fn(): unit -> work(&mine)) with
+        | result.ok(h) -> { append(handles, h); }
+        | result.err(_) -> { return 20; };
+        append(outcomes, shared);
+        i := i + 1;
+    }
+    i := 0;
+    while (i < count) {
+        let before: u64 = join_handle_id(&handles[i]);
+        join(&mutable handles[i]);
+        let end: &outcome = arc_get(&outcomes[i]);
+        let failure: u64 = atomic_u64_load(&(*end).failure, memory_ordering.seq_cst());
+        if (failure != 0) { return failure as int; };
+        let id: u64 = atomic_u64_load(&(*end).id, memory_ordering.seq_cst());
+        if (id != before || id != join_handle_id(&handles[i])) { return 21; };
+        i := i + 1;
+    }
+    return 0;
+}
+
+def main(): int {
+    remember_thread();
+    let failure: mutable int = round(4);
+    if (failure != 0) { return failure; };
+    let i: mutable int = 0;
+    while (i < 16) {
+        failure := round(1);
+        if (failure != 0) { return failure; };
+        i := i + 1;
+    }
+    if (check_first_thread() != 0) { return 30; };
+    return 42;
+}

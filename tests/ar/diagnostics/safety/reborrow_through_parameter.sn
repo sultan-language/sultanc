@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// تشخيص: SULTANC-BORROW-CONFLICT
 // نظير: tests/en/diagnostics/safety/reborrow_through_parameter.sn
 // `الأول` reads through `المصدر`; the call may grow the vector it points into.
 بنية جدول {

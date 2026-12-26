@@ -1,0 +1,16 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-browser
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/target/browser_heap.sn
+// The heap without an operating system: a wasm32-browser module grows its
+// own linear memory and imports nothing.
+def main(): int {
+    let squares: mutable vector int = [];
+    let i: mutable int = 0;
+    while (i < 1000) { append(squares, i * i); i := i + 1; }
+    let texts: vector string = ["a", "bcd"];
+    let base: box int = box 2;
+    let add: fn(int): int = fn(x: int): int -> x + *base;
+    return squares[6] + (length(texts[1]) as int) + add(1);
+}

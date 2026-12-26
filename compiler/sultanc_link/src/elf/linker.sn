@@ -246,6 +246,12 @@
     // address, the GOT's, is set once the image is laid out.
     ليكن جدول_الإزاحات_العام: متجه ط8 = اسم_جدول_الإزاحات_العام_إلف();
     ثبت_حد_منشئات_إلف_للتخطيط(السياق, &جدول_الإزاحات_العام);
+    // __dso_handle, which lld defines for a program without the C compiler's
+    // start-up files: the C library's atexit and pthread_atfork, in
+    // libc_nonshared.a, pass its address (llvmorg-22.1.8, lld/ELF/Writer.cpp,
+    // addReservedSymbols).
+    ليكن مقبض_الوحدة: متجه ط8 = اسم_مقبض_وحدة_إلف();
+    ثبت_حد_منشئات_إلف_للتخطيط(السياق, &مقبض_الوحدة);
     // .TOC., the PowerPC 64 TOC base (lld defines it): the start-up code and
     // every global entry point compute r2 from it.
     ليكن أساس_جدول_المحتوى: متجه ط8 = اسم_أساس_جدول_المحتوى_إلف();

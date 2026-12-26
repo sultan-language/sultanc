@@ -207,7 +207,6 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-C-UNPROTOTYPED");
     append(result, "SULTANC-C-MACRO-NOT-CONSTANT");
     append(result, "SULTANC-C-WARNING-DIRECTIVE");
-    append(result, "SULTANC-C-HOST-HEADERS");
     append(result, "SULTANC-C-NO-SYSTEM-HEADERS");
     append(result, "SULTANC-C-VARIADIC-CALL");
     append(result, "SULTANC-C-INVALID-UTF8");

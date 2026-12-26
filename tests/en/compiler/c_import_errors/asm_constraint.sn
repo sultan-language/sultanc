@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/ar/compiler/c_import_errors/asm_constraint.sn
+// A constraint no target has is reported at the operand.
+import "asm_constraint.c";
+
+def main(): int { return 0; }

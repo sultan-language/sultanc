@@ -94,7 +94,7 @@ source
 | `sultanc_ssf` | فحوص الملكية والاستعارة على MSIR قبل أي تحسين |
 | `sultanc_msir_transform` | تفصيل الإسقاط والتحويلات وخطوط -O0 إلى -O3 (مثل llvm/Transforms وllvm/Passes) |
 | `sultanc_interpreter` | تنفيذ MSIR المتحقق منه |
-| `sultanc_codegen_native` | المزود الأصلي: اختيار التعليمات وتخصيص السجلات والترميز لكل معمارية |
+| `sultanc_codegen_native` | المزود الأصلي: اختيار التعليمات وتخصيص السجلات والترميز لكل معمارية، وملفات الكائنات ونص تجميعها |
 | `sultanc_codegen_llvm` | مزود LLVM: من MSIR إلى LLVM IR عبر libLLVM |
 | `sultanc_link` | برامج الربط المدمجة (ELF وMach-O وCOFF وWebAssembly وSPIR-V) وقراءة الأرشيفات |
 | `sultanc_test_harness` | إيجاد دوال `@@اختبار` والبرنامج الذي يشغلها |
@@ -171,7 +171,7 @@ MSIR هو تمثيل التنفيذ المشترك بين توليد الشيف�
 تتبع برامج الربط صيغ ملفات الكائنات، لا مزودي توليد الشيفرة. يربط `compiler/sultanc_link/src/provider.sn` صيغة ملف
 الكائن الخاصة بالهدف بعائلة برامج الربط الخاصة بها، وكل مخرج مدعوم من مخرجات تلك العائلات ينتجه رابط
 السلطان نفسه دون وقت تشغيل C. أما الملفات التنفيذية بصيغة ELF التي لا يتولى رابط ELF المدمج تخطيطها
-فتحال إلى `ld.lld` الموجود في النظام (`$SULTANC_LINKER`، `compiler/sultanc_interface/src/output/external_linker.sn`)؛ انظر
+فتحال إلى رابط خارجي هو `ld.lld` (`$SULTANC_LINKER`، `compiler/sultanc_interface/src/output/external_linker.sn`)؛ انظر
 [الأهداف](../reference/targets.md) لمعرفة حالة كل هدف.
 
 ## مزودو الخلفيات وقدرات بناء المترجم

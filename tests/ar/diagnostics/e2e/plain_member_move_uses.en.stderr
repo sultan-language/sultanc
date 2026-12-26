@@ -1,0 +1,159 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `خ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:18:20..18:21
+    |
+ 18 |     أرجع أ + مسافة(خ);
+    |                    ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:16:5..16:25
+    |
+ 16 |     ليكن خ: خط = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:17:22..17:31
+    |
+ 17 |     ليكن أ: عدد = خذ(خ.من_نقطة);
+    |                      ^^^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `خ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:24:17..24:18
+    |
+ 24 |     أرجع أ + خذ(خ.من_نقطة);
+    |                 ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:22:5..22:25
+    |
+ 22 |     ليكن خ: خط = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:23:22..23:31
+    |
+ 23 |     ليكن أ: عدد = خذ(خ.من_نقطة);
+    |                      ^^^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `خ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:30:14..30:15
+    |
+ 30 |     أرجع أ + خ.من_نقطة.ص;
+    |              ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:28:5..28:25
+    |
+ 28 |     ليكن خ: خط = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:29:22..29:31
+    |
+ 29 |     ليكن أ: عدد = خذ(خ.من_نقطة);
+    |                      ^^^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `خ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:38:20..38:21
+    |
+ 38 |     أرجع أ + مسافة(خ);
+    |                    ^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:34:5..34:31
+    |
+ 34 |     ليكن خ: متغير خط = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:35:22..35:31
+    |
+ 35 |     ليكن أ: عدد = خذ(خ.من_نقطة);
+    |                      ^^^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `خ`. The value is used after its ownership was moved.
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:46:33..46:42
+    |
+ 46 |         المجموع := المجموع + خذ(خ.من_نقطة);
+    |                                 ^^^^^^^^^ invalid use
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:42:5..42:25
+    |
+ 42 |     ليكن خ: خط = اصنع();
+    |     ^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/ar/diagnostics/e2e/plain_member_move_uses.sn:46:33..46:42
+    |
+ 46 |         المجموع := المجموع + خذ(خ.من_نقطة);
+    |                                 ^^^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+warning[SULTANC-DEAD-CODE]: struct `نقطة` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:8:6..8:10
+   |
+ 8 | بنية نقطة { س: عدد، ص: عدد }
+   |      ^^^^
+   |
+
+warning[SULTANC-DEAD-CODE]: struct `خط` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:9:6..9:8
+   |
+ 9 | بنية خط { من_نقطة: نقطة، إلى_نقطة: نقطة }
+   |      ^^
+   |
+
+warning[SULTANC-DEAD-CODE]: function `خذ` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:11:5..11:7
+    |
+ 11 | عرف خذ(ن: نقطة): عدد { أرجع ن.س; }
+    |     ^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `مسافة` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:12:5..12:10
+    |
+ 12 | عرف مسافة(خ: خط): عدد { أرجع خ.إلى_نقطة.س - خ.من_نقطة.س; }
+    |     ^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `اصنع` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:13:5..13:9
+    |
+ 13 | عرف اصنع(): خط { أرجع { من_نقطة: { س: 1، ص: 2 }، إلى_نقطة: { س: 5، ص: 6 } }; }
+    |     ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `الكل_بعده` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:15:5..15:14
+    |
+ 15 | عرف الكل_بعده(): عدد {
+    |     ^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `العضو_مرتين` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:21:5..21:16
+    |
+ 21 | عرف العضو_مرتين(): عدد {
+    |     ^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `عضو_من_المنقول` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:27:5..27:19
+    |
+ 27 | عرف عضو_من_المنقول(): عدد {
+    |     ^^^^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `إسناد_الآخر` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:33:5..33:16
+    |
+ 33 | عرف إسناد_الآخر(): عدد {
+    |     ^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `في_حلقة` is never used
+  --> tests/ar/diagnostics/e2e/plain_member_move_uses.sn:41:5..41:12
+    |
+ 41 | عرف في_حلقة(): عدد {
+    |     ^^^^^^^
+    |

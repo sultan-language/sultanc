@@ -14,7 +14,8 @@
 // - A structure whose only member is a float or double is passed as that
 //   float; a structure of 1, 2, 4 or 8 bytes as an integer of its size in a
 //   GPR (big-endian: right-justified, as an integer load gives); any other
-//   structure by address of a caller-made copy.
+//   structure, and a complex value of any size, by address of a caller-made
+//   copy (GCC 13.3, config/s390/s390.cc:12537, s390_pass_by_reference).
 // - Every structure result returns through memory whose address the caller
 //   passes in r2.
 // Unsupported: variadic calls (none declared) and vector types (none).
@@ -40,7 +41,7 @@
             &الوصف, توسيع_عدد_ضيق_واجهة(الأنواع, النوع, 64, 0)
         ));
     };
-    إذا (ناتج) { أرجع نتيجة.نجح(قيمة_غير_مباشرة_خارجية(&الوصف)); };
+    إذا (ناتج || الوصف.عقدي) { أرجع نتيجة.نجح(قيمة_غير_مباشرة_خارجية(&الوصف)); };
     إذا ((الطول(الوصف.الأوراق) مثل طبيعي) == 1 && الوصف.الأوراق[0].عائمي
         && الوصف.الأوراق[0].الإزاحة == 0 && الوصف.الأوراق[0].الحجم == الوصف.الحجم) {
         ليكن الأشكال: متغير متجه شكل_جزء_واجهة = [];

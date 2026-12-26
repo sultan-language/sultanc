@@ -1,7 +1,7 @@
-// `long double` where it is wider than `double`: x87's 80-bit format or
-// IEEE 754 binary128 (6.2.5p10 leaves the choice to the target's ABI).
-// SultanC has no such scalar, so a value is its two words (ج_عائم_طويل, low
-// first) and every operation is a helper of the module, computed in software
+// The floating types SultanC has none like: `long double` where it is wider
+// than `double` (x87's 80-bit format, IEEE 754 binary128 or PowerPC's two
+// doubles; 6.2.5p10 leaves the choice to the target's ABI), _Float128, _Float16 and __bf16. A value is
+// its two words (ج_عائم_طويل and the like, low first) and every operation is a helper of the module, computed in software
 // and rounded to nearest, ties to even: the result the hardware gives.
 //
 // A helper unpacks its operands (kind 0 zero, 1 finite, 2 infinity, 3 NaN;
@@ -9,42 +9,75 @@
 // significands with the bits shifted out kept as a sticky bit, and packs the
 // result (ج_عط_قرب rounds to any precision, so float and double too).
 // The helpers are written only in a module that uses the type.
+// A pair of doubles, whose sum is the value, is computed with the target's
+// own doubles as the library routines Clang calls do (Clang 20.1.2,
+// compiler-rt/lib/builtins/ppc/gcc_qadd.c, gcc_qsub.c, gcc_qmul.c, gcc_qdiv.c).
 استورد المكتبة.نصوص.أساس;
 استورد المكتبة.نصوص.أعداد;
 استورد المكتبة.نصوص.تحويل;
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.بحث;
 استورد sultanc_apfloat.decimal_float_bits;
 
-// The representation of a long double wider than double.
-عام عرف تمثيل_عائم_طويل(): نص { أرجع «ج_عائم_طويل»; }
+// The representation of a floating type by its الرتبة and format (types.sn,
+// صيغة_عائم_جسر): long double wider than double, _Float128, _Float16, __bf16;
+// "" for one with no form.
+عام عرف تمثيل_عائم_برمجي(الرتبة: ط8, الصيغة: ط8): نص {
+    إذا (الصيغة == 0) { أرجع «»; };
+    إذا (الرتبة == 8) { أرجع «ج_عائم_رباعي»; };
+    إذا (الرتبة == 9) { أرجع «ج_عائم_نصفي»; };
+    إذا (الرتبة == 10) { أرجع «ج_عائم_نصفي_ب»; };
+    أرجع «ج_عائم_طويل»;
+}
 
-عام عرف تمثيل_طويل_جسر(التمثيل: &نص): منطقي { أرجع نصان_متساويان(التمثيل, &«ج_عائم_طويل»); }
+عام عرف تمثيل_طويل_جسر(التمثيل: &نص): منطقي { أرجع يبدأ_بـ(التمثيل, &«ج_عائم_»); }
+
+// The precision (the leading bit counted) and greatest exponent of a format.
+عرف دقة_عائم_جسر(الصيغة: ط8): طبيعي {
+    إذا (الصيغة == 1) { أرجع 64; };
+    إذا (الصيغة == 3) { أرجع 106; };
+    إذا (الصيغة == 4) { أرجع 11; };
+    إذا (الصيغة == 5) { أرجع 8; };
+    أرجع 113;
+}
+عرف أقصى_أس_عائم_جسر(الصيغة: ط8): طبيعي {
+    إذا (الصيغة == 4) { أرجع 15; };
+    إذا (الصيغة == 5) { أرجع 127; };
+    إذا (الصيغة == 3) { أرجع 1023; };
+    أرجع 16383;
+}
 
 // The constant of the decimal text النص, correctly rounded to the format.
-عام عرف ثابت_عائم_طويل(النص: &نص, ممدد: منطقي): نص {
+عام عرف ثابت_عائم_طويل(النص: &نص, التمثيل: &نص, الصيغة: ط8): نص {
     ليكن البايتات: متغير متجه ط8 = [];
     ألحق_بايتات_نص(&متغير البايتات, انسخ_نص(النص));
-    ليكن الدقة: متغير طبيعي = 113;
-    إذا (ممدد) { الدقة := 64; };
-    ليكن القيمة: دلالة_ثنائية_عريضة = دلالة_ثنائية_من_عشري(&البايتات, الدقة, 16383);
-    ليكن العالي: متغير طبيعي = القيمة.الأس_المنحاز;
-    إذا (!ممدد) {
-        // The leading bit is implied (bit 48 of the high word).
-        العالي := (القيمة.الأس_المنحاز << 48) | (القيمة.العالي & 0xFFFFFFFFFFFF);
+    ليكن الدقة: طبيعي = دقة_عائم_جسر(الصيغة);
+    ليكن القيمة: دلالة_ثنائية_عريضة = دلالة_ثنائية_من_عشري(&البايتات, الدقة, أقصى_أس_عائم_جسر(الصيغة) مثل عدد);
+    إذا (الصيغة == 3) {
+        // The two doubles of the constant rounded to 106 bits.
+        ليكن أجزاء_ز: متجه نص = [
+            انسخ_نص(التمثيل), «_ضم(ج_عط_فك(false, », طبيعي_إلى_نص(القيمة.الأس_المنحاز), «, ((», طبيعي_إلى_نص(القيمة.العالي), « as u128) << 64) | (»,
+            طبيعي_إلى_نص(القيمة.المنخفض), « as u128), 106, 1023))»
+        ];
+        أرجع صل_النصوص(&أجزاء_ز, &«»);
     };
-    ليكن الأجزاء: متجه نص = [«ج_عائم_طويل_بتات(», طبيعي_إلى_نص(القيمة.المنخفض), «, », طبيعي_إلى_نص(العالي), «)»];
+    ليكن المنخفض: متغير طبيعي = القيمة.المنخفض;
+    ليكن العالي: متغير طبيعي = القيمة.الأس_المنحاز;
+    // The leading bit is implied but in x87's format.
+    إذا (الصيغة == 2) { العالي := (القيمة.الأس_المنحاز << 48) | (القيمة.العالي & 0xFFFFFFFFFFFF); };
+    إذا (الصيغة >= 4) {
+        المنخفض := (القيمة.الأس_المنحاز << (الدقة - 1)) | (القيمة.المنخفض & ((1 << (الدقة - 1)) - 1));
+        العالي := 0;
+    };
+    ليكن الأجزاء: متجه نص = [انسخ_نص(التمثيل), «_بتات(», طبيعي_إلى_نص(المنخفض), «, », طبيعي_إلى_نص(العالي), «)»];
     أرجع صل_النصوص(&الأجزاء, &«»);
 }
 
-// The helpers. ممدد: x87's format, else binary128; الكلمة is the target's
-// address word, كبير whether its words are stored high first.
-عام عرف اكتب_مساعدات_عائم_طويل(الناتج: &متغير متجه ط8, الكلمة: &نص, ممدد: منطقي, كبير: منطقي): فراغ {
+// The helpers every format shares.
+عام عرف اكتب_مساعدات_عائمة_مشتركة(الناتج: &متغير متجه ط8): فراغ {
     ألحق_بايتات_نص(الناتج, «@@derive(Copy, Clone)
-struct ج_عائم_طويل { lo: u64, hi: u64 }
-@@derive(Copy, Clone)
 struct ج_عط_جزء { kind: u32, neg: bool, e: i32, m: u128 }
-def ج_عائم_طويل_بتات(lo: u64, hi: u64): ج_عائم_طويل { let v: ج_عائم_طويل = { lo: lo, hi: hi }; return v; }
 def ج_عط_جزء_من(kind: u32, neg: bool, e: i32, m: u128): ج_عط_جزء { let v: ج_عط_جزء = { kind: kind, neg: neg, e: e, m: m }; return v; }
 // m with its leading bit brought to bit 127.
 def ج_عط_طبع(neg: bool, e: i32, m: u128): ج_عط_جزء {
@@ -85,10 +118,73 @@ def ج_عط_قرب(v: ج_عط_جزء, prec: u32, emax: i32): ج_عط_جزء {
     return ج_عط_جزء_من(1, v.neg, field, keep);
 }
 def ج_عط_إشارة(neg: bool, bit: u64): u64 { if (neg) { return bit; }; return 0; }
+def ج_عط_لاصق(v: bool): u128 { if (v) { return 1; }; return 0; }
+// The sum of two finite values other than zero.
+def ج_عط_مجموع(a: ج_عط_جزء, b: ج_عط_جزء): ج_عط_جزء {
+    let x: mutable ج_عط_جزء = a; let y: mutable ج_عط_جزء = b;
+    if (y.e > x.e || (y.e == x.e && y.m > x.m)) { let t: ج_عط_جزء = x; x := y; y := t; };
+    // One bit of headroom for the carry; the lowest bit is sticky.
+    let d: i32 = x.e - y.e; let p: u128 = x.m >> 1; let q: mutable u128 = y.m >> 1;
+    if (d >= 127) { q := 1; } else if (d > 0) {
+        let lost: u128 = q & (((1 as u128) << (d as u128)) - 1);
+        q := (q >> (d as u128)) | ج_عط_لاصق(lost != 0);
+    };
+    if (x.neg == y.neg) { return ج_عط_طبع(x.neg, x.e + 1, p + q); };
+    if (p == q) { return ج_عط_جزء_من(0, false, 0, 0); };
+    return ج_عط_طبع(x.neg, x.e + 1, p - q);
+}
+def ج_عط_من_ع64(f: f64): ج_عط_جزء {
+    let v: u64 = f64_to_bits(f); let field: u64 = (v >> 52) & 2047;
+    let m: mutable u64 = v & 4503599627370495;
+    if (field != 0) { m := m | 4503599627370496; };
+    return ج_عط_فك((v >> 63) != 0, field, m as u128, 53, 1023);
+}
+def ج_عط_إلى_ع64(v: ج_عط_جزء): f64 {
+    let r: ج_عط_جزء = ج_عط_قرب(v, 53, 1023);
+    return f64_from_bits(((r.m as u64) & 4503599627370495) | ((r.e as u64) << 52) | ج_عط_إشارة(r.neg, 9223372036854775808));
+}
 »);
-    إذا (ممدد) {
-        ألحق_بايتات_نص(الناتج, «def ج_عط_من(a: ج_عائم_طويل): ج_عط_جزء { return ج_عط_فك((a.hi & 32768) != 0, a.hi & 32767, a.lo as u128, 64, 16383); }
-def ج_عط_إلى(v: ج_عط_جزء): ج_عائم_طويل {
+}
+
+// The helpers of representation التمثيل and its الصيغة; الكلمة is the target's
+// address word, كبير whether its words are stored high first.
+عام عرف اكتب_مساعدات_عائم_طويل(المخرج: &متغير متجه ط8, التمثيل: &نص, الكلمة: &نص, الصيغة: ط8, كبير: منطقي): فراغ {
+    ليكن النص: متغير متجه ط8 = [];
+    ليكن الناتج: &متغير متجه ط8 = &متغير النص;
+    // The words in memory order, as C code elsewhere takes the value; the
+    // high double of a pair comes first everywhere.
+    ليكن حقول: متغير نص = «lo: u64, hi: u64»;
+    إذا (كبير || الصيغة == 3) { حقول := «hi: u64, lo: u64»; };
+    ألحق_بايتات_نص(الناتج, صل_ثلاثة_نصوص(&«@@derive(Copy, Clone)
+struct ج_عائم_طويل { », &حقول, &« }
+»));
+    ألحق_بايتات_نص(الناتج, «def ج_عائم_طويل_بتات(lo: u64, hi: u64): ج_عائم_طويل { let v: ج_عائم_طويل = { lo: lo, hi: hi }; return v; }
+»);
+    إذا (الصيغة >= 4) {
+        // The bits in the low word: a sign, the exponent and the fraction.
+        ليكن الدقة: طبيعي = دقة_عائم_جسر(الصيغة);
+        ليكن الإشارة: نص = «32768»;
+        ليكن الكسر: نص = طبيعي_إلى_نص((1 << (الدقة - 1)) - 1);
+        ليكن الأس: نص = طبيعي_إلى_نص(أقصى_أس_عائم_جسر(الصيغة) * 2 + 1);
+        ليكن الإزاحة: نص = طبيعي_إلى_نص(الدقة - 1);
+        ليكن الصفة: نص = صل_ثلاثة_نصوص(&طبيعي_إلى_نص(الدقة), &«, », &طبيعي_إلى_نص(أقصى_أس_عائم_جسر(الصيغة)));
+        ليكن الأجزاء: متجه نص = [«def ج_عائم_طويل_فك(a: ج_عائم_طويل): ج_عط_جزء {
+    let field: u64 = (a.lo >> », انسخ_نص(&الإزاحة), «) & », الأس, «; let m: mutable u64 = a.lo & », انسخ_نص(&الكسر), «;
+    if (field != 0) { m := m | (1 << », انسخ_نص(&الإزاحة), «); };
+    return ج_عط_فك((a.lo & », انسخ_نص(&الإشارة), «) != 0, field, m as u128, », انسخ_نص(&الصفة), «);
+}
+def ج_عائم_طويل_ضم(v: ج_عط_جزء): ج_عائم_طويل {
+    let r: ج_عط_جزء = ج_عط_قرب(v, », الصفة, «);
+    return ج_عائم_طويل_بتات(((r.m as u64) & », الكسر, «) | ((r.e as u64) << », الإزاحة, «) | ج_عط_إشارة(r.neg, », انسخ_نص(&الإشارة), «), 0);
+}
+def ج_عائم_طويل_سالب(a: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_بتات(a.lo ^ », الإشارة, «, 0); }
+def ج_عائم_طويل_احمل(p: », انسخ_نص(الكلمة), «): ج_عائم_طويل { unsafe { return ج_عائم_طويل_بتات((*(p as *u16)) as u64, 0); } }
+def ج_عائم_طويل_خزن(p: », انسخ_نص(الكلمة), «, a: ج_عائم_طويل): unit { unsafe { let l: *mutable u16 = p as *mutable u16; *l := a.lo as u16; } }
+»];
+        ألحق_بايتات_نص(الناتج, صل_النصوص(&الأجزاء, &«»));
+    } وإلا إذا (الصيغة == 1) {
+        ألحق_بايتات_نص(الناتج, «def ج_عائم_طويل_فك(a: ج_عائم_طويل): ج_عط_جزء { return ج_عط_فك((a.hi & 32768) != 0, a.hi & 32767, a.lo as u128, 64, 16383); }
+def ج_عائم_طويل_ضم(v: ج_عط_جزء): ج_عائم_طويل {
     let r: ج_عط_جزء = ج_عط_قرب(v, 64, 16383);
     return ج_عائم_طويل_بتات(r.m as u64, (r.e as u64) | ج_عط_إشارة(r.neg, 32768));
 }
@@ -101,21 +197,23 @@ def ج_عائم_طويل_خزن(p: », انسخ_نص(الكلمة), «, a: ج_ع
 »];
         ألحق_بايتات_نص(الناتج, صل_النصوص(&الأجزاء, &«»));
     } وإلا {
-        ألحق_بايتات_نص(الناتج, «def ج_عط_من(a: ج_عائم_طويل): ج_عط_جزء {
+        إذا (الصيغة == 3) { ألحق_بايتات_نص(الناتج, مساعدات_مزدوجين_جسر()); } وإلا {
+        ألحق_بايتات_نص(الناتج, «def ج_عائم_طويل_فك(a: ج_عائم_طويل): ج_عط_جزء {
     let field: u64 = (a.hi >> 48) & 32767;
     let m: mutable u128 = (((a.hi & 281474976710655) as u128) << 64) | (a.lo as u128);
     if (field != 0) { m := m | ((1 as u128) << 112); };
     return ج_عط_فك((a.hi >> 63) != 0, field, m, 113, 16383);
 }
-def ج_عط_إلى(v: ج_عط_جزء): ج_عائم_طويل {
+def ج_عائم_طويل_ضم(v: ج_عط_جزء): ج_عائم_طويل {
     let r: ج_عط_جزء = ج_عط_قرب(v, 113, 16383);
     return ج_عائم_طويل_بتات(r.m as u64, (((r.m >> 64) as u64) & 281474976710655) | ((r.e as u64) << 48) | ج_عط_إشارة(r.neg, 9223372036854775808));
 }
 def ج_عائم_طويل_سالب(a: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_بتات(a.lo, a.hi ^ 9223372036854775808); }
 »);
+        };
         ليكن أول: متغير نص = «lo»;
         ليكن ثان: متغير نص = «hi»;
-        إذا (كبير) { أول := «hi»; ثان := «lo»; };
+        إذا (كبير || الصيغة == 3) { أول := «hi»; ثان := «lo»; };
         ليكن الأجزاء: متجه نص = [«def ج_عائم_طويل_احمل(p: », انسخ_نص(الكلمة), «): ج_عائم_طويل { unsafe { let v: ج_عائم_طويل = { », انسخ_نص(&أول), «: *(p as *u64), », انسخ_نص(&ثان), «: *((p + 8) as *u64) }; return v; } }
 def ج_عائم_طويل_خزن(p: », انسخ_نص(الكلمة), «, a: ج_عائم_طويل): unit {
     unsafe { let l: *mutable u64 = p as *mutable u64; *l := a.», أول, «; let h: *mutable u64 = (p + 8) as *mutable u64; *h := a.», ثان, «; }
@@ -123,42 +221,40 @@ def ج_عائم_طويل_خزن(p: », انسخ_نص(الكلمة), «, a: ج_ع
 »];
         ألحق_بايتات_نص(الناتج, صل_النصوص(&الأجزاء, &«»));
     };
-    ألحق_بايتات_نص(الناتج, «def ج_عط_لاصق(v: bool): u128 { if (v) { return 1; }; return 0; }
-def ج_عائم_طويل_جمع(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل {
-    let x: mutable ج_عط_جزء = ج_عط_من(a); let y: mutable ج_عط_جزء = ج_عط_من(b);
-    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 2 && x.neg != y.neg)) { return ج_عط_إلى(ج_عط_جزء_من(3, false, 0, 0)); };
+    إذا (الصيغة == 3) { ألحق_بايتات_نص(الناتج, عمليات_مزدوجين_جسر()); } وإلا { ألحق_بايتات_نص(الناتج, عمليات_عائم_برمجي_جسر()); };
+    ألحق_بايتات_نص(الناتج, تحويلات_عائم_برمجي_جسر());
+    // The text names long double's representation; another has its own.
+    ألحق_بايتات_نص(المخرج, استبدل_في_النص(&(النص مثل نص), &«ج_عائم_طويل», التمثيل));
+}
+
+// The operations of a format computed in software.
+عرف عمليات_عائم_برمجي_جسر(): نص {
+    أرجع «def ج_عائم_طويل_جمع(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل {
+    let x: ج_عط_جزء = ج_عائم_طويل_فك(a); let y: ج_عط_جزء = ج_عائم_طويل_فك(b);
+    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 2 && x.neg != y.neg)) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(3, false, 0, 0)); };
     if (x.kind == 2) { return a; };
     if (y.kind == 2) { return b; };
-    if (y.kind == 0) { if (x.kind == 0) { return ج_عط_إلى(ج_عط_جزء_من(0, x.neg && y.neg, 0, 0)); }; return a; };
+    if (y.kind == 0) { if (x.kind == 0) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(0, x.neg && y.neg, 0, 0)); }; return a; };
     if (x.kind == 0) { return b; };
-    if (y.e > x.e || (y.e == x.e && y.m > x.m)) { let t: ج_عط_جزء = x; x := y; y := t; };
-    // One bit of headroom for the carry; the lowest bit is sticky.
-    let d: i32 = x.e - y.e; let p: u128 = x.m >> 1; let q: mutable u128 = y.m >> 1;
-    if (d >= 127) { q := 1; } else if (d > 0) {
-        let lost: u128 = q & (((1 as u128) << (d as u128)) - 1);
-        q := (q >> (d as u128)) | ج_عط_لاصق(lost != 0);
-    };
-    if (x.neg == y.neg) { return ج_عط_إلى(ج_عط_طبع(x.neg, x.e + 1, p + q)); };
-    if (p == q) { return ج_عط_إلى(ج_عط_جزء_من(0, false, 0, 0)); };
-    return ج_عط_إلى(ج_عط_طبع(x.neg, x.e + 1, p - q));
+    return ج_عائم_طويل_ضم(ج_عط_مجموع(x, y));
 }
 def ج_عائم_طويل_طرح(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_جمع(a, ج_عائم_طويل_سالب(b)); }
 def ج_عائم_طويل_ضرب(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل {
-    let x: ج_عط_جزء = ج_عط_من(a); let y: ج_عط_جزء = ج_عط_من(b); let neg: bool = x.neg != y.neg;
-    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 0) || (x.kind == 0 && y.kind == 2)) { return ج_عط_إلى(ج_عط_جزء_من(3, false, 0, 0)); };
-    if (x.kind == 2 || y.kind == 2) { return ج_عط_إلى(ج_عط_جزء_من(2, neg, 0, 0)); };
-    if (x.kind == 0 || y.kind == 0) { return ج_عط_إلى(ج_عط_جزء_من(0, neg, 0, 0)); };
+    let x: ج_عط_جزء = ج_عائم_طويل_فك(a); let y: ج_عط_جزء = ج_عائم_طويل_فك(b); let neg: bool = x.neg != y.neg;
+    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 0) || (x.kind == 0 && y.kind == 2)) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(3, false, 0, 0)); };
+    if (x.kind == 2 || y.kind == 2) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(2, neg, 0, 0)); };
+    if (x.kind == 0 || y.kind == 0) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(0, neg, 0, 0)); };
     let w: u128 = 18446744073709551615;
     let x0: u128 = x.m & w; let x1: u128 = x.m >> 64; let y0: u128 = y.m & w; let y1: u128 = y.m >> 64;
     let l: u128 = x0 * y0; let c: u128 = x1 * y0 + (l >> 64); let n: u128 = x0 * y1 + (c & w);
     let h: u128 = x1 * y1 + (c >> 64) + (n >> 64);
-    return ج_عط_إلى(ج_عط_طبع(neg, x.e + y.e + 1, h | ج_عط_لاصق((n & w) != 0 || (l & w) != 0)));
+    return ج_عائم_طويل_ضم(ج_عط_طبع(neg, x.e + y.e + 1, h | ج_عط_لاصق((n & w) != 0 || (l & w) != 0)));
 }
 def ج_عائم_طويل_قسم(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل {
-    let x: ج_عط_جزء = ج_عط_من(a); let y: ج_عط_جزء = ج_عط_من(b); let neg: bool = x.neg != y.neg;
-    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 2) || (x.kind == 0 && y.kind == 0)) { return ج_عط_إلى(ج_عط_جزء_من(3, false, 0, 0)); };
-    if (x.kind == 2 || y.kind == 0) { return ج_عط_إلى(ج_عط_جزء_من(2, neg, 0, 0)); };
-    if (x.kind == 0 || y.kind == 2) { return ج_عط_إلى(ج_عط_جزء_من(0, neg, 0, 0)); };
+    let x: ج_عط_جزء = ج_عائم_طويل_فك(a); let y: ج_عط_جزء = ج_عائم_طويل_فك(b); let neg: bool = x.neg != y.neg;
+    if (x.kind == 3 || y.kind == 3 || (x.kind == 2 && y.kind == 2) || (x.kind == 0 && y.kind == 0)) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(3, false, 0, 0)); };
+    if (x.kind == 2 || y.kind == 0) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(2, neg, 0, 0)); };
+    if (x.kind == 0 || y.kind == 2) { return ج_عائم_طويل_ضم(ج_عط_جزء_من(0, neg, 0, 0)); };
     // Long division; the significands have spare low bits, so halving is exact.
     let r: mutable u128 = x.m >> 1; let d: u128 = y.m >> 1; let q: mutable u128 = 0; let i: mutable u32 = 0;
     while (i < 118) {
@@ -166,11 +262,11 @@ def ج_عائم_طويل_قسم(a: ج_عائم_طويل, b: ج_عائم_طويل
         if (r >= d) { r := r - d; q := q | 1; };
         r := r << 1; i := i + 1;
     }
-    return ج_عط_إلى(ج_عط_طبع(neg, x.e - y.e + 10, q | ج_عط_لاصق(r != 0)));
+    return ج_عائم_طويل_ضم(ج_عط_طبع(neg, x.e - y.e + 10, q | ج_عط_لاصق(r != 0)));
 }
 // -1, 0, 1, or 2 when either is a NaN (`a > b` is written as `b < a`).
 def ج_عائم_طويل_قارن(a: ج_عائم_طويل, b: ج_عائم_طويل): i32 {
-    let x: ج_عط_جزء = ج_عط_من(a); let y: ج_عط_جزء = ج_عط_من(b);
+    let x: ج_عط_جزء = ج_عائم_طويل_فك(a); let y: ج_عط_جزء = ج_عائم_طويل_فك(b);
     if (x.kind == 3 || y.kind == 3) { return 2; };
     if (x.kind == 0 && y.kind == 0) { return 0; };
     let above: mutable i32 = 1;
@@ -181,34 +277,107 @@ def ج_عائم_طويل_قارن(a: ج_عائم_طويل, b: ج_عائم_طوي
     if (x.kind > y.kind || (x.kind == y.kind && (x.e > y.e || (x.e == y.e && x.m > y.m)))) { return above; };
     return 0 - above;
 }
-def ج_عائم_طويل_ليس_صفرا(a: ج_عائم_طويل): bool { return ج_عط_من(a).kind != 0; }
-def ج_عائم_طويل_من_ط(v: u128): ج_عائم_طويل { return ج_عط_إلى(ج_عط_طبع(false, 127, v)); }
+def ج_عائم_طويل_من_ع64(f: f64): ج_عائم_طويل { return ج_عائم_طويل_ضم(ج_عط_من_ع64(f)); }
+def ج_عائم_طويل_إلى_ع64(a: ج_عائم_طويل): f64 { return ج_عط_إلى_ع64(ج_عائم_طويل_فك(a)); }
+»;
+}
+
+// The two doubles of a value, the high one its value rounded to double
+// (Clang 20.1.2, APFloat, convertPPCDoubleDoubleLegacyAPFloatToAPInt).
+عرف مساعدات_مزدوجين_جسر(): نص {
+    أرجع «def ج_عائم_طويل_ع(a: ج_عائم_طويل): f64 { return f64_from_bits(a.hi); }
+def ج_عائم_طويل_خ(a: ج_عائم_طويل): f64 { return f64_from_bits(a.lo); }
+def ج_عائم_طويل_زوج(h: f64, l: f64): ج_عائم_طويل { return ج_عائم_طويل_بتات(f64_to_bits(l), f64_to_bits(h)); }
+def ج_عائم_طويل_فك(a: ج_عائم_طويل): ج_عط_جزء {
+    let h: ج_عط_جزء = ج_عط_من_ع64(ج_عائم_طويل_ع(a)); let l: ج_عط_جزء = ج_عط_من_ع64(ج_عائم_طويل_خ(a));
+    if (h.kind != 1 || l.kind != 1) { return h; };
+    return ج_عط_مجموع(h, l);
+}
+def ج_عائم_طويل_ضم(v: ج_عط_جزء): ج_عائم_طويل {
+    let r: ج_عط_جزء = ج_عط_قرب(v, 106, 1023);
+    let t: mutable ج_عط_جزء = v;
+    if (r.kind == 1) { t := ج_عط_فك(r.neg, r.e as u64, r.m, 106, 1023); };
+    let h: f64 = ج_عط_إلى_ع64(t); let high: ج_عط_جزء = ج_عط_من_ع64(h);
+    if (t.kind != 1 || high.kind != 1) { return ج_عائم_طويل_زوج(h, 0.0); };
+    return ج_عائم_طويل_زوج(h, ج_عط_إلى_ع64(ج_عط_مجموع(t, ج_عط_جزء_من(1, !high.neg, high.e, high.m))));
+}
+def ج_عائم_طويل_سالب(a: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_بتات(a.lo ^ 9223372036854775808, a.hi ^ 9223372036854775808); }
+»;
+}
+
+عرف عمليات_مزدوجين_جسر(): نص {
+    أرجع «def ج_عط_خاص(f: f64): bool { return ((f64_to_bits(f) >> 52) & 2047) == 2047; }
+def ج_عط_مقدار(f: f64): f64 { return f64_from_bits(f64_to_bits(f) & 9223372036854775807); }
+def ج_عط_أعلى26(f: f64): f64 { return f64_from_bits(f64_to_bits(f) & 18446744073575333888); }
+def ج_عط_أدنى(xy: f64, xh: f64, xl: f64, yh: f64, yl: f64): f64 { return (((xh * yh - xy) + xh * yl) + xl * yh) + xl * yl; }
+def ج_عائم_طويل_جمع(x: ج_عائم_طويل, y: ج_عائم_طويل): ج_عائم_طويل {
+    let ah: f64 = ج_عائم_طويل_ع(x); let al: f64 = ج_عائم_طويل_خ(x); let bh: f64 = ج_عائم_طويل_ع(y); let bl: f64 = ج_عائم_طويل_خ(y);
+    if ((ah == 0.0 && bh == 0.0) || ج_عط_خاص(ah) || ج_عط_خاص(bh)) { return ج_عائم_طويل_زوج(ah + bh, 0.0); };
+    let all: f64 = ah + (bh + (al + bl));
+    if (ج_عط_خاص(all)) { return ج_عائم_طويل_زوج(all, 0.0); };
+    let s: f64 = ah + bh; let r: f64 = al + bl;
+    let w: mutable f64 = r + (bh + (ah - s));
+    if (ج_عط_مقدار(ah) <= ج_عط_مقدار(bh)) { w := r + (ah + (bh - s)); };
+    let u: f64 = s + w; let v: f64 = (s - u) + w;
+    w := (bl + (al - r)) + v;
+    if (ج_عط_مقدار(al) <= ج_عط_مقدار(bl)) { w := (al + (bl - r)) + v; };
+    let h: f64 = u + w;
+    return ج_عائم_طويل_زوج(h, (u - h) + w);
+}
+def ج_عائم_طويل_طرح(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_جمع(a, ج_عائم_طويل_سالب(b)); }
+def ج_عائم_طويل_ضرب(x: ج_عائم_طويل, y: ج_عائم_طويل): ج_عائم_طويل {
+    let ah: f64 = ج_عائم_طويل_ع(x); let al: f64 = ج_عائم_طويل_خ(x); let bh: f64 = ج_عائم_طويل_ع(y); let bl: f64 = ج_عائم_طويل_خ(y);
+    let p: f64 = ah * bh;
+    if (p == 0.0 || ج_عط_خاص(p)) { return ج_عائم_طويل_زوج(p, 0.0); };
+    let a1: f64 = ج_عط_أعلى26(ah); let b1: f64 = ج_عط_أعلى26(bh);
+    let t: f64 = ج_عط_أدنى(p, a1, ah - a1, b1, bh - b1) + (ah * bl + al * bh);
+    let h: f64 = p + t;
+    return ج_عائم_طويل_زوج(h, (p - h) + t);
+}
+def ج_عائم_طويل_قسم(a: ج_عائم_طويل, b: ج_عائم_طويل): ج_عائم_طويل {
+    let xh: f64 = ج_عائم_طويل_ع(a); let xl: f64 = ج_عائم_طويل_خ(a); let yh: f64 = ج_عائم_طويل_ع(b); let yl: f64 = ج_عائم_طويل_خ(b);
+    let q: f64 = xh / yh;
+    if (q == 0.0 || ج_عط_خاص(q)) { return ج_عائم_طويل_زوج(q, 0.0); };
+    let y1: f64 = ج_عط_أعلى26(yh); let q1: f64 = ج_عط_أعلى26(q); let p: f64 = yh * q;
+    let t: f64 = (((xh - p) - ج_عط_أدنى(p, y1, yh - y1, q1, q - q1)) + xl - yl * q) / yh;
+    let h: f64 = q + t;
+    return ج_عائم_طويل_زوج(h, (q - h) + t);
+}
+// -1, 0, 1, or 2 when either is a NaN: the high doubles, then the low ones
+// (LLVM, LegalizeFloatTypes.cpp, FloatExpandSetCCOperands).
+def ج_عائم_طويل_قارن(a: ج_عائم_طويل, b: ج_عائم_طويل): i32 {
+    let x: mutable f64 = ج_عائم_طويل_ع(a); let y: mutable f64 = ج_عائم_طويل_ع(b);
+    if (x == y) { x := ج_عائم_طويل_خ(a); y := ج_عائم_طويل_خ(b); };
+    if (x < y) { return -1; };
+    if (x > y) { return 1; };
+    if (x == y) { return 0; };
+    return 2;
+}
+def ج_عائم_طويل_من_ع64(f: f64): ج_عائم_طويل { return ج_عائم_طويل_زوج(f, 0.0); }
+def ج_عائم_طويل_إلى_ع64(a: ج_عائم_طويل): f64 { return ج_عائم_طويل_ع(a); }
+»;
+}
+
+// What every format takes the same way.
+عرف تحويلات_عائم_برمجي_جسر(): نص {
+    أرجع «def ج_عائم_طويل_ليس_صفرا(a: ج_عائم_طويل): bool { return ج_عائم_طويل_فك(a).kind != 0; }
+def ج_عائم_طويل_من_ط(v: u128): ج_عائم_طويل { return ج_عائم_طويل_ضم(ج_عط_طبع(false, 127, v)); }
 def ج_عائم_طويل_من_ص(v: i128): ج_عائم_طويل {
     if (v >= 0) { return ج_عائم_طويل_من_ط(v as u128); };
-    return ج_عط_إلى(ج_عط_طبع(true, 127, ((v as u128) ^ 340282366920938463463374607431768211455) + 1));
+    return ج_عائم_طويل_ضم(ج_عط_طبع(true, 127, ((v as u128) ^ 340282366920938463463374607431768211455) + 1));
 }
 // Truncated toward zero, a negative value in two's complement.
 def ج_عائم_طويل_إلى_صحيح(a: ج_عائم_طويل): u128 {
-    let x: ج_عط_جزء = ج_عط_من(a);
+    let x: ج_عط_جزء = ج_عائم_طويل_فك(a);
     if (x.kind != 1 || x.e < 0) { return 0; };
     let m: mutable u128 = (1 as u128) << 127;
     if (x.e <= 127) { m := x.m >> ((127 - x.e) as u128); };
     if (x.neg) { return (m ^ 340282366920938463463374607431768211455) + 1; };
     return m;
 }
-def ج_عائم_طويل_من_ع64(f: f64): ج_عائم_طويل {
-    let v: u64 = f64_to_bits(f); let field: u64 = (v >> 52) & 2047;
-    let m: mutable u64 = v & 4503599627370495;
-    if (field != 0) { m := m | 4503599627370496; };
-    return ج_عط_إلى(ج_عط_فك((v >> 63) != 0, field, m as u128, 53, 1023));
-}
-def ج_عائم_طويل_إلى_ع64(a: ج_عائم_طويل): f64 {
-    let r: ج_عط_جزء = ج_عط_قرب(ج_عط_من(a), 53, 1023);
-    return f64_from_bits(((r.m as u64) & 4503599627370495) | ((r.e as u64) << 52) | ج_عط_إشارة(r.neg, 9223372036854775808));
-}
 def ج_عائم_طويل_إلى_ع32(a: ج_عائم_طويل): f32 {
-    let r: ج_عط_جزء = ج_عط_قرب(ج_عط_من(a), 24, 127);
+    let r: ج_عط_جزء = ج_عط_قرب(ج_عائم_طويل_فك(a), 24, 127);
     return f32_from_bits((((r.m as u64) & 8388607) | ((r.e as u64) << 23) | ج_عط_إشارة(r.neg, 2147483648)) as u32);
 }
-»);
+»;
 }

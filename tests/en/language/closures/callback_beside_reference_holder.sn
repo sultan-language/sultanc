@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/closures/callback_beside_reference_holder.sn
+// A function value passed beside a reference to a record that keeps no
+// function value is not stored in the record: the record outlives what the
+// function borrows. A closure holds its own copy of a `Copy`
+// value it borrows.
+struct holder<'a> { r: &'a int, v: int }
+
+def read(r: &int): int { return *r; }
+
+def apply(x: &mutable holder, f: fn(&mutable holder): int): int { return f(x); }
+
+def with_text(x: &mutable holder): int {
+    let text: string = "abc";
+    return apply(x, fn(y: &mutable holder): int -> (*y).v + length(text) as int);
+}
+
+def reader(n: int): fn(): int { return fn(): int -> read(&n); }
+
+def main(): int {
+    let k: int = 4;
+    let x: mutable holder = { r: &k, v: 5 };
+    let sum: int = with_text(&mutable x);
+    let f: fn(): int = reader(30);
+    // 8 + 4 + 30.
+    return sum + *x.r + f();
+}

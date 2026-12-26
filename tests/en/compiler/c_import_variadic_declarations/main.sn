@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_variadic_declarations/main.sn
+// The variadic functions sum.c defines, called through what other modules
+// declare: the header's prototypes, imported by through_header.sn, and the
+// externs of this module, one for each shape of arguments (a link name
+// SYMBOL...N, N the fixed arguments). Each call reaches the compiled function
+// at its C entry (compiler/sultanc_msir_build/src/functions/code_generation_function.sn,
+// اربط_خارجيات_سي_للخفض).
+import "sum.c";
+import "through_header.sn";
+
+extern def total_of_three(count: i32, a: i32, b: i32, c: i32): i32 = "total...1";
+extern def mean_of_two(count: i32, a: f64, b: f64): f64 = "mean...1";
+extern def doubled(x: i32): i32 = "twice";
+
+def main(): int {
+    if (total_of_three(3, 10, 20, -5) != 25) { return 1; };
+    if (mean_of_two(2, 1.5, 4.5) != 3.0) { return 2; };
+    if (doubled(8) != 16) { return 3; };
+    if (total_of_none() != 0) { return 4; };
+    if (mean_of_none() != -1.0) { return 5; };
+    return (total_of_three(3, 1, 2, 3) + 36) as int;
+}

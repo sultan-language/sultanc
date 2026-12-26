@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_atomics/main.sn
+// `_Atomic` objects and <stdatomic.h> in imported C, on one thread and on several.
+// Every C function returns 0, or the line that failed.
+import "atomics.c";
+
+def main(): int {
+    if (atomic_operations() != 0) { return 1; };
+    if (atomic_threads() != 0) { return 2; };
+    return 42;
+}

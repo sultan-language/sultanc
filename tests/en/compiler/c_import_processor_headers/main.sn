@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_processor_headers/main.sn
+// The processor headers, <immintrin.h> and <arm_neon.h> (library/include).
+// Every C function returns 0, or the line that failed.
+import "processor.c";
+
+def main(): int {
+    if (processor_integers() != 0) { return 1; };
+    if (processor_floats() != 0) { return 2; };
+    if (processor_wide() != 0) { return 3; };
+    return 42;
+}

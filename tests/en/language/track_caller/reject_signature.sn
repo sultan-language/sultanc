@@ -3,7 +3,7 @@
 // تشخيص: SULTANC-TRACK-CALLER-SIGNATURE
 // نظير: tests/ar/language/track_caller/reject_signature.sn
 // @@track_caller needs a last parameter that is a source_location
-// (docs/en/reference/testing.md).
+// (docs/en/book/ch11-01-writing-tests.md).
 @@track_caller
 def mark(value: int): unit { }
 

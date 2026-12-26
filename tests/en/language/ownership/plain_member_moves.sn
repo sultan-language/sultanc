@@ -1,0 +1,66 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/ownership/plain_member_moves.sn
+// A member that owns no memory moves out alone too: the other members stay
+// usable, at any depth, and assigning the member gives it a value again.
+struct point { x: int, y: int }
+struct line { start: point, end: point }
+struct shape { edge: line, mark: point }
+
+def take(p: point): int { return p.x; }
+def distance(l: line): int { return l.end.x - l.start.x; }
+def make(): line { return { start: { x: 1, y: 2 }, end: { x: 5, y: 6 } }; }
+
+def both(): int {
+    let l: line = make();
+    let a: point = l.start;
+    let b: point = l.end;
+    return a.x + b.x;
+}
+
+def exchanged(): int {
+    let l: line = make();
+    let back: line = { start: l.end, end: l.start };
+    return back.start.x - back.end.x;
+}
+
+def other_read(): int {
+    let l: line = make();
+    let a: int = take(l.start);
+    let r: &point = &l.end;
+    return a + r.x + l.end.y;
+}
+
+def deeper(): int {
+    let s: shape = { edge: make(), mark: { x: 3, y: 0 } };
+    let a: int = take(s.edge.start);
+    let b: int = take(s.mark);
+    return a + b + take(s.edge.end);
+}
+
+def assigned_again(): int {
+    let l: mutable line = make();
+    let a: int = take(l.start);
+    let n: point = { x: 0, y: 0 };
+    l.start := n;
+    return a + distance(l);
+}
+
+def in_a_loop(): int {
+    let l: mutable line = make();
+    let i: mutable int = 0;
+    let sum: mutable int = 0;
+    while (i < 3) {
+        sum := sum + take(l.start);
+        let n: point = { x: i, y: 0 };
+        l.start := n;
+        i := i + 1;
+    }
+    return sum + l.end.x - 5;
+}
+
+// 6 + 4 + 12 + 9 + 6 + 2 + 3
+def main(): int {
+    return both() + exchanged() + other_read() + deeper() + assigned_again() + in_a_loop() + 3;
+}

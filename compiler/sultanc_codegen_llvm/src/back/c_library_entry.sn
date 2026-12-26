@@ -1,0 +1,191 @@
+استورد sultanc_codegen_llvm.lowering.model;
+استورد sultanc_codegen_llvm.ffi.core;
+استورد sultanc_codegen_llvm.ffi.types;
+استورد sultanc_codegen_llvm.diagnostics;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.c_library;
+استورد المكتبة.نصوص.من_بايتات;
+
+// The process entry of a program linked with the C library: `_start` as the
+// system's C start file has it, which gives `main` to the C library. The
+// library starts the main thread as one of its own before `main`, whose
+// thread pointer is therefore its work, and ends the process through `exit`.
+
+عرف ألحق_نص_بدء(الناتج: &متغير متجه ط8, النص: &نص): فراغ {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*النص) مثل طبيعي)) {
+        ألحق(*الناتج, (*النص)[ف] مثل ط8);
+        ف := ف + 1;
+    }
+}
+
+// `void sultanc.init_array(int argc, char **argv, char **envp)`: the
+// program's constructors in order (glibc csu/elf-init-2.33.c
+// __libc_csu_init). A glibc before 2.34 runs those it is given; a later one
+// runs them itself only when it is given none.
+عرف أنشئ_منشئات_سي_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم): اختياري فشل_مزود_إل_إل_في_إم {
+    ليكن السياق: مرجع_سياق_إل_إل_في_إم = (*الحالة).السياق;
+    ليكن نوع_المؤشر: مرجع_نوع_إل_إل_في_إم = LLVMPointerTypeInContext(السياق, 0);
+    ليكن اسم: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«sultanc.init_array»);
+    ليكن اسم_البداية: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«__init_array_start»);
+    ليكن اسم_النهاية: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«__init_array_end»);
+    إذا (LLVMGetNamedFunction((*الحالة).الوحدة, &متغير اسم[0]) != الفارغ
+        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم[0]) != الفارغ
+        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم_البداية[0]) != الفارغ
+        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم_النهاية[0]) != الفارغ) {
+        أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
+    };
+    ليكن المعاملات: متغير متجه مرجع_نوع_إل_إل_في_إم = [LLVMInt32TypeInContext(السياق), نوع_المؤشر, نوع_المؤشر];
+    ليكن التوقيع: مرجع_نوع_إل_إل_في_إم = LLVMFunctionType(
+        LLVMVoidTypeInContext(السياق), &متغير المعاملات[0], 3, 0
+    );
+    ليكن الدالة: مرجع_قيمة_إل_إل_في_إم = LLVMAddFunction((*الحالة).الوحدة, &متغير اسم[0], التوقيع);
+    ليكن البداية: مرجع_قيمة_إل_إل_في_إم = LLVMAddGlobal((*الحالة).الوحدة, نوع_المؤشر, &متغير اسم_البداية[0]);
+    ليكن النهاية: مرجع_قيمة_إل_إل_في_إم = LLVMAddGlobal((*الحالة).الوحدة, نوع_المؤشر, &متغير اسم_النهاية[0]);
+    // Named only by the assembly of `_start`: external so that no pass drops
+    // it, hidden so that it enters no dynamic symbol table.
+    ليكن الظهور_المخفي: تعداد_إل_إل_في_إم = 1;
+    LLVMSetVisibility(الدالة, الظهور_المخفي);
+    LLVMSetVisibility(البداية, الظهور_المخفي);
+    LLVMSetVisibility(النهاية, الظهور_المخفي);
+    ليكن فارغ: متغير متجه ط8 = [0];
+    ليكن المدخل: مرجع_كتلة_إل_إل_في_إم = LLVMAppendBasicBlockInContext(السياق, الدالة, &متغير فارغ[0]);
+    ليكن الشرط: مرجع_كتلة_إل_إل_في_إم = LLVMAppendBasicBlockInContext(السياق, الدالة, &متغير فارغ[0]);
+    ليكن الجسم: مرجع_كتلة_إل_إل_في_إم = LLVMAppendBasicBlockInContext(السياق, الدالة, &متغير فارغ[0]);
+    ليكن الخروج: مرجع_كتلة_إل_إل_في_إم = LLVMAppendBasicBlockInContext(السياق, الدالة, &متغير فارغ[0]);
+    ليكن الباني: مرجع_بان_إل_إل_في_إم = LLVMCreateBuilderInContext(السياق);
+    LLVMPositionBuilderAtEnd(الباني, المدخل);
+    LLVMBuildBr(الباني, الشرط);
+    LLVMPositionBuilderAtEnd(الباني, الشرط);
+    ليكن الموضع: مرجع_قيمة_إل_إل_في_إم = LLVMBuildPhi(الباني, نوع_المؤشر, &متغير فارغ[0]);
+    // LLVMIntEQ
+    ليكن انتهى: مرجع_قيمة_إل_إل_في_إم = LLVMBuildICmp(الباني, 32, الموضع, النهاية, &متغير فارغ[0]);
+    LLVMBuildCondBr(الباني, انتهى, الخروج, الجسم);
+    LLVMPositionBuilderAtEnd(الباني, الجسم);
+    ليكن المنشئ: مرجع_قيمة_إل_إل_في_إم = LLVMBuildLoad2(الباني, نوع_المؤشر, الموضع, &متغير فارغ[0]);
+    ليكن الوسائط: متغير متجه مرجع_قيمة_إل_إل_في_إم = [
+        LLVMGetParam(الدالة, 0), LLVMGetParam(الدالة, 1), LLVMGetParam(الدالة, 2)
+    ];
+    LLVMBuildCall2(الباني, التوقيع, المنشئ, &متغير الوسائط[0], 3, &متغير فارغ[0]);
+    ليكن خطوة: متغير متجه مرجع_قيمة_إل_إل_في_إم = [LLVMConstInt(LLVMInt32TypeInContext(السياق), 1, 0)];
+    ليكن التالي: مرجع_قيمة_إل_إل_في_إم = LLVMBuildGEP2(
+        الباني, نوع_المؤشر, الموضع, &متغير خطوة[0], 1, &متغير فارغ[0]
+    );
+    LLVMBuildBr(الباني, الشرط);
+    ليكن القيم: متغير متجه مرجع_قيمة_إل_إل_في_إم = [البداية, التالي];
+    ليكن الكتل: متغير متجه مرجع_كتلة_إل_إل_في_إم = [المدخل, الجسم];
+    LLVMAddIncoming(الموضع, &متغير القيم[0], &متغير الكتل[0], 2);
+    LLVMPositionBuilderAtEnd(الباني, الخروج);
+    LLVMBuildRetVoid(الباني);
+    LLVMDisposeBuilder(الباني);
+    أرجع اختياري.لا_شيء();
+}
+
+// glibc sysdeps/<cpu>/start.S, with the constructors as `init`:
+// __libc_start_main(main, argc, argv, init, fini, rtld_fini, stack_end).
+عرف نص_بدء_جليبك(الهوية: هوية_معمارية): اختياري نص {
+    طابق الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rdx,%r9;popq %rsi;movq %rsp,%rdx;andq $-16,%rsp;pushq %rax;pushq %rsp;xorl %r8d,%r8d;leaq sultanc.init_array(%rip),%rcx;leaq main(%rip),%rdi;callq __libc_start_main@PLT;hlt;.size _start,.-_start»);
+    }
+    | هوية_معمارية.إكس_ستة_وثمانون_اثنان_وثلاثون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;popl %esi;movl %esp,%ecx;andl $-16,%esp;pushl %eax;pushl %esp;pushl %edx;pushl $0;pushl $sultanc.init_array;pushl %ecx;pushl %esi;pushl $main;calll __libc_start_main;hlt;.size _start,.-_start»);
+    }
+    | هوية_معمارية.ذراع_سبعة -> {
+        أرجع اختياري.موجود(«.text;.arm;.p2align 2;.globl _start;.type _start,%function;_start:;mov fp,#0;mov lr,#0;pop {r1};mov r2,sp;push {r2};push {r0};movw r3,#:lower16:sultanc.init_array;movt r3,#:upper16:sultanc.init_array;mov r0,#0;push {r0};movw r0,#:lower16:main;movt r0,#:upper16:main;bl __libc_start_main;udf #0;.size _start,.-_start»);
+    }
+    | هوية_معمارية.ذراع_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x5,x0;ldr x1,[sp];add x2,sp,#8;mov x6,sp;adrp x0,main;add x0,x0,:lo12:main;adrp x3,sultanc.init_array;add x3,x3,:lo12:sultanc.init_array;mov x4,#0;bl __libc_start_main;brk #0;.size _start,.-_start»);
+    }
+    | هوية_معمارية.رايسك_في_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;mv a5,a0;lla a0,main;ld a1,0(sp);addi a2,sp,8;andi sp,sp,-16;lla a3,sultanc.init_array;li a4,0;mv a6,sp;call __libc_start_main;ebreak;.size _start,.-_start»);
+    }
+    | هوية_معمارية.لونغ_آرتش_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;or $a5,$a0,$zero;la.pcrel $a0,main;ld.d $a1,$sp,0;addi.d $a2,$sp,8;bstrins.d $sp,$zero,3,0;la.pcrel $a3,sultanc.init_array;move $a4,$zero;or $a6,$sp,$zero;bl __libc_start_main;break 0;.size _start,.-_start»);
+    }
+    | هوية_معمارية.باور_بي_سي_أربعة_وستون -> {
+        // The kernel or the loader has set r3 to r7; r8 is the start-up
+        // record {0, main, init, fini} and r9 the initial stack.
+        أرجع اختياري.موجود(«.section .data.rel.ro.local,"aw",@progbits;.p2align 3;.Lsultanc_start_addresses:;.quad 0;.quad main;.quad sultanc.init_array;.quad 0;.text;.abiversion 2;.globl _start;.type _start,@function;_start:;bl 0f;0:;mflr 12;addis 2,12,(.TOC.-0b)@ha;addi 2,2,(.TOC.-0b)@l;mr 9,1;clrrdi 1,1,4;li 0,0;stdu 1,-128(1);mtlr 0;std 0,0(1);addis 8,2,.Lsultanc_start_addresses@toc@ha;addi 8,8,.Lsultanc_start_addresses@toc@l;bl __libc_start_main;nop;trap;.size _start,.-_start»);
+    }
+    | هوية_معمارية.سيستم_زد -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;la %r4,8(%r15);lg %r3,0(%r15);lghi %r0,-16;ngr %r15,%r0;aghi %r15,-176;xc 0(8,%r15),0(%r15);stmg %r14,%r15,160(%r15);la %r7,160(%r15);lghi %r6,0;larl %r5,sultanc.init_array;larl %r2,main;brasl %r14,__libc_start_main@plt;.word 0;.size _start,.-_start»);
+    }
+    | هوية_معمارية.ميبس_أربعة_وستون -> {
+        // The code is position-independent: the GOT pointer from the address
+        // here, as SETUP_GPX64 makes it (sysdeps/mips/sys/asm.h).
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;.ent _start;_start:;.set noreorder;bal .Lsultanc_start;nop;.Lsultanc_start:;.set reorder;.cpsetup $31,$25,.Lsultanc_start;move $31,$0;dla $4,main;ld $5,0($29);daddiu $6,$29,8;li $8,-16;and $29,$29,$8;dla $7,sultanc.init_array;move $8,$0;move $9,$2;move $10,$29;ld $25,%call16(__libc_start_main)($28);jalr $25;break;.end _start;.size _start,.-_start»);
+    }
+    | هوية_معمارية.سبارك_أربعة_وستون -> {
+        // The code is position-independent, where %hi and %lo of a symbol are
+        // its GOT entry's: %l7 is the GOT's address, made as LLVM makes it
+        // (SparcAsmPrinter.cpp, LowerGETPCXAndEmitMCInsts).
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;mov %g0,%fp;sub %sp,48,%sp;ldx [%sp+2223],%o1;add %sp,2231,%o2;mov %g1,%o5;.Lsultanc_start_a:;call .Lsultanc_start_c;.Lsultanc_start_b:;sethi %hi(_GLOBAL_OFFSET_TABLE_+(.Lsultanc_start_b-.Lsultanc_start_a)),%l7;.Lsultanc_start_c:;or %l7,%lo(_GLOBAL_OFFSET_TABLE_+(.Lsultanc_start_c-.Lsultanc_start_a)),%l7;add %l7,%o7,%l7;sethi %hi(main),%o0;or %o0,%lo(main),%o0;ldx [%l7+%o0],%o0;sethi %hi(sultanc.init_array),%o3;or %o3,%lo(sultanc.init_array),%o3;ldx [%l7+%o3],%o3;mov 0,%o4;stx %sp,[%sp+2223];call __libc_start_main;nop;illtrap 0;.size _start,.-_start»);
+    }
+    | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+// FreeBSD lib/csu/<cpu>/crt1_s.S: __libc_start1(argc, argv, env, cleanup,
+// main), with the objects that lib/csu/common/csu_common.h defines and the
+// notes of crtbrand.S and ignore_init_note.S (the loader runs the
+// constructors of a program that carries the second).
+عرف نص_بدء_فري_بي_إس_دي(الهوية: هوية_معمارية): اختياري نص {
+    طابق الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;pushq %rbp;movq %rsp,%rbp;movq %rsi,%rcx;leaq 8(%rdi),%rsi;movslq (%rdi),%rax;leaq 8(%rsi,%rax,8),%rdx;movl %eax,%edi;leaq main(%rip),%r8;callq __libc_start1@PLT;ud2;.size _start,.-_start;»);
+    }
+    | هوية_معمارية.ذراع_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,%function;_start:;mov x3,x2;add x1,x0,#8;ldr x0,[x0];add x2,x1,x0,lsl #3;add x2,x2,#8;adrp x4,main;add x4,x4,:lo12:main;bl __libc_start1;brk #0;.size _start,.-_start;»);
+    }
+    | هوية_معمارية.رايسك_في_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;mv a3,a2;addi a1,a0,8;ld a0,0(a0);slli t0,a0,3;add a2,a1,t0;addi a2,a2,8;lla a4,main;call __libc_start1;ebreak;.size _start,.-_start;»);
+    }
+    | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+// bionic libc/arch-common/bionic/crtbegin.c: __libc_init(raw_args, onexit,
+// main, structors), whose loader runs the constructors: a structors_array_t
+// of six empty words.
+عرف نص_بدء_بيونيك(الهوية: هوية_معمارية): اختياري نص {
+    طابق الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rsp,%rdi;andq $-16,%rsp;xorl %esi,%esi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;movq %rsp,%rcx;leaq main(%rip),%rdx;callq __libc_init@PLT;ud2;.size _start,.-_start»);
+    }
+    | هوية_معمارية.ذراع_أربعة_وستون -> {
+        أرجع اختياري.موجود(«.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x0,sp;and x9,x0,#0xfffffffffffffff0;mov sp,x9;stp xzr,xzr,[sp,#-48]!;stp xzr,xzr,[sp,#16];stp xzr,xzr,[sp,#32];mov x1,#0;adrp x2,main;add x2,x2,:lo12:main;mov x3,sp;bl __libc_init;brk #0;.size _start,.-_start»);
+    }
+    | هوية_معمارية.ذراع_سبعة -> {
+        أرجع اختياري.موجود(«.text;.arm;.p2align 2;.globl _start;.type _start,%function;_start:;mov fp,#0;mov lr,#0;mov r0,sp;bic r3,sp,#15;sub sp,r3,#32;mov r1,#0;str r1,[sp];str r1,[sp,#4];str r1,[sp,#8];str r1,[sp,#12];str r1,[sp,#16];str r1,[sp,#20];movw r2,#:lower16:main;movt r2,#:upper16:main;mov r3,sp;bl __libc_init;udf #0;.size _start,.-_start»);
+    }
+    | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+عام عرف أضف_بدء_عملية_بمكتبة_سي_إل_إل_في_إم(
+    الحالة: &حالة_مزود_إل_إل_في_إم, الهدف: &واصف_هدف, البدء: بدء_مكتبة_سي, محليات_الخيط: منطقي
+): اختياري فشل_مزود_إل_إل_في_إم {
+    ليكن الهوية: هوية_معمارية = (*الهدف).المعمارية.الهوية;
+    ليكن الدخول: متغير اختياري نص = اختياري.لا_شيء();
+    ليكن النص: متغير متجه ط8 = [];
+    طابق البدء مع
+    | بدء_مكتبة_سي.جليبك -> {
+        طابق أنشئ_منشئات_سي_إل_إل_في_إم(الحالة) مع
+        | اختياري.موجود(الخطأ) -> { أرجع اختياري.موجود(الخطأ); }
+        | اختياري.لا_شيء -> { };
+        الدخول := نص_بدء_جليبك(الهوية);
+    }
+    | بدء_مكتبة_سي.فري_بي_إس_دي -> {
+        ألحق_نص_بدء(&متغير النص, &«.section .note.tag,"a",%note;.p2align 2;.long 8;.long 4;.long 1;.asciz "FreeBSD";.long 1402000;.long 8;.long 4;.long 2;.asciz "FreeBSD";.long 0;.data;.p2align 3;.globl environ;.type environ,%object;environ:;.quad 0;.size environ,8;.globl __progname;.type __progname,%object;__progname:;.quad .Lsultanc_no_name;.size __progname,8;.section .rodata.str1.1,"aMS",%progbits,1;.Lsultanc_no_name:;.asciz "";»);
+        الدخول := نص_بدء_فري_بي_إس_دي(الهوية);
+    }
+    | بدء_مكتبة_سي.بيونيك -> { الدخول := نص_بدء_بيونيك(الهوية); };
+    طابق الدخول مع
+    | اختياري.لا_شيء -> { أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة()); }
+    | اختياري.موجود(نصه) -> { ألحق_نص_بدء(&متغير النص, &نصه); };
+    إذا (محليات_الخيط && الهوية == هوية_معمارية.ذراع_سبعة()) {
+        // The run-time ABI's helper, which LLVM calls for the thread pointer.
+        ألحق_نص_بدء(&متغير النص, &«;.globl __aeabi_read_tp;.type __aeabi_read_tp,%function;.p2align 2;__aeabi_read_tp:;mrc p15,0,r0,c13,c0,3;bx lr;.size __aeabi_read_tp,.-__aeabi_read_tp»);
+    };
+    ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
+    LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
+    أرجع اختياري.لا_شيء();
+}

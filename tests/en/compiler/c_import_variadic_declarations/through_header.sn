@@ -1,0 +1,4 @@
+import "sum.h";
+
+public def total_of_none(): i32 { return total(0); }
+public def mean_of_none(): f64 { return mean(0); }

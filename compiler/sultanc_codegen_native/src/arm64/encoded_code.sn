@@ -2,11 +2,85 @@
 استورد sultanc_target.spec.target_model;
 استورد sultanc_codegen_ssa.object.object_reference_model;
 استورد sultanc_codegen_ssa.emit.call_frame_information;
+استورد sultanc_codegen_native.inline_assembly_registers;
 
 // ناتج AArch64 المشفر يبقى ملك المعمارية. الكاتب الكائني اللاحق يترجم التثبيتات إلى تنسيق الكائن المختار.
+// The class of an A64 instruction: the format of AArch64InstrFormats.td its
+// word's fields follow (LLVM 22.1.8 llvm/lib/Target/AArch64). The word holds
+// the operands, so the class and the word are the instruction, as an MCInst's
+// opcode and operands are; the object writers take the word and the assembly
+// printer (arm64/instruction_printer.sn) reads the fields by the class. A new
+// class does not build until the printer has it.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد فئة_تعليمة_ذراع {
+    // ADR, ADRP (ADRI).
+    عنوان_نسبي,
+    // ADD, SUB and their flag-setting forms: a 12-bit immediate
+    // (BaseAddSubImm), a shifted register (BaseAddSubSReg), an extended one
+    // (BaseAddSubEReg).
+    حساب_فوري,
+    حساب_مزاح,
+    حساب_موسع,
+    // AND, ORR, EOR, ANDS and the inverted forms: a bitmask immediate
+    // (BaseLogicalImm), a shifted register (BaseLogicalSReg).
+    منطقي_فوري,
+    منطقي_مزاح,
+    // MOVZ, MOVN, MOVK (BaseMoveImmediate, BaseInsertImmediate).
+    نقل_واسع,
+    // SBFM, BFM, UBFM (BaseBitfieldImm).
+    حقل_بتات,
+    // UDIV, SDIV and the register shifts (BaseTwoOperandRegReg).
+    مصدران,
+    // RBIT, REV, CLZ (BaseOneOperandData).
+    مصدر_واحد,
+    // MADD, MSUB, SMULH, UMULH (BaseMulAccum, MulHi).
+    ثلاثة_مصادر,
+    // CSEL, CSINC, CSINV, CSNEG (BaseCondSelect).
+    اختيار_شرطي,
+    // B and BL (BImm), B.cond (BranchCond), CBZ and CBNZ (BaseCmpBranch),
+    // TBZ and TBNZ (BaseTestBranch), BR, BLR and RET (BaseBranchReg).
+    فرع_مباشر,
+    فرع_شرطي,
+    فرع_مقارنة,
+    فرع_بت,
+    فرع_سجل,
+    // Loads and stores of one register, by scaled, unscaled, indexed or
+    // register offset (BaseLoadStoreUI and its family), and of two
+    // (BaseLoadStorePairOffset and its family).
+    ذاكرة,
+    زوج_ذاكرة,
+    // Exclusive, acquire and release accesses, and CAS
+    // (BaseLoadStoreExclusive, BaseCAS); the LSE read-modify-writes
+    // (BaseLDOPregister, BaseSWP).
+    حصرية,
+    ذرية,
+    // SVC, BRK, hints, barriers, CLREX, MRS and MSR.
+    نظام,
+    // Float instructions of one, two and three sources, FCMP, and the moves
+    // and conversions between the register classes.
+    عائمة_أحادية,
+    عائمة_ثنائية,
+    عائمة_ثلاثية,
+    عائمة_مقارنة,
+    عائمة_وعامة,
+    // MOVI, CNT, ADDV, BIT.
+    متجهية,
+    // No instruction: a jump table's entry, the difference between the
+    // target block and the table; a word of an `asm` statement, whose text
+    // is printed (تجميع_مشفر).
+    مدخل_جدول,
+    تجميع,
+}
+
 @@اشتق(نسخ، استنساخ)
 عام بنية كلمة_ذراع_أربعة_وستون_مشفرة {
-    القيمة: طبيعي
+    القيمة: طبيعي,
+    الفئة: فئة_تعليمة_ذراع
+}
+
+عام عرف كلمة_آلة_ذراع(الفئة: فئة_تعليمة_ذراع, القيمة: طبيعي): كلمة_ذراع_أربعة_وستون_مشفرة {
+    ليكن الناتج: كلمة_ذراع_أربعة_وستون_مشفرة = { القيمة: القيمة, الفئة: الفئة };
+    أرجع الناتج;
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -22,6 +96,16 @@
     الإضافة: عدد
 }
 
+// An aligned loop: where its padding starts and how many bytes it takes, the
+// alignment and the most padding it may take (0 for any).
+@@اشتق(نسخ، استنساخ)
+عام بنية محاذاة_حلقة_ذراع {
+    إزاحة_بايت: طبيعي,
+    الحشو: طبيعي,
+    المحاذاة: طبيعي,
+    الأقصى: طبيعي
+}
+
 عام بنية دالة_ذراع_أربعة_وستون_مشفرة {
     المعرف: معرف_دالة_منتقاة,
     الكلمات: متجه كلمة_ذراع_أربعة_وستون_مشفرة,
@@ -33,7 +117,13 @@
     مواضع_التعليمات: متجه متجه طبيعي,
     // The alignment in bytes its first word needs: the object writers pad
     // with NOPs to it (sultanc_codegen_ssa/src/emit/code_alignment.sn).
-    المحاذاة: طبيعي
+    المحاذاة: طبيعي,
+    // What only the assembly printer reads: the aligned loops, and the text
+    // of the `asm` statements.
+    محاذات_الحلقات: متجه محاذاة_حلقة_ذراع,
+    التجميعات: متجه تجميع_مشفر,
+    // The bytes at the end that only fill the last word.
+    الذيل: طبيعي
 }
 
 // This is dyld's main(argc, argv, envp) entry, not an MSIR function.
@@ -97,7 +187,7 @@
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(المصدر) مثل طبيعي)) {
         ليكن الكلمة: كلمة_ذراع_أربعة_وستون_مشفرة = المصدر[ف];
-        ليكن النسخة: كلمة_ذراع_أربعة_وستون_مشفرة = { القيمة: الكلمة.القيمة };
+        ليكن النسخة: كلمة_ذراع_أربعة_وستون_مشفرة = { القيمة: الكلمة.القيمة, الفئة: الكلمة.الفئة };
         ألحق(الناتج, النسخة);
         ف := ف + 1;
     }
@@ -143,8 +233,18 @@
         أصول_الآلة: أصول_الآلة,
         أحداث_فك_المكدس: أحداث_فك_المكدس,
         مواضع_التعليمات: انسخ_مواضع_تعليمات_ذراع(&القيمة.مواضع_التعليمات),
-        المحاذاة: القيمة.المحاذاة
+        المحاذاة: القيمة.المحاذاة,
+        محاذات_الحلقات: انسخ_محاذات_حلقات_ذراع(&القيمة.محاذات_الحلقات),
+        التجميعات: انسخ_تجميعات_مشفرة(&القيمة.التجميعات),
+        الذيل: القيمة.الذيل
     };
+    أرجع الناتج;
+}
+
+عرف انسخ_محاذات_حلقات_ذراع(القيمة: &متجه محاذاة_حلقة_ذراع): متجه محاذاة_حلقة_ذراع {
+    ليكن الناتج: متغير متجه محاذاة_حلقة_ذراع = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القيمة) مثل طبيعي)) { ألحق(الناتج, (*القيمة)[ف]); ف := ف + 1; }
     أرجع الناتج;
 }
 

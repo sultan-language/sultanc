@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_settings/main.sn
+// في counter/jisr.h إعداد مكتبة سي التي في ذلك المجلد: تعرف ماكروهاته قبل أول
+// سطر من counter/source/counter.c، ويبحث في مجلد ترويساته. ولا تصل إلى plain.c
+// لأنه خارج المجلد.
+استورد "counter/source/counter.c";
+استورد "plain.c";
+
+عرف الرئيسية(): عدد {
+    إذا (has_settings() != 0) { أرجع 1; };
+    إذا (count(1) != 32) { أرجع 2; };
+    أرجع count(5) مثل عدد;
+}

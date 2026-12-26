@@ -113,14 +113,26 @@
 // a borrow of local الرمز (exclusive when الأعلام has bit 1): with bit 4,
 // a borrow the value keeps as taken, which points into the local and into
 // what it points into; without, one passed to a call, which stands for the
-// local's origins or, when it has none, the borrow; 2 a read through
-// reference local الرمز (bit 2 of الأعلام: its Type carries a borrow), 3 a
-// parameter's own origin, 5 what the places that local الرمز borrows hold (a
-// function value read through a reference: not the reference's own borrow).
+// local's origins or, when it has none, the borrow; bit 2: the local's Type
+// carries a borrow; 2 a read through reference local الرمز (bit 1 of
+// الأعلام: exclusively; bit 2: its Type carries a borrow), 3 a parameter's
+// own origin, 5 what the places that local الرمز borrows hold (a function
+// value read through a reference: not the reference's own borrow), 6 an
+// exclusive reference read out of the place المسار of local الرمز (a member
+// of a record, a pattern's binding): the place is held while the value
+// lives, but the value does not point into it. Bit 256 of الأعلام: the term
+// names where a value is stored (صنف_استعارة_إيداع_مسير). Bit 512: for kind
+// 0, without the own lifetime of a reference parameter among them (bit 2048:
+// with it, whatever the value is read through later); for kind
+// 5, with what lies behind the parameters. For kind 3, bit 8: the signature
+// gives the result none of its lifetimes; bits 16, 32 and 64: its own
+// lifetime as a reference is followed apart, is not one the result has, is
+// one of what lies behind it.
 // المسار:
 // the place a borrow or a read through a reference is of (for kind 2 it
 // starts with the dereference). النطاق: for a borrow, the source that takes
 // it (`&x`, a closure capturing x), empty when none.
+@@اشتق(استنساخ)
 عام بنية حد_أصل_مسير {
     الصنف: ط32,
     الرمز: ط32,
@@ -157,7 +169,8 @@
 // a module value, bit 2 its Type carries a borrow, bit 4 a shared and bit 8
 // an exclusive reference, bit 16 a raw pointer, bit 32 the origins hold a
 // term, bit 64 only a part of it is given the value: a member or element
-// written, a vector appended to; the origins then keep its own).
+// written, a vector appended to; the origins then keep its own; bit 512 its
+// borrows were checked with another binding of the same pattern).
 عام عرف صنف_استعارة_إسناد_مسير(): ط32 { أرجع 8; }
 
 // Local الرمز is declared with the origins of الحدود (a parameter, a
@@ -168,10 +181,13 @@
 // الحدود and reference local الثاني (0xFFFFFFFF for none).
 عام عرف صنف_استعارة_عرض_مسير(): ط32 { أرجع 10; }
 
-// A call borrows the place المسار of local الرمز while it runs (الثاني: 1
-// exclusive, 0 shared), from the call (الأعلام 0) to its end (الأعلام 1). A
-// call's borrows all start, each checked against those before it, then all
-// end, before what the call itself does.
+// An operation holds a borrow of the place المسار of local الرمز (الثاني: 1
+// exclusive, 0 shared) from الأعلام 0 to الأعلام 1: a shared one an operand
+// takes, or one the value of an operand carries, from where the operand is
+// evaluated to the end of the operation; the exclusive one of `&mutable p`,
+// reserved until then (صنف_استعارة_حجز_مسير), from the call. Each is checked
+// against those held where it starts, and what the call itself does meets
+// the ones still held.
 عام عرف صنف_استعارة_مؤقتة_مسير(): ط32 { أرجع 11; }
 
 // The value of local الرمز leaves the function (الأعلام bit 1: its Type
@@ -201,6 +217,24 @@
 // it but not change, move, release or borrow it exclusively, since it is
 // already evaluated.
 عام عرف صنف_استعارة_حجز_مسير(): ط32 { أرجع 16; }
+
+// Values are stored through references: the origins of the terms of الحدود
+// without bit 256 of their الأعلام are given to the places the terms with it
+// refer to, as a part of each (`*m := v`, a call that may store one argument
+// behind another). A place behind a parameter outlives the function. Bit 1 of
+// الأعلام: and to what those places refer to in turn (a call may store at
+// any depth); bit 512: the borrows were checked (a call's arguments). With
+// bit 2 it states the signature instead: what the parameters named by الحدود
+// hold may be stored through parameter الرمز. In a closure's body, bit 4 names
+// a scope handle parameter and bit 8 a capture, with bit 16 one by reference:
+// the threads of the handle may borrow what the closure captured.
+عام عرف صنف_استعارة_إيداع_مسير(): ط32 { أرجع 17; }
+
+// What local الرمز holds is held while an operation evaluates and runs: the
+// local is an operand of it (`f(r, &mutable p)`), and stays one to where the
+// operation is recorded, past its last use on MSIR. الثاني 0 starts it, 1
+// ends it.
+عام عرف صنف_استعارة_إبقاء_مسير(): ط32 { أرجع 18; }
 
 // The source function a function of the program was lowered from: the
 // Symbol of a function declared without Type parameters (0xFFFFFFFF for

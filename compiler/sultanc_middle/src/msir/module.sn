@@ -79,10 +79,18 @@
     // Executable initialization instead calls the same generated routine at
     // language entry, after the process start has initialized its ABI data.
     دالة_تهيئة_الوحدة: اختياري معرف_دالة_مسير,
+    // The same routine in a program with an entry, whose first instruction
+    // calls it: what else the entry calls before its own body
+    // (أضف_نداء_للدخول_مسير, runtime_checks.sn) goes after that call.
+    دالة_تهيئة_الدخول: اختياري معرف_دالة_مسير,
     // std's allocation counters (os/allocation.sn, os/allocation_cache.sn),
     // in the order of أسماء_عدادات_التخصيص_أساسية: an interpreter that
     // serves storage itself answers them from its own counts.
     دوال_عدادات_التخصيص: متجه اختياري معرف_دالة_مسير,
+    // Whether the program is an executable linked with the C library, which
+    // then starts and ends its process
+    // (sultanc_msir_transform/src/lowering/c_process_exit.sn).
+    بدء_بمكتبة_سي: منطقي,
     // The functions compiled from imported C (.c imports, compiler/sultanc_jisr)
     // whose value is never taken, indexed by FunctionID (shorter when the
     // last functions are not): their calls keep the target's registered
@@ -355,7 +363,9 @@
         دالة_إطار_المفسر: (*القيمة).دالة_إطار_المفسر,
         مزودات_تخصيص_الذاكرة: (*القيمة).مزودات_تخصيص_الذاكرة,
         دالة_تهيئة_الوحدة: (*القيمة).دالة_تهيئة_الوحدة,
+        دالة_تهيئة_الدخول: (*القيمة).دالة_تهيئة_الدخول,
         دوال_عدادات_التخصيص: انسخ_دوال_عدادات_مسير(&(*القيمة).دوال_عدادات_التخصيص),
+        بدء_بمكتبة_سي: (*القيمة).بدء_بمكتبة_سي,
         دوال_اتفاقية_المنصة: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_المنصة),
         دوال_اتفاقية_سي: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_سي),
         سمات_تحسين_الدوال: انسخ_بايتات_دوال_مسير(&(*القيمة).سمات_تحسين_الدوال),

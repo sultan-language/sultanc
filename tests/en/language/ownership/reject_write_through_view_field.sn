@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/language/ownership/reject_write_through_view_field.sn
+// `&mutable` gives the field to write, not what a read-only view in it refers
+// to.
+struct cursor<'a> { rest: [] int }
+
+def set(c: &mutable cursor): unit { c.rest[0] := 1; }
+
+def main(): int { return 0; }

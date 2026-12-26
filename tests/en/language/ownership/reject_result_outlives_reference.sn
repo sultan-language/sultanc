@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_result_outlives_reference.sn
+// `count` is stored in `w` itself, so its borrow lives as long as `'b`; the
+// signature promises `'a`, the lifetime of what `w` refers to.
+struct tree { names: vector string }
+struct work<'a> { tree: &'a tree, count: int }
+
+def total<'a, 'b>(w: &'b work<'a>): &'a int { return &w.count; }
+
+def main(): int { return 0; }

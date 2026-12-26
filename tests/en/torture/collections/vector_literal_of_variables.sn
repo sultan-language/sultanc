@@ -1,0 +1,21 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/torture/collections/vector_literal_of_variables.sn
+// `[a, b]` without a context takes its element type from the value of its
+// first element: that of a `mutable T` variable is a T.
+
+def length_of(text: &string): int { return length(*text); }
+
+def main(): int {
+    let count: mutable int = 8;
+    count := count + 1;
+    let first: mutable string = "one";
+    if (count == 9) { first := "four"; };
+    let second: string = "eleven here";
+    let total: mutable int = 0;
+    for one in [first, second] { total := total + length_of(&one); }
+    for one in [count, 18] { total := total + one; }
+    return total;
+}

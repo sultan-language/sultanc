@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// نظير: tests/ar/language/numeric/reject_reference_cast.sn
+// `as` does not convert a reference to a number: `(*r) as u64` converts the
+// value, and `(r as *i32) as u64` gives its address (type-system.md,
+// "Numeric casts").
+def main(): int {
+    let value: mutable i32 = 7;
+    let address: u64 = (&mutable value) as u64;
+    if (address == 0) { return 1; };
+    return 0;
+}

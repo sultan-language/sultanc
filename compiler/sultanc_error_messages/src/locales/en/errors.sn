@@ -102,7 +102,6 @@
     | معرف_تشخيص.سي_بلا_نموذج -> { أرجع «C function declared without a prototype»; }
     | معرف_تشخيص.سي_ماكرو_غير_ثابت -> { أرجع «C macro is not a constant»; }
     | معرف_تشخيص.سي_توجيه_تحذير -> { أرجع «C #warning directive»; }
-    | معرف_تشخيص.سي_ترويسات_المضيف -> { أرجع «the host's C headers stand in for the target's»; }
     | معرف_تشخيص.سي_بلا_ترويسات_نظام -> { أرجع «no C system headers for the target»; }
     | معرف_تشخيص.سي_نداء_متغير_غير_مدعوم -> { أرجع «variadic C call not supported on this target»; }
     | معرف_تشخيص.سي_نص_يوتيف8_غير_صالح -> { أرجع «C source is not valid UTF-8»; }

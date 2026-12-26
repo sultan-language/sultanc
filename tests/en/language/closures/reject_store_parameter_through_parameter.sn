@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/closures/reject_store_parameter_through_parameter.sn
+// Two parameters of a closure have lifetimes apart from each other: what one
+// holds may not be stored through the other.
+struct holder<'a> { r: &'a int, v: int }
+
+def put<'a>(x: &mutable holder<'a>, r: &'a int): int {
+    (*x).r := r;
+    return 1;
+}
+
+def main(): int {
+    let long: int = 1;
+    let x: mutable holder = { r: &long, v: 1 };
+    let f: fn(&mutable holder, &int): int = fn(y: &mutable holder, q: &int): int -> put(y, q);
+    if (true) {
+        let n: int = 5;
+        f(&mutable x, &n);
+    };
+    return *x.r;
+}

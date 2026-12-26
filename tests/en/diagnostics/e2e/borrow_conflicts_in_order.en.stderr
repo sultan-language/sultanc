@@ -49,16 +49,16 @@ error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed val
     |                     ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
-  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:33..37:39
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:17..37:31
     |
  37 |     return pair(&mutable value, &value);
-    |                                 ^^^^^^ borrowed again here
+    |                 ^^^^^^^^^^^^^^ borrowed again here
     |
-  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:17..37:31
+  ::: tests/en/diagnostics/e2e/borrow_conflicts_in_order.sn:37:33..37:39
     |
  37 |     return pair(&mutable value, &value);
-    |                 ^^^^^^^^^^^^^^ borrowed here
+    |                                 ^^^^^^ borrowed here
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.

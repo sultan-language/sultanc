@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_store_exclusive_twice.sn
+// An exclusive reference stored behind a parameter stays lent to the
+// function's end: it is not stored a second time.
+def put<'a>(list: &mutable vector (&'a mutable int), item: &'a mutable int): unit { append(*list, item); }
+def f<'a>(list: &mutable vector (&'a mutable int), item: &'a mutable int): unit {
+    put(list, item);
+    put(list, item);
+}
+def main(): int { return 0; }

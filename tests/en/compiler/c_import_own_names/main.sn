@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_own_names/main.sn
+// Two C files of one import keep the names they do not share: each has its own
+// `struct node`, typedefs and enumeration constants (C17 6.2.2). A function one
+// declares with other types than the other defines it with, or than the other
+// declares it with (`abort`), is called as each file declares it.
+import "list.c+shapes.c";
+
+def main(): int {
+    if (list_sum() != 6) { return 1; };
+    if (shape_from_list() != 17) { return 2; };
+    return 42;
+}

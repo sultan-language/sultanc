@@ -5,6 +5,8 @@
 استورد sultanc_target.spec.target_model;
 استورد sultanc_codegen_llvm.diagnostics;
 استورد sultanc_codegen_llvm.back.cortex_m_entry;
+استورد sultanc_codegen_llvm.back.c_library_entry;
+استورد sultanc_target.spec.c_library;
 استورد sultanc_runtime.primitives.primitive_runtime_abi;
 
 استورد sultanc_middle.msir.global_variable;
@@ -315,6 +317,14 @@
     };
     LLVMBuildRet(الباني, نتيجة_الدخول);
     LLVMDisposeBuilder(الباني);
+    // A program that links the C library starts through it.
+    إذا (بدء_عملية_ذاتي && (*المسير).المسير.بدء_بمكتبة_سي) {
+        طابق بدء_مكتبة_سي_للهدف(الهدف) مع
+        | اختياري.لا_شيء -> { }
+        | اختياري.موجود(البدء) -> {
+            أرجع أضف_بدء_عملية_بمكتبة_سي_إل_إل_في_إم(الحالة, الهدف, البدء, برنامج_فيه_محليات_خيط(المسير));
+        };
+    };
     إذا (بدء_عملية_ذاتي && بيئة_لينكس) {
         أرجع أضف_بدء_عملية_لينكس_إل_إل_في_إم(الحالة, الهدف, المسير);
     };

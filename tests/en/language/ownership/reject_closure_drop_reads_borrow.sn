@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_closure_drop_reads_borrow.sn
+// The closure owns `w`: destroying the closure runs the impl of Drop, which
+// reads `first`.
+struct tag { name: string }
+struct watcher<'a> { at: &'a tag }
+
+impl<'a> Drop for watcher<'a> {
+    def drop(self: &mutable Self): unit { let total: int = length((*(*self).at).name) as int; }
+}
+
+def main(): int {
+    let first: mutable tag = { name: "a" };
+    let w: watcher = { at: &first };
+    let f: fn(): int = move fn(): int -> length((*w.at).name) as int;
+    first := { name: "b" };
+    return 3;
+}

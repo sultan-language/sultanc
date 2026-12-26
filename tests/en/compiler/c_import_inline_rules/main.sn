@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_inline_rules/main.sn
+// Which `inline` definitions other files see (C17 6.7.4p7, and the gnu_inline attribute).
+// Every C function returns 0, or the line that failed.
+import "inline.c";
+
+def main(): int {
+    if (inline_definitions() != 0) { return 1; };
+    return 42;
+}

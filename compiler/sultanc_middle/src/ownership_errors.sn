@@ -64,7 +64,9 @@
     الحامل: معرف_رمز,
     المالك: معرف_رمز,
     الإتلاف: اختياري نطاق,
-    الاستخدام: اختياري نطاق
+    الاستخدام: اختياري نطاق,
+    // That use is the holder's own destruction, by an impl of Drop.
+    بالإتلاف: منطقي
 }
 
 // A use of الرمز that conflicts with a borrow of it that is live (exclusive
@@ -72,7 +74,8 @@
 // move, 3 an exclusive borrow, 4 a shared borrow, 5 a change in place, 6 a
 // release) and where (الاستخدام), where the borrow was taken (الاستعارة),
 // the local that holds it (الحامل) and its later use that keeps the borrow
-// live (اللاحق), each when known.
+// live (اللاحق), each when known; بالإتلاف: that use is the holder's own
+// destruction, by an impl of Drop.
 @@اشتق(نسخ، استنساخ)
 عام بنية سياق_تعارض_استعارة {
     الرمز: معرف_رمز,
@@ -81,7 +84,8 @@
     الاستخدام: اختياري نطاق,
     الاستعارة: اختياري نطاق,
     الحامل: اختياري معرف_رمز,
-    اللاحق: اختياري نطاق
+    اللاحق: اختياري نطاق,
+    بالإتلاف: منطقي
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -110,5 +114,9 @@
     // lifetimes the signature does not give the result (the parameter):
     // SULTANC-LIFETIME-TOO-SHORT.
     فترة_حياة_قصيرة بنوع معرف_رمز,
+    // A value that borrows from a parameter is stored behind another one,
+    // whose lifetimes the signature does not relate to it (the parameter
+    // borrowed from): SULTANC-LIFETIME-TOO-SHORT.
+    إيداع_بفترة_حياة_قصيرة بنوع معرف_رمز,
     مرجع_بعد_إتلاف بنوع سياق_مرجع_بعد_إتلاف,
 }

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_generic_key_reference.sn
+// What lies behind `key` may be stored where `K` is kept: its lifetime is not
+// the table's.
+struct tag<'a> { text: &'a string }
+struct table<K> { keys: vector K }
+def add<K>(kept: &mutable table<K>, key: &K): unit { }
+def add_tag<'a>(kept: &mutable table<tag<'a>>, key: &tag): unit { add(kept, key); }
+def main(): int { return 0; }

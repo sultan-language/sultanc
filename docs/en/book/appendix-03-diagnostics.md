@@ -251,7 +251,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-BORROW-CLOSURE-ESCAPE` | A closure that borrows a local outlives it. Write `move` before `fn` so the closure takes its captures by value. |
 | `SULTANC-LIFETIME-MISSING` | A reference in the result needs a lifetime the elision rules cannot give: name it, and give it to the parameter it borrows from. A reference in a field of a struct or an enum names a lifetime the type declares, or `'static`. |
 | `SULTANC-LIFETIME-UNDECLARED` | A lifetime a type names is declared first in the `<...>` list of the function, the impl, or the struct or enum it is in, or is `'static`. |
-| `SULTANC-LIFETIME-TOO-SHORT` | The function returns what it borrows through a parameter whose lifetimes the signature does not give the result. |
+| `SULTANC-LIFETIME-TOO-SHORT` | The function returns, or stores behind a parameter, a borrow that lives no longer than a parameter lifetime the signature does not relate to it. |
 
 ## Ownership tracking
 
@@ -383,7 +383,6 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-C-DUPLICATE-MACRO-PARAMETER` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-ERROR-DIRECTIVE` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-FUNCTION-BODY-UNTRANSLATED` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
-| `SULTANC-C-HOST-HEADERS` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-INCLUDE-DEPTH` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-INCLUDE-NOT-FOUND` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-INCOMPATIBLE-TYPES` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |

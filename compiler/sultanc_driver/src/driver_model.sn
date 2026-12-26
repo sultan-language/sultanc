@@ -173,10 +173,10 @@
     | اختيار_لغة_تشخيص_عملية.الإنجليزية -> { أرجع لغة_تشخيص.الإنجليزية(); };
 }
 
-// The output path that stands for stdout for --emit=msir: `-o -`, as for
-// other tools' text output. Without -o the text goes to FILE.msir beside
-// the source (cli.sn, ابن_مسار_إخراج_افتراضي).
-عام عرف مسار_الخرج_القياسي_لمسير(): نص {
+// The output path that stands for stdout for --emit=msir and --emit=asm:
+// `-o -` (init_asm_output, gcc/toplev.cc 15.1.0). Without -o the text goes to
+// FILE.msir or FILE.s beside the source (cli.sn, ابن_مسار_إخراج_افتراضي).
+عام عرف مسار_الخرج_القياسي(): نص {
     أرجع «-»;
 }
 

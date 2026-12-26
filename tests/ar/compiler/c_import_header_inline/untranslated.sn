@@ -1,7 +1,8 @@
 // اختبار: قبول
 // تشخيص: SULTANC-C-FUNCTION-BODY-UNTRANSLATED
 // نظير: tests/en/compiler/c_import_header_inline/untranslated.sn
-// لا تستورد دالة ترويسة لا يستطيع جسر ترجمة جسمها (فيه عبارة asm): يحمل
+// لا تستورد دالة ترويسة لا يستطيع جسر ترجمة جسمها (فيه نص asm يسمي
+// معاملا ليس له): يحمل
 // التحذير SULTANC-C-FUNCTION-BODY-UNTRANSLATED خطأ سي في ملاحظة، وتستورد
 // دوال الترويسة الأخرى. ويخرج `check` بالحالة 0.
 استورد "untranslated.h";

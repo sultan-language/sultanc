@@ -49,24 +49,28 @@
 |---|---|---|---|---|
 | `x86_64-linux` | x86_64 | الأصلية، LLVM | رابط ELF مدمج | أصلي |
 | `aarch64-linux-gnu` | aarch64 | LLVM | رابط ELF مدمج | qemu |
-| `riscv64-linux-gnu` | riscv64 | LLVM | `ld.lld` | qemu: 12 مثالًا مطابقًا لـx86_64 |
-| `loongarch64-linux-gnu` | loongarch64 | LLVM | `ld.lld` | qemu: الأمثلة الاثنا عشر نفسها |
-| `powerpc64le-linux-gnu` | powerpc64le | LLVM | `ld.lld` | qemu: الأمثلة الاثنا عشر نفسها |
-| `s390x-linux-gnu` | s390x | LLVM | `ld.lld` | qemu: الأمثلة الاثنا عشر نفسها |
-| `mips64el-linux-gnuabi64` | mips64el (n64) | LLVM | `ld.lld` | qemu: الأمثلة الاثنا عشر نفسها |
-| `sparcv9-linux-gnu` | sparcv9 | LLVM | `ld.lld` | qemu: الأمثلة الاثنا عشر نفسها |
-| `i686-linux-gnu` | x86 | LLVM | `ld.lld` | qemu-i386: كل مثال مطابق لـx86_64 |
-| `armv7-linux-gnueabihf` | arm | LLVM | `ld.lld` | qemu-arm: كل مثال مطابق لـx86_64 |
-| `x86_64-android` | x86_64 | LLVM | `ld.lld` | qemu-user |
-| `aarch64-android` | aarch64 | LLVM | `ld.lld` | qemu-user |
-| `armv7-android` | arm | LLVM | `ld.lld` | qemu-arm |
+| `riscv64-linux-gnu` | riscv64 | LLVM | رابط ELF مدمج | qemu: 12 مثالًا مطابقًا لـx86_64 |
+| `loongarch64-linux-gnu` | loongarch64 | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
+| `powerpc64le-linux-gnu` | powerpc64le | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
+| `s390x-linux-gnu` | s390x | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
+| `mips64el-linux-gnuabi64` | mips64el (n64) | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
+| `sparcv9-linux-gnu` | sparcv9 | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
+| `i686-linux-gnu` | x86 | LLVM | رابط ELF مدمج | qemu-i386: كل مثال مطابق لـx86_64 |
+| `armv7-linux-gnueabihf` | arm | LLVM | رابط ELF مدمج | qemu-arm: كل مثال مطابق لـx86_64 |
+| `x86_64-android` | x86_64 | LLVM | رابط ELF مدمج | qemu-user |
+| `aarch64-android` | aarch64 | LLVM | رابط ELF مدمج | qemu-user |
+| `armv7-android` | arm | LLVM | رابط ELF مدمج | qemu-arm |
 | `arm64-darwin` | aarch64 | الأصلية، LLVM | رابط Mach-O مدمج | أصليًا على arm64 (الخلفية الأصلية) |
 | `x86_64-darwin` | x86_64 | LLVM | رابط Mach-O مدمج | بُني |
 | `x86_64-windows-msvc` | x86_64 | LLVM | رابط COFF مدمج | Wine |
 | `aarch64-windows-msvc` | aarch64 | LLVM | رابط COFF مدمج | بُني |
-| `x86_64-freebsd` | x86_64 | LLVM | `ld.lld` | آلة افتراضية بنظام FreeBSD 14.2 amd64 |
-| `aarch64-freebsd` | aarch64 | LLVM | `ld.lld` | آلة افتراضية بنظام FreeBSD 14.5 تحت qemu |
-| `riscv64-freebsd` | riscv64 | LLVM | `ld.lld` | آلة افتراضية بنظام FreeBSD 14.5 تحت qemu |
+| `x86_64-freebsd` | x86_64 | LLVM | رابط ELF مدمج | آلة افتراضية بنظام FreeBSD 14.2 amd64 |
+| `aarch64-freebsd` | aarch64 | LLVM | رابط ELF مدمج | آلة افتراضية بنظام FreeBSD 14.5 تحت qemu |
+| `riscv64-freebsd` | riscv64 | LLVM | رابط ELF مدمج | آلة افتراضية بنظام FreeBSD 14.5 تحت qemu |
+
+ويحتاج البرنامج المربوط بمكتبة سي إلى محمل النظام الديناميكي. ويصنع رابط ELF المدمج هذه الصور لـx86_64 وaarch64؛ وعلى
+المعماريات الأخرى يربطها `ld.lld`، وعلى `sparcv9-linux-gnu` رابط النظام نفسه `sparc64-linux-gnu-ld`. ويسمي
+`$SULTANC_LINKER` رابطا آخر.
 
 تستعمل أهداف Linux وAndroid الواجهةَ الثنائية لنواة Linux مباشرةً. وتستعمل الأهداف ذات 32 بت (`i686-linux-gnu`،
 `armv7-linux-gnueabihf`، `armv7-android`) استدعاءات النظام الخاصة بـtime64 وبالملفات الكبيرة. وعلى هذه الأهداف،
@@ -82,7 +86,7 @@ compiler-rt (انظر [ما الذي يقع أين](#ما-الذي-يقع-أين
 | الهدف | الخلفية | الملف التنفيذي | ملاحظات |
 |---|---|---|---|
 | `wasm32-wasi` | الأصلية، LLVM | رابط wasm مدمج | المكتبة القياسية كاملة فوق WASI preview 1؛ والمقابس مقصورة على المفتوحة مسبقًا؛ ولا عمليات ولا خيوط ولا أقفال ملفات. يعمل تحت مشغّل متوافق مع wasmtime. |
-| `wasm32-browser` | الأصلية، LLVM | رابط wasm مدمج | مستقل عن نظام التشغيل (freestanding): نواة اللغة فقط |
+| `wasm32-browser` | الأصلية، LLVM | رابط wasm مدمج | مستقل عن نظام التشغيل (freestanding): نواة اللغة فقط. توسع الكومة الذاكرة الخطية للوحدة، ولا تستورد الوحدة شيئا، وفشل فحص وقت التشغيل يوقفها قسريا (trap). |
 | `wasm64-unknown-unknown` | LLVM | ملفات كائنات | مستقل عن نظام التشغيل: نواة اللغة فقط |
 
 ### الأهداف المستقلة وأهداف المسرعات
@@ -129,7 +133,7 @@ glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`)، ثم تُنفَّذ `monc`. و
 | مزودات نظام التشغيل (الملفات، والعمليات، والمقابس، والذاكرة، والساعات) | المكتبة القياسية | فرع واحد محروس لكل نظام تشغيل في `library/std/os/*.sn`. ويخدم مزود النواة المباشر في `platform/unix/linux` نظامَ FreeBSD أيضًا: فهو يأخذ أرقامه من الجدول المختار (`syscalls/selection.sn`) وثوابته من قيم النواة المختارة (`linux/uapi.sn` أو `freebsd/uapi.sn`، بأسماء الدوال نفسها). وحيث يختلف استدعاء FreeBSD، تتولاه كتلة خاصة بـFreeBSD: `fstatat` بدلًا من `statx`، وسجلات `getdirentries`، و`__getcwd`، و`wait4` بدلًا من `waitid`، و`fork` بدلًا من `clone`، و`getrlimit`/`setrlimit` بدلًا من `prlimit64`، و`hw.pagesize` عبر `__sysctl` بدلًا من auxv في procfs. |
 | تعليمة الدخول إلى النواة، و`_start`، وتوحيد راية الخطأ | الخلفية (`compiler/sultanc_codegen_llvm/{lowering,entry}.sn`) | الشيفرة الوحيدة الخاصة بكل معمارية خارج المكتبة القياسية. في i386 يمرر الرقم والوسيط السادس عبر كتلة في المكدس حتى يمكن حفظ EBP. ويشير FreeBSD إلى الأخطاء براية الحمل (amd64، arm64) أو بـt0 (riscv) مع errno موجب، وتحوله سلسلة التعليمات إلى -errno. وتأخذ `_start` فيه كتلة الوسائط من rdi أو x0 أو a0، ويحمل الملف التنفيذي ملاحظة الواجهة الثنائية `.note.tag` (osrel 1402000) إلى جانب `ELFOSABI_FREEBSD`. |
 | العمليات الحسابية التي يفتقر إليها الهدف | الخلفية (`compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`؛ والضرب مع التحقق من الفيض في `lowering.sn`) | توسع في التمثيل الوسيط فلا يربط compiler-rt. توسع قسمة الأعداد ذات 64 بت في الأهداف ذات 32 و16 بت، وكذلك القسمة بكل عرض في الأهداف التي لا تعليمة قسمة فيها (ARMv7-A، الذي لا يضمن SDIV/UDIV؛ وAVR؛ وMSP430؛ وHexagon؛ وLanai)، بدالة واحدة لكل عرض تعتمد القسمة بالإزاحة والطرح مع الاستعادة (`sultanc.udivmodN`). ويقسم SPARC V9 المعاملات ذات 8 و16 و32 بت بعرض 64 بت (`SDIVX`/`UDIVX`) بدلا من `SDIV`/`UDIV` المهملتين اللتين تعتمدان على السجل Y، لأن `sdiv` في QEMU 8.2 يقسم أيضا على المقسوم عليه الممدد بالأصفار، ويعطي حواصل قسمة خاطئة للمعاملات الضيقة ذات الإشارة. |
-| الربط | برامج الربط المدمجة (ELF لـx86_64 وaarch64 على Linux، وMach-O، وCOFF، وwasm)؛ و`ld.lld` لأهداف Linux ELF الأخرى وFreeBSD (`compiler/sultanc_interface/src/output/external_linker.sn`، `$SULTANC_LINKER`) | ملفات تنفيذية ساكنة، بلا libc. |
+| الربط | برامج الربط المدمجة (ELF وMach-O وCOFF وwasm)؛ ورابط خارجي لبرامج ELF المربوطة بمكتبة سي على معماريات غير x86_64 وaarch64 (`compiler/sultanc_interface/src/output/external_linker.sn`، `$SULTANC_LINKER`) | ملفات تنفيذية ساكنة، بلا libc، ما لم يربط البرنامج سي. |
 
 لا تحتاج الخلفية الأصلية لمعمارية جديدة إلا إلى الدخول إلى النواة و`_start`؛ أما طبقة المكتبة القياسية فمشتركة مع خلفية LLVM.
 

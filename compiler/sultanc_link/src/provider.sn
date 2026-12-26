@@ -6,15 +6,12 @@
 // Linker families follow object formats, never code-generation providers.
 // Every supported output is produced by SultanC's own linker for that format,
 // and no C runtime is part of any link. The one exception is
-// يستخدم_رابطا_خارجيا_للربط: static executables of the ELF system targets
-// the target policy still configures for ld.lld. Any other output kind a
-// format's linker does not produce is unsupported here, so the Driver
-// reports it before code generation (link.target-output-unsupported); it is
-// never handed to an external linker instead.
-// Previously ELF targets other than Linux x86_64/AArch64, ELF shared
-// libraries and every WebAssembly and SPIR-V link that needed merging were
-// reported as supported and handed to ld.lld, nld, avr-ld, msp430-ld,
-// wasm-ld or spirv-link.
+// يستخدم_رابطا_خارجيا_للربط: executables of the ELF system targets the
+// target policy configures for an external linker, those that need shared
+// libraries on an architecture without dynamic images here among them. Any
+// other output kind a format's linker does not produce is unsupported here,
+// so the Driver reports it before code generation
+// (link.target-output-unsupported).
 @@اشتق(تساوي)
 عام تعداد هوية_مزود_ربط {
     إلف,

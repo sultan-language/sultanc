@@ -9,7 +9,8 @@
 // borrows may be assigned, read, borrowed exclusively by a call, appended to
 // or popped in the same block. A reference used on one branch only leaves
 // the value free on the other branch, and a reference reassigned in a loop
-// leaves the value it borrowed before free.
+// leaves the value it borrowed before free. Destroying a vector of
+// references reads none of them, so it keeps no borrow either.
 def bump(target: &mutable int): int {
     *target := *target + 1;
     return *target;
@@ -82,10 +83,18 @@ def moved_reference(): int {
     return total + a;
 }
 
+def assign_before_vector_destroyed(): int {
+    let value: mutable int = 1;
+    let held: vector &int = [&value];
+    let count: int = length(held) as int;
+    value := 2;
+    return count + value;
+}
+
 def main(): int {
     let early: int = assign_after_last_read() + read_after_last_write() + exclusive_after_shared();
     let containers: int = append_after_element() + pop_after_view();
     let branches: int = one_branch(true) + one_branch(false);
     // 11 + 11 + 30 + 36 = 88
-    return early + containers + branches + moved_reference() - 46;
+    return early + containers + branches + moved_reference() + assign_before_vector_destroyed() - 49;
 }

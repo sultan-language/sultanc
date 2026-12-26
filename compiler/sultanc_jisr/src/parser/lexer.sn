@@ -355,6 +355,8 @@
         إذا (حرفي) {
             // A literal from its prefix (if any) to the closing quote.
             ليكن الاقتباس: ط8 = (*النص)[ف];
+            // L, u or U before it, not u8.
+            ليكن الاقتباس_عريض: منطقي = ف == البدء + 1;
             ليكن ك: متغير طبيعي = ف + 1;
             ليكن مغلق: متغير منطقي = خطأ;
             طالما (ك < ن) {
@@ -367,9 +369,9 @@
             إذا (مغلق) {
                 ف := ك;
                 إذا (الاقتباس == 0x22) { الصنف := 3; } وإلا { الصنف := 4; };
-                // Its bytes must be UTF-8 and its escapes valid (reported
-                // where the literal is used).
-                إذا (!مدى_يوتيف8_صالح(النص, البدء, ف)) { الأعلام := الأعلام | 16; }
+                // Its escapes must be valid, and the characters of a wide one
+                // UTF-8 (reported where the literal is used).
+                إذا (الاقتباس_عريض && !مدى_يوتيف8_صالح(النص, البدء, ف)) { الأعلام := الأعلام | 16; }
                 وإلا {
                     ليكن الحرفي: متغير نص = «»;
                     إذا ((ف) > (البدء)) {

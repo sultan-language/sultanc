@@ -1,11 +1,11 @@
 استورد "../common.sn";
 استورد std.text.search;
 
-// `sultanc test` (docs/en/reference/testing.md), in English and Arabic
+// `sultanc test` (docs/en/book/ch11-01-writing-tests.md), in English and Arabic
 // (tests/runner/fixtures/testing/{en,ar}): passing and failing tests in two
 // modules (an assertion, a panic, a returned error, an exit status), each
 // reported with its name and what ended it, and the summary; every test
-// passing; invalid tests (parameters, result type, a type, a generic and a
+// passing (a call of a macro and a test a macro writes included); invalid tests (parameters, result type, a type, a generic and a
 // compile-time function) rejected at compile time with status 2; --list and
 // --filter; a target this host cannot run (built, not run); --interpret;
 // --package-graph; and an ordinary run of the same program, which runs main
@@ -325,7 +325,7 @@
             «FAIL exits_seven: exit status 7», «main.sn:36:5», «PASS double_is_even»,
             «test result: FAILED. passed: 2; failed: 4; filtered out: 0»
         ],
-        «test result: ok. passed: 3; failed: 0; filtered out: 0»,
+        «test result: ok. passed: 5; failed: 0; filtered out: 0»,
         «double», «passed: 2; failed: 0; filtered out: 4»,
         «the tests were built, not run», «double_is_even»
     );
@@ -338,7 +338,7 @@
             «فشل يخرج_بسبعة: حالة الخروج 7», «main.sn:36:5», «نجح المضاعف_زوجي»,
             «نتيجة الاختبارات: فاشلة. نجح: 2؛ فشل: 4؛ استُبعد: 0»
         ],
-        «نتيجة الاختبارات: ناجحة. نجح: 3؛ فشل: 0؛ استُبعد: 0»,
+        «نتيجة الاختبارات: ناجحة. نجح: 5؛ فشل: 0؛ استُبعد: 0»,
         «ضاعف», «نجح: 2؛ فشل: 0؛ استُبعد: 4»,
         «بُنيت الاختبارات ولم تُشغَّل», «المضاعف_زوجي»
     );

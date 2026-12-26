@@ -43,6 +43,20 @@
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 عرف عداد_الخيط_الحالي(الإزاحة: ط64): ط64 { أرجع عداد_مخبأ_مخصص(مخبأ_الخيط_الحالي(), الإزاحة); }
 
+// The allocator of a program C code can call back (it has a `@@c_abi`
+// function), whose entry calls this before its own body
+// (sultanc_msir_transform/src/lowering/c_threads.sn): a thread a C library
+// starts may allocate, and std.thread, which turns the lock on at its first
+// spawn, never sees it. The main thread's cache comes first: it is made only
+// before other threads exist, for the stack of the caller.
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+عام عرف هيئ_المخصص_لنداءات_سي(): فراغ {
+    ليكن _مخبأ_الرئيسي: ط64 = مخبأ_الخيط_الحالي();
+    فعّل_قفل_المخصص();
+}
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
+عام عرف هيئ_المخصص_لنداءات_سي(): فراغ { فعّل_قفل_المخصص(); }
+
 // No per-thread caches: the plain entry points, marked the same way.
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «32»))
 @@تخصيص_عام

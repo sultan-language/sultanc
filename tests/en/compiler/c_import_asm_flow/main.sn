@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_flow/main.sn
+// `asm` outside functions, `asm goto`, operands that are functions, operands in x87 registers,
+// and jumps out of a function that assembly code makes.
+// Every C function returns 0, or the line that failed.
+import "flow.c";
+
+def main(): int {
+    if (flow_file_text() != 0) { return 1; };
+    if (flow_goto() != 0) { return 2; };
+    if (flow_symbol() != 0) { return 3; };
+    if (flow_x87() != 0) { return 4; };
+    if (flow_jumps() != 0) { return 5; };
+    return 42;
+}

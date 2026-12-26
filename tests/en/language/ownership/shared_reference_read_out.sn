@@ -1,0 +1,32 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/shared_reference_read_out.sn
+// A shared reference copied out through another reference lives as long as its
+// own lifetime says, not as the reference it was read through; and a member
+// that holds no borrow is lent apart from those that do.
+struct entry<'a> { text: &'a string, count: int }
+
+def text_of<'a>(value: &mutable entry<'a>): &'a string {
+    let inner: &mutable entry<'a> = &mutable *value;
+    let text: &'a string = (*inner).text;
+    (*value).count := 3;
+    return text;
+}
+
+def first<'a>(text: &'a string): &'a string {
+    let list: vector entry<'a> = [{ text: text, count: 1 }];
+    let at: &entry<'a> = &list[0];
+    return (*at).text;
+}
+
+def main(): int {
+    let long: string = "twenty characters...";
+    let other: mutable int = 1;
+    let value: mutable entry = { text: &long, count: 0 };
+    let count: &mutable int = &mutable value.count;
+    let size: int = length(long);
+    *count := *count + other;
+    let text: &string = text_of(&mutable value);
+    value.count := value.count - 2;
+    return size + length(*text) + value.count + length(*first(&"x"));
+}

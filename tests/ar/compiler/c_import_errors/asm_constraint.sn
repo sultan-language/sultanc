@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/en/compiler/c_import_errors/asm_constraint.sn
+// يبلغ عن قيد ليس في أي هدف عند معامله.
+استورد "asm_constraint.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

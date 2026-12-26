@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_drop_reads_borrow.sn
+// An impl of Drop may read the reference its value holds: the borrow lasts
+// until the value is destroyed.
+struct pair { a: int, b: int }
+
+struct watcher<'a> { at: &'a pair }
+
+impl<'a> Drop for watcher<'a> {
+    def drop(self: &mutable Self): unit { let total: int = (*(*self).at).a; }
+}
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let w: watcher = { at: &p };
+    p.a := 4;
+    return 3;
+}

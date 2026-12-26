@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/en/compiler/c_import_errors/asm_template.sn
+// يبلغ عن نص عبارة `asm` يشير إلى معامل ليس فيها.
+استورد "asm_template.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

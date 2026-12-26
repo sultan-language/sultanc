@@ -1,0 +1,590 @@
+// The processor builtins of AArch64 (`__builtin_neon_vqaddq_v`, ...), which
+// the shipped arm_neon.h, arm_fp16.h and arm_acle.h call. As in Clang
+// (llvmorg-20.1.2) each is known to the compiler by its types
+// (clang/include/clang/Basic/arm_neon.td, BuiltinsNEON.def and
+// BuiltinsAArch64.def) and becomes the instruction Clang selects for it
+// (clang/lib/CodeGen/TargetBuiltins/ARM.cpp, AArch64SIMDIntrinsicMap,
+// AArch64SISDIntrinsicMap and EmitAArch64BuiltinExpr;
+// llvm/lib/Target/AArch64/AArch64InstrInfo.td), here an `asm` statement.
+//
+// One builtin serves the vectors of every element: its last argument is the
+// code of the type (NeonTypeFlags, clang/include/clang/Basic/TargetBuiltins.h).
+//
+// The 8-bit floating point and the look-up table sets, which need their own
+// processor extensions, are not here: a call of one is reported.
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.أعداد;
+استورد sultanc_jisr.preprocessor.x86_builtins;
+
+// The element and the size a builtin works on: الرتبة is the logarithm of the
+// element's bytes, الصنف `s`, `u`, `p` (polynomial), `f` or `b` (bfloat16).
+بنية وصف_نيون_جسر { الرتبة: طبيعي, الصنف: نص, رباعي: منطقي }
+
+// Rows of two texts, a form and the builtins of it.
+//
+// The form is `RESULT|ARGUMENTS|INSTRUCTION`. RESULT: `T` a vector of the
+// code's size, `Q` of the size the name gives, `v` and `V` one of 8 and 16
+// bytes, `e` a scalar of the element, `I` an integer and `F` a floating point
+// number of its width, `n` and `D` an integer half and twice as wide, `H` a
+// _Float16, `r` an int and `x` a long long in a general register, `-` nothing.
+// ARGUMENTS: `w` a vector, `l` one that a lane is
+// taken from, `0` one that the result replaces, `s` and `o` the
+// same for a scalar, `d` and `O` for one twice as wide, `j` an int in a vector
+// register, `g` an integer and `r` an address in a general register, `i` a
+// constant, `b` one counted in elements.
+//
+// The instruction names operand N as `$NT`: `T` with its arrangement (`%N.4s`,
+// or the scalar `%dN` for one element of 64 bits), `A` the arrangement even
+// then, `B` in bytes, `N` elements of half the width in 8 bytes, `W` of twice
+// the width in 16, `H` of half the width in the same size, `E` in half the
+// size, `P` two elements, `L` the element's letter only (`%N.s`), `S`, `h` and
+// `D` the scalar register of the element, of half and of twice its width, `R`
+// a general register. `$&2A` is the list of the registers v0, v1.
+//
+// A builtin is written without `__builtin_neon_v`, the `q` of 16 bytes and the
+// type; `+` is a scalar's letter, `:4f` the vector of four floats only (`i`,
+// `l`, `f`; `:1` one element). After `=` comes what `~` stands for (a leading
+// `*` is `s`, `u`, `f` or `p` by the element, `^` is `f` for floating point),
+// and after a comma what `@` does.
+عرف تعليمات_نيون_جسر(): متجه نص {
+    ليكن الصفوف: متجه نص = [
+        «T|w|~ $0T, $1T»,
+        «abs=^abs qabs=sqabs qneg=sqneg cls=cls clz=clz cnt=cnt rbit=rbit recpe=*recpe rsqrte=*rsqrte rnd=frintz rnda=frinta rndi=frinti rndm=frintm rndn=frintn rndp=frintp rndx=frintx rnd32x=frint32x rnd32z=frint32z rnd64x=frint64x rnd64z=frint64z sqrt=fsqrt cvt_f16=*cvtf cvt_f32=*cvtf cvt_f64=*cvtf cvt_s16=fcvtzs cvt_s32=fcvtzs cvt_s64=fcvtzs cvt_u16=fcvtzu cvt_u32=fcvtzu cvt_u64=fcvtzu cvta_s16=fcvtas cvta_s32=fcvtas cvta_s64=fcvtas cvta_u16=fcvtau cvta_u32=fcvtau cvta_u64=fcvtau cvtm_s16=fcvtms cvtm_s32=fcvtms cvtm_s64=fcvtms cvtm_u16=fcvtmu cvtm_u32=fcvtmu cvtm_u64=fcvtmu cvtn_s16=fcvtns cvtn_s32=fcvtns cvtn_s64=fcvtns cvtn_u16=fcvtnu cvtn_u32=fcvtnu cvtn_u64=fcvtnu cvtp_s16=fcvtps cvtp_s32=fcvtps cvtp_s64=fcvtps cvtp_u16=fcvtpu cvtp_u32=fcvtpu cvtp_u64=fcvtpu aesimc=aesimc aesmc=aesmc»,
+        «T|w w|~ $0T, $1T, $2T»,
+        «abd=*abd hadd=*hadd hsub=*hsub rhadd=*rhadd max=*max min=*min maxnm=fmaxnm minnm=fminnm amax=famax amin=famin scale=fscale mul=pmul mulx=fmulx padd=^addp pmax=*maxp pmin=*minp pmaxnm=fmaxnmp pminnm=fminnmp qadd=*qadd qsub=*qsub shl=*shl rshl=*rshl qshl=*qshl qrshl=*qrshl recps=frecps rsqrts=frsqrts cage=facge cagt=facgt tst=cmtst qdmulh=sqdmulh qrdmulh=sqrdmulh rax1=rax1 sm4ekey=sm4ekey»,
+        «T|w w|~ $0T, $2T, $1T», «cale=facge calt=facgt»,
+        «T|w w|eor $0B, $1B, $2B», «add»,
+        «T|0 w|~ $0T, $2T», «sqadd=usqadd uqadd=suqadd sha1su1=sha1su1 sha256su0=sha256su0 sha512su0=sha512su0 sm4e=sm4e aesd=aesd aese=aese»,
+        «T|0 w w|~ $0T, $2T, $3T», «fma=fmla qrdmlah=sqrdmlah qrdmlsh=sqrdmlsh sha1su0=sha1su0 sha256su1=sha256su1 sha512su1=sha512su1 sm3partw1=sm3partw1 sm3partw2=sm3partw2»,
+        «T|w w w|fmadd $0T, $2T, $3T, $1T», «fma:1»,
+        «T|w w w|~ $0T, $1T, $2T, $3T», «sm3ss1=sm3ss1»,
+        «T|0 w w|bsl $0B, $2B, $3B», «bsl»,
+        «T|w w w|~ $0B, $1B, $2B, $3B», «bcax=bcax eor3=eor3»,
+        «T|w w i|xar $0T, $1T, $2T, #$3», «xar»,
+        «T|0 w l i|~ $0T, $2T, $3L[$4]», «sm3tt1a=sm3tt1a sm3tt1b=sm3tt1b sm3tt2a=sm3tt2a sm3tt2b=sm3tt2b fma_lane=fmla fma_laneq=fmla»,
+        «T|0 w w|~ %q0, %q2, $3T», «sha256h=sha256h sha256h2=sha256h2 sha512h=sha512h sha512h2=sha512h2»,
+        «V|0 j w|~ %q0, %s2, %3.4s», «sha1c=sha1c sha1m=sha1m sha1p=sha1p»,
+        «e|s|sha1h %s0, %s1», «sha1h»,
+        «T|w w|fcadd $0T, $1T, $2T, #~», «cadd_rot90=90 cadd_rot270=270»,
+        «T|0 w w|fcmla $0T, $2T, $3T, #~», «cmla=0 cmla_rot90=90 cmla_rot180=180 cmla_rot270=270»,
+        // The 8-bit, 16-bit and bfloat16 sums.
+        «T|0 w w|~ $0T, $2B, $3B», «dot=*dot usdot=usdot mmla=*mmla usmmla=usmmla»,
+        «T|0 w w|~ $0T, $2H, $3H», «bfdot=bfdot bfmlalb=bfmlalb bfmlalt=bfmlalt bfmmla=bfmmla»,
+        «T|0 w w|~ $0T, $2E, $3E», «fmlal_low=fmlal fmlal_high=fmlal2 fmlsl_low=fmlsl fmlsl_high=fmlsl2»,
+        // To half and to twice the width.
+        «T|w w|~ $0T, $1W, $2W», «addhn=addhn subhn=subhn raddhn=raddhn rsubhn=rsubhn»,
+        «T|w|~ $0T, $1W», «movn=xtn qmovn=*qxtn qmovun=sqxtun»,
+        «v|w|~», «cvtx_f32=fcvtxn\_%0.2s,\_%1.2d cvt_f32:2f=fcvtn\_%0.2s,\_%1.2d cvt_f16:4f=fcvtn\_%0.4h,\_%1.4s cvt_bf16=bfcvtn\_%0.4h,\_%1.4s»,
+        «V|w|~», «cvt_low_bf16=bfcvtn\_%0.4h,\_%1.4s cvt_f32:4h=fcvtl\_%0.4s,\_%1.4h cvt_f64:2f=fcvtl\_%0.2d,\_%1.2s»,
+        «V|0 w|bfcvtn2 %0.8h, %2.4s», «cvt_high_bf16»,
+        «T|w|~ $0T, $1N, #0», «movl=*shll»,
+        «T|w i|~ $0T, $1N, #$2», «shll_n=*shll»,
+        «T|w w|~ $0T, $1N, $2N», «mull=*mull qdmull=sqdmull»,
+        «T|0 w w|~ $0T, $2N, $3N», «qdmlal=sqdmlal qdmlsl=sqdmlsl»,
+        «T|w|~ $0A, $1H», «paddl=*addlp»,
+        «T|0 w|~ $0A, $2H», «padal=*adalp»,
+        // By a constant.
+        «T|w i|~ $0T, $1T, #$2»,
+        «shl_n=shl shr_n=*shr rshr_n=*rshr qshl_n=*qshl qshlu_n=sqshlu cvt_n_f16=*cvtf cvt_n_f32=*cvtf cvt_n_f64=*cvtf cvt_n_s16=fcvtzs cvt_n_s32=fcvtzs cvt_n_s64=fcvtzs cvt_n_u16=fcvtzu cvt_n_u32=fcvtzu cvt_n_u64=fcvtzu»,
+        «T|w i|~ $0T, $1W, #$2», «shrn_n=shrn rshrn_n=rshrn qshrn_n=*qshrn qrshrn_n=*qrshrn qshrun_n=sqshrun qrshrun_n=sqrshrun»,
+        «T|0 w i|~ $0T, $2T, #$3», «sli_n=sli sri_n=sri sra_n=*sra rsra_n=*rsra»,
+        «T|w w b|ext $0B, $1B, $2B, #$3», «ext»,
+        // By a lane.
+        «Q|w i|dup $0T, $1L[$2]», «splat_lane splat_laneq»,
+        «T|w l i|~ $0T, $1T, $2L[$3]», «mul_lane=fmul mul_laneq=fmul»,
+        «Q|w l i|~ $0T, $1T, $2L[$3]», «qdmulh_lane=sqdmulh qdmulh_laneq=sqdmulh qrdmulh_lane=sqrdmulh qrdmulh_laneq=sqrdmulh»,
+        // A scalar over the lanes.
+        «e|w|~ $0S, $1T», «addv=addv maxv=*maxv minv=*minv maxnmv=fmaxnmv minnmv=fminnmv»,
+        «e|w|~ %0.2s, %1.2s, %1.2s», «addv:2i=addp maxv:2i=*maxp minv:2i=*minp»,
+        «e|w|~ $0S, $1P», «addv:2l=addp addv:2f=faddp maxv:2f=fmaxp minv:2f=fminp maxnmv:2f=fmaxnmp minnmv:2f=fminnmp padd+=^addp pmax+=fmaxp pmaxq+=fmaxp pmin+=fminp pminq+=fminp pmaxnm+=fmaxnmp pmaxnmq+=fmaxnmp pminnm+=fminnmp pminnmq+=fminnmp»,
+        «e|w|faddp %0.4s, %1.4s, %1.4s\n\tfaddp %s0, %0.2s», «addv:4f»,
+        «D|w|~ $0D, $1T», «addlv=*addlv»,
+        «D|w|~ %0.1d, %1.2s», «addlv:2i=*addlp»,
+        // Scalars.
+        «e|s|~ $0S, $1S», «abs+=^abs qabs+=sqabs qneg+=sqneg sqrt+=fsqrt rnd+=frintz rnda+=frinta rndi+=frinti rndm+=frintm rndn+=frintn rndp+=frintp rndx+=frintx recpe+=frecpe recpx+=frecpx rsqrte+=frsqrte»,
+        «e|s s|~ $0S, $1S, $2S», «qadd+=*qadd qsub+=*qsub qshl+=*qshl qrshl+=*qrshl shl+=*shl rshl+=*rshl qdmulh+=sqdmulh qrdmulh+=sqrdmulh abd+=fabd mulx+=fmulx recps+=frecps rsqrts+=frsqrts max+=fmax min+=fmin maxnm+=fmaxnm minnm+=fminnm»,
+        «I|s s|~ $0S, $1S, $2S», «cage+=facge cagt+=facgt»,
+        «I|s s|~ $0S, $2S, $1S», «cale+=facge calt+=facgt»,
+        «e|o s|~ $0S, $2S», «sqadd+=usqadd uqadd+=suqadd»,
+        «e|o s s|~ $0S, $2S, $3S», «qrdmlah+=sqrdmlah qrdmlsh+=sqrdmlsh»,
+        «e|s s s|~ $0S, $2S, $3S, $1S», «fma+=fmadd fms+=fmsub»,
+        «n|s|~ $0h, $1S», «qmovn+=*qxtn qmovun+=sqxtun»,
+        «n|s i|~ $0h, $1S, #$2», «qshrn+_n=*qshrn qrshrn+_n=*qrshrn qshrun+_n=sqshrun qrshrun+_n=sqrshrun»,
+        «e|s i|~ $0S, $1S, #$2», «shl+_n=shl shr+_n=*shr rshr+_n=*rshr qshl+_n=*qshl qshlu+_n=sqshlu»,
+        «e|o s i|~ $0S, $2S, #$3», «sli+_n=sli sri+_n=sri sra+_n=*sra rsra+_n=*rsra»,
+        «D|s s|~ $0D, $1S, $2S», «qdmull+=sqdmull»,
+        «D|O s s|~ $0D, $2S, $3S», «qdmlal+=sqdmlal qdmlsl+=sqdmlsl»,
+        «D|O s l i|~ $0D, $2S, $3L[$4]», «qdmlal+_lane=sqdmlal qdmlal+_laneq=sqdmlal qdmlsl+_lane=sqdmlsl qdmlsl+_laneq=sqdmlsl»,
+        «e|o s l i|fmla $0S, $2S, $3L[$4]», «fma+_lane fma+_laneq»,
+        «e|s l i|fmulx $0S, $1S, $2L[$3]», «mulx+_lane mulx+_laneq»,
+        «r|s|~ %w0, $1S», «cvt+_s16=fcvtzs cvt+_s32=fcvtzs cvt+_u16=fcvtzu cvt+_u32=fcvtzu cvta+_s16=fcvtas cvta+_s32=fcvtas cvta+_u16=fcvtau cvta+_u32=fcvtau cvtm+_s16=fcvtms cvtm+_s32=fcvtms cvtm+_u16=fcvtmu cvtm+_u32=fcvtmu cvtn+_s16=fcvtns cvtn+_s32=fcvtns cvtn+_u16=fcvtnu cvtn+_u32=fcvtnu cvtp+_s16=fcvtps cvtp+_s32=fcvtps cvtp+_u16=fcvtpu cvtp+_u32=fcvtpu»,
+        «x|s|~ %x0, $1S», «cvt+_s64=fcvtzs cvt+_u64=fcvtzu cvta+_s64=fcvtas cvta+_u64=fcvtau cvtm+_s64=fcvtms cvtm+_u64=fcvtmu cvtn+_s64=fcvtns cvtn+_u64=fcvtnu cvtp+_s64=fcvtps cvtp+_u64=fcvtpu»,
+        «r|s i|~ %w0, $1S, #$2», «cvt+_n_s16=fcvtzs cvt+_n_s32=fcvtzs cvt+_n_u16=fcvtzu cvt+_n_u32=fcvtzu»,
+        «x|s i|~ %x0, $1S, #$2», «cvt+_n_s64=fcvtzs cvt+_n_u64=fcvtzu»,
+        «F|s i|~ $0S, $1S, #$2», «cvt+_n_f32=*cvtf cvt+_n_f64=*cvtf»,
+        «H|g i|~ %h0, $1R, #$2», «cvth_n_f16=*cvtf»,
+        // Memory.
+        «T|r|~ {$0A}, [$1]», «ld1=ld1 ld1_dup=ld1r»,
+        «T|r 0 i|~ {$0L}[$3], [$1]», «ld1_lane=ld1 ldap1_lane=ldap1»,
+        «-|r w|st1 {$2A}, [$1]», «st1»,
+        «-|r w i|~ {$2L}[$3], [$1]», «st1_lane=st1 stl1_lane=stl1»,
+        «-|r r|~ $&@A, [$2]\n\tst1 $&@A, [$1]»,
+        «ld2=ld2,2 ld3=ld3,3 ld4=ld4,4 ld2:1=ld1,2 ld3:1=ld1,3 ld4:1=ld1,4 ld2_dup=ld2r,2 ld3_dup=ld3r,3 ld4_dup=ld4r,4 ld1_x2=ld1,2 ld1_x3=ld1,3 ld1_x4=ld1,4»
+    ];
+    أرجع الصفوف;
+}
+
+// Rows of the builtins that are not one instruction over their arguments: the
+// builtins, written as above, and the expression. `$t` is the vector type of
+// the code's size, `$w` the one of 16 bytes, `$*2` the arguments _2, _3, ...,
+// as many as `@` says, `$+2` the argument after them.
+عرف تعابير_نيون_جسر(): متجه نص {
+    ليكن الصفوف: متجه نص = [
+        «get_lane dupb_lane dupb_laneq duph_lane duph_laneq dups_lane dups_laneq dupd_lane dupd_laneq», «((_1)[_2])»,
+        «set_lane», «({ __typeof__(_2) __jisr_v = (_2); __jisr_v[_3] = (_1); __jisr_v; })»,
+        «ldr», «(*(_1))», «str», «((void)(*(_1) = (_2)))»,
+        «add:1q», «((_1) ^ (_2))»,
+        «add+», «((_1) + (_2))», «sub+», «((_1) - (_2))», «mul+ mul_n», «((_1) * (_2))», «div+», «((_1) / (_2))», «neg+», «(-(_1))»,
+        «tst+», «(-(((_1) & (_2)) != 0))»,
+        «ceq+», «(-((_1) == (_2)))», «cge+», «(-((_1) >= (_2)))», «cgt+», «(-((_1) > (_2)))», «cle+», «(-((_1) <= (_2)))», «clt+», «(-((_1) < (_2)))»,
+        «ceqz+», «(-((_1) == 0))», «cgez+», «(-((_1) >= 0))», «cgtz+», «(-((_1) > 0))», «clez+», «(-((_1) <= 0))», «cltz+», «(-((_1) < 0))»,
+        «cvts_f32», «((float)(_1))», «cvtd_f64», «((double)(_1))», «cvth_f16», «((__fp16)(_1))»,
+        «cvtxd_f32», «({ float __jisr_r; __asm__("fcvtxn %s0, %d1" : "=w"(__jisr_r) : "w"(_1)); __jisr_r; })»,
+        «cvth_bf16», «({ int __jisr_r; __asm__("bfcvt %h0, %s1" : "=w"(__jisr_r) : "w"(_1)); __builtin_bit_cast(__bf16, (unsigned short)__jisr_r); })»,
+        «mull:1», «({ $w __jisr_r; __asm__("pmull %0.1q, %1.1d, %2.1d" : "=w"(__jisr_r) : "w"((long long)(_1)), "w"((long long)(_2))); __builtin_bit_cast(unsigned __int128, __jisr_r); })»,
+        // As in Clang the type under the argument's cast tells an integer
+        // comparison from a floating point one: _u1 is the argument without
+        // its cast.
+        «ceqz=cmeq,fcmeq cgez=cmge,fcmge cgtz=cmgt,fcmgt clez=cmle,fcmle cltz=cmlt,fcmlt»,
+        «({ $t __jisr_r; __builtin_choose_expr(__builtin_types_compatible_p(__typeof__((_u1)[0]), float) || __builtin_types_compatible_p(__typeof__((_u1)[0]), double) || __builtin_types_compatible_p(__typeof__((_u1)[0]), __fp16), ({ __asm__("@ $0T, $1T, #0.0" : "=w"(__jisr_r) : "w"(_1)); 0; }), ({ __asm__("~ $0T, $1T, #0" : "=w"(__jisr_r) : "w"(_1)); 0; })); __jisr_r; })»,
+        «trn=trn zip=zip uzp=uzp», «({ $t *__jisr_p = ($t *)(_1), __jisr_a = (_2), __jisr_b = (_3), __jisr_x, __jisr_y; __asm__("~1 $0T, $1T, $2T" : "=w"(__jisr_x) : "w"(__jisr_a), "w"(__jisr_b)); __asm__("~2 $0T, $1T, $2T" : "=w"(__jisr_y) : "w"(__jisr_a), "w"(__jisr_b)); __jisr_p[0] = __jisr_x; __jisr_p[1] = __jisr_y; (void)0; })»,
+        // The registers of a list follow one another: v0, v1, ... are filled
+        // from memory.
+        «ld2_lane=ld2,2 ld3_lane=ld3,3 ld4_lane=ld4,4», «({ $t __jisr_t[@] = { $*3 }; __asm__ __volatile__("ld1 $&@B, [%0]\n\t~ $&@L[%3], [%2]\n\tst1 $&@B, [%1]" : : "r"(__jisr_t), "r"(_1), "r"(_2), "i"($+3) : "memory", "v0", "v1", "v2", "v3"); (void)0; })»,
+        «st2=st2,2 st3=st3,3 st4=st4,4 st2:1=st1,2 st3:1=st1,3 st4:1=st1,4 st1_x2=st1,2 st1_x3=st1,3 st1_x4=st1,4», «({ $t __jisr_t[@] = { $*2 }; __asm__ __volatile__("ld1 $&@B, [%0]\n\t~ $&@A, [%1]" : : "r"(__jisr_t), "r"(_1) : "memory", "v0", "v1", "v2", "v3"); (void)0; })»,
+        «st2_lane=st2,2 st3_lane=st3,3 st4_lane=st4,4», «({ $t __jisr_t[@] = { $*2 }; __asm__ __volatile__("ld1 $&@B, [%0]\n\t~ $&@L[%2], [%1]" : : "r"(__jisr_t), "r"(_1), "i"($+2) : "memory", "v0", "v1", "v2", "v3"); (void)0; })»,
+        «qtbl1=,1 qtbl2=,2 qtbl3=,3 qtbl4=,4», «({ $t __jisr_r; $w __jisr_t[@] = { $*1 }; __asm__("ld1 $&@Q, [%1]\n\ttbl $0B, $&@Q, $2B" : "=w"(__jisr_r) : "r"(__jisr_t), "w"($+1) : "memory", "v0", "v1", "v2", "v3"); __jisr_r; })»,
+        «qtbx1=,1 qtbx2=,2 qtbx3=,3 qtbx4=,4», «({ $t __jisr_r = (_1); $w __jisr_t[@] = { $*2 }; __asm__("ld1 $&@Q, [%1]\n\ttbx $0B, $&@Q, $2B" : "+w"(__jisr_r) : "r"(__jisr_t), "w"($+2) : "memory", "v0", "v1", "v2", "v3"); __jisr_r; })»,
+        // The older tables of 8 bytes each, in pairs with zero after an odd one.
+        «tbl1=1,1 tbl2=1,2 tbl3=2,3 tbl4=2,4», «({ $t __jisr_r, __jisr_t[2 * ~] = { $*1 }; __asm__("ld1 $&~Q, [%1]\n\ttbl %0.8b, $&~Q, %2.8b" : "=w"(__jisr_r) : "r"(__jisr_t), "w"($+1) : "memory", "v0", "v1"); __jisr_r; })»,
+        «tbx2=1,2 tbx4=2,4», «({ $t __jisr_r = (_1), __jisr_t[2 * ~] = { $*2 }; __asm__("ld1 $&~Q, [%1]\n\ttbx %0.8b, $&~Q, %2.8b" : "+w"(__jisr_r) : "r"(__jisr_t), "w"($+2) : "memory", "v0", "v1"); __jisr_r; })»,
+        // An index past the table keeps its byte, the zero after the table
+        // included.
+        «tbx1=1,1 tbx3=2,3», «({ $t __jisr_r = (_1), __jisr_t[2 * ~] = { $*2 }; __asm__("ld1 $&~Q, [%1]\n\ttbl v2.8b, $&~Q, %2.8b\n\tmovi v3.8b, #%3\n\tcmhi v3.8b, v3.8b, %2.8b\n\tbsl v3.8b, v2.8b, %0.8b\n\tmov %0.8b, v3.8b" : "+w"(__jisr_r) : "r"(__jisr_t), "w"($+2), "i"(8 * @) : "memory", "v0", "v1", "v2", "v3"); __jisr_r; })»
+    ];
+    أرجع الصفوف;
+}
+
+// The expression in C of `__builtin_neon_الاسم` over its arguments _1, _2,
+// ..., "" for an unknown one. الرمز is the type code that the last argument
+// is, if a number is; عدد_الحجج counts it, and is 0 to ask for the name alone.
+عام عرف تعبير_نيون_جسر(الاسم: &نص, الرمز: اختياري طبيعي, عدد_الحجج: طبيعي): نص {
+    // bfloat16 lists name their type before the count: vld1q_bf16_x2.
+    ليكن بالنوع: متجه نص = جزآ_النوع_جسر(&استبدل_في_النص(الاسم, &«_bf16_x», &«_x»));
+    ليكن بلا_حرف: متغير نص = انسخ_نص(&بالنوع[0]);
+    إذا (يبدأ_بـ(&بلا_حرف, &«v»)) { بلا_حرف := بقية_نص_جسر(&بلا_حرف, 1); };
+    // The first word, `q` at its end.
+    ليكن الكلمات: متجه نص = قسم_النص(&بلا_حرف, &«_»);
+    ليكن الأولى: متغير نص = انسخ_نص(&الكلمات[0]);
+    ليكن الباقي: نص = بقية_نص_جسر(&بلا_حرف, الطول(الأولى) مثل طبيعي);
+    ليكن بستة_عشر: منطقي = ينتهي_بـ(&الأولى, &«q»);
+    إذا (بستة_عشر) { الأولى := بلا_آخر_جسر(&الأولى); };
+    ليكن المجرد: نص = صل_نصين(&الأولى, &الباقي);
+    ليكن الاسمي: وصف_نيون_جسر = وصف_من_لاحقة_جسر(&بالنوع[1], بستة_عشر);
+    ليكن الموصوف: متغير وصف_نيون_جسر = وصف_من_لاحقة_جسر(&بالنوع[1], بستة_عشر);
+    ليكن له_رمز: متغير منطقي = خطأ;
+    طابق الرمز مع
+    | اختياري.موجود(القيمة) -> { الموصوف := وصف_من_رمز_جسر(القيمة); له_رمز := صواب; }
+    | اختياري.لا_شيء -> { };
+    ليكن الأسماء: متغير متجه نص = [];
+    // The same name with a condition on the vector.
+    ليكن الحرف: نص = حرف_رتبة_جسر(الموصوف.الرتبة);
+    ليكن البايتات: متغير طبيعي = 8;
+    إذا (الموصوف.رباعي) { البايتات := 16; };
+    ليكن العدد: نص = طبيعي_إلى_نص(حارات_جسر(الموصوف.الرتبة, البايتات));
+    ليكن النوعية: متغير نص = «i»;
+    إذا (الموصوف.الرتبة == 3) { النوعية := «l»; };
+    إذا (نصان_متساويان(&الموصوف.الصنف, &«f»)) { النوعية := «f»; };
+    إذا (الموصوف.الرتبة == 1 && نصان_متساويان(&الموصوف.الصنف, &«f»)) { النوعية := «h»; };
+    إذا (الموصوف.الرتبة == 4) { النوعية := «q»; };
+    ليكن المشروط: متجه نص = [انسخ_نص(&المجرد), «:», انسخ_نص(&العدد), انسخ_نص(&النوعية)];
+    ألحق(الأسماء, صل_النصوص(&المشروط, &«»));
+    ألحق(الأسماء, صل_ثلاثة_نصوص(&المجرد, &«:», &العدد));
+    ألحق(الأسماء, انسخ_نص(&المجرد));
+    // A scalar's letter is its element's.
+    إذا (!بستة_عشر && ينتهي_بـ(&الأولى, &حرف_رتبة_جسر(الاسمي.الرتبة)) && (الطول(بالنوع[1]) مثل طبيعي) > 0) {
+        ألحق(الأسماء, صل_ثلاثة_نصوص(&بلا_آخر_جسر(&الأولى), &«+», &الباقي));
+    };
+    لكل المطلوب في الأسماء {
+        ليكن الجاهز: نص = تعبير_باسم_نيون_جسر(&المطلوب, &الموصوف, بستة_عشر, له_رمز, عدد_الحجج);
+        إذا ((الطول(الجاهز) مثل طبيعي) > 0) { أرجع الجاهز; };
+    }
+    أرجع «»;
+}
+
+عرف تعبير_باسم_نيون_جسر(الاسم: &نص, الوصف: &وصف_نيون_جسر, بستة_عشر: منطقي, له_رمز: منطقي, عدد_الحجج: طبيعي): نص {
+    ليكن الصفوف: متجه نص = تعليمات_نيون_جسر();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الصفوف) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&الصفوف[ف + 1], الاسم) مع
+        | اختياري.موجود(القيمة) -> {
+            ليكن الأقسام: متجه نص = قسم_النص(&الصفوف[ف], &«|»);
+            ليكن المعطيات: متجه نص = قسم_النص(&الأقسام[1], &« »);
+            ليكن العدد: طبيعي = الطول(المعطيات) مثل طبيعي;
+            إذا (عدد_الحجج == 0 || عدد_الحجج == العدد || (له_رمز && عدد_الحجج == العدد + 1)) {
+                أرجع عبارة_نيون_جسر(&الأقسام[0], &المعطيات, &الأقسام[2], &القيمة, الوصف, بستة_عشر);
+            };
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 2;
+    }
+    ليكن التعابير: متجه نص = تعابير_نيون_جسر();
+    ف := 0;
+    طالما (ف < (الطول(التعابير) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&التعابير[ف], الاسم) مع
+        | اختياري.موجود(القيمة) -> { أرجع افرد_نيون_جسر(&التعابير[ف + 1], &القيمة, الوصف, 0); }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}
+
+// The name and its type (`vqaddq_s8`: `vqaddq` and `s8`; `v` stands for the
+// type of the code).
+عرف جزآ_النوع_جسر(الاسم: &نص): متجه نص {
+    ليكن الكلمات: متجه نص = قسم_النص(الاسم, &«_»);
+    ليكن العدد: طبيعي = الطول(الكلمات) مثل طبيعي;
+    ليكن الأخيرة: نص = انسخ_نص(&الكلمات[العدد - 1]);
+    ليكن طول_الأخيرة: طبيعي = الطول(الأخيرة) مثل طبيعي;
+    ليكن الأنواع: نص = « v s8 s16 s32 s64 u8 u16 u32 u64 p8 p16 p64 p128 f16 f32 f64 bf16 i8 i16 i32 i64 »;
+    إذا (العدد < 2 || !يحتوي_نصا(&الأنواع, &صل_ثلاثة_نصوص(&« », &الأخيرة, &« »))) {
+        ليكن وحده: متجه نص = [انسخ_نص(الاسم), «»];
+        أرجع وحده;
+    };
+    ليكن الأول: متغير نص = «»;
+    طابق مقطع_نص(الاسم, 0, (الطول(*الاسم) مثل طبيعي) - طول_الأخيرة - 1) مع
+    | اختياري.موجود(المقطع) -> { الأول := المقطع; }
+    | اختياري.لا_شيء -> { };
+    ليكن الجزآن: متجه نص = [الأول, الأخيرة];
+    أرجع الجزآن;
+}
+
+عرف بقية_نص_جسر(النص: &نص, البداية: طبيعي): نص {
+    طابق مقطع_نص(النص, البداية, (الطول(*النص) مثل طبيعي) - البداية) مع
+    | اختياري.موجود(المقطع) -> { أرجع المقطع; }
+    | اختياري.لا_شيء -> { };
+    أرجع «»;
+}
+
+عرف بلا_آخر_جسر(النص: &نص): نص {
+    طابق مقطع_نص(النص, 0, (الطول(*النص) مثل طبيعي) - 1) مع
+    | اختياري.موجود(المقطع) -> { أرجع المقطع; }
+    | اختياري.لا_شيء -> { };
+    أرجع «»;
+}
+
+عرف وصف_من_لاحقة_جسر(اللاحقة: &نص, رباعي: منطقي): وصف_نيون_جسر {
+    ليكن الرتبة: متغير طبيعي = 0;
+    إذا (ينتهي_بـ(اللاحقة, &«16»)) { الرتبة := 1; };
+    إذا (ينتهي_بـ(اللاحقة, &«32»)) { الرتبة := 2; };
+    إذا (ينتهي_بـ(اللاحقة, &«64»)) { الرتبة := 3; };
+    إذا (ينتهي_بـ(اللاحقة, &«128»)) { الرتبة := 4; };
+    ليكن الأصناف: متجه نص = [«s», «u», «p», «f», «b»];
+    ليكن الصنف: متغير نص = «s»;
+    لكل المجرب في الأصناف { إذا (يبدأ_بـ(اللاحقة, &المجرب)) { الصنف := المجرب; }; }
+    ليكن الوصف: وصف_نيون_جسر = { الرتبة: الرتبة, الصنف: الصنف, رباعي: رباعي };
+    أرجع الوصف;
+}
+
+// NeonTypeFlags: the element in the low four bits, 16 unsigned, 32 a vector
+// of 16 bytes.
+عرف وصف_من_رمز_جسر(الرمز: طبيعي): وصف_نيون_جسر {
+    ليكن العناصر: متجه نص = [«s8», «s16», «s32», «s64», «p8», «p16», «p64», «p128», «f16», «f32», «f64», «bf16», «s8», «s8», «s8», «s8»];
+    ليكن الوصف: متغير وصف_نيون_جسر = وصف_من_لاحقة_جسر(&العناصر[الرمز % 16], الرمز / 32 % 2 == 1);
+    إذا (الرمز / 16 % 2 == 1) { الوصف.الصنف := «u»; };
+    أرجع الوصف;
+}
+
+عرف حرف_رتبة_جسر(الرتبة: طبيعي): نص {
+    ليكن الحروف: متجه نص = [«b», «h», «s», «d», «q»];
+    إذا (الرتبة > 4) { أرجع «»; };
+    أرجع انسخ_نص(&الحروف[الرتبة]);
+}
+
+// The elements of الرتبة in البايتات bytes.
+عرف حارات_جسر(الرتبة: طبيعي, البايتات: طبيعي): طبيعي {
+    ليكن العدد: متغير طبيعي = البايتات;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < الرتبة) { العدد := العدد / 2; ف := ف + 1; }
+    أرجع العدد;
+}
+
+عرف ترتيب_جسر(الرتبة: طبيعي, البايتات: طبيعي): نص {
+    أرجع صل_نصين(&طبيعي_إلى_نص(حارات_جسر(الرتبة, البايتات)), &حرف_رتبة_جسر(الرتبة));
+}
+
+// Operand المعامل in form الشكل.
+عرف معامل_نيون_جسر(الشكل: ط8, المعامل: &نص, الوصف: &وصف_نيون_جسر): نص {
+    ليكن الرتبة: طبيعي = (*الوصف).الرتبة;
+    ليكن الأدنى: متغير طبيعي = 0;
+    إذا (الرتبة > 0) { الأدنى := الرتبة - 1; };
+    ليكن البايتات: متغير طبيعي = 8;
+    إذا ((*الوصف).رباعي) { البايتات := 16; };
+    إذا (الشكل == 0x54 && الرتبة == 3 && !(*الوصف).رباعي) { أرجع صل_نصين(&«%d», المعامل); };
+    إذا (الشكل == 0x53) { أرجع صل_ثلاثة_نصوص(&«%», &حرف_رتبة_جسر(الرتبة), المعامل); };
+    إذا (الشكل == 0x68) { أرجع صل_ثلاثة_نصوص(&«%», &حرف_رتبة_جسر(الأدنى), المعامل); };
+    إذا (الشكل == 0x44) { أرجع صل_ثلاثة_نصوص(&«%», &حرف_رتبة_جسر(الرتبة + 1), المعامل); };
+    إذا (الشكل == 0x52) {
+        إذا (الرتبة == 3) { أرجع صل_نصين(&«%x», المعامل); };
+        أرجع صل_نصين(&«%w», المعامل);
+    };
+    ليكن بنقطة: نص = صل_ثلاثة_نصوص(&«%», المعامل, &«.»);
+    أرجع صل_نصين(&بنقطة, &ترتيب_شكل_جسر(الشكل, الرتبة, الأدنى, البايتات));
+}
+
+// The arrangement of form الشكل.
+عرف ترتيب_شكل_جسر(الشكل: ط8, الرتبة: طبيعي, الأدنى: طبيعي, البايتات: طبيعي): نص {
+    إذا (الشكل == 0x4C) { أرجع حرف_رتبة_جسر(الرتبة); };
+    إذا (الشكل == 0x42) { أرجع ترتيب_جسر(0, البايتات); };
+    إذا (الشكل == 0x51) { أرجع «16b»; };
+    إذا (الشكل == 0x4E) { أرجع ترتيب_جسر(الأدنى, 8); };
+    إذا (الشكل == 0x57) { أرجع ترتيب_جسر(الرتبة + 1, 16); };
+    إذا (الشكل == 0x48) { أرجع ترتيب_جسر(الأدنى, البايتات); };
+    إذا (الشكل == 0x45) { أرجع ترتيب_جسر(الأدنى, البايتات / 2); };
+    إذا (الشكل == 0x50) { أرجع صل_نصين(&«2», &حرف_رتبة_جسر(الرتبة)); };
+    أرجع ترتيب_جسر(الرتبة, البايتات);
+}
+
+// Text القالب with `~`, `@` and the forms after `$` written out. الإزاحة is 1
+// for a statement without a result, whose first argument is operand 0.
+عرف افرد_نيون_جسر(القالب: &نص, القيمة: &نص, الوصف: &وصف_نيون_جسر, الإزاحة: طبيعي): نص {
+    ليكن الجزآن: متجه نص = قسم_النص(القيمة, &«,»);
+    ليكن الأول: متغير نص = تعليمة_بصنف_جسر(&الجزآن[0], &(*الوصف).الصنف);
+    ليكن الثاني: متغير نص = «»;
+    إذا ((الطول(الجزآن) مثل طبيعي) == 2 && !يحتوي_نصا(القيمة, &«\_»)) { الثاني := انسخ_نص(&الجزآن[1]); }
+    وإلا إذا (يحتوي_نصا(القيمة, &«\_»)) { الأول := استبدل_في_النص(القيمة, &«\_», &« »); };
+    ليكن بالأول: نص = استبدل_في_النص(القالب, &«~», &الأول);
+    ليكن النص: متجه ط8 = بايتات_من_نص(استبدل_في_النص(&بالأول, &«@», &الثاني));
+    ليكن نوع_المتجه: متغير نص = «signed char __attribute__((__vector_size__(8)))»;
+    ليكن نوع_الستة_عشر: نص = «signed char __attribute__((__vector_size__(16)))»;
+    إذا ((*الوصف).رباعي) { نوع_المتجه := انسخ_نص(&نوع_الستة_عشر); };
+    ليكن البايتات: متغير طبيعي = 8;
+    إذا ((*الوصف).رباعي) { البايتات := 16; };
+    ليكن الأدنى: متغير طبيعي = 0;
+    إذا ((*الوصف).الرتبة > 0) { الأدنى := (*الوصف).الرتبة - 1; };
+    ليكن عدد_المكرر: متغير طبيعي = 0;
+    إذا ((الطول(الثاني) مثل طبيعي) == 1) { عدد_المكرر := (بايتات_من_نص(انسخ_نص(&الثاني))[0] مثل طبيعي) - 0x30; };
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن ن: طبيعي = الطول(النص) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن) {
+        ليكن ب: ط8 = النص[ف];
+        إذا (ب != 0x24 || ف + 1 >= ن) { ألحق(الناتج, ب); ف := ف + 1; استمر; };
+        ليكن ت: ط8 = النص[ف + 1];
+        ف := ف + 2;
+        إذا (ت == 0x74) { ألحق_نص_نيون_جسر(&متغير الناتج, &نوع_المتجه); استمر; };
+        إذا (ت == 0x77) { ألحق_نص_نيون_جسر(&متغير الناتج, &نوع_الستة_عشر); استمر; };
+        إذا (ت == 0x2A) {
+            // $*2
+            ليكن ع: متغير طبيعي = 0;
+            طالما (ع < عدد_المكرر) {
+                إذا (ع > 0) { ألحق_نص_نيون_جسر(&متغير الناتج, &«, »); };
+                ألحق_نص_نيون_جسر(&متغير الناتج, &صل_نصين(&«_», &طبيعي_إلى_نص((النص[ف] مثل طبيعي) - 0x30 + ع)));
+                ع := ع + 1;
+            }
+            ف := ف + 1;
+            استمر;
+        };
+        إذا (ت == 0x2B) {
+            ألحق_نص_نيون_جسر(&متغير الناتج, &صل_نصين(&«_», &طبيعي_إلى_نص((النص[ف] مثل طبيعي) - 0x30 + عدد_المكرر)));
+            ف := ف + 1;
+            استمر;
+        };
+        إذا (ت == 0x26) {
+            // $&2A
+            ليكن المسجلات: طبيعي = (النص[ف] مثل طبيعي) - 0x30;
+            ليكن الترتيب: نص = ترتيب_شكل_جسر(النص[ف + 1], (*الوصف).الرتبة, الأدنى, البايتات);
+            ليكن ع: متغير طبيعي = 0;
+            ألحق(الناتج, 0x7B);
+            طالما (ع < المسجلات) {
+                إذا (ع > 0) { ألحق_نص_نيون_جسر(&متغير الناتج, &«, »); };
+                ليكن السجل: متجه نص = [«v», طبيعي_إلى_نص(ع), «.», انسخ_نص(&الترتيب)];
+                ألحق_نص_نيون_جسر(&متغير الناتج, &صل_النصوص(&السجل, &«»));
+                ع := ع + 1;
+            }
+            ألحق(الناتج, 0x7D);
+            ف := ف + 2;
+            استمر;
+        };
+        // $1T, and $2 for a constant.
+        ليكن المعامل: نص = طبيعي_إلى_نص((ت مثل طبيعي) - 0x30 - الإزاحة);
+        إذا (ف < ن && ((النص[ف] >= 0x41 && النص[ف] <= 0x5A) || النص[ف] == 0x68)) {
+            ألحق_نص_نيون_جسر(&متغير الناتج, &معامل_نيون_جسر(النص[ف], &المعامل, الوصف));
+            ف := ف + 1;
+            استمر;
+        };
+        ألحق_نص_نيون_جسر(&متغير الناتج, &صل_نصين(&«%», &المعامل));
+    }
+    أرجع من_بايتات(&الناتج);
+}
+
+عرف ألحق_نص_نيون_جسر(الناتج: &متغير متجه ط8, النص: &نص): فراغ {
+    ألحق_من(*الناتج, النص, 0, الطول(*النص) مثل طبيعي);
+}
+
+// `*add` is sadd, uadd, fadd or padd, `^abs` abs or fabs.
+عرف تعليمة_بصنف_جسر(التعليمة: &نص, الصنف: &نص): نص {
+    إذا (يبدأ_بـ(التعليمة, &«*»)) { أرجع صل_نصين(الصنف, &بقية_نص_جسر(التعليمة, 1)); };
+    إذا (!يبدأ_بـ(التعليمة, &«^»)) { أرجع انسخ_نص(التعليمة); };
+    إذا (نصان_متساويان(الصنف, &«f»)) { أرجع صل_نصين(&«f», &بقية_نص_جسر(التعليمة, 1)); };
+    أرجع بقية_نص_جسر(التعليمة, 1);
+}
+
+// The C type of the scalar of form الشكل (RESULT and ARGUMENTS above).
+عرف نوع_مفرد_نيون_جسر(الشكل: &نص, الوصف: &وصف_نيون_جسر): نص {
+    ليكن الرتبة: طبيعي = (*الوصف).الرتبة;
+    ليكن بفاصلة: منطقي = نصان_متساويان(&(*الوصف).الصنف, &«f») && يحتوي_نصا(&«eso», الشكل);
+    إذا (بفاصلة && الرتبة == 1) { أرجع «__fp16»; };
+    إذا ((بفاصلة || نصان_متساويان(الشكل, &«F»)) && الرتبة == 2) { أرجع «float»; };
+    إذا ((بفاصلة || نصان_متساويان(الشكل, &«F»)) && الرتبة == 3) { أرجع «double»; };
+    إذا (نصان_متساويان(الشكل, &«H»)) { أرجع «__fp16»; };
+    إذا (نصان_متساويان(الشكل, &«x») || (الرتبة == 3 && يحتوي_نصا(&«esoIg», الشكل))) { أرجع «long long»; };
+    إذا (الرتبة == 2 && يحتوي_نصا(&«DdO», الشكل)) { أرجع «long long»; };
+    أرجع «int»;
+}
+
+// The statement of a row of تعليمات_نيون_جسر.
+عرف عبارة_نيون_جسر(
+    الناتج: &نص, المعطيات: &متجه نص, القالب: &نص, القيمة: &نص, الوصف_ك: &وصف_نيون_جسر, بستة_عشر: منطقي
+): نص {
+    ليكن الوصف: متغير وصف_نيون_جسر = {
+        الرتبة: (*الوصف_ك).الرتبة, الصنف: انسخ_نص(&(*الوصف_ك).الصنف), رباعي: (*الوصف_ك).رباعي
+    };
+    إذا (نصان_متساويان(الناتج, &«Q»)) { الوصف.رباعي := بستة_عشر; };
+    ليكن بلا_ناتج: منطقي = نصان_متساويان(الناتج, &«-»);
+    ليكن متجهي: منطقي = يحتوي_نصا(&«TQvV», الناتج);
+    ليكن النوع: متغير نص = نوع_مفرد_نيون_جسر(الناتج, &الوصف);
+    إذا (متجهي) {
+        النوع := «signed char __attribute__((__vector_size__(8)))»;
+        إذا (نصان_متساويان(الناتج, &«V») || (الوصف.رباعي && !نصان_متساويان(الناتج, &«v»))) {
+            النوع := «signed char __attribute__((__vector_size__(16)))»;
+        };
+    };
+    // A half-precision value travels as its bits.
+    ليكن نصفي: منطقي = نصان_متساويان(&النوع, &«__fp16»);
+    إذا (نصفي) { النوع := «int»; };
+    ليكن الأجزاء: متغير متجه نص = [«({ »];
+    ليكن الإزاحة: متغير طبيعي = 1;
+    إذا (!بلا_ناتج) {
+        ألحق(الأجزاء, النوع);
+        ألحق(الأجزاء, « __jisr_r; »);
+        الإزاحة := 0;
+    };
+    ليكن بذاكرة: منطقي = يحتوي_نصا(&صل_النصوص(المعطيات, &«»), &«r»);
+    ألحق(الأجزاء, «__asm__»);
+    إذا (بلا_ناتج) { ألحق(الأجزاء, « __volatile__»); };
+    ألحق(الأجزاء, «("»);
+    ألحق(الأجزاء, افرد_نيون_جسر(القالب, القيمة, &الوصف, الإزاحة));
+    ألحق(الأجزاء, «" : »);
+    إذا (نصان_متساويان(الناتج, &«r») || نصان_متساويان(الناتج, &«x»)) { ألحق(الأجزاء, «"=r"(__jisr_r)»); }
+    وإلا إذا (!بلا_ناتج) { ألحق(الأجزاء, «"=w"(__jisr_r)»); };
+    ألحق(الأجزاء, « : »);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المعطيات) مثل طبيعي)) {
+        إذا (ف > 0) { ألحق(الأجزاء, «, »); };
+        ألحق(الأجزاء, معطى_نيون_جسر(&(*المعطيات)[ف], ف + 1, &الوصف));
+        ف := ف + 1;
+    }
+    إذا (بذاكرة) { ألحق(الأجزاء, « : "memory"»); };
+    إذا (يحتوي_نصا(القالب, &«$&»)) { ألحق(الأجزاء, «, "v0", "v1", "v2", "v3"»); };
+    ألحق(الأجزاء, «); »);
+    إذا (بلا_ناتج) { ألحق(الأجزاء, «(void)0; })»); }
+    وإلا إذا (نصفي) { ألحق(الأجزاء, «__builtin_bit_cast(__fp16, (unsigned short)__jisr_r); })»); }
+    وإلا { ألحق(الأجزاء, «__jisr_r; })»); };
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}
+
+عرف معطى_نيون_جسر(الشكل: &نص, الرقم: طبيعي, الوصف: &وصف_نيون_جسر): نص {
+    ليكن الحجة: نص = صل_ثلاثة_نصوص(&«(_», &طبيعي_إلى_نص(الرقم), &«)»);
+    إذا (نصان_متساويان(الشكل, &«w»)) { أرجع صل_نصين(&«"w"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«l»)) {
+        // The number of a register that 16-bit lanes are taken from has four
+        // bits.
+        إذا ((*الوصف).الرتبة == 1) { أرجع صل_نصين(&«"x"», &الحجة); };
+        أرجع صل_نصين(&«"w"», &الحجة);
+    };
+    إذا (نصان_متساويان(الشكل, &«0»)) { أرجع صل_نصين(&«"0"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«r»)) { أرجع صل_نصين(&«"r"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«i»)) { أرجع صل_نصين(&«"i"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«b»)) {
+        ليكن الحجم: نص = طبيعي_إلى_نص(8 / حارات_جسر((*الوصف).الرتبة, 8));
+        ليكن المضروب: متجه نص = [«"i"(», الحجة, « * », الحجم, «)»];
+        أرجع صل_النصوص(&المضروب, &«»);
+    };
+    ليكن القيد: متغير نص = «"w"(»;
+    إذا (نصان_متساويان(الشكل, &«o») || نصان_متساويان(الشكل, &«O»)) { القيد := «"0"(»; };
+    إذا (نصان_متساويان(الشكل, &«g»)) { القيد := «"r"(»; };
+    ليكن النوع: نص = نوع_مفرد_نيون_جسر(الشكل, الوصف);
+    إذا (نصان_متساويان(&النوع, &«__fp16»)) {
+        ليكن البتات: متجه نص = [القيد, «(int)__builtin_bit_cast(unsigned short, », الحجة, «))»];
+        أرجع صل_النصوص(&البتات, &«»);
+    };
+    ليكن الأجزاء: متجه نص = [القيد, «(», النوع, «)», الحجة, «)»];
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}
+
+// Rows of the ACLE's builtins (`__builtin_arm_crc32b`): the names, as in
+// تعليمات_نيون_جسر, and the expression.
+عرف تعابير_ذراع_جسر(): متجه نص {
+    ليكن الصفوف: متجه نص = [
+        «crc32b=crc32b,w crc32h=crc32h,w crc32w=crc32w,w crc32d=crc32x,x crc32cb=crc32cb,w crc32ch=crc32ch,w crc32cw=crc32cw,w crc32cd=crc32cx,x»,
+        «({ unsigned int __jisr_r; __asm__("~ %w0, %w1, %@2" : "=r"(__jisr_r) : "r"(_1), "r"(_2)); __jisr_r; })»,
+        «rbit=rbit clz=clz cls=cls», «({ unsigned int __jisr_r; __asm__("~ %w0, %w1" : "=r"(__jisr_r) : "r"((unsigned int)(_1))); __jisr_r; })»,
+        «rbit64=rbit», «({ unsigned long __jisr_r; __asm__("~ %x0, %x1" : "=r"(__jisr_r) : "r"((unsigned long)(_1))); __jisr_r; })»,
+        «clz64=clz cls64=cls», «({ unsigned long __jisr_r; __asm__("~ %x0, %x1" : "=r"(__jisr_r) : "r"((unsigned long)(_1))); (unsigned int)__jisr_r; })»,
+        «nop=nop yield=yield wfe=wfe wfi=wfi sev=sev sevl=sevl clrex=clrex», «({ __asm__ __volatile__("~" : : : "memory"); (void)0; })»,
+        «hint=hint dmb=dmb dsb=dsb isb=isb», «({ __asm__ __volatile__("~ #%0" : : "i"(_1) : "memory"); (void)0; })»,
+        // Address, write, cache level, streaming, data.
+        «prefetch», «({ __asm__ __volatile__("prfm #%0, [%1]" : : "i"((!(_5) << 3) | ((_2) << 4) | ((_3) << 1) | (_4)), "r"(_1)); (void)0; })»,
+        «rsr=mrs rsr64=mrs rsrp=mrs», «({ unsigned long __jisr_r; __asm__ __volatile__("~ %x0, " _1 : "=r"(__jisr_r)); __jisr_r; })»,
+        «wsr wsr64», «({ __asm__ __volatile__("msr " _1 ", %x0" : : "r"((unsigned long)(_2)) : "memory"); (void)0; })»,
+        «wsrp», «({ __asm__ __volatile__("msr " _1 ", %x0" : : "r"(_2) : "memory"); (void)0; })»,
+        «jcvt», «({ int __jisr_r; __asm__("fjcvtzs %w0, %d1" : "=r"(__jisr_r) : "w"((double)(_1)) : "cc"); __jisr_r; })»,
+        «rint32x=frint32x rint32z=frint32z rint64x=frint64x rint64z=frint64z», «({ double __jisr_r; __asm__("~ %d0, %d1" : "=w"(__jisr_r) : "w"((double)(_1))); __jisr_r; })»,
+        «rint32xf=frint32x rint32zf=frint32z rint64xf=frint64x rint64zf=frint64z», «({ float __jisr_r; __asm__("~ %s0, %s1" : "=w"(__jisr_r) : "w"((float)(_1))); __jisr_r; })»,
+        «rndr=rndr rndrrs=rndrrs», «({ unsigned long __jisr_r; int __jisr_f; __asm__ __volatile__("mrs %x0, ~\n\tcset %w1, eq" : "=r"(__jisr_r), "=r"(__jisr_f) : : "cc"); *(_1) = __jisr_r; __jisr_f; })»,
+        // Exclusive accesses, by the size of what the address points to.
+        «ldrex=ldxr ldaex=ldaxr», «({ union { __typeof__(*(_1)) __jisr_v; unsigned long long __jisr_r; } __jisr_u; __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 1, ({ __asm__ __volatile__("~b %w0, [%1]" : "=r"(__jisr_u.__jisr_r) : "r"(_1) : "memory"); 0; }), __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 2, ({ __asm__ __volatile__("~h %w0, [%1]" : "=r"(__jisr_u.__jisr_r) : "r"(_1) : "memory"); 0; }), __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 4, ({ __asm__ __volatile__("~ %w0, [%1]" : "=r"(__jisr_u.__jisr_r) : "r"(_1) : "memory"); 0; }), ({ __asm__ __volatile__("~ %x0, [%1]" : "=r"(__jisr_u.__jisr_r) : "r"(_1) : "memory"); 0; })))); __jisr_u.__jisr_v; })»,
+        «strex=stxr stlex=stlxr», «({ union { __typeof__(*(_2)) __jisr_v; unsigned long long __jisr_r; } __jisr_u = { .__jisr_r = 0 }; int __jisr_f; __jisr_u.__jisr_v = (_1); __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 1, ({ __asm__ __volatile__("~b %w0, %w2, [%1]" : "=&r"(__jisr_f) : "r"(_2), "r"(__jisr_u.__jisr_r) : "memory"); 0; }), __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 2, ({ __asm__ __volatile__("~h %w0, %w2, [%1]" : "=&r"(__jisr_f) : "r"(_2), "r"(__jisr_u.__jisr_r) : "memory"); 0; }), __builtin_choose_expr(sizeof(__jisr_u.__jisr_v) == 4, ({ __asm__ __volatile__("~ %w0, %w2, [%1]" : "=&r"(__jisr_f) : "r"(_2), "r"(__jisr_u.__jisr_r) : "memory"); 0; }), ({ __asm__ __volatile__("~ %w0, %x2, [%1]" : "=&r"(__jisr_f) : "r"(_2), "r"(__jisr_u.__jisr_r) : "memory"); 0; })))); __jisr_f; })»,
+        // Memory tags.
+        «irg=irg», «({ void *__jisr_r; __asm__("irg %0, %1, %2" : "=r"(__jisr_r) : "r"(_1), "r"((unsigned long)(_2))); (__typeof__(_1))__jisr_r; })»,
+        «addg», «({ void *__jisr_r; __asm__("addg %0, %1, #0, #%2" : "=r"(__jisr_r) : "r"(_1), "i"(_2)); (__typeof__(_1))__jisr_r; })»,
+        «gmi», «({ unsigned long __jisr_r; __asm__("gmi %0, %1, %2" : "=r"(__jisr_r) : "r"(_1), "r"((unsigned long)(_2))); __jisr_r; })»,
+        «ldg», «({ void *__jisr_r = (void *)(_1); __asm__("ldg %0, [%1]" : "+r"(__jisr_r) : "r"(_1) : "memory"); (__typeof__(_1))__jisr_r; })»,
+        «stg», «({ __asm__ __volatile__("stg %0, [%0]" : : "r"(_1) : "memory"); (void)0; })»,
+        «subp», «({ long __jisr_r; __asm__("subp %0, %1, %2" : "=r"(__jisr_r) : "r"(_1), "r"(_2)); __jisr_r; })»
+    ];
+    أرجع الصفوف;
+}
+
+// The expression of `__builtin_arm_الاسم`, "" for an unknown one.
+عام عرف تعبير_ذراع_جسر(الاسم: &نص): نص {
+    ليكن الصفوف: متجه نص = تعابير_ذراع_جسر();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الصفوف) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&الصفوف[ف], الاسم) مع
+        | اختياري.موجود(القيمة) -> {
+            ليكن الجزآن: متجه نص = قسم_النص(&القيمة, &«,»);
+            ليكن بالأول: نص = استبدل_في_النص(&الصفوف[ف + 1], &«~», &الجزآن[0]);
+            إذا ((الطول(الجزآن) مثل طبيعي) == 1) { أرجع بالأول; };
+            أرجع استبدل_في_النص(&بالأول, &«@», &الجزآن[1]);
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}

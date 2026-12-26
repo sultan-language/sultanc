@@ -4,7 +4,13 @@
 استورد المكتبة.نصوص.مقارنة;
 @@تكوين(نظام_تشغيل_الهدف = «windows»)
 استورد المكتبة.ترميز.يوتيف16;
+استورد sultanc_jisr.units.system_headers;
+استورد sultanc_link.elf.c_library_stub;
+استورد sultanc_span.source_map.library_directory;
+استورد sultanc_target.spec.c_library;
 استورد sultanc_target.spec.target_model;
+استورد sultanc_target.spec.target_registry;
+استورد المكتبة.ملفات.قراءة_ملف;
 
 // cc-style library search for -l <name>. For each -L directory, then the
 // target's standard library directories, the candidate file names of the
@@ -48,10 +54,26 @@
     أرجع الناتج;
 }
 
-// Standard directories, most specific first (Debian multiarch, then the
+// Whether the host is the target, so that its own library directories hold
+// libraries for it. Another target's are never looked for there: a file of
+// the right name would be the host's (Zig, std/zig/LibCDirs.zig detect and
+// src/main.zig: native directories only for the native system).
+عرف هدف_هو_المضيف(الهدف: &واصف_هدف): منطقي {
+    طابق حل_هدف_المضيف_المسجل() مع
+    | نتيجة_حل_هدف.محلول(المضيف) -> {
+        أرجع المضيف.المعمارية.الهوية == (*الهدف).المعمارية.الهوية
+            && المضيف.المنصة.المنصة == (*الهدف).المنصة.المنصة;
+    }
+    | نتيجة_حل_هدف.غير_مسجل -> { أرجع خطأ; };
+}
+
+// Standard directories, most specific first: an installed C library's of its
+// own, else, for the host, its system's (Debian multiarch, then the
 // lib64 and plain layouts used by other distributions and the BSDs).
 عرف أدلة_مكتبات_افتراضية_للهدف(الهدف: &واصف_هدف): متجه نص {
-    ليكن الناتج: متغير متجه نص = [];
+    ليكن الناتج: متغير متجه نص = أدلة_مكتبات_مثبتة_جسر(الهدف);
+    إذا ((الطول(الناتج) مثل طبيعي) > 0) { أرجع الناتج; };
+    إذا (!هدف_هو_المضيف(الهدف)) { أرجع الناتج; };
     طابق (*الهدف).المنصة.المنصة مع
     | هوية_منصة.ماك_أو_إس -> {
         ألحق(الناتج, «/usr/lib»);
@@ -104,7 +126,65 @@
         }
         د := د + 1;
     }
-    أرجع اختياري.لا_شيء();
+    أرجع مسار_مكتبة_سي_مشحونة(الاسم, الهدف);
+}
+
+// The folder of the C library shipped for the target, <library>/libc/<system>.
+عرف دليل_مكتبة_سي_مشحونة(المكتبة: &مكتبة_سي_مشحونة): نص {
+    ليكن دليل_المكتبة: نص = حدد_دليل_المكتبة_القياسية();
+    ليكن المجلد: نص = مجلد_مكتبة_سي_مشحونة(المكتبة);
+    ليكن داخلها: نص = ضم_ثلاثة_بحث(«libc/», &المجلد, «»);
+    أرجع صل_المسار(&دليل_المكتبة, &داخلها);
+}
+
+// The path a part of the shipped C library is linked by, where its stub
+// would lie: <library>/libc/glibc/libc.so.6. The file is made when it is
+// linked (بايتات_مكتبة_سي_مشحونة), from the abilists beside it.
+// macOS's is a stub file as it is: <library>/libc/darwin/libSystem.tbd
+// (Zig, src/link/MachO.zig resolveLibSystem).
+عرف مسار_مكتبة_سي_مشحونة(الاسم: &نص, الهدف: &واصف_هدف): اختياري نص {
+    إذا ((*الهدف).المنصة.المنصة == هوية_منصة.ماك_أو_إس()) {
+        إذا (!جزء_مكتبة_سي_داروين(الاسم)) { أرجع اختياري.لا_شيء(); };
+        ليكن المكتبات: نص = حدد_دليل_المكتبة_القياسية();
+        ليكن البديل: نص = صل_المسار(&المكتبات, &«libc/darwin/libSystem.tbd»);
+        إذا (!ملف_مستعمل_موجود(&البديل)) { أرجع اختياري.لا_شيء(); };
+        أرجع اختياري.موجود(البديل);
+    };
+    طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(المكتبة) -> {
+        طابق جزء_مكتبة_سي_مشحونة(&المكتبة, الاسم) مع
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+        | اختياري.موجود(الجزء) -> {
+            ليكن الدليل: نص = دليل_مكتبة_سي_مشحونة(&المكتبة);
+            ليكن القائمة: نص = صل_المسار(&الدليل, &«abilists»);
+            إذا (!ملف_مستعمل_موجود(&القائمة)) { أرجع اختياري.لا_شيء(); };
+            ليكن الملف: نص = اسم_ملف_مكتبة_سي_مشحونة(&المكتبة, &الجزء);
+            أرجع اختياري.موجود(صل_المسار(&الدليل, &الملف));
+        };
+    };
+}
+
+// The bytes of a part of the shipped C library named by its path; none for
+// any other path.
+عام عرف بايتات_مكتبة_سي_مشحونة(المسار: &نص, الهدف: &واصف_هدف): اختياري متجه ط8 {
+    طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(المكتبة) -> {
+        ليكن الدليل: نص = دليل_مكتبة_سي_مشحونة(&المكتبة);
+        ليكن أجزاؤها: متجه نص = أجزاء_قائمة_مكتبة_سي(&المكتبة);
+        لكل الجزء في &أجزاؤها {
+            ليكن الملف: نص = اسم_ملف_مكتبة_سي_مشحونة(&المكتبة, الجزء);
+            ليكن مساره: نص = صل_المسار(&الدليل, &الملف);
+            إذا (نصان_متساويان(&مساره, المسار)) {
+                ليكن القائمة: نص = صل_المسار(&الدليل, &«abilists»);
+                طابق اقرأ_بايتات_ملف(&القائمة) مع
+                | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); }
+                | نتيجة.نجح(البايتات) -> { أرجع بديل_مكتبة_سي_إلف(الهدف, الجزء, &البايتات); };
+            };
+        }
+        أرجع اختياري.لا_شيء();
+    };
 }
 
 // The DLL a Windows program loads for -l <name> at run time: <name>.dll in
@@ -156,46 +236,54 @@
     | _ -> { أرجع خطأ; };
 }
 
-// The libraries beside libc that make up the target's C library, as cc and
-// the C library's own documentation have them: the math, threads, dynamic
-// loading, realtime and utility functions of the C standard and POSIX. A
-// program that compiles C is linked with those it uses. glibc 2.34 and later
-// hold all but the math library in libc and leave empty archives behind.
+// The libraries that make up the target's C library, in the order a link
+// takes them: the parts of the shipped one (Zig, src/libs/glibc.zig and
+// freebsd.zig `libs`), or for this system's own the usual order of its C
+// compilers (Zig, src/target.zig libcFullLinkFlags).
 عرف أجزاء_مكتبة_سي(الهدف: &واصف_هدف): متجه نص {
+    ليكن الجذر: نص = جذر_مكتبة_سي_جسر();
+    إذا (!هدف_هو_المضيف(الهدف) && (الطول(الجذر) مثل طبيعي) == 0) {
+        طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
+        | اختياري.موجود(المكتبة) -> { أرجع أجزاء_قائمة_مكتبة_سي(&المكتبة); }
+        | اختياري.لا_شيء -> { };
+    };
     طابق (*الهدف).المنصة.المنصة مع
-    | هوية_منصة.لينكس -> { أرجع [«m», «pthread», «dl», «rt», «util»]; }
-    | هوية_منصة.فري_بي_إس_دي -> { أرجع [«m», «pthread», «util»]; }
-    | هوية_منصة.أندرويد -> { أرجع [«m», «dl»]; }
+    | هوية_منصة.لينكس -> { أرجع [«m», «pthread», «c», «dl», «rt», «util»]; }
+    | هوية_منصة.فري_بي_إس_دي -> { أرجع [«m», «pthread», «c», «util»]; }
+    | هوية_منصة.أندرويد -> { أرجع [«m», «c», «dl»]; }
     | _ -> {
         ليكن بلا_أجزاء: متجه نص = [];
         أرجع بلا_أجزاء;
     };
 }
 
-// The files of those libraries, found as -l finds a name; one that no
-// directory provides is left out, and one the link names already
-// (المدخلات) keeps its place there.
-عام عرف حل_أجزاء_مكتبة_سي(
-    المدخلات: &متجه نص, الأدلة: &متجه نص, الهدف: &واصف_هدف
+// Takes the C library's own files out of the link's inputs, which may name
+// some of them (-l c, -l m), and answers all of them in their order, found as
+// -l finds a name, to be linked after every other input and as needed (Zig,
+// src/link/Lld.zig "libc dep"; std/zig/target.zig isLibCLibName).
+عام عرف افصل_مكتبة_سي(
+    المدخلات: &متغير متجه نص, الأدلة: &متجه نص, الهدف: &واصف_هدف
 ): متجه نص {
     ليكن الأسماء: متجه نص = أجزاء_مكتبة_سي(الهدف);
-    ليكن الناتج: متغير متجه نص = [];
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
-        طابق ابحث_عن_مكتبة(&الأسماء[ف], الأدلة, الهدف) مع
+    ليكن الأجزاء: متغير متجه نص = [];
+    لكل الاسم في &الأسماء {
+        طابق ابحث_عن_مكتبة(الاسم, الأدلة, الهدف) مع
         | اختياري.موجود(المسار) -> {
-            ليكن مذكور: متغير منطقي = خطأ;
-            ليكن م: متغير طبيعي = 0;
-            طالما (م < (الطول(*المدخلات) مثل طبيعي)) {
-                إذا (نصان_متساويان(&(*المدخلات)[م], &المسار)) { مذكور := صواب; };
-                م := م + 1;
-            }
-            إذا (!مذكور) { ألحق(الناتج, المسار); };
+            إذا (!مسار_في_قائمة(&الأجزاء, &المسار)) { ألحق(الأجزاء, المسار); };
         }
         | اختياري.لا_شيء -> { };
-        ف := ف + 1;
     }
-    أرجع الناتج;
+    ليكن الباقية: متغير متجه نص = [];
+    لكل المدخل في &(*المدخلات) {
+        إذا (!مسار_في_قائمة(&الأجزاء, المدخل)) { ألحق(الباقية, انسخ_نص(المدخل)); };
+    }
+    *المدخلات := الباقية;
+    أرجع الأجزاء;
+}
+
+عرف مسار_في_قائمة(القائمة: &متجه نص, المسار: &نص): منطقي {
+    لكل الواحد في &(*القائمة) { إذا (نصان_متساويان(الواحد, المسار)) { أرجع صواب; }; }
+    أرجع خطأ;
 }
 
 // Resolves every -l name to a file, in command-line order, appending each

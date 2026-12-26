@@ -3,7 +3,7 @@
 // تشخيص: SULTANC-TRACK-CALLER-EXPLICIT-LOCATION
 // نظير: tests/ar/language/track_caller/reject_explicit_location.sn
 // A @@track_caller function's location is the call's own: passing it is
-// rejected at the extra argument (docs/en/reference/testing.md).
+// rejected at the extra argument (docs/en/book/ch11-01-writing-tests.md).
 import std.debug.assert;
 import std.debug.location;
 

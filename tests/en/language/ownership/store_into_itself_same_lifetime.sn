@@ -1,0 +1,29 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/store_into_itself_same_lifetime.sn
+// `&'a mutable Self` says that the call's borrow lives as long as what `v`
+// refers to, so it may be stored there. A view of what a view refers to may
+// always be.
+struct view<'a> { at: &'a string, own: string }
+
+impl<'a> view<'a> {
+    def set(self: &'a mutable Self): unit { self.at := &self.own; }
+}
+
+struct cursor<'a> { rest: [] int }
+
+def first(c: &mutable cursor): int {
+    let n: int = c.rest[0];
+    c.rest := c.rest[1..];
+    return n;
+}
+
+def main(): int {
+    let text: string = "1";
+    let v: mutable view = { at: &text, own: "2" };
+    v.set();
+    let items: vector int = [40, 2];
+    let c: mutable cursor = { rest: items[..] };
+    let a: int = first(&mutable c);
+    return a + first(&mutable c);
+}

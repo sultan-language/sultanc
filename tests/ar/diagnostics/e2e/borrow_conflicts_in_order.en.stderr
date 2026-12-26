@@ -49,16 +49,16 @@ error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed val
     |                  ^^^^^^ borrow later used here
     |
 
-error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed mutably, so it cannot be used or borrowed again while that borrow is live.
-  --> tests/ar/diagnostics/e2e/borrow_conflicts_in_order.sn:36:29..36:36
+error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
+  --> tests/ar/diagnostics/e2e/borrow_conflicts_in_order.sn:36:14..36:27
     |
  36 |     أرجع زوج(&متغير القيمة, &القيمة);
-    |                             ^^^^^^^ borrowed again here
+    |              ^^^^^^^^^^^^^ borrowed again here
     |
-  ::: tests/ar/diagnostics/e2e/borrow_conflicts_in_order.sn:36:14..36:27
+  ::: tests/ar/diagnostics/e2e/borrow_conflicts_in_order.sn:36:29..36:36
     |
  36 |     أرجع زوج(&متغير القيمة, &القيمة);
-    |              ^^^^^^^^^^^^^ borrowed here
+    |                             ^^^^^^^ borrowed here
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.

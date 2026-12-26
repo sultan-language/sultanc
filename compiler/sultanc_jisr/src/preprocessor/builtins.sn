@@ -9,9 +9,11 @@
 استورد المكتبة.نصوص.مقارنة;
 استورد المكتبة.نصوص.بحث;
 استورد المكتبة.نصوص.مقطع;
+استورد sultanc_jisr.preprocessor.x86_builtins;
+استورد sultanc_jisr.preprocessor.arm64_builtins;
 
 // الاسم without البادئة, if it starts with it.
-عرف بعد_بادئة_جسر(الاسم: &نص, البادئة: نص): اختياري نص {
+عام عرف بعد_بادئة_جسر(الاسم: &نص, البادئة: نص): اختياري نص {
     إذا (!يبدأ_بـ(الاسم, &البادئة)) { أرجع اختياري.لا_شيء(); };
     ليكن طول_البادئة: طبيعي = الطول(البادئة) مثل طبيعي;
     أرجع مقطع_نص(الاسم, طول_البادئة, (الطول(*الاسم) مثل طبيعي) - طول_البادئة);
@@ -56,11 +58,36 @@
         «void *@(void *, __SIZE_TYPE__)», «realloc»,
         «void @(void *)», «free»,
         «void @(int)», «exit»,
-        «double @(double)», «sqrt cbrt floor ceil round trunc rint nearbyint sin cos tan asin acos atan sinh cosh tanh exp exp2 expm1 log log2 log10 log1p»,
-        «float @(float)», «sqrtf cbrtf floorf ceilf roundf truncf rintf nearbyintf sinf cosf tanf asinf acosf atanf sinhf coshf tanhf expf exp2f expm1f logf log2f log10f log1pf»,
-        «double @(double, double)», «pow fmod fmin fmax atan2 hypot»,
-        «float @(float, float)», «powf fmodf fminf fmaxf atan2f hypotf»,
+        «double @(double)», «sqrt cbrt floor ceil round roundeven trunc rint nearbyint sin cos tan asin acos atan sinh cosh tanh exp exp2 expm1 log log2 log10 log1p logb erf erfc tgamma lgamma»,
+        «float @(float)», «sqrtf cbrtf floorf ceilf roundf roundevenf truncf rintf nearbyintf sinf cosf tanf asinf acosf atanf sinhf coshf tanhf expf exp2f expm1f logf log2f log10f log1pf logbf erff erfcf tgammaf lgammaf»,
+        «double @(double, double)», «pow fmod fmin fmax atan2 hypot fdim remainder nextafter»,
+        «float @(float, float)», «powf fmodf fminf fmaxf atan2f hypotf fdimf remainderf nextafterf»,
+        «long double @(long double)», «sqrtl cbrtl floorl ceill roundl roundevenl truncl rintl nearbyintl sinl cosl tanl asinl acosl atanl sinhl coshl tanhl expl exp2l expm1l logl log2l log10l log1pl logbl erfl erfcl tgammal lgammal»,
+        «long double @(long double, long double)», «powl fmodl fminl fmaxl atan2l hypotl fdiml remainderl nextafterl»,
+        «long double @(long double, long double, long double)», «fmal»,
+        «long double @(long double, int)», «ldexpl scalbnl»,
+        «long double @(long double, int *)», «frexpl»,
+        «long double @(long double, long double *)», «modfl»,
+        «long @(long double)», «lrintl lroundl»,
+        «long long @(long double)», «llrintl llroundl»,
+        «int @(double)», «ilogb»,
+        «int @(float)», «ilogbf»,
+        «int @(long double)», «ilogbl»,
+        «int @(void *, const char *, ...)», «fprintf»,
+        «int @(const char *, void *)», «fputs»,
+        «int @(int, void *)», «fputc»,
+        «__SIZE_TYPE__ @(const void *, __SIZE_TYPE__, __SIZE_TYPE__, void *)», «fwrite»,
+        «void *@(__SIZE_TYPE__, __SIZE_TYPE__)», «aligned_alloc»,
+        «char *@(const char *, __SIZE_TYPE__)», «strndup»,
         «long @(double)», «lrint lround»,
+        «long long @(double)», «llrint llround»,
+        «long long @(float)», «llrintf llroundf»,
+        «double @(double, int)», «ldexp scalbn»,
+        «float @(float, int)», «ldexpf scalbnf»,
+        «double @(double, int *)», «frexp»,
+        «float @(float, int *)», «frexpf»,
+        «double @(double, double *)», «modf»,
+        «float @(float, float *)», «modff»,
         «long @(float)», «lrintf lroundf»,
         «double @(double, double, double)», «fma»,
         «float @(float, float, float)», «fmaf»
@@ -103,7 +130,8 @@
 }
 
 // The classification of a floating value, one function for each type
-// (`f`, none, `l`), which the generic builtin chooses from.
+// (`f`, none, `l`, `f16`, `bf16`, `f128`), which the generic builtin chooses
+// from. The formats: IEEE 754-2008 3.4; __bf16 is the upper half of a float.
 عرف تصنيف_عائم_جسر(الاسم: &نص): نص {
     ليكن التعابير: متجه نص = [
         «isnan», «return x != x;»,
@@ -112,6 +140,8 @@
         // An infinity or a NaN less itself is a NaN.
         «isfinite», «return x - x == 0;»,
         «isnormal», «if (x < 0) x = -x; return x >= @M && x < __builtin_inff();»,
+        // A NaN whose first fraction bit is clear (IEEE 754-2008 6.2.1).
+        «issignaling», «const unsigned char *p = (const unsigned char *)&x; return x != x && !(p[@Q] & @K);»,
         «signbit», «const unsigned char *p = (const unsigned char *)&x; return p[@B] >> 7;»
     ];
     ليكن ف: متغير طبيعي = 0;
@@ -121,16 +151,27 @@
             // of the 80-bit format, the last of the others.
             ليكن الأنواع: متجه نص = [
                 «f», «float», «__FLT_MIN__», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 3)»,
+                «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 1 : 2)», «0x40»,
                 «», «double», «__DBL_MIN__», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 7)»,
-                «l», «long double», «__LDBL_MIN__», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : __LDBL_MANT_DIG__ == 64 ? 9 : sizeof(x) - 1)»
+                «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 1 : 6)», «0x08»,
+                «l», «long double», «__LDBL_MIN__», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : __LDBL_MANT_DIG__ == 64 ? 9 : sizeof(x) - 1)»,
+                «(__LDBL_MANT_DIG__ == 64 ? 7 : __LDBL_MANT_DIG__ == 53 ? 6 : __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 2 : 13)»,
+                «(__LDBL_MANT_DIG__ == 64 ? 0x40 : __LDBL_MANT_DIG__ == 53 ? 0x08 : 0x80)»,
+                «f16», «_Float16», «0x1p-14f», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 1)»,
+                «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 1)», «0x02»,
+                «bf16», «__bf16», «0x1p-126f», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 1)»,
+                «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 1 : 0)», «0x40»,
+                «f128», «_Float128», «0x1p-16382q», «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 0 : 15)»,
+                «(__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__ ? 2 : 13)», «0x80»
             ];
             ليكن الناتج: متغير نص = «»;
             ليكن ن: متغير طبيعي = 0;
             طالما (ن < (الطول(الأنواع) مثل طبيعي)) {
                 ليكن الأجزاء: متجه نص = [الناتج, «static __inline__ int __jisr_», انسخ_نص(الاسم), «_», انسخ_نص(&الأنواع[ن]), «(», انسخ_نص(&الأنواع[ن + 1]), « x) { », انسخ_نص(&التعابير[ف + 1]), « } »];
                 ليكن بأنواع: نص = استبدل_في_النص(&صل_النصوص(&الأجزاء, &«»), &«@M», &الأنواع[ن + 2]);
-                الناتج := استبدل_في_النص(&بأنواع, &«@B», &الأنواع[ن + 3]);
-                ن := ن + 4;
+                ليكن بموضع: نص = استبدل_في_النص(&استبدل_في_النص(&بأنواع, &«@Q», &الأنواع[ن + 4]), &«@K», &الأنواع[ن + 5]);
+                الناتج := استبدل_في_النص(&بموضع, &«@B», &الأنواع[ن + 3]);
+                ن := ن + 6;
             }
             أرجع الناتج;
         };
@@ -142,14 +183,18 @@
 // The remaining builtins of fixed types, `@` for the name.
 عرف مدمج_ثابت_جسر(الاسم: &نص): نص {
     ليكن النصوص: متجه نص = [
-        «isunordered», «int @(long double x, long double y) { return x != x || y != y; }»,
-        «islessgreater», «int @(long double x, long double y) { return x < y || x > y; }»,
         // A quiet NaN, and the signaling one.
         «nanf», «float @(const char *s) { union { unsigned int u; float f; } v = { 0x7fc00000u }; return v.f; }»,
         «nan», «double @(const char *s) { union { unsigned long long u; double f; } v = { 0x7ff8000000000000ull }; return v.f; }»,
         «nanl», «long double @(const char *s) { return __builtin_nan(s); }»,
         «nansf», «float @(const char *s) { union { unsigned int u; float f; } v = { 0x7fa00000u }; return v.f; }»,
         «nans», «double @(const char *s) { union { unsigned long long u; double f; } v = { 0x7ff4000000000000ull }; return v.f; }»,
+        «nanf16», «_Float16 @(const char *s) { union { unsigned short u; _Float16 f; } v = { 0x7e00 }; return v.f; }»,
+        «inff16», «_Float16 @(void) { return (_Float16)__builtin_inff(); }»,
+        «huge_valf16», «_Float16 @(void) { return (_Float16)__builtin_inff(); }»,
+        «nansf16», «_Float16 @(const char *s) { union { unsigned short u; _Float16 f; } v = { 0x7d00 }; return v.f; }»,
+        // The bytes of the 80-bit format, of binary128 or of double.
+        «nansl», «long double @(const char *s) { union { unsigned long long u[2]; long double f; } v = { { 0 } }; if (__LDBL_MANT_DIG__ == 64) { v.u[0] = 0xa000000000000000ull; v.u[1] = 0x7fff; } else if (__LDBL_MANT_DIG__ == 53) v.u[0] = 0x7ff4000000000000ull; else v.u[__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__] = 0x7fff400000000000ull; return v.f; }»,
         «parity», «int @(unsigned int x) { return __builtin_popcount(x) & 1; }»,
         «parityl», «int @(unsigned long x) { return __builtin_popcountl(x) & 1; }»,
         «parityll», «int @(unsigned long long x) { return __builtin_popcountll(x) & 1; }»,
@@ -166,6 +211,26 @@
         «copysignf», «float @(float x, float y) { union { float f; unsigned int u; } v = { x }, w = { y }; v.u = (v.u & 0x7fffffffu) | (w.u & 0x80000000u); return v.f; }»,
         «copysign», «double @(double x, double y) { union { double f; unsigned long long u; } v = { x }, w = { y }; v.u = (v.u & 0x7fffffffffffffffull) | (w.u & 0x8000000000000000ull); return v.f; }»,
         «copysignl», «long double @(long double x, long double y) { return __builtin_signbit(x) == __builtin_signbit(y) ? x : -x; }»,
+        «clrsb», «int @(int x) { x ^= x >> (sizeof(x) * 8 - 1); return x ? __builtin_clz(x) - 1 : (int)sizeof(x) * 8 - 1; }»,
+        «clrsbl», «int @(long x) { x ^= x >> (sizeof(x) * 8 - 1); return x ? __builtin_clzl(x) - 1 : (int)sizeof(x) * 8 - 1; }»,
+        «clrsbll», «int @(long long x) { x ^= x >> (sizeof(x) * 8 - 1); return x ? __builtin_clzll(x) - 1 : (int)sizeof(x) * 8 - 1; }»,
+        «imaxabs», «__INTMAX_TYPE__ @(__INTMAX_TYPE__ x) { return x < 0 ? -x : x; }»,
+        «uabs», «unsigned int @(int x) { return x < 0 ? -(unsigned int)x : x; }»,
+        «ulabs», «unsigned long @(long x) { return x < 0 ? -(unsigned long)x : x; }»,
+        «umaxabs», «__UINTMAX_TYPE__ @(__INTMAX_TYPE__ x) { return x < 0 ? -(__UINTMAX_TYPE__)x : x; }»,
+        «ullabs», «unsigned long long @(long long x) { return x < 0 ? -(unsigned long long)x : x; }»,
+        «bcopy», «void @(const void *s, void *d, __SIZE_TYPE__ n) { __builtin_memmove(d, s, n); }»,
+        «bzero», «void @(void *d, __SIZE_TYPE__ n) { __builtin_memset(d, 0, n); }»,
+        // The parts of a complex number (C17 7.3.9).
+        «crealf», «float @(float _Complex z) { return __real__ z; }»,
+        «creal», «double @(double _Complex z) { return __real__ z; }»,
+        «creall», «long double @(long double _Complex z) { return __real__ z; }»,
+        «cimagf», «float @(float _Complex z) { return __imag__ z; }»,
+        «cimag», «double @(double _Complex z) { return __imag__ z; }»,
+        «cimagl», «long double @(long double _Complex z) { return __imag__ z; }»,
+        «conjf», «float _Complex @(float _Complex z) { return ~z; }»,
+        «conj», «double _Complex @(double _Complex z) { return ~z; }»,
+        «conjl», «long double _Complex @(long double _Complex z) { return ~z; }»,
         «isnanf», «int @(float x) { return __builtin_isnan(x); }»,
         «isnanl», «int @(long double x) { return __builtin_isnan(x); }»,
         «isinff», «int @(float x) { return __builtin_isinf(x); }»,
@@ -184,9 +249,177 @@
     أرجع «»;
 }
 
+// `__builtin_cpu_supports("avx2")` on x86-64, for the features whose
+// instructions the processor headers have: the processor's cpuid bits, and for
+// AVX and AVX-512 the registers the system saves (llvmorg-22.1.8,
+// compiler-rt/lib/builtins/cpu_model/x86.c, getAvailableFeatures). The bits are
+// in `r`: leaf 1 ecx, edx; leaf 7 ebx, ecx; leaf 0x80000001 ecx.
+عرف ميزات_المعالج_جسر(): نص {
+    أرجع «#if defined(__x86_64__) && !defined(__jisr_cpu_features)
+#define __jisr_cpu_features 1
+static __inline__ int __builtin_cpu_init(void) { return 0; }
+static __inline__ int __builtin_cpu_supports(const char *n) {
+  static const struct { const char *name; unsigned char word, bit, state; } t[] = {
+    {"cmov",1,15,0}, {"mmx",1,23,0}, {"sse",1,25,0}, {"sse2",1,26,0}, {"sse3",0,0,0}, {"pclmul",0,1,0}, {"ssse3",0,9,0},
+    {"fma",0,12,6}, {"cmpxchg16b",0,13,0}, {"sse4.1",0,19,0}, {"sse4.2",0,20,0}, {"movbe",0,22,0}, {"popcnt",0,23,0},
+    {"aes",0,25,0}, {"avx",0,28,6}, {"f16c",0,29,6}, {"rdrnd",0,30,0}, {"fsgsbase",2,0,0}, {"bmi",2,3,0}, {"avx2",2,5,6},
+    {"bmi2",2,8,0}, {"avx512f",2,16,0xe6}, {"avx512dq",2,17,0xe6}, {"rdseed",2,18,0}, {"adx",2,19,0},
+    {"avx512ifma",2,21,0xe6}, {"clflushopt",2,23,0}, {"clwb",2,24,0}, {"avx512cd",2,28,0xe6}, {"sha",2,29,0},
+    {"avx512bw",2,30,0xe6}, {"avx512vl",2,31,0xe6}, {"avx512vbmi",3,1,0xe6}, {"avx512vbmi2",3,6,0xe6}, {"gfni",3,8,0},
+    {"vaes",3,9,6}, {"vpclmulqdq",3,10,6}, {"avx512vnni",3,11,0xe6}, {"avx512bitalg",3,12,0xe6},
+    {"avx512vpopcntdq",3,14,0xe6}, {"rdpid",3,22,0}, {"lahf_lm",4,0,0}, {"lzcnt",4,5,0}, {"sse4a",4,6,0},
+    {"prfchw",4,8,0}, {"xop",4,11,6}, {"fma4",4,16,6}, {"tbm",4,21,0} };
+  static const char *const levels[] = {
+    "x86-64", "cmov", "mmx", "sse", "sse2", 0,
+    "x86-64-v2", "x86-64", "cmpxchg16b", "lahf_lm", "popcnt", "sse3", "sse4.1", "sse4.2", "ssse3", 0,
+    "x86-64-v3", "x86-64-v2", "avx", "avx2", "bmi", "bmi2", "f16c", "fma", "lzcnt", "movbe", 0,
+    "x86-64-v4", "x86-64-v3", "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl", 0 };
+  static unsigned int r[7];
+  unsigned int a, b, c, d, i;
+  if (!r[6]) {
+    __asm__ __volatile__("cpuid" : "=a"(i), "=b"(b), "=c"(c), "=d"(d) : "0"(0), "2"(0));
+    __asm__ __volatile__("cpuid" : "=a"(a), "=b"(b), "=c"(r[0]), "=d"(r[1]) : "0"(1), "2"(0));
+    if (i >= 7) __asm__ __volatile__("cpuid" : "=a"(a), "=b"(r[2]), "=c"(r[3]), "=d"(d) : "0"(7), "2"(0));
+    __asm__ __volatile__("cpuid" : "=a"(i), "=b"(b), "=c"(c), "=d"(d) : "0"(0x80000000u), "2"(0));
+    if (i >= 0x80000001u) __asm__ __volatile__("cpuid" : "=a"(a), "=b"(b), "=c"(r[4]), "=d"(d) : "0"(0x80000001u), "2"(0));
+    if (r[0] >> 27 & 1) __asm__ __volatile__("xgetbv" : "=a"(r[5]), "=d"(d) : "c"(0));
+    r[6] = 1;
+  }
+  for (i = 0; i < sizeof(t) / sizeof(t[0]); i++)
+    if (!__builtin_strcmp(n, t[i].name)) return (r[t[i].word] >> t[i].bit & 1) && (r[5] & t[i].state) == t[i].state;
+  for (i = 0; i < sizeof(levels) / sizeof(levels[0]); i++) {
+    if (!__builtin_strcmp(n, levels[i])) {
+      while (levels[++i]) if (!__builtin_cpu_supports(levels[i])) return 0;
+      return 1;
+    }
+    while (levels[i]) i++;
+  }
+  return 0;
+}
+#endif
+»;
+}
+
+// The functions of a __builtin_elementwise operation of the integers, one for
+// each width, signed (`s8`) and unsigned (`u8`).
+عرف عملية_صحيحة_جسر(العملية: &نص): نص {
+    ليكن الأجزاء: متغير متجه نص = [];
+    ليكن الأنواع: متجه نص = [«8», «char», «16», «short», «32», «int», «64», «long long»];
+    ليكن الجسم: متغير نص = «{ @T r; return __builtin_add_overflow(x, y, &r) ? @O : r; }»;
+    ليكن الثاني: متغير نص = «, @T y»;
+    ليكن طفح_الطبيعي: متغير نص = «(@T)-1»;
+    إذا (نصان_متساويان(العملية, &«sub_sat»)) {
+        الجسم := «{ @T r; return __builtin_sub_overflow(x, y, &r) ? @O : r; }»;
+        طفح_الطبيعي := «0»;
+    };
+    إذا (نصان_متساويان(العملية, &«popcount»)) {
+        الجسم := «{ return (@T)__builtin_popcountll((unsigned @U)x); }»;
+        الثاني := «»;
+    };
+    إذا (نصان_متساويان(العملية, &«bitreverse»)) {
+        الجسم := «{ unsigned @U v = (unsigned @U)x, r = 0; int i; for (i = 0; i < @B; i++) { r = (unsigned @U)(r << 1 | (v & 1)); v = (unsigned @U)(v >> 1); } return (@T)r; }»;
+        الثاني := «»;
+    };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < 8) {
+        ليكن زوج: طبيعي = ف / 2 * 2;
+        ليكن بإشارة: منطقي = ف % 2 == 0;
+        ليكن الحرف: متغير نص = «u»;
+        ليكن الإشارة: متغير نص = «unsigned @U»;
+        ليكن الطفح: متغير نص = انسخ_نص(&طفح_الطبيعي);
+        إذا (بإشارة) {
+            الحرف := «s»;
+            الإشارة := «signed @U»;
+            // The end the first operand's sign is on.
+            الطفح := «(@T)((unsigned @U)~(unsigned @U)0 >> 1) ^ (x < 0 ? (@T)-1 : (@T)0)»;
+        };
+        ليكن القطع: متجه نص = [
+            «static __inline__ @T __jisr_elementwise_», انسخ_نص(العملية), «_», الحرف, «@B(@T x», انسخ_نص(&الثاني), «) »,
+            انسخ_نص(&الجسم), "\n"
+        ];
+        ليكن بالطفح: نص = استبدل_في_النص(&صل_النصوص(&القطع, &«»), &«@O», &الطفح);
+        ليكن بالنوع: نص = استبدل_في_النص(&بالطفح, &«@T», &الإشارة);
+        ليكن بالعرض: نص = استبدل_في_النص(&بالنوع, &«@B», &الأنواع[زوج]);
+        ألحق(الأجزاء, استبدل_في_النص(&بالعرض, &«@U», &الأنواع[زوج + 1]));
+        ف := ف + 1;
+    }
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}
+
+// The functions of __builtin_elementwise_العملية for float and double, which
+// body.sn calls lane by lane; "" for an integer operation.
+عرف عملية_بنوعين_جسر(العملية: &نص): نص {
+    ليكن القوالب: متجه نص = [
+        « maximum », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y) { return x != x || y != y ? x + y : x == y ? (__builtin_signbit(x) ? y : x) : x > y ? x : y; }»,
+        « minimum », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y) { return x != x || y != y ? x + y : x == y ? (__builtin_signbit(x) ? x : y) : x < y ? x : y; }»,
+        « canonicalize », «static __inline__ @T __jisr_elementwise_@N@S(@T x) { return x * (@T)1; }»,
+        « abs », «static __inline__ @T __jisr_elementwise_@N@S(@T x) { return __builtin_fabs@S(x); }»,
+        « max », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y) { return __builtin_fmax@S(x, y); }»,
+        « min », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y) { return __builtin_fmin@S(x, y); }»,
+        « copysign pow fmod atan2 », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y) { return __builtin_@N@S(x, y); }»,
+        « fma », «static __inline__ @T __jisr_elementwise_@N@S(@T x, @T y, @T z) { return __builtin_@N@S(x, y, z); }»,
+        « ceil floor rint nearbyint round roundeven trunc sin cos tan asin acos atan sinh cosh tanh exp exp2 log log2 log10 »,
+        «static __inline__ @T __jisr_elementwise_@N@S(@T x) { return __builtin_@N@S(x); }»
+    ];
+    إذا (يحتوي_نصا(&« add_sat sub_sat popcount bitreverse », &صل_ثلاثة_نصوص(&« », العملية, &« »))) {
+        أرجع عملية_صحيحة_جسر(العملية);
+    };
+    ليكن المطلوب: نص = صل_ثلاثة_نصوص(&« », العملية, &« »);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(القوالب) مثل طبيعي)) {
+        إذا (يحتوي_نصا(&القوالب[ف], &المطلوب)) {
+            ليكن بالاسم: نص = استبدل_في_النص(&القوالب[ف + 1], &«@N», العملية);
+            ليكن للعائم: نص = استبدل_في_النص(&استبدل_في_النص(&بالاسم, &«@S», &«f»), &«@T», &«float»);
+            ليكن للمزدوج: نص = استبدل_في_النص(&استبدل_في_النص(&بالاسم, &«@S», &«»), &«@T», &«double»);
+            // The reduction of the same operation names them too.
+            ليكن الأجزاء: متجه نص = [
+                "#ifndef __jisr_has_@N\n#define __jisr_has_@N 1\n", للعائم, "\n", للمزدوج, "\n#endif\n"
+            ];
+            أرجع استبدل_في_النص(&صل_النصوص(&الأجزاء, &«»), &«@N», العملية);
+        };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}
+
+// The builtins of every processor that are an expression over their arguments
+// _1, _2, ... (Clang Language Extensions); "" for another name. المعمارية is
+// معمارية_نداء_جسر's number.
+عام عرف تعبير_عام_جسر(الاسم: &نص, المعمارية: طبيعي): نص {
+    إذا (نصان_متساويان(الاسم, &«__builtin_bit_cast»)) {
+        أرجع «({ union { __typeof__(_2) __jisr_f; __typeof__(_1) __jisr_t; } __jisr_u = { (_2) }; __jisr_u.__jisr_t; })»;
+    };
+    إذا (نصان_متساويان(الاسم, &«__builtin_nondeterministic_value»)) { أرجع «({ __typeof__(_1) __jisr_v; __jisr_v; })»; };
+    ليكن الدوران: متجه نص = [«8», «char», «16», «short», «32», «int», «64», «long long»];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < 8) {
+        ليكن يسرى: منطقي = نصان_متساويان(الاسم, &صل_نصين(&«__builtin_rotateleft», &الدوران[ف]));
+        إذا (يسرى || نصان_متساويان(الاسم, &صل_نصين(&«__builtin_rotateright», &الدوران[ف]))) {
+            ليكن القالب: متغير نص = «({ unsigned @T __jisr_x = (_1); int __jisr_n = (_2) & (@B - 1); (unsigned @T)(__jisr_x >> __jisr_n | __jisr_x << (-__jisr_n & (@B - 1))); })»;
+            إذا (يسرى) { القالب := «({ unsigned @T __jisr_x = (_1); int __jisr_n = (_2) & (@B - 1); (unsigned @T)(__jisr_x << __jisr_n | __jisr_x >> (-__jisr_n & (@B - 1))); })»; };
+            أرجع استبدل_في_النص(&استبدل_في_النص(&القالب, &«@T», &الدوران[ف + 1]), &«@B», &الدوران[ف]);
+        };
+        ف := ف + 2;
+    }
+    // The hint that the memory is not wanted in the cache: x86-64 has a store
+    // of a whole register with it, and a load only from SSE4.1 on.
+    إذا (نصان_متساويان(الاسم, &«__builtin_nontemporal_load»)) { أرجع «(*(_1))»; };
+    إذا (نصان_متساويان(الاسم, &«__builtin_nontemporal_store»)) {
+        إذا (المعمارية != 1) { أرجع «((void)(*(_2) = (_1)))»; };
+        أرجع «__builtin_choose_expr(sizeof(_1) == 16, ({ __asm__ __volatile__("movntps %1, (%0)" : : "r"(_2), "x"(_1) : "memory"); (void)0; }), ((void)(*(_2) = (_1))))»;
+    };
+    أرجع «»;
+}
+
 // The C text that declares builtin الاسم (its full name); "" for a name that
 // needs none.
 عام عرف نص_مدمج_سي_جسر(الاسم: &نص): نص {
+    طابق بعد_بادئة_جسر(الاسم, «__builtin_elementwise_») مع
+    | اختياري.لا_شيء -> { }
+    | اختياري.موجود(العملية) -> { أرجع عملية_بنوعين_جسر(&العملية); };
+    طابق بعد_بادئة_جسر(الاسم, «__builtin_reduce_») مع
+    | اختياري.لا_شيء -> { }
+    | اختياري.موجود(العملية) -> { أرجع عملية_بنوعين_جسر(&العملية); };
     طابق بعد_بادئة_جسر(الاسم, «__builtin_») مع
     | اختياري.لا_شيء -> { أرجع «»; }
     | اختياري.موجود(القصير) -> {
@@ -205,6 +438,7 @@
         إذا ((الطول(التصنيف) مثل طبيعي) > 0) { أرجع التصنيف; };
         ليكن الفيض: نص = فيض_بنوع_جسر(&القصير);
         إذا ((الطول(الفيض) مثل طبيعي) > 0) { أرجع الفيض; };
+        إذا (نصان_متساويان(&القصير, &«cpu_supports») || نصان_متساويان(&القصير, &«cpu_init»)) { أرجع ميزات_المعالج_جسر(); };
         أرجع مدمج_ثابت_جسر(&القصير);
     };
 }
@@ -215,12 +449,21 @@
         « __builtin_offsetof __builtin_va_list __builtin_va_arg __builtin_va_start __builtin_va_end __builtin_va_copy»,
         «__builtin_expect __builtin_expect_with_probability __builtin_assume __builtin_assume_aligned __builtin_prefetch»,
         «__builtin_constant_p __builtin_types_compatible_p __builtin_choose_expr __builtin_object_size __builtin_dynamic_object_size»,
-        «__builtin_trap __builtin_unreachable __builtin_abort __builtin_alloca»,
+        «__builtin_trap __builtin_unreachable __builtin_abort __builtin_alloca __builtin_alloca_with_align __builtin_setjmp __builtin_longjmp»,
+        «__builtin_complex __builtin_shufflevector __builtin_shuffle __builtin_convertvector __builtin_classify_type»,
+        «__builtin_isunordered __builtin_islessgreater __builtin_iseqsig __builtin_issignaling»,
+        «__builtin_frame_address __builtin_return_address __builtin_extract_return_addr __builtin_frob_return_addr»,
+        «__c11_atomic_init __c11_atomic_load __c11_atomic_store __c11_atomic_exchange __c11_atomic_thread_fence __c11_atomic_signal_fence»,
+        «__c11_atomic_compare_exchange_strong __c11_atomic_compare_exchange_weak __c11_atomic_is_lock_free»,
+        «__c11_atomic_fetch_add __c11_atomic_fetch_sub __c11_atomic_fetch_or __c11_atomic_fetch_and __c11_atomic_fetch_xor __c11_atomic_fetch_nand»,
         «__builtin_inf __builtin_inff __builtin_infl __builtin_huge_val __builtin_huge_valf __builtin_huge_vall»,
         «__builtin_isgreater __builtin_isgreaterequal __builtin_isless __builtin_islessequal»,
         «__builtin_add_overflow __builtin_sub_overflow __builtin_mul_overflow»,
+        «__builtin_add_overflow_p __builtin_sub_overflow_p __builtin_mul_overflow_p»,
         «__builtin_clz __builtin_clzl __builtin_clzll __builtin_ctz __builtin_ctzl __builtin_ctzll»,
-        «__builtin_popcount __builtin_popcountl __builtin_popcountll __builtin_bswap16 __builtin_bswap32 __builtin_bswap64 __builtin_elementwise_sqrt»,
+        «__builtin_popcount __builtin_popcountl __builtin_popcountll __builtin_bswap16 __builtin_bswap32 __builtin_bswap64»,
+        «__builtin_elementwise_sqrt __builtin_elementwise_abs __builtin_elementwise_max __builtin_elementwise_min __builtin_reduce_add __builtin_reduce_mul»,
+        «__builtin_reduce_and __builtin_reduce_or __builtin_reduce_xor __builtin_reduce_max __builtin_reduce_min»,
         «__sync_synchronize __sync_lock_test_and_set __sync_lock_release __sync_bool_compare_and_swap __sync_val_compare_and_swap»,
         «__sync_fetch_and_add __sync_fetch_and_sub __sync_fetch_and_or __sync_fetch_and_and __sync_fetch_and_xor __sync_fetch_and_nand»,
         «__sync_add_and_fetch __sync_sub_and_fetch __sync_or_and_fetch __sync_and_and_fetch __sync_xor_and_fetch __sync_nand_and_fetch»,
@@ -233,8 +476,23 @@
     أرجع صل_النصوص(&الأسماء, &« »);
 }
 
-// Whether Jisr has builtin الاسم (`__has_builtin`).
-عام عرف مدمج_معروف_جسر(الاسم: &نص): منطقي {
+// Whether Jisr has builtin الاسم on the processor (`__has_builtin`).
+عام عرف مدمج_معروف_جسر(الاسم: &نص, المعمارية: طبيعي): منطقي {
+    إذا ((الطول(تعبير_عام_جسر(الاسم, المعمارية)) مثل طبيعي) > 0) { أرجع صواب; };
+    إذا (المعمارية == 1) {
+        إذا (نصان_متساويان(الاسم, &«__rdtsc»)) { أرجع صواب; };
+        طابق بعد_بادئة_جسر(الاسم, «__builtin_ia32_») مع
+        | اختياري.موجود(القصير) -> { أرجع (الطول(تعبير_إكس86_جسر(&القصير)) مثل طبيعي) > 0; }
+        | اختياري.لا_شيء -> { };
+    };
+    إذا (المعمارية == 2) {
+        طابق بعد_بادئة_جسر(الاسم, «__builtin_neon_») مع
+        | اختياري.موجود(القصير) -> { أرجع (الطول(تعبير_نيون_جسر(&القصير, اختياري.لا_شيء(), 0)) مثل طبيعي) > 0; }
+        | اختياري.لا_شيء -> { };
+        طابق بعد_بادئة_جسر(الاسم, «__builtin_arm_») مع
+        | اختياري.موجود(القصير) -> { أرجع (الطول(تعبير_ذراع_جسر(&القصير)) مثل طبيعي) > 0; }
+        | اختياري.لا_شيء -> { };
+    };
     ليكن المطلوب: نص = صل_ثلاثة_نصوص(&« », الاسم, &« »);
     أرجع يحتوي_نصا(&مدمجات_تعبيرية_جسر(), &المطلوب) || (الطول(نص_مدمج_سي_جسر(الاسم)) مثل طبيعي) > 0;
 }

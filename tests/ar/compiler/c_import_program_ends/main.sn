@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_program_ends/main.sn
+// المنشئات والهادمات ومتغيرات `cleanup` وسمات alias وweak وifunc في سي المستورد
+// (program_start.sn وcleanup.sn في compiler/sultanc_jisr/src/translate).
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "ends.c";
+
+عرف الرئيسية(): عدد {
+    إذا (program_start() != 0) { أرجع 1; };
+    إذا (program_scopes() != 0) { أرجع 2; };
+    إذا (program_names() != 0) { أرجع 3; };
+    أرجع 42;
+}

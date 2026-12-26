@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_match_binding_borrow.sn
+// A binding of `match &p` holds the borrow the scrutinee took: `p` may not
+// change while the binding is still read.
+struct pair { a: int, b: int }
+
+def read(p: &pair): int { return (*p).a; }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    match &p with
+    | q -> {
+        p.a := 5;
+        return read(q);
+    };
+}

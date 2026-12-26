@@ -12,3 +12,18 @@ def adds(): unit {
 def marked_in_arabic(): unit {
     assert(double(0) == 0);
 }
+
+// A test beside an expression macro, and a test a macro writes.
+macro doubling_test {
+    ($name: ident, $value: expr) -> {
+        @@test
+        def $name(): unit { assert(double($value) == $value + $value); }
+    };
+}
+
+doubling_test!(written_by_a_macro, 21);
+
+@@test
+def calls_a_macro(): unit {
+    assert(cfg!(debug_assertions) || !cfg!(debug_assertions));
+}

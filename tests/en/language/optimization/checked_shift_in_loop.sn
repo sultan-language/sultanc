@@ -1,0 +1,46 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/checked_shift_in_loop.sn
+// A shift by a value that does not change in the loop stops the program when
+// the value is the width of the type or more, so loop-invariant code motion
+// (compiler/sultanc_msir_transform/src/scalar/loop_invariant_code_motion.sn)
+// leaves it under the condition that guards it.
+
+@@inline(never)
+def mixed(bits: uint, value: u64): u64 {
+    let count: uint = (bits + 63) / 64;
+    let sum: mutable u64 = 0;
+    let i: mutable uint = 0;
+    while (i < count) {
+        let word: mutable u64 = value;
+        if (i + 1 == count && bits % 64 != 0) {
+            word := word & (0xFFFFFFFFFFFFFFFF >> ((64 - bits % 64) as u64));
+        };
+        sum := sum ^ word;
+        i := i + 1;
+    }
+    return sum;
+}
+
+// A constant amount below the width never stops the program.
+@@inline(never)
+def halves(value: u64, times: uint): u64 {
+    let sum: mutable u64 = 0;
+    let i: mutable uint = 0;
+    while (i < times) {
+        sum := sum + (value >> 1);
+        i := i + 1;
+    }
+    return sum;
+}
+
+def main(): int {
+    if (mixed(256, 5) != 0) { return 1; };
+    if (mixed(200, 0xFF05) != 0xFF00) { return 2; };
+    if (mixed(8, 0x1234) != 0x34) { return 3; };
+    if (halves(9, 4) != 16) { return 4; };
+    return 42;
+}

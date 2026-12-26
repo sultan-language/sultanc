@@ -186,6 +186,17 @@ in the `-L` directories, then the target's library directories. A library that n
 `SULTANC-LINK-LIBRARY-NOT-FOUND`, reported at the clause. `link` is a word only in this position: it is not
 reserved, and it stays usable as a name.
 
+The macros and include folders a C library is built with go in a C file named `jisr.h` in its folder. It is read
+before every C file imported from that folder or one below it, up to the folder with `Supax.toml`:
+
+```c
+#define USE_THREADS 1
+#pragma jisr include "include"
+```
+
+The nearest `jisr.h` applies, and the paths of `#pragma jisr include` are relative to it
+([Jisr](../internals/jisr.md#the-settings-of-a-c-library-jisrh)).
+
 ## Roots
 
 A root is a tree of modules with a set of spellings that select it. Several spellings can select one root, and

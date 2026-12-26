@@ -98,6 +98,9 @@
     // Designated exclusively by Driver after registering the actual STD source root.
     // Package names and import bindings cannot modify this authority.
     جذر_قياسي_موثوق: اختياري معرف_جذر_مكتبة,
+    // The root of the C libraries' own files (<library>/libc), for the modules
+    // Jisr writes (import_resolution.sn).
+    جذر_مكتبة_سي: اختياري معرف_جذر_مكتبة,
     // Every root of the standard library (std, alloc, core): the trusted std
     // root and the libraries beneath it. Like the trusted root, only the
     // driver's standard-library registration records them.
@@ -158,6 +161,7 @@
     ليكن البيئة: بيئة_وحدات_منطقية = {
         معرف_الجذر_التالي: 0,
         جذر_قياسي_موثوق: اختياري.لا_شيء(),
+        جذر_مكتبة_سي: اختياري.لا_شيء(),
         الجذور_القياسية: الجذور_القياسية,
         الطبقات_السفلى: الطبقات_السفلى,
         الجذور: الجذور,
@@ -191,6 +195,18 @@
         (*البيئة).جذر_قياسي_موثوق := اختياري.موجود(الجذر);
         أرجع صواب;
     };
+}
+
+// Registers المسار as the root of the shipped C libraries' files
+// (مرجع_في_مكتبة_سي, sultanc_metadata/src/loader/module_loader.sn).
+عام عرف سجل_جذر_مكتبة_سي(البيئة: &متغير بيئة_وحدات_منطقية, المسار: &نص): اختياري معرف_جذر_مكتبة {
+    ليكن الجذر: معرف_جذر_مكتبة = خصص_جذر_مكتبة(البيئة);
+    طابق أضف_جذر_مصدر(البيئة, الجذر, المسار) مع
+    | نتيجة_تسجيل_جذر_مصدر.أضيف -> {
+        (*البيئة).جذر_مكتبة_سي := اختياري.موجود(الجذر);
+        أرجع اختياري.موجود(الجذر);
+    }
+    | _ -> { أرجع اختياري.لا_شيء(); };
 }
 
 // Authentication consumers compare canonical ModuleKey roots with this value;

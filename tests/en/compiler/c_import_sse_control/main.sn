@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_sse_control/main.sn
+// _mm_getcsr, _mm_setcsr and the macros of <xmmintrin.h> over them read and
+// change the processor's own register, so the arithmetic that follows obeys it.
+import "control.c";
+
+def main(): int {
+    if (sse_control() != 0) { return 1; };
+    return 42;
+}

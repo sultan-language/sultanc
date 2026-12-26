@@ -1,0 +1,22 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_store_behind_reference.sn
+// A method that stores its argument behind `self` gives the receiver the
+// argument's borrow: `p` stays borrowed while the bag is read.
+struct pair { a: int, b: int }
+
+def read(p: &pair): int { return (*p).a; }
+
+struct bag<T> { items: vector T }
+
+impl<T> bag<T> {
+    def put(self: &mutable Self, value: T): unit { append((*self).items, value); }
+}
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let list: mutable bag<&pair> = { items: [] };
+    list.put(&p);
+    p.a := 9;
+    return read(list.items[0]);
+}

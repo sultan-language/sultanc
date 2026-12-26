@@ -163,6 +163,8 @@ module local { ar: محلي };
 // Waits for the thread to end; a second join does nothing.
 عام عرف انضم(المقبض: &متغير مقبض_خيط): فراغ {
     إذا ((*المقبض).منضم) { أرجع; };
+    // Read while the thread's stack is there; the handle keeps answering it.
+    (*المقبض).الخيط.المعرف := معرف_خيط_نظام(&(*المقبض).الخيط);
     انضم_خيط_نظام(&(*المقبض).الخيط);
     (*المقبض).منضم := صواب;
 }
@@ -170,7 +172,7 @@ module local { ar: محلي };
 
 // The id of the thread a handle started (the id that thread's
 // `معرف_الخيط_الحالي` answers).
-عام عرف معرف_المقبض(المقبض: &مقبض_خيط): ط64 { أرجع (*المقبض).الخيط.المعرف; }
+عام عرف معرف_المقبض(المقبض: &مقبض_خيط): ط64 { أرجع معرف_خيط_نظام(&(*المقبض).الخيط); }
 عام مرادف join_handle_id = معرف_المقبض;
 
 // Whether the thread's closure has returned (it may still be ending; join

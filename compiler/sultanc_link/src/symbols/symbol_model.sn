@@ -70,11 +70,22 @@
 // the same fact (isUsedInRegularObj, lld/ELF/Symbols.h: "true for all symbols
 // except for unreferenced DSO symbols, lazy (archive) symbols ..."), so linking
 // against a large library such as libLLVM imports only what is referenced.
+//
+// الظهور: STV_* (0 default, 1 internal, 2 hidden, 3 protected), the most
+// constraining one among the regular objects that name the symbol (LLD 20.1.2,
+// lld/ELF/Symbols.cpp:390 mergeProperties); 0 in the other object formats.
 عام بنية رمز_ربط {
     المعرف: معرف_رمز_ربط,
     الاسم: متجه ط8,
     الحالة: حالة_رمز_ربط,
-    مستخدم: منطقي
+    مستخدم: منطقي,
+    الظهور: طبيعي
+}
+
+// A hidden or internal symbol stays inside the image: it has local binding in
+// the output (lld/ELF/Symbols.cpp:262 computeBinding), so it is never exported.
+عام عرف رمز_ربط_مخفي(الرمز: &رمز_ربط): منطقي {
+    أرجع (*الرمز).الظهور == 1 || (*الرمز).الظهور == 2;
 }
 
 عام عرف حالة_رمز_ربط_من_كائن_عادي(الحالة: &حالة_رمز_ربط): منطقي {
@@ -178,7 +189,8 @@
         المعرف: (*القيمة).المعرف,
         الاسم: انسخ_بايتات(&(*القيمة).الاسم),
         الحالة: (*القيمة).الحالة,
-        مستخدم: (*القيمة).مستخدم
+        مستخدم: (*القيمة).مستخدم,
+        الظهور: (*القيمة).الظهور
     };
     أرجع الناتج;
 }

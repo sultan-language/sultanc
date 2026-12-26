@@ -33,15 +33,20 @@ error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed val
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
-  --> tests/en/diagnostics/e2e/borrow_regions_in_order.sn:40:5..40:10
+  --> tests/en/diagnostics/e2e/borrow_regions_in_order.sn:39:5..39:10
     |
- 40 |     value := 2;
+ 39 |     value := 2;
     |     ^^^^^ assigned here while borrowed
     |
   ::: tests/en/diagnostics/e2e/borrow_regions_in_order.sn:38:30..38:36
     |
  38 |     let held: vector &int = [&value];
     |                              ^^^^^^ borrowed here
+    |
+  ::: tests/en/diagnostics/e2e/borrow_regions_in_order.sn:40:29..40:33
+    |
+ 40 |     let count: int = length(held) as int;
+    |                             ^^^^ borrow later used here
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `value`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.

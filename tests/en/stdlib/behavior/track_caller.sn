@@ -6,7 +6,7 @@
 // خرج-قياسي: <فارغ>
 // خطأ-قياسي-ملف: track_caller.stderr
 // نظير: tests/ar/stdlib/behavior/track_caller.sn
-// @@track_caller (docs/en/reference/testing.md): a call passes the place of
+// @@track_caller (docs/en/book/ch11-01-writing-tests.md): a call passes the place of
 // the call, a marked helper forwards the place it was called from, and a
 // function value passes its definition's place. A failed assertion shows the
 // assertion's place under the frame. Status 2, 3 or 4 is a wrong place.

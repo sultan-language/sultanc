@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_vectors/main.sn
+// GCC vector types in imported C (compiler/sultanc_jisr/src/translate/compound_values.sn):
+// their arithmetic, comparisons, lanes, and vectors in records, arguments and results.
+// Every C function returns 0, or the line that failed.
+import "vectors.c";
+
+def main(): int {
+    if (vector_arithmetic() != 0) { return 1; };
+    if (vector_comparison() != 0) { return 2; };
+    if (vector_lanes() != 0) { return 3; };
+    if (vector_storage() != 0) { return 4; };
+    return 42;
+}

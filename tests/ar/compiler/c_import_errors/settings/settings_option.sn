@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/en/compiler/c_import_errors/settings/settings_option.sn
+// لا يعطي `jisr.h` إلا مجلدات الترويسات، أما المكتبة التي تربط فلبند `اربط`.
+استورد "value.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

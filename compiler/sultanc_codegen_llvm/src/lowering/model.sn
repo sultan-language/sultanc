@@ -97,6 +97,11 @@
     // 4, MSP430 2, AVR 1): frame slots then take the datalayout's ABI
     // alignment, since LLVM cannot realign those stacks.
     مكدس_محاذاته_صغيرة: منطقي,
+    // True where LLVM makes a 128-bit shift or product a compiler-rt call:
+    // it is expanded in 64-bit steps (wide_integer.sn).
+    عمليات_128_بنداء: منطقي,
+    // True where the C `long double` is two doubles (64-bit PowerPC).
+    عشري_مزدوج_مزدوج: منطقي,
     // True where instruction selection has no overflow-flag arithmetic
     // (SPIR-V): checked add/sub are expanded with sign and carry tests.
     جمع_التجاوز_يدويا: منطقي,

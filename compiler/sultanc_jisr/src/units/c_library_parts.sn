@@ -1,0 +1,89 @@
+// The parts of the C library that are in each program and not in its shared
+// library: glibc keeps `atexit` and, before 2.33, `stat` and its kin in
+// libc_nonshared.a, which every link reads. For a target whose C library is
+// the one shipped (system_headers.sn) that archive is made from the library's
+// own sources as Zig 0.15.1 makes it (src/libs/glibc.zig 236-334): here Jisr
+// compiles the ones a C import names, as modules of the program, and the
+// import's external declarations bind to them (compiler/sultanc_msir_build/src/functions/code_generation_function.sn).
+// How they are built is <library>/libc/glibc/jisr.h.
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.نصوص.أعداد;
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_target.spec.c_library;
+استورد sultanc_target.spec.target_model;
+استورد sultanc_jisr.core;
+
+// A function of libc_nonshared.a and its source in <library>/libc/glibc.
+بنية جزء_ساكن_جسر { الدالة: نص, الملف: نص }
+
+عرف ألحق_جزءا_ساكنا_جسر(الأجزاء: &متغير متجه جزء_ساكن_جسر, الدالة: نص, الملف: نص): فراغ {
+    ليكن الجزء: جزء_ساكن_جسر = { الدالة: الدالة, الملف: الملف };
+    ألحق(*الأجزاء, الجزء);
+}
+
+عرف أجزاء_جليبك_الساكنة_جسر(الأصغر: طبيعي): متجه جزء_ساكن_جسر {
+    ليكن الأجزاء: متغير متجه جزء_ساكن_جسر = [];
+    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «atexit», «stdlib/atexit.c»);
+    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «at_quick_exit», «stdlib/at_quick_exit.c»);
+    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «pthread_atfork», «sysdeps/pthread/pthread_atfork.c»);
+    إذا (الأصغر > 32) { أرجع الأجزاء; };
+    لكل الدالة في [«stat», «fstat», «lstat», «stat64», «fstat64», «lstat64», «fstatat», «fstatat64», «mknodat», «mknod»] {
+        ليكن الملف: نص = صل_ثلاثة_نصوص(&«io/», &الدالة, &«-2.32.c»);
+        ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, الدالة, الملف);
+    }
+    أرجع الأجزاء;
+}
+
+// The C function السطر declares external: that of its link name
+// (`… = "NAME";`, with `~` for a weak reference and `&` for its address), or
+// else the declared one (`public extern def NAME(`); "" for another line.
+عرف دالة_سطر_خارجية_جسر(السطر: &نص): نص {
+    ليكن البداية: متغير طبيعي = 0;
+    إذا (يبدأ_بـ(السطر, &«extern def »)) { البداية := 11; };
+    إذا (يبدأ_بـ(السطر, &«public extern def »)) { البداية := 18; };
+    إذا (البداية == 0) { أرجع «»; };
+    ليكن ن: طبيعي = الطول(*السطر) مثل طبيعي;
+    ليكن الاسم: متغير متجه ط8 = [];
+    ليكن ف: متغير طبيعي = البداية;
+    إذا (ن > 3 && (*السطر)[ن - 1] == 0x3B && (*السطر)[ن - 2] == 0x22) {
+        ف := ن - 2;
+        طالما (ف > 0 && (*السطر)[ف - 1] != 0x22) { ف := ف - 1; }
+        إذا ((*السطر)[ف] == 0x7E || (*السطر)[ف] == 0x26) { ف := ف + 1; };
+        طالما (ف < ن - 2) { ألحق(الاسم, (*السطر)[ف]); ف := ف + 1; }
+        أرجع من_بايتات(&الاسم);
+    };
+    طالما (ف < ن && (*السطر)[ف] != 0x28) { ألحق(الاسم, (*السطر)[ف]); ف := ف + 1; }
+    أرجع من_بايتات(&الاسم);
+}
+
+// النص, the module of a C import for الهدف, whose C library is the shipped
+// one, with an import of the source of each part it declares external.
+عام عرف أضف_أجزاء_مكتبة_سي_جسر(النص: نص, الهدف: &واصف_هدف): نص {
+    ليكن الأصغر: متغير طبيعي = 0;
+    طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
+    | اختياري.لا_شيء -> { أرجع النص; }
+    | اختياري.موجود(المكتبة) -> {
+        إذا (المكتبة.النظام != نظام_مكتبة_سي.جليبك()) { أرجع النص; };
+        الأصغر := المكتبة.الأصغر;
+    };
+    ليكن الأجزاء: متجه جزء_ساكن_جسر = أجزاء_جليبك_الساكنة_جسر(الأصغر);
+    ليكن الاستيرادات: متغير متجه نص = [];
+    ليكن الأسطر: متجه نص = قسم_النص(&النص, &"\n");
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأجزاء) مثل طبيعي)) {
+        لكل السطر في &الأسطر {
+            إذا (نصان_متساويان(&دالة_سطر_خارجية_جسر(السطر), &الأجزاء[ف].الدالة)) {
+                ألحق(الاستيرادات, صل_ثلاثة_نصوص(&"import \"<libc>/glibc/", &الأجزاء[ف].الملف, &"\" as ج_ساكن_"));
+                ألحق(الاستيرادات, طبيعي_إلى_نص(ف));
+                ألحق(الاستيرادات, ";\n");
+                اخرج;
+            };
+        }
+        ف := ف + 1;
+    }
+    إذا ((الطول(الاستيرادات) مثل طبيعي) == 0) { أرجع النص; };
+    ليكن المضاف: نص = صل_النصوص(&الاستيرادات, &«»);
+    أرجع صل_ثلاثة_نصوص(&النص, &"\n", &المضاف);
+}

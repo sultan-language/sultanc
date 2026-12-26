@@ -52,24 +52,28 @@ no libc; [Platform dependencies](platform-dependencies.md) lists every import.
 |---|---|---|---|---|
 | `x86_64-linux` | x86_64 | native, LLVM | built-in ELF linker | native |
 | `aarch64-linux-gnu` | aarch64 | LLVM | built-in ELF linker | qemu |
-| `riscv64-linux-gnu` | riscv64 | LLVM | `ld.lld` | qemu: 12 examples identical to x86_64 |
-| `loongarch64-linux-gnu` | loongarch64 | LLVM | `ld.lld` | qemu: the same 12 examples |
-| `powerpc64le-linux-gnu` | powerpc64le | LLVM | `ld.lld` | qemu: the same 12 examples |
-| `s390x-linux-gnu` | s390x | LLVM | `ld.lld` | qemu: the same 12 examples |
-| `mips64el-linux-gnuabi64` | mips64el (n64) | LLVM | `ld.lld` | qemu: the same 12 examples |
-| `sparcv9-linux-gnu` | sparcv9 | LLVM | `ld.lld` | qemu: the same 12 examples |
-| `i686-linux-gnu` | x86 | LLVM | `ld.lld` | qemu-i386: every example identical to x86_64 |
-| `armv7-linux-gnueabihf` | arm | LLVM | `ld.lld` | qemu-arm: every example identical to x86_64 |
-| `x86_64-android` | x86_64 | LLVM | `ld.lld` | qemu-user |
-| `aarch64-android` | aarch64 | LLVM | `ld.lld` | qemu-user |
-| `armv7-android` | arm | LLVM | `ld.lld` | qemu-arm |
+| `riscv64-linux-gnu` | riscv64 | LLVM | built-in ELF linker | qemu: 12 examples identical to x86_64 |
+| `loongarch64-linux-gnu` | loongarch64 | LLVM | built-in ELF linker | qemu: the same 12 examples |
+| `powerpc64le-linux-gnu` | powerpc64le | LLVM | built-in ELF linker | qemu: the same 12 examples |
+| `s390x-linux-gnu` | s390x | LLVM | built-in ELF linker | qemu: the same 12 examples |
+| `mips64el-linux-gnuabi64` | mips64el (n64) | LLVM | built-in ELF linker | qemu: the same 12 examples |
+| `sparcv9-linux-gnu` | sparcv9 | LLVM | built-in ELF linker | qemu: the same 12 examples |
+| `i686-linux-gnu` | x86 | LLVM | built-in ELF linker | qemu-i386: every example identical to x86_64 |
+| `armv7-linux-gnueabihf` | arm | LLVM | built-in ELF linker | qemu-arm: every example identical to x86_64 |
+| `x86_64-android` | x86_64 | LLVM | built-in ELF linker | qemu-user |
+| `aarch64-android` | aarch64 | LLVM | built-in ELF linker | qemu-user |
+| `armv7-android` | arm | LLVM | built-in ELF linker | qemu-arm |
 | `arm64-darwin` | aarch64 | native, LLVM | built-in Mach-O linker | natively on arm64 (native backend) |
 | `x86_64-darwin` | x86_64 | LLVM | built-in Mach-O linker | built |
 | `x86_64-windows-msvc` | x86_64 | LLVM | built-in COFF linker | Wine |
 | `aarch64-windows-msvc` | aarch64 | LLVM | built-in COFF linker | built |
-| `x86_64-freebsd` | x86_64 | LLVM | `ld.lld` | FreeBSD 14.2 amd64 VM |
-| `aarch64-freebsd` | aarch64 | LLVM | `ld.lld` | FreeBSD 14.5 VM under qemu |
-| `riscv64-freebsd` | riscv64 | LLVM | `ld.lld` | FreeBSD 14.5 VM under qemu |
+| `x86_64-freebsd` | x86_64 | LLVM | built-in ELF linker | FreeBSD 14.2 amd64 VM |
+| `aarch64-freebsd` | aarch64 | LLVM | built-in ELF linker | FreeBSD 14.5 VM under qemu |
+| `riscv64-freebsd` | riscv64 | LLVM | built-in ELF linker | FreeBSD 14.5 VM under qemu |
+
+A program linked with a C library needs the system's dynamic loader. The built-in ELF linker makes such
+images for x86_64 and aarch64; on the other architectures `ld.lld` links them, and on `sparcv9-linux-gnu`
+the system's own linker, `sparc64-linux-gnu-ld`. `$SULTANC_LINKER` names another one.
 
 Linux and Android targets use the Linux kernel ABI directly. The 32-bit targets (`i686-linux-gnu`,
 `armv7-linux-gnueabihf`, `armv7-android`) use the time64 and large-file system calls. On them, and
@@ -85,7 +89,7 @@ The FreeBSD targets use raw system calls with no libc. They require FreeBSD 13 o
 | Target | Backend | Executable | Notes |
 |---|---|---|---|
 | `wasm32-wasi` | native, LLVM | built-in wasm linker | the full std over WASI preview 1; sockets are limited to preopened ones; no processes, threads or file locks. Runs under a wasmtime-compatible runner. |
-| `wasm32-browser` | native, LLVM | built-in wasm linker | freestanding: language core only |
+| `wasm32-browser` | native, LLVM | built-in wasm linker | freestanding: language core only. The heap grows the module's linear memory, the module imports nothing, and a failed run-time check traps. |
 | `wasm64-unknown-unknown` | LLVM | objects | freestanding: language core only |
 
 ### Freestanding and accelerator targets
@@ -135,7 +139,7 @@ control block (`tcbhead_t.shm_offset`, glibc-ve `sysdeps/unix/sysv/linux/ve/sysd
 | OS providers (files, processes, sockets, memory, clocks) | std | One guarded branch per OS in `library/std/os/*.sn`. The direct-kernel provider in `platform/unix/linux` also serves FreeBSD: it takes its numbers from the selected table (`syscalls/selection.sn`) and its constants from the selected kernel's values (`linux/uapi.sn` or `freebsd/uapi.sn`, same function names). Where FreeBSD's call differs, a FreeBSD block handles it: `fstatat` for `statx`, `getdirentries` records, `__getcwd`, `wait4` for `waitid`, `fork` for `clone`, `getrlimit`/`setrlimit` for `prlimit64`, and the `__sysctl` `hw.pagesize` for the procfs auxv. |
 | Kernel entry instruction, `_start`, error-flag normalization | backend (`compiler/sultanc_codegen_llvm/{lowering,entry}.sn`) | The only per-architecture code outside std. i386 passes the number and sixth argument through a stack block so EBP can be saved. FreeBSD flags errors with the carry flag (amd64, arm64) or t0 (riscv) and a positive errno, which the sequence turns into -errno. Its `_start` takes the argument block from rdi, x0 or a0, and the executable carries the `.note.tag` ABI note (osrel 1402000) besides `ELFOSABI_FREEBSD`. |
 | Arithmetic the target lacks | backend (`compiler/sultanc_codegen_llvm/src/lowering/wide_division.sn`; checked multiply in `lowering.sn`) | Expanded in IR so no compiler-rt is linked. 64-bit division on 32- and 16-bit targets is expanded, and so is division of every width on targets with no divide instruction (ARMv7-A, which does not guarantee SDIV/UDIV; AVR; MSP430; Hexagon; Lanai), by one restoring shift-and-subtract function per width (`sultanc.udivmodN`). SPARC V9 divides 8-, 16- and 32-bit operands in 64 bits (`SDIVX`/`UDIVX`) instead of the deprecated Y-register `SDIV`/`UDIV`, because QEMU 8.2's `sdiv` also divides by the zero-extended divisor and returns wrong narrow signed quotients. |
-| Linking | built-in linkers (ELF for x86_64 and aarch64 Linux, Mach-O, COFF, wasm); `ld.lld` for the other Linux ELF targets and FreeBSD (`compiler/sultanc_interface/src/output/external_linker.sn`, `$SULTANC_LINKER`) | Static executables, no libc. |
+| Linking | built-in linkers (ELF, Mach-O, COFF, wasm); an external one for ELF programs with a C library on architectures other than x86_64 and aarch64 (`compiler/sultanc_interface/src/output/external_linker.sn`, `$SULTANC_LINKER`) | Static executables, no libc, unless the program links C. |
 
 A native backend for a new architecture needs only the kernel entry and `_start`; the std layer is
 shared with the LLVM backend.

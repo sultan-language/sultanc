@@ -12,12 +12,19 @@
 //   32-bit unsigned integer is sign-extended like every 32-bit value.
 // - A structure is passed as a sequence of doublewords in successive argument
 //   registers (continuing on the stack); a doubleword that is exactly one
-//   double member at a doubleword boundary travels in the matching FPR,
-//   every other doubleword (including floats) in a GPR.
-// - A result structure of at most 16 bytes whose one or two members are all
-//   floats returns in $f0/$f2; another of at most 16 bytes in $2/$3; a larger
-//   one through memory whose address the caller passes.
-// Unsupported: variadic calls (none declared).
+//   double field of the structure at a doubleword boundary travels in the
+//   matching FPR, every other doubleword (a float, or a double of an array or
+//   of a nested structure) in a GPR (GCC 13.3, config/mips/mips.cc,
+//   mips_function_arg; Clang 20.1.2, CodeGen/Targets/Mips.cpp,
+//   HandleAggregates).
+// - A result structure of at most 16 bytes whose one or two fields are all
+//   scalar floats returns in $f0/$f2 (mips_fpr_return_fields); another of at
+//   most 16 bytes in $2/$3; a larger one through memory whose address the
+//   caller passes.
+// - A complex floating value is passed as its two parts in two FPRs
+//   (mips_get_arg_info).
+// - A variadic argument is passed in GPRs, which the code generator gives a
+//   scalar and foreign_call_shapes.sn a structure.
 
 // Doublewords of a structure: double-typed when one double fills it.
 عرف أشكال_كلمات_ميبس_أربعة_وستون(الوصف: &وصف_قيمة_خارجية): متجه شكل_جزء_واجهة {
@@ -30,7 +37,8 @@
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول((*الوصف).الأوراق) مثل طبيعي)) {
             ليكن الورقة: ورقة_تجميع_واجهة = (*الوصف).الأوراق[ف];
-            إذا (الورقة.عائمي && الورقة.الحجم == 8 && الورقة.الإزاحة == البداية) { مضاعف := صواب; };
+            إذا (الورقة.عائمي && الورقة.الحجم == 8 && الورقة.الإزاحة == البداية
+                && !الورقة.في_صف && !الورقة.في_عضو) { مضاعف := صواب; };
             ف := ف + 1;
         }
         إذا (مضاعف) {
@@ -62,15 +70,18 @@
             &الوصف, توسيع_عدد_ضيق_واجهة(الأنواع, النوع, 64, 32)
         ));
     };
+    ليكن عقدي_عائم: منطقي = الوصف.عقدي && الوصف.الأوراق[0].عائمي;
+    إذا (عقدي_عائم && !ناتج) { أرجع نتيجة.نجح(قيمة_جزئين_خارجية(&الوصف)); };
     إذا (!ناتج) {
         أرجع نتيجة.نجح(قيمة_أجزاء_خارجية(&الوصف, أشكال_كلمات_ميبس_أربعة_وستون(&الوصف), خطأ));
     };
     إذا (الوصف.الحجم > 16) { أرجع نتيجة.نجح(قيمة_غير_مباشرة_خارجية(&الوصف)); };
     ليكن عدد_الأوراق: طبيعي = الطول(الوصف.الأوراق) مثل طبيعي;
-    ليكن كلها_عائمة: متغير منطقي = عدد_الأوراق >= 1 && عدد_الأوراق <= 2;
+    ليكن كلها_عائمة: متغير منطقي = عدد_الأوراق >= 1 && عدد_الأوراق <= 2 && الوصف.الأوراق[0].الإزاحة == 0;
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < عدد_الأوراق) {
-        إذا (!الوصف.الأوراق[ف].عائمي) { كلها_عائمة := خطأ; };
+        ليكن الورقة: ورقة_تجميع_واجهة = الوصف.الأوراق[ف];
+        إذا (!الورقة.عائمي || الورقة.في_صف || الورقة.في_عضو) { كلها_عائمة := خطأ; };
         ف := ف + 1;
     }
     إذا (كلها_عائمة) {
@@ -104,24 +115,16 @@
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
     | نتيجة.نجح(القيمة) -> { قيمة_الناتج := القيمة; };
     ليكن القيم: متغير متجه قيمة_مصنفة_واجهة = [];
-    // The 8-byte argument slots taken, the result's hidden address first.
-    ليكن الخانات: متغير طبيعي = 0;
-    إذا (قيمة_الناتج.التصنيف.الطريقة == طريقة_تمرير_واجهة.غير_مباشر()) { الخانات := 1; };
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*المعاملات) مثل طبيعي)) {
         طابق صنف_قيمة_ميبس_أربعة_وستون(الأنواع, الهدف, سجل_التخطيط, (*المعاملات)[ف], خطأ) مع
         | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
         | نتيجة.نجح(القيمة) -> {
-            // A 16-byte-aligned argument leaves an odd slot unused (Clang's
-            // Mips.cpp MipsABIInfo::getPaddingType, LLVM 18). The plan has no
-            // unused slot: such a call is reported, not made wrongly.
-            إذا (القيمة.التصنيف.المحاذاة >= 16 && القيمة.التصنيف.الحجم > 8 && الخانات % 2 == 1) {
-                أرجع نتيجة.فشل(خطأ_واجهة.نوع_غير_مدعوم((*المعاملات)[ف]));
-            };
-            الخانات := الخانات + (القيمة.التصنيف.الحجم + 7) / 8;
             ألحق(القيم, القيمة);
         };
         ف := ف + 1;
     }
-    أرجع نتيجة.نجح(ابن_خطة_واجهة_خارجية(المعاملات, &القيم, الناتج, &قيمة_الناتج, 8, 16));
+    ليكن الخطة: متغير خطة_دالة_واجهة = ابن_خطة_واجهة_خارجية(المعاملات, &القيم, الناتج, &قيمة_الناتج, 8, 16);
+    ضع_خانات_متروكة_خارجية(&متغير الخطة, صواب);
+    أرجع نتيجة.نجح(الخطة);
 }

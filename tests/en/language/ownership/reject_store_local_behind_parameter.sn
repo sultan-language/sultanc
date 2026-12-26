@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_store_local_behind_parameter.sn
+// A borrow of a local stored behind a parameter would outlive the local.
+struct pair { a: int, b: int }
+
+def point(at: &mutable &pair): unit {
+    let late: pair = { a: 1, b: 2 };
+    *at := &late;
+}
+
+def main(): int { return 0; }

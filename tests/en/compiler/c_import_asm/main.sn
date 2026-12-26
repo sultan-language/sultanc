@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm/main.sn
+// The `asm` statements of an imported C file are assembled by the compiler
+// itself (compiler/sultanc_jisr/src/translate/inline_assembly.sn), each target
+// with its own instructions. Every C function returns 0, or the line that failed.
+import "asm.c";
+
+def main(): int {
+    if (asm_barriers() != 0) { return 1; };
+    if (asm_registers() != 0) { return 2; };
+    if (asm_memory() != 0) { return 3; };
+    if (asm_control() != 0) { return 4; };
+    if (asm_floats() != 0) { return 5; };
+    return 42;
+}

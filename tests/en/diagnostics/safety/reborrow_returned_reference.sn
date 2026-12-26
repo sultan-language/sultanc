@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// تشخيص: SULTANC-BORROW-CONFLICT
 // نظير: tests/ar/diagnostics/safety/reborrow_returned_reference.sn
 // `item` is returned by a call that was given `source`, so it reads through
 // `source`; passing `source` as `&mutable` again may grow the vector it points

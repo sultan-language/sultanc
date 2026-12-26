@@ -1,0 +1,343 @@
+// The processor builtins of x86-64 (`__builtin_ia32_paddsb128`, ...), which
+// the shipped processor headers call. As in Clang, each is known to the
+// compiler by its types (llvmorg-20.1.2,
+// clang/include/clang/Basic/BuiltinsX86.td and BuiltinsX86_64.td) and becomes
+// the instruction of its name (llvm/include/llvm/IR/IntrinsicsX86.td and
+// llvm/lib/Target/X86/X86InstrSSE.td, X86InstrMisc.td, X86InstrSystem.td; the
+// same pairs are GCC's gcc/config/i386/i386-builtin.def and sse.md). Here the
+// instruction is an `asm` statement, whose operands name the registers and
+// the constants it takes.
+//
+// AVX, AVX-512, AMX and the later vector sets are not here: the backends
+// have no registers for them yet, and a call of one is reported.
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.أعداد;
+
+// Rows of three texts. The first is `RESULT | ARGUMENTS`, each a constraint,
+// `:` and a type of نوع_مختصر_جسر; an argument `i:` is a constant. The second
+// is the statement, `~` for the instruction, with a leading `!` for one that
+// has an effect besides its result. The third is the builtins, each followed
+// by `=` and its instruction where that is not the builtin's own name.
+عرف تعليمات_إكس86_جسر(): متجه نص {
+    ليكن الصفوف: متجه نص = [
+        // SSE and SSE2, single precision.
+        «=x:V4f|0:V4f x:V4f», «~ %2, %0»,
+        «cmpeqps cmpeqss cmpleps cmpless cmpltps cmpltss cmpneqps cmpneqss cmpnleps cmpnless cmpnltps cmpnltss cmpordps cmpordss cmpunordps cmpunordss maxps maxss minps minss addsubps haddps hsubps»,
+        «=x:V4f|0:V4f x:V4f i:char», «~ $%c3, %2, %0», «cmpps cmpss dpps insertps128=insertps shufps blendps roundss»,
+        «=x:V4f|x:V4f», «~ %1, %0», «rcpps rsqrtps sqrtps»,
+        «=x:V4f|0:V4f», «~ %0, %0», «rcpss rsqrtss sqrtss»,
+        «=x:V4f|x:V4f i:int», «~ $%c2, %1, %0», «roundps»,
+        «=x:V4f|0:V4f x:V2d», «~ %2, %0», «cvtsd2ss»,
+        «=x:V4f|x:V2d», «~ %1, %0», «cvtpd2ps»,
+        «=x:V4f|0:V4f x:V4f Yz:V4f», «~ %3, %2, %0», «blendvps»,
+        // Double precision.
+        «=x:V2d|0:V2d x:V2d», «~ %2, %0»,
+        «cmpeqpd cmpeqsd cmplepd cmplesd cmpltpd cmpltsd cmpneqpd cmpneqsd cmpnlepd cmpnlesd cmpnltpd cmpnltsd cmpordpd cmpordsd cmpunordpd cmpunordsd maxpd maxsd minpd minsd addsubpd haddpd hsubpd»,
+        «=x:V2d|0:V2d x:V2d i:char», «~ $%c3, %2, %0», «cmppd cmpsd dppd shufpd blendpd roundsd»,
+        «=x:V2d|x:V2d», «~ %1, %0», «sqrtpd»,
+        «=x:V2d|0:V2d», «~ %0, %0», «sqrtsd»,
+        «=x:V2d|x:V2d i:int», «~ $%c2, %1, %0», «roundpd»,
+        «=x:V2d|0:V2d x:V2d Yz:V2d», «~ %3, %2, %0», «blendvpd»,
+        // To and from integers.
+        «=x:V2L|x:V2d», «~ %1, %0», «cvtpd2dq»,
+        «=x:V4i|x:V2d», «~ %1, %0», «cvttpd2dq»,
+        «=x:V4i|x:V4f», «~ %1, %0», «cvtps2dq cvttps2dq»,
+        «=r:int|x:V4f», «~ %1, %0», «cvtss2si=cvtss2sil cvttss2si=cvttss2sil movmskps»,
+        «=r:L|x:V4f», «~ %1, %0», «cvtss2si64=cvtss2siq cvttss2si64=cvttss2siq»,
+        «=r:int|x:V2d», «~ %1, %0», «cvtsd2si=cvtsd2sil cvttsd2si=cvttsd2sil movmskpd»,
+        «=r:L|x:V2d», «~ %1, %0», «cvtsd2si64=cvtsd2siq cvttsd2si64=cvttsd2siq»,
+        «=r:int|x:V16c», «~ %1, %0», «pmovmskb128=pmovmskb»,
+        // Bytes.
+        «=x:V16c|0:V16c x:V16c», «~ %2, %0», «pavgb128=pavgb pshufb128=pshufb psignb128=psignb vgf2p8mulb_v16qi=gf2p8mulb»,
+        «=x:V16c|0:V16c x:V16c i:int», «~ $%c3, %2, %0»,
+        «palignr128=palignr mpsadbw128=mpsadbw vgf2p8affineinvqb_v16qi=gf2p8affineinvqb vgf2p8affineqb_v16qi=gf2p8affineqb»,
+        «=x:V16c|0:V16c x:V16c Yz:V16c», «~ %3, %2, %0», «pblendvb128=pblendvb»,
+        «=x:V16c|0:V8s x:V8s», «~ %2, %0», «packsswb128=packsswb packuswb128=packuswb»,
+        «=x:V16c|m:V16c», «~ %1, %0», «lddqu»,
+        // 16-bit integers.
+        «=x:V8s|0:V8s x:V8s», «~ %2, %0»,
+        «pavgw128=pavgw pmulhuw128=pmulhuw pmulhw128=pmulhw psllw128=psllw psraw128=psraw psrlw128=psrlw phaddsw128=phaddsw phaddw128=phaddw phsubsw128=phsubsw phsubw128=phsubw pmulhrsw128=pmulhrsw psignw128=psignw»,
+        «=x:V8s|x:V8s», «~ %1, %0», «phminposuw128=phminposuw»,
+        «=x:V8s|x:V8s i:int», «~ $%c2, %1, %0», «pshufhw pshuflw»,
+        «=x:V8s|0:V8s x:V8s i:int», «~ $%c3, %2, %0», «pblendw128=pblendw»,
+        «=x:V8s|0:V8s x:N», «~ %2, %0», «psllwi128=psllw psrawi128=psraw psrlwi128=psrlw»,
+        «=x:V8s|0:V16c x:V16c», «~ %2, %0», «pmaddubsw128=pmaddubsw»,
+        «=x:V8s|0:V4i x:V4i», «~ %2, %0», «packssdw128=packssdw packusdw128=packusdw»,
+        // 32-bit integers.
+        «=x:V4i|0:V4i x:V4i», «~ %2, %0»,
+        «pslld128=pslld psrad128=psrad psrld128=psrld phaddd128=phaddd phsubd128=phsubd psignd128=psignd sha1msg1 sha1msg2 sha1nexte sha256msg1 sha256msg2»,
+        «=x:V4i|0:V4i x:V4i Yz:V4i», «~ %3, %2, %0», «sha256rnds2»,
+        «=x:V4i|0:V4i x:V4i i:int», «~ $%c3, %2, %0», «sha1rnds4»,
+        «=x:V4i|x:V4i i:int», «~ $%c2, %1, %0», «pshufd»,
+        «=x:V4i|0:V4i x:N», «~ %2, %0», «pslldi128=pslld psradi128=psrad psrldi128=psrld»,
+        «=x:V4i|0:V8s x:V8s», «~ %2, %0», «pmaddwd128=pmaddwd»,
+        // 64-bit integers and whole registers.
+        «=x:V2L|0:V2L x:V2L», «~ %2, %0»,
+        «psllq128=psllq psrlq128=psrlq aesdec128=aesdec aesdeclast128=aesdeclast aesenc128=aesenc aesenclast128=aesenclast insertq»,
+        «=x:V2L|0:V2L x:V16c», «~ %2, %0», «extrq»,
+        «=x:V2L|0:V2L i:int i:int», «~ $%c3, $%c2, %0», «extrqi=extrq»,
+        «=x:V2L|0:V2L x:V2L i:int i:int», «~ $%c4, $%c3, %2, %0», «insertqi=insertq»,
+        «=x:V2L|x:V2L», «~ %1, %0», «aesimc128=aesimc»,
+        «=x:V2L|x:V2L i:int», «~ $%c2, %1, %0», «aeskeygenassist128=aeskeygenassist»,
+        «=x:V2L|0:V2L x:V2L i:int», «~ $%c3, %2, %0», «pclmulqdq128=pclmulqdq»,
+        «=x:V2L|0:V2L i:int», «~ $%c2, %0», «pslldqi128_byteshift=pslldq psrldqi128_byteshift=psrldq»,
+        «=x:V2L|0:V2L x:N», «~ %2, %0», «psllqi128=psllq psrlqi128=psrlq»,
+        «=x:V2L|0:V4i x:V4i», «~ %2, %0», «pmuludq128=pmuludq pmuldq128=pmuldq»,
+        «=x:V2L|0:V16c x:V16c», «~ %2, %0», «psadbw128=psadbw»,
+        // Comparisons that answer in the flags: `<` is `>` of the operands
+        // exchanged, so that an unordered pair answers no
+        // (X86ISelLowering.cpp, the COMI and UCOMI intrinsics).
+        «=@cca:int|x:V4f x:V4f», «~ %2, %1», «comigt=comiss ucomigt=ucomiss»,
+        «=@ccae:int|x:V4f x:V4f», «~ %2, %1», «comige=comiss ucomige=ucomiss»,
+        «=@cca:int|x:V4f x:V4f», «~ %1, %2», «comilt=comiss ucomilt=ucomiss»,
+        «=@ccae:int|x:V4f x:V4f», «~ %1, %2», «comile=comiss ucomile=ucomiss»,
+        «=@cca:int|x:V2d x:V2d», «~ %2, %1», «comisdgt=comisd ucomisdgt=ucomisd»,
+        «=@ccae:int|x:V2d x:V2d», «~ %2, %1», «comisdge=comisd ucomisdge=ucomisd»,
+        «=@cca:int|x:V2d x:V2d», «~ %1, %2», «comisdlt=comisd ucomisdlt=ucomisd»,
+        «=@ccae:int|x:V2d x:V2d», «~ %1, %2», «comisdle=comisd ucomisdle=ucomisd»,
+        «=@ccz:int|x:V2L x:V2L», «ptest %2, %1», «ptestz128»,
+        «=@ccc:int|x:V2L x:V2L», «ptest %2, %1», «ptestc128»,
+        «=@cca:int|x:V2L x:V2L», «ptest %2, %1», «ptestnzc128»,
+        // Bit manipulation.
+        «=r:u|0:u r:u», «~ %2, %0», «crc32si=crc32l»,
+        «=r:u|0:u q:uc», «~ %2, %0», «crc32qi=crc32b»,
+        «=r:u|0:u r:us», «~ %2, %0», «crc32hi=crc32w»,
+        «=r:U|0:U r:U», «~ %2, %0», «crc32di=crc32q»,
+        «=r:us|r:us», «~ %1, %0», «lzcnt_u16=lzcntw tzcnt_u16=tzcntw»,
+        «=r:u|r:u», «~ %1, %0», «lzcnt_u32=lzcntl tzcnt_u32=tzcntl»,
+        «=r:U|r:U», «~ %1, %0», «lzcnt_u64=lzcntq tzcnt_u64=tzcntq»,
+        «=r:u|r:u r:u», «~ %2, %1, %0», «bextr_u32=bextrl bzhi_si=bzhil pdep_si=pdepl pext_si=pextl»,
+        «=r:U|r:U r:U», «~ %2, %1, %0», «bextr_u64=bextrq bzhi_di=bzhiq pdep_di=pdepq pext_di=pextq»,
+        «=r:u|r:u i:u», «~ $%c2, %1, %0», «bextri_u32=bextr»,
+        «=r:U|r:U i:U», «~ $%c2, %1, %0», «bextri_u64=bextr»,
+        // Stores, and the state a pointer names.
+        «|r:p r:int», «!~ %1, (%0)», «movnti=movntil aadd32=aaddl aand32=aandl aor32=aorl axor32=axorl»,
+        «|r:p r:L», «!~ %1, (%0)», «movnti64=movntiq aadd64=aaddq aand64=aandq aor64=aorq axor64=axorq»,
+        «|r:p r:u», «!~ %1, (%0)», «directstore_u32=movdiri»,
+        «|r:p r:U», «!~ %1, (%0)», «directstore_u64=movdiri»,
+        «|r:p x:V2d», «!~ %1, (%0)», «movntsd»,
+        «|r:p x:V4f», «!~ %1, (%0)», «movntss»,
+        «|x:V16c x:V16c D:p», «!~ %1, %0», «maskmovdqu»,
+        «|r:p», «!~ (%0)»,
+        «fxrstor fxrstor64=fxrstorq fxsave fxsave64=fxsaveq clrssbsy rstorssp clflushopt clwb cldemote»,
+        «|a:p», «!~», «clzero»,
+        «|r:p», «!~ %0», «umonitor llwpcb»,
+        «=r:p|», «!~ %0», «slwpcb»,
+        «|r:p r:p», «!~ (%1), %0», «movdir64b»,
+        «=@ccz:uc|r:p r:p», «!~ (%1), %0», «enqcmd enqcmds»,
+        «|r:u r:p», «!~ %0, (%1)», «wrssd wrussd»,
+        «|r:U r:p», «!~ %0, (%1)», «wrssq wrussq»,
+        «|r:U r:p», «!~ (%1), %0», «invpcid»,
+        // System registers.
+        «|», «!~», «emms wbinvd saveprevssp setssbsy xend serialize wbnoinvd clui stui xresldtrk xsusldtrk»,
+        «=@ccnz:int|», «!~», «xtest»,
+        «=@ccc:uc|», «!~», «testui»,
+        «|i:char», «!~ $%c0», «xabort»,
+        «=r:u|», «!~ %0», «rdfsbase32=rdfsbase rdgsbase32=rdgsbase»,
+        «=r:U|», «!~ %0», «rdfsbase64=rdfsbase rdgsbase64=rdgsbase rdpid»,
+        «|r:u», «!~ %0», «wrfsbase32=wrfsbase wrgsbase32=wrgsbase incsspd ptwrite32=ptwritel»,
+        «|r:U», «!~ %0», «wrfsbase64=wrfsbase wrgsbase64=wrgsbase incsspq ptwrite64=ptwriteq senduipi»,
+        «=r:u|0:u», «!~ %0», «rdsspd»,
+        «=r:U|0:U», «!~ %0», «rdsspq»,
+        «|a:p c:u d:u», «!~», «monitor monitorx»,
+        «|c:u a:u», «!~», «mwait»,
+        «|c:u a:u b:u», «!~», «mwaitx»,
+        «=@ccc:uc|r:u d:u a:u», «!~ %1», «tpause umwait»,
+        «|a:u c:Z d:Z», «!~», «wrpkru»,
+        «=r:U|r:U», «!~ %1, %0», «urdmsr»,
+        «|r:U r:U», «!~ %1, %0», «uwrmsr»,
+        «=@ccc:uc|r:u rm:u i:u», «!~ $%c3, %2, %1», «lwpins32=lwpins»,
+        «=@ccc:uc|r:U rm:u i:u», «!~ $%c3, %2, %1», «lwpins64=lwpins»,
+        «|r:u rm:u i:u», «!~ $%c2, %1, %0», «lwpval32=lwpval»,
+        «|r:U rm:u i:u», «!~ $%c2, %1, %0», «lwpval64=lwpval»,
+        «=r:c|r:p», «!~ (%1), %0», «movrsqi=movrsb»,
+        «=r:s|r:p», «!~ (%1), %0», «movrshi=movrsw»,
+        «=r:int|r:p», «!~ (%1), %0», «movrssi=movrsl»,
+        «=r:L|r:p», «!~ (%1), %0», «movrsdi=movrsq»,
+        «|r:p», «!~ (%0)», «prefetchrs=prefetchrst2»
+    ];
+    أرجع الصفوف;
+}
+
+// The builtins whose statement no row describes: pairs of the names and the
+// expression, `~` for what follows `=` and _1, _2, ... for the arguments.
+عرف تعابير_إكس86_جسر(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «undef128», «({ V2d __jisr_r; __asm__("" : "=x"(__jisr_r)); __jisr_r; })»,
+        // A lane, its number taken modulo the lanes (CGBuiltin.cpp,
+        // vec_ext and vec_set).
+        «vec_ext_v16qi=V16c vec_ext_v8hi=V8s vec_ext_v4si=V4i vec_ext_v2di=V2L vec_ext_v4sf=V4f vec_ext_v4hi=V4s»,
+        «({ ~ __jisr_v = (~)(_1); __jisr_v[(_2) & (sizeof(__jisr_v) / sizeof(__jisr_v[0]) - 1)]; })»,
+        «vec_set_v16qi=V16c vec_set_v8hi=V8s vec_set_v4si=V4i vec_set_v2di=V2L vec_set_v4hi=V4s»,
+        «({ ~ __jisr_v = (~)(_1); __jisr_v[(_3) & (sizeof(__jisr_v) / sizeof(__jisr_v[0]) - 1)] = (_2); __jisr_v; })»,
+        // Equal, and not unordered.
+        «comieq=comiss ucomieq=ucomiss»,
+        «({ unsigned char __jisr_z, __jisr_o; __asm__("~ %3, %2" : "=@ccz"(__jisr_z), "=@ccnp"(__jisr_o) : "x"((V4f)(_1)), "x"((V4f)(_2))); (int)(__jisr_z & __jisr_o); })»,
+        «comineq=comiss ucomineq=ucomiss»,
+        «({ unsigned char __jisr_z, __jisr_o; __asm__("~ %3, %2" : "=@ccnz"(__jisr_z), "=@ccp"(__jisr_o) : "x"((V4f)(_1)), "x"((V4f)(_2))); (int)(__jisr_z | __jisr_o); })»,
+        «comisdeq=comisd ucomisdeq=ucomisd»,
+        «({ unsigned char __jisr_z, __jisr_o; __asm__("~ %3, %2" : "=@ccz"(__jisr_z), "=@ccnp"(__jisr_o) : "x"((V2d)(_1)), "x"((V2d)(_2))); (int)(__jisr_z & __jisr_o); })»,
+        «comisdneq=comisd ucomisdneq=ucomisd»,
+        «({ unsigned char __jisr_z, __jisr_o; __asm__("~ %3, %2" : "=@ccnz"(__jisr_z), "=@ccp"(__jisr_o) : "x"((V2d)(_1)), "x"((V2d)(_2))); (int)(__jisr_z | __jisr_o); })»,
+        // The string comparisons of SSE4.2: a mask, an index or a flag.
+        «pcmpistrm128»,
+        «({ V16c __jisr_r; __asm__("pcmpistrm $%c3, %2, %1" : "=Yz"(__jisr_r) : "x"((V16c)(_1)), "x"((V16c)(_2)), "i"((_3) & 255) : "cc"); __jisr_r; })»,
+        «pcmpistri128»,
+        «({ int __jisr_r; __asm__("pcmpistri $%c3, %2, %1" : "=c"(__jisr_r) : "x"((V16c)(_1)), "x"((V16c)(_2)), "i"((_3) & 255) : "cc"); __jisr_r; })»,
+        «pcmpistria128=cca pcmpistric128=ccc pcmpistrio128=cco pcmpistris128=ccs pcmpistriz128=ccz»,
+        «({ int __jisr_r; __asm__("pcmpistri $%c3, %2, %1" : "=@~"(__jisr_r) : "x"((V16c)(_1)), "x"((V16c)(_2)), "i"((_3) & 255) : "rcx"); __jisr_r; })»,
+        «pcmpestrm128»,
+        «({ V16c __jisr_r; __asm__("pcmpestrm $%c5, %3, %1" : "=Yz"(__jisr_r) : "x"((V16c)(_1)), "a"((int)(_2)), "x"((V16c)(_3)), "d"((int)(_4)), "i"((_5) & 255) : "cc"); __jisr_r; })»,
+        «pcmpestri128»,
+        «({ int __jisr_r; __asm__("pcmpestri $%c5, %3, %1" : "=c"(__jisr_r) : "x"((V16c)(_1)), "a"((int)(_2)), "x"((V16c)(_3)), "d"((int)(_4)), "i"((_5) & 255) : "cc"); __jisr_r; })»,
+        «pcmpestria128=cca pcmpestric128=ccc pcmpestrio128=cco pcmpestris128=ccs pcmpestriz128=ccz»,
+        «({ int __jisr_r; __asm__("pcmpestri $%c5, %3, %1" : "=@~"(__jisr_r) : "x"((V16c)(_1)), "a"((int)(_2)), "x"((V16c)(_3)), "d"((int)(_4)), "i"((_5) & 255) : "rcx"); __jisr_r; })»,
+        // The carry goes in and comes out through a byte.
+        «addcarryx_u32=adcl:u subborrow_u32=sbbl:u addcarryx_u64=adcq:U subborrow_u64=sbbq:U»,
+        «({ unsigned char __jisr_c = (_1); ~1 __jisr_x = (_2), __jisr_y = (_3), *__jisr_p = (_4); __asm__("addb $-1, %0\n\t~ %3, %1\n\tsetb %0" : "=q"(__jisr_c), "=r"(__jisr_x) : "0"(__jisr_c), "r"(__jisr_y), "1"(__jisr_x) : "cc"); *__jisr_p = __jisr_x; __jisr_c; })»,
+        «rdrand16_step=rdrand:us rdrand32_step=rdrand:u rdrand64_step=rdrand:U rdseed16_step=rdseed:us rdseed32_step=rdseed:u rdseed64_step=rdseed:U»,
+        «({ ~1 __jisr_v; unsigned char __jisr_c; ~1 *__jisr_p = (_1); __asm__ __volatile__("~ %0" : "=r"(__jisr_v), "=@ccc"(__jisr_c)); *__jisr_p = __jisr_v; (unsigned int)__jisr_c; })»,
+        // A 64-bit value in edx:eax.
+        «rdtsc», «({ unsigned int __jisr_l, __jisr_h; __asm__ __volatile__("rdtsc" : "=a"(__jisr_l), "=d"(__jisr_h)); (unsigned long long)__jisr_h << 32 | __jisr_l; })»,
+        «rdtscp», «({ unsigned int __jisr_l, __jisr_h, __jisr_c, *__jisr_p = (_1); __asm__ __volatile__("rdtscp" : "=a"(__jisr_l), "=d"(__jisr_h), "=c"(__jisr_c)); *__jisr_p = __jisr_c; (unsigned long long)__jisr_h << 32 | __jisr_l; })»,
+        «rdpmc xgetbv rdpru», «({ unsigned int __jisr_l, __jisr_h; __asm__ __volatile__("~" : "=a"(__jisr_l), "=d"(__jisr_h) : "c"((unsigned int)(_1))); (unsigned long long)__jisr_h << 32 | __jisr_l; })»,
+        «xsetbv», «({ unsigned long long __jisr_v = (_2); __asm__ __volatile__("xsetbv" : : "c"((unsigned int)(_1)), "a"((unsigned int)__jisr_v), "d"((unsigned int)(__jisr_v >> 32)) : "memory"); (void)0; })»,
+        «xsave xsave64=xsaveq xrstor xrstor64=xrstorq xsavec xsavec64=xsavecq xsaveopt xsaveopt64=xsaveoptq xsaves xsaves64=xsavesq xrstors xrstors64=xrstorsq»,
+        «({ unsigned long long __jisr_v = (_2); __asm__ __volatile__("~ (%0)" : : "r"((void *)(_1)), "a"((unsigned int)__jisr_v), "d"((unsigned int)(__jisr_v >> 32)) : "memory"); (void)0; })»,
+        «rdpkru», «({ unsigned int __jisr_r; __asm__ __volatile__("rdpkru" : "=a"(__jisr_r) : "c"(0) : "rdx"); __jisr_r; })»,
+        «xbegin», «({ int __jisr_r = -1; __asm__ __volatile__("xbegin 1f\n1:" : "=a"(__jisr_r) : "0"(__jisr_r) : "memory"); __jisr_r; })»,
+        // The flags are above the red zone, which `pushf` would write.
+        «readeflags_u64 readeflags_u32», «({ unsigned long long __jisr_r; __asm__ __volatile__("lea -128(%%rsp), %%rsp\n\tpushfq\n\tpopq %0\n\tlea 128(%%rsp), %%rsp" : "=r"(__jisr_r) : : "memory"); __jisr_r; })»,
+        «writeeflags_u64 writeeflags_u32», «({ __asm__ __volatile__("lea -128(%%rsp), %%rsp\n\tpushq %0\n\tpopfq\n\tlea 128(%%rsp), %%rsp" : : "r"((unsigned long long)(_1)) : "memory", "cc"); (void)0; })»
+    ];
+    أرجع الأزواج;
+}
+
+// The builtin الاسم (what follows `__builtin_ia32_`) as a C expression over
+// its arguments _1, _2, ...; "" for one this compiler has not.
+عام عرف تعبير_إكس86_جسر(الاسم: &نص): نص {
+    ليكن الصفوف: متجه نص = تعليمات_إكس86_جسر();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الصفوف) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&الصفوف[ف + 2], الاسم) مع
+        | اختياري.موجود(التعليمة) -> { أرجع عبارة_تعليمة_جسر(&الصفوف[ف], &الصفوف[ف + 1], &التعليمة); }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 3;
+    }
+    ليكن الأزواج: متجه نص = تعابير_إكس86_جسر();
+    ف := 0;
+    طالما (ف < (الطول(الأزواج) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&الأزواج[ف], الاسم) مع
+        | اختياري.موجود(القيمة) -> {
+            ليكن القسمان: متجه نص = قسم_النص(&القيمة, &«:»);
+            ليكن بالتعليمة: متغير نص = انسخ_نص(&الأزواج[ف + 1]);
+            إذا ((الطول(القسمان) مثل طبيعي) == 2) {
+                بالتعليمة := استبدل_في_النص(&بالتعليمة, &«~1», &نوع_مختصر_جسر(&القسمان[1]));
+            };
+            ليكن النوع: نص = نوع_مختصر_جسر(&القسمان[0]);
+            ليكن الناتج: متغير نص = استبدل_في_النص(&بالتعليمة, &«~», &النوع);
+            ليكن المتجهات: متجه نص = [«V16c», «V2d», «V4f»];
+            لكل المتجه في المتجهات { الناتج := استبدل_في_النص(&الناتج, &المتجه, &نوع_مختصر_جسر(&المتجه)); }
+            أرجع الناتج;
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}
+
+// What follows `الاسم=` in the words القائمة, or الاسم itself for a word
+// without `=`.
+عام عرف قيمة_في_قائمة_جسر(القائمة: &نص, الاسم: &نص): اختياري نص {
+    إذا (!يحتوي_نصا(القائمة, الاسم)) { أرجع اختياري.لا_شيء(); };
+    ليكن الكلمات: متجه نص = قسم_النص(القائمة, &« »);
+    لكل الكلمة في الكلمات {
+        إذا (نصان_متساويان(&الكلمة, الاسم)) { أرجع اختياري.موجود(الكلمة); };
+        ليكن القسمان: متجه نص = قسم_النص(&الكلمة, &«=»);
+        إذا ((الطول(القسمان) مثل طبيعي) == 2 && نصان_متساويان(&القسمان[0], الاسم)) {
+            أرجع اختياري.موجود(انسخ_نص(&القسمان[1]));
+        };
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// The C type a table's short name stands for; another text is its own.
+عرف نوع_مختصر_جسر(الاسم: &نص): نص {
+    ليكن الأنواع: متجه نص = [
+        «V16c», «char __attribute__((__vector_size__(16)))», «V8s», «short __attribute__((__vector_size__(16)))»,
+        «V4i», «int __attribute__((__vector_size__(16)))», «V2L», «long long __attribute__((__vector_size__(16)))»,
+        «V4f», «float __attribute__((__vector_size__(16)))», «V2d», «double __attribute__((__vector_size__(16)))»,
+        «V4s», «short __attribute__((__vector_size__(8)))»,
+        «c», «signed char», «uc», «unsigned char», «s», «short», «us», «unsigned short», «u», «unsigned int»,
+        «L», «long long», «U», «unsigned long long», «p», «void *»
+    ];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأنواع) مثل طبيعي)) {
+        إذا (نصان_متساويان(الاسم, &الأنواع[ف])) { أرجع انسخ_نص(&الأنواع[ف + 1]); };
+        ف := ف + 2;
+    }
+    أرجع انسخ_نص(الاسم);
+}
+
+// The statement of a row of تعليمات_إكس86_جسر.
+عرف عبارة_تعليمة_جسر(الشكل: &نص, القالب: &نص, التعليمة: &نص): نص {
+    ليكن القسمان: متجه نص = قسم_النص(الشكل, &«|»);
+    ليكن بأثر: منطقي = يبدأ_بـ(القالب, &«!»);
+    ليكن بالتعليمة: نص = استبدل_في_النص(&استبدل_في_النص(القالب, &«!», &«»), &«~», التعليمة);
+    ليكن له_ناتج: منطقي = (الطول(القسمان[0]) مثل طبيعي) > 0;
+    ليكن الأجزاء: متغير متجه نص = [«({ »];
+    إذا (له_ناتج) {
+        ليكن الناتج: متجه نص = قسم_النص(&القسمان[0], &«:»);
+        ألحق(الأجزاء, نوع_مختصر_جسر(&الناتج[1]));
+        ألحق(الأجزاء, « __jisr_r; »);
+    };
+    ألحق(الأجزاء, «__asm__»);
+    إذا (بأثر) { ألحق(الأجزاء, « __volatile__»); };
+    ألحق(الأجزاء, «("»);
+    ألحق(الأجزاء, بالتعليمة);
+    ألحق(الأجزاء, «" : »);
+    إذا (له_ناتج) {
+        ليكن الناتج: متجه نص = قسم_النص(&القسمان[0], &«:»);
+        ألحق(الأجزاء, صل_ثلاثة_نصوص(&«"», &الناتج[0], &«"(__jisr_r)»));
+    };
+    ألحق(الأجزاء, « : »);
+    إذا ((الطول(القسمان[1]) مثل طبيعي) > 0) {
+        ليكن المعطيات: متجه نص = قسم_النص(&القسمان[1], &« »);
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(المعطيات) مثل طبيعي)) {
+            إذا (ف > 0) { ألحق(الأجزاء, «, »); };
+            ألحق(الأجزاء, معطى_تعليمة_جسر(&المعطيات[ف], ف + 1));
+            ف := ف + 1;
+        }
+    };
+    إذا (بأثر) { ألحق(الأجزاء, « : "memory", "cc"»); } وإلا { ألحق(الأجزاء, « : "cc"»); };
+    ألحق(الأجزاء, «); »);
+    إذا (له_ناتج) { ألحق(الأجزاء, «__jisr_r; })»); } وإلا { ألحق(الأجزاء, «(void)0; })»); };
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}
+
+// Argument الرقم as an operand. Three types are not a cast: `N` a count that
+// the vector shifts take in a register, `Z` a zero of no argument, and a
+// memory operand, which the argument points to.
+عرف معطى_تعليمة_جسر(المعطى: &نص, الرقم: طبيعي): نص {
+    ليكن القسمان: متجه نص = قسم_النص(المعطى, &«:»);
+    ليكن الحجة: نص = صل_ثلاثة_نصوص(&«(_», &طبيعي_إلى_نص(الرقم), &«)»);
+    ليكن القيد: نص = صل_ثلاثة_نصوص(&«"», &القسمان[0], &«"(»);
+    إذا (نصان_متساويان(&القسمان[1], &«Z»)) { أرجع صل_نصين(&القيد, &«0)»); };
+    إذا (نصان_متساويان(&القسمان[1], &«N»)) {
+        ليكن الأجزاء: متجه نص = [القيد, «(int __attribute__((__vector_size__(16)))){ (int)», الحجة, « })»];
+        أرجع صل_النصوص(&الأجزاء, &«»);
+    };
+    ليكن النوع: نص = نوع_مختصر_جسر(&القسمان[1]);
+    إذا (نصان_متساويان(&القسمان[0], &«m»)) {
+        ليكن الأجزاء: متجه نص = [القيد, «*(const », النوع, « *)», الحجة, «)»];
+        أرجع صل_النصوص(&الأجزاء, &«»);
+    };
+    // The constants are bytes without a sign (X86InstrInfo.td, u8imm).
+    إذا (نصان_متساويان(&القسمان[0], &«i»)) { أرجع صل_ثلاثة_نصوص(&القيد, &الحجة, &« & 255)»); };
+    ليكن الأجزاء: متجه نص = [القيد, «(», النوع, «)», الحجة, «)»];
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}

@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_type_names/main.sn
+// An enumeration's tag names its integer type, `enum_NAME` when a function has
+// the name; a typedef of `void` is `unit`, so a pointer to it is `void *`; an
+// array typedef is a tuple of its elements.
+import "names.h";
+import "names.c";
+
+def main(): int {
+    let first: color = RED as color;
+    let second: color = next_color(first);
+    if ((second as int) != (GREEN as int)) { return 1; };
+    let dark: shade = DARK as shade;
+    let on: enum_lamp = lamp() as enum_lamp;
+    if ((dark as int) != 0 || (on as int) != (LAMP_ON as int)) { return 2; };
+    let value: mutable i32 = 6;
+    unsafe {
+        let opened: *mutable handle = open_handle((&mutable value) as *mutable i32);
+        if ((opened as u64) == 0 || value != 7) { return 3; };
+        let grid: mutable matrix = ((1.0, 2.0, 3.0), (4.0, 5.0, 35.0));
+        let place: *mutable matrix = (&mutable grid) as *mutable matrix;
+        return (value as int) + (corner((place as u64) as *mutable (f64, f64, f64)) as int);
+    }
+}

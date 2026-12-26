@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// Counterpart: tests/ar/compiler/c_import_callback_threads/main.sn (no pair
+// directive: the interpreter runs one OS thread).
+// Four threads C code starts call a function of the program that allocates,
+// while the main thread allocates too: std's allocator is ready for them
+// though std.thread started none
+// (compiler/sultanc_msir_transform/src/lowering/c_threads.sn).
+import "threads.c";
+
+@@c_abi
+def work(first: i32): unit {
+    let values: mutable vector int = [];
+    let i: mutable int = 0;
+    while (i < 40) { append(values, (first as int) + i); i := i + 1; }
+    let sum: mutable int = 0;
+    i := 0;
+    while (i < 40) { sum := sum + values[i]; i := i + 1; }
+    if (sum == 40 * (first as int) + 780) { count_one(); };
+}
+
+def main(): int {
+    unsafe { if (start(c_function_address(work)) != 0) { return 1; }; }
+    let i: mutable int = 0;
+    while (i < 20000) { work((i % 100) as i32); i := i + 1; }
+    finish();
+    if (counted() != 100000) { return 2; };
+    return 42;
+}

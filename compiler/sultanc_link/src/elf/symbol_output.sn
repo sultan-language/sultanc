@@ -356,9 +356,9 @@
     أرجع النسخة;
 }
 
-// Keeps the input objects' function, object and untyped symbols in the
-// context, before the image writer releases the objects' bytes.
-عام عرف احفظ_رموز_مدخلات_إلف(السياق: &متغير سياق_ربط): فراغ {
+// The input objects' function, object and untyped symbols, which the context
+// keeps (رموز_المدخلات) before the image writer releases the objects' bytes.
+عام عرف اجمع_رموز_مدخلات_إلف(السياق: &سياق_ربط): متجه رمز_مدخل_محفوظ_ربط {
     ليكن المحفوظة: متغير متجه رمز_مدخل_محفوظ_ربط = [];
     ليكن م: متغير طبيعي = 0;
     طالما (م < (الطول((*السياق).الخطة.المدخلات) مثل طبيعي)) {
@@ -374,7 +374,7 @@
         };
         م := م + 1;
     }
-    (*السياق).رموز_المدخلات := المحفوظة;
+    أرجع المحفوظة;
 }
 
 عرف اقرأ_رموز_كائن_خرج(

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_return_trait_object_reference.sn
+// An elided result of a method has the receiver's lifetime, not the argument's.
+trait Show { def show(self: &Self): int; }
+struct keep<'a> { shown: &'a dyn Show }
+impl<'a> keep<'a> { def pick(self: &Self, value: &dyn Show): &dyn Show { return value; } }
+def main(): int { return 0; }

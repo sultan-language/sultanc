@@ -1,0 +1,65 @@
+استورد sultanc_abi.calling_conventions.abi_model;
+استورد sultanc_abi.calling_conventions.aggregate_leaves;
+استورد sultanc_abi.calling_conventions.foreign_plan;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_target.layout.layout_model;
+استورد sultanc_target.spec.target_model;
+
+// System V i386 psABI for foreign (C) calls on 32-bit x86 Linux. Clang
+// reference: CodeGen/Targets/X86.cpp, X86_32ABIInfo::classifyArgumentType
+// (737-893), classifyReturnType (468-563), getTypeStackAlignInBytes and
+// getIndirectResult (565-616), Clang 20.1.2.
+// - Every argument travels on the stack; integers narrower than 32 bits are
+//   extended by signedness.
+// - A structure is copied onto the stack, aligned to four bytes whatever its
+//   own alignment.
+// - A structure returns through memory whose address the caller passes and
+//   the callee removes from the stack (IsRetSmallStructInRegABI is false on
+//   Linux), whatever its size; a complex value of at most eight bytes
+//   returns as an integer in eax and edx (X86.cpp:515-540).
+عرف صنف_قيمة_إكس_ستة_وثمانين_اثنين_وثلاثين(
+    الأنواع: &سجل_أنواع,
+    الهدف: &واصف_هدف,
+    سجل_التخطيط: &متغير سجل_تخطيط,
+    النوع: معرف_نوع,
+    ناتج: منطقي
+): نتيجة قيمة_مصنفة_واجهة, خطأ_واجهة {
+    ليكن الوصف: وصف_قيمة_خارجية;
+    طابق صف_قيمة_خارجية(الأنواع, الهدف, سجل_التخطيط, النوع) مع
+    | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+    | نتيجة.نجح(القيمة) -> { الوصف := القيمة; };
+    إذا (الوصف.فارغة) { أرجع نتيجة.نجح(قيمة_متجاهلة_خارجية()); };
+    إذا (!الوصف.بنية_مركبة) {
+        أرجع نتيجة.نجح(قيمة_سلمية_خارجية(
+            &الوصف, توسيع_عدد_ضيق_واجهة(الأنواع, النوع, 32, 0)
+        ));
+    };
+    إذا (ناتج && الوصف.عقدي && الوصف.الحجم <= 8) { أرجع نتيجة.نجح(قيمة_صحيحة_واحدة_خارجية(&الوصف)); };
+    إذا (ناتج) { أرجع نتيجة.نجح(قيمة_غير_مباشرة_خارجية(&الوصف)); };
+    ليكن القيمة: متغير قيمة_مصنفة_واجهة = قيمة_في_الذاكرة_خارجية(&الوصف);
+    القيمة.التصنيف.المحاذاة := 4;
+    أرجع نتيجة.نجح(القيمة);
+}
+
+عام عرف صنف_واجهة_إكس_ستة_وثمانين_اثنين_وثلاثين_خارجية(
+    الأنواع: &سجل_أنواع,
+    الهدف: &واصف_هدف,
+    سجل_التخطيط: &متغير سجل_تخطيط,
+    المعاملات: &متجه معرف_نوع,
+    الناتج: معرف_نوع
+): نتيجة خطة_دالة_واجهة, خطأ_واجهة {
+    ليكن القيم: متغير متجه قيمة_مصنفة_واجهة = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المعاملات) مثل طبيعي)) {
+        طابق صنف_قيمة_إكس_ستة_وثمانين_اثنين_وثلاثين(الأنواع, الهدف, سجل_التخطيط, (*المعاملات)[ف], خطأ) مع
+        | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+        | نتيجة.نجح(القيمة) -> { ألحق(القيم, القيمة); };
+        ف := ف + 1;
+    }
+    ليكن قيمة_الناتج: قيمة_مصنفة_واجهة;
+    طابق صنف_قيمة_إكس_ستة_وثمانين_اثنين_وثلاثين(الأنواع, الهدف, سجل_التخطيط, الناتج, صواب) مع
+    | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+    | نتيجة.نجح(القيمة) -> { قيمة_الناتج := القيمة; };
+    أرجع نتيجة.نجح(ابن_خطة_واجهة_خارجية(المعاملات, &القيم, الناتج, &قيمة_الناتج, 4, 16));
+}

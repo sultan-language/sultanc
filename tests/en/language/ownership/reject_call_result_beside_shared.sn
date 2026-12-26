@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_call_result_beside_shared.sn
+// What a call returned still borrows `p` exclusively while the later
+// arguments are evaluated: `&p` beside it is a second path to the same place.
+struct pair { a: int, b: int }
+
+def pick(p: &mutable pair): &mutable pair { return p; }
+
+def both(left: &mutable pair, right: &pair): int { return (*left).a + (*right).a; }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    return both(pick(&mutable p), &p);
+}

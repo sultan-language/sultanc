@@ -1,0 +1,31 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/trait_object_reference_lifetime.sn
+// The object in `&'a dyn Trait` has the reference's own lifetime: a function
+// that takes one is not taken to store it elsewhere, and one that names the
+// lifetime may.
+trait Show { def show(self: &Self): int; }
+struct tag<'a> { text: &'a string }
+impl<'a> Show for tag<'a> { def show(self: &Self): int { return length(*(*self).text); } }
+struct writer<'a> { sum: &'a mutable int }
+struct keep<'a> { shown: &'a dyn Show }
+
+def add(out: &mutable writer, value: &dyn Show): unit { *(*out).sum := *(*out).sum + (*value).show(); }
+def list<T: Show>(sum: &mutable int, items: &vector T): unit {
+    let out: mutable writer = { sum: sum };
+    let i: mutable int = 0;
+    while (i < length(*items)) { add(&mutable out, &(*items)[i]); i := i + 1; }
+}
+def set<'a>(kept: &mutable keep<'a>, value: &'a dyn Show): unit { (*kept).shown := value; }
+
+def main(): int {
+    let long: string = "twenty characters...";
+    let word: string = "xx";
+    let items: vector tag = [{ text: &long }, { text: &long }];
+    let sum: mutable int = 0;
+    list(&mutable sum, &items);
+    let last: tag = { text: &word };
+    let kept: mutable keep = { shown: &items[0] };
+    set(&mutable kept, &last);
+    return sum + (*kept.shown).show();
+}

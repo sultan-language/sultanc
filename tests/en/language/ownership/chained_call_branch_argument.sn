@@ -1,0 +1,23 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/chained_call_branch_argument.sn
+// The receiver of a chained call stays borrowed while its argument, here a
+// branch, is evaluated, and other members are read there.
+struct wire { sum: int }
+impl wire {
+    def ask(self: &mutable Self, value: int): &mutable Self { (*self).sum := value; return self; }
+    def add(self: &mutable Self, value: int): &mutable Self { (*self).sum := (*self).sum + value; return self; }
+}
+struct window { line: wire, width: int }
+impl window {
+    def go(self: &mutable Self, step: int): unit {
+        self.line.ask(1).add(if (step < 3) { self.width } else { 3 });
+    }
+}
+def main(): int {
+    let screen: mutable window = { line: { sum: 0 }, width: 37 };
+    screen.go(2);
+    let first: int = screen.line.sum;
+    screen.go(5);
+    return first + screen.line.sum;
+}

@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/ar/compiler/c_import_errors/settings/settings_option.sn
+// `jisr.h` gives include folders and nothing else: a library to link is the
+// `link` clause's.
+import "value.c";
+
+def main(): int { return 0; }

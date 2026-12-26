@@ -29,13 +29,17 @@
 //      of kind `FnOnce` it holds is called
 //   8  changed through: written through `*r`, or `r` passed on (a
 //      reborrow), r a `&mutable T` it holds
+//   16 borrowed: `&` of the local's own storage (with 1)
 // A closure nested in the body uses a local as the nested closure takes it.
 //
 // The capture mode follows (0 by value, 1 by shared reference, 2 by unique
 // reference, 3 by value in a box, 4 by value in a box it is taken from): a
 // moved local is taken by value; a changed one by unique reference; one of
 // a `Copy` Type, and a `&mutable T` written through, by value; any other by
-// shared reference. A `move` closure takes every one by value. A closure
+// shared reference. A closure given a scope handle also takes a `Copy` local
+// it borrows by shared reference: the threads of the scope outlive the call,
+// so what they borrow is the local itself (rustc_hir_typeck/src/upvar.rs:2273,
+// `borrow`, at 20ddd01716a8). A `move` closure takes every one by value. A closure
 // that moves a local is `FnOnce`; one that changes a local (or writes
 // through one) is `FnMut`; any other is `Fn`. The environment holds whole
 // locals, but a local taken by reference is borrowed only at the places the
@@ -118,8 +122,29 @@
     };
 }
 
+// Whether the expression at النطاق is a reference, of either kind.
+عرف تعبير_مرجع(
+    النطاق: نطاق,
+    الأنواع: &متغير سجل_أنواع,
+    أنواع_التعبيرات: &سياق_أنواع_تعبيرات
+): منطقي {
+    طابق نوع_تعبير_عند(أنواع_التعبيرات, النطاق) مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(النوع) -> {
+        ليكن الداخلي: متغير معرف_نوع = النوع;
+        طابق أزل_غلاف_متغير(الأنواع, النوع) مع
+        | اختياري.موجود(الداخل) -> { الداخلي := الداخل; }
+        | اختياري.لا_شيء -> { };
+        إذا (!معرف_نوع_صالح(الأنواع, الداخلي)) { أرجع خطأ; };
+        طابق (*الأنواع).الأنواع[الداخلي.القيمة] مع
+        | نوع_مقنن.مرجع(_, _) -> { أرجع صواب; }
+        | _ -> { أرجع خطأ; };
+    };
+}
+
 // The use of a name in the context السياق: 0 a value, 1 a place read, 2 a
-// place changed, 3 a place written through. A `&mutable T` used as a value
+// place changed, 3 a place written through, 4 a place borrowed shared. A
+// `&mutable T` used as a value
 // is reborrowed, not moved: the body writes through it.
 عرف امسح_اسما_التقاط(
     الرمز: معرف_رمز,
@@ -135,6 +160,7 @@
     | اختياري.موجود(الموضع) -> {
         إذا (السياق == 2) { أضف_استعمال(الحالة, الموضع, 2, نطاق_الاسم); أرجع; };
         إذا (السياق == 3) { أضف_استعمال(الحالة, الموضع, 8, نطاق_الاسم); أرجع; };
+        إذا (السياق == 4) { أضف_استعمال(الحالة, الموضع, 16, نطاق_الاسم); };
         إذا (السياق == 0 && تعبير_مرجع_متغير(نطاق_الاسم, الأنواع, أنواع_التعبيرات)) {
             أضف_استعمال(الحالة, الموضع, 8, نطاق_الاسم);
             أرجع;
@@ -284,7 +310,9 @@
             }
             | اختياري.لا_شيء -> { };
         };
-        ليكن سياق_الأصل: ط8 = سياق_أصل_إسقاط(النطاق, السياق, الأنواع, البيئة, أنواع_التعبيرات);
+        ليكن سياق_الأصل: متغير ط8 = سياق_أصل_إسقاط(النطاق, السياق, الأنواع, البيئة, أنواع_التعبيرات);
+        // A borrowed field borrows the storage of the record it lies in.
+        إذا (السياق == 4 && !تعبير_مرجع(نطاق_تعبير(&(*الأصل)), الأنواع, أنواع_التعبيرات)) { سياق_الأصل := 4; };
         امسح_تعبير_التقاط(&(*الأصل), سياق_الأصل, الحالة, سياق_الأسماء, الروابط, الأنواع, البيئة, أنواع_التعبيرات);
     }
     | تعبير.فهرس(النطاق, الأصل, الفهرس) -> {
@@ -308,7 +336,7 @@
     | تعبير.أحادي(_, العامل, الأصل) -> {
         ليكن سياق_الأصل: متغير ط8 = 0;
         طابق العامل مع
-        | عامل_أحادي.عنوان -> { سياق_الأصل := 1; }
+        | عامل_أحادي.عنوان -> { سياق_الأصل := 4; }
         | عامل_أحادي.عنوان_متغير -> { سياق_الأصل := 2; }
         | عامل_أحادي.فك -> {
             سياق_الأصل := 1;
@@ -416,7 +444,10 @@
                     (*الحالة).كاملة[الموضع] := صواب;
                     ليكن النمط: متغير ط8 = 0;
                     إذا (ف < (الطول(الأنماط) مثل طبيعي)) { النمط := الأنماط[ف]; };
-                    إذا (النمط == 1) { أضف_استعمال(الحالة, الموضع, 1, النطاق); };
+                    إذا (النمط == 1) {
+                        أضف_استعمال(الحالة, الموضع, 1, النطاق);
+                        أضف_استعمال(الحالة, الموضع, 16, النطاق);
+                    };
                     إذا (النمط == 2) { أضف_استعمال(الحالة, الموضع, 2, النطاق); };
                     // By value: in a box it is taken from (4) it moves; in
                     // a box (3) it moves unless its value's Type is `Copy`.
@@ -558,7 +589,7 @@
 
 // The call kind of the closure whose body is الجسم, capturing الالتقاطات
 // (each of the Type at the same position of أنواع_الالتقاطات); منقول for a
-// `move` closure. Its capture modes go to الأنماط and the Types its
+// `move` closure, بنطاق for one given a scope handle. Its capture modes go to الأنماط and the Types its
 // environment holds to أنواع_البيئة, one per capture. The capture that
 // makes it `FnMut` or `FnOnce` goes to السبب (its position plus one; 0 for
 // a closure of kind `Fn`), and the use that does to نطاق_السبب. A use that
@@ -569,6 +600,7 @@
     الالتقاطات: &متجه معرف_رمز,
     أنواع_الالتقاطات: &متجه معرف_نوع,
     منقول: منطقي,
+    بنطاق: منطقي,
     سياق_الأسماء: &سياق_أسماء,
     الروابط: &سياق_روابط_أسماء,
     الأنواع: &متغير سجل_أنواع,
@@ -643,7 +675,9 @@
             إذا (((الاستعمال / 2) % 2) == 1) {
                 النمط := 2;
             } وإلا {
-                إذا (((الاستعمال / 8) % 2) == 0 && !نوع_نسخ(الأنواع, البيئة, نوع_الالتقاط)) { النمط := 1; };
+                ليكن مستعار: منطقي = بنطاق && ((الاستعمال / 16) % 2) == 1;
+                إذا (((الاستعمال / 8) % 2) == 0
+                    && (مستعار || !نوع_نسخ(الأنواع, البيئة, نوع_الالتقاط))) { النمط := 1; };
             };
         };
         // The value's own Type: a `mutable` wrapper is its binding's.

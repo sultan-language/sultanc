@@ -5,16 +5,19 @@
 استورد sultanc_middle.msir.function;
 استورد sultanc_middle.msir.module;
 استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.constants;
 استورد sultanc_middle.msir.debug_information_metadata;
 استورد sultanc_middle.msir.dominators;
 استورد sultanc_middle.msir.user;
 استورد sultanc_msir_dataflow.memory_dependence_analysis;
 استورد sultanc_msir_dataflow.alias_analysis;
+استورد sultanc_msir_transform.scalar.dead_code_elimination;
 استورد sultanc_msir_transform.scalar.loop_rotation;
 استورد sultanc_msir_transform.utilities.promote_memory_to_register;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_context;
 استورد sultanc_middle.types.type_semantic_shape_queries;
+استورد sultanc_abi.layout.lowered_types;
 
 // Loop-invariant code motion, as LLVM's LICM: an instruction of a loop
 // whose operands the loop does not change, and that may run where the loop
@@ -26,8 +29,8 @@
 // leaves one can leave the loop around it as well.
 //
 // What moves: pure values that cannot trap (element and field addresses,
-// field reads, float operations, conversions, integer operations other
-// than division and remainder, the length and capacity of a value), and
+// field reads, float operations, conversions, integer operations that are
+// not checked, a shift right by a constant, the length and capacity of a value), and
 // loads of memory nothing in the loop may write (alias_analysis.sn) whose
 // address is always valid: a frame slot, a module global, what a reference
 // parameter refers to. A load through an address read from memory (a
@@ -39,23 +42,48 @@
 // An element address that only the loop's accesses use as their address
 // stays with them likewise (أبق_عناوين_الذاكرة_رفع).
 
-// The operation is pure and cannot trap.
+// The operation is pure and cannot trap. A checked shift, and any checked
+// operation the runtime checks left as it is, traps where the machine code
+// runs it (dead_code_elimination.sn, عملية_بلا_أثر_تدفق).
 عام عرف عملية_خالصة_رفع(العملية: &عملية_مسير): منطقي {
     طابق *العملية مع
     | عملية_مسير.عنوان_عنصر(_) -> { أرجع صواب; }
     | عملية_مسير.استخراج_حقل(_) -> { أرجع صواب; }
     | عملية_مسير.حساب_عشري(_) -> { أرجع صواب; }
-    | عملية_مسير.تحويل_صحيح(_) -> { أرجع صواب; }
+    | عملية_مسير.تحويل_صحيح(_) -> { أرجع عملية_بلا_أثر_تدفق(العملية); }
     | عملية_مسير.تحويل_عائم(_) -> { أرجع صواب; }
-    | عملية_مسير.حساب_صحيح(ح) -> {
-        طابق حساب_صحيح_بلا_إشارة(ح.العملية) مع
-        | عملية_حساب_صحيح.قسمة_موقعة -> { أرجع خطأ; }
-        | عملية_حساب_صحيح.قسمة_طبيعية -> { أرجع خطأ; }
-        | عملية_حساب_صحيح.باقي_موقع -> { أرجع خطأ; }
-        | عملية_حساب_صحيح.باقي_طبيعي -> { أرجع خطأ; }
-        | _ -> { أرجع صواب; };
-    }
+    | عملية_مسير.حساب_صحيح(_) -> { أرجع عملية_بلا_أثر_تدفق(العملية); }
     | عملية_مسير.نداء(ن) -> { أرجع نداء_قراءة_فقط_مسير(&ن); }
+    | _ -> { أرجع خطأ; };
+}
+
+// A shift right by a constant below the width, which cannot trap: a shift is
+// judged by its amount as LLVM judges a division by its divisor
+// (llvmorg-22.1.8, llvm/lib/Analysis/ValueTracking.cpp:7103,
+// isSafeToSpeculativelyExecuteWithOpcode).
+عرف إزاحة_بثابت_رفع(الدالة: &دالة_مسير, الأنواع: &سجل_أنواع, العملية: &عملية_مسير): منطقي {
+    طابق *العملية مع
+    | عملية_مسير.حساب_صحيح(ح) -> {
+        ليكن يمنى: متغير منطقي = خطأ;
+        طابق ح.العملية مع
+        | عملية_حساب_صحيح.إزاحة_يمنى -> { يمنى := صواب; }
+        | عملية_حساب_صحيح.إزاحة_حسابية_يمنى -> { يمنى := صواب; }
+        | _ -> { };
+        ليكن اليسار: طبيعي = ح.اليسار.القيمة مثل طبيعي;
+        إذا (!يمنى || اليسار >= (الطول((*الدالة).القيم) مثل طبيعي)) { أرجع خطأ; };
+        طابق وصف_صحيح_للخفض(الأنواع, (*الدالة).القيم[اليسار].المصدر) مع
+        | اختياري.موجود(الوصف) -> {
+            طابق فهرس_ثابت_قيمة_مسير(الدالة, ح.اليمين.القيمة مثل طبيعي) مع
+            | اختياري.موجود(ث) -> {
+                طابق (*الدالة).الثوابت[ث].الثابت مع
+                | ثابت_مسير.صحيح_موقع(ق) -> { أرجع ق >= 0 && (ق مثل طبيعي) < الوصف.البتات; }
+                | ثابت_مسير.صحيح_طبيعي(ق) -> { أرجع ق < الوصف.البتات; }
+                | _ -> { أرجع خطأ; };
+            }
+            | اختياري.لا_شيء -> { أرجع خطأ; };
+        }
+        | اختياري.لا_شيء -> { أرجع خطأ; };
+    }
     | _ -> { أرجع خطأ; };
 }
 
@@ -232,7 +260,8 @@
                     م := م + 1;
                 }
                 إذا (ثابتة) {
-                    ليكن يرفع: متغير منطقي = عملية_خالصة_رفع(&(*التعليمة).العملية);
+                    ليكن يرفع: متغير منطقي = عملية_خالصة_رفع(&(*التعليمة).العملية)
+                        || إزاحة_بثابت_رفع(الدالة, الأنواع, &(*التعليمة).العملية);
                     طابق (*التعليمة).العملية مع
                     | عملية_مسير.تحميل(التحميل) -> {
                         ليكن العنوان: طبيعي = التحميل.المكان.القيمة مثل طبيعي;

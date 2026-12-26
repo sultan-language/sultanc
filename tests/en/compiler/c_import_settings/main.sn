@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_settings/main.sn
+// counter/jisr.h holds the settings of the C library in that folder: its macros
+// are defined before the first line of counter/source/counter.c, and its include
+// folder is searched. They do not reach plain.c, which is outside the folder.
+import "counter/source/counter.c";
+import "plain.c";
+
+def main(): int {
+    if (has_settings() != 0) { return 1; };
+    if (count(1) != 32) { return 2; };
+    return count(5) as int;
+}

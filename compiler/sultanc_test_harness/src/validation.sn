@@ -2,7 +2,6 @@
 استورد sultanc_span.span;
 استورد sultanc_span.source_map.source_map;
 استورد sultanc_span.source_map.source_file;
-استورد sultanc_target.spec.target_model;
 استورد sultanc_ast.unit;
 استورد sultanc_span.names.identifiers;
 استورد sultanc_middle.names.name_context;
@@ -23,7 +22,7 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.نصوص.مقارنة;
 
-// The one validation of `@@test` (docs/en/reference/testing.md), over the
+// The one validation of `@@test` (docs/en/book/ch11-01-writing-tests.md), over the
 // frontend's Name and Type facts: `sultanc test` rejects with it before
 // lowering (sultanc_interface/src/compiler_driver.sn), and a tooling request reports the
 // same diagnostics in its تشخيصات_الأدوات (sultanc_interface/src/analysis/semantic_pipeline.sn
@@ -222,8 +221,7 @@
 }
 
 // For a tooling request: the diagnostics of the invalid tests of its own
-// modules, those الخاصة marks (every module when it is empty): the modules
-// whose text holds `@@`, parsed again for الهدف as discovery does. The
+// modules, those الخاصة marks (every module when it is empty). The
 // standard library's tests are not the request's, as rustc's test harness
 // collects the tests of the crate it compiles only
 // (rustc_builtin_macros/src/test_harness.rs). Empty when there is no test.
@@ -233,7 +231,6 @@
     الروابط: &متجه سياق_روابط_أسماء,
     الأنواع: &سياقات_أنواع_وحدة,
     الاستعلامات: &اختياري سياق_استعلامات_أسماء,
-    الهدف: &اختياري واصف_هدف,
     الخاصة: &متجه منطقي
 ): مجموعة_تشخيصات {
     ليكن الكل: منطقي = (الطول(*الخاصة) مثل طبيعي) == 0;
@@ -245,7 +242,7 @@
         };
         ف := ف + 1;
     }
-    ليكن المكتشفة: متجه اختبار_مكتشف = اكتشف_اختبارات(الخريطة, &المعرفات, الهدف);
+    ليكن المكتشفة: متجه اختبار_مكتشف = اكتشف_اختبارات(الخريطة, الوحدات, &المعرفات);
     ليكن التشخيصات: متغير مجموعة_تشخيصات = مجموعة_تشخيصات_جديدة();
     ليكن _الأحكام: متجه حكم_اختبار = احكم_على_اختبارات(
         &المكتشفة, الوحدات, الروابط, الأنواع, الاستعلامات, الخريطة, &متغير التشخيصات

@@ -11,6 +11,8 @@
 استورد sultanc_abi.calling_conventions.systemz;
 استورد sultanc_abi.calling_conventions.mips64;
 استورد sultanc_abi.calling_conventions.sparc64;
+استورد sultanc_abi.calling_conventions.arm_aapcs;
+استورد sultanc_abi.calling_conventions.x86_32_linux;
 استورد sultanc_abi.calling_conventions.ve;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_context;
@@ -533,6 +535,16 @@
     }
     | هوية_معمارية.سبارك_أربعة_وستون -> {
         أرجع خطة_مصنف_خارجي(صنف_واجهة_سبارك_أربعة_وستون_خارجية(
+            الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
+        ));
+    }
+    | هوية_معمارية.ذراع_سبعة -> {
+        أرجع خطة_مصنف_خارجي(صنف_واجهة_ذراع_اثنين_وثلاثين_خارجية(
+            الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
+        ));
+    }
+    | هوية_معمارية.إكس_ستة_وثمانون_اثنان_وثلاثون -> {
+        أرجع خطة_مصنف_خارجي(صنف_واجهة_إكس_ستة_وثمانين_اثنين_وثلاثين_خارجية(
             الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
         ));
     }

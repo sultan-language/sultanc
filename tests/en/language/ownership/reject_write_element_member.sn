@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/language/ownership/reject_write_element_member.sn
+// A member of an element is written only in a vector declared `mutable`.
+struct pair { a: int, b: int }
+
+def main(): int {
+    let list: vector pair = [{ a: 1, b: 2 }];
+    list[0].a := 5;
+    return list[0].a;
+}

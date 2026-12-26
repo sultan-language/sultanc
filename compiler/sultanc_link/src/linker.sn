@@ -19,6 +19,7 @@
 استورد sultanc_link.entry_policy;
 استورد sultanc_link.elf.target_policy;
 استورد sultanc_link.elf.layout_script;
+استورد sultanc_link.elf.dynamic_symbols;
 استورد sultanc_link.elf.script_image;
 استورد sultanc_link.elf.eh_frame;
 
@@ -184,6 +185,9 @@
         }
         | نتيجة_تهيئة_دخول_ربط.مزود_غير_مدعوم -> {
             أرجع نتيجة_ربط.خطأ(خطأ_ربط.خطة_غير_مدعومة());
+        };
+        إذا (مزود_ربط_للهدف(&(*السياق).الهدف) == هوية_مزود_ربط.إلف()) {
+            أضف_جذور_تعريفات_تسميها_المكتبات_إلف(السياق);
         };
         طبق_سياسة_وصول_سياق_الربط(السياق);
     }

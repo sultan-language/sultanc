@@ -115,16 +115,21 @@ for the host. Other products are selected with `--emit`:
 |---|---|
 | `exe` | executable (default) |
 | `obj` | relocatable object; `-c` is the short form |
-| `asm` | assembly text |
+| `asm` | assembly text, in `NAME.s` |
 | `llvm-ir` | optimized LLVM IR text (LLVM backend) |
 
 `shared`, `reloc` and `module` are also accepted. Whether a target and backend can produce them varies; the
 compiler reports `SULTANC-LINK-OUTPUT-UNSUPPORTED` when they cannot.
 
+`--emit=asm` is what `-S` is to a C compiler: the text of the object `--emit=obj` writes with the same `-O`,
+`--target` and `--backend`, in the syntax of the target's assembler (AT&T for x86-64). `-o -` writes it to
+standard output.
+
 To link a C library, pass `-l name` for `libname` and `-L dir` to add a directory to the search before the
 standard locations. Object files and archives named after the source (`sultanc main.sn block.o -o main`) are
 linked with the program, which is how a routine written in a separate assembly file reaches it
-([Intrinsics](intrinsics.md#machine-code-in-a-separate-assembly-file)).
+([Intrinsics](intrinsics.md#machine-code-in-a-separate-assembly-file)). With an output that is not linked
+(`obj`, `asm`, `llvm-ir`), a file after the source is an error, `SULTANC-CLI-UNEXPECTED-ARGUMENT`.
 
 ## Optimization levels
 
@@ -268,9 +273,10 @@ sultanc --target=wasm32-wasi examples/en/basics/hello.sn -o hello.wasm
 ```
 
 `sultanc targets` lists every registered target with its architecture, operating system, object format and
-level of support. The compiler has its own linkers for ELF on x86_64 and aarch64 Linux, Mach-O, COFF and
-WebAssembly. Other Linux ELF targets and FreeBSD are linked with `ld.lld`, which you can override with the
-`SULTANC_LINKER` environment variable. Executables on Linux and FreeBSD are static and use no libc. The
+level of support. The compiler has its own linkers for ELF, Mach-O, COFF and WebAssembly. An ELF program that
+links a C library on an architecture other than x86_64 and aarch64 is linked with `ld.lld` (SPARC V9 with
+`sparc64-linux-gnu-ld`), which you can override with the `SULTANC_LINKER` environment variable. Executables on
+Linux and FreeBSD that link no C library are static. The
 [Targets](targets.md) reference says what each target supports today.
 
 ## The LLVM backend

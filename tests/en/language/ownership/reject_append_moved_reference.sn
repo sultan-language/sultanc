@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_append_moved_reference.sn
+// The append moves the exclusive reference into the vector, which holds its
+// borrow from then on.
+struct pair { a: int, b: int }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let list: mutable vector &mutable pair = [];
+    let q: &mutable pair = &mutable p;
+    append(list, q);
+    p.a := 4;
+    return (*list[0]).a;
+}

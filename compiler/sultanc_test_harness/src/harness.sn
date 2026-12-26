@@ -12,7 +12,7 @@
 استورد sultanc_attr_parsing.definition_decorators;
 استورد المكتبة.نصوص.من_بايتات;
 
-// The test harness of `sultanc test` (docs/en/reference/testing.md), built in
+// The test harness of `sultanc test` (docs/en/book/ch11-01-writing-tests.md), built in
 // MSIR: no SultanC text is generated. After lowering, the driver hands the
 // program, its debug data, the discovered tests, their verdicts
 // (sultanc_test_harness/src/validation.sn, applied before lowering) and which are selected.
@@ -247,6 +247,7 @@
             | نتيجة_بناء_قيمة_مسير.مرفوضة(_) -> { أرجع نتيجة_تجهيز_اختبارات.فشل_بناء(); }
             | _ -> { };
             (*البرنامج).دالة_تهيئة_الوحدة := اختياري.لا_شيء();
+            (*البرنامج).دالة_تهيئة_الدخول := اختياري.موجود(التهيئة);
         }
         | اختياري.موجود(_) -> { };
     }

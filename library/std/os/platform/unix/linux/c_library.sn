@@ -1,0 +1,109 @@
+// Threads through the C library (docs/en/reference/concurrency.md, "Threads
+// and the C library"). A thread the kernel's clone starts has no C library
+// thread control block, so C code that reads errno, a locale or a
+// `_Thread_local` object of a shared library on it reads another thread's or
+// faults. So a program linked with the C library starts its threads with
+// pthread_create.
+//
+// The five functions below answer -1, "no C library". Where the program is
+// linked with it, the compiler makes each of them a call of the C function
+// named above it (sultanc_msir_transform/src/lowering/c_threads.sn, by this
+// file and their names). std itself names no C symbol, so a program without
+// the C library links as before.
+//
+// A `pthread_t` and a `size_t` are as wide as a pointer on every ABI, the
+// one type here that is: they are passed as pointers.
+استورد نظام_التشغيل.أخطاء;
+استورد نظام_التشغيل.تخصيص;
+استورد نظام_التشغيل.منصات.يونكس.لينكس.خيوط;
+استورد نظام_التشغيل.منصات.يونكس.لينكس.انتظار_العنوان;
+
+// int pthread_attr_init(pthread_attr_t *);
+عام عرف هيئ_سمات_خيط_سي(_السمات: *متغير ط64): ص32 { أرجع -1; }
+// int pthread_attr_setstack(pthread_attr_t *, void *stackaddr, size_t);
+عام عرف اضبط_مكدس_خيط_سي(_السمات: *متغير ط64, _العنوان: *متغير ط64, _الحجم: *متغير ط64): ص32 { أرجع -1; }
+// int pthread_attr_destroy(pthread_attr_t *);
+عام عرف أتلف_سمات_خيط_سي(_السمات: *متغير ط64): ص32 { أرجع -1; }
+// int pthread_create(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *);
+عام عرف أنشئ_خيط_سي(
+    _المقبض: *متغير *متغير ط64, _السمات: *متغير ط64, _المدخل: *متغير ط64, _الوسيط: *متغير ط64
+): ص32 { أرجع -1; }
+// int pthread_join(pthread_t, void **);
+عام عرف انتظر_نهاية_خيط_سي(_المقبض: *متغير ط64, _الناتج: *متغير *متغير ط64): ص32 { أرجع -1; }
+
+مرادف إغلاق_من_عنوان_سي = بدائي_دالة_من_عنوان;
+مرادف اقرأ_كلمة_خيط_سي = بدائي_اقرأ_ذاكرة_الآلة;
+مرادف اكتب_كلمة_خيط_سي = بدائي_اكتب_ذاكرة_الآلة;
+مرادف خزن_ذري_خيط_سي = بدائي_ذري_خزن;
+مرادف احمل_ذري_خيط_سي = بدائي_ذري_حمل;
+
+// The start routine: الخلية is the bookkeeping cell at the top of the
+// thread's stack (threads.sn), whose second word holds the address of the
+// closure's environment. The thread writes its kernel id into the cell's
+// first 32 bits, wakes whoever waits for it, and runs the closure, whose
+// reference it owns and drops at the end.
+@@اصطلاح_سي
+عرف مدخل_خيط_سي(الخلية: *متغير ط64): *متغير ط64 {
+    ليكن العمل: دالة(): فراغ;
+    خطر {
+        العمل := إغلاق_من_عنوان_سي(اقرأ_كلمة_خيط_سي((الخلية مثل ط64) + 8));
+        ليكن المعرف: *متغير ط32 = الخلية مثل *متغير ط32;
+        خزن_ذري_خيط_سي(&متغير *المعرف, معرف_الخيط_الحالي_لينكس() مثل ط32, 1);
+        أيقظ_عند_عنوان_لينكس(&*المعرف, 0x7FFFFFFF);
+    }
+    العمل();
+    أرجع 0 مثل *متغير ط64;
+}
+
+// Starts a thread of the C library on المكدس that runs the closure whose
+// environment is at عنوان_الإغلاق, and answers its pthread_t. None when the
+// program has no C library; the closure's reference then stays the caller's,
+// as it does on an error.
+عام عرف ابدأ_خيط_بمكتبة_سي(
+    المكدس: &مكدس_خيط_لينكس, عنوان_الإغلاق: ط64
+): اختياري نتيجة ط64, خطأ_نظام_أصلي {
+    // pthread_attr_t is at most 64 bytes on the ABIs of glibc, musl and bionic.
+    ليكن السمات: متغير متجه ط64 = [0, 0, 0, 0, 0, 0, 0, 0];
+    ليكن الرمز: متغير ص32 = هيئ_سمات_خيط_سي(&متغير السمات[0]);
+    إذا (الرمز == -1) { أرجع اختياري.لا_شيء(); };
+    إذا (الرمز != 0) { أرجع اختياري.موجود(نتيجة.فشل(أنشئ_خطأ_نظام_أصلي(مصدر_خطأ_نظام.يونكس(), الرمز مثل عدد))); };
+    // The stack std maps, from its guard to its allocation cache, in whole
+    // 16 KiB pages (bionic takes only whole pages).
+    ليكن البداية: ط64 = (*المكدس).القاعدة + حجم_حارس_خانة_مكدس();
+    ليكن الحجم: ط64 = ((أعلى_المكدس_القابل_للاستعمال_لينكس(المكدس) - البداية) / 16384) * 16384;
+    ليكن الخلية: ط64 = خلية_خيط_لينكس(المكدس);
+    ليكن المدخل: ط64 = بدائي_عنوان_دالة_سي(مدخل_خيط_سي);
+    ليكن المقبض: متغير *متغير ط64 = 0 مثل *متغير ط64;
+    خطر {
+        اكتب_كلمة_خيط_سي(الخلية, 0 مثل ط64);
+        اكتب_كلمة_خيط_سي(الخلية + 8, عنوان_الإغلاق);
+        الرمز := اضبط_مكدس_خيط_سي(&متغير السمات[0], البداية مثل *متغير ط64, الحجم مثل *متغير ط64);
+        إذا (الرمز == 0) {
+            الرمز := أنشئ_خيط_سي(
+                &متغير المقبض, &متغير السمات[0], المدخل مثل *متغير ط64, الخلية مثل *متغير ط64
+            );
+        };
+    }
+    ليكن _تجاهل: ص32 = أتلف_سمات_خيط_سي(&متغير السمات[0]);
+    إذا (الرمز != 0) { أرجع اختياري.موجود(نتيجة.فشل(أنشئ_خطأ_نظام_أصلي(مصدر_خطأ_نظام.يونكس(), الرمز مثل عدد))); };
+    أرجع اختياري.موجود(نتيجة.نجح(المقبض مثل ط64));
+}
+
+عام عرف انضم_خيط_بمكتبة_سي(المقبض: ط64): فراغ {
+    خطر { ليكن _تجاهل: ص32 = انتظر_نهاية_خيط_سي(المقبض مثل *متغير ط64, 0 مثل *متغير *متغير ط64); }
+}
+
+// The kernel id of such a thread, which the thread itself writes as it
+// starts: waits for it. The thread's stack must still be mapped.
+عام عرف معرف_خيط_بمكتبة_سي(المكدس: &مكدس_خيط_لينكس): ط64 {
+    ليكن الخلية: ط64 = خلية_خيط_لينكس(المكدس);
+    خطر {
+        ليكن الكلمة: *متغير ط32 = الخلية مثل *متغير ط32;
+        ليكن المعرف: متغير ط32 = احمل_ذري_خيط_سي(&متغير *الكلمة, 2);
+        طالما (المعرف == (0 مثل ط32)) {
+            ليكن _تجاهل: منطقي = انتظر_عند_عنوان_لينكس(&*الكلمة, 0 مثل ط32, اختياري.لا_شيء());
+            المعرف := احمل_ذري_خيط_سي(&متغير *الكلمة, 2);
+        }
+        أرجع المعرف مثل ط64;
+    }
+}

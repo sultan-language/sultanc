@@ -1,3 +1,4 @@
+استورد sultanc_span.span;
 استورد sultanc_span.source_map.provenance;
 استورد sultanc_ast.declarations;
 استورد sultanc_span.names.identifiers;
@@ -142,7 +143,37 @@
     // The instance of a function with compile-time parameters this code
     // belongs to (sultanc_middle/src/const_values/results.sn), 0 outside one:
     // its compile-time sites have the constants of this instance.
-    مثيل_وقت_الترجمة: طبيعي
+    مثيل_وقت_الترجمة: طبيعي,
+    // Whether the statement being lowered states borrow events, and the
+    // operands it already holds the borrows of (scope/ownership_markers.sn,
+    // احتجز_حجج_سابقة_خفض).
+    يحتجز_المعاملات: منطقي,
+    المعاملات_المحتجزة: متجه معامل_محتجز_خفض
+}
+
+// A borrow a call takes while it runs, or a reservation: the place of a
+// local, with whether it is exclusive; or a local that keeps what it holds
+// meanwhile (إبقاء).
+@@اشتق(استنساخ)
+عام بنية مكان_مؤقت_استعارة_خفض {
+    الجذر: معرف_رمز,
+    المسار: متجه ط32,
+    حصرية: منطقي,
+    إبقاء: منطقي
+}
+
+// An operand whose value holds borrows while a later operand of the same
+// operation runs statements of its own: the operation (its source), the
+// operand's index and source, the borrows held and the place reserved for
+// the call. منتهية: they have ended, since an operand around it is held.
+@@اشتق(استنساخ)
+عام بنية معامل_محتجز_خفض {
+    العملية: نطاق,
+    الفهرس: طبيعي,
+    المعامل: نطاق,
+    المؤقتات: متجه مكان_مؤقت_استعارة_خفض,
+    المحجوزة: متجه مكان_مؤقت_استعارة_خفض,
+    منتهية: منطقي
 }
 
 // SYMBOL of an `&SYMBOL` extern and the library the declaration names.
@@ -386,6 +417,11 @@
     // (sultanc_parse/src/parser/lifetime_elision.sn): which arguments a call's result may
     // borrow from (ownership_markers.sn).
     ملخصات_الفترات: متجه ملخص_فترات_حياة,
+    // Which arguments a call may store through which others
+    // (لخص_إيداعات_دالة): by SymbolID, the index in أقنعة_الإيداع plus one, 0
+    // for none.
+    فهارس_الإيداع: متجه ط32,
+    أقنعة_الإيداع: متجه متجه ط64,
     // Functions that never return (std.process.panic's إنهيار): a call
     // statement to one ends its block in a trap.
     رموز_لا_تعود: متجه معرف_رمز,
@@ -407,7 +443,9 @@
     مثيلات_وقت_الترجمة: متجه اختياري ربط_دالة_خفض,
     قوالب_وقت_الترجمة: متجه قالب_وقت_ترجمة_خفض,
     // The symbols of the `&SYMBOL` externs (هدف_دالة_خفض.عنوان_رمز).
-    رموز_العناوين: متجه رمز_عنوان_خفض
+    رموز_العناوين: متجه رمز_عنوان_خفض,
+    // The external functions imported C files declare.
+    خارجيات_سي: متجه معرف_دالة_خارجية_مسير
 }
 
 عام بنية دالة_تتبع_مستدع_خفض {

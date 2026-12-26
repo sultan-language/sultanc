@@ -166,7 +166,12 @@
     // with the target's C convention (the plan of an external call), as C
     // calls through a function pointer. Jisr (compiler/sultanc_jisr/src/translate/lower.sn) writes
     // these for its calls through C function pointers.
-    عند_عنوان: منطقي
+    عند_عنوان: منطقي,
+    // The C `long double` values of the signature, 0 the result and n the
+    // n-th C parameter: Jisr gives one its two words, and only the C type
+    // says which register the platform passes it in
+    // (sultanc_abi/src/calling_conventions/foreign_call_shapes.sn).
+    المواضع_العشرية_العريضة: متجه طبيعي
 }
 
 عام عرف عدد_التقاطات_دالة_مسير(الدالة: &دالة_مسير): طبيعي {
@@ -233,6 +238,12 @@
     أرجع الناتج;
 }
 
+عام عرف انسخ_مواضع_عشرية_عريضة(القيمة: &متجه طبيعي): متجه طبيعي {
+    ليكن الناتج: متغير متجه طبيعي = [];
+    لكل الموضع في &(*القيمة) { ألحق(الناتج, *الموضع); }
+    أرجع الناتج;
+}
+
 عام عرف انسخ_مملوكا_دالة_خارجية_مسير(القيمة: &دالة_خارجية_مسير): دالة_خارجية_مسير {
     ليكن الناتج: دالة_خارجية_مسير = {
         المعرف: (*القيمة).المعرف,
@@ -241,7 +252,8 @@
         المعاملات: انسخ_مملوكا_متجه_معرف_نوع(&(*القيمة).المعاملات),
         الناتج: (*القيمة).الناتج,
         المعاملات_الثابتة: (*القيمة).المعاملات_الثابتة,
-        عند_عنوان: (*القيمة).عند_عنوان
+        عند_عنوان: (*القيمة).عند_عنوان,
+        المواضع_العشرية_العريضة: انسخ_مواضع_عشرية_عريضة(&(*القيمة).المواضع_العشرية_العريضة)
     };
     أرجع الناتج;
 }

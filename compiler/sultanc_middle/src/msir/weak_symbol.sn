@@ -1,0 +1,33 @@
+// Weak references to external symbols.
+//
+// The link name `~SYMBOL` of an external function or object names SYMBOL
+// weakly: when no input of the link defines it, the reference stays
+// undefined and its address is 0 (ELF gABI, "Symbol Binding": "undefined
+// weak symbols have a zero value"). C code tests such an address before it
+// uses the function. The mark is part of the name until an object is
+// written: the object writers write the name without it, and the symbol
+// with its format's weak binding (STB_WEAK; N_WEAK_REF, which on Darwin
+// still needs a library that names the symbol, as ld64 requires; a weak
+// external of COFF; WASM_SYMBOL_BINDING_WEAK; LLVM's extern_weak linkage).
+
+// Whether the link name is marked weak.
+عام عرف رمز_مرجع_ضعيف(الاسم: &متجه ط8): منطقي {
+    أرجع (الطول(*الاسم) مثل طبيعي) > 1 && (*الاسم)[0] == 0x7E;
+}
+
+// Where the symbol starts in the link name الاسم: after the mark.
+عام عرف بداية_رمز_الربط(الاسم: &متجه ط8): طبيعي {
+    إذا (رمز_مرجع_ضعيف(الاسم)) { أرجع 1; };
+    أرجع 0;
+}
+
+// The symbol of the link name الاسم.
+عام عرف رمز_بلا_ضعف(الاسم: &متجه ط8): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن ف: متغير طبيعي = بداية_رمز_الربط(الاسم);
+    طالما (ف < (الطول(*الاسم) مثل طبيعي)) {
+        ألحق(الناتج, (*الاسم)[ف]);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}

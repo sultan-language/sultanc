@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_store_capture_through_parameter.sn
+// The lifetimes of a closure's parameter are its caller's to choose, so a
+// borrow of what the closure captured may not be stored through it.
+struct holder<'a> { r: &'a int, v: int }
+
+def put<'a>(x: &mutable holder<'a>, r: &'a int): int {
+    (*x).r := r;
+    return 1;
+}
+
+def main(): int {
+    let long: int = 1;
+    let x: mutable holder = { r: &long, v: 1 };
+    let n: int = 5;
+    let f: fn(&mutable holder): int = fn(y: &mutable holder): int -> put(y, &n);
+    return f(&mutable x);
+}

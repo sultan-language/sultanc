@@ -153,7 +153,11 @@
     // occupies the half of its slot its offset selects (SPARC V9 structures
     // with single-precision float members; LLVM `inreg`). Elsewhere every
     // part occupies a whole register.
-    أجزاء_مرصوصة: منطقي
+    أجزاء_مرصوصة: منطقي,
+    // An argument register or slot is left unused before the parts, so that
+    // a value aligned to two slots starts at an even one (MIPS n64; Clang
+    // 20.1.2, CodeGen/Targets/Mips.cpp:201-259, getPaddingType).
+    خانة_متروكة: منطقي
 }
 
 // A classification with no extension and no special lowering.
@@ -175,7 +179,8 @@
         التوسيع: توسيع_عدد_واجهة.بلا_توسيع(),
         كتلة_متصلة: خطأ,
         نسخة_للمستدعى: خطأ,
-        أجزاء_مرصوصة: خطأ
+        أجزاء_مرصوصة: خطأ,
+        خانة_متروكة: خطأ
     };
     أرجع التصنيف;
 }

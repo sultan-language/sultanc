@@ -126,6 +126,7 @@
     | سبب_تشخيص.سبب_واجهة_أمامية_جذر_صياغة_شجرة_مفقود -> { أرجع «The root syntax tree is missing from the frontend result»; }
     | سبب_تشخيص.سبب_عام_ناقص_تخطيط -> { أرجع «A global value has a type whose layout is incomplete»; }
     | سبب_تشخيص.سبب_عام_غير_مدعوم_مهيئ -> { أرجع «This global value initializer is not supported yet»; }
+    | سبب_تشخيص.سبب_أصلي_نص_تجميع_غير_ممثل -> { أرجع «The object holds something the assembly text cannot write»; }
     | سبب_تشخيص.سبب_مفسر_داخلي_حجة_عدد_عدم_تطابق -> { أرجع «The interpreter received a different number of arguments than the function declares»; }
     | سبب_تشخيص.سبب_مفسر_داخلي_فارغ_استدعاء_مكدس -> { أرجع «The interpreter call stack is unexpectedly empty»; }
     | سبب_تشخيص.سبب_مفسر_داخلي_فهرس_نوع_عدم_تطابق -> { أرجع «The interpreter found an index whose type is not an integer»; }
@@ -209,8 +210,8 @@
     | سبب_تشخيص.سبب_ربط_مدخل_قراءة_فشل -> { أرجع «The linker could not read one of its input files»; }
     | سبب_تشخيص.سبب_ربط_إلف_منطقة_ذاكرة_فائضة -> { أرجع «The image does not fit in the linker script's memory region»; }
     | سبب_تشخيص.سبب_ربط_إلف_سكربت_تخطيط_مفقود -> { أرجع «A bare-metal executable needs a linker script with the board's memory layout»; }
-    | سبب_تشخيص.سبب_ربط_رابط_خارجي_غير_موجود -> { أرجع «Executables for this target are linked by ld.lld, which was not found (set SULTANC_LINKER or put ld.lld on PATH)»; }
-    | سبب_تشخيص.سبب_ربط_رابط_خارجي_فشل -> { أرجع «ld.lld, which links executables for this target, failed; its messages are above»; }
+    | سبب_تشخيص.سبب_ربط_رابط_خارجي_غير_موجود -> { أرجع «Executables for this target are linked by an external linker, which was not found (put ld.lld on PATH, or sparc64-linux-gnu-ld for SPARC V9, or set SULTANC_LINKER)»; }
+    | سبب_تشخيص.سبب_ربط_رابط_خارجي_فشل -> { أرجع «The external linker of this target failed; its messages are above»; }
     | سبب_تشخيص.سبب_ربط_مدخل_صيغة_غير_معروفة -> { أرجع «The file is not an object file, archive, library or linker script»; }
     | سبب_تشخيص.سبب_ربط_مدخل_مكتبة_نصية_خارج_ماتشو -> { أرجع «The file is a text-based dylib stub (.tbd), which only a macOS or iOS link reads»; }
     | سبب_تشخيص.سبب_ربط_مدخل_مكتبة_نصية_تالفة -> { أرجع «The text-based dylib stub (.tbd) names no install name»; }
@@ -680,6 +681,16 @@
     | سبب_تشخيص.سبب_سي_نوع_حجة_متغيرة -> { أرجع «`va_arg` of a type that is not a scalar of at most 8 bytes is not compiled»; }
     | سبب_تشخيص.سبب_سي_مصفوفة_محلية_متغيرة -> { أرجع «A variable-length or incomplete local array is not compiled»; }
     | سبب_تشخيص.سبب_سي_عبارة_تجميع -> { أرجع «An `asm` statement is not compiled»; }
+    | سبب_تشخيص.سبب_سي_تعليمة_تجميع -> { أرجع «An instruction of an `asm` statement is not one the assembler knows»; }
+    | سبب_تشخيص.سبب_سي_تجميع_خارج_دالة -> { أرجع «`asm` outside functions is compiled where it defines whole functions; this part does not»; }
+    | سبب_تشخيص.سبب_سي_سجلات_تجميع -> { أرجع «The operands of an `asm` statement need more registers than there are, or one that is not available»; }
+    | سبب_تشخيص.سبب_سي_نوع_معامل_تجميع -> { أرجع «A value of this type does not fit the register its `asm` constraint asks for»; }
+    | سبب_تشخيص.سبب_سي_قيد_تجميع -> { أرجع «The constraint of an `asm` operand is not valid for this target»; }
+    | سبب_تشخيص.سبب_سي_ثابت_قيد_تجميع -> { أرجع «The constraint of an `asm` operand asks for a constant the operand is not»; }
+    | سبب_تشخيص.سبب_سي_سجل_تجميع -> { أرجع «An `asm` names a register the target does not have»; }
+    | سبب_تشخيص.سبب_سي_قالب_تجميع -> { أرجع «The text of an `asm` statement refers to an operand it does not have»; }
+    | سبب_تشخيص.سبب_سي_ترتيب_التخزين -> { أرجع «A struct whose byte order is not the target's (`scalar_storage_order`) is not supported»; }
+    | سبب_تشخيص.سبب_سي_خيار_إعداد -> { أرجع «Jisr's own settings in `jisr.h` are `#pragma jisr include "FOLDER"` and `#pragma jisr standard "c89"`»; }
     | سبب_تشخيص.سبب_سي_تعريف_قديم -> { أرجع «An old-style (K&R) function definition is not compiled»; }
     | سبب_تشخيص.سبب_سي_شفرة_سي_بلس -> { أرجع «This is C++ code: Jisr reads C, not C++»; }
     | سبب_تشخيص.سبب_سي_صيغة_تعبير -> { أرجع «This expression form is not compiled»; }
@@ -703,12 +714,14 @@
     | سبب_تشخيص.سبب_سي_إعادة_تعريف -> { أرجع «The name is defined again in the same scope»; }
     | سبب_تشخيص.سبب_سي_إعادة_تعريف_بصنف_آخر -> { أرجع «The name is defined again as a different kind of symbol»; }
     | سبب_تشخيص.سبب_سي_إعادة_تعريف_عنصر_تعداد -> { أرجع «The enumerator is defined again»; }
+    | سبب_تشخيص.سبب_سي_إعادة_تعريف_دالة -> { أرجع «The function already has a body in this file»; }
     | سبب_تشخيص.سبب_سي_إعادة_تعريف_لافتة -> { أرجع «The label is defined again in this function»; }
     | سبب_تشخيص.سبب_سي_أنواع_متعارضة -> { أرجع «The declaration's type conflicts with an earlier declaration of the same name»; }
     | سبب_تشخيص.سبب_سي_نوع_مستعار_متعارض -> { أرجع «The `typedef` is defined again with a different type»; }
     | سبب_تشخيص.سبب_سي_صنف_وسم_مختلف -> { أرجع «The tag is used with a kind (`struct`, `union`, `enum`) other than its previous declaration's»; }
     | سبب_تشخيص.سبب_سي_اسم_نوع_مجهول -> { أرجع «No type of this name is declared»; }
     | سبب_تشخيص.سبب_سي_نوع_مفقود -> { أرجع «A type specifier is missing (implicit `int` is not C17)»; }
+    | سبب_تشخيص.سبب_سي_مصفوفة_كبيرة -> { أرجع «The array is larger than an object can be»; }
     | سبب_تشخيص.سبب_سي_حجم_مصفوفة_سالب -> { أرجع «The array has a negative size»; }
     | سبب_تشخيص.سبب_سي_حقل_بتي_غير_صحيح -> { أرجع «A bit-field must have an integer type»; }
     | سبب_تشخيص.سبب_سي_حقل_بتي_عريض -> { أرجع «The width of the bit-field exceeds its type»; }
@@ -753,7 +766,6 @@
     | سبب_تشخيص.سبب_سي_ثابت_صحيح_في_شرط -> { أرجع «The integer constant is not valid»; }
     | سبب_تشخيص.سبب_سي_معامل_مفقود_في_شرط -> { أرجع «An operand is missing in the preprocessor expression»; }
     | سبب_تشخيص.سبب_سي_معالج_غير_صالح -> { أرجع «`SULTANC_C_PREPROCESSOR` must be `jisr` or `cc`»; }
-    | سبب_تشخيص.سبب_سي_ترويسات_المضيف -> { أرجع «No C headers of the target are installed (set `SULTANC_C_SYSROOT`): the host's system headers stand in for them, read with the host's predefined macros and the target's data model»; }
     | سبب_تشخيص.سبب_سي_بلا_ترويسات_نظام -> { أرجع «No C headers of the target are installed (set `SULTANC_C_SYSROOT`): only the freestanding headers are available»; }
     | سبب_تشخيص.سبب_سي_مخطى_غير_متاح -> { أرجع «The declaration is marked unavailable, so it is not imported»; }
     | سبب_تشخيص.سبب_سي_مخطى_بلا_نموذج -> { أرجع «The function is declared without a prototype, so its parameters are unknown and it is not imported»; }
@@ -785,4 +797,5 @@
     | سبب_تشخيص.سبب_اشتقاق_قيد_عادي_مستنتج -> { أرجع «The generic function copies a value of its type parameter out of borrowed storage, which needs the bound Copy»; }
     | سبب_تشخيص.سبب_اشتقاق_مساواة_ضمنية -> { أرجع «== of an enum needs the enum to implement `Eq`»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_فترة_حياة_قصيرة -> { أرجع «The result borrows from a parameter whose lifetime the signature does not give the result»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_إيداع_بفترة_حياة_قصيرة -> { أرجع «The value stored borrows from a parameter whose lifetime the signature does not relate to where it is stored»; }
 }

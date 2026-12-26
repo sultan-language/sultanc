@@ -1,0 +1,28 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,wasm32-wasi
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/runtime/module_vectors/nested_constants.sn
+// A module-level vector may hold texts and vectors, to any depth: a
+// read-only one is static data, and a mutable one grows as a local does.
+import std.text.compare;
+
+let names: vector string = ["one", "", "three"];
+let rows: vector vector int = [[1], [], [2, 3, 4]];
+let words: vector vector string = [["a"], ["bc", "def"]];
+let grown: mutable vector string = ["x", "yz"];
+let table: mutable vector vector int = [[5], [6, 7]];
+
+def main(): int {
+    let total: mutable int = 0;
+    for name in &names { total := total + (length(*name) as int); }
+    for row in &rows { for n in row { total := total + *n; } }
+    if (!texts_equal(&words[1][1], &"def")) { return 1; };
+    unsafe {
+        append(grown, "abc");
+        append(table[1], 8);
+        if (!texts_equal(&grown[1], &"yz") || (length(grown) as int) != 3) { return 2; };
+        total := total + table[0][0] + table[1][0] + table[1][2];
+    }
+    return total + 5;
+}

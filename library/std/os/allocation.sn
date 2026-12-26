@@ -83,7 +83,8 @@
 // Thread safety (docs/en/reference/concurrency.md). One global allocator instance serves
 // every thread, so a lock serializes allocate/reallocate/free once threads
 // exist. قفل_المخصص_مفعل is set by فعّل_قفل_المخصص before the first
-// thread is spawned (std.thread), and never cleared; a single-threaded
+// thread is spawned (std.thread), or at the entry of a program C code can
+// call back (allocation_cache.sn), and never cleared; a single-threaded
 // program (and the compiler, which is single-threaded) leaves it clear and takes
 // one predictable-not-taken branch per allocation, no atomic.
 //

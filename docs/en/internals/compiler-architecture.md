@@ -91,7 +91,7 @@ packages is refused when they are resolved.
 | `sultanc_ssf` | The ownership and borrow checks, on MSIR before any optimization |
 | `sultanc_msir_transform` | Drop elaboration, the transformations and the -O0 to -O3 pipelines (as llvm/Transforms and llvm/Passes) |
 | `sultanc_interpreter` | Execution of verified MSIR |
-| `sultanc_codegen_native` | The Native provider: selection, register allocation and encoding per architecture |
+| `sultanc_codegen_native` | The Native provider: selection, register allocation and encoding per architecture, objects and their assembly text |
 | `sultanc_codegen_llvm` | The LLVM provider: MSIR to LLVM IR through libLLVM |
 | `sultanc_link` | The built-in linkers (ELF, Mach-O, COFF, WebAssembly, SPIR-V) and archive reading |
 | `sultanc_test_harness` | Finding `@@test` functions and the program that runs them |
@@ -173,7 +173,7 @@ embedding operating-system assumptions into instruction selection.
 Linkers follow object formats, not code-generation providers. `compiler/sultanc_link/src/provider.sn` maps
 a target's object format to its linker family, and every supported output of those families is
 produced by SultanC's own linker with no C runtime. ELF executables that the built-in ELF linker
-does not lay out go to a system `ld.lld` (`$SULTANC_LINKER`, `compiler/sultanc_interface/src/output/external_linker.sn`);
+does not lay out go to an external linker, `ld.lld` (`$SULTANC_LINKER`, `compiler/sultanc_interface/src/output/external_linker.sn`);
 see [Targets](../reference/targets.md) for the per-target status.
 
 ## Backend providers and compiler-build capabilities

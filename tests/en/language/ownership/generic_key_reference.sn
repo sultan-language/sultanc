@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/generic_key_reference.sn
+// `K` is written in both parameters, so what lies behind `key` may be stored
+// in the table: nothing, when `K` holds no borrow.
+struct table<K> { keys: vector K }
+def add<K: Clone>(kept: &mutable table<K>, key: &K): unit { append((*kept).keys, clone(key)); }
+def add_text(kept: &mutable table<string>, key: &string): unit { add(kept, key); }
+def add_view<'a>(kept: &mutable table<&'a string>, key: & &'a string): unit { add(kept, key); }
+
+def main(): int {
+    let long: string = "forty characters........................";
+    let texts: mutable table<string> = { keys: [] };
+    let views: mutable table<&string> = { keys: [] };
+    if (true) {
+        let short: string = "x";
+        add_text(&mutable texts, &short);
+        let view: &string = &long;
+        add_view(&mutable views, &view);
+    };
+    return length(texts.keys[0]) + length(*views.keys[0]) + length(texts.keys);
+}

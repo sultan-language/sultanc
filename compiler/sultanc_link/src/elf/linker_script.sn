@@ -1,5 +1,7 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.حروف.أسكي;
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.تحويل;
 استورد sultanc_link.elf.layout_script;
 
 // GNU linker scripts used as link inputs. A system's development `.so` is
@@ -479,7 +481,8 @@
 
 // Candidate paths for one script entry, in search order (LLD
 // ScriptParser::addFile and addLibrary):
-//   * an absolute file is its own path;
+//   * an absolute file is its own path, or, for a script under the root
+//     الجذر ("" for none), that path under the root;
 //   * a relative file is looked up in the script's directory, then as given
 //     (relative to the working directory), then in the search directories;
 //   * a -l entry is looked up in the search directories only.
@@ -490,13 +493,19 @@
 عام عرف مرشحو_مدخل_سكربت_جنو(
     السكربت: &سكربت_إدخال_جنو,
     المدخل: &مدخل_سكربت_جنو,
-    دليل_السكربت: &متجه ط8
+    دليل_السكربت: &متجه ط8,
+    الجذر: &نص
 ): متجه نص {
     ليكن المرشحون: متغير متجه نص = [];
     ليكن الأسماء: متغير متجه متجه ط8 = [];
     إذا (!(*المدخل).مكتبة) {
         إذا ((*المدخل).الاسم[0] == 0x2F) {
-            ألحق(المرشحون, من_بايتات(&(*المدخل).الاسم));
+            ليكن المطلق: نص = من_بايتات(&(*المدخل).الاسم);
+            إذا ((الطول(*الجذر) مثل طبيعي) > 0 && يبدأ_بـ(&من_بايتات(دليل_السكربت), الجذر)) {
+                ألحق(المرشحون, صل_نصين(الجذر, &المطلق));
+            } وإلا {
+                ألحق(المرشحون, المطلق);
+            };
             أرجع المرشحون;
         };
         ليكن مرجع_الاسم: &متجه ط8 = &(*المدخل).الاسم;

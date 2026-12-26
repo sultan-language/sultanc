@@ -3,7 +3,7 @@
 استورد دخ.اطبع_سطر;
 استورد أخطاء.فشل;
 
-// The runtime of `sultanc test` (docs/en/reference/testing.md,
+// The runtime of `sultanc test` (docs/en/book/ch11-01-writing-tests.md,
 // compiler/sultanc_test_harness/src/harness.sn). The compiler builds the program with an
 // entry it synthesizes in MSIR from the functions marked `@@test`
 // (`@@اختبار`); the driver then runs that executable once per test, as

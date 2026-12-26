@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// نظير: tests/ar/language/safety/reject_cast_reference_other_pointee.sn
+// A reference is not cast to a raw pointer of another type, inside `unsafe`
+// too: it is taken as a pointer to its own type first (type-system.md).
+struct pair { low: u32, high: u32 }
+
+def main(): int {
+    let words: vector u64 = [1];
+    unsafe {
+        let own: *pair = ((&words[0]) as *u64) as *pair;
+        let other: *pair = (&words[0]) as *pair;
+        if (own == other) { return 0; };
+    }
+    return 1;
+}

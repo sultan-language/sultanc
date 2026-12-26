@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_dereferenced_call_escape.sn
+// A reference into a local, taken through a call's result, does not leave
+// the local's function.
+struct pair { a: int, b: int }
+
+def same(p: &pair): &pair { return p; }
+
+def keep(other: &pair): &int {
+    let p: pair = { a: 1, b: 2 };
+    return &(*same(&p)).a;
+}
+
+def main(): int {
+    let p: pair = { a: 1, b: 2 };
+    return *keep(&p);
+}

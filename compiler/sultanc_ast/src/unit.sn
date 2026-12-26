@@ -75,7 +75,11 @@
     المستبعدة_بالتكوين: متجه نطاق,
     // The name of each module item a false configuration predicate removed:
     // an unknown name of the same spelling notes it.
-    أسماء_مستبعدة_بالتكوين: متجه نطاق
+    أسماء_مستبعدة_بالتكوين: متجه نطاق,
+    // The name of each declaration `@@test` marks, in source order: the
+    // annotation itself leaves the tree before the type phase
+    // (sultanc_test_harness/src/discovery.sn).
+    الاختبارات: متجه نطاق
 }
 
 // Deep copies of owned values (one per Type; read the source through a

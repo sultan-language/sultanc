@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/store_members_of_value.sn
+// Each member of a record passed by value is stored on its own; two exclusive
+// references in one record are two borrows.
+struct pair<'a> { first: &'a mutable int, second: &'a mutable int }
+def put<'a>(list: &mutable vector (&'a mutable int), item: &'a mutable int): unit { append(*list, item); }
+def put_both<'a>(list: &mutable vector (&'a mutable int), both: pair<'a>): unit {
+    put(list, both.first);
+    put(list, both.second);
+}
+def main(): int {
+    let a: mutable int = 1;
+    let b: mutable int = 1;
+    let list: mutable vector (&mutable int) = [];
+    put_both(&mutable list, { first: &mutable a, second: &mutable b });
+    *list[0] := 40;
+    *list[1] := 2;
+    return a + b;
+}

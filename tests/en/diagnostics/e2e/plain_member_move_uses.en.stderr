@@ -1,0 +1,159 @@
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `l`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:19:25..19:26
+    |
+ 19 |     return a + distance(l);
+    |                         ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:17:5..17:26
+    |
+ 17 |     let l: line = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:18:23..18:30
+    |
+ 18 |     let a: int = take(l.start);
+    |                       ^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `l`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:25:21..25:22
+    |
+ 25 |     return a + take(l.start);
+    |                     ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:23:5..23:26
+    |
+ 23 |     let l: line = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:24:23..24:30
+    |
+ 24 |     let a: int = take(l.start);
+    |                       ^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `l`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:31:16..31:17
+    |
+ 31 |     return a + l.start.y;
+    |                ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:29:5..29:26
+    |
+ 29 |     let l: line = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:30:23..30:30
+    |
+ 30 |     let a: int = take(l.start);
+    |                       ^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `l`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:39:25..39:26
+    |
+ 39 |     return a + distance(l);
+    |                         ^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:35:5..35:34
+    |
+ 35 |     let l: mutable line = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:36:23..36:30
+    |
+ 36 |     let a: int = take(l.start);
+    |                       ^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+error[SULTANC-OWNERSHIP-USE-AFTER-MOVE]: use after move — The value used after being moved is `l`. The value is used after its ownership was moved.
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:47:27..47:34
+    |
+ 47 |         sum := sum + take(l.start);
+    |                           ^^^^^^^ invalid use
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:43:5..43:26
+    |
+ 43 |     let l: line = make();
+    |     ^^^^^^^^^^^^^^^^^^^^^ original owner
+    |
+  ::: tests/en/diagnostics/e2e/plain_member_move_uses.sn:47:27..47:34
+    |
+ 47 |         sum := sum + take(l.start);
+    |                           ^^^^^^^ value moved here
+    |
+  = help: the type is not `Copy`: derive `Copy` and `Clone` on it so the read copies the value, or clone the value before it moves
+
+warning[SULTANC-DEAD-CODE]: struct `point` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:9:8..9:13
+   |
+ 9 | struct point { x: int, y: int }
+   |        ^^^^^
+   |
+
+warning[SULTANC-DEAD-CODE]: struct `line` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:10:8..10:12
+    |
+ 10 | struct line { start: point, end: point }
+    |        ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `take` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:12:5..12:9
+    |
+ 12 | def take(p: point): int { return p.x; }
+    |     ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `distance` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:13:5..13:13
+    |
+ 13 | def distance(l: line): int { return l.end.x - l.start.x; }
+    |     ^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `make` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:14:5..14:9
+    |
+ 14 | def make(): line { return { start: { x: 1, y: 2 }, end: { x: 5, y: 6 } }; }
+    |     ^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `whole_after` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:16:5..16:16
+    |
+ 16 | def whole_after(): int {
+    |     ^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `member_twice` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:22:5..22:17
+    |
+ 22 | def member_twice(): int {
+    |     ^^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `member_of_moved` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:28:5..28:20
+    |
+ 28 | def member_of_moved(): int {
+    |     ^^^^^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `other_assigned` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:34:5..34:19
+    |
+ 34 | def other_assigned(): int {
+    |     ^^^^^^^^^^^^^^
+    |
+
+warning[SULTANC-DEAD-CODE]: function `in_a_loop` is never used
+  --> tests/en/diagnostics/e2e/plain_member_move_uses.sn:42:5..42:14
+    |
+ 42 | def in_a_loop(): int {
+    |     ^^^^^^^^^
+    |

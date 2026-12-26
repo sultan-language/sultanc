@@ -1,0 +1,78 @@
+// What __has_feature, __has_extension and __has_attribute answer: the names
+// Clang 20.1.8 has for C (clang/include/clang/Basic/Features.def,
+// clang/include/clang/Basic/Attr.td) that Jisr implements. As in Clang
+// (PPMacroExpansion.cpp HasFeature: "we recognize and implement the
+// feature"), a name Jisr knows but does not implement is absent, and a header
+// then uses its portable spelling.
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.نصوص.من_بايتات;
+
+// Features.def 60-168, 261: FEATURE entries true in C17 for a hosted target.
+// Not here: blocks, attribute_overloadable, ptrauth_*, the sanitizers and
+// Objective-C's.
+عرف ميزات_جسر(): نص {
+    ليكن الأسماء: متجه نص = [
+        « assume_nonnull attribute_analyzer_noreturn attribute_availability attribute_availability_with_message»,
+        «attribute_availability_app_extension attribute_availability_with_version_underscores attribute_availability_tvos»,
+        «attribute_availability_watchos attribute_availability_driverkit attribute_availability_with_strict»,
+        «attribute_availability_with_replacement attribute_availability_in_templates attribute_availability_swift»,
+        «attribute_cf_returns_not_retained attribute_cf_returns_retained attribute_cf_returns_on_parameters»,
+        «attribute_deprecated_with_message attribute_deprecated_with_replacement attribute_ext_vector_type»,
+        «attribute_ns_returns_not_retained attribute_ns_returns_retained attribute_ns_consumes_self attribute_ns_consumed»,
+        «attribute_cf_consumed attribute_unavailable_with_message attribute_unused_on_fields c_thread_safety_attributes»,
+        «enumerator_attributes nullability nullability_on_arrays nullability_on_classes nullability_nullable_result»,
+        «ownership_holds ownership_returns ownership_takes arc_cf_code_audited»,
+        «c_alignas c_alignof c_atomic c_generic_selections c_static_assert c_thread_local tls »
+    ];
+    أرجع صل_النصوص(&الأسماء, &« »);
+}
+
+// Features.def 266-307: what __has_extension has beside the features.
+عرف امتدادات_جسر(): نص {
+    أرجع « c_attributes c_fixed_enum cxx_fixed_enum cxx_binary_literals statement_attributes_with_gnu_syntax gnu_asm gnu_asm_goto_with_outputs »;
+}
+
+// The attributes of Attr.td that Jisr carries out, and those that only advise
+// (a warning, a hint to the optimizer, a note for an analyzer), which every
+// compiler may ignore.
+عرف صفات_جسر(): نص {
+    ليكن الأسماء: متجه نص = [
+        « aligned packed mode vector_size ext_vector_type transparent_union weak alias weakref ifunc gnu_inline»,
+        «constructor destructor cleanup unavailable»,
+        «always_inline noinline nodebug artificial flatten hot cold const pure malloc alloc_size alloc_align assume_aligned»,
+        «returns_nonnull nonnull nothrow leaf noreturn unused used maybe_unused deprecated warn_unused_result nodiscard»,
+        «format format_arg sentinel fallthrough availability may_alias min_vector_width target enum_extensibility flag_enum»,
+        «diagnose_if noescape nonstring access returns_twice convergent no_instrument_function require_constant_initialization»,
+        «swift_name swift_attr ns_returns_retained ns_returns_not_retained ns_consumed cf_returns_retained cf_returns_not_retained»,
+        «cf_consumed cf_audited_transfer cf_unknown_transfer os_returns_retained os_returns_not_retained os_consumed»,
+        «capability guarded_by acquire_capability release_capability no_thread_safety_analysis »
+    ];
+    أرجع صل_النصوص(&الأسماء, &« »);
+}
+
+// `__foo__` names foo (PPMacroExpansion.cpp 1131-1134).
+عرف اسم_ميزة_مجرد_جسر(الاسم: &نص): نص {
+    ليكن ن: طبيعي = الطول(*الاسم) مثل طبيعي;
+    إذا (ن > 4 && يبدأ_بـ(الاسم, &«__») && ينتهي_بـ(الاسم, &«__»)) {
+        طابق مقطع_نص(الاسم, 2, ن - 4) مع
+        | اختياري.موجود(المجرد) -> { أرجع المجرد; }
+        | اختياري.لا_شيء -> { };
+    };
+    أرجع انسخ_نص(الاسم);
+}
+
+عرف في_أسماء_ميزات_جسر(الأسماء: &نص, الاسم: &نص): منطقي {
+    ليكن المطلوب: نص = صل_ثلاثة_نصوص(&« », &اسم_ميزة_مجرد_جسر(الاسم), &« »);
+    أرجع يحتوي_نصا(الأسماء, &المطلوب);
+}
+
+عام عرف له_ميزة_جسر(الاسم: &نص): منطقي { أرجع في_أسماء_ميزات_جسر(&ميزات_جسر(), الاسم); }
+
+عام عرف له_امتداد_جسر(الاسم: &نص): منطقي {
+    أرجع له_ميزة_جسر(الاسم) || في_أسماء_ميزات_جسر(&امتدادات_جسر(), الاسم);
+}
+
+عام عرف له_صفة_جسر(الاسم: &نص): منطقي { أرجع في_أسماء_ميزات_جسر(&صفات_جسر(), الاسم); }

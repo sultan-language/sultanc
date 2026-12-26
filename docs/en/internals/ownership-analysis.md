@@ -394,9 +394,11 @@ block are checked where they are constructed or called.
 statement ends, what it does to borrows in the order the source states it
 (`compiler/sultanc_msir_build/src/scope/ownership_markers.sn`, `برنامج_مسير.أحداث_الاستعارة`, `حدث_استعارة_مسير`):
 a write to a local's storage or through a reference, a change in place (append, pop, truncate,
-swap, an assignment to a member), a value passed on by value, the borrows a call takes while it
-runs (`صنف_استعارة_مؤقتة_مسير`: each starts, checked against what is held, then all end before the
-call's own effects), the reservation of a place an argument the call borrows exclusively names, from
+swap, an assignment to a member), a value passed on by value, the borrows an operation holds
+(`صنف_استعارة_مؤقتة_مسير`: each starts where its operand is evaluated, an exclusive one where the call
+runs, is checked against what is held, and ends after the call's own effects), the holders an
+operation has as operands (`صنف_استعارة_إبقاء_مسير`: a start and an end), the values stored through
+references (`صنف_استعارة_إيداع_مسير`, below), the reservation of a place an argument the call borrows exclusively names, from
 that argument to the call (`صنف_استعارة_حجز_مسير`, a start and an end), the origins an assignment or a binding gives a local (as
 terms: a local's own origins, a borrow of a local, a read through a reference, a parameter's own,
 what the places a local's borrows point into hold;
@@ -411,7 +413,14 @@ origins (`قيمة_بلا_استعارة_خفض`); a call whose value carries a 
 reference argument only what the value behind it holds (`يستعير_بدوال_فقط_خفض`, `ألحق_حدود_خلف_حجة_خفض`), and a
 result with a lifetime other than the argument reference's own leaves that reference's borrow out
 (`ملخص_فترات_حياة.بلا_غلاف`); a parameter left out has its own origin recorded with flag 8, and a value that leaves the function
-borrowing from it is `SULTANC-LIFETIME-TOO-SHORT`, `compiler/sultanc_msir_dataflow/src/borrow_flow.sn` `المنفصلة`),
+borrowing from it is `SULTANC-LIFETIME-TOO-SHORT`, `compiler/sultanc_msir_dataflow/src/borrow_flow.sn` `المنفصلة`).
+A borrow of a place reached through a shared reference has the origins of that reference and none of the place's
+(`ألحق_حدود_عبر_مشترك_خفض`), as does the borrow a call argument takes of one (`هل_مكان_عبر_مشترك_خفض`). A reference
+parameter whose referent carries a borrow has its own lifetime as an origin of its own (kind 7, `أغلفة_ثابتة`; flags 16,
+32 and 64 of its declaration, `أعلام_غلاف_معامل_خفض`): a value read through it leaves that origin out (flag 512), a
+value a call wrapped keeps it whatever it is read through (flag 2048, kind 10), and it is checked where a value leaves
+the function against `بلا_غلاف`, and where one is stored behind a parameter against the whole-parameter masks of
+`لخص_إيداعات_دالة`. The other events state
 a borrowed view, a value that leaves the function (a `return`, a closure's body, a store into a
 module value) and a capture. A value given to a part of a local (a member or element assigned,
 `append` to a vector) is a partial assignment (`صنف_استعارة_إسناد_مسير` with bit 64): the local, when
@@ -426,9 +435,10 @@ place carries the path too. Two paths overlap (`مساران_متداخلان_م
 members where they first differ: an element overlaps every element. A reservation is recorded only
 where the place's address may change while the later arguments run (a place of an owned local, an
 element, a slice or a box's payload: `عنوان_متغير_مكان_استعارة_خفض`); a place reached through a
-reference by members alone keeps its address. A call whose later argument holds a match has its
-reservations started where the statement starts (`سجل_بداية_عبارة_استعارة_خفض`), since the arms are
-lowered after the statement's own instructions. Lowering names only what the source says; it reads the Memory facts of a Type and the kind of a Symbol's
+reference by members alone keeps its address. When a statement holds a branch, each operand of a call,
+of an aggregate and of an operator is held from where it is evaluated until the operation runs, so what
+a branch in a later operand does meets it (`ابدأ_احتجاز_معاملات_خفض`; the operands become temporaries
+in order, `rustc_mir_build/src/builder/expr/into.rs:476`, at 20ddd01716a8). Lowering names only what the source says; it reads the Memory facts of a Type and the kind of a Symbol's
 declaration for that, and it finds the body's borrowed views itself before lowering it (a local
 declared without `mutable` first given an owning value from borrowed storage, a match binding of an
 owning Type taken from a borrowed scrutinee). The borrow state of the locals
@@ -454,8 +464,19 @@ and the holder's later read that keeps the borrow live, which the legality walk 
 (`SULTANC-BORROW-REFERENCE-ESCAPE`). Origins outlive the borrows: a reference whose own borrow ended
 still names, when it leaves the function, every local its value points into. A join of a local that
 holds no value on one edge and was moved out or released on another, or moved out on one and
-released on another, or borrowed exclusively on one and shared (or by another holder) on another by
-holders live where the edges join, is rejected.
+released on another, or borrowed exclusively on one and shared on another by holders live where the
+edges join, is rejected. Borrowed exclusively by a different holder on each edge, it stays borrowed by
+both.
+
+A value taken through a reference (`&mutable (*r).f`) is given the origins of `r` with the read through
+it (`أضف_أصول_مراجع_القراءة_استعارة`): it lives no longer than what `r` was given, and keeps that
+borrowed on its own (`rustc_borrowck/src/type_check/mod.rs:2358`, `add_reborrow_constraint`, at
+20ddd01716a8). So giving `r` another value is no use of what it referred to: the borrows taken through
+its last value stay with their holders, and are none of its new one's
+(`rustc_borrowck/src/places_conflict.rs:219` and `src/dataflow.rs:420`). A shared reference copied out
+through `r` has the origins of what holds it, and nothing of `r`; a borrow of a member whose Type holds
+no reference has the place alone. A value stored behind a parameter stays borrowed to the function's end
+(`رمز_حامل_معاملات_استعارة`, a holder no use ends).
 
 ## Borrow regions
 
@@ -480,10 +501,11 @@ legality walk, and adds one event where each holder's borrows end.
 - the uses of every local that reads through the holder: a borrowed view behind it, or a local whose
   origins may hold a read through it (`&*r`, `&(*r).f`, `&(*r)[i]`); the borrow a reborrow depends on
   stays while the reborrow is alive (`قراء_عبر_حوامل_حياة` follows the origins every event may give,
-  whatever the path);
-- the destruction obligation of a holder that owns storage (`إسقاط` of its place): drop glue runs on the
-  value, so a vector of references, a closure or a record with an owning member keeps its borrows
-  until it is destroyed or moved. Its borrows end right after the destruction.
+  whatever the path). A shared reference loaded from what the holder refers to is a copy, and its uses are
+  none of the holder's (`نسخ_مرجع_مشترك_حياة`);
+- the destruction obligation of a holder (`إسقاط` of its place) when an impl of `Drop` in its Type is
+  given a value that may hold a reference (`إسقاط_قد_يقرأ_مرجعا_حياة`): that `drop` may read through it.
+  The destruction of any other holder ends its borrows and is no use of them.
 
 A store of a whole value into the holder's place and its declaration (`تصريح`) end its liveness.
 
@@ -527,6 +549,23 @@ A join ignores the borrows of a holder that is dead where the block is entered
 the legality walk checks then reads the borrow state as before: conflicts, writes and moves of
 borrowed places, views a write ends, and exclusive references that move.
 
+**Operands.** An operand that is a local is last read on MSIR by the call, while the call's own events
+are recorded after its result is stored: a holder whose last use is there would end before the call's
+effects are checked. Lowering therefore records which locals an operation keeps
+(`صنف_استعارة_إبقاء_مسير`, a start where the operand is evaluated and an end after the operation), and
+the liveness analysis names in each such event the holders, among the local and those it reads
+through, that are dead there (`ثبت_إبقاء_حوامل_حياة`): the walk holds again what they held, to the end
+of the outermost operation. A live holder needs nothing.
+
+**Stores through references.** `*m := v`, `(*m).r := v`, an append to `*m`, and a call that may store
+one argument behind another give v's origins to every local `m` may point into, and to every local
+that may point into one of those, as a part of its own (`أودع_قيمة_استعارة`). What a call may store
+comes from the callee's signature (`لخص_إيداعات_دالة`,
+`compiler/sultanc_parse/src/parser/lifetime_elision.sn`): the parameters whose types name a lifetime or
+a type parameter that a writable parameter's referent names too. Inside the function the same summary
+is the permission: a value with another parameter's own origin stored behind a parameter the summary
+does not relate to it is `إيداع_بفترة_حياة_قصيرة`, and a borrow of a local stored there escapes.
+
 **A borrow may not outlive its owner.** Lowering records the destruction obligation of every owner
 where its scope ends (the end of its block, a `break` or `continue` that leaves it, the end of a match
 arm or of a loop's initializer) as a use of kind `صنف_استخدام_إتلاف_نطاق_مسير`, with the end of that
@@ -537,7 +576,8 @@ given a whole value or declared again (`استخدام_لاحق_حامل_شرع�
 (`مرجع_بعد_إتلاف`, stated as `SULTANC-BORROW-REFERENCE-ESCAPE`: the primary span is the end of the
 owner's scope, the owner's declaration and the later read are related spans). A holder kept alive only by
 its own destruction (an owning holder destroyed right after the owner in the same scope) reads nothing,
-and a plain value copied out through a reference before the owner's scope ends borrows nothing
+unless an impl of `Drop` is given the reference (`أماكن_إتلاف_قارئ`): then that destruction is the later
+use, with its own label (`tests/*/language/ownership/reject_drop_outlives_borrowed.sn`). A plain value copied out through a reference before the owner's scope ends borrows nothing
 (`tests/*/diagnostics/e2e/borrow_outlives_owner_in_order.sn`,
 `tests/*/language/ownership/borrow_within_owner_scope.sn`). A move or an assignment of a borrowed owner
 is a conflict, as before.
@@ -558,11 +598,18 @@ references, is held by that local (a partial assignment) and checked the same wa
 (`tests/*/diagnostics/e2e/borrow_outlives_plain_value_in_order.sn`,
 `tests/*/language/ownership/borrow_within_plain_scope.sn`).
 
+A `return` leaves every scope through the shared drop chain (`اختم_بإرجاع_مع_إسقاط_خفض`), after which
+the source reads nothing; only a destruction further along the chain can. So the chain states scope ends
+only below an owner whose destruction may read a reference (`قد_يقرأ_إتلاف_مالك_خفض`): the destruction
+of an owner is recorded as above, and the end of any other local is an event at the start of the chain
+block that destroys the owner declared before it (`سجل_نهايات_سلسلة_خفض`), with the `return` as its
+span. The function-wide exit block states none: it repeats the obligations for drop elaboration.
+
 **Effect.** Programs where a borrow's last use precedes a conflicting access are accepted
 (`tests/*/language/ownership/borrow_early_end.sn`, `tests/*/language/ownership/borrow_drop_paths.sn`).
 A program that stays invalid is reported exactly as before: the conflict is still found where the
 access is, with the same diagnostic (`tests/*/diagnostics/e2e/borrow_regions_in_order.sn` covers a
-reference read in the next iteration, a reborrow, a vector of references until it is destroyed, a
+reference read in the next iteration, a reborrow, a vector of references read later, a
 reference read after a join, and an escape through a copy).
 
 **Borrowed views.** A local declared without `mutable` whose first value, of a type that needs

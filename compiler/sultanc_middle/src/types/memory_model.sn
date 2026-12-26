@@ -22,6 +22,8 @@
     // It carries a borrow through a reference, not only through the
     // environment of a function value (a closure that captures by reference).
     يحتوي_مرجعا: منطقي,
+    // A value of it holds a function value, itself or in a member.
+    يحتوي_دالة: منطقي,
     يحتوي_استعارة_حصرية: منطقي
 }
 

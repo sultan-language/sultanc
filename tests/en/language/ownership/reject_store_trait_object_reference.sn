@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_store_trait_object_reference.sn
+// `value` and what `kept` holds have lifetimes of their own: the first is not
+// stored in the second.
+trait Show { def show(self: &Self): int; }
+struct keep<'a> { shown: &'a dyn Show }
+def set(kept: &mutable keep, value: &dyn Show): unit { (*kept).shown := value; }
+def main(): int { return 0; }

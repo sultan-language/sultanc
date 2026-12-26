@@ -1721,7 +1721,8 @@ constant-length `llvm.memcpy` or `llvm.memset` is switched to its `.inline` form
 
 The provider reports the kind of output it emitted, object or assembly. An object request for a
 target whose declared machine output is assembly (NVPTX, XCore) fails with
-`llvm.object-output-unsupported`; assembly is never reported or written as an object.
+`llvm.object-output-unsupported`; assembly is never reported or written as an object. `--emit=asm` runs
+the same code generator with LLVM's assembly printer, comments on except for XCore (`back/target.sn`).
 
 ## Compiler working memory
 
@@ -1757,6 +1758,14 @@ Architecture encoders emit relocation intent and the object writer maps that int
 format-specific relocation. For mutable globals, the shared native-output model provides
 initialized bytes, alignment and the canonical global identity, and the Mach-O and ELF writers place
 the data and create the required symbols without a second global model.
+
+`--emit=asm` writes the same object as text (`compiler/sultanc_codegen_native/src/object/assembly/`). The encoders keep
+the machine instructions next to the bytes they encode, `object_view.sn` reads the sections, symbols and
+relocations of the finished object, and `text_writer.sn` prints both: instructions through
+`x86_64/instruction_printer.sn` and `arm64/instruction_printer.sn`, data, frame, line and debug directives through
+the other files of the folder. The x86-64 encoder gives a branch the size the target's assembler gives it, so the
+assembled text has the object's code. The printers match every instruction form by name, so a new form does not
+compile until it has its text.
 
 ### ARM64 and Mach-O
 

@@ -47,6 +47,7 @@
         { الوحدة: «std/alloc/alloc.sn», السابق: «os/allocation_cache.sn» },
         { الوحدة: «std/sys/alloc/heap.sn», السابق: «os/allocation.sn» },
         { الوحدة: «std/sys/alloc/alloc.sn», السابق: «os/allocator_platform.sn» },
+        { الوحدة: «std/sys/thread/unix/c_library.sn», السابق: «os/platform/unix/linux/c_library.sn» },
         { الوحدة: «std/sys/pal/unix/stack_overflow/stack_overflow.sn», السابق: «os/stack_overflow.sn» },
         { الوحدة: «std/sys/pal/unix/stack_overflow/signal_stack.sn», السابق: «os/signal_stack.sn» },
         {

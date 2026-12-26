@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// تشخيص: SULTANC-BORROW-CONFLICT
 // نظير: tests/en/diagnostics/safety/reborrow_returned_reference.sn
 // يعيد `العنصر` نداءٌ أُعطي `المصدر`، فهو يقرأ عبر `المصدر`؛ وتمرير `المصدر`
 // بـ `&متغير` مرة أخرى قد يكبّر المتجه الذي يشير إليه، فينهي `العنصر`.

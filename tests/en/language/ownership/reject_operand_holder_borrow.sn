@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_operand_holder_borrow.sn
+// `r` is last used as an argument, and keeps `p` borrowed until the call
+// ends: the other argument may not borrow `p` too.
+struct pair { a: int, b: int }
+
+def both(left: &mutable pair, right: &mutable pair): int { return (*left).a + (*right).a; }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let r: &mutable pair = &mutable p;
+    let z: int = both(r, &mutable p);
+    return z;
+}

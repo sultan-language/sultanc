@@ -12,10 +12,10 @@
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 
-خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`view`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
-  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:24:5..24:36
+خطأ[SULTANC-BORROW-REFERENCE-ESCAPE]: المرجع يهرب من نطاق صلاحيته — المرجع الخارج عن نطاق صلاحيته هو ⁨`local`⁩. يبقى مرجع بعد انتهاء القيمة التي يشير إليها.
+  --> tests/en/diagnostics/e2e/borrow_escapes_in_order.sn:23:5..23:36
     |
- 24 |     let view: &vector int = &local;
+ 23 |     let local: vector int = [1, 2];
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 

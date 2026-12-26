@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_change_under_reference_read_out.sn
+// What a shared reference copied out of a record refers to stays borrowed
+// while the copy is used, though the record is not.
+struct entry<'a> { number: &'a int, count: int }
+def f(first: &int): int {
+    let number: mutable int = 1;
+    let value: mutable entry = { number: first, count: 1 };
+    let at: &mutable entry = &mutable value;
+    (*at).number := &number;
+    let copy: &int = (*at).number;
+    (*at).count := 2;
+    number := 4;
+    return *copy;
+}
+def main(): int { return 0; }

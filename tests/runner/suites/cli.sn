@@ -95,6 +95,12 @@
     ليكن علامة_صيغة_سيئة: نص = «SULTANC-CLI-INVALID-DIAGNOSTIC-FORMAT»;
     تحقق_أمر(الملخص, &اسم_صيغة_سيئة, &و_صيغة_سيئة, 2, &علامة_صيغة_سيئة, صواب);
 
+    // ملف بعد المصدر مع ناتج لا يربط خطأ، ولا يتجاهل.
+    ليكن اسم_ملف_زائد: نص = «رفض ملف زائد مع --emit=obj»;
+    ليكن و_ملف_زائد: متجه نص = [«--lang», «en», «examples/en/basics/arithmetic.sn», «examples/en/basics/hello.sn», «--emit=obj»];
+    ليكن علامة_ملف_زائد: نص = «SULTANC-CLI-UNEXPECTED-ARGUMENT»;
+    تحقق_أمر(الملخص, &اسم_ملف_زائد, &و_ملف_زائد, 2, &علامة_ملف_زائد, صواب);
+
     // `check --target` يتحقق للهدف المختار: تصريح لـ wasm32 فقط مقبول له.
     ليكن اسم_فحص_هدف_إن: نص = «check --target للهدف المختار (إنجليزي)»;
     ليكن و_فحص_هدف_إن: متجه نص = [«--diagnostic-format», «short», «check», «--target=wasm32-wasi», «tests/en/diagnostics/semantic/check_for_target.sn»];

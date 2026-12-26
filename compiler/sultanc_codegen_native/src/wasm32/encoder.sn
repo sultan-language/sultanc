@@ -25,8 +25,7 @@
     أرجع رمز_نوع_قيمة_ويب_أسمبلي(أ) == رمز_نوع_قيمة_ويب_أسمبلي(ب);
 }
 
-// Fixed-width (5-byte) LEB128 fields: relocations rewrite them in place, and a
-// frame size not known until the function body is complete is patched later.
+// Fixed-width (5-byte) LEB128 fields: relocations rewrite them in place.
 عام عرف ألحق_ليب_مبطن_ويب_أسمبلي(البايتات: &متغير متجه ط8, القيمة: طبيعي): فراغ {
     ليكن الباقي: متغير طبيعي = القيمة;
     ليكن ف: متغير طبيعي = 0;
@@ -37,17 +36,6 @@
         وإلا { ألحق_بايت_ويب_أسمبلي(البايتات, الجزء); };
         ف := ف + 1;
     }
-}
-
-عام عرف ألحق_سليب_مبطن_ويب_أسمبلي(البايتات: &متغير متجه ط8, القيمة: عدد): فراغ {
-    // Two's complement of a 35-bit field holds every signed 32-bit value.
-    ليكن البتات: متغير طبيعي;
-    إذا (القيمة < 0) {
-        البتات := (34359738368 + القيمة) مثل طبيعي;
-    } وإلا {
-        البتات := القيمة مثل طبيعي;
-    };
-    ألحق_ليب_مبطن_ويب_أسمبلي(البايتات, البتات);
 }
 
 // Memory operand of a load/store: log2 alignment hint, then byte offset.

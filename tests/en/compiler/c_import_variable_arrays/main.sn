@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_variable_arrays/main.sn
+// Arrays of variable length in every dimension (compiler/sultanc_jisr/src/translate/variable_arrays.sn):
+// locals, parameters, pointers, typedefs and `sizeof`.
+// Every C function returns 0, or the line that failed.
+import "arrays.c";
+
+def main(): int {
+    if (array_dimensions() != 0) { return 1; };
+    if (array_types() != 0) { return 2; };
+    return 42;
+}

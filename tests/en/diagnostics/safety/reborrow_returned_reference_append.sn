@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// تشخيص: SULTANC-BORROW-CONFLICT
 // نظير: tests/ar/diagnostics/safety/reborrow_returned_reference_append.sn
 // `item` reads through `source`; appending through `source` may move the
 // elements, which ends `item`.

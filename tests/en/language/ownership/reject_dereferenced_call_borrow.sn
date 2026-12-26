@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_dereferenced_call_borrow.sn
+// A borrow of a place reached through a call's result holds what the call's
+// reference borrows: `p` is borrowed while `r` is used.
+struct pair { a: int, b: int }
+
+def pick(p: &mutable pair): &mutable pair { return p; }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let r: &mutable int = &mutable (*pick(&mutable p)).a;
+    p.a := 5;
+    *r := 6;
+    return p.a;
+}

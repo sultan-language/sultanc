@@ -1,0 +1,37 @@
+// Calls that return a second time: setjmp and its relatives, whose saved
+// context a later jump goes back to. The second return finds the frame as
+// it is then, so a value read after the call must still have its place in
+// the frame though no path from the first return reads it: slots are not
+// shared in the function that makes the call (LLVM's `returns_twice`
+// attribute, which StackColoring and StackSlotColoring respect through
+// MachineFunction::exposesReturnsTwice).
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_middle.msir.inline_assembly;
+استورد sultanc_middle.msir.function;
+
+// Whether a call of الخارجية returns twice: an `asm` statement that says so
+// (`~{!twice}`), or a function GCC knows by name, underscores in front
+// aside (gcc/calls.cc, special_function_p).
+عام عرف خارجية_ترجع_مرتين(الخارجية: &دالة_خارجية_مسير): منطقي {
+    ليكن الاسم: &متجه ط8 = &(*الخارجية).الاسم;
+    إذا (اسم_تجميع(الاسم)) {
+        طابق نداء_تجميع_من(الخارجية) مع
+        | اختياري.موجود(التجميع) -> { أرجع التجميع.مرتين; }
+        | اختياري.لا_شيء -> { أرجع خطأ; };
+    };
+    ليكن ن: طبيعي = الطول(*الاسم) مثل طبيعي;
+    إذا (ن < 5 || ن > 16) { أرجع خطأ; };
+    ليكن أول: متغير طبيعي = 0;
+    طالما (أول < ن && (*الاسم)[أول] == 0x5F) { أول := أول + 1; }
+    ليكن البايتات: متغير متجه ط8 = [];
+    طالما (أول < ن) { ألحق(البايتات, (*الاسم)[أول]); أول := أول + 1; }
+    ليكن المجرد: نص = من_بايتات(&البايتات);
+    ليكن الأسماء: متجه نص = [«setjmp», «setjmpex», «sigsetjmp», «savectx», «vfork», «getcontext»];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
+        إذا (نصان_متساويان(&المجرد, &الأسماء[ف])) { أرجع صواب; };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}

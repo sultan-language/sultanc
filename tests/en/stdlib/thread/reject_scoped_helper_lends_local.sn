@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/stdlib/thread/reject_scoped_helper_lends_local.sn
+// What is lent to a scoped thread through a function outlives the scope: a
+// local of the function that lends it does not.
+import std.thread.thread;
+
+def read(slot: &int): unit { let value: int = *slot; }
+def start(threads: &mutable thread_scope, slot: &int): unit { threads.spawn(fn(): unit -> read(slot)); }
+def lend(threads: &mutable thread_scope): unit {
+    let number: int = 3;
+    start(threads, &number);
+}
+
+def main(): int {
+    scope(fn(threads: &mutable thread_scope): unit -> lend(threads));
+    return 0;
+}

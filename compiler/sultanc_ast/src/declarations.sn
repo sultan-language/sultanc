@@ -38,7 +38,9 @@
 // المحاذاة: `align(N)` (`محاذاة(N)`), the least alignment (0: none);
 // التعبئة: `packed` (`معبأ`, 1) or `packed(N)`, the most alignment of each
 // field (0: none). Several `@@repr` add up: the largest alignment and the
-// smallest packing win. النطاق: the last `@@repr` written.
+// smallest packing win. عقدي: `complex` (`عقدي`), the calling convention of
+// a C `_Complex` value on the record of its real and imaginary parts.
+// النطاق: the last `@@repr` written.
 @@اشتق(نسخ، استنساخ)
 عام بنية تمثيل_تصريح {
     مكتوب: منطقي,
@@ -48,12 +50,14 @@
     بتات_الوسم: طبيعي,
     وسم_بإشارة: منطقي,
     المحاذاة: طبيعي,
-    التعبئة: طبيعي
+    التعبئة: طبيعي,
+    عقدي: منطقي
 }
 
 عام عرف تمثيل_تصريح_فارغ(): تمثيل_تصريح {
     ليكن الناتج: تمثيل_تصريح = {
-        مكتوب: خطأ, النطاق: نطاق_فارغ(), سي: خطأ, شفاف: خطأ, بتات_الوسم: 0, وسم_بإشارة: خطأ, المحاذاة: 0, التعبئة: 0
+        مكتوب: خطأ, النطاق: نطاق_فارغ(), سي: خطأ, شفاف: خطأ, بتات_الوسم: 0, وسم_بإشارة: خطأ, المحاذاة: 0, التعبئة: 0,
+        عقدي: خطأ
     };
     أرجع الناتج;
 }
@@ -132,9 +136,11 @@
     الناتج: نوع_تركيبي,
     السمات: متجه سمة_تصريح,
     الجسم: اختياري كتلة_عبارات,
-    // A library function the program cannot reach: its body was set aside
-    // (sultanc_interface/src/analysis/library_reachability.sn), so it is no
-    // external declaration although الجسم is empty.
+    // Its body was set aside, so it is no external declaration although
+    // الجسم is empty: a library function the program cannot reach
+    // (sultanc_interface/src/analysis/library_reachability.sn), or a function
+    // whose body has an error, in an analysis for the editor
+    // (sultanc_interface/src/analysis/semantic_pipeline.sn).
     مؤجلة: منطقي,
     المكتبة_الخارجية: اختياري متجه ط8,
     اسم_الربط: اختياري متجه ط8,
@@ -184,7 +190,11 @@
     // `<'a, 'b, T>`: the lifetime parameters (`'a`), in source order, and
     // what the signature says of its lifetimes (sultanc_parse/src/parser/lifetime_elision.sn).
     فترات_الحياة: متجه نطاق,
-    ملخص_الفترات: ملخص_فترات_حياة
+    ملخص_الفترات: ملخص_فترات_حياة,
+    // Which parameters' borrows the signature lets the function store through
+    // each parameter (sultanc_parse/src/parser/lifetime_elision.sn,
+    // لخص_إيداعات_دالة): two masks per parameter, none when no two are linked.
+    إيداعات_المعاملات: متجه ط64
 }
 
 // What a signature says of lifetimes, with the elision rules applied
@@ -194,7 +204,8 @@
 // names a type parameter the result names, whose own lifetimes may;
 // بلا_غلاف has bit i set when parameter i is a reference whose own lifetime
 // the result does not have: the result may hold what lies behind it, never
-// the reference. Bits past 63 stay clear. الخطأ: 0 none, 1 a lifetime no parameter list
+// the reference; غلاف_داخلي has bit i set when that own lifetime is also one
+// of what lies behind it (`&'a mutable t<'a>`). Bits past 63 stay clear. الخطأ: 0 none, 1 a lifetime no parameter list
 // declares, 2 a result lifetime the elision rules cannot give, at
 // نطاق_الخطأ.
 @@اشتق(نسخ، استنساخ)
@@ -202,12 +213,13 @@
     غير_المربوطة: ط64,
     بمعامل_نوع: ط64,
     بلا_غلاف: ط64,
+    غلاف_داخلي: ط64,
     الخطأ: ط8,
     نطاق_الخطأ: نطاق
 }
 
 عام عرف ملخص_فترات_حياة_فارغ(): ملخص_فترات_حياة {
-    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, بلا_غلاف: 0, الخطأ: 0, نطاق_الخطأ: نطاق_فارغ() };
+    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, بلا_غلاف: 0, غلاف_داخلي: 0, الخطأ: 0, نطاق_الخطأ: نطاق_فارغ() };
     أرجع الناتج;
 }
 
@@ -491,7 +503,8 @@
         إطلاق_محدود: (*القيمة).إطلاق_محدود,
         المدمجة: انسخ_مملوكا_سمات_مدمجة(&(*القيمة).المدمجة),
         فترات_الحياة: استنسخ(&(*القيمة).فترات_الحياة),
-        ملخص_الفترات: (*القيمة).ملخص_الفترات
+        ملخص_الفترات: (*القيمة).ملخص_الفترات,
+        إيداعات_المعاملات: استنسخ(&(*القيمة).إيداعات_المعاملات)
     };
     أرجع الناتج;
 }
@@ -525,7 +538,8 @@
         إطلاق_محدود: (*القيمة).إطلاق_محدود,
         المدمجة: انسخ_مملوكا_سمات_مدمجة(&(*القيمة).المدمجة),
         فترات_الحياة: استنسخ(&(*القيمة).فترات_الحياة),
-        ملخص_الفترات: (*القيمة).ملخص_الفترات
+        ملخص_الفترات: (*القيمة).ملخص_الفترات,
+        إيداعات_المعاملات: استنسخ(&(*القيمة).إيداعات_المعاملات)
     };
     أرجع اختياري.موجود(الناتج);
 }

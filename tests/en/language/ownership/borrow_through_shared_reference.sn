@@ -1,0 +1,34 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/borrow_through_shared_reference.sn
+// A borrow of what a shared reference refers to lives as long as that
+// reference's lifetime: what is done to the place it was read from does not
+// end it.
+struct tree { names: vector string }
+struct work<'a> { tree: &'a tree, count: int }
+
+def name<'a, 'b>(w: &'b work<'a>): &'a string { return &w.tree.names[0]; }
+
+def bump(w: &mutable work): unit { w.count := w.count + 40; }
+
+def both(text: &string, w: &mutable work): unit {
+    w.count := w.count + (length(*text) as int);
+}
+
+def main(): int {
+    let first: tree = { names: ["1", "2"] };
+    let second: tree = { names: ["333"] };
+    let w: mutable work = { tree: &first, count: 0 };
+    let n: &string = &w.tree.names[1];
+    bump(&mutable w);
+    w.tree := &second;
+    let m: &string = name(&w);
+    both(&w.tree.names[0], &mutable w);
+    w := { tree: &first, count: w.count };
+    let r: mutable &tree = &first;
+    let q: &string = &r.names[0];
+    r := &second;
+    let total: int = (length(*n) + length(*q) + length(*m)) as int;
+    if (total == 5) { return w.count - 1; };
+    return 0;
+}

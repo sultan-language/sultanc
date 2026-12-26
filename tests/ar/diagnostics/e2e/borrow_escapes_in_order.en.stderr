@@ -12,11 +12,11 @@ error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — Th
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 
-error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `العرض`. A reference outlives the value it points to.
-  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:22:5..22:37
+error[SULTANC-BORROW-REFERENCE-ESCAPE]: reference escapes its valid scope — The escaping reference is `المحلي`. A reference outlives the value it points to.
+  --> tests/ar/diagnostics/e2e/borrow_escapes_in_order.sn:21:5..21:36
     |
- 22 |     ليكن العرض: &متجه عدد = &المحلي;
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 21 |     ليكن المحلي: متجه عدد = [1, 2];
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 
 error[SULTANC-BORROW-CLOSURE-ESCAPE]: closure outlives a local it borrows — The value involved is `أضف`. A closure that borrows a local outlives it.

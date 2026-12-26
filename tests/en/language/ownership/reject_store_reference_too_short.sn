@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_store_reference_too_short.sn
+// The vector keeps values that live as long as `'a`; the borrow of `w.count`
+// lives as long as `'b`.
+struct tree { names: vector string }
+struct work<'a> { tree: &'a tree, count: int }
+
+def put<'a, 'b>(list: &mutable vector &'a int, w: &'b work<'a>): unit {
+    append(*list, &w.count);
+}
+
+def main(): int { return 0; }

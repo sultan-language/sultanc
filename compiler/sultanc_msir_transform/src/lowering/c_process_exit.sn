@@ -1,0 +1,80 @@
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.builtins_generated;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.instruction_types;
+استورد sultanc_middle.msir.basic_block;
+استورد sultanc_middle.msir.function;
+استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.instruction_builder;
+استورد sultanc_middle.msir.lowering_error;
+استورد المكتبة.نصوص.من_بايتات;
+
+// The end of a process that uses the C library (docs/en/internals/jisr.md,
+// "The end of the program"). SultanC starts an ELF process itself and std's
+// process-exit provider ends it with the kernel's exit_group. The C library
+// has work to do before that: the functions registered with atexit, and the
+// output still in the buffers of its streams (C11 7.22.4.4 exit). So where
+// the program is linked with the C library, the provider's body becomes a
+// call of its `exit`, for every way out: the return of the entry function,
+// std.process.exit and the end of a panic. rustc's std ends every Unix
+// process so (library/std/src/sys/exit.rs exit: `libc::exit`).
+//
+// It also starts such a program: the backend's `_start` hands `main` to the
+// C library's start function, as the system's C start file does
+// (بدء_مكتبة_سي, sultanc_target/src/spec/c_library.sn).
+//
+// Answers whether the program was changed. A program without the provider
+// (no executable), or whose provider has another shape, is left as it is.
+عام عرف أنه_العملية_بمكتبة_سي_مسير(البرنامج: &متغير برنامج_مسير, الأنواع: &متغير سجل_أنواع): منطقي {
+    ليكن المزود: معرف_دالة_مسير;
+    طابق (*البرنامج).دالة_خروج_العملية مع
+    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.موجود(الدالة) -> { المزود := الدالة; };
+    إذا (!دالة_مسير_موجودة(البرنامج, المزود)) { أرجع خطأ; };
+    إذا ((الطول((*البرنامج).الدوال[المزود.القيمة].المعاملات) مثل طبيعي) != 1) { أرجع خطأ; };
+    ليكن الحالة: قيمة_مسير = (*البرنامج).الدوال[المزود.القيمة].المعاملات[0];
+
+    ليكن صحيح_سي: معرف_نوع = قنن_نوعا_بدائيا(الأنواع, نوع_بدائي_مقنن.ص32());
+    ليكن المعاملات: متجه معرف_نوع = [صحيح_سي];
+    ليكن الاسم: متجه ط8 = بايتات_من_نص(«exit»);
+    ليكن الخروج: معرف_دالة_خارجية_مسير = أضف_دالة_خارجية_مسير(
+        البرنامج, الاسم, اختياري.لا_شيء(), &المعاملات, اختياري.لا_شيء()
+    );
+
+    // The new body: nothing but the call.
+    ليكن البناء: حالة_بناء_مسير = حالة_بناء_مسير_جديدة();
+    ليكن الكتلة: معرف_كتلة_مسير;
+    طابق أفرغ_جسم_دالة_مسير(البرنامج, المزود) مع
+    | اختياري.موجود(الجديدة) -> { الكتلة := الجديدة; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+    ليكن الرمز: معرف_قيمة_مسير;
+    طابق أصدر_تحويل_صحيح_مسير(
+        البرنامج, &البناء, المزود, الكتلة, عملية_تحويل_صحيح.اقتطاع(), الحالة.المعرف, صحيح_سي
+    ) مع
+    | نتيجة_بناء_قيمة_مسير.مبنية(القيمة) -> { الرمز := القيمة; }
+    | _ -> { أرجع خطأ; };
+    ليكن الحجج: متجه معرف_قيمة_مسير = [الرمز];
+    ليكن _النداء: نتيجة_بناء_قيمة_مسير = أصدر_نداء_خارجي_مسير(البرنامج, &البناء, المزود, الكتلة, الخروج, الحجج);
+    ليكن _الإرجاع: نتيجة_بناء_منهي_مسير = اختم_بإرجاع_مسير(البرنامج, &البناء, المزود, الكتلة, اختياري.لا_شيء());
+    (*البرنامج).بدء_بمكتبة_سي := صواب;
+    أرجع صواب;
+}
+
+// Drops the function's body, keeping its parameters, and answers the empty
+// block its new one starts with.
+عام عرف أفرغ_جسم_دالة_مسير(البرنامج: &متغير برنامج_مسير, الدالة: معرف_دالة_مسير): اختياري معرف_كتلة_مسير {
+    ليكن القيم: متغير متجه قيمة_مسير = [];
+    لكل المعامل في &(*البرنامج).الدوال[الدالة.القيمة].المعاملات { ألحق(القيم, *المعامل); }
+    ليكن بلا_كتل: متجه كتلة_مسير = [];
+    ليكن بلا_ثوابت: متجه ثابت_دالة_مسير = [];
+    (*البرنامج).الدوال[الدالة.القيمة].الكتل := بلا_كتل;
+    (*البرنامج).الدوال[الدالة.القيمة].المدخل := اختياري.لا_شيء();
+    (*البرنامج).الدوال[الدالة.القيمة].القيمة_التالية := الطول(القيم) مثل طبيعي;
+    (*البرنامج).الدوال[الدالة.القيمة].القيم := القيم;
+    (*البرنامج).الدوال[الدالة.القيمة].الثوابت := بلا_ثوابت;
+    طابق أضف_كتلة_مسير(البرنامج, الدالة) مع
+    | نتيجة_بناء_كتلة_مسير.مبنية(المبنية) -> { أرجع اختياري.موجود(المبنية); }
+    | نتيجة_بناء_كتلة_مسير.مرفوضة(_) -> { أرجع اختياري.لا_شيء(); };
+}

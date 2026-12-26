@@ -1,5 +1,5 @@
 // اختبار: رفض
-// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// تشخيص: SULTANC-BORROW-CONFLICT
 // نظير: tests/ar/diagnostics/safety/reborrow_through_parameter.sn
 // `first` reads through `source`; the call may grow the vector it points into.
 struct table {

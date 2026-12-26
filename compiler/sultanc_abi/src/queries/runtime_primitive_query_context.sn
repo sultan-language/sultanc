@@ -65,17 +65,14 @@
     أرجع صواب;
 }
 
-// Storage-backed primitives (append, release) exist where their storage
-// services can be supplied: on WebAssembly only for WASI command modules, on
-// every other target exactly where std implements the storage services
-// (خدمات_الذاكرة_من_المكتبة_القياسية). Previously this was a list of native
-// compositions (arm64 Darwin, x86-64 Linux, wasm32 WASI), so Windows, AArch64
-// Linux and x86-64 macOS rejected append and release although std supplies
-// their allocator.
+// Storage-backed primitives (append, release) exist exactly where std
+// implements the storage services (خدمات_الذاكرة_من_المكتبة_القياسية): on
+// wasm32 with or without WASI, since the allocator there grows linear memory
+// and imports nothing. Previously this was a list of native compositions
+// (arm64 Darwin, x86-64 Linux, wasm32 WASI), so Windows, AArch64 Linux and
+// x86-64 macOS rejected append and release although std supplies their
+// allocator.
 عرف خدمات_تخزين_بدائي_متاحة_للهدف(الهدف: &واصف_هدف): منطقي {
-    إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.ويب_أسمبلي()) {
-        إذا ((*الهدف).مزود_التشغيل != مزود_تشغيل_هدف.واسي()) { أرجع خطأ; };
-    };
     أرجع خدمات_الذاكرة_متاحة(الهدف);
 }
 

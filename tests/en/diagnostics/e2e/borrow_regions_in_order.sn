@@ -7,8 +7,8 @@
 // follows (docs/en/reference/ownership.md, "Borrow regions"), so each of
 // these is still rejected: a reference read again in the next iteration of
 // a loop; a reference read through another one, which keeps that one's
-// exclusive borrow; a vector of references, which holds its borrows until
-// it is destroyed at the end of its block; a reference read after the join
+// exclusive borrow; a vector of references read after the value it borrows
+// is written; a reference read after the join
 // of a branch that writes the value; a copy of a reference whose own borrow
 // ended, which still names the local it points to when it is returned.
 // Each function reports its first error.
@@ -33,11 +33,11 @@ def reborrow_keeps_original(): int {
     return *first;
 }
 
-def owner_holds_until_dropped(): int {
+def holder_read_after_write(): int {
     let value: mutable int = 1;
     let held: vector &int = [&value];
-    let count: int = length(held) as int;
     value := 2;
+    let count: int = length(held) as int;
     return count;
 }
 

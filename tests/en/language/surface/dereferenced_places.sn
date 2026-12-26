@@ -1,0 +1,124 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/dereferenced_places.sn
+// A dereference is a place whatever expression gives the pointer
+// (docs/en/reference/ownership.md, "Places"): `(*f(p)).a`, `(*x.items())[i]`,
+// `*f(p) := v` and `*(p as *mutable T) := v` read, write, call a method,
+// borrow and append through the pointer that a call, a method or a cast gives.
+// The value of an assignment is evaluated before the place it is written to.
+import std.text.compare;
+
+struct pair { a: int, b: int }
+struct named { name: string, values: vector int, inner: pair }
+struct holder { list: vector named, count: int }
+
+impl holder {
+    def items(self: &holder): &vector named { return &(*self).list; }
+    def items_mut(self: &mutable holder): &mutable vector named { return &mutable (*self).list; }
+}
+
+impl pair {
+    def sum(self: &pair): int { return (*self).a + (*self).b; }
+    def bump(self: &mutable pair): unit { (*self).a := (*self).a + 1; }
+}
+
+def same(p: &pair): &pair { return p; }
+def pick(p: &mutable pair): &mutable pair { return p; }
+def slot(v: &mutable vector int, i: int): &mutable int { return &mutable (*v)[i]; }
+def set_through(p: &mutable &mutable int, n: int): unit { **p := n; }
+def boxed(a: int): box pair { let p: pair = { a: a, b: 100 }; let b: box pair = box p; return b; }
+def raw(p: *mutable pair): *mutable pair { return p; }
+
+def make(name: string, first: int): named {
+    let inner: pair = { a: first, b: first + 1 };
+    let values: vector int = [first, first + 1, first + 2];
+    let r: named = { name: name, values: values, inner: inner };
+    return r;
+}
+
+def reads(): int {
+    let p: mutable pair = { a: 3, b: 4 };
+    if ((*same(&p)).a != 3) { return 1; };
+    if ((*same(&p)).b + (*pick(&mutable p)).a != 7) { return 2; };
+    if ((*same(&p)).sum() != 7) { return 3; };
+    let h: holder = { list: [make("x", 10), make("yy", 20)], count: 2 };
+    if ((*h.items())[1].inner.a != 20) { return 4; };
+    if ((*h.items())[1].values[2] != 22) { return 5; };
+    if (!texts_equal(&(*h.items())[1].name, &"yy")) { return 6; };
+    if (length((*h.items())) != 2) { return 7; };
+    if ((*h.items())[0].inner.sum() != 21) { return 8; };
+    let n: mutable int = 0;
+    for item in &(*h.items()) { n := n + (*item).inner.a; }
+    if (n != 30) { return 9; };
+    if ((*boxed(5)).a != 5 || (*boxed(6)).sum() != 106) { return 10; };
+    return 0;
+}
+
+def writes(): int {
+    let p: mutable pair = { a: 3, b: 4 };
+    (*pick(&mutable p)).a := 30;
+    if (p.a != 30) { return 1; };
+    let q: pair = { a: 7, b: 8 };
+    *pick(&mutable p) := q;
+    if (p.a != 7 || p.b != 8) { return 2; };
+    (*pick(&mutable p)).bump();
+    if (p.a != 8) { return 3; };
+    let v: mutable vector int = [1, 2, 3];
+    *slot(&mutable v, 1) := 20;
+    *slot(&mutable v, 2) := *slot(&mutable v, 1) + 1;
+    if (v[1] != 20 || v[2] != 21) { return 4; };
+    let h: mutable holder = { list: [make("x", 10), make("yy", 20)], count: 2 };
+    (*h.items_mut())[0].name := "changed";
+    (*h.items_mut())[1].values[0] := 77;
+    (*h.items_mut())[1] := make("zzz", 5);
+    append((*h.items_mut()), make("w", 9));
+    if (!texts_equal(&h.list[0].name, &"changed") || h.list[1].values[0] != 5 || length(h.list) != 3) { return 5; };
+    let r: &mutable pair = &mutable (*h.items_mut())[2].inner;
+    (*r).b := 1;
+    if (h.list[2].inner.b != 1) { return 6; };
+    let one: mutable int = 1;
+    let p1: mutable &mutable int = &mutable one;
+    set_through(&mutable p1, 9);
+    if (one != 9) { return 7; };
+    for (let i: mutable int = 0; i < 3; *(&mutable i) := i + 1) { one := one + i; }
+    if (one != 12) { return 8; };
+    return 0;
+}
+
+def pointers(): int {
+    let p: mutable pair = { a: 3, b: 4 };
+    let r: *mutable pair = &mutable p;
+    unsafe {
+        *(r as *mutable int) := 5;
+        (*(r as *mutable pair)).b := 6;
+        (*raw(r)).a := (*raw(r)).a + 1;
+        *((r as u64 + 8) as *mutable int) := (*(r as *pair)).b + 1;
+    }
+    if (p.a != 6 || p.b != 7) { return 1; };
+    return 0;
+}
+
+def step<'a>(p: &'a mutable pair, order: &mutable int, n: int): &'a mutable pair { *order := *order * 10 + n; return p; }
+def value(order: &mutable int, n: int): int { *order := *order * 10 + n; return n; }
+
+def evaluation_order(): int {
+    let p: mutable pair = { a: 0, b: 0 };
+    let order: mutable int = 0;
+    (*step(&mutable p, &mutable order, 1)).a := value(&mutable order, 2);
+    if (p.a != 2) { return 1; };
+    return order;
+}
+
+def main(): int {
+    let r: mutable int = reads();
+    if (r != 0) { return r; };
+    r := writes();
+    if (r != 0) { return 20 + r; };
+    r := pointers();
+    if (r != 0) { return 30 + r; };
+    r := evaluation_order();
+    if (r != 12 && r != 21) { return 40; };
+    return 42;
+}

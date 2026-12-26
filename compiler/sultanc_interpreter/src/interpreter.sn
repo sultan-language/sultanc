@@ -14,6 +14,7 @@
 استورد sultanc_interpreter.execution.thread_state;
 استورد sultanc_interpreter.execution.threads;
 استورد sultanc_interpreter.execution.host_environment;
+استورد sultanc_interpreter.execution.host_dynamic;
 استورد sultanc_abi.queries.selection_query_context;
 استورد المكتبة.ترميز.يوتيف16;
 
@@ -226,6 +227,7 @@
     سجل_حالة_خيط_مضيف(عنوان_في_مكدس_المضيف(), عنوان_الحالة);
     ليكن النتيجة: نتيجة_مضيف = شغل_مضيف(ب, &متغير الحالة, الدخول, 0, &بلا_حجج);
     أزل_حالة_خيط_مضيف(عنوان_الحالة);
+    أفرغ_مجاري_سي_مضيف(&متغير الحالة.المحمل);
     طابق النتيجة مع
     | نتيجة_مضيف.عادت(الرمز) -> {
         // With threads still running, the process ends here with the status.

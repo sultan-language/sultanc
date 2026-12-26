@@ -63,6 +63,7 @@
     | مفتاح_صياغة.تسمية_نقل_مستعار -> { أرجع «moved here while borrowed»; }
     | مفتاح_صياغة.تسمية_استعارة_ثانية -> { أرجع «borrowed again here»; }
     | مفتاح_صياغة.تسمية_تغيير_مستعار -> { أرجع «changed here while borrowed»; }
+    | مفتاح_صياغة.تسمية_استخدام_الاستعارة_بالإتلاف -> { أرجع «borrow later used here, when the value is destroyed and its `drop` runs»; }
     | مفتاح_صياغة.تسمية_استخدام_لاحق_للاستعارة -> { أرجع «borrow later used here»; }
     | مفتاح_صياغة.تسمية_إصلاح_آلي -> { أرجع «machine-applicable»; }
     | مفتاح_صياغة.تسمية_إصلاح_بعناصر_نائبة -> { أرجع «has placeholders»; }

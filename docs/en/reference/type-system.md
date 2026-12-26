@@ -426,6 +426,7 @@ data layout (`compiler/sultanc_middle/src/msir/data_layout.sn`), and compile-tim
 | `packed` on a struct | no padding: every field at the next byte, alignment 1 |
 | `packed(N)` on a struct | each field aligned to at most `N`; the struct's alignment is at most `N` |
 | `align(N)` | the type's alignment is at least `N`, and its size a multiple of it |
+| `complex` on a struct | the layout does not change; an external function takes and returns the struct as C's complex number, its real part then its imaginary part |
 
 ```sultan
 @@repr(C)
@@ -478,8 +479,11 @@ def main(): int {
 
 `x as T` converts between scalar types. The type checker accepts a cast between two scalar types only
 when a conversion joins them (`تحويل_سلمي_مرفوض`, `compiler/sultanc_middle/src/types/compatibility.sn`). Any other pair, such
-as `bool as int`, is `SULTANC-TYPE-MISMATCH` at the cast, with the reason `type.invalid-cast`. Casts that involve
-references, pointers or byte vectors are checked where they are lowered.
+as `bool as int`, is `SULTANC-TYPE-MISMATCH` at the cast, with the reason `type.invalid-cast`; so is a reference
+cast to a number, a `bool` or a `char` (`(*r) as u64` converts the value, `(r as *T) as u64` the address), and a reference cast to
+a raw pointer of another type, or a `&T` cast to `*mutable T`, inside `unsafe` too: the reference is taken as a `*T`
+first (`(r as *T) as *U`, whose second cast needs `unsafe`). Other casts that involve pointers or byte vectors are
+checked where they are lowered.
 
 | From | To | Result |
 |---|---|---|

@@ -172,6 +172,7 @@ runtime uses.
 | OS | Start | Join |
 |---|---|---|
 | Linux, Android (every architecture) | `clone` onto a stack std maps, on raw system calls with no libc | futex wait on the tid cell the kernel clears at exit |
+| Linux, Android, a program linked with the C library | `pthread_create` onto the same stack | `pthread_join` |
 | FreeBSD | `thr_new` onto a stack std maps | `_umtx_op` wait on `thr_exit`'s state word |
 | macOS | `pthread_create` | `pthread_join` |
 | Windows | `CreateThread` | `WaitForSingleObject`, `GetExitCodeThread`, `CloseHandle` |
@@ -193,6 +194,21 @@ tid sits in the high half.
 
 The stack mapping is shared with the FreeBSD layer: `mmap`, `mprotect` and `munmap` take the same
 arguments there, and the flags come from the selected kernel's UAPI.
+
+### Threads and the C library
+
+C code keeps state for each thread: `errno`, the locale of the number conversions, `_Thread_local` objects of its
+libraries. The C library makes that state for the threads it starts itself, and `clone` alone does not. So where a
+program (or a shared library) is linked with the C library on Linux and Android, because it imports a `.c` file, names
+`link "c"` or is built with `-l c`, `std.thread` starts its threads with `pthread_create`
+(`library/std/os/platform/unix/linux/c_library.sn`). The stack is the one std maps, so the thread keeps its allocation
+cache. std names no C symbol: the compiler turns five of its functions into calls of the C library's
+(`compiler/sultanc_msir_transform/src/lowering/c_threads.sn`). An interpreted program's threads are the interpreter's.
+
+A thread C code starts may call back a function defined `@@c_abi`, which may allocate. A program that defines one starts
+with the allocator's lock on; other programs turn it on at their first `spawn`.
+
+On FreeBSD threads are always `thr_new`'s, without the C library's own state.
 
 ### Ownership of the closure
 

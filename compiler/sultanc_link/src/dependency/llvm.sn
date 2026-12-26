@@ -165,17 +165,6 @@
     أرجع نتيجة_اعتماد_إل_إل_في_إم_ربط.نجح();
 }
 
-// The automatic ELF dependency has no consumer for its input bytes once
-// symbol and dependency ingestion has completed.
-عرف أفرغ_مخزن_إل_إل_في_إم_بعد_الفحص(
-    السياق: &متغير سياق_ربط,
-    الموضع: طبيعي
-): فراغ {
-    ليكن المدخل: &متغير مدخل_ربط = &متغير (*السياق).الخطة.المدخلات[الموضع];
-    ليكن الفارغ: متجه ط8 = [];
-    (*المدخل).البايتات := الفارغ;
-}
-
 عام عرف حل_اعتماد_إل_إل_في_إم_للربط(
     السياق: &متغير سياق_ربط
 ): نتيجة_اعتماد_إل_إل_في_إم_ربط {
@@ -229,18 +218,17 @@
     // Non-ELF hosts keep the ordinary format-specific ingestion path.
     طابق مزود_ربط_للهدف(&(*السياق).الهدف) مع
     | هوية_مزود_ربط.إلف -> {
-        ليكن مدخل_المكتبة: &مدخل_ربط = &(*السياق).الخطة.المدخلات[البداية];
-        طابق استوعب_مكتبة_إلف_في_سياق_الربط_للمطلوب(السياق, مدخل_المكتبة) مع
+        // ELF output only uses the recorded SONAME/runpath and symbol
+        // ownership; it never consults DSO input bytes after ingestion. They
+        // are released here, before image generation.
+        ليكن مدخل_المكتبة: مدخل_ربط = خذ_مدخلا_من_خطة_ربط(&متغير (*السياق).الخطة, البداية);
+        طابق استوعب_مكتبة_إلف_في_سياق_الربط_للمطلوب(السياق, &مدخل_المكتبة) مع
         | نتيجة_استيعاب_مكتبة_إلف.نجح -> { }
         | نتيجة_استيعاب_مكتبة_إلف.خطأ(_) -> {
             أرجع نتيجة_اعتماد_إل_إل_في_إم_ربط.استيعاب_فشل(
                 خطأ_استيعاب_مدخل_ربط.صيغة_كائن_غير_مدعومة()
             );
         };
-        // ELF output only uses the recorded SONAME/runpath and symbol
-        // ownership; it never consults DSO input bytes after ingestion.
-        // Drop this unique automatic input buffer before image generation.
-        أفرغ_مخزن_إل_إل_في_إم_بعد_الفحص(السياق, البداية);
     }
     | _ -> {
         طابق استوعب_مدخلات_خطة_الربط_من(السياق, البداية) مع

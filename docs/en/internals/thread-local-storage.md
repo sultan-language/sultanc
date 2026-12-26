@@ -189,6 +189,7 @@ same sequence.
 
 ### New threads
 
+In a program linked with the C library, `pthread_create` makes the block. In any other,
 `ابدأ_خيط_لينكس` (`library/std/os/platform/unix/linux/threads.sn`) reads `PT_TLS` from the program
 headers through the auxiliary vector (`AT_PHDR`, `AT_PHENT`, `AT_PHNUM`), in the target's word size and
 byte order. If there is a template, it carves the thread's block from the top of the new thread's
@@ -333,5 +334,6 @@ which tunes for lldb, it is `DW_OP_form_tls_address`.
   relocation is rejected.
 - The main thread's values are not destroyed.
 - Only the targets in the table above.
-- In an image with a dynamic loader, a thread std starts itself (`clone` with its own block) has the
-  program's thread-locals but not the C library's thread control block.
+- A thread std starts with `clone` or `thr_new` has the program's thread-locals but not the C library's
+  thread control block. A program linked with the C library on Linux and Android has no such thread: its
+  threads are `pthread_create`'s ([Concurrency](../reference/concurrency.md#threads-and-the-c-library)).

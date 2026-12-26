@@ -76,7 +76,8 @@ in the same evaluation, with no separate context. English and Arabic examples ar
 
 Module-level `let` declarations are constants evaluated at compile time with the run-time semantics. An operation
 that would trap at run time makes the constant a `SULTANC-COMPTIME-EVALUATION-FAILED` error
-(see [Type system](type-system.md#negation-and-constant-arithmetic)). Compile-time code reads a module constant by
+(see [Type system](type-system.md#negation-and-constant-arithmetic)). A vector constant may hold texts and other
+vectors, to any depth: `let rows: vector vector int = [[1], [2, 3]];`. Compile-time code reads a module constant by
 evaluating its initializer the first time it reads it. A writable module variable is the running program's state,
 and reading it is a prohibited effect.
 
@@ -308,9 +309,10 @@ The LLVM backend passes the same four attributes to LLVM.
 | `packed`, `packed(N)` | `معبأ`, `معبأ(ع)` | structs |
 | `u8` `u16` `u32` `u64` `i8` `i16` `i32` `i64` | `ط8` … `ص64` | enums with at least one constructor, whose constructors the type counts |
 | `align(N)` | `محاذاة(ع)` | structs, enums |
+| `complex` | `عقدي` | structs with exactly two fields |
 
 `N` is a power of two no larger than 2^29. `transparent` takes no other hint, `packed` and `align` do not go
-together, an enum takes at most one integer type, and a packed struct may not hold a type with `align`. Any
+together, `complex` goes with none of the three, an enum takes at most one integer type, and a packed struct may not hold a type with `align`. Any
 other hint, or a hint on a declaration it does not apply to, is `SULTANC-ANNOTATION-INVALID`. What each
 hint does to the layout is in [Type layout](type-system.md#type-layout).
 

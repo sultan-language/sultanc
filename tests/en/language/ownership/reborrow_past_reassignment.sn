@@ -1,0 +1,43 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/reborrow_past_reassignment.sn
+// Giving a reference another value touches neither what it referred to nor
+// the borrows taken through it, and a reference may move on along what it
+// refers to.
+struct node { value: int, next: vector node }
+
+def last(list: &mutable node): &mutable node {
+    let at: mutable (&mutable node) = list;
+    while (length((*at).next) > 0) { at := &mutable (*at).next[0]; }
+    return at;
+}
+
+def two_places(list: &mutable node, other: &mutable node): int {
+    let at: mutable (&mutable node) = &mutable *list;
+    let first: &mutable int = &mutable (*at).value;
+    at := other;
+    *first := 20;
+    (*at).value := 12;
+    return *first + (*at).value;
+}
+
+// Exactly one of the two holds the borrow, each on its own path.
+def either(flag: bool): int {
+    let value: mutable int = 1;
+    let spare: mutable int = 0;
+    let unused: mutable int = 0;
+    let one: mutable (&mutable int) = &mutable spare;
+    let two: mutable (&mutable int) = &mutable unused;
+    if (flag) { one := &mutable value; } else { two := &mutable value; };
+    *one := 3;
+    *two := 4;
+    return value;
+}
+
+def main(): int {
+    let list: mutable node = { value: 1, next: [{ value: 2, next: [] }] };
+    let other: mutable node = { value: 1, next: [] };
+    (*last(&mutable list)).value := 3;
+    let sum: int = two_places(&mutable list, &mutable other);
+    return sum + list.next[0].value + either(true) + either(false);
+}

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_exclusive_read_out.sn
+// A `&mutable` read out through another is a reborrow, and lives no longer
+// than the outer one: two calls would else give two writers of one place.
+struct holder<'a> { at: &'a mutable int }
+
+def pick<'a, 'b>(h: &'b mutable holder<'a>): &'a mutable int { return h.at; }
+
+def main(): int { return 0; }

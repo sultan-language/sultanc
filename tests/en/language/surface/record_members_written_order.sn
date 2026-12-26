@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/surface/record_members_written_order.sn
+// The members of a record literal are evaluated in the order they are written,
+// whatever the order they are declared in.
+struct point { a: int, b: int }
+def next(count: &mutable int): int { *count := *count + 1; return *count; }
+def main(): int {
+    let count: mutable int = 0;
+    let first: point = { b: next(&mutable count), a: next(&mutable count) };
+    let list: vector point = [{ b: next(&mutable count), a: next(&mutable count) }];
+    // first = { a: 2, b: 1 }, list[0] = { a: 4, b: 3 }
+    return (first.a * 10) + first.b + (list[0].a * 6) - list[0].b;
+}

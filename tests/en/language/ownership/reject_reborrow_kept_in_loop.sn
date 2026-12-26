@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_reborrow_kept_in_loop.sn
+// The borrow taken in one iteration is held after it, so the next one cannot
+// borrow the same place.
+struct node { value: int, next: vector node }
+def f(list: &mutable node): int {
+    let spare: mutable int = 0;
+    let kept: mutable (&mutable int) = &mutable spare;
+    let i: mutable int = 0;
+    while (i < 2) {
+        let at: &mutable node = &mutable *list;
+        if (i == 0) { kept := &mutable (*at).value; };
+        i := i + 1;
+    }
+    return *kept;
+}
+def main(): int { return 0; }

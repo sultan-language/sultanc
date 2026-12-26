@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_write_under_reborrow.sn
+// A borrow taken through a reference keeps what the reference was given
+// borrowed, though the reference is given another value since.
+struct node { value: int, next: vector node }
+def f(list: &mutable node, other: &mutable node): int {
+    let at: mutable (&mutable node) = &mutable *list;
+    let first: &mutable int = &mutable (*at).value;
+    at := &mutable *other;
+    (*list).value := 1;
+    *first := 2;
+    return (*at).value;
+}
+def main(): int { return 0; }

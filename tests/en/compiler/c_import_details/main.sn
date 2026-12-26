@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_details/main.sn
+// Rules of C that small programs rarely meet: the type and value of bit-fields, old designators,
+// initialized flexible arrays, variadic calls through pointers, and parameters that measure others.
+// Every C function returns 0, or the line that failed.
+import "details.c";
+
+def main(): int {
+    if (bit_field_values() != 0) { return 1; };
+    if (designators() != 0) { return 2; };
+    if (flexible_array() != 0) { return 3; };
+    if (variadic_pointer() != 0) { return 4; };
+    if (parameters() != 0) { return 5; };
+    if (statements() != 0) { return 6; };
+    if (alignments() != 0) { return 7; };
+    return 42;
+}

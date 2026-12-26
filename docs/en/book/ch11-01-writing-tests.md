@@ -49,7 +49,8 @@ The tests live in the same file as the code they check. An ordinary build, `sult
 them out entirely: they cost nothing in the finished program.
 
 `@@test` is an *annotation*: a word after `@@` that tells the compiler something about the declaration
-that follows. Its Arabic spelling is `@@اختبار`.
+that follows. Its Arabic spelling is `@@اختبار`. A test a macro writes is found and run like one written by hand, and a
+test that `@@cfg` leaves out of the build is not.
 
 ## When a test fails
 

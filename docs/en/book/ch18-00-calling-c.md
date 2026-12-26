@@ -110,6 +110,21 @@ $ sultanc main.sn -o shapes
 A program that compiles C is linked with the C library, and with the parts of it kept in libraries of their own
 that the program uses, such as the math library, so C code that calls `sqrt` or starts a thread needs no `-l`.
 
+## Bringing a whole C library
+
+A larger C library expects some macros to be defined and some folders to be searched for its headers. Put them in a C
+file named `jisr.h` in the library's folder; the compiler reads it before each of the library's files:
+
+<sub>Filename: shapes/jisr.h</sub>
+
+```c
+#define SHAPES_USE_FLOAT 1
+#pragma jisr include "include"
+```
+
+Nothing else changes: the program still says `import "shapes/source/area.c";`. Another C library beside it has its own
+`jisr.h`, or none, and never sees this one.
+
 ## Naming the library with the import
 
 A header declares a library's functions; the library itself still has to be linked. Instead of adding

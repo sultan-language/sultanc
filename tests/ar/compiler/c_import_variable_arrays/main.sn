@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_variable_arrays/main.sn
+// مصفوفات متغيرة الطول في كل بعد (compiler/sultanc_jisr/src/translate/variable_arrays.sn):
+// المحليات والمعاملات والمؤشرات والمرادفات و`sizeof`.
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "arrays.c";
+
+عرف الرئيسية(): عدد {
+    إذا (array_dimensions() != 0) { أرجع 1; };
+    إذا (array_types() != 0) { أرجع 2; };
+    أرجع 42;
+}

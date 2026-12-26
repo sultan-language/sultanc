@@ -33,15 +33,20 @@ error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed val
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.
-  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:37:5..37:11
+  --> tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:36:5..36:11
     |
- 37 |     القيمة := 2;
+ 36 |     القيمة := 2;
     |     ^^^^^^ assigned here while borrowed
     |
   ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:35:33..35:40
     |
  35 |     ليكن المحمولة: متجه &عدد = [&القيمة];
     |                                 ^^^^^^^ borrowed here
+    |
+  ::: tests/ar/diagnostics/e2e/borrow_regions_in_order.sn:37:37..37:45
+    |
+ 37 |     ليكن العدد_المحمول: عدد = الطول(المحمولة) مثل عدد;
+    |                                     ^^^^^^^^ borrow later used here
     |
 
 error[SULTANC-BORROW-CONFLICT]: borrow conflict — The conflicting borrowed value is `القيمة`. The value is borrowed for reading, so it cannot be changed, moved or borrowed mutably while that borrow is live.

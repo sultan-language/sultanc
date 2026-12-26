@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/ar/compiler/c_import_errors/asm_template.sn
+// The text of an `asm` statement naming an operand it does not have is reported.
+import "asm_template.c";
+
+def main(): int { return 0; }

@@ -6,7 +6,7 @@
 static inline int good(int x) { return x + 1; }
 
 static inline int with_asm(int x) {
-    __asm__ volatile ("nop");
+    __asm__ volatile ("nop %3" : : "r" (x));
     return x;
 }
 

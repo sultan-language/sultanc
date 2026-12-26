@@ -56,6 +56,20 @@
     | مزود_خدمات_ذاكرة_هدف.غير_متاح -> { أرجع خطأ; };
 }
 
+// Whether std runs on the target: it has std's allocator and a system std
+// implements its services on. A freestanding target has no such system
+// (docs/en/reference/targets.md); wasm32-browser is one that still gets the
+// allocator, which needs linear memory alone. The runtime modules std adds to
+// every program (the panic handler, the runtime-check report) write to
+// standard error and end the process, so they join on these targets only.
+عام عرف هدف_تعمل_عليه_المكتبة_القياسية(الهدف: &واصف_هدف): منطقي {
+    طابق (*الهدف).المنصة.المنصة مع
+    | هوية_منصة.متصفح -> { أرجع خطأ; }
+    | هوية_منصة.عتاد_مباشر -> { أرجع خطأ; }
+    | هوية_منصة.غير_محددة -> { أرجع خطأ; }
+    | _ -> { أرجع خدمات_الذاكرة_من_المكتبة_القياسية(الهدف); };
+}
+
 // The platform library of an external function is declared in std, at the
 // declaration (`خارجي «kernel32.dll» عرف ...`,
 // the library it names): the WebAssembly import module, the PE DLL or

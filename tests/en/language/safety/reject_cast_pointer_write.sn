@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
+// نظير: tests/ar/language/safety/reject_cast_pointer_write.sn
+// A write through a raw pointer that a cast gives needs `unsafe`, as one
+// through a named raw pointer does.
+struct pair { a: int, b: int }
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let r: *mutable pair = &mutable p;
+    *(r as *mutable int) := 3;
+    return p.a;
+}

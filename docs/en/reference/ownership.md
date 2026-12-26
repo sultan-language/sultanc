@@ -79,7 +79,8 @@ The rule has these parts:
 - **Slices and writable views** ([Type system](type-system.md#slices)). `v[a..b]` borrows the place v as `&v`
   does, and is read-only. `&mutable v[a..b]`, and `&mutable v` where a `mutable [] T` is expected, is a writable
   view that borrows v as `&mutable v` does: while it is live, v is not read, written or viewed another way, and no
-  view outlives v.
+  view outlives v. The elements of a read-only view are never written, wherever the view is held: `c.rest[0] := 1`
+  with `rest: [] int` is `SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE` even when c is `&mutable`, as is `&mutable c.rest[..]`.
 - **Slices of text** ([Type system](type-system.md#text-slices-and-str)). `&s[a..b]` is a `&str` that borrows the place s
   as `&s` does: while it is live, s is not moved, assigned or changed (`SULTANC-BORROW-CONFLICT`), and it does not
   outlive s (`SULTANC-BORROW-REFERENCE-ESCAPE`), so a slice of a local text is not returned while a slice of a text
@@ -90,8 +91,8 @@ The rule has these parts:
   `&mutable` argument. Using a view after it ends is reported as use after move
   (`SULTANC-OWNERSHIP-USE-AFTER-MOVE`): the borrow ends at the conflicting write.
   A reference a call returns reads through each reference local passed to that call directly, so the same writes
-  through that local end it: after `let item = first(source)`, passing `source` as `&mutable` again or appending
-  through it ends `item` (tests `diagnostics/safety/reborrow_returned_reference*.sn`,
+  through that local conflict with it: after `let item = first(source)`, passing `source` as `&mutable` again or
+  appending through it while `item` is read later is `SULTANC-BORROW-CONFLICT` (tests `diagnostics/safety/reborrow_returned_reference*.sn`,
   `language/ownership/returned_reference_regions.sn`).
 - **Boxes.** Moving an owning value out of an owned box consumes the box; moving a member of its payload out moves
   that member only ([Partial moves](#partial-moves)). Reading a plain value through a box or a reference never
@@ -133,8 +134,18 @@ What counts as a use of the holder:
   `&*r`, a member `&(*r).f` or a view behind it): the original borrow stays while what derives from it is alive;
 - across a loop's back edge, a read in the next iteration: a reference read at the top of a loop keeps its borrow
   over the rest of the previous iteration;
-- the destruction of a holder that owns storage (a vector of references, a closure, a record with an owning member
-  and a reference): it keeps its borrows until it is destroyed at the end of its block, or moved.
+- the operation it is an operand of, to its end: in `f(r, &mutable p)`, `r` holds what it borrows until `f` returns,
+  and so does a borrow the value of an argument carries (`f(pick(&mutable p), &p)` is `SULTANC-BORROW-CONFLICT`);
+- the uses of a name `match &p with | q -> ...` binds, which holds the borrow of `p`;
+- the destruction of a value whose type, or a member of it, implements `Drop` and may hold a reference: its `drop` may
+  read through it, and so may the destruction of a closure that owns such a value. Destroying any other holder (a
+  vector of references, a closure that only borrows, a record with a reference) reads nothing and keeps no borrow.
+
+Giving a reference another value (`at := &mutable (*at).next[0]`, or `at := other`) uses nothing of what it
+referred to: a borrow taken through it before stays with whatever holds it, and the original owner stays borrowed
+while that is used. A shared reference copied out of a record through another reference (`(*r).text`) is no use of
+`r`; it lives as long as its own lifetime says (tests `language/ownership/reborrow_past_reassignment.sn`,
+`reject_write_under_reborrow.sn`, `shared_reference_read_out.sn`).
 
 A borrow may not outlive the value it borrows. Every local ends where its scope ends (an owner is destroyed
 there; a plain value such as an `int`, a record of plain members or a fixed tuple is not destroyed, but its
@@ -158,7 +169,9 @@ def leak(c: bool): int {
 
 The same holds for a reference stored into a member or element of a local that outlives the borrowed one
 (`holder.r := &inner`, `refs[0] := &inner`) or appended to a vector of references (`append(refs, &inner)`): the
-local the reference is stored into holds the borrow until its last use. Copying a plain value out through the
+local the reference is stored into holds the borrow until its last use. A destruction that counts as a use (above)
+is one here too: locals are destroyed in reverse order, so a value whose `drop` may read a reference must be
+declared after what it borrows, or it is destroyed after it and the program is rejected. Copying a plain value out through the
 reference before that point is fine, and so is a reference to a parameter or to a local of an enclosing block.
 
 A borrow used on one branch only leaves the value free on the other branch. Giving the holder a new value, or
@@ -196,6 +209,28 @@ are checked against each other the same way: `two(&mutable p.left, &mutable p.ri
 `two(&mutable p.left, &mutable p.left)` is not. A move of a member is a move of that place only
 ([Partial moves](#partial-moves)). `tests/{ar,en}/language/ownership/disjoint_place_borrows.sn` and
 `diagnostics/safety/overlapping_place_borrows.sn` cover it.
+
+What a pointer points to is a place whatever expression gives the pointer: a name, a call, a method or a
+cast. `(*f(p)).a`, `(*x.items())[i]`, `(*x.items()).first()` and `*(p as *mutable T)` read, are borrowed and
+are assigned as `(*r).a` is, and `*f(p) := v` writes through the reference `f` returns. Parentheses go around
+the dereference when a member, an element or a call follows it, and around a cast that is dereferenced. The
+rules are those of the pointer: writing needs a `&mutable` or `*mutable` pointer, and reaching a place through a
+raw pointer needs `unsafe`. In an assignment the value is evaluated first, then the place.
+
+A borrow of such a place holds everything the pointer borrows. After
+`let r: &mutable int = &mutable (*pick(&mutable p)).a;` the local `p` is borrowed while `r` is used, and the same
+holds for `&mutable pick(&mutable p).a`, which leaves the dereference out: using `p` meanwhile is
+`SULTANC-BORROW-CONFLICT`, and returning `r` from the function that owns `p` is
+`SULTANC-BORROW-REFERENCE-ESCAPE`. `tests/{ar,en}/language/surface/dereferenced_places.sn`,
+`language/ownership/reject_dereferenced_call_borrow.sn`, `reject_call_member_borrow.sn`,
+`reject_dereferenced_call_escape.sn` and `language/safety/reject_cast_pointer_write.sn` cover it.
+
+What a shared reference points to can only be read, whoever holds the reference, so a borrow taken through one
+(`&w.tree.names[0]` with `tree: &'a tree`) is a borrow of nothing on the way to it: it lives as long as `'a`, and
+`w` may be assigned, changed or passed as `&mutable` while it is used. What `tree` itself borrows stays borrowed. A
+place reached through `&mutable` references alone is still a borrow of the first of them.
+`tests/{ar,en}/language/ownership/borrow_through_shared_reference.sn` and `reject_owner_behind_shared_reference.sn`
+cover it.
 
 ### Partial moves
 
@@ -236,7 +271,8 @@ take_pair(p);               // accepted: every member holds a value
   (`(*(*bb)).first`) does not move out alone (`SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`).
 
 `tests/{ar,en}/language/destructors/partial_moves.sn`, `diagnostics/e2e/partial_move_uses.sn` and
-`language/destructors/reject_drop_move_out_member.sn` cover it; `language/destructors/match_payload_moves.sn`,
+`language/destructors/reject_drop_move_out_member.sn` cover it; `language/ownership/plain_member_moves.sn` and
+`diagnostics/e2e/plain_member_move_uses.sn` cover members that own no memory; `language/destructors/match_payload_moves.sn`,
 `language/destructors/match_after_member_move.sn`, `diagnostics/e2e/payload_move_uses.sn` and
 `diagnostics/e2e/match_after_member_move.sn` cover enum payloads and matching again;
 `language/destructors/box_member_moves.sn`, `diagnostics/e2e/box_member_move_uses.sn` and
@@ -263,6 +299,10 @@ A view (`[] T`) is a borrow whose lifetime is always elided: in the result it ta
 parameters' one lifetime, by the same rules (`def rest(self: &Self): [] u8`). With neither, nothing can be written on
 it, and every parameter stays linked to the result.
 
+In `&'a dyn Trait` the object has the reference's own lifetime `'a`, and an elided one names nothing else. A function
+that takes `value: &dyn Show` can neither store it in another parameter nor return it from a method whose receiver is a
+reference (`SULTANC-LIFETIME-TOO-SHORT`): name the lifetime on both.
+
 The lifetimes say which arguments a call's result borrows from. A parameter none of whose lifetimes is the
 result's lends it nothing, so that argument may go out of scope while the result is still used:
 
@@ -277,8 +317,42 @@ if (a == 1) {
 return *r;                // accepted
 ```
 
+The lifetimes also say what a call may store. Where a parameter is a reference to storage that holds references, an
+argument whose lifetime that storage names may be kept there, so the storage holds its borrow after the call:
+
+```
+def put<'a>(list: &mutable vector &'a int, item: &'a int): unit { append(*list, item); }
+
+put(&mutable list, &a);
+a := 2;                   // SULTANC-BORROW-CONFLICT while list is still read
+```
+
+The same holds for a type parameter both name (`def put(self: &mutable Self, item: T)` on a `bag<&int>`). When the
+signature relates no two lifetimes, the caller's storage keeps nothing, and the function may not store the argument
+there (`SULTANC-LIFETIME-TOO-SHORT`), nor a borrow of its own locals (`SULTANC-BORROW-REFERENCE-ESCAPE`).
+`tests/{ar,en}/language/ownership/borrow_operand_ends.sn`, `reject_call_result_beside_shared.sn`,
+`reject_match_binding_borrow.sn`, `reject_operand_holder_borrow.sn`, `reject_append_moved_reference.sn`,
+`reject_drop_reads_borrow.sn`, `reject_drop_outlives_borrowed.sn`, `reject_closure_drop_reads_borrow.sn`, `reject_store_behind_reference.sn`, `reject_store_unrelated_lifetime.sn` and
+`reject_store_local_behind_parameter.sn` cover it.
+
 The function itself may not return what it borrows through such a parameter (`return y;` above is
-`SULTANC-LIFETIME-TOO-SHORT`). A parameter that names a type parameter the result names (`y: &'b T` with a result
+`SULTANC-LIFETIME-TOO-SHORT`). A reference parameter to a value that holds references has two kinds of lifetime, its
+own and those behind it, and the function is held to each:
+
+```
+struct work<'a> { tree: &'a tree, count: int }
+
+def names<'a, 'b>(w: &'b work<'a>): &'a tree { return w.tree; }   // accepted
+def total<'a, 'b>(w: &'b work<'a>): &'a int { return &w.count; }  // SULTANC-LIFETIME-TOO-SHORT
+```
+
+`tree` is copied out and lives as long as `'a`; `count` is stored in `w` itself, which the caller lends for `'b`.
+An exclusive reference read out through another (`h.at` with `at: &'a mutable int` and `h: &'b mutable holder<'a>`) is
+a reborrow and lives as long as `'b`. A store is held to the same: `v.at := &v.own` needs
+`self: &'a mutable Self` on a `view<'a>`. `tests/{ar,en}/language/ownership/reject_result_outlives_reference.sn`,
+`reject_exclusive_read_out.sn`, `reject_store_reference_too_short.sn`, `reject_store_into_itself.sn` and
+`store_into_itself_same_lifetime.sn` cover it.
+ A parameter that names a type parameter the result names (`y: &'b T` with a result
 `&'a T`) may still lend the result the borrows its referent holds, and does when the argument's referent carries
 one. A result that names a struct or an enum without lifetime arguments, `Self`, a function type or a `dyn` type may
 hold borrows no lifetime names, and keeps what every argument holds; of those, `Self`, a function type and a type
@@ -673,6 +747,10 @@ value takes the whole local. The mode follows:
 | of a `Copy` Type, or a `&mutable T` only changed through | by value | the value |
 | any other | by shared reference | `&T` to the local |
 
+A closure given a scope handle (`fn(s: &mutable thread_scope): …`) takes a local of a `Copy` Type by shared
+reference too when the body borrows it with `&`: a thread of the scope may use the reference after the call
+(`tests/*/stdlib/thread/is_finished.sn`).
+
 `move fn` (`انقل دالة`), or a closure literal where a function type with `Detached` is expected, takes every
 capture by value. A capture taken by value that the body changes is held in a box (`box T`): each call
 changes the closure's own copy, which keeps its value until the next call. One the body moves is held as
@@ -708,8 +786,12 @@ local it borrows shared is not changed, and one it borrows uniquely is not used 
 and leaves the local's function (returned, stored where the local does not reach) is
 `SULTANC-BORROW-CLOSURE-ESCAPE`, whose help suggests `move`. A reference parameter is such a local too: a
 closure that captures `target: &mutable int` by reference and is returned is rejected. A closure that takes everything by value but holds a
-borrow through what it captured (a vector of references) is `SULTANC-BORROW-REFERENCE-ESCAPE`. A function type in
-a signature names no borrow of a parameter. A call whose value carries borrows only in function values holds what
+borrow through what it captured (a vector of references) is `SULTANC-BORROW-REFERENCE-ESCAPE`. The lifetimes of a
+closure's parameters are chosen at each call, so the closure may not store through a `&mutable` parameter a borrow
+of what it captured (`SULTANC-BORROW-REFERENCE-ESCAPE`) nor what another parameter holds
+(`SULTANC-LIFETIME-TOO-SHORT`; `tests/*/language/closures/reject_store_*_through_parameter.sn`). A scope handle is
+the exception: its threads may borrow what the closure captured by reference
+([Concurrency](concurrency.md#scoped-threads)). A function type in a signature names no borrow of a parameter. A call whose value carries borrows only in function values holds what
 its by-value arguments hold and what the closures behind its reference arguments hold, never a reference argument's
 own borrow. So a copy of a closure (or of a struct that has one, such as `arc`) taken through a reference may
 outlive the value it was taken from, and may not outlive what the closure borrows

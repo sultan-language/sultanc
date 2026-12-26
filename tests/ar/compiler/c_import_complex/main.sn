@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_complex/main.sn
+// الأعداد العقدية في سي المستورد (compiler/sultanc_jisr/src/translate/compound_values.sn):
+// حسابها، والكائنات منها، ونداء مكتبة سي بها.
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "complex.c";
+
+عرف الرئيسية(): عدد {
+    إذا (complex_arithmetic() != 0) { أرجع 1; };
+    إذا (complex_objects() != 0) { أرجع 2; };
+    إذا (complex_library() != 0) { أرجع 3; };
+    أرجع 42;
+}

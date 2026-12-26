@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_owner_behind_shared_reference.sn
+// `n` borrows from `first`, not from `w` it was reached through: `w` may
+// change, `first` may not.
+struct tree { names: vector string }
+struct work<'a> { tree: &'a tree, count: int }
+
+def main(): int {
+    let first: mutable tree = { names: ["1"] };
+    let w: mutable work = { tree: &first, count: 0 };
+    let n: &string = &w.tree.names[0];
+    w.count := 1;
+    append(first.names, "2");
+    return length(*n) as int;
+}

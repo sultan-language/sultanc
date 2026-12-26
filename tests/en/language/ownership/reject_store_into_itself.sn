@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_store_into_itself.sn
+// The borrow of `v.own` lives as long as the call's borrow of `v`, not as long
+// as what `v.at` must refer to.
+struct view<'a> { at: &'a string, own: string }
+
+def set(v: &mutable view): unit { v.at := &v.own; }
+
+def main(): int { return 0; }

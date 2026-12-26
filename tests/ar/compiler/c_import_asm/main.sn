@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_asm/main.sn
+// يجمع المترجم نفسه عبارات `asm` في ملف سي المستورد
+// (compiler/sultanc_jisr/src/translate/inline_assembly.sn)، ولكل هدف تعليماته.
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "asm.c";
+
+عرف الرئيسية(): عدد {
+    إذا (asm_barriers() != 0) { أرجع 1; };
+    إذا (asm_registers() != 0) { أرجع 2; };
+    إذا (asm_memory() != 0) { أرجع 3; };
+    إذا (asm_control() != 0) { أرجع 4; };
+    إذا (asm_floats() != 0) { أرجع 5; };
+    أرجع 42;
+}

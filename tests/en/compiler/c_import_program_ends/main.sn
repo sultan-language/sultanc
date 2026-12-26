@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_program_ends/main.sn
+// Constructors, destructors, `cleanup` variables, and the alias, weak and ifunc attributes
+// in imported C (program_start.sn and cleanup.sn of compiler/sultanc_jisr/src/translate).
+// Every C function returns 0, or the line that failed.
+import "ends.c";
+
+def main(): int {
+    if (program_start() != 0) { return 1; };
+    if (program_scopes() != 0) { return 2; };
+    if (program_names() != 0) { return 3; };
+    return 42;
+}

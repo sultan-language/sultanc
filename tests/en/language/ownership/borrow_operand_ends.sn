@@ -1,0 +1,65 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/borrow_operand_ends.sn
+// Borrows that end where the last operation using them ends: an argument, a
+// holder that owns storage, a value stored through a reference.
+struct pair { a: int, b: int }
+
+struct tag { name: string, n: int }
+struct state { items: vector int, score: int, tag_of: option tag }
+
+def read(p: &pair): int { return (*p).a; }
+def bump(p: &mutable pair): int { (*p).a := (*p).a + 1; return (*p).a; }
+def pick(p: &mutable pair): &mutable pair { return p; }
+def both(left: &mutable pair, right: &mutable pair): int { return (*left).a + (*right).a; }
+def with_number(p: &pair, n: int): int { return (*p).a + n; }
+def set<'a>(target: &mutable &'a pair, value: &'a pair): unit { *target := value; }
+def found<'a, 'b>(target: &mutable &'a pair, value: &'b pair): int { return (*value).b; }
+def reset(s: &mutable state): unit { (*s).score := 7; }
+
+struct bag<T> { items: vector T }
+
+impl<T> bag<T> {
+    def put(self: &mutable Self, value: T): unit { append((*self).items, value); }
+}
+
+// A local given a view of an owning value ends its borrow with its last use.
+def report(s: &mutable state): int {
+    let h: tag;
+    match (*s).tag_of with
+    | option.some(x) -> { h := x; }
+    | option.none -> { return 0; };
+    if (h.n == 3) { return 0; };
+    reset(s);
+    return (*s).score;
+}
+
+def main(): int {
+    let p: mutable pair = { a: 1, b: 2 };
+    let o: mutable pair = { a: 3, b: 4 };
+    let sum: mutable int = 0;
+    // Each call ends the borrows of its operands.
+    let r: &mutable pair = &mutable p;
+    sum := sum + both(r, pick(&mutable o));
+    sum := sum + bump(r) + bump(&mutable p);
+    let q: &pair = &p;
+    sum := sum + with_number(&o, read(q)) + bump(&mutable p);
+    // A vector of references holds them until its last use, not its end.
+    let list: mutable vector &mutable pair = [&mutable p];
+    (*list[0]).a := 5;
+    sum := sum + p.a;
+    let items: mutable bag<&pair> = { items: [] };
+    items.put(&o);
+    let x: int = read(items.items[0]);
+    o.a := 6;
+    sum := sum + x + o.a;
+    // A stored borrow is held by what it is stored in, and only that one.
+    let v: mutable &pair = &p;
+    let z: int = found(&mutable v, &o);
+    o.b := 1;
+    set(&mutable v, &o);
+    sum := sum + z + (*v).b;
+    let first: tag = { name: "x", n: 2 };
+    let s: mutable state = { items: [], score: 0, tag_of: option.some(first) };
+    return sum + report(&mutable s) - 3;
+}
