@@ -1,5 +1,5 @@
 // The Windows SDK and Visual Studio's C and C++ tools installed on a Windows
-// host, found as Zig 0.15.1 finds them (lib/std/zig/WindowsSdk.zig,
+// host, found as Zig 0.17.1 finds them (lib/std/zig/WindowsSdk.zig,
 // LibCInstallation.zig findNative): the SDK from the registry, the tools from
 // the installer's list of instances, then from Visual Studio's own settings,
 // then from the key of version 14. On another host there is no registry, so
@@ -36,6 +36,7 @@
 
 // The predefined keys (winreg.h).
 عرف جذر_الأصناف_جسر(): ط64 { أرجع 0xFFFFFFFF80000000; }
+عرف جذر_المستخدم_جسر(): ط64 { أرجع 0xFFFFFFFF80000001; }
 عرف جذر_الجهاز_جسر(): ط64 { أرجع 0xFFFFFFFF80000002; }
 
 @@تكوين(نظام_تشغيل_الهدف = «windows»)
@@ -278,11 +279,27 @@
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
 }
 
+// An SDK's own key: of the machine then of the user, where installers of
+// 32-bit programs write, then where those of 64-bit programs do
+// (findFromInstallationFolder, tryOpenSoftwareKeyWithPrecedence).
+عرف مفتاح_حزمة_جسر(الإصدار: &نص): اختياري ط64 {
+    ليكن الذيل: نص = صل_نصين(&«\Microsoft\Microsoft SDKs\Windows\», الإصدار);
+    ليكن الجذور: متجه ط64 = [جذر_الجهاز_جسر(), جذر_المستخدم_جسر(), جذر_الجهاز_جسر(), جذر_المستخدم_جسر()];
+    ليكن البرامج: متجه نص = [«Software\WOW6432Node», «Software\WOW6432Node», «Software», «Software»];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < 4) {
+        طابق افتح_مفتاح_جسر(الجذور[ف], &صل_نصين(&البرامج[ف], &الذيل), خطأ) مع
+        | اختياري.موجود(المفتاح) -> { أرجع اختياري.موجود(المفتاح); }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
 // The one an SDK's own key names (findFromInstallationFolder). ProductVersion
 // leaves out the version's last ".0".
 عرف حزمة_من_مفتاحها_جسر(الإصدار: &نص): اختياري حزمة_ويندوز_جسر {
-    ليكن الاسم: نص = صل_نصين(&«SOFTWARE\Microsoft\Microsoft SDKs\Windows\», الإصدار);
-    طابق افتح_مفتاح_جسر(جذر_الجهاز_جسر(), &الاسم, صواب) مع
+    طابق مفتاح_حزمة_جسر(الإصدار) مع
     | اختياري.موجود(المفتاح) -> {
         ليكن المسار: اختياري نص = مسار_سجل_جسر(المفتاح, &«», &«InstallationFolder»);
         ليكن المنتج: اختياري نص = نص_سجل_جسر(المفتاح, &«», &«ProductVersion»);
