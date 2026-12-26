@@ -135,7 +135,7 @@ folder or one below it, as `cc -include` does:
 | a struct whose C layout is SultanC's natural layout | a record (an array member is a tuple) |
 | a union, a record with bit-fields, a packed record | opaque storage of the C size and alignment, `{ opaque: (u64, ...) }`; in a call, see "Records by value" |
 | a struct or union only declared, one a header declares incomplete and only a `.c` unit defines, one with no SultanC layout | `public type NAME = opaque;`, its pointers `*NAME` / `*mutable NAME` |
-| `typedef` | a type alias (an alias of an opaque type is the same type); of `void`, an alias of `unit`; of an array, an alias of a tuple |
+| `typedef` | a type alias (an alias of an opaque type is the same type); of `void`, an alias of `unit`; of an array, an alias of a tuple; of a function type, nothing, without a warning (a pointer to it is an address word) |
 | an `enum` tag | an alias of the enumeration's integer type, `enum_NAME` when an ordinary identifier has the name |
 | a function | `public extern def` with parameters `p0`, `p1`, ...; an asm label is its link name |
 | a variadic function | its fixed parameters and the link name `SYMBOL...N` (a C variadic call shape) |

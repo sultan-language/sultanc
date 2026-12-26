@@ -1,0 +1,20 @@
+// اختبار: قبول
+// أهداف: arm64-darwin,x86_64-linux
+// خطأ-قياسي: <فارغ>
+// Twin: tests/ar/compiler/c_import_function_types/main.sn (no `نظير` header:
+// the pair step links both twins, and the header has no C file here).
+// `typedef int step(int);` names a function type. Only a pointer to it has a
+// value, an address word in SultanC, so the header imports without a warning
+// and the functions and records that use the name are there
+// (compiler/sultanc_jisr/src/translate/emit.sn).
+import "steps.h";
+
+@@c_abi
+def double_it(value: i32): i32 { return value * 2; }
+
+def main(): int {
+    unsafe {
+        let all: steps = { first: c_function_address(double_it), last: 0 };
+        return apply(all.first, 21) as int;
+    }
+}
