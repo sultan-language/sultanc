@@ -1010,6 +1010,20 @@ import std.fs.read_file;
     | _ -> { أرجع خطأ; };
 }
 
+// The relocation model of LLVM's code in an object, which a program at any
+// address or a shared library may take: position-independent for a system
+// with an ELF loader, as rustc makes every object by default (df72f21,
+// compiler/rustc_target/src/spec/mod.rs:2381, relocation_model) and Clang
+// one for Linux and Android (llvmorg-20.1.2,
+// clang/lib/Driver/ToolChains/Linux.cpp:776, isPIEDefault).
+عرف سياسة_تموضع_إل_إل_في_إم_لكائن(الهدف: &واصف_هدف): سياسة_تموضع_شفرة_إل_إل_في_إم {
+    ليكن المنصة: هوية_منصة = (*الهدف).المنصة.المنصة;
+    إذا (المنصة == هوية_منصة.لينكس() || المنصة == هوية_منصة.أندرويد() || المنصة == هوية_منصة.فري_بي_إس_دي()) {
+        أرجع سياسة_تموضع_شفرة_إل_إل_في_إم.مستقلة_الموضع();
+    };
+    أرجع سياسة_تموضع_شفرة_إل_إل_في_إم.افتراضية();
+}
+
 // The relocation model of LLVM's code: position-independent in a shared
 // library, and in a program linked with glibc or Android's C library, as Zig
 // requires it (src/target.zig, requiresPIC, 0.15.1). Its code reads the C
@@ -2405,7 +2419,7 @@ import std.fs.read_file;
                             &متغير سجل_التخطيط,
                             &دالة_الدخول,
                             مستوى_التحسين,
-                            سياسة_تموضع_شفرة_إل_إل_في_إم.افتراضية(),
+                            سياسة_تموضع_إل_إل_في_إم_لكائن(&هدف_الخلفية),
                             نص_الوحدة_مطلوب,
                             خطأ,
                             نص_التجميع,
