@@ -45,6 +45,7 @@
 استورد sultanc_msir_transform.lowering.c_threads;
 استورد sultanc_msir_transform.lowering.c_main;
 استورد sultanc_msir_transform.lowering.library_start;
+استورد sultanc_msir_transform.lowering.exported_objects;
 استورد sultanc_msir_transform.utilities.break_critical_edges;
 استورد sultanc_msir_transform.lowering.pre_selection_intrinsic_lowering;
 استورد sultanc_msir_transform.lowering.llvm_form;
@@ -1853,7 +1854,10 @@ import std.fs.read_file;
     // Nothing else is linked to an executable or an interpreted program that
     // names their functions (LLVM internalizes them:
     // llvmorg-20.1.2, llvm/lib/LTO/LTO.cpp:1364, runRegularLTO).
-    إذا (!تبقى_التعريفات) { مسير_وقت_الترجمة.أسماء_ربط_الدوال := []; };
+    إذا (!تبقى_التعريفات) {
+        مسير_وقت_الترجمة.أسماء_ربط_الدوال := [];
+        مسير_وقت_الترجمة.أسماء_ربط_العوام := [];
+    };
     ليكن _المحذوفة: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
         &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة, تبقى_التعريفات
     );
@@ -2495,7 +2499,12 @@ import std.fs.read_file;
             };
             ليكن المسير: متغير سياق_مستهلك_مسير = أنشئ_سياق_مستهلك_مسير(البرنامج);
             طابق نوع_المخرج مع
-            | نوع_خرج_ربط_مترجم.مكتبة_مشتركة -> { المسير.المسير.مكتبة_مشتركة := صواب; }
+            | نوع_خرج_ربط_مترجم.مكتبة_مشتركة -> {
+                المسير.المسير.مكتبة_مشتركة := صواب;
+                إذا (الهدف.صيغة_الكائن == صيغة_كائن_هدف.إلف() && الهدف.المعمارية.الهوية != هوية_معمارية.ويب_أسمبلي_اثنان_وثلاثون()) {
+                    اقرأ_العوام_المصدرة_باسمها(&متغير المسير.المسير);
+                };
+            }
             | _ -> { };
             ليكن حقائق_الخلفية: سياق_استعلام_اختيار_خلفية =
                 أنشئ_سياق_استعلام_اختيار_خلفية(الأنواع, &المسير.المسير);

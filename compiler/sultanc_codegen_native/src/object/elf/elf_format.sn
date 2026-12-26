@@ -254,6 +254,10 @@ import std.fs.canonical;
                     إذا (بحجمه) { الرمز.الحجم := حجمه; };
                     الموضع := موضع_رمز_إلف.معرف_في_البيانات(البداية, الرمز.الحجم);
                 }
+                | موضع_رمز_إلف.معرف_في_المحلي_للخيط(البداية, حجمه) -> {
+                    إذا (بحجمه) { الرمز.الحجم := حجمه; };
+                    الموضع := موضع_رمز_إلف.معرف_في_المحلي_للخيط(البداية, الرمز.الحجم);
+                }
                 | _ -> { أرجع اختياري.موجود(خطأ_إلف.رمز_إزاحة_مفقود()); };
             };
         };
@@ -2388,7 +2392,7 @@ import std.fs.canonical;
 
 // A symbol that no other object sees: a function, a constant or a variable
 // of the program under the compiler's own name. What other files call by name
-// has another symbol at the same place (سم_دوال_الربط), but the entry, which
+// has another symbol at the same place (سم_تعريفات_الربط), but the entry, which
 // is `main` itself.
 عرف رمز_محلي_إلف(الرمز: &رمز_إلف): منطقي {
     إذا (رمز_تجميع_إلف(الرمز)) { أرجع رمز_محلي_تجميع_إلف(الرمز); };

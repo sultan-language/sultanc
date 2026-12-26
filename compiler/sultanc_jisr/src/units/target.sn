@@ -87,7 +87,10 @@
     // the features of both (sultanc_target/src/spec/x86_features.sn).
     المعالج: نص,
     ميزات_المعالج: متجه نص,
-    الميزات: مجموعة_ميزات_إكس86
+    الميزات: مجموعة_ميزات_إكس86,
+    // The output has the C names of what the file defines
+    // (sultanc_target/src/spec/configuration.sn).
+    أسماء_ربط: منطقي
 }
 
 // The bytes of the widest vector the C ABI of x86-64 passes in a register
@@ -302,6 +305,7 @@
         عوائم_بالسجلات: ذراع7 && !أندرويد && البيئة != هوية_بيئة.إي_إيه_بي_آي(),
         المعالج: المعالج,
         ميزات_المعالج: ميزات_المعالج,
+        أسماء_ربط: الجلسة.أسماء_ربط,
         الميزات: الميزات
     };
     أرجع الناتج;

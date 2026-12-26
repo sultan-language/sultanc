@@ -58,6 +58,8 @@
 عام عرف علم_قسم_صفري(): ط8 { أرجع 8; }
 // Only of a marker (علامة_قسم_مسير): its function is an address in an object.
 عام عرف علم_قسم_عنوان(): ط8 { أرجع 16; }
+// Only of a marker: its name is the C name of the variable, no section.
+عام عرف علم_اسم_ربط(): ط8 { أرجع 32; }
 
 عام عرف بلا_قسم_مسير(): قسم_مسير { ليكن الناتج: قسم_مسير = { الاسم: [], الأعلام: 0, المحاذاة: 0, العناوين: [], الصفات: بلا_صفات_قسم() }; أرجع الناتج; }
 
@@ -78,7 +80,8 @@
 // `extern let` with one is a definition: the object in section NAME whose bytes
 // IMAGE gives. An `extern def ج_قسم_F` with one names the section of the
 // function or the variable F, which follows it; with FLAGS 16 the function F
-// is the address at byte ALIGNMENT of the object NAME.
+// is the address at byte ALIGNMENT of the object NAME, and with FLAGS 32 NAME
+// is the link name of the object F (برنامج_مسير.أسماء_ربط_العوام).
 عام بنية علامة_قسم_مسير { القسم: قسم_مسير, الصورة: متجه ط8 }
 
 عرف خانة_ست_عشرية_قسم(ب: ط8): اختياري ط8 {
