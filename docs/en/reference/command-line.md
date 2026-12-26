@@ -115,10 +115,11 @@ for the host. Other products are selected with `--emit`:
 |---|---|
 | `exe` | executable (default) |
 | `obj` | relocatable object; `-c` is the short form |
+| `shared` | shared library: `.so`, `.dylib` or `.dll` |
 | `asm` | assembly text, in `NAME.s` |
 | `llvm-ir` | optimized LLVM IR text (LLVM backend) |
 
-`shared`, `reloc` and `module` are also accepted. Whether a target and backend can produce them varies; the
+`reloc` and `module` are also accepted. Whether a target and backend can produce a value varies; the
 compiler reports `SULTANC-LINK-OUTPUT-UNSUPPORTED` when they cannot.
 
 `--emit=asm` is what `-S` is to a C compiler: the text of the object `--emit=obj` writes with the same `-O`,

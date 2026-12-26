@@ -79,8 +79,8 @@ which decides whether the process entry installs a thread pointer.
 
 | Target | Storage |
 |---|---|
-| Linux and Android: x86_64, aarch64, i686, armv7, riscv64, loongarch64, powerpc64, s390x, mips64, sparcv9 | ELF TLS, local-exec |
-| FreeBSD: x86_64, aarch64, riscv64 | ELF TLS, local-exec |
+| Linux and Android: x86_64, aarch64, i686, armv7, riscv64, loongarch64, powerpc64, s390x, mips64, sparcv9 | ELF TLS |
+| FreeBSD: x86_64, aarch64, riscv64 | ELF TLS |
 | macOS: arm64, x86_64 | Mach-O thread-local variables |
 | Windows (MSVC): x86_64, aarch64 | the PE TLS directory |
 | wasm32 | one thread: an ordinary global |
@@ -115,6 +115,30 @@ the thread pointer. The native code generators emit:
 The instruction is one selected instruction per architecture (`عنوان_عام_محلي_خيط`), so register
 allocation sees one definition and the dead-code pass can remove it. On the other architectures LLVM
 emits its own local-exec sequence, and the linker patches it.
+
+A shared library's block lies where the dynamic loader puts it, so its code asks for the address
+(`برنامج_مسير.مكتبة_مشتركة`):
+
+- x86-64, general dynamic:
+
+  ```
+  data16 lea  rdi, [rip + g@tlsgd]        ; R_X86_64_TLSGD
+  data16 data16 rex.W call __tls_get_addr ; R_X86_64_PLT32; the address comes back in rax
+  ```
+
+- AArch64, descriptors:
+
+  ```
+  adrp x0, :tlsdesc:g                     ; R_AARCH64_TLSDESC_ADR_PAGE21
+  ldr  x1, [x0, :tlsdesc_lo12:g]          ; R_AARCH64_TLSDESC_LD64_LO12
+  add  x0, x0, :tlsdesc_lo12:g            ; R_AARCH64_TLSDESC_ADD_LO12
+  blr  x1                                 ; R_AARCH64_TLSDESC_CALL; the offset comes back in x0
+  mrs  x16, tpidr_el0
+  add  x0, x16, x0
+  ```
+
+This is another selected instruction (`نداء_عنوان_محلي_خيط`), which register allocation treats as a call
+and the frame counts as one. An object (`-c`) has local-exec code: it is for programs.
 
 ### Object files
 
@@ -164,6 +188,19 @@ past the whole template. The decision is the linker's, made when the image's kin
 runtime links different start-up code into static and dynamic executables: the kernel does not clear
 the thread pointer at `execve` on every architecture (s390x, MIPS and RISC-V keep it), so a zero test
 at run time could not tell whether a loader ran.
+
+In a shared library a global is reached through words the loader fills
+(`compiler/sultanc_link/src/elf/thread_local_slots.sn`). They follow the global offset table, and each has a
+dynamic relocation:
+
+| Code | Words | x86-64 | AArch64 |
+|---|---|---|---|
+| general dynamic, local dynamic | the module's number, the offset in its block | `R_X86_64_DTPMOD64` | |
+| descriptor | a function, its argument | `R_X86_64_TLSDESC` | `R_AARCH64_TLSDESC` |
+| initial exec | the offset from the thread pointer | `R_X86_64_TPOFF64` | `R_AARCH64_TLS_TPREL64` |
+
+Initial-exec code, which C compiled for a library may hold, sets `DF_STATIC_TLS`. Local-exec code in a
+library is an error, since the offset it needs is not known.
 
 ### Process entry
 
@@ -281,7 +318,7 @@ thread's block. LLVM lowers a thread-local global on Windows to the same sequenc
 
 ## LLVM
 
-The provider marks a thread-local global `thread_local(localexec)` on ELF and
+The provider marks a thread-local global `thread_local(localexec)` on ELF, `thread_local` in a shared library, and
 `thread_local` (general-dynamic) on Mach-O and COFF. LLVM lowers every model on Mach-O to the descriptor
 call. On COFF general-dynamic gives the TEB sequence above with its `_tls_index` load; for local-exec,
 LLVM's x86-64 lowering assumes the image's TLS index is 0 and leaves the load out. Code reaches a

@@ -506,7 +506,16 @@ cc main.c shapes.o -o program
 ```
 
 Everything else in the output is local to it: the program's other functions, its data and what it uses of std. So several
-objects of SultanC can be in one program. In a shared library the C names are the exports. An executable keeps no C name
+objects of SultanC can be in one program. In a shared library the C names are the exports:
+
+```sh
+sultanc --emit=shared shapes.sn -o libshapes.so
+cc main.c libshapes.so -o program
+```
+
+Linux, Android, FreeBSD, macOS and Windows have shared libraries, on x86-64 and ARM64. Those of the ELF systems are
+linked with the C library, which the program that loads them has. Any program loads them with the system's
+loader (`dlopen`, `LoadLibrary`). An executable keeps no C name
 but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال`).
 
 A program's object defines `main` too, as C code does: the system's C compiler links it with its own start file
