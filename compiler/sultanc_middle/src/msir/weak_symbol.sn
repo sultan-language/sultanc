@@ -21,6 +21,15 @@
     أرجع 0;
 }
 
+// Whether the name is the symbol itself, which a format that puts a prefix
+// before C names must not change: the byte 1 stands before it, after the mark
+// (LLVM's Mangler.cpp getNameWithPrefixImpl; clang/lib/AST/Mangle.cpp:169
+// writes it for an asm label).
+عام عرف رمز_ربط_حرفي(الاسم: &متجه ط8): منطقي {
+    ليكن ف: طبيعي = بداية_رمز_الربط(الاسم);
+    أرجع (الطول(*الاسم) مثل طبيعي) > ف + 1 && (*الاسم)[ف] == 1;
+}
+
 // The symbol of the link name الاسم.
 عام عرف رمز_بلا_ضعف(الاسم: &متجه ط8): متجه ط8 {
     ليكن الناتج: متغير متجه ط8 = [];

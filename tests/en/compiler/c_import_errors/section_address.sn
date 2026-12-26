@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/ar/compiler/c_import_errors/section_address.sn
+// A section the loader reads before the program runs holds the addresses of functions only.
+import "section_address.c";
+
+def main(): int { return 0; }

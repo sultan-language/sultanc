@@ -697,6 +697,12 @@
     | سبب_تشخيص.سبب_سي_متجه_بميزات_مختلفة -> { أرجع «A vector passes between two functions one of which only has the feature that decides how it is passed»; }
     | سبب_تشخيص.سبب_سي_متجه_بلا_ميزة -> { أرجع «A vector passes in memory without the target feature that would pass it in a register»; }
     | سبب_تشخيص.سبب_سي_سمة_هدف -> { أرجع «The target has no processor or feature of this name, and the `target` attribute is ignored»; }
+    | سبب_تشخيص.سبب_سي_قسم_غير_صالح -> { أرجع «A section of this target is named `segment,section`, with an optional type and attributes; the name given is not one»; }
+    | سبب_تشخيص.سبب_سي_قسم_متعارض -> { أرجع «The definition and an earlier one ask for the same section, and what the section holds differs: code, constants or variables»; }
+    | سبب_تشخيص.سبب_سي_قسم_مختلف -> { أرجع «The declaration names another section than an earlier one of the same name, and the earlier section is kept»; }
+    | سبب_تشخيص.سبب_سي_قسم_بعناوين -> { أرجع «The loader reads this section before the module's own initialization, so an address in its initial value can only be that of a function without variadic arguments; a function of another file or library must have no parameters either»; }
+    | سبب_تشخيص.سبب_سي_قسم_خيطي -> { أرجع «A thread-local object cannot be given a section of its own»; }
+    | سبب_تشخيص.سبب_سي_قسم_صفري -> { أرجع «A section that takes no room in the file holds zeros only, and this object's initial value has something else»; }
     | سبب_تشخيص.سبب_سي_مدمج_غير_مقدم -> { أرجع «Jisr has no such builtin function»; }
     | سبب_تشخيص.سبب_سي_ثابت_مدمج -> { أرجع «An argument of the builtin is not a constant of the values it takes (the argument and the values are given)»; }
     | سبب_تشخيص.سبب_سي_خيار_إعداد -> { أرجع «Jisr's own settings in `jisr.h` are `#pragma jisr include "FOLDER"` and `#pragma jisr standard "c89"`»; }

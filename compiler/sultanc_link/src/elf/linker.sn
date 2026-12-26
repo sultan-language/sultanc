@@ -2,6 +2,7 @@
 استورد sultanc_link.model;
 استورد sultanc_link.elf.final_image;
 استورد sultanc_link.elf.script_image;
+استورد sultanc_link.elf.section_bounds;
 استورد sultanc_link.elf.relocatable;
 استورد sultanc_link.elf.reader;
 استورد sultanc_link.elf.target_policy;
@@ -269,6 +270,7 @@
     // the main thread's block are laid out.
     ليكن مؤشر_الخيط_الرئيسي: متجه ط8 = اسم_مؤشر_خيط_رئيسي_إلف_أساسي();
     ثبت_حد_منشئات_إلف_للتخطيط(السياق, &مؤشر_الخيط_الرئيسي);
+    عرف_حدود_الأقسام_إلف(السياق);
     طابق حل_الرموز_غير_المعرفة_إلف_تنفيذيا(السياق) مع
     | اختياري.لا_شيء -> { }
     | اختياري.موجود(الاسم) -> {

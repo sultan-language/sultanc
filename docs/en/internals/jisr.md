@@ -66,6 +66,7 @@ backends and the interpreter) sees no C.
 | The C `main`, constructors, destructors and `ifunc` resolvers | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | Calls whose signature SultanC cannot spell, and the C entries of such functions | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` outside functions | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| Sections of objects and functions | `compiler/sultanc_jisr/src/parser/sections.sn`, `compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/sultanc_jisr/src/translate/emit.sn` |
 | One declaration per program across C imports | `compiler/sultanc_jisr/src/units/shared.sn` |
 | Several translation units in one import (`a.c+b.c`) | `compiler/sultanc_jisr/src/units/units.sn` |
@@ -248,6 +249,18 @@ as Clang's default is (`-ffp-contract=on`): on x86-64 with the `fma` feature, an
 z/Architecture and LoongArch. Elsewhere, and across two statements, the product is rounded first. `#pragma STDC FP_CONTRACT` and `#pragma clang fp contract` turn it off and
 on for the file or a block; `contract(fast)` means `on`. `contraction.sn` finds the products (the rules are Clang's,
 CodeGen/CGExprScalar.cpp, tryEmitFMulAdd). SultanC's own `a * b + c` has two roundings on every target.
+
+**Sections.** `__attribute__((section("NAME")))`, `#pragma section`, `#pragma clang section`, and on Windows
+`__declspec(allocate("NAME"))` with `#pragma data_seg` and its like, put an object or a function in the section NAME of
+the object file; on Apple systems the name is `segment,section`, with an optional type and attributes. `used` keeps a
+definition nothing names, and `retain` keeps its section from the linker (`parser/sections.sn`,
+`preprocessor/section_pragmas.sn`, `translate/section_objects.sn`). The bounds of a section are `__start_NAME` and
+`__stop_NAME` on ELF and WebAssembly, for a NAME that is a C identifier, and `section$start$SEGMENT$NAME` and
+`section$end$SEGMENT$NAME` as `asm` labels on Apple systems; on Windows sections `NAME$a` and `NAME$z` stand before and
+after `NAME$m`. A reference to a bound does not keep the section in an optimized program: `used` and `retain` do. An
+object in a section the loader reads (`.init_array`, `.CRT$XCU`, `__DATA,__mod_init_func`) may hold the addresses of
+functions; in the other sections an object whose value has addresses gets them when the program starts. WebAssembly has
+sections of data only, so a function's is ignored there.
 
 **`_Atomic` and `volatile`.** Every access of an `_Atomic` object is an atomic operation of its width, up to 8 bytes, in
 sequential order unless the call names another; `<stdatomic.h>` is Clang's. A `volatile` access is made where it is
@@ -571,6 +584,10 @@ Of the targets:
   bits by value in a call of such an object, and the attribute `export_name`.
 - An object SultanC writes does not have a compiled C function under its C name, on any target: C code another compiler
   made gets its address from SultanC, as a callback.
+- In a section the loader reads: the address of an object, of a function with variadic arguments, and of a function of
+  another file or library that has parameters; on WebAssembly every address. Thread-local objects in a section.
+- On Apple systems an image has the segments `__TEXT` and `__DATA` only: a section of another segment is in `__DATA`
+  under its own name, and the bounds `segment$start$` and `segment$end$` of another segment are a link error.
 - On the `-windows-gnu` targets: a program whose entry is `wmain`, and the callbacks of `__declspec(thread)`
   data with a destructor.
 - A structure holding a `long double` by value on 32-bit x86, and `_Complex long double` by value there and on MIPS and
@@ -605,7 +622,8 @@ attributes, over-aligned records by value, wide and mask registers, and edge val
 arrays): the sections above.
 `tests/{en,ar}/target/c_library_calls`: functions of the C library from C, on systems whose library comes with SultanC
 too. `tests/{en,ar}/target/c_long_double_records`: `long double`, alone and in records, by value on each processor.
-`c_import_program_start`: the start through the C library. `c_import_packed`: packed and over-aligned records and
+`tests/{en,ar}/compiler/c_import_sections`: objects and functions in sections, their bounds, and a function the loader
+calls; `c_import_section_bounds`: the bounds of an empty list. `c_import_program_start`: the start through the C library. `c_import_packed`: packed and over-aligned records and
 `aligned(1)` types. `c_import_overloads`: `overloadable` functions and constant `_Generic`.
 `tests/{en,ar}/compiler/c_import_settings`: the macros and include folder of a `jisr.h`, and that they stay in its folder.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: an array, a record, a 128-bit integer, a scalar and a

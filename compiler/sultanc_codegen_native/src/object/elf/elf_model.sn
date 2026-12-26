@@ -1,6 +1,7 @@
 استورد sultanc_codegen_ssa.selection.selected_code_core;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_codegen_ssa.object.object_reference_model;
+استورد sultanc_codegen_ssa.object.named_sections;
 استورد sultanc_codegen_ssa.object.dwarf.dwarf_model;
 استورد sultanc_codegen_native.object.arm64_mapping_symbols;
 
@@ -62,6 +63,12 @@
     علامات_النص: متجه علامة_نص_ذراع,
     البيانات: متجه ط8,
     محاذاة_البيانات: طبيعي,
+    // The sections of their own at the start of النص and of البيانات, after
+    // which .text and .data start (sultanc_codegen_ssa.object.named_sections).
+    مناطق_النص: متجه منطقة_كائن,
+    بداية_النص: طبيعي,
+    مناطق_البيانات: متجه منطقة_كائن,
+    بداية_البيانات: طبيعي,
     // The thread-local template (SHF_ALLOC | SHF_WRITE | SHF_TLS): its
     // bytes, size and alignment; no section when the size is 0. A template
     // with a nonzero byte is .tdata (SHT_PROGBITS), an all-zero one .tbss

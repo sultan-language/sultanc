@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/en/compiler/c_import_errors/section_address.sn
+// القسم الذي يقرؤه المحمل قبل أن يبدأ البرنامج لا يحمل إلا عناوين الدوال.
+استورد "section_address.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

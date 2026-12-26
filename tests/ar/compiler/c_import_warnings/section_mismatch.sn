@@ -1,0 +1,8 @@
+// اختبار: قبول
+// تشخيص: SULTANC-C-SECTION-MISMATCH
+// نظير: tests/en/compiler/c_import_warnings/section_mismatch.sn
+// يتجاهل الاسم الثاني لقسم كائن واحد مع التحذير
+// SULTANC-C-SECTION-MISMATCH، ويخرج `check` بالقيمة 0.
+استورد "section_mismatch.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

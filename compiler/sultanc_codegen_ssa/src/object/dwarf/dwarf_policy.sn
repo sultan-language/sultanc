@@ -1,5 +1,6 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_codegen_ssa.object.dwarf.dwarf_constants;
+استورد sultanc_codegen_ssa.object.dwarf.dwarf_model;
 
 // DWARF-specific output options belong to the DWARF producer, not to the
 // target-neutral source debuginfo model.
@@ -12,10 +13,10 @@
     // DW_OP_GNU_push_tls_address for gdb, else DW_OP_form_tls_address.
     محلي_خيط_جنو: منطقي,
     // .debug_line and .debug_frame as the GNU assembler makes them from the
-    // directives of the assembly text (dwarf_assembler.sn), for a code
-    // section of حجم_قسم_الشفرة bytes.
+    // directives of the assembly text (dwarf_assembler.sn), of
+    // the code sections أقسام_الشفرة, in the order of the text.
     للمجمع: منطقي,
-    حجم_قسم_الشفرة: طبيعي,
+    أقسام_الشفرة: متجه مدى_نص_دوارف,
     // The directory of the compilation, when the unit names it.
     دليل_العمل: نص,
     نقلات_السطور: متجه نقلة_سطر_دوارف
@@ -36,7 +37,7 @@
         توليد_إطار: صواب,
         محلي_خيط_جنو: خطأ,
         للمجمع: خطأ,
-        حجم_قسم_الشفرة: 0,
+        أقسام_الشفرة: [],
         دليل_العمل: «»,
         نقلات_السطور: []
     };

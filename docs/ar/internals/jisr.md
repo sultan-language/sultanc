@@ -65,6 +65,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | دالة سي `main`، والمنشئات والهادمات، ودوال اختيار `ifunc` | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | النداءات التي لا يكتب السلطان توقيعها، ومداخل سي لدوالها | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` خارج الدوال | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| أقسام الكائنات والدوال | `compiler/sultanc_jisr/src/parser/sections.sn` و`compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | الوحدة السلطانية: السجلات، والأنواع المعتمة، والأسماء البديلة، والتصريحات الخارجية، والثوابت، والتصريحات المتروكة | `compiler/sultanc_jisr/src/translate/emit.sn` |
 | تصريح واحد في البرنامج عبر استيرادات سي | `compiler/sultanc_jisr/src/units/shared.sn` |
 | وحدات ترجمة عدة في استيراد واحد (`a.c+b.c`) | `compiler/sultanc_jisr/src/units/units.sn` |
@@ -231,6 +232,16 @@ CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيار
 وz/Architecture وLoongArch. وفي غير ذلك، وبين عبارتين، يقرب الجداء أولا. ويوقف `#pragma STDC FP_CONTRACT` و`#pragma clang fp contract` ذلك ويعيدانه للملف أو لكتلة؛ و`contract(fast)` معناه
 `on`. ويجد `contraction.sn` الجداءات (والقواعد قواعد Clang في CodeGen/CGExprScalar.cpp، tryEmitFMulAdd). أما `a * b + c`
 في شيفرة السلطان نفسها فبتقريبين على كل هدف.
+
+**الأقسام.** تضع `__attribute__((section("NAME")))` و`#pragma section` و`#pragma clang section`، وعلى ويندوز
+`__declspec(allocate("NAME"))` مع `#pragma data_seg` وأمثالها، كائنا أو دالة في القسم NAME من ملف الكائن؛ والاسم على أنظمة
+آبل `segment,section` ومعه نوع وسمات إن شئت. وتبقي `used` تعريفا لا يسميه شيء، وتبقي `retain` قسمه عند الرابط
+(`parser/sections.sn` و`preprocessor/section_pragmas.sn` و`translate/section_objects.sn`). وطرفا القسم `__start_NAME`
+و`__stop_NAME` على ELF وWebAssembly إن كان NAME معرفا في سي، و`section$start$SEGMENT$NAME` و`section$end$SEGMENT$NAME`
+لافتتي `asm` على أنظمة آبل؛ وعلى ويندوز يقع القسمان `NAME$a` و`NAME$z` قبل `NAME$m` وبعده. ولا تبقي الإشارة إلى طرف قسما
+في برنامج محسن، بل تبقيه `used` و`retain`. وللكائن في قسم يقرؤه المحمل (`.init_array` و`.CRT$XCU`
+و`__DATA,__mod_init_func`) أن يحمل عناوين دوال؛ وفي سائر الأقسام يأخذ الكائن الذي في قيمته عناوين عناوينه حين يبدأ البرنامج.
+وليس في WebAssembly أقسام إلا للبيانات، فيهمل قسم الدالة عليه.
 
 **`_Atomic` و`volatile`.** كل وصول إلى كائن `_Atomic` عملية ذرية بعرضه، حتى 8 بايتات، بالترتيب التتابعي ما لم يسم النداء
 غيره؛ و`<stdatomic.h>` ترويسة Clang. ويجرى الوصول إلى `volatile` حيث كتب، مرة واحدة، بترتيب البرنامج.
@@ -511,6 +522,10 @@ r := خ_7_عنوان((bn as u64), b);
   نداء كائن كهذا، والسمة `export_name`.
 - لا يحمل الكائن الذي يكتبه السلطان الدالة المترجمة من سي باسمها في سي، على أي هدف: فتأخذ شيفرة سي التي صنعها مترجم آخر
   عنوانها من السلطان، كدالة راجعة.
+- في قسم يقرؤه المحمل: عنوان كائن، ودالة متغيرة المعاملات، ودالة لها معاملات من ملف آخر أو مكتبة؛ وعلى WebAssembly كل
+  عنوان. والكائنات المحلية للخيط في قسم.
+- ليس في الصورة على أنظمة آبل إلا المقطعان `__TEXT` و`__DATA`: فقسم مقطع آخر في `__DATA` باسمه، والطرفان `segment$start$`
+  و`segment$end$` لمقطع آخر خطأ ربط.
 - على أهداف `-windows-gnu`: البرنامج الذي مدخله `wmain`، ودوال الهدم لبيانات `__declspec(thread)`.
 - البنية التي فيها `long double` بالقيمة على x86 ذي 32 بتا، و`_Complex long double` بالقيمة عليه وعلى MIPS وSPARC.
 - على ويندوز لـAArch64: الوسيط المتغير الذي ينقسم بين السجلات والمكدس.
@@ -536,7 +551,8 @@ r := خ_7_عنوان((bn as u64), b);
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.
 `tests/{en,ar}/target/c_library_calls`: دوال مكتبة سي من سي، وعلى الأنظمة التي تأتي مكتبتها مع السلطان أيضا.
 `tests/{en,ar}/target/c_long_double_records`: `long double`، وحده وفي السجلات، بالقيمة على كل معالج.
-`c_import_program_start`: البدء عبر مكتبة سي. `c_import_packed`: السجلات المعبأة والزائدة المحاذاة وأنواع
+`tests/{en,ar}/compiler/c_import_sections`: كائنات ودوال في أقسام، وأطرافها، ودالة يناديها المحمل؛
+و`c_import_section_bounds`: طرفا قائمة فارغة. `c_import_program_start`: البدء عبر مكتبة سي. `c_import_packed`: السجلات المعبأة والزائدة المحاذاة وأنواع
 `aligned(1)`. `c_import_overloads`: دوال `overloadable` و`_Generic` الثابتة.
 `tests/{en,ar}/compiler/c_import_settings`: ماكروهات `jisr.h` ومجلد ترويساته، وبقاؤها في مجلده.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: مصفوفة وسجل وعدد

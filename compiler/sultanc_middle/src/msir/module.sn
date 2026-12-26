@@ -15,6 +15,7 @@
 استورد sultanc_middle.msir.function;
 استورد sultanc_middle.msir.attributes;
 استورد sultanc_middle.msir.metadata;
+استورد sultanc_middle.msir.section_attribute;
 
 // The `drop` of a struct or an enum with an impl of Drop, at one concrete
 // Type: the function its drop glue calls first, with an exclusive reference
@@ -143,6 +144,10 @@
     // global_dead_code_elimination.sn.
     الدوال_الباقية: متجه منطقي,
     العوام_الباقية: متجه منطقي,
+    // The sections C definitions ask for, by GlobalID and by FunctionID
+    // (section_attribute.sn).
+    أقسام_العوام: متجه قسم_مسير,
+    أقسام_الدوال: متجه قسم_مسير,
     // std's runtime-check report (std/process/runtime_check.sn,
     // فشل_فحص_تشغيل), when it is loaded: every failing integer operation and
     // bounds check calls it with its kind and source place
@@ -385,6 +390,8 @@
         الإسقاطات_المستخدمة: انسخ_إسقاطات_مستخدمة_مسير(&(*القيمة).الإسقاطات_المستخدمة),
         الدوال_الباقية: انسخ_منطقيات_دوال_مسير(&(*القيمة).الدوال_الباقية),
         العوام_الباقية: انسخ_منطقيات_دوال_مسير(&(*القيمة).العوام_الباقية),
+        أقسام_العوام: (*القيمة).أقسام_العوام.استنسخ(),
+        أقسام_الدوال: (*القيمة).أقسام_الدوال.استنسخ(),
         دالة_فشل_فحص_التشغيل: (*القيمة).دالة_فشل_فحص_التشغيل,
         دالة_تثبيت_تقرير_فيض_المكدس: (*القيمة).دالة_تثبيت_تقرير_فيض_المكدس,
         دالة_معالج_فيض_المكدس: (*القيمة).دالة_معالج_فيض_المكدس,

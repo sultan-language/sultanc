@@ -2654,6 +2654,14 @@ import std.fs.read_file;
                 ليكن طلب_الربط: متغير طلب_ربط = {
                     الخطة: أنشئ_خطة_ربط(هدف_الخلفية.المعرف, نوع_خطة_الربط)
                 };
+                // Without optimization a named section is dropped with its
+                // object only when nothing uses its bounds either
+                // (sultanc_link/src/elf/section_bounds.sn).
+                طابق مستوى_التحسين مع
+                | مستوى_تحسين_مزود_إل_إل_في_إم.بلا -> {
+                    طلب_الربط.الخطة.سياسة_التجريد := سياسة_تجريد_ربط.جرد_غير_المستخدم_مع_أقسام_الحدود();
+                }
+                | _ -> { };
                 // The C library's start objects go around the program and the
                 // libraries.
                 ليكن إضافة_المدخلات: متغير نتيجة_إضافة_مدخلات_ربط_ملفات = نتيجة_إضافة_مدخلات_ربط_ملفات.نجح();

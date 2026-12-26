@@ -46,6 +46,12 @@
     } وإلا { ألحق((*الملف).العلامات, العلامة); };
 }
 
+// The start of a section of code: nothing of another one is before it.
+عام عرف علم_بداية_قسم_ذراع(الملف: &متغير علامات_ملف_ذراع, الموضع: طبيعي): فراغ {
+    ليكن العلامة: علامة_نص_ذراع = { الموضع: الموضع, بيانات: خطأ, متأخرة: خطأ };
+    ألحق((*الملف).العلامات, العلامة);
+}
+
 // An alignment for instructions: data that ends within a word is filled with
 // zeros up to the next one (aarch64_handle_align, tc-aarch64.c:8729).
 عام عرف علم_شفرة_نص_ذراع(الملف: &متغير علامات_ملف_ذراع, النص: &متغير متجه ط8): فراغ {

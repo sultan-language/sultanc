@@ -39,6 +39,7 @@
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.parser.lexer;
 استورد sultanc_jisr.parser.literals;
+استورد sultanc_jisr.preprocessor.section_pragmas;
 
 عام بنية ملف_جسر {
     المسار: نص,
@@ -1715,7 +1716,7 @@
 }
 
 // #pragma: once, pack, push_macro / pop_macro, STDC FP_CONTRACT, clang fp
-// contract, and in a settings file
+// contract, those of sections (section_pragmas.sn), and in a settings file
 // jisr include; others are ignored.
 عرف نفذ_براغما_جسر(ع: &متغير معالج_جسر, الرموز: &متجه رمز_جسر, البداية: طبيعي, النهاية: طبيعي, الموقع: &رمز_جسر): فراغ {
     إذا (البداية >= النهاية) { أرجع; };
@@ -1777,6 +1778,7 @@
         إذا (!نص_فارغ(&الاسم)) { ألحق((*ع).مكتبات, الاسم); };
         أرجع;
     };
+    إذا (نفذ_براغما_قسم_جسر(ع, الرموز, البداية, النهاية, الموقع)) { أرجع; };
     إذا ((*ع).في_الإعداد && الأول.المعرف == ك.ك_jisr) {
         نفذ_إعداد_جسر(ع, الرموز, البداية, النهاية);
         أرجع;
@@ -2521,7 +2523,7 @@
 }
 
 // Whether الاسم is one of the space-separated names of القائمة.
-عرف اسم_في_قائمة_جسر(القائمة: &نص, الاسم: &نص): منطقي {
+عام عرف اسم_في_قائمة_جسر(القائمة: &نص, الاسم: &نص): منطقي {
     ليكن ن: طبيعي = الطول(*القائمة) مثل طبيعي;
     ليكن البداية: متغير طبيعي = 0;
     ليكن ف: متغير طبيعي = 0;

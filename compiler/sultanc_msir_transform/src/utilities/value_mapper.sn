@@ -1,4 +1,5 @@
 استورد sultanc_middle.msir.constants;
+استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.instruction_types;
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.instruction;
@@ -726,6 +727,11 @@
             }
             أرجع صواب;
         }
+        | _ -> { أرجع خطأ; };
+    }
+    | ثابت_مسير.صورة(بايتات_أ) -> {
+        طابق *ب مع
+        | ثابت_مسير.صورة(بايتات_ب) -> { أرجع اسما_عام_خارجي_متساويان_لمسير(&بايتات_أ, &بايتات_ب); }
         | _ -> { أرجع خطأ; };
     }
     | ثابت_مسير.دالة(دالة_أ) -> {

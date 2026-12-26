@@ -170,7 +170,8 @@
 // الصنف: 0 end, 1 identifier, 2 pp-number, 3 string literal, 4 character
 // constant, 5 punctuator, 6 placemarker (an empty macro argument next to
 // ##), 7 any other character, 8 `#pragma pack` marker for the parser (its
-// value in المعرف: 0 pop/reset, else the packing; المخفية: 1 push).
+// value in المعرف: 0 pop/reset, else the packing; المخفية: 1 push; past 0xFF a pragma of a section,
+// parser/sections.sn).
 // الأعلام: 1 first token of a line, 2 preceded by white space, 4 never
 // expanded (an identifier painted by the hide-set rule), 8 a character no
 // C identifier allows (lexer.sn; reported where the token is used), 16

@@ -814,8 +814,9 @@
             // SHT_INIT_ARRAY is a loader-root, even if no ordinary code calls
             // the initializer directly. Keep its relocation target reachable.
             // So are SHT_FINI_ARRAY and SHT_PREINIT_ARRAY (LLD, MarkLive.cpp
-            // isReserved).
-            إذا (النوع >= 14 && النوع <= 16) {
+            // isReserved). So is a section with SHF_GNU_RETAIN (the same
+            // file, run).
+            إذا ((النوع >= 14 && النوع <= 16) || (الأعلام & 0x200000) != 0) {
                 طابق معرف_قسم_الربط مع
                 | اختياري.موجود(المعرف) -> {
                     أضف_جذر_قسم_ربط(&متغير (*السياق).الوصول, المعرف);

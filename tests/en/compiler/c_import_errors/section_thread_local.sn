@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/ar/compiler/c_import_errors/section_thread_local.sn
+// A thread-local object has no section of its own.
+import "section_thread_local.c";
+
+def main(): int { return 0; }

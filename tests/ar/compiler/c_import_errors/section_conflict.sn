@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-CONFLICTING-TYPES
+// نظير: tests/en/compiler/c_import_errors/section_conflict.sn
+// في القسم بيانات أو شفرة، لا كلاهما.
+استورد "section_conflict.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

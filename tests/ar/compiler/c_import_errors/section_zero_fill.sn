@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/en/compiler/c_import_errors/section_zero_fill.sn
+// قسم الأصفار لا يأخذ قيمة أخرى.
+استورد "section_zero_fill.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

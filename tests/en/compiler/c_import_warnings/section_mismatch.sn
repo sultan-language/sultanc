@@ -1,0 +1,8 @@
+// اختبار: قبول
+// تشخيص: SULTANC-C-SECTION-MISMATCH
+// نظير: tests/ar/compiler/c_import_warnings/section_mismatch.sn
+// A second name for the section of one object is ignored with the warning
+// SULTANC-C-SECTION-MISMATCH; `check` exits 0.
+import "section_mismatch.c";
+
+def main(): int { return 0; }

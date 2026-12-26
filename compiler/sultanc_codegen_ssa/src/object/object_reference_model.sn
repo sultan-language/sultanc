@@ -3,6 +3,7 @@
 استورد sultanc_target.symbols.runtime_service_model;
 استورد sultanc_runtime.primitives.primitive_identity;
 استورد sultanc_middle.msir.value;
+استورد sultanc_middle.msir.section_attribute;
 
 // هوية ثابتة داخل مخرج كائني واحد. نطاق FunctionID يمنع تصادم
 // المعرفات المحلية للثوابت بين دوال المترجم المختلفة.
@@ -142,7 +143,26 @@
     البيانات_العامة: متجه بيانات_عام_كائن,
     البيانات_الخارجية: متجه بيانات_خارجية_كائن,
     إزاحات_النص: متجه طلب_إزاحة_نص_كائن,
-    منشئ_الوحدة: اختياري معرف_دالة_منتقاة
+    منشئ_الوحدة: اختياري معرف_دالة_منتقاة,
+    // The sections C definitions ask for, by GlobalID and by FunctionID
+    // (sultanc_middle/src/msir/section_attribute.sn).
+    أقسام_العوام: متجه قسم_مسير,
+    أقسام_الدوال: متجه قسم_مسير,
+    // The sections of the functions in the code, and where the default one
+    // starts after them (named_sections.sn).
+    مناطق_النص: متجه منطقة_كائن,
+    بداية_النص: طبيعي
+}
+
+// A section of its own in the code or the data: الأعلام is that of
+// قسم_مسير, and its name.
+@@اشتق(استنساخ)
+عام بنية منطقة_كائن {
+    الاسم: متجه ط8,
+    الأعلام: طبيعي,
+    البداية: طبيعي,
+    الحجم: طبيعي,
+    المحاذاة: طبيعي
 }
 
 // Adds a function's read-only object once: a constant is an operand of its
@@ -174,7 +194,9 @@
         البيانات_العامة: البيانات_العامة,
         البيانات_الخارجية: البيانات_الخارجية,
         إزاحات_النص: إزاحات_النص,
-        منشئ_الوحدة: اختياري.لا_شيء()
+        منشئ_الوحدة: اختياري.لا_شيء(),
+        أقسام_العوام: [], أقسام_الدوال: [],
+        مناطق_النص: [], بداية_النص: 0
     };
     أرجع المرفقات;
 }

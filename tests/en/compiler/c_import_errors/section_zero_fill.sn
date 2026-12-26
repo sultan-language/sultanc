@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/ar/compiler/c_import_errors/section_zero_fill.sn
+// A section of zeros takes no other value.
+import "section_zero_fill.c";
+
+def main(): int { return 0; }

@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-CONFLICTING-TYPES
+// نظير: tests/ar/compiler/c_import_errors/section_conflict.sn
+// A section has data or code, not both.
+import "section_conflict.c";
+
+def main(): int { return 0; }

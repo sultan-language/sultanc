@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-windows-gnu,wasm32-wasi
+// خروج: 42
+// Twin: tests/ar/compiler/c_import_sections/main.sn (no pair directive: the interpreter
+// has no sections).
+// Objects and functions in sections of their own: a table with entries from two files between the two
+// ends of its section, a constant, code, and a function the program's start calls because its address
+// is in the section of such functions.
+import "sections.c";
+import "entries.c";
+
+def main(): int { return all(); }

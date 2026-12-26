@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNSUPPORTED
+// نظير: tests/en/compiler/c_import_errors/section_thread_local.sn
+// ليس لكائن محلي للخيط قسم خاص.
+استورد "section_thread_local.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

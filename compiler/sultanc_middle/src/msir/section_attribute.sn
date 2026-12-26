@@ -1,0 +1,97 @@
+// The section an object or a function of an imported .c file asks for with the
+// attribute `section` (llvmorg-20.1.2, clang/lib/CodeGen/CodeGenModule.cpp:2788,
+// setNonAliasAttributes), in a list by GlobalID and one by FunctionID
+// (برنامج_مسير.أقسام_العوام and أقسام_الدوال), each shorter when the last ones
+// name none and empty in a program without the attribute.
+
+استورد sultanc_middle.msir.value;
+
+// The address of a function in an object's initial value.
+@@اشتق(نسخ، استنساخ)
+عام بنية عنوان_في_قسم_مسير { الموضع: طبيعي, الدالة: معرف_دالة_مسير }
+
+@@اشتق(استنساخ)
+عام بنية قسم_مسير {
+    // As written: ELF's and COFF's name, or Mach-O's
+    // `segment,section[,type[,attributes]]`; empty for none.
+    الاسم: متجه ط8,
+    // 1: the definition is emitted although nothing names it. 2: `retain`,
+    // the linker keeps it too (ELF's SHF_GNU_RETAIN). 4: a constant, in a
+    // section nothing writes. 8: zeros of `#pragma clang section bss`, which
+    // take no room in the file. Or'ed.
+    الأعلام: ط8,
+    // The alignment of an object, 0 for its type's.
+    المحاذاة: طبيعي,
+    // The addresses the object's bytes (ثابت_مسير.صورة) hold.
+    العناوين: متجه عنوان_في_قسم_مسير
+}
+
+عام عرف علم_قسم_باق(): ط8 { أرجع 1; }
+عام عرف علم_قسم_محتفظ(): ط8 { أرجع 2; }
+عام عرف علم_قسم_ثابت(): ط8 { أرجع 4; }
+عام عرف علم_قسم_صفري(): ط8 { أرجع 8; }
+// Only of a marker (علامة_قسم_مسير): its function is an address in an object.
+عام عرف علم_قسم_عنوان(): ط8 { أرجع 16; }
+
+عام عرف بلا_قسم_مسير(): قسم_مسير { ليكن الناتج: قسم_مسير = { الاسم: [], الأعلام: 0, المحاذاة: 0, العناوين: [] }; أرجع الناتج; }
+
+// The section of definition الفهرس of a list; none past its end.
+عام عرف قسم_مسير_عند(الأقسام: &متجه قسم_مسير, الفهرس: طبيعي): اختياري قسم_مسير {
+    إذا (الفهرس >= (الطول(*الأقسام) مثل طبيعي) || (الطول((*الأقسام)[الفهرس].الاسم) مثل طبيعي) == 0) { أرجع اختياري.لا_شيء(); };
+    أرجع اختياري.موجود((*الأقسام)[الفهرس].استنسخ());
+}
+
+عام عرف ضع_قسم_مسير(الأقسام: &متغير متجه قسم_مسير, الفهرس: طبيعي, القسم: قسم_مسير): فراغ {
+    طالما ((الطول(*الأقسام) مثل طبيعي) <= الفهرس) { ألحق(*الأقسام, بلا_قسم_مسير()); }
+    (*الأقسام)[الفهرس] := القسم;
+}
+
+// What Jisr writes as the link name of an `extern` in the SultanC form of a
+// .c file (sultanc_jisr/src/parser/sections.sn): `%FLAGS|ALIGNMENT|IMAGE|NAME`,
+// FLAGS one character from `0` on and the last two in hexadecimal. An
+// `extern let` with one is a definition: the object in section NAME whose bytes
+// IMAGE gives. An `extern def ج_قسم_F` with one names the section of the
+// function or the variable F, which follows it; with FLAGS 16 the function F
+// is the address at byte ALIGNMENT of the object NAME.
+عام بنية علامة_قسم_مسير { القسم: قسم_مسير, الصورة: متجه ط8 }
+
+عرف خانة_ست_عشرية_قسم(ب: ط8): اختياري ط8 {
+    إذا (ب >= 0x30 && ب <= 0x39) { أرجع اختياري.موجود(ب - 0x30); };
+    إذا (ب >= 0x61 && ب <= 0x66) { أرجع اختياري.موجود(ب - 0x57); };
+    أرجع اختياري.لا_شيء();
+}
+
+// The bytes the hexadecimal digits from الموضع hold, which is left after them.
+عرف بايتات_ست_عشرية_قسم(النص: &متجه ط8, الموضع: &متغير طبيعي): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = [];
+    طالما (*الموضع + 1 < (الطول(*النص) مثل طبيعي)) {
+        طابق خانة_ست_عشرية_قسم((*النص)[*الموضع]) مع
+        | اختياري.لا_شيء -> { أرجع الناتج; }
+        | اختياري.موجود(العليا) -> {
+            طابق خانة_ست_عشرية_قسم((*النص)[*الموضع + 1]) مع
+            | اختياري.لا_شيء -> { أرجع الناتج; }
+            | اختياري.موجود(الدنيا) -> { ألحق(الناتج, العليا * 16 + الدنيا); };
+        };
+        *الموضع := *الموضع + 2;
+    }
+    أرجع الناتج;
+}
+
+عام عرف فك_علامة_قسم_مسير(الاسم: &متجه ط8): اختياري علامة_قسم_مسير {
+    إذا ((الطول(*الاسم) مثل طبيعي) < 4 || (*الاسم)[0] != 0x25 || (*الاسم)[2] != 0x7C) { أرجع اختياري.لا_شيء(); };
+    ليكن الموضع: متغير طبيعي = 3;
+    ليكن المحاذاة: متغير طبيعي = 0;
+    طالما (الموضع < (الطول(*الاسم) مثل طبيعي) && (*الاسم)[الموضع] >= 0x30 && (*الاسم)[الموضع] <= 0x39) {
+        المحاذاة := المحاذاة * 10 + (((*الاسم)[الموضع] - 0x30) مثل طبيعي);
+        الموضع := الموضع + 1;
+    }
+    إذا (الموضع >= (الطول(*الاسم) مثل طبيعي) || (*الاسم)[الموضع] != 0x7C) { أرجع اختياري.لا_شيء(); };
+    الموضع := الموضع + 1;
+    ليكن الصورة: متجه ط8 = بايتات_ست_عشرية_قسم(الاسم, &متغير الموضع);
+    إذا (الموضع >= (الطول(*الاسم) مثل طبيعي) || (*الاسم)[الموضع] != 0x7C) { أرجع اختياري.لا_شيء(); };
+    الموضع := الموضع + 1;
+    ليكن المكتوب: متجه ط8 = بايتات_ست_عشرية_قسم(الاسم, &متغير الموضع);
+    ليكن القسم: قسم_مسير = { الاسم: المكتوب, الأعلام: (*الاسم)[1] - 0x30, المحاذاة: المحاذاة, العناوين: [] };
+    ليكن الناتج: علامة_قسم_مسير = { القسم: القسم, الصورة: الصورة };
+    أرجع اختياري.موجود(الناتج);
+}
