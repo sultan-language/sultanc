@@ -33,6 +33,7 @@
 استورد sultanc_jisr.translate.body;
 استورد sultanc_jisr.translate.inline_assembly;
 استورد sultanc_jisr.translate.assembly_symbols;
+استورد sultanc_jisr.translate.assembly_files;
 استورد sultanc_jisr.translate.section_objects;
 استورد sultanc_jisr.translate.lower;
 
@@ -48,7 +49,7 @@
 عام بنية بيانات_نص_جسر { الأسماء: متجه نص, الأسطر: متجه نص }
 
 عرف توجيهات_البيانات_جسر(): نص {
-    أرجع «.byte .short .word .hword .long .int .quad .octa .xword .single .float .double .zero .skip .ascii .asciz .string»;
+    أرجع «.byte .short .word .hword .long .int .quad .octa .xword .single .float .double .zero .skip .ascii .asciz .string .incbin .uleb128 .sleb128»;
 }
 
 عرف توجيهات_المحاذاة_جسر(): نص { أرجع «.align .balign .p2align»; }
@@ -137,7 +138,8 @@
         };
         ليكن السابق: طبيعي = (*م).الموضع;
         (*م).الموضع := الرمز;
-        ليكن النص: متجه ط8 = نص_تجميع_جسر(م);
+        ليكن المكتوب: متجه ط8 = نص_تجميع_جسر(م);
+        ليكن النص: متجه ط8 = نص_بملفاته_جسر(م, &المكتوب, المعمارية, خطأ, صواب);
         (*م).الموضع := السابق;
         سجل_أسماء_نص_جسر(ت, المعمارية, &نص_بصيغة_دولار_جسر(&النص));
         اقرأ_دوال_النص_جسر(م, &النص, الرمز, ت);
@@ -318,7 +320,7 @@
             ألحق((*ح).المكدس, الحالية);
             ألحق((*ح).المكدس, (*ح).السابقة);
         };
-    } وإلا إذا (!كلمة_من_جسر(&«.data .bss», الكلمة) && !(داروين && كلمة_من_جسر(&أقسام_ماتشو_جسر(), الكلمة))) { أرجع خطأ; };
+    } وإلا إذا (!كلمة_من_جسر(&«.data .bss .struct .offset», الكلمة) && !(داروين && كلمة_من_جسر(&أقسام_ماتشو_جسر(), الكلمة))) { أرجع خطأ; };
     (*ح).السابقة := الحالية;
     (*ح).في_شفرة := الجديدة;
     أرجع صواب;
@@ -342,15 +344,36 @@
     أرجع اختياري.لا_شيء();
 }
 
+// The number of the function that carries what is about no code: the one the
+// text is in or after, else a statement of the text's own, whose code is a
+// return alone.
+عرف ناقلة_النص_جسر(ت: &متغير تجميع_ملف_جسر, مفتوحة: منطقي, الرمز: طبيعي): طبيعي {
+    ليكن العدد: طبيعي = الطول((*ت).الدوال) مثل طبيعي;
+    إذا (مفتوحة) { أرجع العدد - 1; };
+    ليكن أخيرة_للنص: منطقي = العدد > 0 && (*ت).الدوال[العدد - 1].الرمز == الرمز && (الطول((*ت).الدوال[العدد - 1].الأسماء) مثل طبيعي) == 0;
+    إذا (أخيرة_للنص) { أرجع العدد - 1; };
+    ليكن الناقل: دالة_نص_جسر = { الأسماء: [], الأسطر: [«ret»], أسطر_الأقسام: [], منتهية: صواب, الرمز: الرمز };
+    ألحق((*ت).الدوال, الناقل);
+    أرجع العدد;
+}
+
 // Reads the functions of النص, from the string at token الرمز.
 عرف اقرأ_دوال_النص_جسر(م: &متغير محلل_جسر, النص: &متجه ط8, الرمز: طبيعي, ت: &متغير تجميع_ملف_جسر): فراغ {
     ليكن الأسطر: متجه نص = أسطر_النص_جسر(م, النص);
     ليكن داروين: منطقي = (*م).النموذج.داروين;
     // About unwinding and the object file: nothing for the code.
-    ليكن المتروكة: نص = «.extern .ident .file .loc .def .scl .endef .att_syntax .code64 .arch .cpu .arch_extension .symver .subsections_via_symbols .build_version .addrsig .addrsig_sym .seh_proc .seh_endproc .seh_endprologue .seh_pushreg .seh_stackalloc .seh_setframe .seh_savereg .seh_savexmm»;
+    ليكن المتروكة: نص = «.extern .file .loc .loc_mark_labels .line .def .scl .endef .att_syntax .code64 .subsections_via_symbols .build_version .addrsig .addrsig_sym .seh_proc .seh_endproc .seh_endprologue .seh_pushreg .seh_stackalloc .seh_setframe .seh_savereg .seh_savexmm»;
     // About symbols: said here of a function, which is a symbol of the program
     // whatever they say, or of a label in another section.
-    ليكن الرمزية: نص = «.globl .global .type .size .hidden .protected .internal .weak .local .private_extern .weak_definition .weak_reference»;
+    ليكن الرمزية: نص = «.globl .global .type .size .hidden .protected .internal .weak .local .private_extern .weak_definition .weak_reference .no_dead_strip»;
+    // About symbols and sections of their own, wherever they stand.
+    ليكن المنقولة: نص = «.comm .common .lcomm .tls_common .weakref .symver .ident .version»;
+    // What the assembler keeps for the statements after them, so each function
+    // begins with those before it.
+    ليكن الحالية: نص = «.arch .cpu .arch_extension .unreq»;
+    ليكن الحالة: متغير متجه نص = [];
+    ليكن اللقطات: متغير متجه متجه نص = [];
+    ليكن أصحابها: متغير متجه طبيعي = [];
     ليكن المحاذية: نص = توجيهات_المحاذاة_جسر();
     ليكن البيانية: نص = توجيهات_البيانات_جسر();
     ليكن وسوم_البيانات: متجه نص = وسوم_البيانات_جسر(&الأسطر);
@@ -406,6 +429,7 @@
                     ليكن الدالة: دالة_نص_جسر = { الأسماء: [الاسم], الأسطر: [], أسطر_الأقسام: [], منتهية: خطأ, الرمز: الرمز };
                     ألحق((*ت).الدوال, الدالة);
                     مفتوحة := صواب;
+                    إذا ((الطول(الحالة) مثل طبيعي) > 0) { ألحق(أصحابها, العدد); ألحق(اللقطات, الحالة.استنسخ()); };
                 };
             } وإلا إذا (مفتوحة) {
                 ليكن الأخيرة: طبيعي = (الطول((*ت).الدوال) مثل طبيعي) - 1;
@@ -424,18 +448,16 @@
         إذا (كانت_شفرة && !ح.في_شفرة) {
             المحاذاة := «»;
             في_بيانات := خطأ;
-            // The function the text is in or after, else a statement of the
-            // text's own, whose code is a return alone.
-            الناقلة := العدد;
-            إذا (مفتوحة) { الناقلة := العدد - 1; }
-            وإلا {
-                ليكن أخيرة_للنص: منطقي = العدد > 0 && (*ت).الدوال[العدد - 1].الرمز == الرمز && (الطول((*ت).الدوال[العدد - 1].الأسماء) مثل طبيعي) == 0;
-                إذا (أخيرة_للنص) { الناقلة := العدد - 1; }
-                وإلا {
-                    ليكن الناقل: دالة_نص_جسر = { الأسماء: [], الأسطر: [«ret»], أسطر_الأقسام: [], منتهية: صواب, الرمز: الرمز };
-                    ألحق((*ت).الدوال, الناقل);
-                };
-            };
+            الناقلة := ناقلة_النص_جسر(ت, مفتوحة, الرمز);
+        };
+        إذا (كلمة_من_جسر(&المنقولة, &الكلمة)) {
+            إذا (كانت_شفرة) { الناقلة := ناقلة_النص_جسر(ت, مفتوحة, الرمز); };
+            ألحق_سطر_قسم_جسر(&متغير (*ت).الدوال[الناقلة], السطر);
+            استمر;
+        };
+        إذا (كلمة_من_جسر(&الحالية, &الكلمة) || نصان_متساويان(&أول_كلمة_جسر(&الباقي), &«.req»)) {
+            ألحق(الحالة, انسخ_نص(&السطر));
+            إذا (كانت_شفرة && !داخل) { استمر; };
         };
         إذا (!كانت_شفرة || !ح.في_شفرة) { ألحق_سطر_قسم_جسر(&متغير (*ت).الدوال[الناقلة], السطر); استمر; };
         إذا (مبدل) { المحاذاة := «»; استمر; };
@@ -482,6 +504,17 @@
     // What follows the text is in the code again: GCC says the section before
     // each function (GCC 13.3 gcc/varasm.cc:7812, switch_to_section).
     إذا (!ح.في_شفرة) { ألحق_سطر_قسم_جسر(&متغير (*ت).الدوال[الناقلة], «.text»); };
+    ليكن ل: متغير طبيعي = 0;
+    طالما (ل < (الطول(اللقطات) مثل طبيعي)) {
+        ليكن الأسطر_الأولى: متغير متجه نص = اللقطات[ل].استنسخ();
+        ليكن الزيادة: طبيعي = الطول(الأسطر_الأولى) مثل طبيعي;
+        لكل السطر في &(*ت).الدوال[أصحابها[ل]].الأسطر { ألحق(الأسطر_الأولى, انسخ_نص(السطر)); }
+        (*ت).الدوال[أصحابها[ل]].الأسطر := الأسطر_الأولى;
+        ليكن الأرقام: متغير متجه طبيعي = [];
+        لكل الرقم في &(*ت).الدوال[أصحابها[ل]].أسطر_الأقسام { ألحق(الأرقام, *الرقم + الزيادة); }
+        (*ت).الدوال[أصحابها[ل]].أسطر_الأقسام := الأرقام;
+        ل := ل + 1;
+    }
     لكل السطر في &المقولة {
         ليكن الاسم: نص = أول_كلمة_جسر(&بعد_أول_كلمة_جسر(السطر));
         طابق صاحب_وسم_جسر(&أوسمة_الأقسام, &الاسم) مع

@@ -28,6 +28,7 @@
 استورد sultanc_jisr.parser.overloads;
 استورد sultanc_jisr.parser.sections;
 استورد sultanc_jisr.translate.inline_assembly;
+استورد sultanc_jisr.translate.assembly_files;
 استورد sultanc_jisr.translate.compound_values;
 استورد sultanc_jisr.translate.variable_arrays;
 استورد sultanc_jisr.translate.cleanup;
@@ -2861,8 +2862,9 @@
         زامن_جسر(م);
         أرجع ع_جديدة_جسر(ش, 16, 0, 0, 0, 0, 0, الرمز);
     };
-    ليكن النص: متجه ط8 = نص_تجميع_جسر(م);
+    ليكن المكتوب: متجه ط8 = نص_تجميع_جسر(م);
     ليكن بسيط: منطقي = عند_جسر(م, ك.ك_rparen);
+    ليكن النص: متجه ط8 = نص_بملفاته_جسر(م, &المكتوب, معمارية_نداء_جسر(م), !بسيط, خطأ);
     ليكن المكتوبة: متغير متجه معامل_مكتوب_جسر = [];
     ليكن الأسماء: متغير متجه نص = [];
     ليكن المفسدة: متغير متجه نص = [];

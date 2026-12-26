@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_directives/main.sn
+// Directives in the text of `asm`: common symbols, lengths, offsets of structures, files that are
+// included, weak references, groups of sections and bundles, and `naked` functions. text/jisr.h
+// names the folder the files are looked for in. The C function returns 0, or the line that failed.
+import "text/source/directives.c";
+
+def main(): int {
+    if (directives() != 0) { return 1; };
+    return 42;
+}

@@ -1,0 +1,52 @@
+// The relocations of ELF by the names that `.reloc` calls them (binutils 2.42:
+// gas/read.c:4228, s_reloc): those of x86-64 (bfd/elf64-x86-64.c:45,
+// x86_64_elf_howto_table) and of ARM64 (bfd/elfnn-aarch64.c:436,
+// elfNN_aarch64_howto_table).
+استورد المكتبة.شرائح_نصية;
+استورد sultanc_codegen_native.inline_assembly_text;
+
+// The number of the relocation الاسم, in letters of either size.
+عام عرف رقم_إزاحة_باسمها(الاسم: &نص, ذراع: منطقي): اختياري طبيعي {
+    ليكن الصغير: نص = كلمة_تجميع(الاسم);
+    طابق فهرس_كلمة_تجميع(&«bfd_reloc_none bfd_reloc_8 bfd_reloc_16 bfd_reloc_32 bfd_reloc_64», &الصغير) مع
+    | اختياري.لا_شيء -> { }
+    | اختياري.موجود(ف) -> {
+        ليكن أرقام_إكس: متجه طبيعي = [0, 14, 12, 10, 1];
+        ليكن أرقام_ذراع: متجه طبيعي = [0, 0, 259, 258, 257];
+        // ARM64 has no field of one byte.
+        إذا (ذراع && ف == 1) { أرجع اختياري.لا_شيء(); };
+        إذا (ذراع) { أرجع اختياري.موجود(أرقام_ذراع[ف]); };
+        أرجع اختياري.موجود(أرقام_إكس[ف]);
+    };
+    إذا (ذراع) { أرجع رقم_إزاحة_ذراع(&الصغير); };
+    أرجع رقم_إزاحة_إكس(&الصغير);
+}
+
+عرف رقم_إزاحة_إكس(الاسم: &نص): اختياري طبيعي {
+    ليكن الأرقام: متجه طبيعي = [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+        33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 250, 251
+    ];
+    طابق فهرس_كلمة_تجميع(
+        &«r_x86_64_none r_x86_64_64 r_x86_64_pc32 r_x86_64_got32 r_x86_64_plt32 r_x86_64_copy r_x86_64_glob_dat r_x86_64_jump_slot r_x86_64_relative r_x86_64_gotpcrel r_x86_64_32 r_x86_64_32s r_x86_64_16 r_x86_64_pc16 r_x86_64_8 r_x86_64_pc8 r_x86_64_dtpmod64 r_x86_64_dtpoff64 r_x86_64_tpoff64 r_x86_64_tlsgd r_x86_64_tlsld r_x86_64_dtpoff32 r_x86_64_gottpoff r_x86_64_tpoff32 r_x86_64_pc64 r_x86_64_gotoff64 r_x86_64_gotpc32 r_x86_64_got64 r_x86_64_gotpcrel64 r_x86_64_gotpc64 r_x86_64_gotplt64 r_x86_64_pltoff64 r_x86_64_size32 r_x86_64_size64 r_x86_64_gotpc32_tlsdesc r_x86_64_tlsdesc_call r_x86_64_tlsdesc r_x86_64_irelative r_x86_64_relative64 r_x86_64_pc32_bnd r_x86_64_plt32_bnd r_x86_64_gotpcrelx r_x86_64_rex_gotpcrelx r_x86_64_code_4_gotpcrelx r_x86_64_code_4_gottpoff r_x86_64_code_4_gotpc32_tlsdesc r_x86_64_gnu_vtinherit r_x86_64_gnu_vtentry»,
+        الاسم
+    ) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(ف) -> { أرجع اختياري.موجود(الأرقام[ف]); };
+}
+
+عرف رقم_إزاحة_ذراع(الاسم: &نص): اختياري طبيعي {
+    ليكن الأرقام: متجه طبيعي = [
+        256, 0, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 287, 288, 289, 290, 291, 292, 293,
+        273, 274, 275, 276, 277, 278, 279, 280, 282, 283, 284, 285, 286, 299, 309, 311, 312, 301, 302, 310, 313, 513, 512, 514,
+        516, 515, 541, 542, 543, 540, 539, 528, 529, 530, 519, 518, 517, 533, 534, 535, 536, 537, 538, 531, 532, 526, 527, 524,
+        525, 523, 544, 545, 546, 547, 548, 549, 550, 551, 554, 555, 556, 557, 558, 559, 552, 553, 560, 561, 562, 563, 564, 565,
+        566, 567, 568, 569, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032
+    ];
+    طابق فهرس_كلمة_تجميع(
+        &«r_aarch64_null r_aarch64_none r_aarch64_abs64 r_aarch64_abs32 r_aarch64_abs16 r_aarch64_prel64 r_aarch64_prel32 r_aarch64_prel16 r_aarch64_movw_uabs_g0 r_aarch64_movw_uabs_g0_nc r_aarch64_movw_uabs_g1 r_aarch64_movw_uabs_g1_nc r_aarch64_movw_uabs_g2 r_aarch64_movw_uabs_g2_nc r_aarch64_movw_uabs_g3 r_aarch64_movw_sabs_g0 r_aarch64_movw_sabs_g1 r_aarch64_movw_sabs_g2 r_aarch64_movw_prel_g0 r_aarch64_movw_prel_g0_nc r_aarch64_movw_prel_g1 r_aarch64_movw_prel_g1_nc r_aarch64_movw_prel_g2 r_aarch64_movw_prel_g2_nc r_aarch64_movw_prel_g3 r_aarch64_ld_prel_lo19 r_aarch64_adr_prel_lo21 r_aarch64_adr_prel_pg_hi21 r_aarch64_adr_prel_pg_hi21_nc r_aarch64_add_abs_lo12_nc r_aarch64_ldst8_abs_lo12_nc r_aarch64_tstbr14 r_aarch64_condbr19 r_aarch64_jump26 r_aarch64_call26 r_aarch64_ldst16_abs_lo12_nc r_aarch64_ldst32_abs_lo12_nc r_aarch64_ldst64_abs_lo12_nc r_aarch64_ldst128_abs_lo12_nc r_aarch64_got_ld_prel19 r_aarch64_adr_got_page r_aarch64_ld64_got_lo12_nc r_aarch64_movw_gotoff_g0_nc r_aarch64_movw_gotoff_g1 r_aarch64_ld64_gotoff_lo15 r_aarch64_ld64_gotpage_lo15 r_aarch64_tlsgd_adr_page21 r_aarch64_tlsgd_adr_prel21 r_aarch64_tlsgd_add_lo12_nc r_aarch64_tlsgd_movw_g0_nc r_aarch64_tlsgd_movw_g1 r_aarch64_tlsie_adr_gottprel_page21 r_aarch64_tlsie_ld64_gottprel_lo12_nc r_aarch64_tlsie_ld_gottprel_prel19 r_aarch64_tlsie_movw_gottprel_g0_nc r_aarch64_tlsie_movw_gottprel_g1 r_aarch64_tlsld_add_dtprel_hi12 r_aarch64_tlsld_add_dtprel_lo12 r_aarch64_tlsld_add_dtprel_lo12_nc r_aarch64_tlsld_add_lo12_nc r_aarch64_tlsld_adr_page21 r_aarch64_tlsld_adr_prel21 r_aarch64_tlsld_ldst16_dtprel_lo12 r_aarch64_tlsld_ldst16_dtprel_lo12_nc r_aarch64_tlsld_ldst32_dtprel_lo12 r_aarch64_tlsld_ldst32_dtprel_lo12_nc r_aarch64_tlsld_ldst64_dtprel_lo12 r_aarch64_tlsld_ldst64_dtprel_lo12_nc r_aarch64_tlsld_ldst8_dtprel_lo12 r_aarch64_tlsld_ldst8_dtprel_lo12_nc r_aarch64_tlsld_movw_dtprel_g0 r_aarch64_tlsld_movw_dtprel_g0_nc r_aarch64_tlsld_movw_dtprel_g1 r_aarch64_tlsld_movw_dtprel_g1_nc r_aarch64_tlsld_movw_dtprel_g2 r_aarch64_tlsle_movw_tprel_g2 r_aarch64_tlsle_movw_tprel_g1 r_aarch64_tlsle_movw_tprel_g1_nc r_aarch64_tlsle_movw_tprel_g0 r_aarch64_tlsle_movw_tprel_g0_nc r_aarch64_tlsle_add_tprel_hi12 r_aarch64_tlsle_add_tprel_lo12 r_aarch64_tlsle_add_tprel_lo12_nc r_aarch64_tlsle_ldst16_tprel_lo12 r_aarch64_tlsle_ldst16_tprel_lo12_nc r_aarch64_tlsle_ldst32_tprel_lo12 r_aarch64_tlsle_ldst32_tprel_lo12_nc r_aarch64_tlsle_ldst64_tprel_lo12 r_aarch64_tlsle_ldst64_tprel_lo12_nc r_aarch64_tlsle_ldst8_tprel_lo12 r_aarch64_tlsle_ldst8_tprel_lo12_nc r_aarch64_tlsdesc_ld_prel19 r_aarch64_tlsdesc_adr_prel21 r_aarch64_tlsdesc_adr_page21 r_aarch64_tlsdesc_ld64_lo12 r_aarch64_tlsdesc_add_lo12 r_aarch64_tlsdesc_off_g1 r_aarch64_tlsdesc_off_g0_nc r_aarch64_tlsdesc_ldr r_aarch64_tlsdesc_add r_aarch64_tlsdesc_call r_aarch64_copy r_aarch64_glob_dat r_aarch64_jump_slot r_aarch64_relative r_aarch64_tls_dtpmod64 r_aarch64_tls_dtprel64 r_aarch64_tls_tprel64 r_aarch64_tlsdesc r_aarch64_irelative»,
+        الاسم
+    ) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(ف) -> { أرجع اختياري.موجود(الأرقام[ف]); };
+}

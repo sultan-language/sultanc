@@ -3,8 +3,8 @@
 // operands against. They are the GNU assembler's (binutils 2.42,
 // opcodes/i386-opc.tbl), every name's in that table's order, since the first
 // that matches is the encoding (gas/config/tc-i386.c:8425, match_template).
-// The rows for processors without a 64-bit mode, and those of MPX
-// and 3DNow!, are left out; those of VEX and EVEX are in vector_templates.sn,
+// The rows for processors without a 64-bit mode are left out; those of VEX
+// and EVEX are in vector_templates.sn,
 // and those of the EVEX encodings of APX in apx_templates.sn.
 //
 // A group is `SUFFIXES FLAGS OPERANDS | NAME=OPCODE[/EXTENSION] ...`; `-`
@@ -52,7 +52,7 @@
 //   A B C D  that register alone: AL to RAX, EBX, CL or ECX, DX or EDX; At is
 //      ST(0), Ao XMM0
 //   b w l q t o  8, 16, 32, 64, 80 and 128 bits
-//   xo y g k e  an XMM, MMX, segment, control or debug register
+//   xo y g k e v  an XMM, MMX, segment, control, debug or bound register
 //   m  memory
 //   1 i s h u S 6  the constant 1, or one of 8 bits, 8 sign-extended bits, 16,
 //      32, 32 sign-extended and 64 bits
@@ -214,6 +214,12 @@
         «bwlq WKML rbwlq,rbwlqm | xadd=0fc0 cmpxchg=0fb0»,
         «- IM m | invlpg=0f01/7 clflush=0fae/7 prefetchnta=0f18/0 prefetcht0=0f18/1 prefetcht1=0f18/2 prefetcht2=0f18/3 prefetch=0f0d/0 prefetchw=0f0d/1 prefetchwt1=0f0d/2 clflushopt=660fae/7 clwb=660fae/6 cldemote=0f1c/0 prefetchit0=0f18/7 prefetchit1=0f18/6»,
         «q NML m | cmpxchg8b=0fc7/1»,
+        // 3DNow! and MPX (i386-opc.tbl:2034, 2134).
+        «- MZ yqm,y | pavgusb=0f0f/bf pf2id=0f0f/1d pf2iw=0f0f/1c pfacc=0f0f/ae pfadd=0f0f/9e pfcmpeq=0f0f/b0 pfcmpge=0f0f/90 pfcmpgt=0f0f/a0 pfmax=0f0f/a4 pfmin=0f0f/94 pfmul=0f0f/b4 pfnacc=0f0f/8a pfpnacc=0f0f/8e pfrcp=0f0f/96 pfrcpit1=0f0f/a6 pfrcpit2=0f0f/b6 pfrsqit1=0f0f/a7 pfrsqrt=0f0f/97 pfsub=0f0f/9a pfsubr=0f0f/aa pi2fd=0f0f/0d pi2fw=0f0f/0c pmulhrw=0f0f/b7 pswapd=0f0f/bb»,
+        «- MI m,v | bndmk=f30f1b bndldx=0f1a»,
+        «- DM mv,v | bndmov=660f1a»,
+        «- MIN rqm,v | bndcl=f30f1a bndcu=f20f1a bndcn=f20f1b»,
+        «- MI v,m | bndstx=0f1b»,
         «lq - - | sysexit=0f35 sysret=0f07»,
         «q M m | fxsave=0fae/0 fxrstor=0fae/1»,
         «- M8 m | fxsave64=0fae/0 fxrstor64=0fae/1»,
@@ -346,7 +352,7 @@
 
 // The bits of الأنواع, letters of an operand.
 عام عرف نوع_معامل_إكس(الأنواع: &نص): طبيعي {
-    ليكن الحروف: نص = «bwlqtorABCDxygkem1ishuS6nj»;
+    ليكن الحروف: نص = «bwlqtorABCDxygkem1ishuS6njv»;
     ليكن الناتج: متغير طبيعي = 0;
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(*الأنواع) مثل طبيعي)) {

@@ -205,6 +205,7 @@
     | سبب_تشخيص.سبب_ربط_إلف_غير_صحيح_كائن -> { أرجع «An ELF input to the linker is not a valid object file»; }
     | سبب_تشخيص.سبب_ربط_إلف_مفقود_دخول_رمز -> { أرجع «The ELF link has no entry-point symbol»; }
     | سبب_تشخيص.سبب_ربط_إلف_مجهول_خارجي_رمز -> { أرجع «The ELF link refers to an external symbol that no input defines»; }
+    | سبب_تشخيص.سبب_ربط_إلف_مكرر_رمز -> { أرجع «Two inputs of the ELF link define the same global symbol»; }
     | سبب_تشخيص.سبب_ربط_إلف_غير_مدعوم_إعادة_توطين -> { أرجع «The ELF linker does not support this relocation type for the target»; }
     | سبب_تشخيص.سبب_ربط_إلف_إعادة_توطين_خارج_من_نطاق -> { أرجع «An ELF relocation value does not fit its field»; }
     | سبب_تشخيص.سبب_ربط_مدخل_قراءة_فشل -> { أرجع «The linker could not read one of its input files»; }
@@ -685,6 +686,7 @@
     | سبب_تشخيص.سبب_سي_عبارة_تجميع -> { أرجع «An `asm` statement is not compiled»; }
     | سبب_تشخيص.سبب_سي_تعليمة_تجميع -> { أرجع «An instruction of an `asm` statement is not one the assembler knows»; }
     | سبب_تشخيص.سبب_سي_تجميع_خارج_دالة -> { أرجع «`asm` outside functions is compiled where it defines whole functions; this part does not»; }
+    | سبب_تشخيص.سبب_سي_دالة_عارية -> { أرجع «A function with the attribute `naked` is compiled when its body is `asm` statements alone, whose operands are constants, and it takes no variable arguments»; }
     | سبب_تشخيص.سبب_سي_سجلات_تجميع -> { أرجع «The operands of an `asm` statement need more registers than there are, or one that is not available»; }
     | سبب_تشخيص.سبب_سي_نوع_معامل_تجميع -> { أرجع «A value of this type does not fit the register its `asm` constraint asks for»; }
     | سبب_تشخيص.سبب_سي_قيد_تجميع -> { أرجع «The constraint of an `asm` operand is not valid for this target»; }

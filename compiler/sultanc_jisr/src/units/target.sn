@@ -102,6 +102,17 @@
 
 // The processor C is compiled for on x86 without `-march=`: Zig's baseline
 // (lib/std/Target.zig, Cpu.Model.baseline at 0.15.1).
+// Whether functions may have the attribute `naked`: on x86 (GCC 13.3
+// config/i386/i386-options.cc:3960), and on ARM64 where the assembly is
+// Clang's, for the attribute table of config/aarch64/aarch64.cc:2797 lacks it
+// and GCC ignores it there.
+عام عرف دوال_عارية_جسر(النموذج: &نموذج_سي_جسر): منطقي {
+    طابق (*النموذج).هوية_المعمارية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> { أرجع صواب; }
+    | هوية_معمارية.ذراع_أربعة_وستون -> { أرجع (*النموذج).داروين || (*النموذج).ويندوز; }
+    | _ -> { أرجع خطأ; };
+}
+
 عرف معالج_إكس86_افتراضي(أربعة_وستون: منطقي, داروين: منطقي): نص {
     إذا (!أربعة_وستون) { أرجع «i686»; };
     إذا (داروين) { أرجع «core2»; };

@@ -65,6 +65,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | دالة سي `main`، والمنشئات والهادمات، ودوال اختيار `ifunc` | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | النداءات التي لا يكتب السلطان توقيعها، ومداخل سي لدوالها | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` خارج الدوال | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| الملفات التي يسميها نص `asm` (`.include` و`.incbin`) | `compiler/sultanc_jisr/src/translate/assembly_files.sn` |
 | ما يسميه نص `asm` من دوال وكائنات ولافتات | `compiler/sultanc_jisr/src/translate/assembly_symbols.sn` |
 | أقسام الكائنات والدوال | `compiler/sultanc_jisr/src/parser/sections.sn` و`compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | الوحدة السلطانية: السجلات، والأنواع المعتمة، والأسماء البديلة، والتصريحات الخارجية، والثوابت، والتصريحات المتروكة | `compiler/sultanc_jisr/src/translate/emit.sn` |
@@ -249,7 +250,8 @@ CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيار
 
 **عبارات `asm`.** يجمعها المترجم بنفسه على x86-64 وAArch64. يحلل `body.sn` صورة GNU: المخرجات والمدخلات وما يتغير من
 السجلات، والمعاملات المسماة والمربوطة، والثوابت، ومخرجات الشروط (`=@ccz`)، ومعدلات المعاملات، والمتغيرات المصرح بها في سجل
-(`register long x asm("x8")`). ويختار `inline_assembly.sn` لكل قيد سجلا أو ذاكرة أو ثابتا. ويكتب `lower.sn` العبارة نداء
+(`register long x asm("x8")`). ويختار `inline_assembly.sn` لكل قيد سجلا أو ذاكرة أو ثابتا. والدالة ذات السمة `naked`
+عبارات `asm` فيها وحدها، بلا مدخل ولا مخرج من المترجم: على x86-64، وعلى AArch64 لأنظمة آبل وويندوز؛ والسمة خطأ في غيرها. ويكتب `lower.sn` العبارة نداء
 لدالة خارجية اسم ربطها هو العبارة:
 
 ```text
@@ -291,6 +293,18 @@ AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فال
 الصفحة والبتات الدنيا (`:pg_hi21_nc:`)، وأنصاف العنوان لـ`movz` و`movn` و`movk` (من `:abs_g0:` إلى `:abs_g3:` ومن
 `:prel_g0:` إلى `:prel_g3:`)، وجدول الإزاحات العام (`:got:` و`:got_lo12:` و`:gotpage_lo15:`)، ومعاملات محلي الخيط
 (`:tprel_*:` و`:dtprel_*:` و`:gottprel*:` و`:tlsgd*:` و`:tlsldm*:` و`:tlsdesc*:`)، ومعها `.tlsdesccall`.
+
+وتصنع الرموز بلا لافتة: `.comm` و`.lcomm`، وعلى ELF `.tls_common`؛ و`.set` وأمثالها، ولو لرمز لا يعرفه النص؛ و`.struct`
+و`.offset` لإزاحات البنية؛ و`.weakref`، وهو اسم لرمز آخر يبقى ضعيفا ما لم يطلبه غيره؛ وعلى ELF `.symver` لإصدارات الرمز.
+وللاسم أن يكون بين علامتي تنصيص، وفيه أي بايت. ويطلب `.reloc` (على ELF) إزاحة باسمها، ويكتب `.stabs` وأمثاله سجلات تنقيح
+على ELF وويندوز. ويأخذ `.uleb128` و`.sleb128` و`.org` مسافات لا تعرف إلا بعد أن يوضع كل شيء.
+
+ويأخذ `.section` على ELF المجموعات (`"G"`، ومعها `comdat`)، و`unique,N`، وقسما يرتب معه (`"o"`)، و`"d"`، وأعدادا لصفاته
+ونوعه؛ ويضع `.attach_to_group` القسم في مجموعة. ويجعل `.linkonce` على ويندوز القسم مما يبقي الرابط منه نسخة واحدة. ويقرأ
+`.include` عبارات ملف و`.incbin` بايتاته؛ ويبحث عن الاسم كما كتب، ثم في مجلدات التضمين للمكتبة (`#pragma jisr include`).
+
+وعلى x86-64 يصنع `.insn` التعليمة من أجزائها، وتمنع `.bundle_align_mode` و`.bundle_lock` و`.bundle_unlock` التعليمات من عبور
+الحد، وتفحص أسماء `.arch`. وعلى AArch64 يسمي `NAME .req REGISTER` سجلا.
 
 واللافتة في جدول رموز الكائن، محلية كانت أو عامة، إلا ما بدأ اسمه بـ`.L`، أو بـ`L` على أنظمة آبل؛ ولعبارتين، أو لنسختين
 من عبارة، أن تكون في كل منهما لافتة محلية بالاسم نفسه. وما تبدؤه لافتة من الجدول على أنظمة آبل قد ينقل وحده، فالمسافة بين
@@ -524,11 +538,15 @@ r := خ_7_عنوان((bn as u64), b);
 - معالجة الاستثناءات البنيوية (`__try` و`__except` و`__finally`)؛ والدوال المتداخلة والمصفوفات متغيرة الطول داخل البنية
   (من GCC وحده، ويرفضهما Clang)؛ و`_Decimal32` وأمثاله؛ و`__builtin_apply` و`__builtin_va_arg_pack`.
 - `scalar_storage_order` بترتيب البايتات الآخر؛ وكائنات `_Atomic` الأكبر من 8 بايتات وسجلات `_Atomic`.
-- في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، و`.symver`، والعبارة ذات النص على هدف غير
-  x86-64 وAArch64. وعلى x86-64 كذلك تعليمات MPX و3DNow!، وما جاء من APX بعد binutils 2.42 (`{nf}` و`ccmp` و`ctest`
-  و`cfcmov`)؛ وعلى AArch64 `:got:` و`:abs_g0:` و`name@GOTPAGE` وصيغ المحلي للخيط.
-- في أقسام `asm`: المجموعات (`comdat` و`G`)، و`unique`، وترتيب الربط (`o`)، و`ifunc` و`common` و`gnu_unique` في `.type`،
-  و`.previous` و`.subsection` على ويندوز، والعنوان من بايت على AArch64 في غير أنظمة آبل، وربط العناوين من بايت وبايتين عليها.
+- في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، والعبارة ذات النص على هدف غير
+  x86-64 وAArch64. وعلى x86-64 كذلك `.code16` و`.code32` و`.arch .nonop`، وما جاء من APX بعد binutils 2.42 (`{nf}` و`ccmp` و`ctest`
+  و`cfcmov`)؛ وتقبل التعليمة التي ليست في معالج `.arch`. وعلى AArch64 `name@GOTPAGE` وصيغ محلي الخيط لأنظمة آبل.
+- الحزم التي لم تنته بنهاية النص (وتنهيها `.bundle_align_mode 0`)، ومحاذاة الحزمة فوق 4096 بايتا.
+- `.linkonce` في `.text` أو `.data` أو `.bss` أو قسم الدالة. وحجم الدالة من سي في الرمز الذي يعطيها إياه `.symver`. وما تقوله `.arch`
+  و`.cpu` و`.arch_extension` و`.req` يصح في نصه وحده لا في بقية الملف. واسم الملف الذي يأتي به معامل ماكرو في `.include` أو
+  `.incbin` يبحث عنه كما كتب وحده.
+- في أقسام `asm`: `.previous` و`.subsection` على ويندوز، والعنوان من بايت على AArch64 في غير أنظمة آبل، وربط العناوين من بايت وبايتين عليها.
+  ويبقي رابط السلطان كل نسخ مجموعة `comdat` وقسم `.linkonce`.
   و`.previous` في نص لم يغير القسم قبلها. والنص الذي فيه `.pushsection` وتقع
   `.popsection` لها في عبارة أخرى. والقسم الواحد بصفات مختلفة في ملفي `.c`. والكائن الذي يعرفه ملف `.c` مستورد آخر، باسمه في
   النص.
@@ -576,7 +594,7 @@ r := خ_7_عنوان((bn as u64), b);
 ووسومها وشروطها على x86-64 وAArch64. `tests/{en,ar}/compiler/c_import_sse_control`: سجل التحكم في SSE.
 `c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_sections`: أقسام عبارات `asm`
 ولافتاتها وعناوينها. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
-كثيرة تقارن بايتاتها. `c_import_asm_scalable` و`c_import_asm_apx`: مثله من SVE وSME، ومن APX. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
+كثيرة تقارن بايتاتها. `c_import_asm_directives`: الرموز بلا لافتة والأطوال والملفات والمجموعات والحزم و`naked`. `c_import_asm_scalable` و`c_import_asm_apx`: مثله من SVE وSME، ومن APX. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
 والسجلات العريضة وسجلات الأقنعة، وقيم حدية لترويسات المعالج. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.

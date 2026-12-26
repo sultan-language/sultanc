@@ -13,12 +13,25 @@
 // What the text of an `asm` statement says a section is, in the numbers of the
 // object format: ELF's sh_type, sh_flags and sh_entsize, COFF's
 // characteristics (الأعلام), Mach-O's type and attributes together (الأعلام).
-// مصرحة is false for a definition of C, whose name tells them.
+// مصرحة is false for a definition of C, whose name tells them. The rest is
+// ELF's: sh_link and one when a directive gives its number, 0 when none does;
+// whether the linker keeps one section of the name only (`comdat`), and
+// whether no directive says the type or the flags.
 @@اشتق(نسخ، استنساخ)
-عام بنية صفات_قسم_مسير { مصرحة: منطقي, النوع: طبيعي, الأعلام: طبيعي, حجم_المدخل: طبيعي }
+عام بنية صفات_قسم_مسير {
+    مصرحة: منطقي, النوع: طبيعي, الأعلام: طبيعي, حجم_المدخل: طبيعي, الرابط: طبيعي, جامعة: منطقي, بلا_نوع: منطقي, بلا_أعلام: منطقي
+}
+
+عام عرف صفات_قسم_من(النوع: طبيعي, الأعلام: طبيعي, حجم_المدخل: طبيعي): صفات_قسم_مسير {
+    ليكن الناتج: صفات_قسم_مسير = {
+        مصرحة: صواب, النوع: النوع, الأعلام: الأعلام, حجم_المدخل: حجم_المدخل, الرابط: 0, جامعة: خطأ, بلا_نوع: خطأ, بلا_أعلام: خطأ
+    };
+    أرجع الناتج;
+}
 
 عام عرف بلا_صفات_قسم(): صفات_قسم_مسير {
-    ليكن الناتج: صفات_قسم_مسير = { مصرحة: خطأ, النوع: 0, الأعلام: 0, حجم_المدخل: 0 };
+    ليكن الناتج: متغير صفات_قسم_مسير = صفات_قسم_من(0, 0, 0);
+    الناتج.مصرحة := خطأ;
     أرجع الناتج;
 }
 

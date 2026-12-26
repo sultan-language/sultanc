@@ -113,6 +113,11 @@
     // ARM64: what `:OPERATOR:NAME` asks for, by the number of its relocation
     // in ELF (sultanc_codegen_native/src/arm64/relocation_operators.sn).
     بمعامل_ذراع بنوع طبيعي,
+    // What `.reloc` asks for, by its number in ELF: the bytes there are not its
+    // own (gas/read.c:4228, s_reloc).
+    برقمها_كائن بنوع طبيعي,
+    // The same, so many bytes after the start of the section of its place.
+    برقمها_من_القسم_كائن بنوع (طبيعي, طبيعي),
     // ARM64: the distance in B.cond, CBZ and CBNZ, in TBZ and TBNZ, in LDR of
     // a literal, and in ADR.
     فرع_مشروط_ذراع_تسعة_عشر_بت,
@@ -153,6 +158,8 @@
     | نوع_إزاحة_رمزية_كائن.مطروح_ستة_عشر_بت -> { أرجع 2; }
     | نوع_إزاحة_رمزية_كائن.مطروح_ثمانية_بت -> { أرجع 1; }
     | نوع_إزاحة_رمزية_كائن.موضع_وسم_تجميع -> { أرجع 0; }
+    | نوع_إزاحة_رمزية_كائن.برقمها_كائن(_) -> { أرجع 0; }
+    | نوع_إزاحة_رمزية_كائن.برقمها_من_القسم_كائن(_, _) -> { أرجع 0; }
     | نوع_إزاحة_رمزية_كائن.عن_جدول_إكس(العرض) -> { أرجع العرض; }
     | نوع_إزاحة_رمزية_كائن.بمعامل_ذراع(الرقم) -> {
         // R_AARCH64_TLSDESC_LDR, _ADD and _CALL mark an instruction.
@@ -203,6 +210,7 @@
 }
 
 // التخزين العام يظل مرتبطا مباشرة بهوية MSIR؛ object يملك فقط الصورة المادية.
+@@اشتق(نسخ، استنساخ)
 عام بنية طلب_إزاحة_بيانات_كائن {
     الموضع: طبيعي,
     الرمز: مرجع_رمز_كائن,
@@ -253,13 +261,17 @@
     الهدف: هدف_تجميع_كائن,
     المطروح: اختياري طبيعي,
     الإضافة: عدد,
+    // Of a data directive, not of an instruction.
+    بيان: منطقي,
     العبارة: طبيعي
 }
 
 // A part of the bytes that waits for its place in the section
 // (sultanc_codegen_native/src/inline_assembly_text.sn, قطعة_تجميع). الصنف: 0 padding, 1
-// a jump, 2 a distance, 3 a difference. عرض_النمط 0: filled with instructions
-// that do nothing.
+// a jump, 2 a distance, 3 a difference, 4 the zero before the first `.ident`,
+// 5 what `.org` skips, 6 a difference of any number of bytes; of the last two
+// الهدف and الحقل are numbers of labels. عرض_النمط 0: filled with instructions
+// that do nothing. 4 has its content in الإضافة, 7 is how far label الهدف is in its section.
 @@اشتق(نسخ، استنساخ)
 عام بنية جزء_تجميع_كائن {
     الصنف: ط8, البداية: طبيعي, النهاية: طبيعي, المحاذاة: طبيعي, الأقصى: طبيعي, النمط: ط32, عرض_النمط: طبيعي,
@@ -282,24 +294,59 @@
     العبارة: طبيعي
 }
 
-// A label: in the code of الدالة (القطعة 0), or in piece القطعة - 1.
+// What a symbol that a directive defines is, with the number الإضافة of
+// وسم_تجميع_كائن: as far after a label, a symbol of C or one by its name; that
+// number, alone or with the distance of the first label from the second; or a
+// common symbol of so many bytes.
 @@اشتق(استنساخ)
-عام بنية وسم_تجميع_كائن { الاسم: متجه ط8, العبارة: طبيعي, القطعة: طبيعي, الدالة: معرف_دالة_منتقاة, الموضع: طبيعي }
+عام تعداد أصل_وسم_كائن {
+    مكانه,
+    وسم بنوع طبيعي,
+    رمز بنوع مرجع_رمز_كائن,
+    اسم بنوع متجه ط8,
+    مطلق,
+    فرق بنوع (طبيعي, طبيعي),
+    مشترك,
+}
+
+// A label: in the code of الدالة (القطعة 0), or in piece القطعة - 1; or what الأصل
+// says. المحاذاة: of a common symbol, in bytes; متبدل: a later directive can
+// take the name (`.set`).
+@@اشتق(استنساخ)
+عام بنية وسم_تجميع_كائن {
+    الاسم: متجه ط8, العبارة: طبيعي, القطعة: طبيعي, الدالة: معرف_دالة_منتقاة, الموضع: طبيعي,
+    الأصل: أصل_وسم_كائن, الإضافة: ط64, المحاذاة: طبيعي, متبدل: منطقي
+}
+
+// `.symver` (إصدار) of the symbol الاسم, with العلامات `@` in its version's name, and
+// what becomes of الاسم: 1 it goes, 2 it is hidden, 3 it is local. Else `.weakref`:
+// الاسم is weak unless a statement names it itself.
+@@اشتق(استنساخ)
+عام بنية تعريف_تجميع_كائن { الاسم: متجه ط8, العبارة: طبيعي, إصدار: منطقي, الكامل: متجه ط8, العلامات: طبيعي, المصير: طبيعي }
 
 // What directives say of the symbol الاسم: the binding (0 local, 1 global, 2
 // weak; 3: nothing), the visibility and the type in ELF's numbers (0xFF: no
-// type), and its size.
+// type), its size, and whether the linker keeps it though nothing uses it
+// (`.no_dead_strip`).
 @@اشتق(استنساخ)
 عام بنية صفة_تجميع_كائن {
-    الاسم: متجه ط8, العبارة: طبيعي, الارتباط: ط8, الرؤية: ط8, النوع: ط8, الحجم: طبيعي
+    الاسم: متجه ط8, العبارة: طبيعي, الارتباط: ط8, الرؤية: ط8, النوع: ط8, الحجم: طبيعي, محفوظ: منطقي
 }
 
 // A symbol that a statement defines, or says something of: its number in the
-// external names, where it is, and what صفة_تجميع_كائن says.
+// external names, where it is, and what صفة_تجميع_كائن says. المكان: 0 الإزاحة bytes
+// after المرجع, 1 the number الإزاحة, 2 common with that alignment. نسخة: another
+// name of المرجع, of its size when it has none.
 @@اشتق(نسخ، استنساخ)
 عام بنية رمز_تجميع_كائن {
-    الخارجي: طبيعي, معرف: منطقي, المرجع: مرجع_رمز_كائن, الإزاحة: طبيعي, الارتباط: ط8, الرؤية: ط8, النوع: ط8, الحجم: طبيعي
+    الخارجي: طبيعي, معرف: منطقي, المرجع: مرجع_رمز_كائن, الإزاحة: طبيعي, الارتباط: ط8, الرؤية: ط8, النوع: ط8, الحجم: طبيعي,
+    المكان: ط8, نسخة: منطقي, محفوظ: منطقي
 }
+
+// The section of ELF that the section القسم goes with, by what stands in it
+// (SHF_LINK_ORDER).
+@@اشتق(نسخ، استنساخ)
+عام بنية رابط_تجميع_كائن { القسم: معرف_عام_مسير, الهدف: مرجع_رمز_كائن }
 
 عام بنية سجل_تجميع_كائن {
     القطع: متجه قطعة_تجميع_كائن,
@@ -310,6 +357,8 @@
     الصفات: متجه صفة_تجميع_كائن,
     العبارات: متجه عبارة_تجميع_كائن,
     الرموز: متجه رمز_تجميع_كائن,
+    الروابط: متجه رابط_تجميع_كائن,
+    التعريفات: متجه تعريف_تجميع_كائن,
     // The first of the external names that only the statements give: nothing
     // is known of what such a symbol is but what they say.
     أول_اسم: طبيعي,
@@ -347,7 +396,7 @@
 
 عام عرف سجل_تجميع_كائن_فارغ(): سجل_تجميع_كائن {
     ليكن الناتج: سجل_تجميع_كائن = {
-        القطع: [], الأوسمة: [], المراجع: [], الصفات: [], العبارات: [], الرموز: [], أول_اسم: أول_معرف_تجميع(), أول_عام: 0, عدد_العوام: 0
+        القطع: [], الأوسمة: [], المراجع: [], الصفات: [], العبارات: [], الرموز: [], الروابط: [], التعريفات: [], أول_اسم: أول_معرف_تجميع(), أول_عام: 0, عدد_العوام: 0
     };
     أرجع الناتج;
 }

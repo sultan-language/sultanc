@@ -38,6 +38,8 @@
     // What the text of an `asm` statement asks for: the number of the
     // relocation and the bytes of its field.
     بعرضه بنوع (طبيعي, طبيعي),
+    // By its number and its place in the section of the request.
+    من_القسم بنوع (طبيعي, طبيعي),
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -86,6 +88,8 @@
     // no symbol names one, and what refers to one refers to its section.
     أول_عام_تجميع: طبيعي,
     عدد_عوام_التجميع: طبيعي,
+    // What the sections of them with SHF_LINK_ORDER go with.
+    روابط_التجميع: متجه رابط_تجميع_كائن,
     الإزاحات: متجه إزاحة_إلف,
     دخول_العملية: اختياري موضع_دخول_عملية_إلف,
     منشئ_الوحدة: اختياري معرف_دالة_منتقاة,

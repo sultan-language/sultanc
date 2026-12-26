@@ -116,5 +116,7 @@
     إذا (!تحقق_سبب(سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_منشئ_غير_ثابتة(), «A module-level value built by a constructor is immutable, and its arguments are numbers, booleans, characters, text or such constructors», «القيمة على مستوى الوحدة التي يبنيها منشئ غير قابلة للتغيير، وحججها أعداد أو قيم منطقية أو محارف أو نصوص أو منشئات مثلها»)) { أرجع 49; };
     // comptime.module-value-not-constant, compiler/sultanc_msir_build/src/diagnostics.sn
     إذا (!تحقق_سبب(سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_غير_ثابتة(), «A module-level value is computed while compiling, so it is initialized only from literals and other constant values, without a cycle», «تُحسب القيمة على مستوى الوحدة أثناء الترجمة، فلا تُهيَّأ إلا بحرفيات وقيم ثابتة أخرى، دون دوران»)) { أرجع 49; };
+    // link.elf.duplicate-symbol, compiler/sultanc_link/src/diagnostic_translation.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_ربط_إلف_مكرر_رمز(), «Two inputs of the ELF link define the same global symbol», «يعرّف مدخلان في ربط ELF الرمز العام نفسه»)) { أرجع 50; };
     أرجع 0;
 }

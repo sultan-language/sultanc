@@ -66,6 +66,7 @@ backends and the interpreter) sees no C.
 | The C `main`, constructors, destructors and `ifunc` resolvers | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | Calls whose signature SultanC cannot spell, and the C entries of such functions | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` outside functions | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| The files the text of an `asm` names (`.include`, `.incbin`) | `compiler/sultanc_jisr/src/translate/assembly_files.sn` |
 | The functions, objects and labels the text of an `asm` names | `compiler/sultanc_jisr/src/translate/assembly_symbols.sn` |
 | Sections of objects and functions | `compiler/sultanc_jisr/src/parser/sections.sn`, `compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/sultanc_jisr/src/translate/emit.sn` |
@@ -270,7 +271,9 @@ written, once, in program order.
 **`asm` statements.** The compiler assembles them itself, on x86-64 and AArch64. `body.sn` parses the GNU form: outputs,
 inputs, clobbers, named and tied operands, constants, condition outputs (`=@ccz`), operand modifiers, and variables
 declared in a register (`register long x asm("x8")`). `inline_assembly.sn` chooses a register, memory or a constant for
-each constraint. `lower.sn` writes the statement as a call of an external function whose link name is the statement:
+each constraint. A function with the attribute `naked` is its `asm` statements alone, without an entry or an exit of the
+compiler's: on x86-64, and on AArch64 for Apple systems and Windows; elsewhere the attribute is an error.
+`lower.sn` writes the statement as a call of an external function whose link name is the statement:
 
 ```text
 *asm|FILE:LINE|CONSTRAINTS|TEXT
@@ -317,6 +320,20 @@ AArch64 in ELF has every operator of the GNU assembler's 64-bit table (`arm64/re
 the low bits (`:pg_hi21_nc:`), halves of an address for `movz`, `movn` and `movk` (`:abs_g0:` to `:abs_g3:`,
 `:prel_g0:` to `:prel_g3:`), the global offset table (`:got:`, `:got_lo12:`, `:gotpage_lo15:`), and the thread-local
 ones (`:tprel_*:`, `:dtprel_*:`, `:gottprel*:`, `:tlsgd*:`, `:tlsldm*:`, `:tlsdesc*:`), with `.tlsdesccall`.
+
+Symbols can be made without a label: `.comm`, `.lcomm` and on ELF `.tls_common`; `.set` and its like, also of a symbol the
+text does not define; `.struct` and `.offset` for the offsets of a structure; `.weakref`, a name for another symbol that
+stays weak while nothing else asks for it; and on ELF `.symver`, for versions of a symbol. A name may stand in quotes, with
+any byte in it. `.reloc` (ELF) asks for a relocation by name, and `.stabs` and its like write debug records on ELF and
+Windows. `.uleb128`, `.sleb128` and `.org` take distances that are known only when everything is placed.
+
+On ELF, `.section` takes groups (`"G"`, with `comdat`), `unique,N`, a section it is ordered with (`"o"`), `"d"`, and
+numbers for its flags and its type; `.attach_to_group` puts the section into a group. On Windows `.linkonce` makes a
+section one the linker keeps once. `.include` reads the statements of a file and `.incbin` its bytes; the name is looked
+for as it is written, then in the include folders of the library (`#pragma jisr include`).
+
+On x86-64, `.insn` makes an instruction from its parts, `.bundle_align_mode`, `.bundle_lock` and `.bundle_unlock` keep
+instructions from crossing a boundary, and `.arch` names are checked. On AArch64 `NAME .req REGISTER` names a register.
 
 A label is in the symbol table of the object, a local one too, unless its name begins with `.L`, or with `L` on Apple
 systems; two statements, or two copies of one, may each have a local label of one name. On Apple systems what a label of
@@ -588,12 +605,16 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - Structured exception handling (`__try`, `__except`, `__finally`); nested functions and arrays of variable length inside
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
-- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, `.symver`, and a statement
-  with text on a target other than x86-64 and AArch64. On x86-64 also the MPX and 3DNow! instructions, those
-  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`); on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the thread-local forms.
-- In the sections of `asm`: groups (`comdat`, `G`), `unique`, link order (`o`), `ifunc`, `common` and `gnu_unique` in
-  `.type`, `.previous` and `.subsection` on Windows, an address of one byte on AArch64 outside Apple systems, and linking
-  addresses of 1 and 2 bytes on them. `.previous` in a text that changed no section before it. A text with
+- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, and a statement
+  with text on a target other than x86-64 and AArch64. On x86-64 also `.code16` and `.code32`, `.arch .nonop`, and those instructions
+  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`); an instruction the processor of `.arch` does not have is taken.
+  On AArch64 `name@GOTPAGE` and the thread-local forms of Apple systems.
+- Bundles still on at the end of a text (`.bundle_align_mode 0` ends them), and an alignment of a bundle above 4096 bytes.
+- `.linkonce` in `.text`, `.data`, `.bss` or the section of the function. The size of a C function in the symbol `.symver` gives it.
+  What `.arch`, `.cpu`, `.arch_extension` and `.req` say holds for one text, not for the rest of the file. A file name in
+  `.include` or `.incbin` that an argument of a macro gives is looked for as it is written alone.
+- In the sections of `asm`: `.previous` and `.subsection` on Windows, an address of one byte on AArch64 outside Apple systems, and linking
+  addresses of 1 and 2 bytes on them. The linker of SultanC keeps every copy of a `comdat` group and of a `.linkonce` section. `.previous` in a text that changed no section before it. A text with
   `.pushsection` whose `.popsection` is in another statement. One section with different attributes in two `.c` files. An
   object another imported `.c` file defines, by its name in the text.
 
@@ -648,7 +669,8 @@ through function pointers, unions, bit-fields, packed and aligned records includ
 AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of SSE.
 `c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_sections`: the
 sections, labels and addresses of `asm` statements. `c_import_asm_forms`: instructions
-and directives of many kinds, their bytes compared. `c_import_asm_scalable` and `c_import_asm_apx`: the same of SVE and
+and directives of many kinds, their bytes compared. `c_import_asm_directives`: symbols without a label, lengths, files,
+groups, bundles and `naked`. `c_import_asm_scalable` and `c_import_asm_apx`: the same of SVE and
 SME, and of APX. `c_import_wide_vectors`: vectors wider than 16 bytes, target
 attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
 `c_import_vectors`,
