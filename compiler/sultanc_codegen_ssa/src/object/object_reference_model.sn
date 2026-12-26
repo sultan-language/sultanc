@@ -104,6 +104,12 @@
     نسبي_ستة_عشر_بت,
     نسبي_ثمانية_بت,
     نداء_نسبي_اثنان_وثلاثون_بت,
+    // x86-64: what `NAME@OPERATOR` asks for, by the number of its relocation
+    // in ELF (sultanc_codegen_native/src/x86_64/relocation_operators.sn).
+    بمعامل_إكس بنوع طبيعي,
+    // x86-64: the distance from the global offset table, R_X86_64_GOTOFF64,
+    // in a field of that many bytes.
+    عن_جدول_إكس بنوع طبيعي,
     // ARM64: the distance in B.cond, CBZ and CBNZ, in TBZ and TBNZ, in LDR of
     // a literal, and in ADR.
     فرع_مشروط_ذراع_تسعة_عشر_بت,
@@ -127,6 +133,14 @@
     | نوع_إزاحة_رمزية_كائن.مطلق_ثمانية_بت -> { أرجع 1; }
     | نوع_إزاحة_رمزية_كائن.نسبي_ثمانية_بت -> { أرجع 1; }
     | نوع_إزاحة_رمزية_كائن.موضع_وسم_تجميع -> { أرجع 0; }
+    | نوع_إزاحة_رمزية_كائن.عن_جدول_إكس(العرض) -> { أرجع العرض; }
+    | نوع_إزاحة_رمزية_كائن.بمعامل_إكس(الرقم) -> {
+        // R_X86_64_TPOFF64, _DTPOFF64, _GOTOFF64, _GOT64 to _PLTOFF64 and
+        // _SIZE64; _TLSDESC_CALL marks an instruction.
+        إذا (الرقم == 17 || الرقم == 18 || الرقم == 25 || (الرقم >= 27 && الرقم <= 31) || الرقم == 33) { أرجع 8; };
+        إذا (الرقم == 35) { أرجع 0; };
+        أرجع 4;
+    }
     | _ -> { أرجع 4; };
 }
 
