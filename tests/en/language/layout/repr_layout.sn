@@ -16,6 +16,8 @@ struct wire { tag: u8, length: u32, flags: u16 }
 struct wire2 { tag: u8, length: u32, flags: u16 }
 @@repr(align(16))
 struct line16 { byte: u8 }
+@@repr(complex)
+struct complex32 { re: f32, im: f32 }
 @@repr(transparent)
 struct meters { value: u64 }
 @@repr(u8)
@@ -65,5 +67,8 @@ def main(): int {
     match lv with | level.high -> { } | _ -> { return 25; };
     if (size_of(&sc) != 4 || align_of(&sc) != 4) { return 26; };
     match sc with | seconds.count(n) -> { if (n != 65) { return 27; }; };
+    // complex keeps the layout: it only names how C passes the struct.
+    let z: complex32 = { re: 1.5, im: 2.5 };
+    if (size_of(&z) != 8 || align_of(&z) != 4 || z.re + z.im != 4.0) { return 28; };
     return 0;
 }

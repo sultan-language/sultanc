@@ -27,7 +27,8 @@
 //   and a larger one is passed by address of a caller-made copy.
 // - Results use the same rules with two registers of each class; a larger
 //   structure returns through memory whose address the caller passes in a0.
-// Unsupported: variadic calls (none declared).
+// The arguments of a C variadic call are given their registers by Jisr, which
+// declares the function with them (sultanc_jisr, translate/value_passing.sn).
 
 عام بنية معاملات_واجهة_رايسك_في {
     // XLEN/GRLEN and FLEN/FRLEN in bytes.

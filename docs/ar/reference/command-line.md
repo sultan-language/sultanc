@@ -289,7 +289,7 @@ sultanc --target=wasm32-wasi examples/ar/basics/hello.sn -o hello.wasm
 يعرض `sultanc targets` كل هدف مسجل مع معماريته ونظام تشغيله وصيغة ملف الكائن ومستوى دعمه. وللمترجم برامج ربط (linkers)
 خاصة به لصيغ ELF وMach-O وCOFF وWebAssembly. أما برنامج ELF الذي يربط مكتبة سي على معمارية غير x86_64 وaarch64 فيربط
 بـ`ld.lld` (وعلى SPARC V9 بـ`sparc64-linux-gnu-ld`)، ويمكنك تحديد رابط آخر بدلا منه عبر متغير البيئة `SULTANC_LINKER`.
-والملفات التنفيذية على Linux وFreeBSD التي لا تربط مكتبة سي ساكنة (static). وتبيّن صفحة [الأهداف](targets.md) ما يدعمه كل هدف حاليًا.
+والملفات التنفيذية على Linux وFreeBSD التي لا تربط مكتبة سي ساكنة (static). وتبين صفحة [الأهداف](targets.md) ما يدعمه كل هدف حاليا.
 
 ## خلفية LLVM
 

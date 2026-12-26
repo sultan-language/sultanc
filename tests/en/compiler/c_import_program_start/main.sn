@@ -1,0 +1,16 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// Counterpart: tests/ar/compiler/c_import_program_start/main.sn (no pair directive: the
+// interpreter runs one OS thread and stops at a spawn).
+// A program linked with the C library starts through it: constructors get the arguments, the
+// functions kept outside its shared part are there, and `main` may end before another thread.
+// Every C function returns 0, or the line that failed.
+import "start.c";
+
+def main(): int {
+    if (program_begins() != 0) { return 1; };
+    if (program_parts() != 0) { return 2; };
+    leave_main();
+    return 4;
+}

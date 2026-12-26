@@ -17,7 +17,10 @@
 //     of a union overlapping, go in v registers; any other record of 16 bytes
 //     or less in x registers, from an even one when a member needs 16-byte
 //     alignment;
-//   * Windows x86-64: by size alone.
+//   * Windows x86-64: by size alone;
+//   * the other processors: by the types of the members (RISC-V, LoongArch) or
+//     by the floats and the words they leave (MIPS64, SPARC V9, s390x,
+//     PowerPC64, 32-bit ARM), each cited where it is decided below.
 استورد المكتبة.نصوص.تحويل;
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_target.layout.alignment;

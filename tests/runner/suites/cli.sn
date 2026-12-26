@@ -506,43 +506,18 @@
             سجل_فشل(الملخص, &اسم_ملف, &سبب);
         };
 
-        // aarch64-linux-gnu from an x86_64 Linux host without that libc.
+        // Android's C library is in none of the shipped parts (the ones there
+        // are for Linux, FreeBSD and macOS): the link goes on without it.
         ليكن أجزاء_ليبسي: متجه نص = [«تحذير مكتبة سي مفقودة (», انسخ_نص_اختبار(&اللغة), «)»];
         ليكن اسم_ليبسي: نص = اجمع_نصوص(&أجزاء_ليبسي);
-        إذا (بلا_مكتبة_سي_لآرم()) {
-            ليكن و_ليبسي: متجه نص = [
-                «--lang», انسخ_نص_اختبار(&اللغة), «tests/en/compiler/c_import_units/main.sn»,
-                «--target», «aarch64-linux-gnu», «-o», «build/tests-sultanc/c-libc-missing»
-            ];
-            ليكن علامة_ليبسي: نص = «SULTANC-LINK-LIBC-NOT-FOUND»;
-            تحقق_أمر(الملخص, &اسم_ليبسي, &و_ليبسي, 0, &علامة_ليبسي, صواب);
-        } وإلا {
-            ليكن سبب: نص = «يحتاج مضيف x86_64-linux بلا مكتبة سي لـ aarch64»;
-            سجل_تجاوز(الملخص, &اسم_ليبسي, &سبب);
-        };
+        ليكن و_ليبسي: متجه نص = [
+            «--lang», انسخ_نص_اختبار(&اللغة), «tests/en/compiler/c_import_units/main.sn»,
+            «--target», «aarch64-android», «-o», «build/tests-sultanc/c-libc-missing»
+        ];
+        ليكن علامة_ليبسي: نص = «SULTANC-LINK-LIBC-NOT-FOUND»;
+        تحقق_أمر(الملخص, &اسم_ليبسي, &و_ليبسي, 0, &علامة_ليبسي, صواب);
         ف := ف + 1;
     }
-}
-
-// An x86_64 Linux host holding no aarch64 libc where the target looks.
-عرف بلا_مكتبة_سي_لآرم(): منطقي {
-    طابق الهدف_المضيف() مع
-    | اختياري.موجود(المضيف) -> {
-        ليكن لينكس: نص = «x86_64-linux»;
-        إذا (!نصان_متساويان_اختبار(&المضيف, &لينكس)) { أرجع خطأ; };
-    }
-    | اختياري.لا_شيء -> { أرجع خطأ; };
-    ليكن المسارات: متجه نص = [
-        «/lib/aarch64-linux-gnu/libc.so», «/usr/lib/aarch64-linux-gnu/libc.so»,
-        «/lib/aarch64-linux-gnu/libc.a», «/usr/lib/aarch64-linux-gnu/libc.a»
-    ];
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول(المسارات) مثل طبيعي)) {
-        ليكن المحتوى: نص = اقرأ_إن_وجد(&المسارات[ف]);
-        إذا ((الطول(المحتوى) مثل طبيعي) > 0) { أرجع خطأ; };
-        ف := ف + 1;
-    }
-    أرجع صواب;
 }
 
 // examples/{en,ar}/ffi/extern_call.sn: a plain extern links only the

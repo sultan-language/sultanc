@@ -49,7 +49,7 @@
 |---|---|---|---|---|
 | `x86_64-linux` | x86_64 | الأصلية، LLVM | رابط ELF مدمج | أصلي |
 | `aarch64-linux-gnu` | aarch64 | LLVM | رابط ELF مدمج | qemu |
-| `riscv64-linux-gnu` | riscv64 | LLVM | رابط ELF مدمج | qemu: 12 مثالًا مطابقًا لـx86_64 |
+| `riscv64-linux-gnu` | riscv64 | LLVM | رابط ELF مدمج | qemu: 12 مثالا مطابقا لـx86_64 |
 | `loongarch64-linux-gnu` | loongarch64 | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
 | `powerpc64le-linux-gnu` | powerpc64le | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |
 | `s390x-linux-gnu` | s390x | LLVM | رابط ELF مدمج | qemu: الأمثلة الاثنا عشر نفسها |

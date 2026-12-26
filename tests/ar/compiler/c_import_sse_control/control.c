@@ -28,5 +28,14 @@ int sse_control(void) {
     CHECK(_mm_getcsr() == before);
     volatile float kept = tiny * 0.5f;
     CHECK(kept != 0);
+
+    /* The others the headers only declare. */
+    int word = 5;
+    _mm_clflush(&word);
+    _mm_sfence();
+    _mm_lfence();
+    _mm_mfence();
+    _mm_pause();
+    CHECK(word == 5);
     return 0;
 }

@@ -18,7 +18,9 @@
 //   copy (GCC 13.3, config/s390/s390.cc:12537, s390_pass_by_reference).
 // - Every structure result returns through memory whose address the caller
 //   passes in r2.
-// Unsupported: variadic calls (none declared) and vector types (none).
+// The arguments of a C variadic call are given their registers by Jisr, which
+// declares the function with them (sultanc_jisr, translate/value_passing.sn).
+// Unsupported: vector types (none).
 
 عرف صنف_قيمة_سيستم_زد(
     الأنواع: &سجل_أنواع,

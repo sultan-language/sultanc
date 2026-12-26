@@ -11,6 +11,7 @@
 // `u"..."` is UTF-16 (U+1F600 is a surrogate pair) and `u8"..."` UTF-8.
 // `café` has no SultanC spelling, so its public declaration is left out
 // (SULTANC-C-NAME-CONFLICT-SKIPPED); the compiled code still uses it.
+// A macro `_1BIT` is left out too: `_1` is a numbered placeholder.
 import "unicode.c";
 
 def main(): int {
@@ -18,5 +19,6 @@ def main(): int {
     if (twice(21) != 42) { return 2; };
     if (wide_length() != 3) { return 3; };
     if (utf8_length() != 2) { return 4; };
+    if (sum(make()) != 42) { return 5; };
     return 42;
 }

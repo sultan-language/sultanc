@@ -481,7 +481,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-LINK-ENTRY-SYMBOL-MISSING` | The output lacks the start symbol the target needs (such as `_start`); usually a startup object or runtime library is missing. |
 | `SULTANC-LINK-EXTERNAL-SYMBOL-UNSUPPORTED` | The linker cannot bind this external symbol for the target. Provide it from a supported library. |
 | `SULTANC-LINK-INPUT-UNSUPPORTED` | A link input is no object, archive, library or linker script the target's linker reads; a .tbd stub is read only for macOS and iOS. Remove it, or pass a library built for the target. |
-| `SULTANC-LINK-LIBC-NOT-FOUND` | A C import links the C library on Linux, FreeBSD and Android. No library directory holds it, so the link goes on without it; C code that needs it then fails as an undefined symbol. Add its directory with -L. |
+| `SULTANC-LINK-LIBC-NOT-FOUND` | A C import links the C library on Linux, FreeBSD and Android. SultanC brings that of Linux and FreeBSD; for this target neither it nor a library directory has one, so the link goes on without it; C code that needs it then fails as an undefined symbol. Add its directory with -L. |
 | `SULTANC-LINK-LIBRARY-NOT-FOUND` | A -l library was not found in the -L directories or the target's standard library directories. Add its directory with -L, or pass the library file itself. |
 | `SULTANC-LINK-LLVM-LIBRARY-MISSING` | The output target needs its own libLLVM shared library. Supply a compatible target library. |
 | `SULTANC-LINK-LLVM-SYMBOL-UNRESOLVED` | The selected libLLVM does not provide the required LLVM C API symbol. |

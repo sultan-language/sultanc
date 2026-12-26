@@ -13,7 +13,8 @@
 // - every structure argument is copied by value into the argument area, and
 //   every structure result returns through memory whose address the caller
 //   passes.
-// Unsupported: variadic calls (none declared).
+// The arguments of a C variadic call are given their registers by Jisr, which
+// declares the function with them (sultanc_jisr, translate/value_passing.sn).
 
 عرف صنف_قيمة_في_إي(
     الأنواع: &سجل_أنواع,

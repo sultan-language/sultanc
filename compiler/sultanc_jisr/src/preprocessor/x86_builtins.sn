@@ -122,7 +122,7 @@
         «|r:p x:V4f», «!~ %1, (%0)», «movntss»,
         «|x:V16c x:V16c D:p», «!~ %1, %0», «maskmovdqu»,
         «|r:p», «!~ (%0)»,
-        «fxrstor fxrstor64=fxrstorq fxsave fxsave64=fxsaveq clrssbsy rstorssp clflushopt clwb cldemote»,
+        «fxrstor fxrstor64=fxrstorq fxsave fxsave64=fxsaveq clrssbsy rstorssp clflush clflushopt clwb cldemote»,
         «|a:p», «!~», «clzero»,
         «|r:p», «!~ %0», «umonitor llwpcb»,
         «=r:p|», «!~ %0», «slwpcb»,
@@ -132,7 +132,7 @@
         «|r:U r:p», «!~ %0, (%1)», «wrssq wrussq»,
         «|r:U r:p», «!~ (%1), %0», «invpcid»,
         // System registers.
-        «|», «!~», «emms wbinvd saveprevssp setssbsy xend serialize wbnoinvd clui stui xresldtrk xsusldtrk»,
+        «|», «!~», «lfence mfence sfence pause emms wbinvd saveprevssp setssbsy xend serialize wbnoinvd clui stui xresldtrk xsusldtrk»,
         «=@ccnz:int|», «!~», «xtest»,
         «=@ccc:uc|», «!~», «testui»,
         «|i:char», «!~ $%c0», «xabort»,
@@ -207,6 +207,10 @@
         «xsetbv», «({ unsigned long long __jisr_v = (_2); __asm__ __volatile__("xsetbv" : : "c"((unsigned int)(_1)), "a"((unsigned int)__jisr_v), "d"((unsigned int)(__jisr_v >> 32)) : "memory"); (void)0; })»,
         «xsave xsave64=xsaveq xrstor xrstor64=xrstorq xsavec xsavec64=xsavecq xsaveopt xsaveopt64=xsaveoptq xsaves xsaves64=xsavesq xrstors xrstors64=xrstorsq»,
         «({ unsigned long long __jisr_v = (_2); __asm__ __volatile__("~ (%0)" : : "r"((void *)(_1)), "a"((unsigned int)__jisr_v), "d"((unsigned int)(__jisr_v >> 32)) : "memory"); (void)0; })»,
+        // The control and status register, through memory (CGBuiltin.cpp,
+        // stmxcsr and ldmxcsr).
+        «stmxcsr», «({ unsigned int __jisr_r; __asm__ __volatile__("stmxcsr %0" : "=m"(__jisr_r)); __jisr_r; })»,
+        «ldmxcsr», «({ unsigned int __jisr_v = (_1); __asm__ __volatile__("ldmxcsr %0" : : "m"(__jisr_v)); (void)0; })»,
         «rdpkru», «({ unsigned int __jisr_r; __asm__ __volatile__("rdpkru" : "=a"(__jisr_r) : "c"(0) : "rdx"); __jisr_r; })»,
         «xbegin», «({ int __jisr_r = -1; __asm__ __volatile__("xbegin 1f\n1:" : "=a"(__jisr_r) : "0"(__jisr_r) : "memory"); __jisr_r; })»,
         // The flags are above the red zone, which `pushf` would write.
@@ -265,14 +269,14 @@
 }
 
 // The C type a table's short name stands for; another text is its own.
-عرف نوع_مختصر_جسر(الاسم: &نص): نص {
+عام عرف نوع_مختصر_جسر(الاسم: &نص): نص {
     ليكن الأنواع: متجه نص = [
         «V16c», «char __attribute__((__vector_size__(16)))», «V8s», «short __attribute__((__vector_size__(16)))»,
         «V4i», «int __attribute__((__vector_size__(16)))», «V2L», «long long __attribute__((__vector_size__(16)))»,
         «V4f», «float __attribute__((__vector_size__(16)))», «V2d», «double __attribute__((__vector_size__(16)))»,
         «V4s», «short __attribute__((__vector_size__(8)))»,
         «c», «signed char», «uc», «unsigned char», «s», «short», «us», «unsigned short», «u», «unsigned int»,
-        «L», «long long», «U», «unsigned long long», «p», «void *»
+        «ul», «unsigned long», «L», «long long», «U», «unsigned long long», «p», «void *»
     ];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(الأنواع) مثل طبيعي)) {

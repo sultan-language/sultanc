@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_packed/main.sn
+// Packed records, `aligned(1)` types, over-aligned records by value, and a 128-bit integer's words
+// in imported C. Every C function returns 0, or the line that failed.
+import "packed.c";
+
+def main(): int {
+    if (packed_members() != 0) { return 1; };
+    if (packed_pointers() != 0) { return 2; };
+    if (packed_calls() != 0) { return 3; };
+    if (packed_words() != 0) { return 4; };
+    return 42;
+}

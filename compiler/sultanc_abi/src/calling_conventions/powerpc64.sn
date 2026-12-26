@@ -23,8 +23,9 @@
 //   one is copied by value into the parameter save area.
 // - Other results of at most 16 bytes return in r3/r4; larger ones through
 //   memory whose address the caller passes.
-// Unsupported: variadic calls (none declared) and quad-precision floats and
-// vectors (no such types).
+// The arguments of a C variadic call are given their registers by Jisr, which
+// declares the function with them (sultanc_jisr, translate/value_passing.sn).
+// Unsupported: quad-precision floats and vectors (no such types).
 
 عرف صنف_قيمة_إلف_الثانية_باور(
     الأنواع: &سجل_أنواع,

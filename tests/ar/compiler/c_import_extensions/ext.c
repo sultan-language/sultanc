@@ -107,7 +107,40 @@ static int __stdcall twice(int value) { return value * 2; }
 static int __cdecl same(int value) { return value; }
 static void *current[] = { (void *)twice, (void *)same };
 
+/* Declarations in a body whose attributes are before a type of each kind. */
+static int attributes_first(void) {
+    __declspec(align(16)) __int64 a = 1;
+    __attribute__((aligned(16))) _Bool b = 1;
+    __attribute__((aligned(16))) __typeof(a) c = 1;
+    __attribute__((aligned(16))) __int8 d = 1;
+    return a + b + c + d == 4 && ((unsigned long long)&a | (unsigned long long)&b | (unsigned long long)&c | (unsigned long long)&d) % 16 == 0;
+}
+
+/* An attribute alone is an empty statement: the body of an `if`, the last one
+   of a block, the one before a label. */
+static int attributes_alone(int n) {
+    int r = 0;
+    if (n > 100) __attribute__((fallthrough));
+    r += 1;
+    switch (n) {
+    case 1: { r += 2; __attribute__((fallthrough)); }
+    case 2: r += 4; __attribute__((fallthrough));
+    case 3: r += 8;
+    }
+    return r;
+}
+
+/* A parameter declared after the list, with an attribute. */
+static int old_style(a, b)
+    int a __attribute__((unused));
+    double b;
+{
+    return (int)b;
+}
+
 int convention_test(void) {
+    if (!attributes_first()) return 0;
+    if (attributes_alone(1) != 15 || attributes_alone(2) != 13 || old_style(1, 7.0) != 7) return 0;
     operation direct = twice;
     int a = ((int(__stdcall*)(int))current[0])(15);        /* 30 */
     int b = ((int(__cdecl *)(int))current[1])(4);          /* 4 */

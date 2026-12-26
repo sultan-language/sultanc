@@ -45,6 +45,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | حزمة تطوير ويندوز وأدوات Visual Studio المثبتة على مضيف ويندوز | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
 | أجزاء glibc التي تكون في كل برنامج (`atexit` و`stat`)، مترجمة من مصادرها | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
 | مدمجات ترويسات المعالجات في Clang (`__builtin_ia32_*` و`__builtin_neon_*`) سي على حارات متجهاتها | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
+| الدوال التي تصرح بها ترويسات المعالج ولا تعرفها (`_mm_pause` و`_InterlockedExchange`، ...) بأسمائها | `compiler/sultanc_jisr/src/preprocessor/library_builtins.sn` |
 | دوال `__builtin_*` التي هي نص سي: تعريف بالماكروهات المعرفة مسبقا أو دالة من مكتبة سي | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
 | `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | أنواع سي، وتخطيط السجلات (حقول البتات بقواعد System V وMicrosoft، وpacked، وaligned، والمصفوفات المرنة)، والتوافق | `compiler/sultanc_jisr/src/translate/types.sn` |
@@ -209,7 +210,9 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 متجهاتها: فتعمل الشيفرة على كل واجهة خلفية، وفي المفسر، وعلى معالج ليست فيه التعليمة. ولا يستعمل `asm` إلا لما لا تقوله
 سي: سجلات التحكم والحواجز والعدادات والأعداد العشوائية. وفي x86 المدمجات حتى SSE4.2 مع AES وSHA وBMI، وفي AArch64 مدمجات
 NEON؛ والدالة التي مدمجها غير موجود يبلغ عنها حيث تستعمل. ويسأل `__builtin_cpu_supports` المعالج نفسه؛ أما ماكروهات
-الخيارات (`__AVX2__`) فلا تعرف، إذ لا خيار هنا يفعل تعليمة.
+الخيارات (`__AVX2__`) فلا تعرف، إذ لا خيار هنا يفعل تعليمة. ومن الدوال ما تصرح به هذه الترويسات ولا تعرفه، ويعرفه المترجم
+باسمه، ومنه `_mm_pause` و`_mm_getcsr`، ومنه على Windows دوال `_Interlocked` ودوال البتات في `<intrin.h>`؛ وهي في
+`library_builtins.sn`. وإن عرف البرنامج إحداها بنفسه نودي تعريفه.
 
 **`_Atomic` و`volatile`.** كل وصول إلى كائن `_Atomic` عملية ذرية بعرضه، حتى 8 بايتات، بالترتيب التتابعي ما لم يسم النداء
 غيره؛ و`<stdatomic.h>` ترويسة Clang. ويجرى الوصول إلى `volatile` حيث كتب، مرة واحدة، بترتيب البرنامج.
@@ -480,6 +483,8 @@ r := خ_7_عنوان((bn as u64), b);
 كثيرة تقارن بايتاتها. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.
+`c_import_program_start`: البدء عبر مكتبة سي. `c_import_packed`: السجلات المعبأة والزائدة المحاذاة وأنواع
+`aligned(1)`. `c_import_overloads`: دوال `overloadable` و`_Generic` الثابتة.
 `tests/{en,ar}/compiler/c_import_settings`: ماكروهات `jisr.h` ومجلد ترويساته، وبقاؤها في مجلده.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: مصفوفة وسجل وعدد
 صحيح بـ128 بتا وقيمة مفردة وكائن محلي للخيط يعرفها استيراد `.c` ويقرؤها آخر ويكتبها ويأخذ عناوينها. `tests/{en,ar}/compiler/c_import*`: الترويسات وترويسات النظام، والتخطيط، والماكروهات، والنداءات والمعاملات المتغيرة،

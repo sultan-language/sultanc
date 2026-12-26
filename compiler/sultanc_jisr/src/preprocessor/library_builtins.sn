@@ -1,0 +1,287 @@
+// The functions the processor headers only declare: Clang knows each by its
+// name, where the program or a header has declared it, and no library defines
+// it. The names and their types are Clang's (llvmorg-20.1.2,
+// clang/include/clang/Basic: X86LibBuiltin in BuiltinsX86.td and
+// BuiltinsX86_64.td, TARGET_HEADER_BUILTIN in BuiltinsAArch64.def,
+// MSLangBuiltin and MSLibBuiltin in Builtins.td), and what each does is
+// clang/lib/CodeGen/CGBuiltin.cpp's (EmitMSVCBuiltinExpr,
+// EmitBitTestIntrinsic, EmitX86BuiltinExpr, EmitAArch64BuiltinExpr).
+//
+// Each is a C expression over _1, _2, ..., like the other builtins. `long` has
+// 32 bits in Microsoft's, which only that system's targets have.
+استورد المكتبة.نصوص.تحويل;
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.نصوص.مقطع;
+استورد المكتبة.نصوص.بحث;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_jisr.preprocessor.x86_builtins;
+
+// The expression of الاسم, "" for another name. المعمارية: 1 x86-64, 2 ARM64;
+// مايكروسوفت: the target's C library is Microsoft's.
+عام عرف تعبير_دالة_ترويسة_جسر(الاسم: &نص, المعمارية: طبيعي, مايكروسوفت: منطقي): نص {
+    إذا (!يبدأ_بـ(الاسم, &«_»)) { أرجع «»; };
+    إذا (المعمارية == 1 && يبدأ_بـ(الاسم, &«_mm_»)) {
+        طابق قيمة_في_قائمة_جسر(
+            &«_mm_getcsr=stmxcsr _mm_setcsr=ldmxcsr _mm_sfence=sfence _mm_clflush=clflush _mm_lfence=lfence _mm_mfence=mfence _mm_pause=pause»,
+            الاسم
+        ) مع
+        | اختياري.موجود(المدمج) -> { أرجع تعبير_إكس86_جسر(&المدمج); }
+        | اختياري.لا_شيء -> { أرجع «»; };
+    };
+    إذا (!مايكروسوفت || المعمارية == 0) { أرجع «»; };
+    إذا (يبدأ_بـ(الاسم, &«_Interlocked»)) { أرجع عملية_متشابكة_جسر(الاسم, المعمارية); };
+    إذا (يبدأ_بـ(الاسم, &«_bittest») || يبدأ_بـ(الاسم, &«_interlockedbittest»)) { أرجع اختبار_بت_جسر(الاسم); };
+    ليكن العام: نص = تعبير_في_أزواج_جسر(&دوال_مايكروسوفت_جسر(), الاسم);
+    إذا ((الطول(العام) مثل طبيعي) > 0) { أرجع العام; };
+    إذا (المعمارية == 1) { أرجع تعبير_في_أزواج_جسر(&دوال_مايكروسوفت_إكس86_جسر(), الاسم); };
+    أرجع تعبير_في_أزواج_جسر(&دوال_مايكروسوفت_ذراع_جسر(), الاسم);
+}
+
+// A name that needs no declaration, as MSLangBuiltin says; the others are
+// the headers' (RequireDeclaration).
+عام عرف دالة_بلا_تصريح_جسر(الاسم: &نص): منطقي {
+    إذا (يبدأ_بـ(الاسم, &«_Interlocked») || يبدأ_بـ(الاسم, &«_bittest») || يبدأ_بـ(الاسم, &«_interlockedbittest»)) { أرجع صواب; };
+    أرجع نص_في_كلمات_جسر(
+        &«_alloca __assume __noop __debugbreak __fastfail _ReturnAddress __va_start _rotl8 _rotl16 _rotl _lrotl _rotl64 _rotr8 _rotr16 _rotr _lrotr _rotr64 __lzcnt16 __lzcnt __lzcnt64 __popcnt16 __popcnt __popcnt64 __iso_volatile_load8 __iso_volatile_load16 __iso_volatile_load32 __iso_volatile_load64 __iso_volatile_store8 __iso_volatile_store16 __iso_volatile_store32 __iso_volatile_store64»,
+        الاسم
+    );
+}
+
+// Pairs of the names and their expression. A name may be followed by `=` and
+// what replaces `~` in the expression, and that by `:` and what replaces `~1`.
+عرف تعبير_في_أزواج_جسر(الأزواج: &متجه نص, الاسم: &نص): نص {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الأزواج) مثل طبيعي)) {
+        طابق قيمة_في_قائمة_جسر(&(*الأزواج)[ف], الاسم) مع
+        | اختياري.موجود(القيمة) -> {
+            ليكن القسمان: متجه نص = قسم_النص(&القيمة, &«:»);
+            ليكن الناتج: متغير نص = انسخ_نص(&(*الأزواج)[ف + 1]);
+            إذا ((الطول(القسمان) مثل طبيعي) == 2) {
+                الناتج := استبدل_في_النص(&الناتج, &«~1», &نوع_مختصر_جسر(&القسمان[1]));
+            };
+            أرجع استبدل_في_النص(&الناتج, &«~», &نوع_مختصر_جسر(&القسمان[0]));
+        }
+        | اختياري.لا_شيء -> { };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}
+
+// Microsoft's for every processor.
+عرف دوال_مايكروسوفت_جسر(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «_byteswap_ushort=16:us _byteswap_ulong=32:ul _byteswap_uint64=64:U», «((~1)__builtin_bswap~(_1))»,
+        // A rotation by a count taken modulo the width.
+        «_rotl8=8:uc _rotl16=16:us _rotl=32:u _lrotl=32:ul _rotl64=64:U», «((~1)__builtin_rotateleft~((~1)(_1), (_2)))»,
+        «_rotr8=8:uc _rotr16=16:us _rotr=32:u _lrotr=32:ul _rotr64=64:U», «((~1)__builtin_rotateright~((~1)(_1), (_2)))»,
+        «_BitScanForward=ctz:ul _BitScanForward64=ctzll:U»,
+        «({ unsigned long *__jisr_p = (_1); ~1 __jisr_v = (_2); if (__jisr_v) *__jisr_p = (unsigned long)__builtin_~(__jisr_v); (unsigned char)(__jisr_v != 0); })»,
+        «_BitScanReverse=31u-__builtin_clz:ul _BitScanReverse64=63u-__builtin_clzll:U»,
+        «({ unsigned long *__jisr_p = (_1); ~1 __jisr_v = (_2); if (__jisr_v) *__jisr_p = (unsigned long)(~(__jisr_v)); (unsigned char)(__jisr_v != 0); })»,
+        «__iso_volatile_load8=char __iso_volatile_load16=short __iso_volatile_load32=int __iso_volatile_load64=L», «(*(const volatile ~ *)(_1))»,
+        «__iso_volatile_store8=char __iso_volatile_store16=short __iso_volatile_store32=int __iso_volatile_store64=L»,
+        «((void)(*(volatile ~ *)(_1) = (_2)))»,
+        «__lzcnt16=16:us __lzcnt=32:u __lzcnt64=64:U»,
+        «({ ~1 __jisr_v = (_1); (~1)(__jisr_v ? __builtin_clzll(__jisr_v) - (64 - ~) : ~); })»,
+        «__popcnt16=us __popcnt=u __popcnt64=U», «((~)__builtin_popcountll((~)(_1)))»,
+        «__mulh», «((long long)(((__int128)(long long)(_1) * (long long)(_2)) >> 64))»,
+        «__umulh», «((unsigned long long)(((unsigned __int128)(unsigned long long)(_1) * (unsigned long long)(_2)) >> 64))»,
+        «_ReadWriteBarrier _ReadBarrier _WriteBarrier», «({ __asm__ __volatile__("" : : : "memory"); (void)0; })»,
+        «_ReturnAddress», «__builtin_return_address(0)»,
+        // The word after the saved frame pointer.
+        «_AddressOfReturnAddress», «((void *)((char *)__builtin_frame_address(0) + 8))»,
+        «_alloca», «__builtin_alloca(_1)»,
+        «__assume», «((void)((_1) ? 0 : (__builtin_unreachable(), 0)))»,
+        «__noop», «0»,
+        «__va_start», «__builtin_va_start(*(__builtin_va_list *)(_1), _2)»
+    ];
+    أرجع الأزواج;
+}
+
+// Microsoft's for x86-64.
+عرف دوال_مايكروسوفت_إكس86_جسر(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «_xgetbv», «__builtin_ia32_xgetbv(_1)», «_xsetbv», «__builtin_ia32_xsetbv(_1, _2)»,
+        «__cpuid»,
+        «({ int *__jisr_p = (_1); __asm__ __volatile__("cpuid" : "=a"(__jisr_p[0]), "=b"(__jisr_p[1]), "=c"(__jisr_p[2]), "=d"(__jisr_p[3]) : "0"((int)(_2)), "2"(0)); (void)0; })»,
+        «__cpuidex»,
+        «({ int *__jisr_p = (_1); __asm__ __volatile__("cpuid" : "=a"(__jisr_p[0]), "=b"(__jisr_p[1]), "=c"(__jisr_p[2]), "=d"(__jisr_p[3]) : "0"((int)(_2)), "2"((int)(_3))); (void)0; })»,
+        «__emul», «((long long)(int)(_1) * (int)(_2))»,
+        «__emulu», «((unsigned long long)(unsigned int)(_1) * (unsigned int)(_2))»,
+        «_mul128»,
+        «({ __int128 __jisr_v = (__int128)(long long)(_1) * (long long)(_2); *(_3) = (long long)(__jisr_v >> 64); (long long)__jisr_v; })»,
+        «_umul128»,
+        «({ unsigned __int128 __jisr_v = (unsigned __int128)(unsigned long long)(_1) * (unsigned long long)(_2); *(_3) = (unsigned long long)(__jisr_v >> 64); (unsigned long long)__jisr_v; })»,
+        // A funnel shift: the count modulo 64, and a count of 0 gives one half.
+        «__shiftleft128»,
+        «({ unsigned long long __jisr_l = (_1), __jisr_h = (_2); unsigned int __jisr_n = (_3) & 63; __jisr_n ? __jisr_h << __jisr_n | __jisr_l >> (64 - __jisr_n) : __jisr_h; })»,
+        «__shiftright128»,
+        «({ unsigned long long __jisr_l = (_1), __jisr_h = (_2); unsigned int __jisr_n = (_3) & 63; __jisr_n ? __jisr_l >> __jisr_n | __jisr_h << (64 - __jisr_n) : __jisr_l; })»,
+        «__faststorefence», «__atomic_thread_fence(5)»,
+        «__stosb»,
+        «({ unsigned char *__jisr_d = (_1); unsigned char __jisr_v = (_2); unsigned long long __jisr_n = (_3); __asm__ __volatile__("rep stosb" : "+D"(__jisr_d), "+c"(__jisr_n) : "a"(__jisr_v) : "memory"); (void)0; })»,
+        «__debugbreak», «({ __asm__ __volatile__("int3"); (void)0; })»,
+        «__ud2», «__builtin_trap()»,
+        «__int2c», «({ __asm__ __volatile__("int $0x2c"); __builtin_unreachable(); (void)0; })»,
+        «__fastfail», «({ __asm__ __volatile__("int $0x29" : : "c"((unsigned int)(_1))); __builtin_unreachable(); (void)0; })»,
+        «__readgsbyte=uc:%%gs __readgsword=us:%%gs __readgsdword=ul:%%gs __readgsqword=U:%%gs __readfsbyte=uc:%%fs __readfsword=us:%%fs __readfsdword=ul:%%fs __readfsqword=U:%%fs»,
+        «({ ~ __jisr_r; __asm__ __volatile__("mov ~1:(%1), %0" : "=r"(__jisr_r) : "r"((unsigned long long)(unsigned long)(_1))); __jisr_r; })»
+    ];
+    أرجع الأزواج;
+}
+
+// Microsoft's for ARM64.
+عرف دوال_مايكروسوفت_ذراع_جسر(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «_CopyDoubleFromInt64=L:double _CopyFloatFromInt32=int:float _CopyInt32FromFloat=float:int _CopyInt64FromDouble=double:L»,
+        «__builtin_bit_cast(~1, (~)(_1))»,
+        «_CountLeadingZeros=32:ul _CountLeadingZeros64=64:U»,
+        «({ ~1 __jisr_v = (_1); (unsigned int)(__jisr_v ? __builtin_clzll(__jisr_v) - (64 - ~) : ~); })»,
+        «_CountLeadingOnes=32:ul _CountLeadingOnes64=64:U»,
+        «({ ~1 __jisr_v = (_1); __jisr_v ^= (~1)-1; (unsigned int)(__jisr_v ? __builtin_clzll(__jisr_v) - (64 - ~) : ~); })»,
+        // The bits after the sign that repeat it.
+        «_CountLeadingSigns=32:int _CountLeadingSigns64=64:L»,
+        «({ ~1 __jisr_v = (_1); unsigned long long __jisr_m = __jisr_v < 0 ? -1 - __jisr_v : __jisr_v; (unsigned int)((__jisr_m ? __builtin_clzll(__jisr_m) - (64 - ~) : ~) - 1); })»,
+        «_CountOneBits=ul _CountOneBits64=U», «((unsigned int)__builtin_popcountll((~)(_1)))»,
+        «__prefetch», «__builtin_prefetch(_1)»,
+        «__debugbreak», «({ __asm__ __volatile__("brk #0xF000"); (void)0; })»,
+        «__break», «({ __asm__ __volatile__("brk #%c0" : : "i"(_1)); (void)0; })»,
+        «__hlt», «({ __asm__ __volatile__("hlt #%c0" : : "i"(_1)); 0u; })»,
+        «__fastfail»,
+        «({ register unsigned int __jisr_c __asm__("w0") = (_1); __asm__ __volatile__("brk #0xF003" : : "r"(__jisr_c)); __builtin_unreachable(); (void)0; })»,
+        // The register's number is in the statement's text.
+        «__getReg»,
+        «__builtin_choose_expr((_1) == 31, ({ unsigned long long __jisr_r; __asm__ __volatile__("mov %0, sp" : "=r"(__jisr_r)); __jisr_r; }), ({ unsigned long long __jisr_r; __asm__ __volatile__("mov %0, x%c1" : "=r"(__jisr_r) : "i"((_1) & 31)); __jisr_r; }))»,
+        «_ReadStatusReg»,
+        «({ long long __jisr_r; __asm__ __volatile__("mrs %0, s%c1_%c2_c%c3_c%c4_%c5" : "=r"(__jisr_r) : "i"(2 | ((_1) >> 14 & 1)), "i"((_1) >> 11 & 7), "i"((_1) >> 7 & 15), "i"((_1) >> 3 & 15), "i"((_1) & 7)); __jisr_r; })»,
+        «_WriteStatusReg»,
+        «({ __asm__ __volatile__("msr s%c1_%c2_c%c3_c%c4_%c5, %0" : : "r"((long long)(_2)), "i"(2 | ((_1) >> 14 & 1)), "i"((_1) >> 11 & 7), "i"((_1) >> 7 & 15), "i"((_1) >> 3 & 15), "i"((_1) & 7)); (void)0; })»,
+        // The thread's block, which x18 holds.
+        «__readx18byte=uc __readx18word=us __readx18dword=ul __readx18qword=U»,
+        «({ char *__jisr_b; __asm__ __volatile__("mov %0, x18" : "=r"(__jisr_b)); *(~ *)(__jisr_b + (unsigned long)(_1)); })»,
+        «__writex18byte=uc __writex18word=us __writex18dword=ul __writex18qword=U»,
+        «({ char *__jisr_b; __asm__ __volatile__("mov %0, x18" : "=r"(__jisr_b)); *(~ *)(__jisr_b + (unsigned long)(_1)) = (_2); (void)0; })»,
+        «__addx18byte=uc __addx18word=us __addx18dword=ul __addx18qword=U»,
+        «({ char *__jisr_b; __asm__ __volatile__("mov %0, x18" : "=r"(__jisr_b)); *(~ *)(__jisr_b + (unsigned long)(_1)) += (_2); (void)0; })»,
+        «__incx18byte=uc __incx18word=us __incx18dword=ul __incx18qword=U»,
+        «({ char *__jisr_b; __asm__ __volatile__("mov %0, x18" : "=r"(__jisr_b)); *(~ *)(__jisr_b + (unsigned long)(_1)) += 1; (void)0; })»
+    ];
+    أرجع الأزواج;
+}
+
+// The last of اللواحق that الاسم ends with, taken off it; "" where it ends
+// with none.
+عرف اقطع_لاحقة_جسر(الاسم: &متغير نص, اللواحق: &نص): نص {
+    ليكن الكلمات: متجه نص = قسم_النص(اللواحق, &« »);
+    لكل اللاحقة في الكلمات {
+        إذا (ينتهي_بـ(الاسم, &اللاحقة)) {
+            طابق مقطع_نص(الاسم, 0, (الطول(*الاسم) مثل طبيعي) - (الطول(اللاحقة) مثل طبيعي)) مع
+            | اختياري.موجود(الباقي) -> { *الاسم := الباقي; أرجع اللاحقة; }
+            | اختياري.لا_شيء -> { };
+        };
+    }
+    أرجع «»;
+}
+
+// The ordering a name ends with, which only ARM64's have (CGBuiltin.cpp,
+// EmitMSVCBuiltinExpr); without one it is the strongest. The numbers are those
+// of __ATOMIC_ACQUIRE and the others: the expression is past the preprocessor.
+عرف ترتيب_متشابك_جسر(الاسم: &متغير نص): نص {
+    ليكن اللاحقة: نص = اقطع_لاحقة_جسر(الاسم, &«_acq _rel _nf»);
+    إذا (نصان_متساويان(&اللاحقة, &«_acq»)) { أرجع «2»; };
+    إذا (نصان_متساويان(&اللاحقة, &«_rel»)) { أرجع «3»; };
+    إذا (نصان_متساويان(&اللاحقة, &«_nf»)) { أرجع «0»; };
+    أرجع «5»;
+}
+
+// _InterlockedOP, then the width (8, 16, 64, none for 32) and the ordering.
+عرف عملية_متشابكة_جسر(الاسم: &نص, المعمارية: طبيعي): نص {
+    ليكن الباقي: متغير نص = استبدل_في_النص(الاسم, &«_Interlocked», &«»);
+    ليكن الترتيب: نص = ترتيب_متشابك_جسر(&متغير الباقي);
+    ليكن مرتب: منطقي = !نصان_متساويان(&الترتيب, &«5»);
+    إذا (مرتب && المعمارية != 2) { أرجع «»; };
+    إذا (نصان_متساويان(&الباقي, &«CompareExchange128»)) {
+        إذا (المعمارية == 1) {
+            أرجع «({ long long volatile *__jisr_p = (_1); long long __jisr_h = (_2), __jisr_l = (_3), *__jisr_c = (_4); unsigned char __jisr_f; __asm__ __volatile__("lock; cmpxchg16b (%3)" : "=@ccz"(__jisr_f), "+a"(__jisr_c[0]), "+d"(__jisr_c[1]) : "r"(__jisr_p), "b"(__jisr_l), "c"(__jisr_h) : "memory"); __jisr_f; })»;
+        };
+        ليكن مكتسب: نص = اختر_نصا_جسر(نص_في_كلمات_جسر(&«5 2», &الترتيب), «ldaxp», «ldxp»);
+        ليكن محرر: نص = اختر_نصا_جسر(نص_في_كلمات_جسر(&«5 3», &الترتيب), «stlxp», «stxp»);
+        ليكن الأجزاء: متجه نص = [
+            «({ long long volatile *__jisr_p = (_1); long long __jisr_h = (_2), __jisr_l = (_3), *__jisr_c = (_4), __jisr_x, __jisr_y; unsigned int __jisr_f; __asm__ __volatile__("1:\n\t»,
+            مكتسب, « %0, %1, [%3]\n\tcmp %0, %4\n\tccmp %1, %5, #0, eq\n\tb.ne 2f\n\t», انسخ_نص(&محرر),
+            « %w2, %6, %7, [%3]\n\tcbnz %w2, 1b\n\tb 3f\n2:\n\t», محرر,
+            « %w2, %0, %1, [%3]\n\tcbnz %w2, 1b\n3:" : "=&r"(__jisr_x), "=&r"(__jisr_y), "=&r"(__jisr_f) : "r"(__jisr_p), "r"(__jisr_c[0]), "r"(__jisr_c[1]), "r"(__jisr_l), "r"(__jisr_h) : "cc", "memory"); »,
+            «unsigned char __jisr_e = __jisr_x == __jisr_c[0] && __jisr_y == __jisr_c[1]; __jisr_c[0] = __jisr_x; __jisr_c[1] = __jisr_y; __jisr_e; })»
+        ];
+        أرجع صل_النصوص(&الأجزاء, &«»);
+    };
+    ليكن النوع: متغير نص = «void *»;
+    ليكن مؤشر: نص = اقطع_لاحقة_جسر(&متغير الباقي, &«Pointer»);
+    إذا ((الطول(مؤشر) مثل طبيعي) == 0) {
+        ليكن العرض: نص = اقطع_لاحقة_جسر(&متغير الباقي, &«64 16 8»);
+        النوع := «long»;
+        إذا (نصان_متساويان(&العرض, &«64»)) { النوع := «long long»; };
+        إذا (نصان_متساويان(&العرض, &«16»)) { النوع := «short»; };
+        إذا (نصان_متساويان(&العرض, &«8»)) { النوع := «char»; };
+    };
+    // What the call gives is the old value but for Increment, Decrement and
+    // ARM64's Add.
+    ليكن العملية: متغير نص = «»;
+    إذا (نصان_متساويان(&الباقي, &«Exchange»)) { العملية := «__atomic_exchange_n(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«ExchangeAdd»)) { العملية := «__atomic_fetch_add(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«ExchangeSub»)) { العملية := «__atomic_fetch_sub(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«And»)) { العملية := «__atomic_fetch_and(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«Or»)) { العملية := «__atomic_fetch_or(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«Xor»)) { العملية := «__atomic_fetch_xor(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«Increment»)) { العملية := «__atomic_add_fetch(__jisr_p, 1, @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«Decrement»)) { العملية := «__atomic_sub_fetch(__jisr_p, 1, @O)»; };
+    إذا (المعمارية == 2 && نصان_متساويان(&الباقي, &«Add»)) { العملية := «__atomic_add_fetch(__jisr_p, (@T)(_2), @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«CompareExchange»)) {
+        // A failed exchange has no store to order.
+        ليكن الفشل: نص = اختر_نصا_جسر(نصان_متساويان(&الترتيب, &«3»), «0», «@O»);
+        العملية := صل_ثلاثة_نصوص(
+            &«@T __jisr_v = (@T)(_2), __jisr_c = (@T)(_3); __atomic_compare_exchange_n(__jisr_p, &__jisr_c, __jisr_v, 0, @O, »,
+            &الفشل, &«); __jisr_c»
+        );
+        // `T a, b` declares two of a type but not two pointers.
+        إذا ((الطول(مؤشر) مثل طبيعي) > 0) { العملية := استبدل_في_النص(&العملية, &«, __jisr_c =», &«, *__jisr_c =»); };
+    };
+    إذا ((الطول(العملية) مثل طبيعي) == 0) { أرجع «»; };
+    ليكن الكل: نص = صل_ثلاثة_نصوص(&«({ @T volatile *__jisr_p = (@T volatile *)(_1); », &العملية, &«; })»);
+    أرجع استبدل_في_النص(&استبدل_في_النص(&الكل, &«@T», &النوع), &«@O», &الترتيب);
+}
+
+// _bittest, _bittestandset, ... and their _interlocked forms: the byte that
+// holds the bit, whose number may be past the word (EmitBitTestIntrinsic).
+عرف اختبار_بت_جسر(الاسم: &نص): نص {
+    ليكن الباقي: متغير نص = انسخ_نص(الاسم);
+    ليكن الترتيب: نص = ترتيب_متشابك_جسر(&متغير الباقي);
+    ليكن العرض: نص = اقطع_لاحقة_جسر(&متغير الباقي, &«64»);
+    ليكن النوع: نص = اختر_نصا_جسر((الطول(العرض) مثل طبيعي) > 0, «long long», «long»);
+    ليكن العملية: متغير نص = «»;
+    إذا (نصان_متساويان(&الباقي, &«_bittest»)) { العملية := «*__jisr_q»; };
+    إذا (نصان_متساويان(&الباقي, &«_bittestandset»)) { العملية := «*__jisr_q; *__jisr_q = __jisr_o | __jisr_b»; };
+    إذا (نصان_متساويان(&الباقي, &«_bittestandreset»)) { العملية := «*__jisr_q; *__jisr_q = __jisr_o & ~__jisr_b»; };
+    إذا (نصان_متساويان(&الباقي, &«_bittestandcomplement»)) { العملية := «*__jisr_q; *__jisr_q = __jisr_o ^ __jisr_b»; };
+    إذا (نصان_متساويان(&الباقي, &«_interlockedbittestandset»)) { العملية := «__atomic_fetch_or(__jisr_q, __jisr_b, @O)»; };
+    إذا (نصان_متساويان(&الباقي, &«_interlockedbittestandreset»)) {
+        العملية := «__atomic_fetch_and(__jisr_q, (unsigned char)~__jisr_b, @O)»;
+    };
+    إذا ((الطول(العملية) مثل طبيعي) == 0) { أرجع «»; };
+    ليكن الكل: نص = صل_ثلاثة_نصوص(
+        &«({ @T __jisr_n = (_2); unsigned char volatile *__jisr_q = (unsigned char volatile *)(_1) + (__jisr_n >> 3); unsigned char __jisr_b = (unsigned char)(1 << (__jisr_n & 7)), __jisr_o = »,
+        &العملية, &«; (unsigned char)((__jisr_o & __jisr_b) != 0); })»
+    );
+    أرجع استبدل_في_النص(&استبدل_في_النص(&الكل, &«@T», &النوع), &«@O», &الترتيب);
+}
+
+عرف اختر_نصا_جسر(الشرط: منطقي, الأول: نص, الثاني: نص): نص {
+    إذا (الشرط) { أرجع الأول; };
+    أرجع الثاني;
+}
+
+عرف نص_في_كلمات_جسر(القائمة: &نص, الاسم: &نص): منطقي {
+    طابق قيمة_في_قائمة_جسر(القائمة, الاسم) مع
+    | اختياري.موجود(_ق) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}

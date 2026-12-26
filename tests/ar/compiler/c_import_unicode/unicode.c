@@ -14,3 +14,15 @@ int wide_length(void) {
     return n;
 }
 int utf8_length(void) { return (int)sizeof(u8"é") - 1; }
+
+/* Names SultanC does not have: `_` before a digit, and letters of another
+   script, as a macro, a tag, a member and a function's own names. */
+#define _1BIT 1
+#define _2BITS 3
+struct _3d { int _4x; int é; };
+struct _3d make(void) {
+    int _5y = 39 * _1BIT;
+    struct _3d s = { _5y, _2BITS };
+    return s;
+}
+int sum(struct _3d s) { return s._4x + s.é; }

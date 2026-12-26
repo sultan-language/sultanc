@@ -46,6 +46,7 @@ backends and the interpreter) sees no C.
 | The Windows SDK and Visual Studio's tools installed on a Windows host | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
 | The parts of glibc that are in each program (`atexit`, `stat`), compiled from its sources | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
 | The builtins of Clang's processor headers (`__builtin_ia32_*`, `__builtin_neon_*`) as C over the lanes of their vectors | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
+| The functions the processor headers only declare (`_mm_pause`, `_InterlockedExchange`, ...), by their names | `compiler/sultanc_jisr/src/preprocessor/library_builtins.sn` |
 | The `__builtin_*` functions that are C text: a definition over the predefined macros, or a C library function | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
 | `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/sultanc_jisr/src/translate/types.sn` |
@@ -224,7 +225,10 @@ the meaning of each as C over the lanes of its vectors: the code runs on every b
 processor without the instruction. `asm` is used only for what C cannot say: control registers, fences, counters and
 random numbers. x86 has the builtins up to SSE4.2 with AES, SHA and BMI, and AArch64 those of NEON; a function whose
 builtin is not there is reported where it is used. `__builtin_cpu_supports` asks the processor; the macros of an option
-(`__AVX2__`) are not defined, since no option enables an instruction here.
+(`__AVX2__`) are not defined, since no option enables an instruction here. Some functions are only declared in these
+headers and known to the compiler by their names, `_mm_pause` and `_mm_getcsr` among them and, for Windows, the
+`_Interlocked` and bit functions of `<intrin.h>`; `library_builtins.sn` has them. A program that defines one of them
+itself calls its own.
 
 **`_Atomic` and `volatile`.** Every access of an `_Atomic` object is an atomic operation of its width, up to 8 bytes, in
 sequential order unless the call names another; `<stdatomic.h>` is Clang's. A `volatile` access is made where it is
@@ -538,6 +542,8 @@ and directives of many kinds, their bytes compared. `c_import_vectors`,
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.
+`c_import_program_start`: the start through the C library. `c_import_packed`: packed and over-aligned records and
+`aligned(1)` types. `c_import_overloads`: `overloadable` functions and constant `_Generic`.
 `tests/{en,ar}/compiler/c_import_settings`: the macros and include folder of a `jisr.h`, and that they stay in its folder.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: an array, a record, a 128-bit integer, a scalar and a
 thread-local object one `.c` import defines and another reads, writes and addresses. `tests/{en,ar}/compiler/c_import*`: headers and system headers, layout, macros, calls and variadics, compiled bodies, header inline functions,
