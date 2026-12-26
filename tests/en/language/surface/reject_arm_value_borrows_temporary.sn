@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/surface/reject_arm_value_borrows_temporary.sn
+// The value of a branch borrows a temporary of the branch, which ends with it.
+struct Pair { a: int, b: int }
+
+def make(n: int): Pair { return { a: n, b: n }; }
+def same<'a>(p: &'a Pair): &'a Pair { return p; }
+
+def main(): int {
+    let outer: Pair = make(2);
+    let choice: int = 1;
+    let r: &Pair = if (choice == 1) { same(&make(1)) } else { &outer };
+    return (*r).a;
+}

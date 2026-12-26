@@ -527,6 +527,11 @@ borrowed view starts no borrow of its own. Under `match &mutable v` a named rest
 origins the same way and holds the exclusive borrow of `v` while it lives (shared when another
 binding of the arm is a borrowed view of `v`).
 
+**Arm values.** The value of an arm of a match expression leaves the arm with the origins it has there
+(`سجل_خروج_ذراع_استعارة_خفض`, event `صنف_استعارة_خروج_ذراع_مسير`), which names the locals and temporaries whose
+scopes end with the arm. A value that borrows one of them, itself or through what it reaches, is
+`SULTANC-BORROW-REFERENCE-ESCAPE` at the value.
+
 **Fixed point.** Liveness is a backward fixed point of the shared engine: its core
 (`احسب_حالات_شبكة_على_خلفاء_مسير`) takes the graph as lists of successors and a set of start
 blocks, so the analysis passes the predecessors, starts every block dead, and uses the lattice

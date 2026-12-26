@@ -236,6 +236,11 @@
 // ends it.
 عام عرف صنف_استعارة_إبقاء_مسير(): ط32 { أرجع 18; }
 
+// A value with the origins of الحدود leaves a match arm (its own value),
+// where the scopes of the locals المسار names, by Symbol, end: it may borrow
+// none of them.
+عام عرف صنف_استعارة_خروج_ذراع_مسير(): ط32 { أرجع 19; }
+
 // The source function a function of the program was lowered from: the
 // Symbol of a function declared without Type parameters (0xFFFFFFFF for
 // none: an instance of a generic template, or code lowering synthesized),

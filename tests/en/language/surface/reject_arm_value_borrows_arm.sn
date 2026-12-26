@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/surface/reject_arm_value_borrows_arm.sn
+// The value of a match arm borrows a local of the arm, which ends with it.
+struct Pair { a: int, b: int }
+
+def same<'a>(p: &'a Pair): &'a Pair { return p; }
+
+def main(): int {
+    let outer: Pair = { a: 2, b: 2 };
+    let choice: int = 1;
+    let r: &Pair = match choice with
+        | 1 -> { let inner: Pair = { a: 1, b: 1 }; same(&inner) }
+        | _ -> &outer;
+    return (*r).a;
+}

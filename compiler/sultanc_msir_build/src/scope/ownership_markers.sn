@@ -3993,6 +3993,40 @@
     );
 }
 
+// The value of a match arm leaves it, with the origins it has inside: the
+// check that it borrows no local from البداية on, whose scopes end there (an
+// arm's result is written to the match's place before the arm's storage dies:
+// rustc_mir_build/src/builder/matches/mod.rs:409-451, lower_match_arms, at
+// df72f21ebbce).
+عام عرف سجل_خروج_ذراع_استعارة_خفض(
+    البرنامج: &متغير برنامج_مسير,
+    الحالة: &حالة_خفض_دالة,
+    القيمة: &تعبير,
+    البداية: طبيعي,
+    الأنواع: &سجل_أنواع,
+    أنواع_التعبيرات: &سياق_أنواع_تعبيرات,
+    روابط_الأسماء: &سياق_روابط_أسماء,
+    دوال_الخفض: &سياق_دوال_خفض
+): فراغ {
+    إذا (!(*الحالة).نشطة) { أرجع; };
+    ليكن المنتهية: متغير متجه ط32 = [];
+    ليكن ف: متغير طبيعي = البداية;
+    طالما (ف < (الطول((*الحالة).المحليات) مثل طبيعي)) {
+        ليكن الرمز: معرف_رمز = (*الحالة).المحليات[ف].الرمز;
+        // A view's own storage is what it views.
+        إذا (!هل_عرض_محلي_خفض(الحالة, الرمز)) { ألحق(المنتهية, الرمز.القيمة); };
+        ف := ف + 1;
+    }
+    إذا ((الطول(المنتهية) مثل طبيعي) == 0) { أرجع; };
+    ليكن الحدود: متجه حد_أصل_مسير = حدود_قيمة_استعارة_خفض(
+        الحالة, روابط_الأسماء, أنواع_التعبيرات, دوال_الخفض, الأنواع, القيمة
+    );
+    إذا ((الطول(الحدود) مثل طبيعي) == 0) { أرجع; };
+    سجل_حدث_مكان_استعارة_خفض(
+        البرنامج, الحالة, صنف_استعارة_خروج_ذراع_مسير(), 0xFFFFFFFF, 0xFFFFFFFF, 0, نطاق_تعبير(القيمة), الحدود, المنتهية
+    );
+}
+
 // The value a `return` (or a closure's body) passes on: `return local.field`
 // of an owned local moves the whole local; any other value is evaluated and
 // passed on.
