@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-windows-gnu
+// خروج: 42
+// نظير: tests/en/compiler/c_import_asm_sections/main.sn
+// أقسام عبارات `asm` ورموزها في ملف سي مستورد. ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "sections.c";
+
+عرف الرئيسية(): عدد {
+    إذا (file_sections() != 0) { أرجع 1; };
+    إذا (data_beside_code() != 0) { أرجع 2; };
+    إذا (addresses_in_data() != 0) { أرجع 3; };
+    إذا (symbols_in_code() != 0) { أرجع 4; };
+    إذا (elf_sections() != 0) { أرجع 5; };
+    أرجع 42;
+}

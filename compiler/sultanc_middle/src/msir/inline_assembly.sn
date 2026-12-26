@@ -7,11 +7,12 @@
 //     *asm|LOCATION|CONSTRAINTS|TEMPLATE
 //
 // LOCATION is the statement's `file.c:line`, for errors a backend finds in
-// the text (LLVM's !srcloc). TEMPLATE is in LLVM's form (LangRef, "Inline
-// Assembler Expressions"): `$N` or `${N:m}` stands for operand N, `$$` for
-// a `$`, `${:uid}` for a number no other text has. CONSTRAINTS has one
-// entry for each parameter, outputs first, then the registers the text
-// changes, separated by commas:
+// the text (LLVM's !srcloc), and, for one of a header, `>` and the .c file
+// it was compiled in, whose statements see each other's labels. TEMPLATE is
+// in LLVM's form (LangRef, "Inline Assembler Expressions"): `$N` or
+// `${N:m}` stands for operand N, `$$` for a `$`, `${:uid}` for a number no
+// other text has. CONSTRAINTS has one entry for each parameter, outputs
+// first, then the registers the text changes, separated by commas:
 //
 //     [= | +] [&] (r | Q | x | x{REGISTER} | k | k{REGISTER} | m | {REGISTER} | s) : BITS
 //     ~{REGISTER}
@@ -28,9 +29,9 @@
 //     the address of the value. So it is for every `m` and `x`. Any other
 //     parameter is the value itself, in 64 bits.
 //   * `&` is written before the text has read all its operands.
-//   * `s` is a function of the program (LangRef's "relocatable constant"):
-//     the parameter is its address, a constant, and the text names it, as
-//     the target of a call or a jump or relative to the instruction.
+//   * `s` is a function or an object of the program (LangRef's "relocatable
+//     constant"): the parameter is its address, a constant, and the text
+//     names it.
 //   * `~{!naked}` marks the only statement of a function that has no code
 //     but this text (LLVM's `naked` attribute): no frame, no return.
 //   * `~{!twice}` marks a text a later jump may come back to
@@ -39,6 +40,9 @@
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.constants;
 استورد sultanc_middle.msir.function;
+استورد sultanc_middle.msir.instruction;
+استورد sultanc_middle.msir.instructions;
+استورد sultanc_middle.msir.basic_block;
 
 @@اشتق(نسخ، استنساخ، تساوي)
 عام تعداد صنف_معامل_تجميع {
@@ -68,6 +72,9 @@
 @@اشتق(استنساخ)
 عام بنية نداء_تجميع {
     الموقع: متجه ط8,
+    // The .c file it was compiled from, whose statements name each other's
+    // labels; written after the place when that is in another file.
+    الملف: متجه ط8,
     المعاملات: متجه معامل_تجميع,
     المفسدة: متجه نص,
     القالب: متجه ط8,
@@ -185,8 +192,17 @@
         } وإلا { ألحق(المعاملات, معامل_من_قيد(الاسم, ف, النهاية)); };
         ف := النهاية + 1;
     }
+    ليكن نهاية_الموقع: متغير طبيعي = موضع_بايت(الاسم, أول, 0x3E);
+    ليكن الملف: متغير متجه ط8 = [];
+    إذا (نهاية_الموقع < حد_الموقع) { الملف := بايتات_من_إلى(الاسم, نهاية_الموقع + 1, حد_الموقع); }
+    وإلا {
+        نهاية_الموقع := حد_الموقع;
+        ليكن آخر: متغير طبيعي = حد_الموقع;
+        طالما (آخر > أول && (*الاسم)[آخر] != 0x3A) { آخر := آخر - 1; }
+        الملف := بايتات_من_إلى(الاسم, أول, آخر);
+    };
     ليكن الناتج: نداء_تجميع = {
-        الموقع: بايتات_من_إلى(الاسم, أول, حد_الموقع), المعاملات: المعاملات, المفسدة: المفسدة,
+        الموقع: بايتات_من_إلى(الاسم, أول, نهاية_الموقع), الملف: الملف, المعاملات: المعاملات, المفسدة: المفسدة,
         القالب: بايتات_من_إلى(الاسم, حد_القيود + 1, الطول(*الاسم) مثل طبيعي), عارية: عارية, مرتين: مرتين
     };
     أرجع اختياري.موجود(الناتج);
@@ -199,17 +215,72 @@
         || (*المعامل).الصنف == صنف_معامل_تجميع.متجهي();
 }
 
-// The function whose address the value القيمة of الدالة is, for an `s`
-// operand; none when it is no function's address.
-عام عرف دالة_رمز_تجميع(الدالة: &دالة_مسير, القيمة: معرف_قيمة_مسير): اختياري معرف_دالة_مسير {
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
-        إذا ((*الدالة).الثوابت[ف].القيمة == القيمة.القيمة) {
-            طابق (*الدالة).الثوابت[ف].الثابت مع
-            | ثابت_مسير.دالة(المعرف) -> { أرجع اختياري.موجود(المعرف); }
-            | _ -> { أرجع اختياري.لا_شيء(); };
-        };
-        ف := ف + 1;
+// What an `s` operand stands for.
+@@اشتق(نسخ، استنساخ)
+عام تعداد رمز_معامل_تجميع {
+    دالة بنوع معرف_دالة_مسير,
+    عام بنوع معرف_عام_مسير,
+}
+
+// The value of a local that is stored once, at the place المكان: that of a
+// `let` before the optimizer takes it out of memory.
+عرف مخزن_واحد_تجميع(الدالة: &دالة_مسير, المكان: ط32): اختياري ط32 {
+    ليكن الناتج: متغير اختياري ط32 = اختياري.لا_شيء();
+    ليكن العدد: متغير طبيعي = 0;
+    ليكن محلي: متغير منطقي = خطأ;
+    لكل الكتلة في &(*الدالة).الكتل {
+        لكل التعليمة في &(*الكتلة).التعليمات {
+            طابق (*التعليمة).العملية مع
+            | عملية_مسير.مكان_محلي(_) -> { إذا ((*التعليمة).الناتج.القيمة == المكان) { محلي := صواب; }; }
+            | عملية_مسير.تخزين(م) -> {
+                إذا (م.المكان.القيمة == المكان) { العدد := العدد + 1; الناتج := اختياري.موجود(م.القيمة.القيمة); };
+            }
+            | _ -> { };
+        }
+    }
+    إذا (!محلي || العدد != 1) { أرجع اختياري.لا_شيء(); };
+    أرجع الناتج;
+}
+
+// The function or the object whose address the value القيمة of الدالة is, for
+// an `s` operand: a function's constant, or the place of a global through the
+// conversions of its address (the lowering of `&x`, and
+// اخفض_عنوان_رمز_خارجي_مسير in msir_build for a symbol outside); none when it
+// is another value.
+عام عرف رمز_تجميع_مسير(الدالة: &دالة_مسير, القيمة: معرف_قيمة_مسير): اختياري رمز_معامل_تجميع {
+    ليكن المطلوبة: متغير ط32 = القيمة.القيمة;
+    // Each step goes to a value defined earlier.
+    ليكن الخطوات: متغير طبيعي = 0;
+    طالما (الخطوات < 8) {
+        الخطوات := الخطوات + 1;
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول((*الدالة).الثوابت) مثل طبيعي)) {
+            إذا ((*الدالة).الثوابت[ف].القيمة == المطلوبة) {
+                طابق (*الدالة).الثوابت[ف].الثابت مع
+                | ثابت_مسير.دالة(المعرف) -> { أرجع اختياري.موجود(رمز_معامل_تجميع.دالة(المعرف)); }
+                | _ -> { أرجع اختياري.لا_شيء(); };
+            };
+            ف := ف + 1;
+        }
+        ليكن السابقة: متغير اختياري ط32 = اختياري.لا_شيء();
+        ليكن المحمل: متغير اختياري ط32 = اختياري.لا_شيء();
+        لكل الكتلة في &(*الدالة).الكتل {
+            لكل التعليمة في &(*الكتلة).التعليمات {
+                إذا ((*التعليمة).الناتج.القيمة != المطلوبة) { استمر; };
+                طابق (*التعليمة).العملية مع
+                | عملية_مسير.مكان_عام(م) -> { أرجع اختياري.موجود(رمز_معامل_تجميع.عام(م.العام)); }
+                | عملية_مسير.مكان_إلى_مرجع(م) -> { السابقة := اختياري.موجود(م.المكان.القيمة); }
+                | عملية_مسير.مرجع_إلى_مؤشر(م) -> { السابقة := اختياري.موجود(م.المرجع.القيمة); }
+                | عملية_مسير.تحميل(م) -> { المحمل := اختياري.موجود(م.المكان.القيمة); }
+                | _ -> { };
+            }
+        }
+        طابق المحمل مع
+        | اختياري.لا_شيء -> { }
+        | اختياري.موجود(المكان) -> { السابقة := مخزن_واحد_تجميع(الدالة, المكان); };
+        طابق السابقة مع
+        | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+        | اختياري.موجود(ق) -> { المطلوبة := ق; };
     }
     أرجع اختياري.لا_شيء();
 }

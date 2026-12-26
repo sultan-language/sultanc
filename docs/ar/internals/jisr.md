@@ -65,6 +65,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | دالة سي `main`، والمنشئات والهادمات، ودوال اختيار `ifunc` | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | النداءات التي لا يكتب السلطان توقيعها، ومداخل سي لدوالها | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` خارج الدوال | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| ما يسميه نص `asm` من دوال وكائنات ولافتات | `compiler/sultanc_jisr/src/translate/assembly_symbols.sn` |
 | أقسام الكائنات والدوال | `compiler/sultanc_jisr/src/parser/sections.sn` و`compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | الوحدة السلطانية: السجلات، والأنواع المعتمة، والأسماء البديلة، والتصريحات الخارجية، والثوابت، والتصريحات المتروكة | `compiler/sultanc_jisr/src/translate/emit.sn` |
 | تصريح واحد في البرنامج عبر استيرادات سي | `compiler/sultanc_jisr/src/units/shared.sn` |
@@ -267,9 +268,23 @@ AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فال
 سطر العبارة.
 
 وتعطي عبارة `asm goto` رقم اللافتة التي خرجت إليها، فينتقل إليها موزع الكتل. ويحمل المعامل في سجل x87 قبل النص ويخزن
-بعده. والرمز في النص الذي يسمي دالة في البرنامج معامل كذلك، فتترجم الدالة وتربط. و`asm` خارج الدوال يعرف دوالا: تصير كل
+بعده. و`asm` خارج الدوال يعرف دوالا: تصير كل
 منها دالة شيفرتها كلها نصها (`file_assembly.sn`). والمتغير العام المصرح به في سجل للقراءة فقط، ولمؤشر المكدس أو الإطار
 وحدهما.
+
+*أقسام `asm` ورموزه.* للنص أن يضع بيانات وشيفرة في أقسام أخرى: `.section` و`.pushsection` و`.popsection` و`.data`
+و`.bss` و`.text`، وعلى ELF `.previous` و`.subsection` و`.data N`؛ والأسماء على أنظمة آبل `segment,section`، ويعمل فيها
+`.const` و`.cstring` وأمثالهما. وعلى العبارة أن تنتهي في الشيفرة التي بدأت فيها. يقرأ `inline_assembly_sections.sn`
+التوجيهات، بالصفات التي تعطيها كل صيغة كائن للاسم، ويجمع `object/assembly_sections.sn` ما كتبته عبارات البرنامج كلها في
+القسم الواحد، بترتيب الدوال؛ وهو بعد ذلك قسم كأقسام `__attribute__((section))`. وما يكتبه `asm` خارج الدوال في أقسام أخرى
+يذهب مع الدالة التي هو فيها أو بعدها، وإلا فمع دالة له وحده `ج_تجميع_N` تبقى في البرنامج.
+
+والاسم في النص الذي يصرح به سي، دالة كان أو كائنا، يصير معاملا (القيد `s`)، وكذلك `"i"(&object)` بإزاحة وبدونها: فتترجم
+الدالة وتربط، ويأخذ الكائن غير المفرد رمزا له. وكل اسم آخر لافتة في نص الملف `.c` نفسه، أو رمز في ملف آخر. ويقرأ سي اللافتة
+كائنا أو دالة `extern` باسمها. وتقول `.globl` و`.weak` و`.hidden` و`.protected` و`.internal` و`.local` و`.type` و`.size`
+ما تقوله عن اللافتات؛ و`.weak` لدالة أو كائن من سي هي السمة `weak`. وللتعليمة أو حقل البيانات الذي يشير إلى قسم آخر
+الإزاحة التي يعطيها له مجمع GNU: `call name` و`name(%rip)` و`.quad name + 8` و`.long 1b - .`، وعلى AArch64 `bl` و`adrp`
+و`:lo12:name` (`name@PAGE` و`name@PAGEOFF` على أنظمة آبل) و`ldr x0, =name`.
 
 تُغلَّف كل دالة مترجمة بدالة سلطانية عامة لها توقيع سي؛ ويحول الغلاف المؤشرات المنمطة إلى كلمات العناوين التي تستعملها
 الشيفرة المترجمة، داخل `unsafe`. وتحفظ الشيفرة المترجمة العدد الصحيح بـ128 بتا في كلمتين؛ ويحوله الغلاف والتصريح الخارجي
@@ -499,10 +514,13 @@ r := خ_7_عنوان((bn as u64), b);
 - معالجة الاستثناءات البنيوية (`__try` و`__except` و`__finally`)؛ والدوال المتداخلة والمصفوفات متغيرة الطول داخل البنية
   (من GCC وحده، ويرفضهما Clang)؛ و`_Decimal32` وأمثاله؛ و`__builtin_apply` و`__builtin_va_arg_pack`.
 - `scalar_storage_order` بترتيب البايتات الآخر؛ وكائنات `_Atomic` الأكبر من 8 بايتات وسجلات `_Atomic`.
-- في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، والثابت الذي هو عنوان كائن (`"i"(&x)`)،
-  وفي `asm` خارج الدوال الأقسام الأخرى ورموز المكتبات (وتقرأ البيانات التي تقرؤها شيفرته)، و`.symver`، والعبارة ذات النص على
-  هدف غير x86-64 وAArch64. وعلى x86-64 كذلك
-  تعليمات APX وMPX والقفز أو النداء إلى عدد؛ وعلى كليهما `.pushsection`.
+- في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، و`.symver`، والعبارة ذات النص على هدف غير
+  x86-64 وAArch64. وعلى x86-64 كذلك تعليمات APX وMPX والقفز أو النداء إلى عدد، و`$name` و`name(,%rax,8)`
+  و`name@GOTPCREL`؛ وعلى AArch64 `:got:` و`:abs_g0:` و`name@GOTPAGE` وصيغ المحلي للخيط.
+- في أقسام `asm`: المجموعات (`comdat` و`G`)، و`unique`، وترتيب الربط (`o`)، و`ifunc` و`common` و`gnu_unique` في `.type`،
+  و`.previous` و`.subsection` على ويندوز، والعناوين من بايت وبايتين على أنظمة آبل. والنص الذي فيه `.pushsection` وتقع
+  `.popsection` لها في عبارة أخرى. والقسم الواحد بصفات مختلفة في ملفي `.c`. والكائن الذي يعرفه ملف `.c` مستورد آخر، باسمه في
+  النص.
 
 ما يخالف مترجم سي:
 
@@ -545,7 +563,8 @@ r := خ_7_عنوان((bn as u64), b);
 من استيراد آخر. `tests/{en,ar}/compiler/c_import_switch` و`c_import_long_double` و`c_import_builtins` و`c_import_sse2`
 و`c_import_initializers` و`c_import_parameters` (الاتحادات الشفافة): الفقرات المسماة بها أعلاه. `tests/{en,ar}/compiler/c_import_asm`: معاملات عبارات `asm` وما تغيره
 ووسومها وشروطها على x86-64 وAArch64. `tests/{en,ar}/compiler/c_import_sse_control`: سجل التحكم في SSE.
-`c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
+`c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_sections`: أقسام عبارات `asm`
+ولافتاتها وعناوينها. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
 كثيرة تقارن بايتاتها. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
 والسجلات العريضة وسجلات الأقنعة، وقيم حدية لترويسات المعالج. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`

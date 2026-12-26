@@ -16,6 +16,10 @@
     إزاحة_صفحة_واصف_محلي_خيط_ذراع_اثنا_عشر_بت,
     مطلق_اثنان_وثلاثون_بت,
     مطلق_أربعة_وستون_بت,
+    // ARM64_RELOC_SUBTRACTOR: the symbol that the relocation after it, of the
+    // same field, has taken from its value.
+    مطروح_اثنان_وثلاثون_بت,
+    مطروح_أربعة_وستون_بت,
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -54,8 +58,13 @@
     المرجع: مرجع_رمز_كائن,
     الاسم: متجه ط8,
     الموضع: موضع_رمز_ماتشو,
-    // n_desc: N_NO_DEAD_STRIP (0x20) for `used`.
-    الوصف: طبيعي
+    // n_desc: N_NO_DEAD_STRIP (0x20) for `used`, N_WEAK_DEF (0x80).
+    الوصف: طبيعي,
+    // Of `asm` statements: a symbol without N_EXT, one with N_PEXT, and how
+    // far it is after الموضع, until its section has been cut out.
+    المحلي: منطقي,
+    الخاص: منطقي,
+    الإزاحة: طبيعي
 }
 
 عام بنية جدول_نصوص_ماتشو {
@@ -67,6 +76,8 @@
     الهدف: معرف_هدف,
     الأقسام: متجه قسم_ماتشو,
     الرموز: متجه رمز_ماتشو,
+    // The local ones come first, and are counted among those defined.
+    عدد_الرموز_المحلية: طبيعي,
     عدد_الرموز_المعرفة: طبيعي,
     دوارف: حزمة_دوارف
 }

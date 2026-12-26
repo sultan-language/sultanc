@@ -66,6 +66,7 @@ backends and the interpreter) sees no C.
 | The C `main`, constructors, destructors and `ifunc` resolvers | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | Calls whose signature SultanC cannot spell, and the C entries of such functions | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
 | `asm` outside functions | `compiler/sultanc_jisr/src/translate/file_assembly.sn` |
+| The functions, objects and labels the text of an `asm` names | `compiler/sultanc_jisr/src/translate/assembly_symbols.sn` |
 | Sections of objects and functions | `compiler/sultanc_jisr/src/parser/sections.sn`, `compiler/sultanc_jisr/src/translate/section_objects.sn` |
 | The SultanC module: records, opaque types, aliases, externs, constants, skipped declarations | `compiler/sultanc_jisr/src/translate/emit.sn` |
 | One declaration per program across C imports | `compiler/sultanc_jisr/src/units/shared.sn` |
@@ -290,10 +291,26 @@ compiler barrier, works on every target. An instruction the assembler does not k
 statement's line.
 
 An `asm goto` answers the number of the label it left by, and the block dispatcher goes there. An operand in an x87
-register is loaded before the text and stored after it. A symbol in the text that names a function of the program is an
-operand too, so the function is compiled and linked. `asm` outside functions defines functions: each becomes a function
+register is loaded before the text and stored after it. `asm` outside functions defines functions: each becomes a function
 whose whole code is its text (`file_assembly.sn`). A global variable declared in a register is read only, and only for the
 stack or frame pointer.
+
+*Sections and symbols of `asm`.* The text may put data and code in other sections: `.section`, `.pushsection`,
+`.popsection`, `.data`, `.bss`, `.text`, and on ELF `.previous`, `.subsection` and `.data N`; on Apple systems the names
+are `segment,section`, and `.const`, `.cstring` and their like work too. A statement has to end in the code it began in.
+`inline_assembly_sections.sn` reads the directives, with the attributes each object format gives a name, and
+`object/assembly_sections.sn` puts together what all statements of the program wrote to one section, in the order of the
+functions; from there on it is a section like one of `__attribute__((section))`. What `asm` outside functions writes in
+other sections goes with the function it stands in or after, or else with a function `ج_تجميع_N` of its own that is kept.
+
+A name in the text that C declares, a function or an object, becomes an operand (constraint `s`), as does `"i"(&object)`
+with or without an offset: the function is compiled and linked, and an object that is not a scalar gets a symbol of its
+own. Any other name is a label, in the text of the same `.c` file, or a symbol of another file. C reads a label as an
+`extern` object or function of its name. `.globl`, `.weak`, `.hidden`, `.protected`, `.internal`, `.local`, `.type` and
+`.size` speak of labels; `.weak` of a C function or object is its attribute `weak`. An instruction or a field of data
+that refers to another section gets the relocation the GNU assembler gives it: `call name`, `name(%rip)`,
+`.quad name + 8`, `.long 1b - .`, and on AArch64 `bl`, `adrp`, `:lo12:name` (`name@PAGE` and `name@PAGEOFF` on Apple
+systems) and `ldr x0, =name`.
 
 Each compiled function is wrapped by a public SultanC function with the C signature; the wrapper converts typed
 pointers to the address words the compiled code uses, inside `unsafe`. Compiled code keeps a 128-bit integer in two
@@ -560,11 +577,14 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - Structured exception handling (`__try`, `__except`, `__finally`); nested functions and arrays of variable length inside
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
-- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, a constant that is the
-  address of an object (`"i"(&x)`), in `asm` outside functions sections of their own and symbols of a library (data its
-  code reads is read), `.symver`, and a statement with text on a target
-  other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on both
-  `.pushsection`.
+- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, `.symver`, and a statement
+  with text on a target other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions, a jump or call to a
+  number, `$name`, `name(,%rax,8)` and `name@GOTPCREL`; on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the
+  thread-local forms.
+- In the sections of `asm`: groups (`comdat`, `G`), `unique`, link order (`o`), `ifunc`, `common` and `gnu_unique` in
+  `.type`, `.previous` and `.subsection` on Windows, and on Apple systems addresses of 1 and 2 bytes. A text with
+  `.pushsection` whose `.popsection` is in another statement. One section with different attributes in two `.c` files. An
+  object another imported `.c` file defines, by its name in the text.
 
 Different from a C compiler:
 
@@ -615,7 +635,8 @@ through function pointers, unions, bit-fields, packed and aligned records includ
 `c_import_initializers` and `c_import_parameters` (transparent unions): the sections above of those names.
 `tests/{en,ar}/compiler/c_import_asm`: the operands, clobbers, labels and conditions of `asm` statements on x86-64 and
 AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of SSE.
-`c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_forms`: instructions
+`c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_sections`: the
+sections, labels and addresses of `asm` statements. `c_import_asm_forms`: instructions
 and directives of many kinds, their bytes compared. `c_import_wide_vectors`: vectors wider than 16 bytes, target
 attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
 `c_import_vectors`,

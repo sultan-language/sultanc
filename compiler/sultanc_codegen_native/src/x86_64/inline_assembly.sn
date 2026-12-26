@@ -8,6 +8,7 @@
 استورد sultanc_middle.msir.inline_assembly;
 استورد sultanc_codegen_native.inline_assembly_registers;
 استورد sultanc_codegen_native.inline_assembly_text;
+استورد sultanc_codegen_native.inline_assembly_sections;
 استورد sultanc_codegen_native.x86_64.inline_assembler;
 
 // XMMn is register 16 + n, its lower part YMMn and ZMMn too; mask register
@@ -69,7 +70,7 @@
     أرجع «movups»;
 }
 
-عام عرف جهز_تجميع_إكس(النداء: &نداء_تجميع): نتيجة تجميع_منتقى, خطأ_تجميع_منتقى {
+عام عرف جهز_تجميع_إكس(النداء: &نداء_تجميع, البيئة: &بيئة_تجميع): نتيجة تجميع_منتقى, خطأ_تجميع_منتقى {
     ليكن المسماة: متغير متجه طبيعي = [];
     ليكن المنقولة: متغير متجه منطقي = [];
     ليكن المفسدة: متغير متجه طبيعي = [];
@@ -188,7 +189,7 @@
         // statement; left dirty they slow every SSE instruction that follows
         // (ix86_avx_u128_mode_needed, i386.cc; X86VZeroUpper.cpp).
         إذا (عريض) { ألحق_بايتات_نص(&متغير القالب, "\nvzeroupper"); };
-        طابق جمع_نص_إكس(&القالب) مع
+        طابق جمع_نص_إكس(&القالب, البيئة) مع
         | نتيجة.فشل(العبارة) -> { أرجع نتيجة.فشل(خطأ_تجميع(النداء, العبارة)); }
         | نتيجة.نجح(النص) -> {
             ليكن الناتج: تجميع_منتقى = {

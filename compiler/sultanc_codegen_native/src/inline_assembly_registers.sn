@@ -10,10 +10,12 @@
 استورد sultanc_middle.msir.inline_assembly;
 استورد sultanc_codegen_ssa.selection.selected_code_core;
 استورد sultanc_codegen_native.inline_assembly_text;
+استورد sultanc_codegen_ssa.object.object_reference_model;
 
 // The code of an `asm` statement as the encoder places it: its bytes, the
-// places that name functions (مرجع_نص_تجميع), the function of each such
-// place, and whether it is all the code of its function (نداء_تجميع.عارية).
+// places that need an address (مرجع_نص_تجميع), what its `s` operands stand
+// for, what it writes in other sections, and whether it is all the code of
+// its function (نداء_تجميع.عارية).
 @@اشتق(استنساخ)
 عام بنية شفرة_تجميع {
     البايتات: متجه ط8,
@@ -24,13 +26,21 @@
     الآخر: ط8,
     // Where its first instruction is; its size when it has none.
     التعليمة: طبيعي,
-    الدوال: متجه معرف_دالة_منتقاة,
+    الدوال: متجه مرجع_رمز_كائن,
     عارية: منطقي,
     // The text the bytes were assembled from, for the assembly printer: an
     // `s` operand is the word اسم_معامل_رمز gives it.
     النص: متجه ط8,
     // The operand number of each entry of الدوال.
-    المعاملات: متجه طبيعي
+    المعاملات: متجه طبيعي,
+    // Of نص_مجمع; and the .c file the statement is in, whose labels the
+    // other statements of that file may name.
+    الأقسام: متجه قسم_نص_تجميع,
+    الأوسمة: متجه وسم_تجميع,
+    الصفات: متجه صفة_نص_تجميع,
+    الملف: متجه ط8,
+    // The statement's `file.c:line`.
+    الموقع: متجه ط8
 }
 
 // An `asm` statement whose code does not start with an instruction: where it
@@ -56,7 +66,7 @@
     المحاذاة: طبيعي,
     التعليمة: طبيعي,
     النص: متجه ط8,
-    الدوال: متجه معرف_دالة_منتقاة,
+    الدوال: متجه مرجع_رمز_كائن,
     المعاملات: متجه طبيعي
 }
 
