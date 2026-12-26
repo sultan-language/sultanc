@@ -5,6 +5,9 @@ import "part_en.c";
 
 let squares: mutable vector i32 = [1, 4, 9];
 
+@@thread_local
+let calls: mutable i32 = 3;
+
 @@export_name("add_square_en")
 @@c_abi
 def add_square(value: i32): i32 {
@@ -19,3 +22,12 @@ def add_square(value: i32): i32 {
 @@export_name("arguments_en")
 @@c_abi
 def arguments(): i32 { return argument_count() as i32; }
+
+@@export_name("next_call_en")
+@@c_abi
+def next_call(): i32 {
+    unsafe {
+        calls := calls + 1;
+        return calls;
+    }
+}

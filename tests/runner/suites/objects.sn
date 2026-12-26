@@ -1197,9 +1197,9 @@ import std.string.number;
 }
 
 // The host's cc links the objects of tests/runner/fixtures/c_program: a C
-// program with one, and with both, then two whole programs. Each has C names,
-// a constructor, a module value built at start, std's arguments and
-// allocations.
+// program with one, and with both, the same with shared libraries, then two
+// whole programs. Each has C names, a constructor, a module value built at
+// start, std's arguments and allocations, and thread-local variables.
 عرف تحقق_كائنات_في_برنامج_سي(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن لينكس: نص = «x86_64-linux»;
     ليكن على_لينكس: متغير منطقي = خطأ;
@@ -1213,25 +1213,39 @@ import std.string.number;
     ليكن الدليل: نص = «build/tests-sultanc/c_program»;
     تأكد_من_دليل(&الدليل);
     ليكن المصادر: متجه نص = [«tests/runner/fixtures/c_program/part.sn», «tests/runner/fixtures/c_program/part_ar.sn»];
-    ليكن الكائنات: متجه نص = [«build/tests-sultanc/c_program/part_en.o», «build/tests-sultanc/c_program/part_ar.o»];
-    ليكن الأسماء: متجه نص = [«كائن سلطان في برنامج سي (en)», «كائن سلطان في برنامج سي (ar)», «كائنا سلطان في برنامج سي واحد»];
+    ليكن الكائنات: متجه نص = [
+        «build/tests-sultanc/c_program/part_en.o», «build/tests-sultanc/c_program/part_ar.o»,
+        «build/tests-sultanc/c_program/part_en.so», «build/tests-sultanc/c_program/part_ar.so»
+    ];
+    ليكن الأسماء: متجه نص = [
+        «كائن سلطان في برنامج سي (en)», «كائن سلطان في برنامج سي (ar)», «كائنا سلطان في برنامج سي واحد»,
+        «مكتبة سلطان مشتركة في برنامج سي (en)», «مكتبة سلطان مشتركة في برنامج سي (ar)»,
+        «مكتبتا سلطان مشتركتان في برنامج سي واحد»
+    ];
     ليكن مترجم: نص = مسار_المترجم();
     ليكن م: متغير طبيعي = 0;
-    طالما (م < 3) {
+    طالما (م < 6) {
+        ليكن الشكل: طبيعي = م % 3;
+        ليكن الأول: طبيعي = م / 3 * 2;
         إذا (!له_سي) {
             ليكن سبب: نص = «يحتاج مضيف Linux ومترجم سي (cc)»;
             سجل_تجاوز(الملخص, &الأسماء[م], &سبب);
         } وإلا {
             ليكن سليم: متغير منطقي = صواب;
-            إذا (م < 2) {
-                ليكن و_كائن: متجه نص = [«-c», انسخ_نص_اختبار(&المصادر[م]), «-o», انسخ_نص_اختبار(&الكائنات[م])];
+            إذا (الشكل < 2) {
+                ليكن النوع: متغير نص = «-c»;
+                إذا (الأول > 0) { النوع := «--emit=shared»; };
+                ليكن و_كائن: متجه نص = [
+                    النوع, انسخ_نص_اختبار(&المصادر[الشكل]), «-o», انسخ_نص_اختبار(&الكائنات[الأول + الشكل])
+                ];
                 سليم := نفذ_أمرا(&مترجم, &و_كائن, &الأسماء[م]).الحالة == 0;
             };
             ليكن و_ربط: متغير متجه نص = [
-                «-o», «build/tests-sultanc/c_program/program», «tests/runner/fixtures/c_program/main.c»
+                «-o», «build/tests-sultanc/c_program/program», «tests/runner/fixtures/c_program/main.c»,
+                «-Wl,-rpath,$ORIGIN»
             ];
-            إذا (م != 1) { ألحق(و_ربط, «-DEN»); ألحق(و_ربط, انسخ_نص_اختبار(&الكائنات[0])); };
-            إذا (م != 0) { ألحق(و_ربط, «-DAR»); ألحق(و_ربط, انسخ_نص_اختبار(&الكائنات[1])); };
+            إذا (الشكل != 1) { ألحق(و_ربط, «-DEN»); ألحق(و_ربط, انسخ_نص_اختبار(&الكائنات[الأول])); };
+            إذا (الشكل != 0) { ألحق(و_ربط, «-DAR»); ألحق(و_ربط, انسخ_نص_اختبار(&الكائنات[الأول + 1])); };
             ليكن اسم_ربط: نص = «cc-c-program»;
             ليكن البرنامج: نص = «build/tests-sultanc/c_program/program»;
             ليكن و_تشغيل: متجه نص = [«x»];
