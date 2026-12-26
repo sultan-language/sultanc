@@ -17,6 +17,10 @@
 عام تعداد نوع_إزاحة_نسبية_إكس_ستة_وثمانون_أربعة_وستون {
     نداء,
     عنوان,
+    // عنوان, of an `asm` statement in Mach-O: so many bytes of the instruction
+    // come after it, whatever الإضافة is (assembly_sections.sn,
+    // بعد_نسبي_ماتشو).
+    عنوان_قبل بنوع طبيعي,
 }
 
 @@اشتق(نسخ، استنساخ)

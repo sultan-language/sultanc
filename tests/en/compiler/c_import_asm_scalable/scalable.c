@@ -826,7 +826,6 @@ CHECKED(sme2p1, "armv9.4-a+sme2p1", SME2P1)
     I("sclamp z8.b, z1.b, z31.b", 0x441fc028) \
     I("uclamp z8.b, z1.b, z31.b", 0x441fc428) \
     I("movprfx z1, z4", 0x0420bc81) \
-    I("whilege pn8.b, x16, x4, vlx2", 0x25244210) \
     I("PSEL PN0, PN0, P0.B[W12, 0]", 0x25244000)
 CHECKED(sme, "armv8-a+sme", SME)
 
@@ -871,6 +870,7 @@ CHECKED(sme_i16i64, "armv8-a+sme-i16i64", SME_I16I64)
 CHECKED(sme_i64, "armv8-a+sme-i64", SME_I64)
 
 #define SME2(I) \
+    I("whilege pn8.b, x16, x4, vlx2", 0x25244210) \
     I("mov {z0.b-z1.b}, za0h.b[w12, 14:15]", 0xc00600e0) \
     I("mov za0h.d[w12, 0:1], {z30.d-z31.d}", 0xc0c403c0) \
     I("fmax { z28.s - z31.s }, { z28.s - z31.s }, z0.s", 0xc1a0a91c) \

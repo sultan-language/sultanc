@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_short_relocations/main.sn
+// Fields of fewer bits than an address that the linker fills, from the `asm`
+// statements of an imported C file. Each C function returns 0 or the number of
+// the first wrong result.
+import "short.c";
+
+def main(): int {
+    if (distances_in_data() != 0) { return 10; };
+    if (distances_to_a_section() != 0) { return 30; };
+    if (branches() != 0) { return 20; };
+    return 42;
+}

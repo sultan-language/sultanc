@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/compiler/c_import_asm_references/main.sn
+// الرموز والأماكن معاملات وبيانات في عبارات `asm` من ملف سي مستورد. ترجع كل دالة
+// سي 0 أو رقم أول نتيجة غير المطلوبة.
+استورد "references.c";
+
+عرف الرئيسية(): عدد {
+    إذا (constants() != 0) { أرجع 10; };
+    إذا (through_the_table() != 0) { أرجع 20; };
+    إذا (places() != 0) { أرجع 30; };
+    إذا (thread_local_word() != 0) { أرجع 50; };
+    إذا (thread_local_sequences() != 0) { أرجع 70; };
+    إذا (from_the_table() != 0) { أرجع 80; };
+    إذا (data_and_size() != 0) { أرجع 60; };
+    إذا (own_name_through_the_table() != 0) { أرجع 90; };
+    أرجع 42;
+}

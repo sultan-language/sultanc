@@ -74,6 +74,9 @@
 // الظهور: STV_* (0 default, 1 internal, 2 hidden, 3 protected), the most
 // constraining one among the regular objects that name the symbol (LLD 20.1.2,
 // lld/ELF/Symbols.cpp:390 mergeProperties); 0 in the other object formats.
+//
+// One with an empty name is an object's local symbol that a relocation needs
+// as itself (sultanc_link/src/elf/object_ingest.sn); no other object sees it.
 عام بنية رمز_ربط {
     المعرف: معرف_رمز_ربط,
     الاسم: متجه ط8,
@@ -87,6 +90,8 @@
 عام عرف رمز_ربط_مخفي(الرمز: &رمز_ربط): منطقي {
     أرجع (*الرمز).الظهور == 1 || (*الرمز).الظهور == 2;
 }
+
+عام عرف رمز_ربط_محلي(الرمز: &رمز_ربط): منطقي { أرجع (الطول((*الرمز).الاسم) مثل طبيعي) == 0; }
 
 عام عرف حالة_رمز_ربط_من_كائن_عادي(الحالة: &حالة_رمز_ربط): منطقي {
     طابق *الحالة مع

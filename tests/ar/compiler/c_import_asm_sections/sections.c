@@ -6,12 +6,15 @@
 #if defined(__APPLE__)
 #define SYM(name) "_" #name
 #define CONSTANTS ".section __TEXT,__const\n"
+#define DATA "__DATA,__data"
 #elif defined(_WIN32)
 #define SYM(name) #name
 #define CONSTANTS ".section .rdata,\"dr\"\n"
+#define DATA ".data"
 #else
 #define SYM(name) #name
 #define CONSTANTS ".section .rodata\n"
+#define DATA ".data"
 #endif
 
 #if defined(__x86_64__)
@@ -84,7 +87,7 @@ ONCE int file_sections(void) {
 
 ONCE int data_beside_code(void) {
     long long *found;
-    __asm__(".pushsection .data\n"
+    __asm__(".pushsection " DATA "\n"
             ".p2align 3\n"
             ".globl " SYM(pushed_word) "\n"
             SYM(pushed_word) ": .quad 41\n"
@@ -109,7 +112,7 @@ ONCE int addresses_in_data(void) {
     long long *table;
     int *places;
     char *code;
-    __asm__(".pushsection .data\n"
+    __asm__(".pushsection " DATA "\n"
             ".p2align 3\n"
             "7: .quad " SYM(object) " + 8, " SYM(twice) ", %c1, %c2\n"
             ".popsection\n"
@@ -121,7 +124,7 @@ ONCE int addresses_in_data(void) {
     CHECK(((const char *)table[3])[0] == 't' && ((const char *)table[3])[4] == 0);
     __asm__("1: nop\n"
             "2:\n"
-            ".pushsection .data\n"
+            ".pushsection " DATA "\n"
             ".p2align 2\n"
             "3: .long 1b - ., 2b - 1b\n"
             ".popsection\n"

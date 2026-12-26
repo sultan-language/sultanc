@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_references/main.sn
+// Symbols and places as operands and as data of the `asm` statements of an
+// imported C file. Each C function returns 0 or the number of the first wrong
+// result.
+import "references.c";
+
+def main(): int {
+    if (constants() != 0) { return 10; };
+    if (through_the_table() != 0) { return 20; };
+    if (places() != 0) { return 30; };
+    if (thread_local_word() != 0) { return 50; };
+    if (thread_local_sequences() != 0) { return 70; };
+    if (from_the_table() != 0) { return 80; };
+    if (data_and_size() != 0) { return 60; };
+    if (own_name_through_the_table() != 0) { return 90; };
+    return 42;
+}

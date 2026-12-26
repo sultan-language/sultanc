@@ -310,7 +310,18 @@ own. Any other name is a label, in the text of the same `.c` file, or a symbol o
 `.size` speak of labels; `.weak` of a C function or object is its attribute `weak`. An instruction or a field of data
 that refers to another section gets the relocation the GNU assembler gives it: `call name`, `name(%rip)`,
 `.quad name + 8`, `.long 1b - .`, and on AArch64 `bl`, `adrp`, `:lo12:name` (`name@PAGE` and `name@PAGEOFF` on Apple
-systems) and `ldr x0, =name`.
+systems) and `ldr x0, =name`. On x86-64 also `$name`, `name(,%rax,8)`, `.` for the place of the instruction, a jump to a
+number, and the operators `@PLT`, `@GOT`, `@GOTPCREL`, `@GOTOFF`, `@GOTPLT`, `@PLTOFF`, `@SIZE`, `@TPOFF`, `@DTPOFF`,
+`@GOTTPOFF`, `@TLSGD`, `@TLSLD`, `@TLSDESC` and `@TLSCALL` in ELF, `@SECREL32` on Windows and `@GOTPCREL` on macOS.
+AArch64 in ELF has every operator of the GNU assembler's 64-bit table (`arm64/relocation_operators.sn`): the page and
+the low bits (`:pg_hi21_nc:`), halves of an address for `movz`, `movn` and `movk` (`:abs_g0:` to `:abs_g3:`,
+`:prel_g0:` to `:prel_g3:`), the global offset table (`:got:`, `:got_lo12:`, `:gotpage_lo15:`), and the thread-local
+ones (`:tprel_*:`, `:dtprel_*:`, `:gottprel*:`, `:tlsgd*:`, `:tlsldm*:`, `:tlsdesc*:`), with `.tlsdesccall`.
+
+A label is in the symbol table of the object, a local one too, unless its name begins with `.L`, or with `L` on Apple
+systems; two statements, or two copies of one, may each have a local label of one name. On Apple systems what a label of
+the table starts can move by itself, so the distance between two of them is two relocations at one field, as LLVM writes
+it.
 
 Each compiled function is wrapped by a public SultanC function with the C signature; the wrapper converts typed
 pointers to the address words the compiled code uses, inside `unsafe`. Compiled code keeps a 128-bit integer in two
@@ -579,10 +590,10 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
 - In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, `.symver`, and a statement
   with text on a target other than x86-64 and AArch64. On x86-64 also the MPX and 3DNow! instructions, those
-  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`), a jump or call to a number, `$name`,
-  `name(,%rax,8)` and `name@GOTPCREL`; on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the thread-local forms.
+  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`); on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the thread-local forms.
 - In the sections of `asm`: groups (`comdat`, `G`), `unique`, link order (`o`), `ifunc`, `common` and `gnu_unique` in
-  `.type`, `.previous` and `.subsection` on Windows, and on Apple systems addresses of 1 and 2 bytes. A text with
+  `.type`, `.previous` and `.subsection` on Windows, an address of one byte on AArch64 outside Apple systems, and linking
+  addresses of 1 and 2 bytes on them. `.previous` in a text that changed no section before it. A text with
   `.pushsection` whose `.popsection` is in another statement. One section with different attributes in two `.c` files. An
   object another imported `.c` file defines, by its name in the text.
 

@@ -110,12 +110,29 @@
     // x86-64: the distance from the global offset table, R_X86_64_GOTOFF64,
     // in a field of that many bytes.
     عن_جدول_إكس بنوع طبيعي,
+    // ARM64: what `:OPERATOR:NAME` asks for, by the number of its relocation
+    // in ELF (sultanc_codegen_native/src/arm64/relocation_operators.sn).
+    بمعامل_ذراع بنوع طبيعي,
     // ARM64: the distance in B.cond, CBZ and CBNZ, in TBZ and TBNZ, in LDR of
     // a literal, and in ADR.
     فرع_مشروط_ذراع_تسعة_عشر_بت,
     فرع_بت_ذراع_أربعة_عشر_بت,
     حرفي_ذراع_تسعة_عشر_بت,
     عنوان_ذراع_واحد_وعشرون_بت,
+    // Mach-O: what is taken from a field of eight to one bytes, whose own
+    // request, an absolute one, comes next: the symbol, and how far after it
+    // the place is (the pair of SUBTRACTOR and UNSIGNED; llvmorg-20.1.2,
+    // llvm/lib/Target/X86/MCTargetDesc/X86MachObjectWriter.cpp:212).
+    مطروح_أربعة_وستون_بت,
+    مطروح_اثنان_وثلاثون_بت,
+    مطروح_ستة_عشر_بت,
+    مطروح_ثمانية_بت,
+    // Mach-O for x86-64: the four bytes of an address relative to RIP that
+    // one, two or four bytes of the instruction follow (X86_64_RELOC_SIGNED_1,
+    // _2 and _4; X86MachObjectWriter.cpp:302).
+    نسبي_قبل_بايت_إكس,
+    نسبي_قبل_بايتين_إكس,
+    نسبي_قبل_أربعة_إكس,
     // No relocation: the place of a label of an `asm` statement in the code
     // of its function, which the layout of the code moves with it; the symbol
     // عام_تجميع(N) is label N of سجل_تجميع_كائن. The object writers never
@@ -132,8 +149,16 @@
     | نوع_إزاحة_رمزية_كائن.نسبي_ستة_عشر_بت -> { أرجع 2; }
     | نوع_إزاحة_رمزية_كائن.مطلق_ثمانية_بت -> { أرجع 1; }
     | نوع_إزاحة_رمزية_كائن.نسبي_ثمانية_بت -> { أرجع 1; }
+    | نوع_إزاحة_رمزية_كائن.مطروح_أربعة_وستون_بت -> { أرجع 8; }
+    | نوع_إزاحة_رمزية_كائن.مطروح_ستة_عشر_بت -> { أرجع 2; }
+    | نوع_إزاحة_رمزية_كائن.مطروح_ثمانية_بت -> { أرجع 1; }
     | نوع_إزاحة_رمزية_كائن.موضع_وسم_تجميع -> { أرجع 0; }
     | نوع_إزاحة_رمزية_كائن.عن_جدول_إكس(العرض) -> { أرجع العرض; }
+    | نوع_إزاحة_رمزية_كائن.بمعامل_ذراع(الرقم) -> {
+        // R_AARCH64_TLSDESC_LDR, _ADD and _CALL mark an instruction.
+        إذا (الرقم >= 567 && الرقم <= 569) { أرجع 0; };
+        أرجع 4;
+    }
     | نوع_إزاحة_رمزية_كائن.بمعامل_إكس(الرقم) -> {
         // R_X86_64_TPOFF64, _DTPOFF64, _GOTOFF64, _GOT64 to _PLTOFF64 and
         // _SIZE64; _TLSDESC_CALL marks an instruction.
@@ -285,6 +310,9 @@
     الصفات: متجه صفة_تجميع_كائن,
     العبارات: متجه عبارة_تجميع_كائن,
     الرموز: متجه رمز_تجميع_كائن,
+    // The first of the external names that only the statements give: nothing
+    // is known of what such a symbol is but what they say.
+    أول_اسم: طبيعي,
     // The objects that hold the pieces: the first one's identity and how many.
     أول_عام: طبيعي,
     عدد_العوام: طبيعي
@@ -319,7 +347,7 @@
 
 عام عرف سجل_تجميع_كائن_فارغ(): سجل_تجميع_كائن {
     ليكن الناتج: سجل_تجميع_كائن = {
-        القطع: [], الأوسمة: [], المراجع: [], الصفات: [], العبارات: [], الرموز: [], أول_عام: 0, عدد_العوام: 0
+        القطع: [], الأوسمة: [], المراجع: [], الصفات: [], العبارات: [], الرموز: [], أول_اسم: أول_معرف_تجميع(), أول_عام: 0, عدد_العوام: 0
     };
     أرجع الناتج;
 }
