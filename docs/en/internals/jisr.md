@@ -497,15 +497,16 @@ passes to `qsort` is called by the C library at the function's one address.
 ### SultanC functions called from C
 
 An object (`-c`) or a shared library has the functions C calls under their C names: those with `@@export_name`, and the
-functions of a `.c` file with external linkage. C code of any compiler declares one and is linked with the output as with
-any other:
+functions of a `.c` file with external linkage. The variables of a `.c` file with external linkage, thread-local ones
+too, have theirs. C code of any compiler declares one and is linked with the output as with any other:
 
 ```sh
 sultanc -c shapes.sn -o shapes.o
 cc main.c shapes.o -o program
 ```
 
-Everything else in the output is local to it: the program's other functions, its data and what it uses of std. So several
+Everything else in the output is local to it: the program's other functions, the data of its SultanC modules and what it
+uses of std. So several
 objects of SultanC can be in one program. In a shared library the C names are the exports:
 
 ```sh
@@ -516,13 +517,20 @@ cc main.c libshapes.so -o program
 Linux, Android, FreeBSD, macOS and Windows have shared libraries, on x86-64 and ARM64. Those of the ELF systems are
 linked with the C library, which the program that loads them has. Any program loads them with the system's
 loader (`dlopen`, `LoadLibrary`). An executable keeps no C name
-but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال`).
+but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال` and `أسماء_ربط_العوام`).
+
+A program's own definition of a name comes before the one of an ELF library it is linked with. So the library calls an
+exported function through its procedure linkage table and reads an exported variable through its global offset table.
+The attribute `visibility`, or `#pragma GCC visibility push(KIND)` until its `pop`, keeps a name inside the library
+(`hidden`, `internal`) or its uses in the library bound to it (`protected`). On Apple systems, WebAssembly and Windows
+`internal` is `hidden`, and `protected` says nothing.
 
 A program's object defines `main` too, as C code does: the system's C compiler links it with its own start file
 (`عرف_رئيسية_سي_مسير`). It and every other object end the process and start threads through the C library.
 
-A library has no entry. The loader, or the C library's start for an object, runs its module initializer, which
-(`ابن_بدء_المكتبة_مسير`):
+A library has no entry. The loader, or the C library's start for an object, runs its module initializer. For a DLL that
+is `_DllMainCRTStartup`, which the compiler defines (`عرف_مدخل_مكتبة_ويندوز_مسير`): it runs the initializer when a
+process loads the DLL, then calls the DLL's own `DllMain`, if it has one. The initializer (`ابن_بدء_المكتبة_مسير`):
 
 1. fills the objects of the `.c` files whose values are addresses;
 2. keeps `argc`, `argv` and `envp`, which the loaders of Linux, FreeBSD, Android and Apple systems give every initializer,
@@ -697,8 +705,8 @@ Of the targets:
 
 - On WebAssembly: a variadic function defined in an object another compiler made, a vector or a `_BitInt` of more than 128
   bits by value in a call of such an object, and the attribute `export_name`.
-- An object SultanC writes does not have the global variables of a `.c` file under their C names: C code another compiler
-  made reaches one through a function.
+- A variable of a `.c` file whose value has addresses gets them when the output's initializer runs: code that runs
+  before it reads 0.
 - In a section the loader reads: the address of an object, of a function with variadic arguments, and of a function of
   another file or library that has parameters; on WebAssembly every address. Thread-local objects in a section.
 - On Apple systems an image has the segments `__TEXT` and `__DATA` only: a section of another segment is in `__DATA`
