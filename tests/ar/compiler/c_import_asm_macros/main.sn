@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_asm_macros/main.sn
+// ماكروهات وشروط ورموز ومجمعات حروف في عبارات `asm` من ملف سي مستورد.
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "macros.c";
+
+عرف الرئيسية(): عدد {
+    إذا (macros_expand() != 0) { أرجع 1; };
+    إذا (symbols_and_conditions() != 0) { أرجع 2; };
+    إذا (sizes_of_labels() != 0) { أرجع 3; };
+    إذا (macros_of_instructions() != 0) { أرجع 4; };
+    أرجع 42;
+}

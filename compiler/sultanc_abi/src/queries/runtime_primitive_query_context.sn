@@ -176,7 +176,9 @@
 // the baseline instruction set to have it: AArch64 (FRINTM/FRINTP/FRINTZ/
 // FRINTN) and WebAssembly (floor/ceil/trunc/nearest); baseline x86-64 has no
 // ROUNDSD (SSE4.1). Fused multiply-add: AArch64 (FMADD), RISC-V with D
-// (FMADD.D), POWER (FMADD), z/Architecture (MADBR) and LoongArch (FMADD.D).
+// (FMADD.D), POWER (FMADD), z/Architecture (MADBR) and LoongArch (FMADD.D);
+// on x86-64 VFMADD, which not every processor has: only the C import asks for
+// it, in a function with the `fma` feature.
 // Elsewhere LLVM would call libm's floor or fma, which SultanC executables do
 // not link, so std.num selects its exact software forms on those
 // architectures (library/core/src/num/f64.sn).
@@ -188,6 +190,7 @@
     };
     إذا (العملية == عملية_عائمة_بدائية.ضرب_جمع_مدمج()) {
         أرجع المعمارية == هوية_معمارية.ذراع_أربعة_وستون()
+            || المعمارية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
             || المعمارية == هوية_معمارية.رايسك_في_أربعة_وستون()
             || المعمارية == هوية_معمارية.باور_بي_سي_أربعة_وستون()
             || المعمارية == هوية_معمارية.سيستم_زد()

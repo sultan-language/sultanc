@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_contraction/main.sn
+// A product and a sum of one C expression are rounded once where the processor has the instruction.
+// Every C function returns 0, or the line that failed.
+import "contraction.c";
+
+def main(): int {
+    if (without_the_feature() != 0) { return 1; };
+    if (processor_fuses() == 0) { return 42; };
+    if (one_expression() != 0) { return 2; };
+    if (other_expressions() != 0) { return 3; };
+    if (pragma_in_a_block() != 0) { return 4; };
+    if (pragma_in_the_file() != 0) { return 5; };
+    return 42;
+}

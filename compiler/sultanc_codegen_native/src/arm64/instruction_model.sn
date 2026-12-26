@@ -402,8 +402,9 @@
     // UDIV or SDIV of operands the branches before it prove safe
     // (aarch64.md:4302): (destination, dividend, divisor, signed, bits).
     قسمة_بلا_حارس_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, منطقي, طبيعي),
-    // FMADD: (destination, a, b, c, bits) for a * b + c rounded once.
-    ضرب_جمع_مدمج_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // FMADD: (destination, a, b, c, bits, -(a*b), -c) for a * b + c rounded
+    // once, the product and c negated or not.
+    ضرب_جمع_مدمج_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, منطقي),
     تحويل_صحيح_ذراع بنوع تحويل_صحيح_ذراع_أربعة_وستون,
     // (operation, destination, source, source bits, destination bits)
     تحويل_عائم_ذراع بنوع (تحويل_عائم_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),

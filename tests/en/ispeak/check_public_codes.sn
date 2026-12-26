@@ -570,9 +570,10 @@ def pinned_kinds(): vector string {
     append(result, "c-unprototyped");
     append(result, "c-macro-not-constant");
     append(result, "c-warning-directive");
-    append(result, "c-host-headers");
     append(result, "c-no-system-headers");
     append(result, "c-variadic-call");
+    append(result, "c-target-feature");
+    append(result, "c-target-warning");
     append(result, "c-invalid-utf8");
     append(result, "c-invalid-identifier-character");
     append(result, "c-name-conflict-skipped");

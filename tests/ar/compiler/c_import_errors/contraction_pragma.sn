@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-SYNTAX
+// نظير: tests/en/compiler/c_import_errors/contraction_pragma.sn
+// يبلغ عن `#pragma STDC FP_CONTRACT` بعد عبارة في كتلة.
+استورد "contraction_pragma.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

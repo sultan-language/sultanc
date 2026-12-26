@@ -1,0 +1,116 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/msir/fused_multiply_add_inlining.sn
+// Where the fused multiply-add is a feature of the function (x86-64), a callee that has one is
+// inlined only into a function that has one too: another one may run where the processor lacks it.
+import sultanc_middle.msir.constants;
+import sultanc_middle.msir.instruction_types;
+import sultanc_middle.msir.instructions;
+import sultanc_middle.msir.basic_block;
+import sultanc_middle.msir.module;
+import sultanc_middle.msir.value;
+import sultanc_middle.msir.instruction_builder;
+import sultanc_msir_transform.validate.verifier;
+import sultanc_msir_transform.pass_builder_pipelines;
+import sultanc_middle.msir.debug_information_metadata;
+import sultanc_middle.types.type_identity;
+import sultanc_middle.types.type_context;
+import sultanc_middle.types.type_registry;
+import sultanc_middle.types.builtins_generated;
+import sultanc_runtime.primitives.primitive_identity;
+
+def test_block(result: نتيجة_بناء_كتلة_مسير): معرف_كتلة_مسير {
+    match result with
+    | نتيجة_بناء_كتلة_مسير.مبنية(id) -> { return id; }
+    | _ -> { return معرف_كتلة_مسير_من(معرف_دالة_مسير_من(9999), 9999); };
+}
+
+def test_value(result: نتيجة_بناء_قيمة_مسير): معرف_قيمة_مسير {
+    match result with
+    | نتيجة_بناء_قيمة_مسير.مبنية(id) -> { return id; }
+    | _ -> { return معرف_قيمة_مسير_من(معرف_دالة_مسير_من(9999), 9999); };
+}
+
+def fused(
+    program: &mutable برنامج_مسير, in_function: معرف_دالة_مسير, block: معرف_كتلة_مسير, result_type: معرف_نوع
+): معرف_قيمة_مسير {
+    let build: حالة_بناء_مسير = حالة_بناء_مسير_جديدة();
+    let p: معرف_قيمة_مسير = معرف_قيمة_مسير_من(in_function, 0);
+    return test_value(أصدر_نداء_بدائي_مسير(
+        program, &build, in_function, block, هوية_بدائي_مترجم.عملية_عائمة(عملية_عائمة_بدائية.ضرب_جمع_مدمج()), [p, p, p],
+        option.some(result_type), option.none()
+    ));
+}
+
+// The start function `caller(p)` returns `callee(p)`, the fused p * p + p;
+// when caller_fuses is true it returns `callee(p * p + p)`, fused too.
+def program_with_call(types: &mutable سجل_أنواع, caller_fuses: bool): برنامج_مسير {
+    let float_type: معرف_نوع = قنن_نوعا_بدائيا(types, نوع_بدائي_مقنن.ع64());
+    let program: mutable برنامج_مسير = برنامج_مسير_جديد();
+    let one_float: vector معرف_نوع = [float_type];
+    let build: حالة_بناء_مسير = حالة_بناء_مسير_جديدة();
+    let caller: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_float, option.some(float_type));
+    let callee: معرف_دالة_مسير = أضف_دالة_مسير(&mutable program, &one_float, option.some(float_type));
+    let caller_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, caller));
+    let callee_block: معرف_كتلة_مسير = test_block(أضف_كتلة_مسير(&mutable program, callee));
+    let sum: معرف_قيمة_مسير = fused(&mutable program, callee, callee_block, float_type);
+    اختم_بإرجاع_مسير(&mutable program, &build, callee, callee_block, option.some(sum));
+    let argument: mutable معرف_قيمة_مسير = معرف_قيمة_مسير_من(caller, 0);
+    if (caller_fuses) { argument := fused(&mutable program, caller, caller_block, float_type); };
+    let result: معرف_قيمة_مسير = test_value(
+        أصدر_نداء_مسير(&mutable program, &build, caller, caller_block, callee, [argument])
+    );
+    اختم_بإرجاع_مسير(&mutable program, &build, caller, caller_block, option.some(result));
+    عين_دالة_بدء_برنامج_مسير(&mutable program, caller);
+    return program;
+}
+
+// The calls to Sultan functions in the function at a position.
+def calls_in(program: &برنامج_مسير, position: uint): uint {
+    let count: mutable uint = 0;
+    let b: mutable uint = 0;
+    while (b < (length((*program).الدوال[position].الكتل) as uint)) {
+        count := count + calls_in_block(program, position, b);
+        b := b + 1;
+    }
+    return count;
+}
+
+def calls_in_block(program: &برنامج_مسير, position: uint, b: uint): uint {
+    let count: mutable uint = 0;
+    let i: mutable uint = 0;
+    while (i < (length((*program).الدوال[position].الكتل[b].التعليمات) as uint)) {
+        match (*program).الدوال[position].الكتل[b].التعليمات[i].العملية with
+        | عملية_مسير.نداء(call) -> {
+            match call.الهدف with
+            | هدف_نداء_مسير.دالة_سلطان(_) -> { count := count + 1; }
+            | _ -> { };
+        }
+        | _ -> { };
+        i := i + 1;
+    }
+    return count;
+}
+
+// The calls left in the start function after the -O2 pipeline, 9 when the
+// result is not accepted.
+def calls_left(types: &mutable سجل_أنواع, caller_fuses: bool, is_feature: bool): uint {
+    let program: mutable برنامج_مسير = program_with_call(types, caller_fuses);
+    let debug: mutable بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
+    let changed: vector bool = حسن_برنامج_مسير_لهدف(
+        &mutable program, &(*types), &mutable debug, مستوى_تحسين_مسير.افتراضي(), is_feature
+    );
+    if (length(changed) != length(program.الدوال)) { return 9; };
+    match تحقق_برنامج_مسير(&program, &(*types)) with
+    | نتيجة_تحقق_مسير.صالح -> { return calls_in(&program, 0); }
+    | نتيجة_تحقق_مسير.مرفوض(_) -> { return 9; };
+}
+
+def main(): int {
+    let types: mutable سجل_أنواع = سجل_أنواع_جديد();
+    if (calls_left(&mutable types, false, true) != 1) { return 1; };
+    if (calls_left(&mutable types, true, true) != 0) { return 2; };
+    if (calls_left(&mutable types, false, false) != 0) { return 3; };
+    return 0;
+}

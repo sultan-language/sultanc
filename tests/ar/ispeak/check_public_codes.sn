@@ -570,9 +570,10 @@
     ألحق(الناتج, «c-unprototyped»);
     ألحق(الناتج, «c-macro-not-constant»);
     ألحق(الناتج, «c-warning-directive»);
-    ألحق(الناتج, «c-host-headers»);
     ألحق(الناتج, «c-no-system-headers»);
     ألحق(الناتج, «c-variadic-call»);
+    ألحق(الناتج, «c-target-feature»);
+    ألحق(الناتج, «c-target-warning»);
     ألحق(الناتج, «c-invalid-utf8»);
     ألحق(الناتج, «c-invalid-identifier-character»);
     ألحق(الناتج, «c-name-conflict-skipped»);

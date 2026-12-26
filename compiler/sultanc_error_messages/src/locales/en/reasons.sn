@@ -636,6 +636,7 @@
     | سبب_تشخيص.سبب_سي_نحوي_متوقع_اسم_عنصر_تعداد -> { أرجع «An enumerator name was expected»; }
     | سبب_تشخيص.سبب_سي_نحوي_متوقع_لافتة_بعد_قفز -> { أرجع «A label was expected after `goto`»; }
     | سبب_تشخيص.سبب_سي_نحوي_خيطي_في_كتلة -> { أرجع «A thread-local object in block scope must be `static` or `extern`»; }
+    | سبب_تشخيص.سبب_سي_نحوي_موضع_براغما_الضم -> { أرجع «A pragma of floating-point contraction stands outside every function or at the start of a block»; }
     | سبب_تشخيص.سبب_سي_يوتيف8_غير_صالح -> { أرجع «The C source has a byte sequence that is not valid UTF-8 (overlong, a surrogate, above U+10FFFF, truncated or a stray continuation byte)»; }
     | سبب_تشخيص.سبب_سي_محرف_معرف_غير_صالح -> { أرجع «This character is not allowed in a C identifier (C23 XID_Start and XID_Continue)»; }
     | سبب_تشخيص.سبب_سي_محرف_عالمي_ممنوع -> { أرجع «The universal character name names a code point that a C identifier may not contain»; }

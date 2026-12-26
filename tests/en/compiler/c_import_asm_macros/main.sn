@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_macros/main.sn
+// The macros, conditions, symbols and literal pools of `asm` statements in an imported C file.
+// Every C function returns 0, or the line that failed.
+import "macros.c";
+
+def main(): int {
+    if (macros_expand() != 0) { return 1; };
+    if (symbols_and_conditions() != 0) { return 2; };
+    if (sizes_of_labels() != 0) { return 3; };
+    if (macros_of_instructions() != 0) { return 4; };
+    return 42;
+}

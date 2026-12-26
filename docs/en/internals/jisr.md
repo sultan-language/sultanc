@@ -61,6 +61,7 @@ backends and the interpreter) sees no C.
 | `long double` wider than `double`, `_Float128`, `_Float16` and `__bf16`: their constants and their arithmetic in software | `compiler/sultanc_jisr/src/translate/long_double.sn` |
 | Vectors, complex numbers and `_BitInt` wider than 128 bits: their operators as expressions on their parts | `compiler/sultanc_jisr/src/translate/compound_values.sn` |
 | Arrays whose length is known at run time | `compiler/sultanc_jisr/src/translate/variable_arrays.sn` |
+| The products an addition takes in with one rounding | `compiler/sultanc_jisr/src/translate/contraction.sn` |
 | The calls of `cleanup` functions at the ends of scopes | `compiler/sultanc_jisr/src/translate/cleanup.sn` |
 | The C `main`, constructors, destructors and `ifunc` resolvers | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | Calls whose signature SultanC cannot spell, and the C entries of such functions | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
@@ -242,6 +243,12 @@ are in `sultanc_target`'s `x86_features.sn`; the predefined macros (`__AVX2__`) 
 (`target_features.sn`; the rules are Clang's, CodeGen/CodeGenFunction.cpp, checkTargetFeatures). The options change
 imported C only: SultanC code uses the baseline of its target. A `target` attribute has no effect on AArch64.
 
+**Fused multiply-add.** `a * b + c` of one expression is rounded once where the function's processor has the instruction,
+as Clang's default is (`-ffp-contract=on`): on x86-64 with the `fma` feature, and always on AArch64, 64-bit RISC-V, POWER,
+z/Architecture and LoongArch. Elsewhere, and across two statements, the product is rounded first. `#pragma STDC FP_CONTRACT` and `#pragma clang fp contract` turn it off and
+on for the file or a block; `contract(fast)` means `on`. `contraction.sn` finds the products (the rules are Clang's,
+CodeGen/CGExprScalar.cpp, tryEmitFMulAdd). SultanC's own `a * b + c` has two roundings on every target.
+
 **`_Atomic` and `volatile`.** Every access of an `_Atomic` object is an atomic operation of its width, up to 8 bytes, in
 sequential order unless the call names another; `<stdatomic.h>` is Clang's. A `volatile` access is made where it is
 written, once, in program order.
@@ -259,8 +266,10 @@ each constraint. `lower.sn` writes the statement as a call of an external functi
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
 (`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64), byte for byte as the GNU assembler does. The
 instructions are its own tables (`instruction_templates.sn`, and `vector_templates.sn` for AVX, AVX-512 and the others
-with a VEX or EVEX prefix); its data, alignment and `.rept` directives and the numbers in them are in
-`inline_assembly_text.sn` and `inline_assembly_float.sn`. The LLVM backend writes an inline asm call. A
+with a VEX or EVEX prefix); its data and alignment directives and the numbers in them are in
+`inline_assembly_text.sn` and `inline_assembly_float.sn`, its macros, repetitions, conditions and symbols with a value
+(`.macro`, `.irp`, `.rept`, `.if`, `.set`) in `inline_assembly_macros.sn`. On AArch64, `ldr x0, =value` takes its value
+from a literal pool, at `.ltorg` or after the code of the function. The LLVM backend writes an inline asm call. A
 program with an `asm` statement is not interpreted: `sultanc run` builds it and runs it. A statement without text, a
 compiler barrier, works on every target. An instruction the assembler does not know is `SULTANC-C-UNSUPPORTED` at the
 statement's line.
@@ -540,14 +549,13 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
   address of an object (`"i"(&x)`), in `asm` outside functions sections of their own and symbols of a library (data its
   code reads is read), `.symver`, and a statement with text on a target
   other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on AArch64
-  the SVE and SME instructions and `ldr x0, =value`; on both `.pushsection`, `.irp` and macros.
+  the SVE and SME instructions; on both `.pushsection`.
 
 Different from a C compiler:
 
 - `__builtin_return_address` and `__builtin_frame_address` above the own frame answer 0.
 - Redefining a function of the C library (`llabs`) changes the calls of this program, not a builtin's meaning.
-- `a * b + c` is rounded twice: no operator is fused into an FMA (`-ffp-contract=off`). `fma` and the headers' FMA functions
-  round once.
+- `_Float16` arithmetic on x86-64 rounds after every operation; Clang computes an expression of it in `float`.
 - Division of complex numbers has the accuracy of LLVM's compiler-rt, not of libgcc.
 - On ELF an undefined weak name is a null address; on COFF it is an ordinary undefined symbol.
 

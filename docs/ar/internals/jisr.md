@@ -60,6 +60,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | `long double` الأعرض من `double`، و`_Float128` و`_Float16` و`__bf16`: ثوابتها وحسابها بالبرمجيات | `compiler/sultanc_jisr/src/translate/long_double.sn` |
 | المتجهات والأعداد العقدية و`_BitInt` الأعرض من 128 بتا: عواملها تعابير على أجزائها | `compiler/sultanc_jisr/src/translate/compound_values.sn` |
 | المصفوفات التي يعرف طولها عند التشغيل | `compiler/sultanc_jisr/src/translate/variable_arrays.sn` |
+| الجداءات التي يضمها الجمع بتقريب واحد | `compiler/sultanc_jisr/src/translate/contraction.sn` |
 | نداءات دوال `cleanup` عند نهايات النطاقات | `compiler/sultanc_jisr/src/translate/cleanup.sn` |
 | دالة سي `main`، والمنشئات والهادمات، ودوال اختيار `ifunc` | `compiler/sultanc_jisr/src/translate/program_start.sn` |
 | النداءات التي لا يكتب السلطان توقيعها، ومداخل سي لدوالها | `compiler/sultanc_jisr/src/translate/c_calls.sn` |
@@ -225,6 +226,12 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيارات إلا سي المستوردة: فشيفرة السلطان تستعمل أساس هدفها.
 ولا أثر لسمة `target` على AArch64.
 
+**الضرب والجمع المدمجان.** يقرب `a * b + c` في التعبير الواحد مرة واحدة حيث للمعالج الذي تصرف له الدالة تعليمته، كما
+هو أصل Clang (`-ffp-contract=on`): على x86-64 مع الميزة `fma`، ودائما على AArch64 وRISC-V ذي 64 بتا وPOWER
+وz/Architecture وLoongArch. وفي غير ذلك، وبين عبارتين، يقرب الجداء أولا. ويوقف `#pragma STDC FP_CONTRACT` و`#pragma clang fp contract` ذلك ويعيدانه للملف أو لكتلة؛ و`contract(fast)` معناه
+`on`. ويجد `contraction.sn` الجداءات (والقواعد قواعد Clang في CodeGen/CGExprScalar.cpp، tryEmitFMulAdd). أما `a * b + c`
+في شيفرة السلطان نفسها فبتقريبين على كل هدف.
+
 **`_Atomic` و`volatile`.** كل وصول إلى كائن `_Atomic` عملية ذرية بعرضه، حتى 8 بايتات، بالترتيب التتابعي ما لم يسم النداء
 غيره؛ و`<stdatomic.h>` ترويسة Clang. ويجرى الوصول إلى `volatile` حيث كتب، مرة واحدة، بترتيب البرنامج.
 
@@ -240,8 +247,10 @@ CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيار
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). ولا يربط رمز كهذا: تضع كل خلفية العبارة مكان النداء. فتخصص
 الخلفيتان الأصليتان سجلات المعاملات، وتحفظان ما تغيره العبارة، وتجمعان النص (`inline_assembler.sn` في كل معمارية، وبصيغة
 AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فالتعليمات جداوله هو (`instruction_templates.sn`، و`vector_templates.sn`
-لما له بادئة VEX أو EVEX مثل AVX وAVX-512)، وتوجيهات البيانات والمحاذاة و`.rept` وما فيها من أعداد في
-`inline_assembly_text.sn` و`inline_assembly_float.sn`. وتكتبه خلفية LLVM نداء asm مضمنا. والبرنامج الذي فيه عبارة `asm` لا يفسر: يبنيه `sultanc run` ثم يشغله.
+لما له بادئة VEX أو EVEX مثل AVX وAVX-512)، وتوجيهات البيانات والمحاذاة وما فيها من أعداد في
+`inline_assembly_text.sn` و`inline_assembly_float.sn`، والماكروهات والتكرار والشروط والرموز ذات القيم (`.macro` و`.irp`
+و`.rept` و`.if` و`.set`) في `inline_assembly_macros.sn`. وتأخذ `ldr x0, =value` على AArch64 قيمتها من مجمع حروف، عند
+`.ltorg` أو بعد شيفرة الدالة. وتكتبه خلفية LLVM نداء asm مضمنا. والبرنامج الذي فيه عبارة `asm` لا يفسر: يبنيه `sultanc run` ثم يشغله.
 والعبارة التي لا نص لها، وهي حاجز للمترجم، تعمل على كل هدف. والتعليمة التي لا يعرفها المجمع هي `SULTANC-C-UNSUPPORTED` عند
 سطر العبارة.
 
@@ -481,14 +490,13 @@ r := خ_7_عنوان((bn as u64), b);
 - في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، والثابت الذي هو عنوان كائن (`"i"(&x)`)،
   وفي `asm` خارج الدوال الأقسام الأخرى ورموز المكتبات (وتقرأ البيانات التي تقرؤها شيفرته)، و`.symver`، والعبارة ذات النص على
   هدف غير x86-64 وAArch64. وعلى x86-64 كذلك
-  تعليمات APX وMPX والقفز أو النداء إلى عدد؛ وعلى AArch64 تعليمات SVE وSME و`ldr x0, =value`؛ وعلى كليهما `.pushsection`
-  و`.irp` والماكرو.
+  تعليمات APX وMPX والقفز أو النداء إلى عدد؛ وعلى AArch64 تعليمات SVE وSME؛ وعلى كليهما `.pushsection`.
 
 ما يخالف مترجم سي:
 
 - يعطي `__builtin_return_address` و`__builtin_frame_address` لما فوق الإطار نفسه 0.
 - إعادة تعريف دالة من مكتبة سي (`llabs`) تغير نداءات هذا البرنامج، لا معنى مدمج.
-- يقرب `a * b + c` مرتين: لا تدمج العمليتان في FMA (`-ffp-contract=off`). وتقرب `fma` ودوال FMA في الترويسات مرة واحدة.
+- يقرب حساب `_Float16` على x86-64 بعد كل عملية؛ ويحسب Clang التعبير منه بنوع `float`.
 - لقسمة الأعداد العقدية دقة compiler-rt من LLVM لا دقة libgcc.
 - الاسم الضعيف غير المعرف على ELF عنوان فارغ؛ وعلى COFF رمز غير معرف عادي.
 

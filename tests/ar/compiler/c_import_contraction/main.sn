@@ -1,0 +1,17 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_contraction/main.sn
+// يقرب الضرب والجمع في تعبير سي الواحد مرة واحدة حيث للمعالج تعليمته.
+// ترجع كل دالة سي 0 أو السطر الذي فشل.
+استورد "contraction.c";
+
+عرف الرئيسية(): عدد {
+    إذا (without_the_feature() != 0) { أرجع 1; };
+    إذا (processor_fuses() == 0) { أرجع 42; };
+    إذا (one_expression() != 0) { أرجع 2; };
+    إذا (other_expressions() != 0) { أرجع 3; };
+    إذا (pragma_in_a_block() != 0) { أرجع 4; };
+    إذا (pragma_in_the_file() != 0) { أرجع 5; };
+    أرجع 42;
+}

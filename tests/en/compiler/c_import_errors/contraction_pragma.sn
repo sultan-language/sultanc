@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-SYNTAX
+// نظير: tests/ar/compiler/c_import_errors/contraction_pragma.sn
+// `#pragma STDC FP_CONTRACT` after a statement of a block is reported.
+import "contraction_pragma.c";
+
+def main(): int { return 0; }
