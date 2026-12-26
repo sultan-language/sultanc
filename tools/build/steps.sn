@@ -271,14 +271,17 @@ import std.string.number;
 
 // --- the stamp ------------------------------------------------------------------
 
-// The hash of the compiler's sources: every .sn file under compiler/, and the
-// package graph, which names each package's commit.
+// The hash of the compiler's sources: every .sn file under compiler/, the C
+// headers it holds the text of (sultanc_jisr/src/headers), and the package
+// graph, which names each package's commit.
 // library/, tests/, docs/ and examples/ are not part of it.
 عام عرف بصمة_مصادر_المترجم(): نص {
     ليكن الملفات: متغير متجه نص = [];
     ليكن الجذر: نص = «compiler»;
     ليكن اللاحقة: نص = «.sn»;
     ملفات_تحت(&الجذر, &اللاحقة, &متغير الملفات);
+    ليكن لاحقة_الترويسات: نص = «.h»;
+    ملفات_تحت(&الجذر, &لاحقة_الترويسات, &متغير الملفات);
     ألحق(الملفات, «build/packages/package-graph.toml»);
     أرجع بصمة_ملفات(&الملفات);
 }
