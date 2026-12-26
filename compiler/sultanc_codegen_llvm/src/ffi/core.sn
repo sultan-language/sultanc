@@ -154,6 +154,9 @@
 عام خارجي عرف LLVMDILocationGetLine(الموقع: مرجع_بيانات_وصفية_إل_إل_في_إم): ط32;
 عام خارجي عرف LLVMGetNumSuccessors(المنهي: مرجع_قيمة_إل_إل_في_إم): ط32;
 عام خارجي عرف LLVMGetSuccessor(المنهي: مرجع_قيمة_إل_إل_في_إم, الفهرس: ط32): مرجع_كتلة_إل_إل_في_إم;
+عام خارجي عرف LLVMGetFirstGlobal(الوحدة: مرجع_وحدة_إل_إل_في_إم): مرجع_قيمة_إل_إل_في_إم;
+عام خارجي عرف LLVMGetNextGlobal(العام: مرجع_قيمة_إل_إل_في_إم): مرجع_قيمة_إل_إل_في_إم;
+عام خارجي عرف LLVMGetLinkage(القيمة: مرجع_قيمة_إل_إل_في_إم): تعداد_إل_إل_في_إم;
 عام خارجي عرف LLVMGetNextFunction(الدالة: مرجع_قيمة_إل_إل_في_إم): مرجع_قيمة_إل_إل_في_إم;
 عام خارجي عرف LLVMIsDeclaration(القيمة: مرجع_قيمة_إل_إل_في_إم): منطق_إل_إل_في_إم;
 عام خارجي عرف LLVMGetNamedFunction(
@@ -199,7 +202,7 @@
     القيمة: مرجع_قيمة_إل_إل_في_إم,
     الربط: تعداد_إل_إل_في_إم
 ): فراغ;
-// LLVMInternalLinkage = 8: the renamed language entry is implementation-local.
+// LLVMInternalLinkage = 8: a definition local to its file.
 عام عرف ربط_داخلي_إل_إل_في_إم(): تعداد_إل_إل_في_إم { أرجع 8; }
 // LLVMAppendingLinkage = 7 in llvm-c/Core.h, used only for llvm.global_ctors.
 عام عرف ضع_ربط_منشئات_إل_إل_في_إم(العام: مرجع_قيمة_إل_إل_في_إم): فراغ {
