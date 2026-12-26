@@ -416,6 +416,10 @@
     // local-exec sequence `mov r, fs:0; lea r, [r + tpoff]`
     // (docs/en/internals/thread-local-storage.md).
     عنوان_عام_محلي_خيط_إكس بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
+    // The same by a call: of the named function in an ELF shared library
+    // (general dynamic), of the accessor in the global's descriptor on
+    // Mach-O, where no function is named.
+    نداء_عنوان_محلي_خيط_إكس بنوع (معرف_سجل_افتراضي, معرف_عام_مسير, اختياري معرف_دالة_خارجية_منتقاة),
     بيئة_إغلاق_إكس بنوع معرف_سجل_افتراضي,
     حساب_صحيح_كامل_إكس بنوع (حساب_صحيح_إكس_كامل, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي),
     // The same with an immediate right operand (its bit pattern at the

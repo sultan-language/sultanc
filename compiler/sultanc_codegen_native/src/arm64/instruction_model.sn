@@ -365,9 +365,9 @@
     // The address of a thread-local global in this thread (local-exec on
     // ELF: TPIDR_EL0 plus the global's link-time offset).
     عنوان_عام_محلي_خيط_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
-    // The same on Mach-O: a call through the global's thread-local variable
-    // descriptor, which answers the address in X0.
-    عنوان_عام_محلي_خيط_داروين_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
+    // The same by a call through the global's descriptor, on Mach-O and in an
+    // ELF shared library: it answers the address in X0.
+    نداء_عنوان_محلي_خيط_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
     بيئة_إغلاق_ذراع بنوع معرف_سجل_افتراضي,
     استلام_معامل_ذراع بنوع استلام_معامل_ذراع_أربعة_وستون_منتقى,
     حساب_صحيح_ذراع بنوع حساب_صحيح_ذراع_أربعة_وستون,

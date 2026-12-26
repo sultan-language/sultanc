@@ -91,6 +91,9 @@
     // then starts and ends its process
     // (sultanc_msir_transform/src/lowering/c_process_exit.sn).
     بدء_بمكتبة_سي: منطقي,
+    // Whether the output is a shared library: the block of its thread-local
+    // globals has no fixed distance from the thread pointer.
+    مكتبة_مشتركة: منطقي,
     // The functions compiled from imported C (.c imports, compiler/sultanc_jisr)
     // whose value is never taken, indexed by FunctionID (shorter when the
     // last functions are not): their calls keep the target's registered
@@ -384,6 +387,7 @@
         دالة_تهيئة_الدخول: (*القيمة).دالة_تهيئة_الدخول,
         دوال_عدادات_التخصيص: انسخ_دوال_عدادات_مسير(&(*القيمة).دوال_عدادات_التخصيص),
         بدء_بمكتبة_سي: (*القيمة).بدء_بمكتبة_سي,
+        مكتبة_مشتركة: (*القيمة).مكتبة_مشتركة,
         دوال_اتفاقية_المنصة: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_المنصة),
         دوال_اتفاقية_سي: انسخ_منطقيات_دوال_مسير(&(*القيمة).دوال_اتفاقية_سي),
         سمات_تحسين_الدوال: انسخ_بايتات_دوال_مسير(&(*القيمة).سمات_تحسين_الدوال),

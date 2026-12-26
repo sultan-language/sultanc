@@ -406,7 +406,7 @@
     // A call (LLVM's TLSCALL): the address comes back in X0, and the
     // registers a call may change are clobbered. The accessor keeps more of
     // them than an ordinary call; treating it as one is conservative.
-    | تعليمة_ذراع_أربعة_وستون.عنوان_عام_محلي_خيط_داروين_ذراع(الوجهة, _) -> {
+    | تعليمة_ذراع_أربعة_وستون.نداء_عنوان_محلي_خيط_ذراع(الوجهة, _) -> {
         نداء := صواب;
         ألحق(التعريفات, طلب_ذراع_ثابت(الوجهة, سجل_ذراع_فعلي(0)));
         ليكن ر: متغير طبيعي = 0;
