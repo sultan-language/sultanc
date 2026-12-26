@@ -805,7 +805,8 @@
 // Which virtual registers hold a vector: the operands of the instructions on
 // a whole XMM register, the 16-byte loads, stores and values of the ABI, and
 // every register a move joins to one of those. Their spill slots have 16
-// bytes. Empty when the function has none.
+// bytes, as the size of a slot comes from the class of what it holds (LLVM
+// 20.1.2 VirtRegMap.cpp:98 createSpillSlot). Empty when the function has none.
 عام عرف سجلات_حزم_إكس(الدالة: &دالة_إكس_ستة_وثمانون_أربعة_وستون_منتقاة): متجه منطقي {
     ليكن العدد: طبيعي = (*الدالة).الرأس.عدد_السجلات_الافتراضية;
     ليكن البذور: متغير متجه معرف_سجل_افتراضي = [];
@@ -882,7 +883,16 @@
     | تعليمة_إكس_ستة_وثمانون_أربعة_وستون.عودة_إكس_بقيمة(الناتج) -> {
         إذا (الناتج.القيمة.الحجم == 16 && قيمة_واجهة_عائمة_إكس(&الناتج.القيمة)) { ألحق(*الحزم, الناتج.القيمة.السجل); };
     }
+    // What a call takes or gives and no other instruction names.
+    | تعليمة_إكس_ستة_وثمانون_أربعة_وستون.نداء_إكس_مباشر(النداء) -> {
+        أضف_حزم_حوامل_إكس(&النداء.الحجج, الحزم);
+        أضف_حزم_حوامل_إكس(&النداء.النواتج, الحزم);
+    }
     | _ -> { };
+}
+
+عرف أضف_حزم_حوامل_إكس(الحوامل: &متجه حامل_سجل_إكس, الحزم: &متغير متجه معرف_سجل_افتراضي): فراغ {
+    لكل الحامل في الحوامل { إذا ((*الحامل).حزمة) { ألحق(*الحزم, (*الحامل).السجل); }; }
 }
 
 عرف صنف_سجلات_عائمة_دالة_إكس(

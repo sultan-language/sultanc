@@ -294,7 +294,9 @@
 @@اشتق(نسخ، استنساخ)
 عام بنية حامل_سجل_إكس {
     السجل: معرف_سجل_افتراضي,
-    الفعلي: معرف_سجل_فعلي
+    الفعلي: معرف_سجل_فعلي,
+    // A whole vector: what its spill slot has to hold.
+    حزمة: منطقي
 }
 
 // The target of a lowered call: a function, a runtime primitive, the code

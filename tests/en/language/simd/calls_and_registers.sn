@@ -1,0 +1,147 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/calls_and_registers.sn
+// A SIMD value goes to a function and back in a vector register, and past the last
+// one on the stack (docs/en/reference/simd.md). More of them than there are registers
+// keep their values across calls; and they stand in structs, vectors, options,
+// function values, closures and loop variables as any other value does.
+import std.simd;
+
+struct holder { tag: u8, lanes: simd<f32, 4>, count: int }
+
+struct single { lanes: simd<i32, 4> }
+
+@@inline(never)
+def ten(
+    a: simd<i32, 4>, b: simd<i32, 4>, c: simd<i32, 4>, d: simd<i32, 4>, e: simd<i32, 4>,
+    f: simd<i32, 4>, g: simd<i32, 4>, h: simd<i32, 4>, i: simd<i32, 4>, factor: int, j: simd<i32, 4>
+): simd<i32, 4> {
+    let k: simd<i32, 4> = splat(factor as i32);
+    return a + b + c + d + e + f + g + h + i * k - j;
+}
+
+@@inline(never)
+def mixed(p: int, a: simd<f32, 4>, q: f64, b: simd<f64, 2>, r: f32): f64 {
+    return p as f64 + sum(a) as f64 + q + sum(b) + r as f64;
+}
+
+@@inline(never)
+def make(k: i32): simd<i32, 4> {
+    let all: simd<i32, 4> = splat(k);
+    return with_lane(all, 3, 100);
+}
+
+@@inline(never)
+def across_calls(n: int): int {
+    let a: simd<i32, 4> = make(1);
+    let b: simd<i32, 4> = make(2);
+    let c: simd<i32, 4> = make(3);
+    let d: simd<i32, 4> = make(4);
+    let e: simd<i32, 4> = make(5);
+    let f: simd<i32, 4> = make(6);
+    let g: simd<i32, 4> = make(7);
+    let h: simd<i32, 4> = make(8);
+    let i: simd<i32, 4> = make(9);
+    let j: simd<i32, 4> = make(10);
+    let k: simd<i32, 4> = make(11);
+    let l: simd<i32, 4> = make(12);
+    let m: simd<i32, 4> = make(13);
+    let o: simd<i32, 4> = make(14);
+    let p: simd<i32, 4> = make(15);
+    let q: simd<i32, 4> = make(16);
+    let r: simd<i32, 4> = make(17);
+    let s: simd<i32, 4> = splat(n as i32);
+    return sum(a + b * s + c + d + e + f + g + h + i + j + k + l + m + o + p + q + r) as int;
+}
+
+@@inline(never)
+def in_struct(h: holder): holder {
+    return { tag: h.tag, lanes: h.lanes + h.lanes, count: h.count + 1 };
+}
+
+@@inline(never)
+def squared(s: single): single {
+    return { lanes: s.lanes * s.lanes };
+}
+
+@@inline(never)
+def rotated(n: int): int {
+    let a: mutable simd<i32, 4> = splat(1);
+    let b: mutable simd<i32, 4> = splat(2);
+    let c: mutable simd<i32, 4> = splat(3);
+    let i: mutable int = 0;
+    while (i < n) {
+        let first: simd<i32, 4> = a;
+        a := b;
+        b := c;
+        c := first;
+        i := i + 1;
+    }
+    return sum(a) as int + 10 * (sum(b) as int) + 100 * (sum(c) as int);
+}
+
+@@inline(never)
+def choose(first: bool, a: simd<i32, 4>, b: simd<i32, 4>): simd<i32, 4> {
+    return if (first) { a } else { b };
+}
+
+@@inline(never)
+def apply(f: fn(simd<i32, 4>, int): simd<i32, 4>, v: simd<i32, 4>): simd<i32, 4> {
+    return f(v, 3);
+}
+
+def times(v: simd<i32, 4>, k: int): simd<i32, 4> {
+    let factor: simd<i32, 4> = splat(k as i32);
+    return v * factor;
+}
+
+@@inline(never)
+def squares(v: simd<i32, 4>): simd<i32, 4> { return v * v; }
+
+@@inline(never)
+def difference(a: simd<i32, 4>, b: simd<i32, 4>): simd<i32, 4> { return a - b; }
+
+// A result that waits across a call, and that only calls name, is kept whole.
+@@inline(never)
+def waits(a: simd<i32, 4>, b: simd<i32, 4>): simd<i32, 4> {
+    let first: simd<i32, 4> = squares(a);
+    let second: simd<i32, 4> = squares(b);
+    return difference(second, first);
+}
+
+def main(): int {
+    let numbers: vector i32 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    let a: simd<i32, 4> = load(numbers, 0);
+    let b: simd<i32, 4> = load(numbers, 5);
+    // 4 * (a + b) + 7 * a - b, which is 11 * a + 3 * b in every lane.
+    let r: simd<i32, 4> = ten(a, b, a, b, a, b, a, b, a, 7, b);
+    if (lane(r, 0) != 29 || lane(r, 1) != 43 || lane(r, 2) != 57 || lane(r, 3) != 71) { return 1; };
+    let halves: simd<f32, 4> = splat(1.5);
+    let quarters: simd<f64, 2> = splat(2.25);
+    if (mixed(3, halves, 0.5, quarters, 0.25) != 14.25) { return 2; };
+    // Lanes 0 to 2 are 1 + 2 * 3 + the sum of 3 to 17; lane 3 is 100 + 300 + 1500.
+    if (across_calls(3) != 157 * 3 + 1900) { return 3; };
+    let h: holder = in_struct({ tag: 7, lanes: halves, count: 41 });
+    if (h.tag != 7 || h.count != 42 || sum(h.lanes) != 12.0) { return 4; };
+    let s: single = squared({ lanes: a });
+    if (sum(s.lanes) != 30) { return 5; };
+    if (rotated(4) != 8 + 120 + 400) { return 6; };
+    if (sum(choose(true, a, b)) != 10 || sum(choose(false, a, b)) != 30) { return 7; };
+    if (sum(apply(times, a)) != 30) { return 8; };
+    let many: mutable vector simd<i32, 4> = [a, b];
+    append(many, a + b);
+    if (sum(many[2]) != 40) { return 9; };
+    let maybe: option simd<i32, 4> = option.some(b);
+    match maybe with
+    | option.some(x) -> { if (sum(x) != 30) { return 10; }; }
+    | option.none -> { return 11; };
+    let k: int = 5;
+    let plus: fn(simd<i32, 4>): i32 = move fn(x: simd<i32, 4>): i32 -> sum(x) + (k as i32);
+    if (plus(a) != 15) { return 12; };
+    // 6 * 6 - 1, 7 * 7 - 4, 8 * 8 - 9 and 9 * 9 - 16.
+    let w: simd<i32, 4> = waits(a, b);
+    if (lane(w, 0) != 35 || lane(w, 1) != 45 || lane(w, 2) != 55 || lane(w, 3) != 65) { return 13; };
+    return 42;
+}
