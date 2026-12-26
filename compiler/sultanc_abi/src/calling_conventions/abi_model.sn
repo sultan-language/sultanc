@@ -89,7 +89,7 @@
 
 // Physical shape of one register part of a value passed or returned in
 // registers: the bytes [الإزاحة, الإزاحة + الحجم) of the value travel in one
-// register of class الفئة. Floating parts are 4 or 8 bytes; integer parts
+// register of class الفئة. Floating parts are 4 or 8 bytes (16 for a vector); integer parts
 // are 1 to 16 bytes (16 only for a part the ABI places in an aligned register
 // pair). The shapes live in the plan entry (خطة_معامل_واجهة/خطة_ناتج_واجهة),
 // which already owns vectors; a classifier that uses only 8-byte integer
@@ -98,7 +98,9 @@
 عام بنية شكل_جزء_واجهة {
     الإزاحة: طبيعي,
     الحجم: طبيعي,
-    الفئة: فئة_سجل_واجهة
+    الفئة: فئة_سجل_واجهة,
+    // The whole of a vector of std.simd, in one vector register.
+    حزمة: منطقي
 }
 
 // Extension of an integer narrower than its argument register, required of
@@ -190,8 +192,21 @@
     الحجم: طبيعي,
     الفئة: فئة_سجل_واجهة
 ): شكل_جزء_واجهة {
-    ليكن الشكل: شكل_جزء_واجهة = { الإزاحة: الإزاحة, الحجم: الحجم, الفئة: الفئة };
+    ليكن الشكل: شكل_جزء_واجهة = { الإزاحة: الإزاحة, الحجم: الحجم, الفئة: الفئة, حزمة: خطأ };
     أرجع الشكل;
+}
+
+// The one part of a vector of std.simd in a vector register.
+عام عرف أشكال_حزمة_واجهة(): متجه شكل_جزء_واجهة {
+    ليكن الشكل: شكل_جزء_واجهة = {
+        الإزاحة: 0, الحجم: 16, الفئة: فئة_سجل_واجهة.عائم_متجه(), حزمة: صواب
+    };
+    أرجع [الشكل];
+}
+
+// Whether the parts of a value are the one of a vector.
+عام عرف أشكال_قيمة_حزمة_واجهة(الأشكال: &متجه شكل_جزء_واجهة): منطقي {
+    أرجع (الطول(*الأشكال) مثل طبيعي) == 1 && (*الأشكال)[0].حزمة;
 }
 
 عام بنية خطة_معامل_واجهة {

@@ -9,8 +9,9 @@
 // The LLVM provider's single conversion between a value in memory and the
 // register parts its canonical ABI plan assigns (target_abi_resolution.sn).
 // The plan decides the parts; this module only spells them in LLVM IR:
-// - with part shapes, each part is float/double (floating class) or iN of the
-//   part's byte size (integer class) at the shape's offset;
+// - with part shapes, each part is float/double (floating class), a 128-bit
+//   vector (a vector of std.simd) or iN of the part's byte size (integer
+//   class) at the shape's offset;
 // - without shapes, parts are the 8-byte integer chunks of the value;
 // - a consecutive register block (كتلة_متصلة) travels as one [N x part] array
 //   value, which LLVM's AArch64 and PowerPC lowering never splits between
@@ -58,6 +59,8 @@
 ): مرجع_نوع_إل_إل_في_إم {
     إذا (أشكال_موجودة_إل_إل_في_إم(الأشكال, (*التصنيف).عدد_الأجزاء)) {
         ليكن الشكل: شكل_جزء_واجهة = (*الأشكال)[ف];
+        // A vector of any lanes is one register of its size.
+        إذا (الشكل.حزمة) { أرجع LLVMVectorType(نوع_ع32_إل_إل_في_إم((*الحالة).السياق), 4); };
         إذا (الشكل.الفئة == فئة_سجل_واجهة.عائم_متجه()) {
             إذا (الشكل.الحجم == 4) { أرجع نوع_ع32_إل_إل_في_إم((*الحالة).السياق); };
             // The C `long double` of the target

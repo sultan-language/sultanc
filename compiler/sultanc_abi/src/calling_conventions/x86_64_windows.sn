@@ -2,6 +2,7 @@
 استورد sultanc_abi.calling_conventions.foreign_plan;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_context;
+استورد sultanc_abi.layout.layout_resolution;
 استورد sultanc_target.layout.layout_model;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_abi.calling_conventions.x86_64_windows_registers;
@@ -22,7 +23,7 @@
 // variadic argument in one of the four register slots also travels in that
 // slot's integer register (the native selector duplicates it:
 // ضاعف_عائمات_متغيرة_ويندوز_إكس in sultanc_codegen_native/src/x86_64/selector.sn; LLVM does so from
-// the variadic IR signature). Unsupported: vector types (SultanC has none).
+// the variadic IR signature).
 
 عرف حجم_سجل_مايكروسوفت(الحجم: طبيعي): منطقي {
     أرجع الحجم == 1 || الحجم == 2 || الحجم == 4 || الحجم == 8;
@@ -69,10 +70,20 @@
         | نتيجة.نجح(القيمة) -> { ألحق(القيم, القيمة); };
         ف := ف + 1;
     }
-    ليكن قيمة_الناتج: قيمة_مصنفة_واجهة;
+    ليكن قيمة_الناتج: متغير قيمة_مصنفة_واجهة;
     طابق صنف_قيمة_مايكروسوفت_إكس_أربعة_وستون(الأنواع, الهدف, سجل_التخطيط, الناتج) مع
     | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
     | نتيجة.نجح(القيمة) -> { قيمة_الناتج := القيمة; };
+    // A vector (__m128) is an argument by reference and a result in XMM0.
+    طابق حل_تخطيط_نوع(الأنواع, الهدف, سجل_التخطيط, الناتج) مع
+    | نتيجة_تخطيط.مكتمل(التخطيط) -> {
+        إذا (التخطيط.حزمة) {
+            طابق صف_قيمة_خارجية(الأنواع, الهدف, سجل_التخطيط, الناتج) مع
+            | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+            | نتيجة.نجح(الوصف) -> { قيمة_الناتج := قيمة_أجزاء_خارجية(&الوصف, أشكال_حزمة_واجهة(), خطأ); };
+        };
+    }
+    | _ -> { };
     أرجع نتيجة.نجح(ابن_خطة_واجهة_خارجية(المعاملات, &القيم, الناتج, &قيمة_الناتج, 8, 16));
 }
 
