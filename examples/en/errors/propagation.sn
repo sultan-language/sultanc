@@ -6,9 +6,10 @@
 import std.error.failure;
 import std.error.context;
 import std.error.from_number;
-import std.text.number;
-import std.io.println;
-import std.text.from_bytes;
+import std.num;
+import std.string.number;
+import std.io.stdio.println;
+import std.string.from_bytes;
 
 def read_port(text: string): result int, Error {
     // A number parse error is a typed error; to_error turns it into an

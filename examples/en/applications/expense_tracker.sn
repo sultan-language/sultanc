@@ -1,7 +1,7 @@
 // An expense tracker: add up all the expenses and, separately, the ones in one category.
-import std.io.println;
-import std.text.number;
-import std.text.compare;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.traits;
 
 struct Expense { category: string, cents: int }
 

@@ -1,7 +1,7 @@
 // An output parameter in C: strtol parses the digits "24" and stops at the "x", taking a
 // pointer to the end pointer it can set.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def strtol(text: *u8, endptr: **u8, base: i32): i64 = «strtol»;
 

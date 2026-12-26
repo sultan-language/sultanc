@@ -1,6 +1,6 @@
 // Modular exponentiation by repeated squaring: 5^13 mod 23 without computing 5^13 itself.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def power_mod(base: int, exponent: int, modulus: int): int {
     let answer: mutable int = 1;

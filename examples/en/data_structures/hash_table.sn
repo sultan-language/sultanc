@@ -1,7 +1,7 @@
 // A hash table with open addressing: each key goes to key % 7 and, on a collision, to the
 // next free slot.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let slots: mutable vector int = [-1, -1, -1, -1, -1, -1, -1];

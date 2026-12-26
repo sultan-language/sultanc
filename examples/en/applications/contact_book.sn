@@ -1,6 +1,6 @@
 // A small contact book: records with a name and a phone number, searched by name.
-import std.io.println;
-import std.text.compare;
+import std.io.stdio.println;
+import std.str.traits;
 
 struct Contact { name: string, phone: string }
 

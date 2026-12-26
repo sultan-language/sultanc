@@ -1,7 +1,7 @@
 // Decorator order: with @add_one above @times_two, compute(5) is (5 + 2) * 2 + 1 = 15, not
 // (5 + 2 + 1) * 2.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_one(comptime f: fn(int): int, x: int): int {
     return f(x) + 1;

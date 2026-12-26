@@ -1,7 +1,7 @@
 // Choosing a code path with a `comptime` parameter: mode 1 squares the value, any other mode
 // adds one.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def choose(comptime mode: int, x: int): int {
     if (mode == 1) { return x * x; };

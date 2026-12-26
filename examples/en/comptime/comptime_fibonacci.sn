@@ -1,6 +1,6 @@
 // A loop run at compile time: `comptime` computes the 12th Fibonacci number (144).
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def fibonacci(n: int): int {
     let a: mutable int = 0;

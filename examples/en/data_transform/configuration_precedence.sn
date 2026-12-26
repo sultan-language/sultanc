@@ -1,7 +1,7 @@
 // Configuration precedence: a command-line value overrides the value from a file, which
 // overrides the default.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let _defaults: int = 3;

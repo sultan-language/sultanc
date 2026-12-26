@@ -1,6 +1,6 @@
 // Synchronization primitive: condition_variable.
-import std.io.println;
-import std.sync.condvar;
+import std.io.stdio.println;
+import std.sync.nonpoison.condvar;
 
 
 def main(): int {

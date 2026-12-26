@@ -1,7 +1,7 @@
 // Read little-endian binary data: byte_endianness.
-import std.io.println;
-import std.text.number;
-import std.bytes.cursor;
+import std.io.stdio.println;
+import std.string.number;
+import std.io.cursor;
 
 
 def main(): int {

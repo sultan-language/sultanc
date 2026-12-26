@@ -1,7 +1,7 @@
 // Results from nested calls: the outer function adds 10 to the inner function's error code
 // before returning it.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): result int, int {
     if (b == 0) { return result.err(2); };

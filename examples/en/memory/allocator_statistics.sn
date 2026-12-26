@@ -1,6 +1,6 @@
 // Counting heap allocations by hand: two boxed values, and the total read through them.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let first: box int = box 11;

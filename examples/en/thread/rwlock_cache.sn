@@ -1,8 +1,8 @@
 // A cache behind a read-write lock: read the value, update it under the write lock, then
 // read it again.
-import std.io.println;
-import std.text.number;
-import std.sync.rwlock;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync.nonpoison.rwlock;
 
 def read(v: &i64): i64 {
     return *v;

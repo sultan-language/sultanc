@@ -1,5 +1,5 @@
 // Call the actual C library function getenv; link with -l c.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def getenv(data: *u8): *u8;
 def main(): int {

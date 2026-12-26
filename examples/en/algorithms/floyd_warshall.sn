@@ -1,6 +1,6 @@
 // Floyd-Warshall all-pairs shortest paths on a 3-node graph stored as a flat 3x3 matrix.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let d: mutable vector int = [0, 3, 100, 100, 0, 4, 2, 100, 0];

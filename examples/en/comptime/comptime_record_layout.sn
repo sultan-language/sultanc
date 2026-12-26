@@ -1,7 +1,7 @@
 // A layout size worked out at compile time: the total of field sizes 1 to 7, n(n + 1) / 2
 // (28).
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def field_total(n: int): int {
     return n * (n + 1) / 2;

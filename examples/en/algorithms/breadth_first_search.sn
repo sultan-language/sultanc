@@ -1,6 +1,6 @@
 // Actual breadth first search implementation over an in-memory graph/vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def bfs(graph: &vector vector int, start: int): vector int {
     let visited: mutable vector bool = [false, false, false, false, false];

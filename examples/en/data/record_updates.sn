@@ -1,6 +1,6 @@
 // Data structures and types: record_updates.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Point { x: int, y: int }
 struct Box2D { start: Point, end: Point }

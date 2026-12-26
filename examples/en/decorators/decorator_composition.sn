@@ -1,7 +1,7 @@
 // Stacking two decorators: @add_one @times_two on compute gives (x + 4) * 2 + 1, so the
 // decorator written first is applied last.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_one(comptime f: fn(int): int, x: int): int {
     return f(x) + 1;

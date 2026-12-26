@@ -1,6 +1,6 @@
 // Unicode processing: case_folding.
-import std.io.println;
-import std.unicode.case_folding;
+import std.io.stdio.println;
+import std.str.case_folding;
 
 
 def main(): int {

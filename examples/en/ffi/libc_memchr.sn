@@ -1,5 +1,5 @@
 // Call the actual C library function memchr; link with -l c.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def memchr(data: *u8, item: i32, size: uint): *u8;
 def main(): int {

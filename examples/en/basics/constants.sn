@@ -1,6 +1,6 @@
 // Module-level constants are evaluated before main runs.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 let width: int = 16;
 let height: int = 9;

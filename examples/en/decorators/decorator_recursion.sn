@@ -1,6 +1,6 @@
 // A decorator on a recursive function: @nonnegative guards factorial, which calls itself.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def nonnegative(comptime f: fn(int): int, x: int): int {
     if (x < 0) { return 0; };

@@ -1,7 +1,7 @@
 // A C function that returns a struct by value: div gives the quotient and remainder as one
 // record.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct DivResult { quotient: i32, remainder: i32 }
 

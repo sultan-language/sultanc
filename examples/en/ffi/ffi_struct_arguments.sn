@@ -1,6 +1,6 @@
 // Passing records to C by pointer: nanosleep takes two Timespec records laid out like the C
 // struct.
-import std.io.println;
+import std.io.stdio.println;
 
 struct Timespec { seconds: i64, nanoseconds: i64 }
 

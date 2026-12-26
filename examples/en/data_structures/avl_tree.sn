@@ -1,7 +1,7 @@
 // An AVL tree stored in a vector of nodes: check that the root is balanced, with the heights
 // of its two subtrees differing by at most one.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 @@derive(Copy, Clone)
 struct Node { value: int, left: int, right: int, height: int }

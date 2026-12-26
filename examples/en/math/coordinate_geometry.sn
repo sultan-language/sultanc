@@ -1,6 +1,6 @@
 // Integer math exercise: coordinate_geometry.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def area(w: int, h: int): int { return w * h; }
 

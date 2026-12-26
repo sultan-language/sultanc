@@ -1,7 +1,7 @@
 // Type layout computed at compile time.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 struct Pixel { r: u8, g: u8, b: u8 }
 

@@ -1,7 +1,7 @@
 // Self-checking example: source_location.
-import std.fmt.fmt;
-import std.io.println;
-import std.debug.location;
+import std.string.to_string;
+import std.io.stdio.println;
+import std.panic.location;
 
 
 def main(): int {

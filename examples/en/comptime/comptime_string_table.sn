@@ -1,7 +1,7 @@
 // Indexing a constant table at compile time: `comptime` reads entry 3 of a list of primes.
 // The answer is 7.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def code_at(index: int): int {
     let codes: vector int = [2, 3, 5, 7, 11];

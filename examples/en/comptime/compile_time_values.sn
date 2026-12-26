@@ -1,6 +1,6 @@
 // `comptime` runs code while compiling; the program only sees the result.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def sum_of_squares(limit: int): int {
     let total: mutable int = 0;

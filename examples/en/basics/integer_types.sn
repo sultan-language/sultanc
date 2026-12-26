@@ -1,7 +1,8 @@
 // Fixed-width integers, hexadecimal literals and explicit casts with `as`,
 // printed with std.fmt in decimal, hexadecimal and binary.
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     let small: u8 = 0xFF;

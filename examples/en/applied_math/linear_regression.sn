@@ -1,6 +1,6 @@
 // The least-squares slope of a line through four points, from the sums of x, y, xy and x².
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let xs: vector int = [1, 2, 3, 4];

@@ -1,6 +1,6 @@
 // Converting Arabic-Indic digits (١٢٣) to ASCII digits (123) by replacing each one.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "١٢٣";

@@ -1,7 +1,7 @@
 // Retrying an operation that can fail: try up to five times and stop at the first success,
 // here on the third try.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def attempt(n: int): result int, int {
     if (n < 3) { return result.err(1); };

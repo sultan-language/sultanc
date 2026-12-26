@@ -1,6 +1,6 @@
 // Vector aggregation: vector_filter.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def sum_even(values: &vector int): int { let total: mutable int = 0; let i: mutable int = 0; while (i < length(*values)) { if ((*values)[i] % 2 == 0) { total := total + (*values)[i]; }; i := i + 1; }; return total; }
 

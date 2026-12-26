@@ -1,7 +1,7 @@
 // A doubly linked list kept in a vector: walk it backwards from the tail through the
 // previous links.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Node { value: int, previous: int, next: int }
 

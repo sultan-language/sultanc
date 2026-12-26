@@ -1,7 +1,7 @@
 // Synchronization primitive: rwlock_readers.
-import std.io.println;
-import std.text.number;
-import std.sync.rwlock;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync.nonpoison.rwlock;
 
 def read(v: &i64): i64 { return *v; }
 def double(v: &mutable i64): unit { *v := *v * 2; }

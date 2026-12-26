@@ -1,8 +1,8 @@
 // Command-line arguments: argument 0 is the program itself.
-import std.io.println;
-import std.text.number;
-import std.process.argument_count;
-import std.process.argument;
+import std.io.stdio.println;
+import std.string.number;
+import std.env.argument_count;
+import std.env.argument;
 
 def main(): int {
     let count: uint = argument_count();

@@ -1,11 +1,12 @@
 // An append-only log: write a first line, then read the file and write it back with one
 // more line added at the end.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.transform;
+import std.str.transform;
+import std.slice.join;
 
 def main(): int {
     let path: string = "sultanc-append-log.tmp";

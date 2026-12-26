@@ -1,6 +1,6 @@
 // Bottom-up Fibonacci dynamic programming.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def fib(n: int): int {
     let a: mutable int = 0; let b: mutable int = 1;

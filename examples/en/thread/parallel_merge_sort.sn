@@ -1,8 +1,9 @@
 // Parallel merge sort: two threads each sort half of the values, then the main thread
 // merges the two sorted halves.
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def sort_part(values: vector int): vector int {
     let items: mutable vector int = values;

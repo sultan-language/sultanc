@@ -1,7 +1,7 @@
 // Read a little-endian integer.
-import std.io.println;
-import std.text.number;
-import std.bytes.cursor;
+import std.io.stdio.println;
+import std.string.number;
+import std.io.cursor;
 
 
 def main(): int {

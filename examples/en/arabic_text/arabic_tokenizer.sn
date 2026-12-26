@@ -1,6 +1,6 @@
 // Splitting an Arabic sentence into words at the spaces.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "برمجة عربية حديثة";

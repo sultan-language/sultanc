@@ -1,9 +1,10 @@
 // A Unix domain socket server: bind a listener to a path, accept one client, read its
 // message, then remove the socket file.
-import std.io.println;
-import std.net.unix;
+import std.io.stdio.println;
+import std.os.unix.net.stream;
+import std.os.unix.net.listener;
 import std.fs.mutation;
-import std.text.from_bytes;
+import std.string.from_bytes;
 
 def main(): int {
     let path: string = "sultanc_unix_socket_server.sock";

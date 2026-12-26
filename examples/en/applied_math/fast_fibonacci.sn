@@ -1,7 +1,7 @@
 // Fibonacci numbers by fast doubling: walk the bits of n from the top, using
 // F(2k) = F(k) * (2F(k+1) - F(k)) and F(2k+1) = F(k)^2 + F(k+1)^2.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def fib(n: int): int {
     let a: mutable int = 0;

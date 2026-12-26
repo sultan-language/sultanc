@@ -1,6 +1,6 @@
 // Compile-time type introspection: runtime_type_checks.
-import std.io.println;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.mem;
 
 
 def main(): int {

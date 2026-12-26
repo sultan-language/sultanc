@@ -1,6 +1,6 @@
 // Prints a greeting and a computed number. Output: two lines.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     println("Hello from SultanC");

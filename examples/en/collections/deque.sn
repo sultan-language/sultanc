@@ -1,7 +1,7 @@
 // A double-ended queue: push and pop at both ends.
-import std.io.println;
-import std.text.number;
-import std.collections.deque;
+import std.io.stdio.println;
+import std.string.number;
+import std.collections.vec_deque;
 
 def main(): int {
     let line: mutable deque<int> = new_deque();

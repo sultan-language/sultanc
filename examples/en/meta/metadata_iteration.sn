@@ -1,7 +1,7 @@
 // Compile-time type introspection: metadata_iteration.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 struct Triple { left: int, mid: int, right: int }
 def main(): int {

@@ -1,7 +1,7 @@
 // Compile-time type introspection: type_introspection.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 struct Inner { a: int, b: int }
 struct Nested { inner: Inner, label: string }

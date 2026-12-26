@@ -1,7 +1,7 @@
 // Game of Life on a 3x3 grid: count the live neighbors of the center cell, treating cells
 // outside the grid as dead.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def alive(grid: &vector int, x: int, y: int): int {
     if (x < 0 || x >= 3 || y < 0 || y >= 3) { return 0; };

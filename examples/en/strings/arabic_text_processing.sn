@@ -1,6 +1,6 @@
 // Text is UTF-8: `length` counts bytes, and characters can be Arabic.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let latin: string = "salam";

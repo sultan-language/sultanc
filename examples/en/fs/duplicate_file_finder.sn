@@ -1,9 +1,9 @@
 // Finding duplicate files: two files whose contents are equal are reported as duplicates.
-import std.io.println;
+import std.io.stdio.println;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.compare;
+import std.str.traits;
 
 def main(): int {
     let one: string = "sultanc-duplicate-a.tmp";

@@ -1,7 +1,7 @@
 // Observe process arguments.
-import std.io.println;
-import std.text.number;
-import std.process.argument_count;
+import std.io.stdio.println;
+import std.string.number;
+import std.env.argument_count;
 
 
 def main(): int {

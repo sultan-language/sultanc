@@ -1,10 +1,10 @@
 // Reading a file in chunks: take the content three bytes at a time and count the chunks.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.substring;
+import std.str.substring;
 
 def main(): int {
     let path: string = "sultanc-chunk-read.tmp";

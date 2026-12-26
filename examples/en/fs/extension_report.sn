@@ -1,8 +1,8 @@
 // Counting files by extension: how many of the paths end in .sn.
-import std.io.println;
-import std.text.number;
-import std.fs.path;
-import std.text.compare;
+import std.io.stdio.println;
+import std.string.number;
+import std.path;
+import std.str.traits;
 
 def main(): int {
     let paths: vector string = ["src/main.sn", "doc/readme.md", "src/lib.sn"];

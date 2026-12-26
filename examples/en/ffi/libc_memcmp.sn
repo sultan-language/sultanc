@@ -1,5 +1,5 @@
 // Call the actual C library function memcmp; link with -l c.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def memcmp(first: *u8, second: *u8, size: uint): i32;
 def main(): int {

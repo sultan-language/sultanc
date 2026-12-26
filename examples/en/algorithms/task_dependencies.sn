@@ -1,7 +1,7 @@
 // Ordering tasks by their prerequisites: in repeated passes, mark a task ready once the
 // task it depends on is ready, until all four are.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let prerequisite: vector int = [-1, 0, 1, 2];

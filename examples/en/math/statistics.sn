@@ -1,12 +1,23 @@
-// Arithmetic mean of a sample.
-import std.io.println;
-import std.math.float;
+// Arithmetic mean and standard deviation of a sample.
+import std.io.stdio.println;
+import std.num.f64;
 
+def mean(data: &vector f64): f64 {
+    let sum: mutable f64 = 0.0;
+    for i in 0..length(*data) { sum := sum + (*data)[i]; };
+    return sum / (length(*data) as f64);
+}
+
+def deviation(data: &vector f64): f64 {
+    let middle: f64 = mean(data);
+    let sum: mutable f64 = 0.0;
+    for i in 0..length(*data) { sum := sum + ((*data)[i] - middle) * ((*data)[i] - middle); };
+    return sqrt_f64(sum / (length(*data) as f64));
+}
 
 def main(): int {
-    let data: vector f64 = [2.0, 4.0, 6.0, 9.0];
-    match mean_f64(&data) with
-    | option.some(n) -> { if (n > 0.0) { println("mean positive"); }; }
-    | option.none -> { return 1; };
+    let data: vector f64 = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0];
+    if (mean(&data) == 5.0) { println("mean is 5"); };
+    if (deviation(&data) == 2.0) { println("standard deviation is 2"); };
     return 0;
 }

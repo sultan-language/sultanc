@@ -1,7 +1,7 @@
 // Bounds and `where`: `largest` needs `Ord` to compare and `Copy` to return
 // a value; `describe_max` states its bounds in a `where` clause.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def largest<T: Ord + Copy>(a: T, b: T): T {
     if (a > b) { return a; };

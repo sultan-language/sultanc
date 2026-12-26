@@ -1,7 +1,7 @@
 // Compile-time type introspection: type_metadata.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem;
 
 struct Packet { code: u8, size: u64 }
 def main(): int {

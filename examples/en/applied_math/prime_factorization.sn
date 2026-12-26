@@ -1,6 +1,6 @@
 // Prime factorization by trial division: 84 = 2 * 2 * 3 * 7 has four prime factors.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let remaining: mutable int = 84;

@@ -1,7 +1,7 @@
 // Edit distance between two sequences with a dynamic-programming table: the fewest
 // insertions, deletions and substitutions that turn one into the other.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let a: vector int = [1, 2, 3];

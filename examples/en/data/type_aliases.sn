@@ -1,6 +1,6 @@
 // `type` gives an existing type a new name; `alias` gives a function one.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 type Celsius = int;
 type Grid = vector vector int;

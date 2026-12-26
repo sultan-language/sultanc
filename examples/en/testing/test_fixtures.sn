@@ -1,7 +1,7 @@
 // Self-checking example: test_fixtures.
-import std.io.println;
-import std.text.number;
-import std.debug.assert;
+import std.io.stdio.println;
+import std.string.number;
+import std.panicking;
 
 def create_fixture(): vector int { return [1, 2, 3, 4]; }
 def main(): int {

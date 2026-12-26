@@ -1,6 +1,6 @@
 // Parsing a sum: split "12+30" at the plus sign into its two operands.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "12+30";

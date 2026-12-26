@@ -1,7 +1,7 @@
 // Compile-time type introspection: reflect_records.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 struct Measurement { distance: i64, weight: i64 }
 def main(): int {

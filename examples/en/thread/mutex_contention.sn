@@ -1,7 +1,7 @@
 // Updating a value behind a mutex: each with_lock call increments it while holding the lock.
-import std.io.println;
-import std.text.number;
-import std.sync.mutex;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync.nonpoison.mutex;
 
 def increment(v: &mutable i64): i64 {
     *v := *v + 1;

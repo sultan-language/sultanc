@@ -1,8 +1,8 @@
 // Sorting numbers and text, then binary-searching the sorted vector.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.collections.sort;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.slice;
 
 def main(): int {
     let numbers: mutable vector int = [42, 7, 19, 3, 88, 1];

@@ -1,7 +1,7 @@
 // A* search on a 4x3 grid with one wall: the cost so far plus a Manhattan-distance estimate
 // picks the next cell, and the parent links give a shortest path of 5 steps.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def heuristic(cell: int): int {
     return (3 - cell % 4) + (2 - cell / 4);

@@ -1,6 +1,6 @@
 // Tuples group values without naming a record; `match` takes them apart.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def area(size: (int, int)): int {
     match size with

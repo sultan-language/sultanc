@@ -1,6 +1,6 @@
 // Self-checking example: debug_trace.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def operation(v: int): int { return v * 3; }
 def main(): int {

@@ -1,6 +1,6 @@
 // A generic ADT and generic functions instantiated with several types.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Maybe<T> { Nothing, Just of T }
 struct Pair<A, B> { first: A, second: B }

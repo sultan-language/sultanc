@@ -1,6 +1,6 @@
 // In-memory to-do list with add/list commands; no persisted state.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 
 def main(): int {

@@ -1,6 +1,6 @@
 // Passing arrays to C: memcmp gets pointers to the first element of two byte vectors and
 // reports them equal.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def memcmp(first: *u8, second: *u8, size: uint): i32 = «memcmp»;
 

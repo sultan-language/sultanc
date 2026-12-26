@@ -1,7 +1,7 @@
 // A singly linked list kept in a vector: follow the next links from the head and add up the
 // values.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Node { value: int, next: int }
 

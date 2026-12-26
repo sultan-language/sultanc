@@ -1,8 +1,8 @@
 // Operator traits: `+` and `-` (unary) on a user type through `Add` and
 // `Neg`, and `==` through a derived `PartialEq`.
-import std.io.println;
-import std.text.number;
-import std.ops.arithmetic;
+import std.io.stdio.println;
+import std.string.number;
+import std.ops.arith;
 
 @@derive(Copy, Clone, PartialEq)
 struct vec2 { x: int, y: int }

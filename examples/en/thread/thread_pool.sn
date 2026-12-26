@@ -1,8 +1,9 @@
 // Running work on threads and collecting the results: spawn two computations and add up
 // what they return when joined.
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def main(): int {
     let first: mutable value_join_handle<int>;

@@ -1,7 +1,7 @@
 // A decorated function used as a callback: @twice doubles score's result, and the decorated
 // function is passed by value to apply.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def twice(comptime f: fn(int): int, x: int): int {
     return f(x) * 2;

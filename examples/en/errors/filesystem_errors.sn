@@ -1,6 +1,6 @@
 // Handling a file-system error: reading a file that does not exist gives an error result,
 // and the program handles it.
-import std.io.println;
+import std.io.stdio.println;
 import std.fs.read_file;
 
 def main(): int {

@@ -1,7 +1,7 @@
 // Traits: a `Shape` trait with `area`, implemented for two structs, and a
 // generic function that works on any type that implements it.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 trait Shape {
     def area(self: &Self): int;

@@ -1,12 +1,16 @@
-// Arithmetic mean of a sample.
-import std.io.println;
-import std.math.float;
+// The distance between two points of a plane.
+import std.io.stdio.println;
+import std.num.f64;
 
+struct point { x: f64, y: f64 }
+
+def distance(a: &point, b: &point): f64 {
+    return hypot_f64((*b).x - (*a).x, (*b).y - (*a).y);
+}
 
 def main(): int {
-    let data: vector f64 = [2.0, 4.0, 6.0, 8.0];
-    match mean_f64(&data) with
-    | option.some(n) -> { if (n > 0.0) { println("mean positive"); }; }
-    | option.none -> { return 1; };
+    let here: point = { x: 1.0, y: 2.0 };
+    let there: point = { x: 4.0, y: 6.0 };
+    if (distance(&here, &there) == 5.0) { println("distance is 5"); };
     return 0;
 }

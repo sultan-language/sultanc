@@ -1,7 +1,7 @@
 // A slab allocator in miniature: take a slot from the free list, mark it in use, then
 // release it.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let free: vector int = [0, 1, 2, 3];

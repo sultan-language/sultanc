@@ -1,6 +1,6 @@
 // A table entry computed at compile time: the sum of the squares 0² + 1² + ... + 5² (55).
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def lookup(n: int): int {
     let i: mutable int = 0;

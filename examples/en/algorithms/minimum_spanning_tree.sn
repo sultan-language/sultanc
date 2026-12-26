@@ -1,7 +1,7 @@
 // Prim's minimum spanning tree: grow the tree from node 0 by always taking the cheapest
 // edge to a node outside it, and add up the edge weights.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 @@derive(Copy, Clone)
 struct Edge { a: int, b: int, w: int }

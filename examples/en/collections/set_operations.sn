@@ -1,7 +1,7 @@
 // A hash set keeps each value once.
-import std.io.println;
-import std.text.number;
-import std.collections.set;
+import std.io.stdio.println;
+import std.string.number;
+import std.collections.hash.set;
 
 def hash_int(value: &int): uint { return ((*value) as uint) * 2654435761; }
 def same_int(left: &int, right: &int): bool { return *left == *right; }

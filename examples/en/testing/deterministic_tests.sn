@@ -1,7 +1,7 @@
 // Self-checking example: deterministic_tests.
-import std.io.println;
-import std.text.number;
-import std.debug.assert;
+import std.io.stdio.println;
+import std.string.number;
+import std.panicking;
 
 def seeded_step(n: int): int { return (n * 1103515245 + 12345) & 65535; }
 def main(): int {

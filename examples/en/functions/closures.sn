@@ -1,6 +1,6 @@
 // Anonymous functions capture surrounding values and can be returned.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def make_adder(amount: int): fn(int): int {
     return fn(value: int): int -> value + amount;

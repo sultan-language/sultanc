@@ -1,7 +1,7 @@
 // A definition-time decorator with an argument: @@register("/argument") adds the handler to
 // a route table when it is defined, and main calls it through that table.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Entry { path: string, handler: fn(int): int }
 

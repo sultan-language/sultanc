@@ -1,6 +1,6 @@
 // Resolving a host name to an IPv4 socket address: look up localhost on port 8080.
-import std.io.println;
-import std.net.dns;
+import std.io.stdio.println;
+import std.net.socket_addr;
 
 def main(): int {
     let host: string = "localhost";

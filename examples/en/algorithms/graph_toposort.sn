@@ -1,6 +1,6 @@
 // Actual graph toposort implementation over an in-memory graph/vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def topological_order(): vector int {
     let graph: vector vector int = [[1, 2], [3], [3], [4], []];

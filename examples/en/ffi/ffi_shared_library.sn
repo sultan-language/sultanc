@@ -1,6 +1,6 @@
 // Calling a function from the C library at run time: getpid returns this process's id.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def getpid(): i32 = «getpid»;
 

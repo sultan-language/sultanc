@@ -1,10 +1,10 @@
 // Saving settings atomically: write to a temporary file, then rename it over the final
 // path, so readers never see a half-written file.
-import std.io.println;
+import std.io.stdio.println;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.compare;
+import std.str.traits;
 
 def main(): int {
     let temp: string = "sultanc-settings.tmp";

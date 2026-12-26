@@ -1,7 +1,7 @@
 // Dynamic dispatch: a vector of `box dyn Shape` holds values of different
 // types, and each call goes to its own type's `area`.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 trait Shape {
     def area(self: &Self): int;

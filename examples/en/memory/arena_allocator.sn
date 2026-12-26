@@ -1,7 +1,7 @@
 // An arena: fill one vector up front and hand it to a record that owns all the values at
 // once.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Arena { values: vector int }
 

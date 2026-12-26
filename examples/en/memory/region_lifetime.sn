@@ -1,7 +1,7 @@
 // Borrowing from a box: pass a reference to the boxed value to a function while the box
 // stays alive.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_ten(n: &int): int {
     return *n + 10;

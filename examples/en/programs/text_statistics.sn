@@ -1,8 +1,8 @@
 // Count words and Unicode characters in supplied text.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.text.search;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
+import std.str.count;
 
 
 def main(): int {

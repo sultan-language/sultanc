@@ -1,7 +1,7 @@
 // One step of a one-dimensional cellular automaton (rule 90): each new cell is the XOR of
 // its two neighbors.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let cells: vector int = [0, 0, 1, 0, 0, 0, 0];

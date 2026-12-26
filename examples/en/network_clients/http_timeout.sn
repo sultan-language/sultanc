@@ -1,10 +1,11 @@
 // The request-response exchange that an HTTP timeout would guard, over loopback TCP with
 // client and server in one program; no timeout is set here.
-import std.io.println;
-import std.text.number;
-import std.net.socket_address;
+import std.io.stdio.println;
+import std.string.number;
+import std.net.socket_addr;
+import std.net.parser;
 import std.net.tcp;
-import std.text.from_bytes;
+import std.string.from_bytes;
 
 def main(): int {
     let addr: socket_addr;

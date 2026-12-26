@@ -1,7 +1,7 @@
 // A check run at compile time: `comptime` calls check_power(64), which tests whether 64 is
 // a power of two, so the program only holds the answer.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def check_power(n: int): int {
     if ((n & (n - 1)) != 0) { return 0; };

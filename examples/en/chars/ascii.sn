@@ -1,8 +1,8 @@
 // Classifying and converting ASCII bytes.
-import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
-import std.chars.ascii;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.from_bytes;
+import std.num.ascii;
 
 def main(): int {
     let text: vector u8 = bytes_from_text("SultanC 2026!");

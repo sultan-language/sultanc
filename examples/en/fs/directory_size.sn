@@ -1,7 +1,7 @@
 // Measuring how much a directory holds: create a directory with one 10-byte file and read
 // the file's size.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.fs.write_file;
 import std.fs.metadata;
 import std.fs.mutation;

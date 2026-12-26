@@ -1,6 +1,6 @@
 // Heap-backed boxed record: pointer_slices.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Cell { count: int }
 def read_cell(cell: &Cell): int { return (*cell).count; }

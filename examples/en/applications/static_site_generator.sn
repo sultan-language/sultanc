@@ -1,9 +1,9 @@
 // A static site generator: build an HTML page by joining text pieces, write it to a file
 // and check that it reads back the same.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.text.compare;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.str.traits;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;

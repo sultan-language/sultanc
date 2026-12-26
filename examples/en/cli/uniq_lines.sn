@@ -1,10 +1,10 @@
 // A small uniq: drop lines that repeat the line before them and count the lines left.
-import std.io.println;
-import std.process.argument_count;
-import std.process.argument;
-import std.text.number;
-import std.text.transform;
-import std.text.compare;
+import std.io.stdio.println;
+import std.env.argument_count;
+import std.env.argument;
+import std.string.number;
+import std.str.transform;
+import std.str.traits;
 
 def read_input(default: string): string {
     if (argument_count() > 1) {

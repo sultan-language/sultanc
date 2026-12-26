@@ -1,8 +1,8 @@
 // Initializing configuration once: once_lock runs the initializer on the first call only,
 // later calls get the same value, and a second set is refused.
-import std.io.println;
-import std.text.number;
-import std.sync.once;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync.once_lock;
 
 def configure(): i64 {
     return 42 as i64;

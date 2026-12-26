@@ -1,7 +1,7 @@
 // Updating a record in place through a mutable reference: deposit changes the balance of
 // the caller's account.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Account { balance: int }
 

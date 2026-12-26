@@ -1,6 +1,7 @@
 // Format a value with explicit specifiers: log_prefixes.
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.print_formatted;
 
 
 def main(): int {

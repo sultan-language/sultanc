@@ -1,7 +1,7 @@
 // Parsing and printing IPv4 addresses; malformed addresses are rejected.
-import std.fmt.fmt;
-import std.io.println;
-import std.net.ip;
+import std.string.to_string;
+import std.io.stdio.println;
+import std.net.parser;
 
 def main(): int {
     let home: string = "192.168.1.20";

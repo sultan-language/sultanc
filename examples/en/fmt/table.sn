@@ -1,9 +1,10 @@
 // A table with Arabic names: std.fmt measures width in user-perceived
 // characters (grapheme clusters), so a letter with its harakat counts once
 // and the columns line up. Every row is written to the same buffer.
-import std.fmt.fmt;
-import std.io.print;
-import std.text.from_bytes;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.print;
+import std.string.from_bytes;
 
 def main(): int {
     let names: vector string = ["مُحَمَّد", "فَاطِمَة", "عَلِيّ", "Sara"];

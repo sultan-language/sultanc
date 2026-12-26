@@ -1,7 +1,7 @@
 // Named and default arguments: arguments may be named, in parameter order,
 // and a parameter with a default may be left out.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def price(base: int, tax: int = 15, discount: int = 0): int {
     return base + base * tax / 100 - discount;

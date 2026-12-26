@@ -2,8 +2,8 @@
 // Build with the C library linked: sultanc extern_call.sn -l c
 // Or interpret it: sultanc interpret extern_call.sn finds labs at run time
 // (docs/en/internals/interpreter.md, "Dynamic C functions").
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def labs(value: i64): i64;
 

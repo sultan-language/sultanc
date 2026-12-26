@@ -1,11 +1,12 @@
 // Waiting on a condition variable: a producer thread sets a shared value under a mutex and
 // notifies, while the main thread waits until the value is no longer 0.
-import std.io.println;
-import std.text.number;
-import std.sync.arc;
-import std.sync.mutex;
-import std.sync.condvar;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync;
+import std.sync.nonpoison.mutex;
+import std.sync.nonpoison.condvar;
+import std.thread.join_handle;
+import std.thread.functions;
 
 struct Shared { message: mutex<i64>, changed: condvar }
 

@@ -1,7 +1,7 @@
 // Sieve of Eratosthenes: every prime below 50.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 def main(): int {
     let limit: uint = 50;

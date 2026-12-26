@@ -1,7 +1,7 @@
 // A binary heap ordered by a comparison function: smallest task first.
-import std.io.println;
-import std.text.number;
-import std.collections.heap;
+import std.io.stdio.println;
+import std.string.number;
+import std.collections.binary_heap;
 
 def by_priority(left: &int, right: &int): int {
     return *right - *left;

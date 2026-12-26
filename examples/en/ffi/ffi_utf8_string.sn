@@ -1,6 +1,6 @@
 // UTF-8 text in C: strlen counts bytes, so the two Arabic letters "مر" give 4.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def strlen(text: *u8): uint = «strlen»;
 

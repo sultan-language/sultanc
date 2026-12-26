@@ -1,7 +1,7 @@
 // The trace of a 4x4 matrix whose diagonal holds 1, 4, 9 and 16, added up at compile time
 // (30).
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def matrix_trace(n: int): int {
     let i: mutable int = 0;

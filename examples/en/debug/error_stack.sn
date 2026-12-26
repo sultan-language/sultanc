@@ -1,6 +1,6 @@
 // Self-checking example: error_stack.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def checked_divide(a: int, b: int): result int, int { if (b == 0) { return result.err(1); }; return result.ok(a / b); }
 def main(): int {

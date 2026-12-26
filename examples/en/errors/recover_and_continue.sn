@@ -1,6 +1,6 @@
 // Recovering and continuing: skip the items that fail to parse and add up the rest.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def parse_small(value: int): result int, int {
     if (value < 0) { return result.err(1); };

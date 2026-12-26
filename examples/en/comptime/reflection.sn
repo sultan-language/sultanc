@@ -1,7 +1,8 @@
 // Type facts computed by the compiler for the selected target.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem;
+import std.mem.type_info;
 
 struct Pixel { red: u8, green: u8, blue: u8, alpha: u8 }
 enum Direction { North, East, South, West }

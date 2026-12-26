@@ -1,7 +1,7 @@
 // 0/1 knapsack with a one-dimensional table: the best total value of items that fit in
 // a capacity of 5.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let weights: vector int = [2, 3, 4];

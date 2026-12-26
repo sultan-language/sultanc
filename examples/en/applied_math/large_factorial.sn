@@ -1,6 +1,6 @@
 // The factorial of 12 (479001600), computed by multiplying in a loop.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def factorial(n: int): int {
     let out: mutable int = 1;

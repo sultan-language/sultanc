@@ -1,6 +1,6 @@
 // Longest common subsequence of two sequences, filled in a dynamic-programming table.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let a: vector int = [1, 2, 3, 4];

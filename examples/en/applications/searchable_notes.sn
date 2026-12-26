@@ -1,9 +1,9 @@
 // Searchable notes: save notes to a file, read them back and search them for a word.
-import std.io.println;
+import std.io.stdio.println;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.search;
+import std.str;
 
 def main(): int {
     let path: string = "notes.txt";

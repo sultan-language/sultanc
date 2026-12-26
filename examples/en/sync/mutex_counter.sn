@@ -1,7 +1,7 @@
 // Synchronization primitive: mutex_counter.
-import std.io.println;
-import std.text.number;
-import std.sync.mutex;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync.nonpoison.mutex;
 
 def add_ten(v: &mutable i64): i64 { *v := *v + 10; return *v; }
 def main(): int {

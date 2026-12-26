@@ -1,6 +1,6 @@
 // Fail-fast validation: check the inputs in order and return the first error found.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def validate(a: int, b: int): result int, int {
     if (a < 0) { return result.err(1); };

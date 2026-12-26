@@ -1,7 +1,7 @@
 // Pulling text out of markup: split at the opening tag, then at the closing tag, to get the
 // text between them.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "<title>Example</title>";

@@ -1,6 +1,6 @@
 // Parsing a .env file: split it into lines, then split a line at "=" into a key and a value.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "LANG=ar\nMODE=dev\n";

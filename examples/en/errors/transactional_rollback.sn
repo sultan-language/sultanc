@@ -1,6 +1,6 @@
 // All or nothing: a debit larger than the balance fails, and the balance stays as it was.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def debit(balance: int, amount: int): result int, int {
     if (amount > balance) { return result.err(1); };

@@ -1,6 +1,6 @@
 // Decorators wrap a function with another ordinary function.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def doubled(comptime f: fn(int): int, value: int): int {
     return f(value) * 2;

@@ -1,6 +1,8 @@
 // Fallible operations return `result`; each error case is a typed value.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.num.error;
+import std.num;
+import std.string.number;
 
 def parse_or_report(text: string): int {
     match parse_int(&text) with

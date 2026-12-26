@@ -1,6 +1,6 @@
 // Complex numbers as a record with a real and an imaginary part, and their multiplication.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Complex { real: int, imag: int }
 

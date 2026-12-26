@@ -1,6 +1,6 @@
 // Heap values with `box`, and raw pointers that need an `unsafe` block.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let boxed: box int = box 40;

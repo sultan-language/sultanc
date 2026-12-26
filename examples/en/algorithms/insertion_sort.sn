@@ -1,7 +1,7 @@
 // Insertion sort in place through a mutable reference.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 def insertion_sort(values: &mutable vector int): unit {
     let i: mutable uint = 1;

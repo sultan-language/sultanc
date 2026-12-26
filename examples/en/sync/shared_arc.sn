@@ -1,7 +1,7 @@
 // Synchronization primitive: shared_arc.
-import std.io.println;
-import std.text.number;
-import std.sync.arc;
+import std.io.stdio.println;
+import std.string.number;
+import std.sync;
 
 
 def main(): int {

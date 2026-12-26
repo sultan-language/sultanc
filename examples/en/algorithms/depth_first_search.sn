@@ -1,6 +1,6 @@
 // Actual depth first search implementation over an in-memory graph/vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def walk(graph: &vector vector int, node: int, visited: &mutable vector bool, order: &mutable vector int): unit {
     if ((*visited)[node]) { return; };

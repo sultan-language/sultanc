@@ -1,6 +1,6 @@
 // Writing newline-delimited JSON: put one JSON document on each line.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.slice.join;
 
 def main(): int {
     let first: string = "{\"id\":1}";

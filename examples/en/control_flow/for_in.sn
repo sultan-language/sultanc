@@ -1,7 +1,7 @@
 // `for … in`: over a range, an inclusive range, a vector by reference and
 // by value, and a type of our own that implements `Iterator`.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.ops.range;
 
 struct countdown { left: int }

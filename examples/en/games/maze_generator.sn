@@ -1,6 +1,6 @@
 // Generating a 5x5 maze frame: walls (1) all around the border and open cells (0) inside.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let width: int = 5;

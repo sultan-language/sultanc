@@ -1,7 +1,7 @@
 // OS API example: system_clock.
-import std.io.println;
-import std.text.number;
-import std.os.clock;
+import std.io.stdio.println;
+import std.string.number;
+import std.sys.time;
 
 
 def main(): int {

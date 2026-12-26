@@ -1,6 +1,6 @@
 // OS API example: file_descriptors.
-import std.io.println;
-import std.os.path;
+import std.io.stdio.println;
+import std.sys.helpers.small_c_string;
 
 
 def main(): int {

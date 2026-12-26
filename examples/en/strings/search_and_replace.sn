@@ -1,8 +1,9 @@
 // Searching, splitting, joining, trimming and replacing text.
-import std.io.println;
-import std.text.number;
-import std.text.search;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.str;
+import std.str.transform;
+import std.slice.join;
 
 def main(): int {
     let raw: string = "   red,green,blue   ";

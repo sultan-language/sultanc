@@ -1,6 +1,6 @@
 // Changing a signal's disposition through C: ignore SIGPIPE (13) with signal, then raise it
 // without the process stopping.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def signal(sig: i32, handler: *u8): *u8 = «signal»;
 extern def raise(sig: i32): i32 = «raise»;

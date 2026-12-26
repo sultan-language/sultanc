@@ -1,5 +1,5 @@
 // `match` on integers, ranges, characters, strings and booleans.
-import std.io.println;
+import std.io.stdio.println;
 
 def describe_number(value: int): string {
     match value with

@@ -1,7 +1,7 @@
 // Solving a 3x3 maze in one pass: moving only right or down, each open cell takes the
 // shorter distance from its left or upper neighbor.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let maze: vector int = [0, 1, 0, 0, 0, 0, 1, 0, 0];

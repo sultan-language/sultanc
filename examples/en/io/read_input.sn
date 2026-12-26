@@ -1,7 +1,8 @@
 // Reading a line from standard input. Try: echo Noor | ./program
-import std.io.println;
-import std.io.read_line;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.str.transform;
+import std.slice.join;
 
 def main(): int {
     match read_line() with

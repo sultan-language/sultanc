@@ -1,7 +1,7 @@
 // Knuth-Morris-Pratt search: find where a pattern first occurs in a sequence, using the
 // prefix table to fall back after a mismatch instead of starting over.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let haystack: vector int = [1, 2, 1, 2, 1, 2, 3];

@@ -1,6 +1,6 @@
 // `assert` stops the program with exit code 1 when a condition is false.
-import std.io.println;
-import std.debug.assert;
+import std.io.stdio.println;
+import std.panicking;
 
 def factorial(number: int): int {
     if (number <= 1) { return 1; };

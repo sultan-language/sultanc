@@ -1,11 +1,11 @@
 // A to-do list kept in a file: write the tasks, read them back and count them, then delete
 // the file.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
-import std.text.transform;
+import std.str.transform;
 
 def main(): int {
     let path: string = "tasks.snc";

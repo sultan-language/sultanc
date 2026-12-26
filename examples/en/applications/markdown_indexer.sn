@@ -1,8 +1,8 @@
 // A Markdown indexer: split a document into lines and count the headings.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.text.search;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
+import std.str;
 
 def main(): int {
     let document: string = "# Introduction\nSome content\n## Implementation\ntext\n## Tests\n";

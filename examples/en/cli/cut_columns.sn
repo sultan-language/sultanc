@@ -1,9 +1,9 @@
 // A small cut: split the first argument, or a default CSV line, at commas and print the
 // second column.
-import std.io.println;
-import std.process.argument_count;
-import std.process.argument;
-import std.text.transform;
+import std.io.stdio.println;
+import std.env.argument_count;
+import std.env.argument;
+import std.str.transform;
 
 def read_input(default: string): string {
     if (argument_count() > 1) {

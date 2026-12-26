@@ -1,8 +1,8 @@
 // Buffering many small writes to standard output and flushing them in one go.
-import std.io.buffered_writer;
-import std.io.print;
-import std.text.from_bytes;
-import std.text.number;
+import std.io.buffered.bufwriter;
+import std.io.stdio.print;
+import std.string.from_bytes;
+import std.string.number;
 
 def main(): int {
     let writer: mutable buffered_writer<standard_stream> =

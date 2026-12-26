@@ -1,7 +1,7 @@
 // Adding context to an error on its way up: the wrapper turns error 33 into 133 and passes
 // success values through unchanged.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def failure(kind: int): result int, int {
     if (kind == 3) { return result.err(33); };

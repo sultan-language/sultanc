@@ -1,8 +1,8 @@
 // A B-tree map keeps its keys sorted, whatever the insertion order.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.collections.btree_map;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.collections.btree.map;
 
 def compare_ints(left: &int, right: &int): int { return *left - *right; }
 

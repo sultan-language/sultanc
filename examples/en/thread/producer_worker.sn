@@ -1,6 +1,7 @@
 // OS thread example: producer_worker.
-import std.io.println;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def worker(): unit { println("worker running"); }
 def main(): int {

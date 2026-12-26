@@ -1,7 +1,7 @@
 // Construct a binary buffer: byte_builder.
-import std.io.println;
-import std.text.number;
-import std.bytes.builder;
+import std.io.stdio.println;
+import std.string.number;
+import std.vec;
 
 
 def main(): int {

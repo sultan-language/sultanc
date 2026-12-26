@@ -1,7 +1,7 @@
 // A `comptime` parameter: scale is specialized for a factor known at compile time, and the
 // whole call is evaluated during compilation.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def scale(comptime factor: int, x: int): int {
     return x * factor;

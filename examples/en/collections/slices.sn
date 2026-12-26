@@ -1,6 +1,6 @@
 // A slice (`[] T`) is a view of a sequence that functions can take and return.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def sum(values: [] int): int {
     let total: mutable int = 0;

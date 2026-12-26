@@ -1,6 +1,6 @@
 // Parsing a log line: split it at "|" into a level, a date and a message.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "INFO|2026-11-16|ready";

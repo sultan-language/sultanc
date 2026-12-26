@@ -1,7 +1,7 @@
 // SIMD: add two arrays four lanes at a time with `simd<f32, 4>`. The LLVM
 // backend turns the lane operations into vector instructions.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.simd;
 
 def add_rows(a: [] f32, b: [] f32, out: mutable [] f32): unit {

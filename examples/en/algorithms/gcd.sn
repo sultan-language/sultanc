@@ -1,7 +1,6 @@
-// Euclid's algorithm written by hand, checked against the standard library.
-import std.io.println;
-import std.text.number;
-import std.math.integer;
+// Euclid's algorithm, and the least common multiple from it.
+import std.io.stdio.println;
+import std.string.number;
 
 def euclid(a: uint, b: uint): uint {
     let x: mutable uint = a;
@@ -14,11 +13,17 @@ def euclid(a: uint, b: uint): uint {
     return x;
 }
 
+// The multiple may not fit in a uint.
+def least_common_multiple(a: uint, b: uint): option uint {
+    if (a == 0 || b == 0) { return option.some(0); };
+    let part: uint = a / euclid(a, b);
+    if (part > 18446744073709551615 / b) { return option.none(); };
+    return option.some(part * b);
+}
+
 def main(): int {
     println(uint_to_text(euclid(1071, 462)));
-    println(uint_to_text(gcd(1071, 462)));
-    // lcm returns an option: the multiple may not fit in a uint.
-    match lcm(4, 6) with
+    match least_common_multiple(4, 6) with
     | option.some(value) -> { println(uint_to_text(value)); }
     | option.none -> { println("overflow"); };
     return 0;

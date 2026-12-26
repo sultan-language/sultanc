@@ -1,6 +1,6 @@
 // Battleship on one row of 12 cells: count how many shots land on a cell taken by a ship.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let occupied: vector int = [0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];

@@ -1,7 +1,7 @@
 // Compile-time type introspection: reflect_generics.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 struct Pair<T> { first: T, second: T }
 def main(): int {

@@ -1,6 +1,6 @@
 // Synchronization primitive: producer_consumer.
-import std.io.println;
-import std.sync.channel;
+import std.io.stdio.println;
+import std.sync.mpmc.list;
 
 
 def main(): int {

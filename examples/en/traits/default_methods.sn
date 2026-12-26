@@ -1,7 +1,7 @@
 // Default methods and supertraits: `Describe` has a default `summary`, and
 // `Priced` requires `Describe` (a supertrait), so a priced item can use both.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 trait Describe {
     def name(self: &Self): string;

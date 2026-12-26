@@ -1,7 +1,8 @@
 // A UDP loopback round trip: bind a socket, connect it to its own address, send three bytes
 // and receive them back.
-import std.io.println;
-import std.net.socket_address;
+import std.io.stdio.println;
+import std.net.socket_addr;
+import std.net.parser;
 import std.net.udp;
 
 def main(): int {

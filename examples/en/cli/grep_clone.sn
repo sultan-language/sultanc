@@ -1,8 +1,8 @@
 // A small grep: print the input when it contains a word, otherwise say that nothing matched.
-import std.io.println;
-import std.process.argument_count;
-import std.process.argument;
-import std.text.search;
+import std.io.stdio.println;
+import std.env.argument_count;
+import std.env.argument;
+import std.str;
 
 def read_input(default: string): string {
     if (argument_count() > 1) {

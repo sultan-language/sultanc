@@ -1,6 +1,6 @@
 // Normalizing alef: replace أ, إ and آ with a bare ا.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "أإآا";

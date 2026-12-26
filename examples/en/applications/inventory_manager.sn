@@ -1,7 +1,7 @@
 // An inventory manager: find an item in the stock by name and add to its quantity.
-import std.io.println;
-import std.text.number;
-import std.text.compare;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.traits;
 
 struct Item { name: string, quantity: int }
 

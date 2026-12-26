@@ -1,6 +1,6 @@
 // Compile-time specialization: static_validation.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def scale(comptime factor: int, n: int): int { return factor * n; }
 

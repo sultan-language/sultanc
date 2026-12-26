@@ -1,6 +1,6 @@
 // A generic stack record backed by a vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Stack<T> { items: vector T }
 

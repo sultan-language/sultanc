@@ -1,7 +1,7 @@
 // A tiny expression tree as an algebraic data type: each variant carries a number, and
 // eval combines it with a base value through `match`.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Expr { Number of int, Add of int, Multiply of int }
 

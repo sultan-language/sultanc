@@ -1,7 +1,7 @@
 // Mapping internal error codes to HTTP status codes with `match`, with 0 for any code not
 // listed.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def code_for_error(code: int): int {
     match code with

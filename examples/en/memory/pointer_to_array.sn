@@ -1,7 +1,7 @@
 // A raw pointer to a vector element: change the element through the pointer inside
 // `unsafe`.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let numbers: mutable vector int = [2, 4, 6];

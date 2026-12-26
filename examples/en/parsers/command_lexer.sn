@@ -1,6 +1,6 @@
 // Splitting a command line into tokens at the spaces: a command name and its two arguments.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "copy source.txt dest.txt";

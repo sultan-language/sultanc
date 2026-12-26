@@ -1,7 +1,7 @@
 // A graph in compressed adjacency-list form: one array of neighbors plus an offset per node,
 // so a node's degree is the difference between two offsets.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let offsets: vector int = [0, 2, 3, 5, 5];

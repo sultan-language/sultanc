@@ -1,6 +1,6 @@
 // Actual shortest path implementation over an in-memory graph/vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def shortest_path(graph: &vector vector int, goal: int): int {
     let distance: mutable vector int = [0, -1, -1, -1, -1];

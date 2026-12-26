@@ -1,7 +1,7 @@
 // Isolating mixed Arabic and Latin text with Unicode direction marks so it displays in the
 // right order inside other text.
-import std.io.println;
-import std.text.bidi;
+import std.io.stdio.println;
+import std.error.bidi;
 
 def main(): int {
     let source: string = "SultanC مرحبا";

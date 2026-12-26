@@ -1,7 +1,7 @@
 // Parse and print IPv4: udp_local.
-import std.fmt.fmt;
-import std.io.println;
-import std.net.ip;
+import std.string.to_string;
+import std.io.stdio.println;
+import std.net.parser;
 
 
 def main(): int {

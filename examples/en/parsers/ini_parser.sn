@@ -1,6 +1,6 @@
 // Parsing an INI-style setting: split name=value at "=" and print the value.
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.str.transform;
 
 def main(): int {
     let source: string = "name=SultanC";

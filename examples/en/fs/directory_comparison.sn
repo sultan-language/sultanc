@@ -1,5 +1,5 @@
 // Comparing two directories: put the same file in each one and compare the two file sizes.
-import std.io.println;
+import std.io.stdio.println;
 import std.fs.write_file;
 import std.fs.metadata;
 import std.fs.mutation;

@@ -1,7 +1,7 @@
 // Bellman-Ford shortest distances from node 0: relax every edge of a 3-node graph, one of
 // them with a negative weight, in two passes.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 @@derive(Copy, Clone)
 struct Edge { origin: int, to: int, cost: int }

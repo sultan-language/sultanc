@@ -1,6 +1,6 @@
 // Compile-time constant calculation: comptime_loops.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def squares(n: int): int { let i: mutable int = 0; let out: mutable int = 0; while (i < n) { out := out + i * i; i := i + 1; }; return out; }
 

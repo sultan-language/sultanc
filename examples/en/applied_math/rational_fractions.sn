@@ -1,6 +1,6 @@
 // Reducing the fraction 6/8 to lowest terms with Euclid's greatest common divisor.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def gcd(a: int, b: int): int {
     let x: mutable int = a;

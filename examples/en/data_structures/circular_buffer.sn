@@ -1,7 +1,7 @@
 // A circular buffer of three cells: five writes wrap around, so only the last three values
 // remain.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let cells: mutable vector int = [0, 0, 0];

@@ -1,8 +1,8 @@
 // Reading CSV one line at a time: skip the header and check that each data row has two
 // fields.
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
 
 def main(): int {
     let source: string = "name,score\nAli,8\nLina,9\n";

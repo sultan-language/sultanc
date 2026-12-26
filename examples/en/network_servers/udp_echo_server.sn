@@ -1,7 +1,8 @@
 // A UDP echo on loopback: a socket connected to its own address receives the three bytes it
 // sends.
-import std.io.println;
-import std.net.socket_address;
+import std.io.stdio.println;
+import std.net.socket_addr;
+import std.net.parser;
 import std.net.udp;
 
 def main(): int {

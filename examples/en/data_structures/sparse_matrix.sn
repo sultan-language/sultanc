@@ -1,6 +1,6 @@
 // A sparse matrix stored as (row, column, value) entries for its nonzero cells only.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Entry { row: int, column: int, value: int }
 

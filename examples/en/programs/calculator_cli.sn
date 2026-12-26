@@ -1,6 +1,6 @@
 // CLI-style calculator with default sample arguments.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def calculate(a: int, b: int, op: int): int {
  if (op == 0) { return a + b; };

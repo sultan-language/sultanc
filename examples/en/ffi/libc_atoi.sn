@@ -1,6 +1,6 @@
 // Call the actual C library function atoi; link with -l c.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def atoi(data: *u8): i32;
 def main(): int {

@@ -1,8 +1,8 @@
 // `compile_error` rejects a bad compile-time argument while compiling.
 // Changing `checked_width(8)` to `checked_width(80)` stops the build.
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 def checked_width(comptime bits: int): int {
     if (bits > 64) {

@@ -1,7 +1,7 @@
 // OS API example: system_entropy.
-import std.io.println;
-import std.text.number;
-import std.os.entropy;
+import std.io.stdio.println;
+import std.string.number;
+import std.sys.random;
 
 
 def main(): int {

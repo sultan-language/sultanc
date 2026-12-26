@@ -1,7 +1,7 @@
 // Stopping on a cycle: follow next links with a visited flag per node, so a link back to a
 // seen node ends the walk.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Node { value: int, next: int }
 

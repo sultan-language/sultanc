@@ -1,8 +1,8 @@
 // Building text piece by piece with a text builder.
-import std.io.println;
-import std.text.number;
-import std.text.builder;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.builder;
+import std.str.transform;
 
 def main(): int {
     let line: mutable text_builder = new_text_builder();

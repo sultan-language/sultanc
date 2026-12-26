@@ -1,6 +1,6 @@
 // A null pointer from C: strchr returns null when the character is not in the string, and
 // the program checks for it.
-import std.io.println;
+import std.io.stdio.println;
 
 extern def strchr(text: *u8, c: i32): *u8 = «strchr»;
 

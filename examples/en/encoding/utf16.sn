@@ -1,7 +1,7 @@
 // Encode text as UTF-16 code units.
-import std.io.println;
-import std.text.number;
-import std.encoding.utf16;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.utf16;
 
 
 def main(): int {

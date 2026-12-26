@@ -1,7 +1,7 @@
 // The trapezoidal rule for x² on [0, 4] with unit steps, kept in whole numbers as twice the
 // trapezoid sum (44, so the area estimate is 22).
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def square(x: int): int {
     return x * x;

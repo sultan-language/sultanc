@@ -1,6 +1,6 @@
 // 128-bit integers: 30! does not fit in 64 bits, but fits in u128.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def factorial(n: u128): u128 {
     let result: mutable u128 = 1;

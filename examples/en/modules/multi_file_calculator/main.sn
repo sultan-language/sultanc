@@ -1,6 +1,6 @@
 import "helper.sn";
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     println(int_to_text(module_value(40)));

@@ -1,7 +1,8 @@
 // selective imports nested module composition example.
 // `from ... import` brings chosen names from a library directory into scope.
-from std.text import int_to_text, contains;
-from std.io import println;
+from std.string.number import int_to_text;
+from std.str import contains;
+from std.io.stdio.println import println;
 
 def main(): int {
     println(int_to_text(2026));

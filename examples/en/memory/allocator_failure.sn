@@ -1,7 +1,7 @@
 // Handling an allocation that is refused: a request above the limit returns an error code
 // instead of a vector.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def allocate_if_small(n: int): result vector int, int {
     if (n > 100) { return result.err(1); };
