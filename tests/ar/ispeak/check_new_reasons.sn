@@ -118,5 +118,17 @@
     إذا (!تحقق_سبب(سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_غير_ثابتة(), «A module-level value is computed while compiling, so it is initialized only from literals and other constant values, without a cycle», «تُحسب القيمة على مستوى الوحدة أثناء الترجمة، فلا تُهيَّأ إلا بحرفيات وقيم ثابتة أخرى، دون دوران»)) { أرجع 49; };
     // link.elf.duplicate-symbol, compiler/sultanc_link/src/diagnostic_translation.sn
     إذا (!تحقق_سبب(سبب_تشخيص.سبب_ربط_إلف_مكرر_رمز(), «Two inputs of the ELF link define the same global symbol», «يعرّف مدخلان في ربط ELF الرمز العام نفسه»)) { أرجع 50; };
+    // c.package.linux, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_لينكس(), «The C library of Linux is the package `c_linux`: add it to the dependencies in `Supax.toml`», «مكتبة سي لنظام لينكس هي الحزمة `c_linux`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 51; };
+    // c.package.windows, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_ويندوز(), «The C library of Windows is the package `c_windows`: add it to the dependencies in `Supax.toml`», «مكتبة سي لنظام ويندوز هي الحزمة `c_windows`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 52; };
+    // c.package.macos, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_ماك(), «The C library of macOS is the package `c_macos`: add it to the dependencies in `Supax.toml`», «مكتبة سي لنظام ماك هي الحزمة `c_macos`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 53; };
+    // c.package.freebsd, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_فري_بي_إس_دي(), «The C library of FreeBSD is the package `c_freebsd`: add it to the dependencies in `Supax.toml`», «مكتبة سي لنظام FreeBSD هي الحزمة `c_freebsd`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 54; };
+    // c.package.wasi, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_واسي(), «The C library of WASI is the package `c_wasi`: add it to the dependencies in `Supax.toml`», «مكتبة سي لنظام WASI هي الحزمة `c_wasi`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 55; };
+    // c.package.vectors, compiler/sultanc_jisr/src/preprocessor/preprocessor.sn
+    إذا (!تحقق_سبب(سبب_تشخيص.سبب_سي_حزمة_متجهات(), «The headers of the vector instructions are the package `c_vectors`: add it to the dependencies in `Supax.toml`», «ترويسات تعليمات المتجهات هي الحزمة `c_vectors`: أضفها إلى الاعتماديات في `Supax.toml`»)) { أرجع 56; };
     أرجع 0;
 }

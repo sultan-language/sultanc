@@ -29,7 +29,7 @@
   وروابط `--module-source`، وأسماء `-l` وأدلة `-L`، وكل مدخل ربط بمحتواه (المباشرة منها والملف الذي يحل إليه كل
   `-l`)، ورسم الحزم (`--package-graph`) بمساره ومحتواه، ولغة إخفاقات البرنامج في وقت التشغيل، وميزانية وقت الترجمة؛
 - `SULTANC_STD` و`SULTANC_LINKER`، والمتغيرات التي يقرؤها استيراد C (`SULTANC_C_INCLUDE` و`SULTANC_C_SYSROOT`
-  و`SULTANC_C_COMPILER` و`SULTANC_C_PREPROCESSOR` و`SULTANC_C_DUMP`)، ودليل العمل.
+  و`SULTANC_C_PACKAGES` و`SULTANC_C_COMPILER` و`SULTANC_C_PREPROCESSOR` و`SULTANC_C_DUMP`)، ودليل العمل.
 
 **والبيان** الخاص بترجمة مخزَّنة يسرد ما قرأته، من خريطة مصادرها نفسها: كل مصدر وحدة مع بصمة محتوى النص الذي تُرجم
 تمامًا، وقائمة الوحدات (الأدلة الفرعية وملفات `.sn` و`Supax.toml`) لكل دليل تأتي منه تلك المصادر ولثمانية من أسلافه

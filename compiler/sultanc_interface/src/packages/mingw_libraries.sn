@@ -1,8 +1,8 @@
 // The libraries of windows-gnu: what a link reads for `-l NAME` there, made
-// from the files of <library>/libc/mingw when it is read, as Zig 0.15.1 does
-// (src/libs/mingw.zig buildImportLib and findDef; src/main.zig:3838-3872).
+// from the files of the package c_windows when it is read, as mingw-w64's own
+// build makes them with dlltool (mingw-w64-crt/Makefile.am).
 //
-// The path of one is <library>/libc/mingw/NAME.lib, where no file is:
+// The path of one is <package>/mingw-w64-crt/NAME.lib, where no file is:
 //   libc.lib    what the C library adds to a link beside the sources the
 //               program holds (sultanc_jisr/src/units/c_library_parts.sn);
 //               every name of the C library's own parts is this one.
@@ -16,7 +16,7 @@
 استورد المكتبة.شرائح_نصية;
 استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_span.source_map.read_files;
-استورد sultanc_span.source_map.library_directory;
+استورد sultanc_span.source_map.c_packages;
 استورد sultanc_target.spec.c_library;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_jisr.jisr;
@@ -24,17 +24,21 @@
 استورد sultanc_link.coff.import_library;
 استورد sultanc_link.coff.target_policy;
 
+// The folder of mingw-w64's own part, "" when the compilation has no
+// c_windows.
 عرف دليل_مينجو(): نص {
-    ليكن المكتبة: نص = حدد_دليل_المكتبة_القياسية();
-    أرجع صل_المسار(&المكتبة, &«libc/mingw»);
+    ليكن الحزمة: نص = دليل_حزمة_سي(&«c_windows»);
+    إذا ((الطول(الحزمة) مثل طبيعي) == 0) { أرجع «»; };
+    أرجع صل_المسار(&الحزمة, &«mingw-w64-crt»);
 }
 
-// Whether the target's C library is the shipped mingw-w64's.
+// Whether the target's C library is the package c_windows.
 عام عرف بمكتبة_مينجو_مشحونة(الهدف: &واصف_هدف): منطقي {
-    أرجع هل_هدف_مينجو(الهدف) && (الطول(جذر_مكتبة_سي_جسر()) مثل طبيعي) == 0;
+    أرجع هل_هدف_مينجو(الهدف) && (الطول(جذر_مكتبة_سي_جسر()) مثل طبيعي) == 0
+        && (الطول(دليل_مينجو()) مثل طبيعي) > 0;
 }
 
-// mingw.zig findDef: the module-definition file of NAME, "" when there is
+// The module-definition file of NAME, "" when there is
 // none.
 عرف ملف_تعريف_مينجو(الاسم: &نص, الهدف: &واصف_هدف): نص {
     ليكن الدليل: نص = دليل_مينجو();

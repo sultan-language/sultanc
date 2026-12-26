@@ -350,7 +350,7 @@ import std.fs.read_file;
         ليكن المسار: نص = انسخ_نص_مسار_ربط_مترجم(&(*المسارات)[فهرس_المسار]);
         ليكن المشحونة: متغير منطقي = خطأ;
         ليكن البايتات: متغير متجه ط8 = [];
-        // A part of the C library shipped for the target is named by its
+        // A part of the C library of the target's package is named by its
         // SONAME alone: the program finds it where its own system keeps it.
         // windows-gnu's are read like a file of theirs would be.
         طابق حل_بمعرف_هدف((*الخطة).الهدف) مع

@@ -35,6 +35,7 @@
 استورد sultanc_jisr.units.predefined_macros;
 استورد sultanc_jisr.preprocessor.preprocessor;
 استورد sultanc_jisr.units.system_headers;
+استورد sultanc_span.source_map.c_packages;
 استورد sultanc_jisr.parser.parser;
 استورد sultanc_jisr.translate.body;
 استورد sultanc_jisr.translate.compound_values;
@@ -118,6 +119,17 @@
     أرجع الناتج;
 }
 
+// Why no directory has the header a SultanC module imports as "الاسم": the
+// package that would be the target's C library, or that has the headers of the
+// vector instructions, is not one of the compilation's; none otherwise.
+عام عرف سبب_ترويسة_بلا_حزمة_جسر(الاسم: &نص, الهدف: &واصف_هدف): اختياري سبب_تشخيص {
+    إذا (!ينتهي_بـ(الاسم, &«.h»)) { أرجع اختياري.لا_شيء(); };
+    إذا (ترويسة_متجهات_جسر(الاسم) && نص_فارغ(&دليل_حزمة_سي(&اسم_حزمة_متجهات_سي()))) {
+        أرجع اختياري.موجود(سبب_تشخيص.سبب_سي_حزمة_متجهات());
+    };
+    أرجع سبب_حزمة_سي_ناقصة_جسر(&أدلة_النظام_جسر(الهدف, &نموذج_سي_من_هدف_جسر(الهدف)).الحزمة_الناقصة);
+}
+
 // ---- the module of a file ----
 
 // Whether الملف is in a system include directory.
@@ -157,6 +169,8 @@
     طالما (ف < (الطول(النظام.الأدلة) مثل طبيعي)) { ألحق(البحث, انسخ_نص(&النظام.الأدلة[ف])); ف := ف + 1; }
     ليكن ع: متغير معالج_جسر = معالج_جسر_جديد(البحث, عدد_المستخدم, انسخ_نص(الجذر), انسخ_نص(الملف), مسبق,
         النظام.العائلة);
+    ع.حزمة_ناقصة := النظام.الحزمة_الناقصة;
+    ع.بلا_متجهات := نص_فارغ(&دليل_حزمة_سي(&اسم_حزمة_متجهات_سي()));
     اضبط_أسماء_الهدف_جسر(&متغير ع, أسماء_معمارية_جسر(النموذج), أسماء_منصة_جسر(النموذج),
         أسماء_مورد_جسر(النموذج), أسماء_بيئة_جسر(النموذج), (*النموذج).الميزات);
     إذا (مسبق) {
@@ -173,7 +187,7 @@
 }
 
 // The text of the preprocessed file الملف with الدليل searched for what it
-// includes: a module-definition file of the shipped C library that is
+// includes: a module-definition file of the C library's package that is
 // written with the preprocessor's commands (Zig 0.15.1,
 // src/libs/mingw.zig:297-352). None when it cannot be read.
 عام عرف نص_ملف_معالج_جسر(الملف: &نص, الدليل: &نص, الهدف: &واصف_هدف): اختياري متجه ط8 {
@@ -237,7 +251,9 @@
             عالج_نصا_جسر(&متغير ع, الفهرس);
         };
     };
-    إذا (!أدلة_النظام.لها_مكتبة_سي) {
+    // Without the package that would be its C library, an #include of one of
+    // the library's headers says so (preprocessor.sn).
+    إذا (!أدلة_النظام.لها_مكتبة_سي && نص_فارغ(&أدلة_النظام.الحزمة_الناقصة)) {
         ليكن ت: متغير تشخيص_جسر = تشخيص_جسر_بلا_موقع(سبب_تشخيص.سبب_سي_بلا_ترويسات_نظام());
         أضف_هدف_سي(&متغير ت.السجل, انسخ_نص(&النموذج.التهجئة));
         أضف_تشخيص_جسر(&متغير ع.التشخيصات, ت);

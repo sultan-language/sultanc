@@ -40,8 +40,8 @@ backends and the interpreter) sees no C.
 | Integer, floating, character and string literals (C17 6.4.4, 6.4.5), escapes, u/U/L/u8 encodings | `compiler/sultanc_jisr/src/parser/literals.sn` |
 | The C data model of a registered target (pointer width, LLP64/LP64/ILP32, 16-bit int, char and wchar_t signedness, long double, va_list kind) | `compiler/sultanc_jisr/src/units/target.sn` |
 | The predefined macros of a target: Clang's | `compiler/sultanc_jisr/src/units/predefined_macros.sn` |
-| The headers of a compiler (`stddef.h`, `stdarg.h`, `immintrin.h`, `arm_neon.h`, ... for every processor): Clang 20.1.2's, unchanged | `library/include/` |
-| The C libraries' headers for every system, and the parts of a C library a link needs, as their projects publish them | `library/libc/` |
+| The headers of a compiler (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...), with the names and types of Clang 20.1.2's. The compiler writes them; no file holds them | `compiler/sultanc_jisr/src/headers/`, `compiler/sultanc_jisr/src/units/compiler_headers.sn` |
+| The packages of C files a compilation has ([below](#the-packages-of-c-files)), and their folders | `compiler/sultanc_span/src/source_map/c_packages.sn` |
 | The directories the headers of a target are in, and the C library's own macros | `compiler/sultanc_jisr/src/units/system_headers.sn` |
 | The Windows SDK and Visual Studio's tools installed on a Windows host | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
 | The parts of a C library that are in each program (glibc's `atexit` and `stat`, what MinGW-w64 adds to the DLLs of Windows, all of WASI's C library), compiled from its sources | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
@@ -88,21 +88,40 @@ the generated module.
 The search order is the importer's directory, the folders the library's `jisr.h` names (below), `$SULTANC_C_INCLUDE`
 (`:`-separated), then the target's directories (`system_headers.sn`):
 
-1. `library/include`, the compiler's headers.
-2. The C library's. For the host's own target, the installed one when there is one: `/usr/include` and its multiarch
+1. The compiler's headers, which are in the compiler itself.
+2. The processor headers (`immintrin.h`, `arm_neon.h`, ...), when the program has the package `c_vectors`.
+3. The C library's. For the host's own target, the installed one when there is one: `/usr/include` and its multiarch
    directory, the macOS SDK, or on Windows the SDK and Visual Studio's tools. For every other target, and for a host
-   without one, the headers in `library/libc/include`: the architecture's, the C library's, then the system's.
-3. For the host's own target, the directories its other libraries keep their headers in.
+   without one, the headers in the package of the target's C library: the architecture's, the C library's, then the
+   system's.
+4. For the host's own target, the directories its other libraries keep their headers in.
 
-So C is imported for any of these targets on any host, with nothing installed: Linux with glibc on every processor SultanC
-has a target for, FreeBSD, macOS, WASI and Windows with the GNU environment (`-windows-gnu`, the headers of MinGW-w64).
-`$SULTANC_C_SYSROOT` names a root whose directories take the place of 2 and 3.
+`$SULTANC_C_SYSROOT` names a root whose directories take the place of 3 and 4.
 Two systems do not let others give their C library: Android's headers come from its kit (name it with
 `$SULTANC_C_SYSROOT`), and those of the `-windows-msvc` targets from an installed Visual Studio. Without them, and on a target
 with no system, only the compiler's headers are available (`SULTANC-C-NO-SYSTEM-HEADERS`).
 
-The macros a file finds defined are Clang's for the target (`predefined_macros.sn`). With the headers of
-`library/libc/include` the C library's version is defined too (`__GLIBC_MINOR__`, `__FreeBSD_version`), so a header
+### The packages of C files
+
+A program that has no C, or has C for the host's own system, needs none of these. C for another system needs one, which the
+program names in its `Supax.toml`, once or for that system alone (`[target.'cfg(...)'.dependencies]`):
+
+| Package | What it has | Targets |
+|---|---|---|
+| `c_vectors` | the headers of the vector instructions of x86 and ARM | every one |
+| `c_linux` | glibc's headers, the kernel's, and what each glibc library exports | `*-linux-gnu*` |
+| `c_windows` | MinGW-w64: headers, the parts of its runtime a program holds, definition files | `*-windows-gnu` |
+| `c_macos` | the headers of macOS and the list of what its system library exports | `*-darwin` |
+| `c_freebsd` | the headers of FreeBSD and what each library exports | `*-freebsd` |
+| `c_wasi` | wasi-libc: headers and sources | `wasm32-wasi` |
+
+They hold their projects' own files, each under its own licence, and a package with C files of its own may depend on them.
+The compiler takes a package's folder from the package graph, and from `$SULTANC_C_PACKAGES/<name>` when the graph has none.
+An `#include`, or an `import` of a header, that only a package would have satisfied names that package in its
+error.
+
+The macros a file finds defined are Clang's for the target (`predefined_macros.sn`). With the headers of a
+package the C library's version is defined too (`__GLIBC_MINOR__`, `__FreeBSD_version`), so a header
 declares what the oldest supported version has.
 
 The declarations written are those of the imported file's family: the file and the other headers under its root (the
@@ -159,7 +178,8 @@ module variables (below). Its prototypes and `extern` object declarations name a
 they are not written, and a name two imports mention has one declaration.
 
 A declaration with no SultanC form is left out, never written with a wrong type: the module records it as
-`// skipped NAME (file:line): c.skipped.... [SULTANC-C-...]` and the import reports a warning with that typed reason. A
+`// skipped NAME (file:line): c.skipped.... [SULTANC-C-...]` and the import reports a warning with that typed reason, unless
+it is in a header of the system: warnings there are not reported, as in every C compiler. A
 struct used only through pointers is ordinary C and has no diagnostic. The C lines the messages of an import quote come
 from one table: each file is read once, with the offset of every line.
 
@@ -370,15 +390,16 @@ address. A program without C has none of this and starts by itself, at a fixed a
 ### The parts of the C library in the program
 
 Some functions of a C library are not in the library a program links but in the program. Jisr compiles them from the C
-library's own sources, in `library/libc/`, when the program uses them (`c_library_parts.sn`): `symbols` beside the sources
+library's own sources, in the package of the target's C library, when the program uses them (`c_library_parts.sn`): `symbols` beside the sources
 says which file defines which name, and each file added may ask for others in turn. The folder's `jisr.h` holds the
-macros and include folders the library is built with.
+macros and include folders the library is built with. A part may also be a SultanC file, whose `@@export_name`
+functions have the names `symbols` gives; what its `extern` declarations name is added in turn.
 
-- **glibc**: the few functions of `libc_nonshared.a`.
+- **glibc**: `atexit`, `at_quick_exit` and `pthread_atfork` (`src/static_functions.sn`).
 - **MinGW-w64** (`-windows-gnu`): what it adds to the DLLs, such as its `printf` for the 80-bit `long double`, the
   mathematics of that type and the POSIX threads. A program that uses the C library also has its start, `crtexe.c`, which
-  runs before every constructor and makes `argc` and `argv` (`jisr_start.c`), and a `main` when the program has only a
-  `WinMain` (`jisr_winmain.c`). The functions of a DLL come from its
+  runs before every constructor and makes `argc` and `argv` (`src/start.sn`), and a `main` when the program has only a
+  `WinMain` (`src/window_main.sn`). The functions of a DLL come from its
   definition file (`lib-common/*.def`), which the linker turns into an import library (`import_library.sn`).
 - **WASI** (`wasm32-wasi`): the whole C library, since the system has no library to link. `-l wasi-emulated-signal` and
   the like give the parts that emulate what WASI lacks.
@@ -451,6 +472,12 @@ The same holds for SultanC code: `@@c_abi def compare(a: *i32, b: *i32): i32 { .
 internal convention, so using it as one is rejected (`SULTANC-C-ABI-MISUSE`). Under `sultanc run` C calls it through
 the interpreter's pool of callback entries ([The SultanC Interpreter](interpreter.md#c-functions)); a host that does
 not run programs on its own memory runs the program as an executable, as it does imported `.c` code.
+
+C code also calls such a function by a name: `@@export_name("NAME")` before `@@c_abi` gives the function the name the C
+files of the program declare it by, so that a part of a C program can be written in SultanC. The function is then the
+C entry of `NAME` (`سجل_دالة_سي_للخفض`), as a function a `.c` import defines is, and SultanC code of another module may
+declare it with `extern def`. An empty name, or one that holds a zero byte, is an error. On a function without `@@c_abi` it
+is `SULTANC-C-ABI-MISUSE`.
 
 A translated function that takes or returns a record or a 128-bit integer has a SultanC form that is not C's: Jisr passes
 the address of a record and splits the integer in two words. Its C address is therefore that of a wrapper with C's
@@ -555,7 +582,8 @@ does not have is left out. A header alone (`.h`) links nothing: its library is t
 - **One declaration per program** (`shared.sn`): a declaration another C import of the same source root and target
   already exports with the same SultanC text is imported from it instead of written again. The frontend makes the names
   a C module takes from another C module part of its own (`compiler/sultanc_middle/src/names/modules.sn`), so every importer sees
-  one symbol and one type.
+  one symbol and one type. A structure a header only names (`struct sockaddr;`) is the one an earlier import's header
+  defines, so the header that defines a structure is imported first, as the system's manuals order them.
 - **Linkage between imports**: a C extern whose symbol names exactly one public function compiled from a `.c` import,
   with the same parameter and result types, is bound to it by MSIR (`compiler/sultanc_msir_build/src/functions/code_generation_function.sn`), so separately
   imported `.c` files call each other. Two pointers count as the same type: each file that includes a header has its own
@@ -677,10 +705,12 @@ attributes, over-aligned records by value, wide and mask registers, and edge val
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.
-`tests/{en,ar}/target/c_library_calls`: functions of the C library from C, on systems whose library comes with SultanC
+`tests/{en,ar}/target/c_library_calls`: functions of the C library from C, on systems whose library is a package
 too. `tests/{en,ar}/target/c_long_double_records`: `long double`, alone and in records, by value on each processor.
 `tests/{en,ar}/compiler/c_import_sections`: objects and functions in sections, their bounds, and a function the loader
-calls; `c_import_section_bounds`: the bounds of an empty list. `c_import_program_start`: the start through the C library. `c_import_packed`: packed and over-aligned records and
+calls; `c_import_section_bounds`: the bounds of an empty list. `c_import_program_start`: the start through the C library. `c_package_missing`: the
+package an error names. `c_export_name`: a SultanC function C calls by its name. `c_import_named_structure`: a
+structure one header names and another defines. `c_import_packed`: packed and over-aligned records and
 `aligned(1)` types. `c_import_overloads`: `overloadable` functions and constant `_Generic`.
 `tests/{en,ar}/compiler/c_import_settings`: the macros and include folder of a `jisr.h`, and that they stay in its folder.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: an array, a record, a 128-bit integer, a scalar and a

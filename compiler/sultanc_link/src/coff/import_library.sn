@@ -1,9 +1,8 @@
 // The import library of a DLL, made from its module-definition file: what a
-// link for windows-gnu reads for the system's DLLs. The library ships the
-// .def files of mingw-w64 (<library>/libc/mingw/lib-common, lib64), and each
-// link makes from them the archives it names, as Zig 0.15.1 does
-// (src/libs/mingw.zig buildImportLib, src/zig_llvm.cpp
-// ZigLLVMWriteImportLibrary with kill_at).
+// link for windows-gnu reads for the system's DLLs. The package
+// c_windows has the .def files of mingw-w64 (mingw-w64-crt/lib-common,
+// lib64), and each link makes from them the archives it names, as `dlltool
+// --kill-at` does in mingw-w64's own build.
 //
 // The reader follows LLVM's COFFModuleDefinition.cpp and the writer its
 // COFFImportFile.cpp (llvmorg-20.1.2), for 64-bit machines: names have no

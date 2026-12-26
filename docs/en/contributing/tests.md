@@ -57,7 +57,7 @@ Environment variables:
 | `SULTANC_TEST_ISPEAK` | `skip` leaves the iSpeak suite out (`tools/tests/ci_run.sh`; a pull request whose changes reach no iSpeak area); unset or empty runs it. Another value is an error |
 | `SULTANC_TEST_BACKEND` | `native` or `llvm`: build the discovered tests with that backend (`--backend=` on each of their builds and object builds); unset or empty leaves the compiler's choice for the target, the Native backend wherever it has one ([Modules](#modules)). Another value is an error |
 | `SULTANC_TEST_STAGE2_BACKEND` | the backend that generated the compiler under test (`native` or `llvm`); the fixpoint check builds S3 with it (always at `-O2`, as every build of the compiler) |
-| `SULTANC_C_SYSROOT` | C headers for the targets the runner builds C-importing tests for; on a Windows host without it those builds (Linux and macOS targets) are skipped, as Windows has no headers of those targets |
+| `SULTANC_C_PACKAGES` | the folder of the packages of C files ([Jisr](../internals/jisr.md#the-packages-of-c-files)): the processor headers, and the C library of every target other than the host's. `ci_run.sh` fetches them (`tools/tests/c_packages.sh`, at the commits of `c_packages.lock`) when it is unset. Without it and `SULTANC_C_SYSROOT`, the runner skips the tests that import C and are not for the host |
 
 On Windows the runner starts each command itself, without a shell: std's `Command` sets its environment, folder and standard input and captures both outputs. A few system checks still use `SULTANC_TEST_SH`.
 

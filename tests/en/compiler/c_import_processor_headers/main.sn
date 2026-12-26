@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/compiler/c_import_processor_headers/main.sn
-// The processor headers, <immintrin.h> and <arm_neon.h> (library/include).
+// The processor headers, <immintrin.h> and <arm_neon.h> (c_vectors).
 // Every C function returns 0, or the line that failed.
 import "processor.c";
 

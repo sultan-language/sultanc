@@ -2,7 +2,7 @@
 // أهداف: x86_64-linux,aarch64-linux-gnu,x86_64-windows-gnu,aarch64-windows-gnu,wasm32-wasi
 // خروج: 42
 // نظير: tests/en/target/c_library_calls.sn
-// تستعمل شيفرة سي مكتبة سي لكل هدف يشحنها السلطان أو يربطها: glibc، وبيئة
+// تستعمل شيفرة سي مكتبة سي لكل هدف، من حزمتها أو من النظام: glibc، وبيئة
 // تشغيل سي في ويندوز مع MinGW-w64، ومكتبة WASI.
 استورد «c_library_calls.c»;
 

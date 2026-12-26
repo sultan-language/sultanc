@@ -702,19 +702,18 @@ import std.slice;
 }
 
 // A run test only compiled here (its targets leave the host out) that
-// imports C, on a Windows host: Windows has no C headers of the targets the
-// runner builds it for (Linux, macOS), as a Linux host lends its own for
-// macOS, so it needs those targets' headers through SULTANC_C_SYSROOT (a
-// sysroot holding a libc's headers for each target the tests
-// need). Skipped without one.
+// imports C: it needs the C library of a target other than the host's, from
+// the packages in SULTANC_C_PACKAGES (tools/tests/c_packages.sh fetches them)
+// or under SULTANC_C_SYSROOT. Skipped without either.
 عرف سبب_تجاوز_ترويسات_سي(الوصف: &وصف_اختبار, المضيف: &نص): اختياري نص {
-    إذا (!هدف_ويندوز(المضيف) || !اختبار_تجميع_فقط(الوصف, المضيف)) { أرجع اختياري.لا_شيء(); };
-    ليكن اسم_الجذر: نص = «SULTANC_C_SYSROOT»;
+    إذا (!اختبار_تجميع_فقط(الوصف, المضيف)) { أرجع اختياري.لا_شيء(); };
     ليكن فارغ: نص = «»;
-    ليكن الجذر: نص = قيمة_متغير_بيئة_أو(&اسم_الجذر, &فارغ);
-    إذا (!نصان_متساويان(&الجذر, &فارغ)) { أرجع اختياري.لا_شيء(); };
+    ليكن المصادر: متجه نص = [«SULTANC_C_PACKAGES», «SULTANC_C_SYSROOT»];
+    لكل الاسم في &المصادر {
+        إذا (!نصان_متساويان(&قيمة_متغير_بيئة_أو(الاسم, &فارغ), &فارغ)) { أرجع اختياري.لا_شيء(); };
+    }
     إذا (!يستورد_سي(&(*الوصف).المسار)) { أرجع اختياري.لا_شيء(); };
-    أرجع اختياري.موجود(«يحتاج ترويسات سي لأهدافه (SULTANC_C_SYSROOT) على مضيف Windows»);
+    أرجع اختياري.موجود(«يحتاج مكتبة سي لأهدافه (SULTANC_C_PACKAGES)»);
 }
 
 // Whether a source text imports a C header or file: a line that starts
@@ -755,8 +754,8 @@ import std.slice;
     أرجع خطأ;
 }
 
-// The C imports a Windows host without other targets' headers leaves out, in
-// both languages, with and without the words after the name.
+// The C imports a host without other targets' C libraries leaves out, in both
+// languages, with and without the words after the name.
 عام عرف اختبر_استيراد_سي(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن المستوردة: متجه نص = [
         "import \"x.h\";\n", "// a line\nimport \"stdlib.h\" link \"c\", \"m\";\n", "import \"a.c+b.c\" as c;\n",

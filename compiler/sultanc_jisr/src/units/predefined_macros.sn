@@ -1,6 +1,5 @@
-// The macros a C file finds defined: those of Clang 20.1.2, which the headers
-// in <library>/include and <library>/libc/include are written for and which
-// Zig 0.15.1 defines for the same target. The parts follow Clang's:
+// The macros a C file finds defined: those of Clang 20.1.2, by which the
+// compiler writes its headers (compiler_headers.sn). The parts follow Clang's:
 // InitializeStandardPredefinedMacros and InitializePredefinedMacros
 // (lib/Frontend/InitPreprocessor.cpp), getOSDefines
 // (lib/Basic/Targets/OSTargets.h, OSTargets.cpp) and getTargetDefines

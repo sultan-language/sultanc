@@ -82,11 +82,11 @@ Linux and Android targets use the Linux kernel ABI directly. The 32-bit targets 
 on every other target that lacks a divide instruction or a wide divide, the backend expands
 division in IR so no compiler-rt is linked (see [What lives where](#what-lives-where)).
 
-The `-windows-gnu` targets are Windows with the headers and the C runtime of MinGW-w64, which come with SultanC, so C is
-imported and linked for them on any host with nothing installed. A program without C is the same on both Windows
+The `-windows-gnu` targets are Windows with the headers and the C runtime of MinGW-w64, which the package `c_windows` has,
+so C is imported and linked for them on any host with nothing installed. A program without C is the same on both Windows
 environments. With C, `long double` on `x86_64-windows-gnu` is the 80-bit one, the start and the parts of the runtime a
 program holds itself are compiled into it from their sources, and the rest comes from the DLLs of Windows
-(`api-ms-win-crt-*.dll`, the universal C runtime). `-l NAME` finds the library of a system DLL in the shipped
+(`api-ms-win-crt-*.dll`, the universal C runtime). `-l NAME` finds the library of a system DLL in the package's
 definition files, and otherwise a `libNAME.a` or `NAME.lib` as on other systems.
 
 The Android targets are for API level 29. A program with C needs the headers, libraries and start objects of the

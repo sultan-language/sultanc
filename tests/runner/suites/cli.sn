@@ -507,7 +507,7 @@ import std.fs.write_file;
             سجل_فشل(الملخص, &اسم_ملف, &سبب);
         };
 
-        // Android's C library is in none of the shipped parts (the ones there
+        // Android's C library is in none of the packages (the ones there
         // are for Linux, FreeBSD and macOS): the link goes on without it.
         ليكن أجزاء_ليبسي: متجه نص = [«تحذير مكتبة سي مفقودة (», انسخ_نص_اختبار(&اللغة), «)»];
         ليكن اسم_ليبسي: نص = اجمع_نصوص(&أجزاء_ليبسي);

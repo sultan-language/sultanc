@@ -34,7 +34,7 @@ A lookup has two parts.
   package graph (`--package-graph`) by path and content, the language of the program's runtime failures
   and the compile-time budget;
 - `SULTANC_STD`, `SULTANC_LINKER`, the variables a C import reads (`SULTANC_C_INCLUDE`, `SULTANC_C_SYSROOT`,
-  `SULTANC_C_COMPILER`, `SULTANC_C_PREPROCESSOR`, `SULTANC_C_DUMP`) and the working directory.
+  `SULTANC_C_PACKAGES`, `SULTANC_C_COMPILER`, `SULTANC_C_PREPROCESSOR`, `SULTANC_C_DUMP`) and the working directory.
 
 **The manifest** of a stored compilation lists what it read, from its own source map: every module source
 with the content hash of the exact text compiled, the module listing (subdirectories, `.sn` files,

@@ -107,7 +107,7 @@
     | مفتاح_صياغة.مساعدة_استدع_المنشئ -> { أرجع «call the constructor: add `()` after it»; }
     | مفتاح_صياغة.مساعدة_مرر_حجج_المنشئ -> { أرجع «call the constructor with its arguments between `(` and `)`»; }
     | مفتاح_صياغة.مساعدة_اترك_مترجم_سي_الخارجي -> { أرجع «unset `SULTANC_C_COMPILER` so Jisr compiles the C for any target»; }
-    | مفتاح_صياغة.مساعدة_أضف_دليل_مكتبة_سي -> { أرجع «add the directory that holds the C library with `-L`»; }
+    | مفتاح_صياغة.مساعدة_أضف_دليل_مكتبة_سي -> { أرجع «add the package of the target's C library, or its directory with `-L`»; }
     | مفتاح_صياغة.مساعدة_عدد_موجب_بفواصل -> { أرجع «use a positive decimal number; `_` separators are allowed (`10_000_000`)»; }
     | مفتاح_صياغة.مساعدة_استعمل_مؤشرا_إلى_نوع_معتم -> { أرجع «use a raw pointer to it instead: `*T` or `*mutable T`»; }
     | مفتاح_صياغة.مساعدة_مرر_نوع_مؤشر_حجة_نوع -> { أرجع «pass the pointer type `*T` as the type argument instead»; }

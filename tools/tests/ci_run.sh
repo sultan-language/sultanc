@@ -89,6 +89,10 @@ if [ -z "${TARGET:-}" ]; then
 fi
 export TARGET
 
+# C for other systems than the host's.
+SULTANC_C_PACKAGES=${SULTANC_C_PACKAGES:-$(sh tools/tests/c_packages.sh)} || exit 2
+export SULTANC_C_PACKAGES
+
 PART=${SULTANC_TEST_PART:-}
 case "$PART" in
   ''|1|2|3) export SULTANC_TEST_PART="$PART" ;;

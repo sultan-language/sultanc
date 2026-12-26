@@ -1,0 +1,40 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// بيئة: SULTANC_C_PACKAGES=/nonexistent
+// نظير: tests/ar/compiler/c_package_missing.sn
+// A header no directory has says which package would have it: the target's C
+// library, or the headers of the vector instructions
+// (compiler/sultanc_jisr/src/jisr.sn). A file that is no header says nothing.
+import sultanc_error_codes.reason;
+import sultanc_jisr.jisr;
+import sultanc_target.spec.target_model;
+import sultanc_target.spec.target_registry;
+
+// The package a missing import of FILE names for the target numbered TARGET:
+// 1 c_freebsd, 2 c_wasi, 3 c_vectors, 0 none, 9 another.
+def missing_package(file: string, target: uint): int {
+    match حل_بمعرف_هدف(معرف_هدف_من(target)) with
+    | نتيجة_حل_هدف.محلول(described) -> {
+        match سبب_ترويسة_بلا_حزمة_جسر(&file, &described) with
+        | option.none -> { return 0; }
+        | option.some(reason) -> {
+            match reason with
+            | سبب_تشخيص.سبب_سي_حزمة_فري_بي_إس_دي -> { return 1; }
+            | سبب_تشخيص.سبب_سي_حزمة_واسي -> { return 2; }
+            | سبب_تشخيص.سبب_سي_حزمة_متجهات -> { return 3; }
+            | _ -> { return 9; };
+        };
+    }
+    | _ -> { return 9; };
+}
+
+def main(): int {
+    let freebsd: uint = 9;
+    let wasi: uint = 16;
+    if (missing_package("stdio.h", freebsd) != 1) { return 1; };
+    if (missing_package("stdio.h", wasi) != 2) { return 2; };
+    if (missing_package("immintrin.h", freebsd) != 3) { return 3; };
+    if (missing_package("text.sn", freebsd) != 0) { return 4; };
+    return 0;
+}

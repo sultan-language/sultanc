@@ -374,7 +374,7 @@ See [Traits and implementations](../reference/traits.md).
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-C-ABI-MISUSE` | A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`; it is no function value. |
+| `SULTANC-C-ABI-MISUSE` | A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`, or by the name `@@export_name` gives it; it is no function value. |
 | `SULTANC-C-ARGUMENT-COUNT` | Jisr, the C frontend, found a problem in the imported C file or a header it includes, at the C line and column. Fix the C source, or the include directories ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-COMPILER-FAILED` | With SULTANC_C_COMPILER=cc, the system C compiler compiles imported .c files, and it reported an error for this one (its own messages come first). Fix the C source, or unset SULTANC_C_COMPILER so Jisr compiles it. |
 | `SULTANC-C-COMPILER-HOST-ONLY` | With SULTANC_C_COMPILER=cc, imported .c files are compiled by the system C compiler, which builds for the host only. Unset SULTANC_C_COMPILER so Jisr compiles the C for any target, or build for the host. |
@@ -484,7 +484,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-LINK-ENTRY-SYMBOL-MISSING` | The output lacks the start symbol the target needs (such as `_start`); usually a startup object or runtime library is missing. |
 | `SULTANC-LINK-EXTERNAL-SYMBOL-UNSUPPORTED` | The linker cannot bind this external symbol for the target. Provide it from a supported library. |
 | `SULTANC-LINK-INPUT-UNSUPPORTED` | A link input is no object, archive, library or linker script the target's linker reads; a .tbd stub is read only for macOS and iOS. Remove it, or pass a library built for the target. |
-| `SULTANC-LINK-LIBC-NOT-FOUND` | A C import links the C library on Linux, FreeBSD and Android. SultanC brings that of Linux and FreeBSD; for this target neither it nor a library directory has one, so the link goes on without it; C code that needs it then fails as an undefined symbol. Add its directory with -L. |
+| `SULTANC-LINK-LIBC-NOT-FOUND` | A C import links the C library on Linux, FreeBSD and Android. No library directory holds it, so the link goes on without it; C code that needs it then fails as an undefined symbol. Add the package of its C library (c_linux, c_freebsd), or its directory with -L. |
 | `SULTANC-LINK-LIBRARY-NOT-FOUND` | A -l library was not found in the -L directories or the target's standard library directories. Add its directory with -L, or pass the library file itself. |
 | `SULTANC-LINK-LLVM-LIBRARY-MISSING` | The output target needs its own libLLVM shared library. Supply a compatible target library. |
 | `SULTANC-LINK-LLVM-SYMBOL-UNRESOLVED` | The selected libLLVM does not provide the required LLVM C API symbol. |

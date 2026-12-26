@@ -1,5 +1,5 @@
 // The processor builtins of AArch64 (`__builtin_neon_vqaddq_v`, ...), which
-// the shipped arm_neon.h, arm_fp16.h and arm_acle.h call. As in Clang
+// c_vectors' arm_neon.h, arm_fp16.h and arm_acle.h call. As in Clang
 // (llvmorg-20.1.2) each is known to the compiler by its types
 // (clang/include/clang/Basic/arm_neon.td, BuiltinsNEON.def and
 // BuiltinsAArch64.def) and becomes the instruction Clang selects for it

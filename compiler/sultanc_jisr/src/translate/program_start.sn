@@ -226,7 +226,7 @@
 }
 
 // The entry function of a windows-gnu program with a WinMain and no `main`:
-// the library's `main`, which calls it (library/libc/mingw/jisr_winmain.c).
+// the library's `main`, which calls it (src/window_main.sn of c_windows).
 عرف اكتب_مدخل_النوافذ_جسر(ل: &متغير خافض_جسر, م: &محلل_جسر, ش: &شجرة_جسر): فراغ {
     إذا (!(*م).النموذج.ويندوز || (*م).النموذج.إم_إس_في_سي || دالة_مدخل_جسر(م, ش, «WinMain») == 0) { أرجع; };
     ليكن النص: متجه ط8 = بايتات_من_نص(
@@ -239,7 +239,7 @@
 // `main`, which calls the C one with argc, argv and envp (C17 5.1.2.2.1;
 // envp as the common extension of J.5.1 has it). The vectors are the ones the system
 // gave the process, whose strings a program may change; on windows-gnu the
-// ones the C runtime made (library/libc/mingw/jisr_start.c); elsewhere, copies
+// ones the C runtime made (src/start.sn of the package c_windows); elsewhere, copies
 // of the arguments std.process reads. Its value is the exit status
 // (5.1.2.2.3).
 عام عرف اكتب_مدخل_البرنامج_جسر(ل: &متغير خافض_جسر, م: &محلل_جسر, ش: &شجرة_جسر): فراغ {

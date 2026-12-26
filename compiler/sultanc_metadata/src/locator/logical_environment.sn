@@ -92,15 +92,23 @@
     السفلى: معرف_جذر_مكتبة
 }
 
+// The folder of a package that is a C library, as a root of its own: its C
+// sources lie beside the package's SultanC source root.
+@@اشتق(استنساخ)
+عام بنية جذر_حزمة_سي {
+    الاسم: نص,
+    الجذر: معرف_جذر_مكتبة
+}
+
 @@اشتق(استنساخ)
 عام بنية بيئة_وحدات_منطقية {
     معرف_الجذر_التالي: طبيعي,
     // Designated exclusively by Driver after registering the actual STD source root.
     // Package names and import bindings cannot modify this authority.
     جذر_قياسي_موثوق: اختياري معرف_جذر_مكتبة,
-    // The root of the C libraries' own files (<library>/libc), for the modules
-    // Jisr writes (import_resolution.sn).
-    جذر_مكتبة_سي: اختياري معرف_جذر_مكتبة,
+    // The packages that are C libraries (sultanc_span.source_map.c_packages),
+    // for the modules Jisr writes, which import their sources.
+    حزم_سي: متجه جذر_حزمة_سي,
     // Every root of the standard library (std, alloc, core): the trusted std
     // root and the libraries beneath it. Like the trusted root, only the
     // driver's standard-library registration records them.
@@ -161,7 +169,7 @@
     ليكن البيئة: بيئة_وحدات_منطقية = {
         معرف_الجذر_التالي: 0,
         جذر_قياسي_موثوق: اختياري.لا_شيء(),
-        جذر_مكتبة_سي: اختياري.لا_شيء(),
+        حزم_سي: [],
         الجذور_القياسية: الجذور_القياسية,
         الطبقات_السفلى: الطبقات_السفلى,
         الجذور: الجذور,
@@ -197,16 +205,27 @@
     };
 }
 
-// Registers المسار as the root of the shipped C libraries' files
-// (مرجع_في_مكتبة_سي, sultanc_metadata/src/loader/module_loader.sn).
-عام عرف سجل_جذر_مكتبة_سي(البيئة: &متغير بيئة_وحدات_منطقية, المسار: &نص): اختياري معرف_جذر_مكتبة {
+// Registers المسار as the folder of the C library الاسم
+// (مرجع_في_حزمة_سي, sultanc_metadata/src/loader/module_loader.sn).
+عام عرف سجل_جذر_حزمة_سي(
+    البيئة: &متغير بيئة_وحدات_منطقية, الاسم: &نص, المسار: &نص
+): اختياري معرف_جذر_مكتبة {
     ليكن الجذر: معرف_جذر_مكتبة = خصص_جذر_مكتبة(البيئة);
     طابق أضف_جذر_مصدر(البيئة, الجذر, المسار) مع
     | نتيجة_تسجيل_جذر_مصدر.أضيف -> {
-        (*البيئة).جذر_مكتبة_سي := اختياري.موجود(الجذر);
+        ليكن الحزمة: جذر_حزمة_سي = { الاسم: انسخ_نص(الاسم), الجذر: الجذر };
+        ألحق((*البيئة).حزم_سي, الحزمة);
         أرجع اختياري.موجود(الجذر);
     }
     | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+// The root of the C library الاسم.
+عام عرف جذر_حزمة_سي_باسمها(البيئة: &بيئة_وحدات_منطقية, الاسم: &نص): اختياري معرف_جذر_مكتبة {
+    لكل الحزمة في &(*البيئة).حزم_سي {
+        إذا (نصان_متساويان(&(*الحزمة).الاسم, الاسم)) { أرجع اختياري.موجود((*الحزمة).الجذر); };
+    }
+    أرجع اختياري.لا_شيء();
 }
 
 // Authentication consumers compare canonical ModuleKey roots with this value;

@@ -1,17 +1,16 @@
 // The parts of the C library that are in each program and not in its shared
-// library: glibc keeps `atexit` and, before 2.33, `stat` and its kin in
-// libc_nonshared.a, which every link reads. For a target whose C library is
-// the one shipped (system_headers.sn) that archive is made from the library's
-// own sources as Zig 0.15.1 makes it (src/libs/glibc.zig 236-334): here Jisr
-// compiles the ones a C import names, as modules of the program, and the
-// import's external declarations bind to them (compiler/sultanc_msir_build/src/functions/code_generation_function.sn).
-// How they are built is <library>/libc/glibc/jisr.h.
+// library: glibc keeps `atexit` and its kin in libc_nonshared.a, which every
+// link reads (stdlib/Makefile static-only-routines). For a target whose C
+// library is a package (system_headers.sn) there is no such archive: the
+// sources a C import names become modules of the program, and the import's
+// external declarations bind to them (compiler/sultanc_msir_build/src/functions/code_generation_function.sn).
+// A source is the C library's own C file, built as the package's jisr.h
+// says, or a SultanC module of the package, whose functions have C names
+// (`@@export_name`).
 //
-// On windows-gnu the C library's own part, libmingw32, is made the same way
-// (src/libs/mingw.zig:21-100): <library>/libc/mingw/symbols names the source
-// of each symbol of it, and jisr_start.c there is what its start file does.
-// On WASI it is the whole C library, wasi-libc (src/libs/wasi_libc.zig):
-// <library>/libc/wasi/symbols, and exit.c, by which a program ends.
+// On windows-gnu the C library's own part, libmingw32, is made the same way:
+// the file `symbols` of c_windows names the source of each symbol of it. On
+// WASI it is the whole C library, wasi-libc, with the same file in c_wasi.
 استورد المكتبة.شرائح_نصية;
 استورد المكتبة.شرائح_نصية.تحويل;
 استورد المكتبة.شرائح.وصل;
@@ -21,12 +20,12 @@
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد المكتبة.مجموعات.تجزئة.خريطة;
 استورد المكتبة.مجموعات.تجزئة;
-استورد sultanc_span.source_map.library_directory;
+استورد sultanc_span.source_map.c_packages;
 استورد sultanc_target.spec.c_library;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_jisr.core;
 
-// A function of libc_nonshared.a and its source in <library>/libc/glibc.
+// A function of libc_nonshared.a and its source in c_linux.
 بنية جزء_ساكن_جسر { الدالة: نص, الملف: نص }
 
 عرف ألحق_جزءا_ساكنا_جسر(الأجزاء: &متغير متجه جزء_ساكن_جسر, الدالة: نص, الملف: نص): فراغ {
@@ -34,15 +33,12 @@
     ألحق(*الأجزاء, الجزء);
 }
 
-عرف أجزاء_جليبك_الساكنة_جسر(الأصغر: طبيعي): متجه جزء_ساكن_جسر {
+// The C library of the package has these alone: glibc 2.33 and later have `stat`
+// and its kin in the shared library.
+عرف أجزاء_جليبك_الساكنة_جسر(): متجه جزء_ساكن_جسر {
     ليكن الأجزاء: متغير متجه جزء_ساكن_جسر = [];
-    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «atexit», «stdlib/atexit.c»);
-    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «at_quick_exit», «stdlib/at_quick_exit.c»);
-    ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, «pthread_atfork», «sysdeps/pthread/pthread_atfork.c»);
-    إذا (الأصغر > 32) { أرجع الأجزاء; };
-    لكل الدالة في [«stat», «fstat», «lstat», «stat64», «fstat64», «lstat64», «fstatat», «fstatat64», «mknodat», «mknod»] {
-        ليكن الملف: نص = صل_ثلاثة_نصوص(&«io/», &الدالة, &«-2.32.c»);
-        ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, الدالة, الملف);
+    لكل الدالة في [«atexit», «at_quick_exit», «pthread_atfork»] {
+        ألحق_جزءا_ساكنا_جسر(&متغير الأجزاء, الدالة, «src/static_functions.sn»);
     }
     أرجع الأجزاء;
 }
@@ -81,15 +77,19 @@
     أرجع اختياري.موجود(الناتج);
 }
 
-عرف استيراد_جزء_جسر(الملف: &نص, الرقم: طبيعي): نص {
-    ليكن أوله: نص = صل_ثلاثة_نصوص(&"import \"<libc>/", الملف, &"\" as ج_ساكن_");
+// The import of the source الملف of the package الحزمة (module_loader.sn
+// مرجع_في_حزمة_سي).
+عرف استيراد_جزء_جسر(الحزمة: &نص, الملف: &نص, الرقم: طبيعي): نص {
+    ليكن المسار: نص = صل_ثلاثة_نصوص(الحزمة, &«>/», الملف);
+    ليكن أوله: نص = صل_ثلاثة_نصوص(&"import \"<", &المسار, &"\" as ج_ساكن_");
     أرجع صل_ثلاثة_نصوص(&أوله, &طبيعي_إلى_نص(الرقم), &";\n");
 }
 
-// النص, the module of a C import of المسار for الهدف, whose C library is the
-// shipped one, with an import of the source of each part it uses.
+// النص, the module of a C import of المسار for الهدف, whose C library is a
+// package, with an import of the source of each part it uses.
 عام عرف أضف_أجزاء_مكتبة_سي_جسر(النص: نص, المسار: &نص, الهدف: &واصف_هدف): نص {
     ليكن الاستيرادات: متغير متجه نص = [];
+    ليكن الحزمة: نص = حزمة_مكتبة_سي_للهدف(الهدف);
     ليكن الأسطر: متجه نص = قسم_النص(&النص, &"\n");
     إذا (مكتبة_سي_من_مصادر(الهدف)) {
         ليكن المطلوبة: متغير متجه نص = [];
@@ -99,23 +99,21 @@
             | اختياري.لا_شيء -> { };
         }
         ليكن ملفات: متغير متجه نص = ملفات_رموز_جسر(&المطلوبة, الهدف);
-        إذا (!ملف_مكتبة_سي_جسر(المسار)) { ألحق(ملفات, ملف_البدء_جسر(الهدف)); };
-        ليكن المكتبة: نص = صل_نصين(&حدد_دليل_المكتبة_القياسية(), &«/libc/»);
+        ليكن دليلها: نص = صل_نصين(&دليل_حزمة_سي(&الحزمة), &«/»);
+        إذا (!ملف_مكتبة_سي_جسر(المسار)) {
+            ليكن البدء: متجه نص = ملفات_البدء_جسر(الهدف);
+            لكل الواحد في &البدء { ألحق(ملفات, انسخ_نص(الواحد)); }
+        };
+        أضف_أجزاء_وحدات_سلطان_جسر(&متغير ملفات, الهدف);
         لكل الملف في &ملفات {
             // A file that uses a symbol it defines (its weak alias).
-            إذا (نصان_متساويان(المسار, &صل_نصين(&المكتبة, الملف))) { استمر; };
+            إذا (نصان_متساويان(المسار, &صل_نصين(&دليلها, الملف))) { استمر; };
             ليكن الرقم: طبيعي = الطول(الاستيرادات) مثل طبيعي;
-            ألحق(الاستيرادات, استيراد_جزء_جسر(الملف, الرقم));
+            ألحق(الاستيرادات, استيراد_جزء_جسر(&الحزمة, الملف, الرقم));
         }
     } وإلا {
-        ليكن الأصغر: متغير طبيعي = 0;
-        طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
-        | اختياري.لا_شيء -> { أرجع النص; }
-        | اختياري.موجود(المكتبة) -> {
-            إذا (المكتبة.النظام != نظام_مكتبة_سي.جليبك()) { أرجع النص; };
-            الأصغر := المكتبة.الأصغر;
-        };
-        ليكن الأجزاء: متجه جزء_ساكن_جسر = أجزاء_جليبك_الساكنة_جسر(الأصغر);
+        إذا (!نصان_متساويان(&الحزمة, &«c_linux»)) { أرجع النص; };
+        ليكن الأجزاء: متجه جزء_ساكن_جسر = أجزاء_جليبك_الساكنة_جسر();
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول(الأجزاء) مثل طبيعي)) {
             لكل السطر في &الأسطر {
@@ -123,8 +121,7 @@
                 | اختياري.لا_شيء -> { }
                 | اختياري.موجود(الخارجي) -> {
                     إذا (نصان_متساويان(&الخارجي.الرمز, &الأجزاء[ف].الدالة)) {
-                        ليكن الملف: نص = صل_نصين(&«glibc/», &الأجزاء[ف].الملف);
-                        ألحق(الاستيرادات, استيراد_جزء_جسر(&الملف, ف));
+                        ألحق(الاستيرادات, استيراد_جزء_جسر(&الحزمة, &الأجزاء[ف].الملف, ف));
                         اخرج;
                     };
                 };
@@ -138,7 +135,7 @@
 }
 
 // The parts the headers النصوص (their modules' texts) are the declarations of
-// and the modules of المستعملون name, as paths below <library>/libc: a
+// and the modules of المستعملون name, as paths in the target's package: a
 // header's module declares all its functions, and a program holds the parts
 // it uses only. For the systems whose library has a source for hundreds.
 عام عرف أجزاء_ترويسات_سي_جسر(النصوص: &متجه نص, المستعملون: &متجه نص, الهدف: &واصف_هدف): متجه نص {
@@ -178,8 +175,39 @@
         }
     }
     ليكن ملفات: متغير متجه نص = ملفات_رموز_جسر(&المطلوبة, الهدف);
-    ألحق(ملفات, ملف_البدء_جسر(الهدف));
+    ليكن البدء: متجه نص = ملفات_البدء_جسر(الهدف);
+    لكل الواحد في &البدء { ألحق(ملفات, انسخ_نص(الواحد)); }
+    أضف_أجزاء_وحدات_سلطان_جسر(&متغير ملفات, الهدف);
     أرجع ملفات;
+}
+
+// Adds the sources the SultanC modules in ملفات need: a C file's own come
+// with its translation, and a SultanC module says them in its `extern` lines.
+عرف أضف_أجزاء_وحدات_سلطان_جسر(ملفات: &متغير متجه نص, الهدف: &واصف_هدف): فراغ {
+    ليكن الدليل: نص = صل_نصين(&دليل_حزمة_سي(&حزمة_مكتبة_سي_للهدف(الهدف)), &«/»);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*ملفات) مثل طبيعي)) {
+        ليكن الملف: نص = انسخ_نص(&(*ملفات)[ف]);
+        ف := ف + 1;
+        إذا (!ينتهي_بـ(&الملف, &«.sn»)) { استمر; };
+        ليكن النص: نص;
+        طابق اقرأ_بايتات_ملف(&صل_نصين(&الدليل, &الملف)) مع
+        | نتيجة.فشل(_) -> { استمر; }
+        | نتيجة.نجح(القيمة) -> { النص := من_بايتات(&القيمة); };
+        ليكن المطلوبة: متغير متجه نص = [];
+        ليكن الأسطر: متجه نص = قسم_النص(&النص, &"\n");
+        لكل السطر في &الأسطر {
+            طابق سطر_خارجي_من_جسر(السطر) مع
+            | اختياري.موجود(الخارجي) -> { ألحق(المطلوبة, الخارجي.الرمز); }
+            | اختياري.لا_شيء -> { };
+        }
+        ليكن الجديدة: متجه نص = ملفات_رموز_جسر(&المطلوبة, الهدف);
+        لكل الجديد في &الجديدة {
+            ليكن موجود_هو: متغير منطقي = خطأ;
+            لكل الواحد في &*ملفات { إذا (نصان_متساويان(الواحد, الجديد)) { موجود_هو := صواب; }; }
+            إذا (!موجود_هو) { ألحق(*ملفات, انسخ_نص(الجديد)); };
+        }
+    }
 }
 
 // ---- the libraries with a symbols file: mingw-w64, wasi-libc ----
@@ -191,33 +219,37 @@
     أرجع من_بايتات(&البايتات);
 }
 
-// Whether المسار is a file of the C library itself.
+// Whether المسار is a file of a package that is a C library. The programs
+// that test the package, in its folder tests, are programs as any other.
 عام عرف ملف_مكتبة_سي_جسر(المسار: &نص): منطقي {
-    ليكن المكتبة: نص = حدد_دليل_المكتبة_القياسية();
-    أرجع يبدأ_بـ(المسار, &صل_نصين(&المكتبة, &«/libc/»));
+    ليكن الحزم: متجه حزمة_سي = حزم_سي();
+    لكل الحزمة في &الحزم {
+        إذا (يبدأ_بـ(المسار, &صل_نصين(&(*الحزمة).الدليل, &«/»))) {
+            أرجع !يبدأ_بـ(المسار, &صل_نصين(&(*الحزمة).الدليل, &«/tests/»));
+        };
+    }
+    أرجع خطأ;
 }
 
-// The source each program has, whatever it names.
-عرف ملف_البدء_جسر(الهدف: &واصف_هدف): نص {
-    إذا (هل_هدف_مينجو(الهدف)) { أرجع «mingw/jisr_start.c»; };
-    أرجع «wasi/libc-top-half/musl/src/exit/exit.c»;
+// The source each program has, whatever it names: the one whose symbol the
+// symbols file gives as `<start>`.
+عرف ملفات_البدء_جسر(الهدف: &واصف_هدف): متجه نص {
+    أرجع ملفات_رموز_جسر(&[«<start>»], الهدف);
 }
 
-// The sources, as paths below <library>/libc, that define the symbols
-// المطلوبة. Each line of the symbols file is the processors the line is for
-// (the sum of 1 x86-64, 2 AArch64, 4 wasm32), a source and the symbols it
-// defines. A symbol only `__imp_NAME` of which is defined is that pointer's NAME.
+// The sources, as paths in the target's package, that define the symbols
+// المطلوبة. Each line of the package's file `symbols` is the processors the
+// line is for (the sum of 1 x86-64, 2 AArch64, 4 wasm32), a source and the
+// symbols it defines. A symbol only `__imp_NAME` of which is defined is that
+// pointer's NAME.
 عرف ملفات_رموز_جسر(المطلوبة: &متجه نص, الهدف: &واصف_هدف): متجه نص {
     ليكن الناتج: متغير متجه نص = [];
     إذا ((الطول(*المطلوبة) مثل طبيعي) == 0) { أرجع الناتج; };
-    ليكن المكتبة: نص = حدد_دليل_المكتبة_القياسية();
-    ليكن المجلد: متغير نص = «mingw»;
     ليكن المعمارية: متغير ط8 = 2;
     إذا (!هل_هدف_مينجو(الهدف)) {
-        المجلد := «wasi»;
         المعمارية := 4;
     } وإلا إذا ((*الهدف).المعمارية.الهوية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()) { المعمارية := 1; };
-    ليكن مسار_الرموز: نص = صل_ثلاثة_نصوص(&صل_نصين(&المكتبة, &«/libc/»), &المجلد, &«/symbols»);
+    ليكن مسار_الرموز: نص = صل_نصين(&دليل_حزمة_سي(&حزمة_مكتبة_سي_للهدف(الهدف)), &«/symbols»);
     ليكن النص: متجه ط8;
     طابق اقرأ_بايتات_ملف(&مسار_الرموز) مع
     | نتيجة.فشل(_) -> { أرجع الناتج; }

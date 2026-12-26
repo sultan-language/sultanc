@@ -1113,7 +1113,7 @@ import std.slice.join;
     سطر_مفتاح(&متغير الأجزاء, «SULTANC_LINKER», قيمة_بيئة_للخزن(&اسم_الرابط));
     // What a C import reads its headers from, and with what.
     ليكن بيئة_سي: متجه نص = [
-        «SULTANC_C_INCLUDE», «SULTANC_C_SYSROOT», «SULTANC_C_COMPILER», «SULTANC_C_PREPROCESSOR», «SULTANC_C_DUMP»
+        «SULTANC_C_INCLUDE», «SULTANC_C_SYSROOT», «SULTANC_C_PACKAGES», «SULTANC_C_COMPILER», «SULTANC_C_PREPROCESSOR», «SULTANC_C_DUMP»
     ];
     ليكن سي: متغير طبيعي = 0;
     طالما (سي < (الطول(بيئة_سي) مثل طبيعي)) {

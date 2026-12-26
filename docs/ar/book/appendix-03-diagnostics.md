@@ -375,7 +375,7 @@ SULTANC-OWNERSHIP-USE-AFTER-MOVE
 
 | الهوية | الشرح |
 | --- | --- |
-| `SULTANC-C-ABI-MISUSE` | لدالة `@@اصطلاح_سي` جسم، ومعاملاتها وناتجها أعداد أو مؤشرات خام أو بنى سي فقط؛ تناديها سي بعنوانها، وليست قيمة دالة. |
+| `SULTANC-C-ABI-MISUSE` | لدالة `@@اصطلاح_سي` جسم، ومعاملاتها وناتجها أعداد أو مؤشرات خام أو بنى سي فقط؛ تناديها سي بعنوانها، أو بالاسم الذي تعطيه `@@اسم_التصدير`، وليست قيمة دالة. |
 | `SULTANC-C-ARGUMENT-COUNT` | وجد جسر مشكلة في ملف سي المستورد أو ترويسة يضمنها، عند سطر سي وعموده. أصلح مصدر سي أو أدلة التضمين ($SULTANC_C_INCLUDE). |
 | `SULTANC-C-COMPILER-FAILED` | مع SULTANC_C_COMPILER=cc فشل مترجم C في النظام في هذا الملف، ورسائله تسبق هذا. أصلحه أو ألغِ المتغير ليترجمه جسر. |
 | `SULTANC-C-COMPILER-HOST-ONLY` | مع SULTANC_C_COMPILER=cc يترجم مترجم C في النظام ملفات .c للمضيف فقط. ألغِ المتغير ليترجمها جسر لأي هدف. |
@@ -485,7 +485,7 @@ SULTANC-OWNERSHIP-USE-AFTER-MOVE
 | `SULTANC-LINK-ENTRY-SYMBOL-MISSING` | ينقص المخرج رمز البدء الذي يطلبه الهدف (مثل `_start`)، وعادة يغيب كائن بدء التشغيل أو مكتبة وقت التشغيل. |
 | `SULTANC-LINK-EXTERNAL-SYMBOL-UNSUPPORTED` | لا يستطيع الرابط ربط هذا الرمز الخارجي للهدف. وفّره من مكتبة مدعومة. |
 | `SULTANC-LINK-INPUT-UNSUPPORTED` | مدخل الربط ليس كائنا ولا أرشيفا ولا مكتبة يقرؤها رابط الهدف، ولا يُقرأ ملف .tbd إلا لـmacOS وiOS. أزله أو مرر مكتبة الهدف. |
-| `SULTANC-LINK-LIBC-NOT-FOUND` | يربط استيراد C مكتبة C على Linux وFreeBSD وAndroid. ومع SultanC مكتبة Linux وFreeBSD؛ أما هذا الهدف فلا مكتبة له معه ولا في أي مجلد مكتبات، فيمضي الربط بدونها. أضف مجلدها بالخيار -L. |
+| `SULTANC-LINK-LIBC-NOT-FOUND` | يربط استيراد C مكتبة C على Linux وFreeBSD وAndroid، ولا يحويها أي مجلد مكتبات، فيمضي الربط بدونها. أضف حزمة مكتبة C له (c_linux أو c_freebsd)، أو مجلدها بالخيار -L. |
 | `SULTANC-LINK-LIBRARY-NOT-FOUND` | لم يُعثر على مكتبة -l في أدلة -L ولا في أدلة مكتبات الهدف. أضف دليلها بالخيار -L أو مرر ملفها. |
 | `SULTANC-LINK-LLVM-LIBRARY-MISSING` | يحتاج هدف المخرج إلى مكتبة libLLVM المشتركة الخاصة به. وفّر مكتبة متوافقة مع الهدف. |
 | `SULTANC-LINK-LLVM-SYMBOL-UNRESOLVED` | مكتبة libLLVM المختارة لا توفر رمز واجهة LLVM C المطلوب. |

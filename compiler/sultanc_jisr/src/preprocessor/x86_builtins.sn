@@ -1,5 +1,5 @@
 // The processor builtins of x86-64 (`__builtin_ia32_paddsb128`, ...), which
-// the shipped processor headers call. As in Clang, each is known to the
+// the processor headers of c_vectors call. As in Clang, each is known to the
 // compiler by its types (llvmorg-20.1.2,
 // clang/include/clang/Basic/BuiltinsX86.td and BuiltinsX86_64.td) and becomes
 // the instruction of its name (llvm/include/llvm/IR/IntrinsicsX86.td and

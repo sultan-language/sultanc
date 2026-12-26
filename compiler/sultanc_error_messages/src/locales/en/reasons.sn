@@ -772,6 +772,12 @@
     | سبب_تشخيص.سبب_سي_تضمين_عميق -> { أرجع «`#include` is nested too deeply»; }
     | سبب_تشخيص.سبب_سي_ملف_تضمين_مفقود -> { أرجع «No include directory has this file»; }
     | سبب_تشخيص.سبب_سي_ترويسة_سي_بلس_مفقودة -> { أرجع «This is a C++ standard header: Jisr reads C, not C++»; }
+    | سبب_تشخيص.سبب_سي_حزمة_لينكس -> { أرجع «The C library of Linux is the package `c_linux`: add it to the dependencies in `Supax.toml`»; }
+    | سبب_تشخيص.سبب_سي_حزمة_ويندوز -> { أرجع «The C library of Windows is the package `c_windows`: add it to the dependencies in `Supax.toml`»; }
+    | سبب_تشخيص.سبب_سي_حزمة_ماك -> { أرجع «The C library of macOS is the package `c_macos`: add it to the dependencies in `Supax.toml`»; }
+    | سبب_تشخيص.سبب_سي_حزمة_فري_بي_إس_دي -> { أرجع «The C library of FreeBSD is the package `c_freebsd`: add it to the dependencies in `Supax.toml`»; }
+    | سبب_تشخيص.سبب_سي_حزمة_واسي -> { أرجع «The C library of WASI is the package `c_wasi`: add it to the dependencies in `Supax.toml`»; }
+    | سبب_تشخيص.سبب_سي_حزمة_متجهات -> { أرجع «The headers of the vector instructions are the package `c_vectors`: add it to the dependencies in `Supax.toml`»; }
     | سبب_تشخيص.سبب_سي_ملف_تضمين_غير_مقروء -> { أرجع «The included file cannot be read»; }
     | سبب_تشخيص.سبب_سي_شرط_بلا_تعبير -> { أرجع «`#if` has no expression»; }
     | سبب_تشخيص.سبب_سي_رمز_في_شرط -> { أرجع «This token is not valid in a preprocessor expression»; }

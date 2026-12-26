@@ -20,7 +20,7 @@
 // A program linked with the C library is a dynamic one, with the system's
 // loader and the C library's parts last and as needed: `ld.lld
 // -dynamic-linker <loader> -e _start <object> <inputs> --as-needed <parts>`
-// (Zig, src/link/Lld.zig). The parts of the shipped C library, which are no
+// (Zig, src/link/Lld.zig). The parts of a C library's package, which are no
 // files, are written for the link.
 // The linker is, in order: $SULTANC_LINKER; the `ld.lld` of the LLVM the
 // compiler is linked with (`bin/ld.lld` beside the `lib/` holding libLLVM,

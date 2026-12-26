@@ -20,9 +20,6 @@
 // The marker is the layout itself: a candidate counts only if it holds a
 // std/ folder. Without any candidate, the answer is ./library, whose missing
 // std/ the package setup then reports (SULTANC-STD-NOT-FOUND).
-//
-// The library also holds what the C frontend reads: include/ (the headers a
-// C compiler brings) and libc/ (the C library of each system).
 استورد المكتبة.بيئة.بيئة_العمل;
 استورد المكتبة.بيئة.البرنامج_الحالي;
 استورد المكتبة.مسار;

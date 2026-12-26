@@ -7,7 +7,7 @@
 استورد sultanc_jisr.units.system_headers;
 استورد sultanc_link.elf.c_library_stub;
 استورد sultanc_interface.packages.mingw_libraries;
-استورد sultanc_span.source_map.library_directory;
+استورد sultanc_span.source_map.c_packages;
 استورد sultanc_target.spec.c_library;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.spec.target_registry;
@@ -131,7 +131,7 @@
 عرف ابحث_عن_مكتبة(
     الاسم: &نص, الأدلة: &متجه نص, الهدف: &واصف_هدف
 ): اختياري نص {
-    // On windows-gnu a name of the shipped library comes before the
+    // On windows-gnu a name of the package comes before the
     // directories (Zig, src/main.zig:3838-3872).
     طابق مسار_مكتبة_مينجو(الاسم, الهدف) مع
     | اختياري.موجود(المسار) -> { أرجع اختياري.موجود(المسار); }
@@ -143,24 +143,23 @@
     أرجع مسار_مكتبة_سي_مشحونة(الاسم, الهدف);
 }
 
-// The folder of the C library shipped for the target, <library>/libc/<system>.
-عرف دليل_مكتبة_سي_مشحونة(المكتبة: &مكتبة_سي_مشحونة): نص {
-    ليكن دليل_المكتبة: نص = حدد_دليل_المكتبة_القياسية();
-    ليكن المجلد: نص = مجلد_مكتبة_سي_مشحونة(المكتبة);
-    ليكن داخلها: نص = ضم_ثلاثة_بحث(«libc/», &المجلد, «»);
-    أرجع صل_المسار(&دليل_المكتبة, &داخلها);
+// The definition file of the part named الجزء, in the folder الدليل of the
+// package of the C library المكتبة.
+عرف مسار_تعريفات_مكتبة_سي(الدليل: &نص, المكتبة: &مكتبة_سي_مشحونة, الجزء: &نص): نص {
+    ليكن المعمارية: نص = صل_المسار(الدليل, &مجلد_معمارية_مكتبة_سي(المكتبة));
+    أرجع صل_المسار(&المعمارية, &ملف_تعريفات_مكتبة_سي(المكتبة, الجزء));
 }
 
-// The path a part of the shipped C library is linked by, where its stub
-// would lie: <library>/libc/glibc/libc.so.6. The file is made when it is
-// linked (بايتات_مكتبة_سي_مشحونة), from the abilists beside it.
-// macOS's is a stub file as it is: <library>/libc/darwin/libSystem.tbd
-// (Zig, src/link/MachO.zig resolveLibSystem).
+// The path a part of the C library is linked by when that is a package:
+// <package>/libc.so.6, where no file is. Its bytes are made when it is linked
+// (بايتات_مكتبة_سي_مشحونة), from its definition file. macOS's is a stub file
+// as it is: <package>/lib/libSystem.tbd.
 عرف مسار_مكتبة_سي_مشحونة(الاسم: &نص, الهدف: &واصف_هدف): اختياري نص {
+    ليكن الدليل: نص = دليل_حزمة_سي(&حزمة_مكتبة_سي_للهدف(الهدف));
+    إذا ((الطول(الدليل) مثل طبيعي) == 0) { أرجع اختياري.لا_شيء(); };
     إذا ((*الهدف).المنصة.المنصة == هوية_منصة.ماك_أو_إس()) {
         إذا (!جزء_مكتبة_سي_داروين(الاسم)) { أرجع اختياري.لا_شيء(); };
-        ليكن المكتبات: نص = حدد_دليل_المكتبة_القياسية();
-        ليكن البديل: نص = صل_المسار(&المكتبات, &«libc/darwin/libSystem.tbd»);
+        ليكن البديل: نص = صل_المسار(&الدليل, &«lib/libSystem.tbd»);
         إذا (!ملف_مستعمل_موجود(&البديل)) { أرجع اختياري.لا_شيء(); };
         أرجع اختياري.موجود(البديل);
     };
@@ -171,8 +170,7 @@
         طابق جزء_مكتبة_سي_مشحونة(&المكتبة, الاسم) مع
         | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
         | اختياري.موجود(الجزء) -> {
-            ليكن الدليل: نص = دليل_مكتبة_سي_مشحونة(&المكتبة);
-            ليكن القائمة: نص = صل_المسار(&الدليل, &«abilists»);
+            ليكن القائمة: نص = مسار_تعريفات_مكتبة_سي(&الدليل, &المكتبة, &الجزء);
             إذا (!ملف_مستعمل_موجود(&القائمة)) { أرجع اختياري.لا_شيء(); };
             ليكن الملف: نص = اسم_ملف_مكتبة_سي_مشحونة(&المكتبة, &الجزء);
             أرجع اختياري.موجود(صل_المسار(&الدليل, &الملف));
@@ -180,20 +178,21 @@
     };
 }
 
-// The bytes of a part of the shipped C library named by its path; none for
+// The bytes of a part of a package's C library named by its path; none for
 // any other path.
 عام عرف بايتات_مكتبة_سي_مشحونة(المسار: &نص, الهدف: &واصف_هدف): اختياري متجه ط8 {
     إذا (هل_هدف_مينجو(الهدف)) { أرجع بايتات_مكتبة_مينجو(المسار, الهدف); };
     طابق مكتبة_سي_مشحونة_للهدف(الهدف) مع
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
     | اختياري.موجود(المكتبة) -> {
-        ليكن الدليل: نص = دليل_مكتبة_سي_مشحونة(&المكتبة);
+        ليكن الدليل: نص = دليل_حزمة_سي(&حزمة_مكتبة_سي_للهدف(الهدف));
+        إذا ((الطول(الدليل) مثل طبيعي) == 0) { أرجع اختياري.لا_شيء(); };
         ليكن أجزاؤها: متجه نص = أجزاء_قائمة_مكتبة_سي(&المكتبة);
         لكل الجزء في &أجزاؤها {
             ليكن الملف: نص = اسم_ملف_مكتبة_سي_مشحونة(&المكتبة, الجزء);
             ليكن مساره: نص = صل_المسار(&الدليل, &الملف);
             إذا (نصان_متساويان(&مساره, المسار)) {
-                ليكن القائمة: نص = صل_المسار(&الدليل, &«abilists»);
+                ليكن القائمة: نص = مسار_تعريفات_مكتبة_سي(&الدليل, &المكتبة, الجزء);
                 طابق اقرأ_بايتات_ملف(&القائمة) مع
                 | نتيجة.فشل(_) -> { أرجع اختياري.لا_شيء(); }
                 | نتيجة.نجح(البايتات) -> { أرجع بديل_مكتبة_سي_إلف(الهدف, الجزء, &البايتات); };
@@ -255,7 +254,7 @@
 }
 
 // The libraries that make up the target's C library, in the order a link
-// takes them: the parts of the shipped one (Zig, src/libs/glibc.zig and
+// takes them: the parts of its package (Zig, src/libs/glibc.zig and
 // freebsd.zig `libs`), or for this system's own the usual order of its C
 // compilers (Zig, src/target.zig libcFullLinkFlags).
 عرف أجزاء_مكتبة_سي(الهدف: &واصف_هدف): متجه نص {
