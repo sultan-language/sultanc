@@ -9,14 +9,14 @@
 // passes (_start's stack layout differs per architecture), the process
 // environment table, both clocks (64-bit times on 32-bit targets), sleeping,
 // the working directory and the exit status.
-import std.io.print;
-import std.text.transform;
-import std.text.compare;
-import std.process.arguments;
+import std.io.stdio.print;
+import std.slice.join;
+import std.str.traits;
+import std.env.arguments;
 import std.process.exit;
 import std.env.environment;
 import std.env.variables;
-import std.time.time;
+import std.time;
 
 def main(): int {
     let line: mutable vector string = [];

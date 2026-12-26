@@ -8,7 +8,7 @@
 // the program itself (no arguments are passed), and the environment it was
 // started with is all there, not only the language variables (PATH and a
 // variable set for this run).
-import std.process.argument_count;
+import std.env.argument_count;
 import std.env.environment;
 
 def main(): int {

@@ -1,5 +1,5 @@
 استورد "../common.sn";
-استورد std.text.search;
+import std.str;
 
 // `sultanc test` (docs/en/book/ch11-01-writing-tests.md), in English and Arabic
 // (tests/runner/fixtures/testing/{en,ar}): passing and failing tests in two

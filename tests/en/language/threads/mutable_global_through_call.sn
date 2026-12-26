@@ -5,7 +5,7 @@
 // the old spawn capture check looked only at the closure's own body and let
 // it pass; the access itself is an error where it is written
 // (docs/en/reference/concurrency.md, "Writable module variables").
-import std.thread.thread;
+import std.thread.functions;
 
 let hits: mutable i64 = 0;
 

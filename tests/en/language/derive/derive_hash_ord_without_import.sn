@@ -7,9 +7,9 @@
 // the ordering (modules/ranked_point.sn): the derived impls name Hasher and
 // the ordering by their place in the library, as rustc's derives write
 // `$crate::hash::Hasher` and `$crate::cmp::Ordering`. This module names the
-// ordering itself, so it imports std.ops.compare.
-import std.ops.compare;
-from std.hash.hasher import hash_one;
+// ordering itself, so it imports std.cmp.
+import std.cmp;
+from std.hash import hash_one;
 import "modules/ranked_point.sn";
 
 def main(): int {

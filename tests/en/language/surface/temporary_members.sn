@@ -8,7 +8,7 @@
 // nested member, `make().callback(3)` calls a closure field, `words()[1]`
 // reads an element, `adder(1)(2)` calls a returned closure. The rules for
 // temporaries apply: the rest of the temporary is destroyed.
-import std.text.number;
+import std.string.number;
 
 struct Inner { name: string, n: int }
 struct Rec { name: string, id: int, callback: fn(int): int, inner: Inner, items: vector string }

@@ -9,8 +9,9 @@
 import sultanc_interface.sources.source_inputs;
 import sultanc_interface.analysis.semantic_pipeline;
 import sultanc_span.cancellation;
-import std.thread.thread;
-import std.sync.arc;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.sync;
 
 def cancel_later(token: &arc<حالة_إلغاء_واجهة>): unit {
     sleep(0, 200000000);

@@ -6,7 +6,7 @@
 // layout"): C, packed, packed(N), align(N) and transparent on structs, an
 // integer tag, C and transparent (one constructor, no tag) on enums. The sizes and alignments are the ones the
 // layout rules give, and fields of packed structs read and write by value.
-import std.meta.reflect;
+import std.mem;
 
 @@repr(C)
 struct c_header { tag: u8, length: u32, flags: u16 }

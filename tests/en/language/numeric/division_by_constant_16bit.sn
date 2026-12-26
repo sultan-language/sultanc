@@ -5,7 +5,7 @@
 // Division and remainder by u16 and i16 constants (small, powers of two and
 // their neighbours, the extremes and random ones) over every dividend,
 // against the same division by a value only known at run time. Generated.
-import std.process.argument_count;
+import std.env.argument_count;
 
 def t_u16_1(one: u16): bool {
     let d: u16 = 1 * one;

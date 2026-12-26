@@ -7,8 +7,8 @@
 // on a type that is not built-in is `Add.add(&a, &b)`, `-a` is `Neg.neg(&a)`
 // and `a | b` is `BitOr.bitor(&a, &b)`; the operands are borrowed. A bound
 // `T: Add<Output = T>` lets a generic function add its values.
-import std.ops.arithmetic;
-import std.ops.bits;
+import std.ops.arith;
+import std.ops.bit;
 
 @@derive(Copy, Clone)
 struct point { x: int, y: int }

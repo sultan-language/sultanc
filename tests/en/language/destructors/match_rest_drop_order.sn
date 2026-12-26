@@ -9,8 +9,8 @@
 // the other payloads of a local enum's constructor, stay in the local, which
 // is destroyed where its scope ends (docs/en/reference/ownership.md,
 // "Destruction").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 def say(word: &string): unit {
     let written: result int, int = print(word);

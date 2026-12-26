@@ -22,11 +22,12 @@ import sultanc_span.cancellation;
 import sultanc_metadata.locator.logical_environment;
 import sultanc_target.spec.target_model;
 import sultanc_target.spec.target_registry;
-import std.text.search;
-import std.text.substring;
-import std.text.compare;
-import std.text.transform;
-import std.text.from_bytes;
+import std.str;
+import std.str.substring;
+import std.str.traits;
+import std.slice.join;
+import std.str.transform;
+import std.string.from_bytes;
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with
@@ -174,7 +175,7 @@ def main(): int {
         if (mentions(&fixed, "D ")) { return 12; }
         // An import change: a std module the kept states do not hold.
         ضع_تراكب_مصدر_في_البيئة(&mutable env, انسخ_نص(&user),
-            "import \"lib.sn\";\nimport std.text.search;\npublic def use_scale(): int { return scale(3) + untouched(); }\n");
+            "import \"lib.sn\";\nimport std.str;\npublic def use_scale(): int { return scale(3) + untouched(); }\n");
         if ((length(step(&mutable session, &env, &key, host())) as uint) == 0) { return 13; }
         if (إحصاء_جلسة_تحليل(&session).المتغيرة != 1) { return 23; }
         // A new error, then its fix.

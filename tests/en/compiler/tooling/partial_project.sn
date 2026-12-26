@@ -14,8 +14,8 @@ import sultanc_metadata.locator.logical_environment;
 import sultanc_middle.names.resolved_bindings;
 import sultanc_target.spec.target_model;
 import sultanc_target.spec.target_registry;
-import std.text.search;
-import std.text.transform;
+import std.str;
+import std.slice.join;
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with

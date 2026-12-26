@@ -20,9 +20,10 @@ import sultanc_middle.names.import_queries;
 import sultanc_target.spec.target_model;
 import sultanc_target.spec.target_registry;
 import sultanc_span.span;
-import std.text.search;
-import std.text.substring;
-import std.text.compare;
+import std.str;
+import std.str.pattern;
+import std.str.substring;
+import std.str.traits;
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with
@@ -394,8 +395,8 @@ def check_collision(frontend: &نتيجة_واجهة_وحدة): int {
 }
 
 // The direct imports with their statement spans, and the unused ones by
-// resolution: `std.text.search` serves no name here and the second
-// `std.text.compare` repeats the first.
+// resolution: `std.str` serves no name here and the second
+// `std.str.traits` repeats the first.
 def check_imports(frontend: &نتيجة_واجهة_وحدة, source: uint, content: &string): int {
     let relations: vector علاقة_استيراد_وحدة = علاقات_استيراد_واجهة(frontend, source, true);
     if ((length(relations) as uint) != 4) { return 83; }
@@ -423,11 +424,11 @@ def check_imports(frontend: &نتيجة_واجهة_وحدة, source: uint, conte
         | اختياري.لا_شيء -> { return 88; }
         | اختياري.موجود(statement) -> {
             let spelled: string = text_of(content, statement);
-            let search: string = "import std.text.search;";
-            let compare: string = "import std.text.compare;";
+            let search: string = "import std.str.pattern;";
+            let compare: string = "import std.str.traits;";
             if (نصان_متساويان(&spelled, &search) && unused[k].غير_مستخدم && !unused[k].مكرر) { unused_search := true; }
             if (نصان_متساويان(&spelled, &compare) && unused[k].مكرر
-                && (statement.البداية.البايت as uint) > offset_of(content, "import std.text.search")) {
+                && (statement.البداية.البايت as uint) > offset_of(content, "import std.str.pattern;")) {
                 duplicate_compare := true;
             }
         };

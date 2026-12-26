@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: text_slice_append_while_live.en.stderr
 // A slice of text borrows its text: the text cannot be appended to while the
 // slice is alive (docs/en/reference/ownership.md, "Slices and writable views").
-import std.text.transform;
+import std.slice.join;
 
 def append_bang(text: &mutable string): unit {
     let longer: string = concat(&*text, &"!");

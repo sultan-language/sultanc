@@ -1,7 +1,7 @@
 // `sultanc test` (tests/runner/suites/testing.sn): a definition-time
 // decorator's registration runs before the test as before main, so the
 // counter is 1 in both. Expected: `sultanc test` exits 0, `run` exits 0.
-import std.debug.assert;
+import std.panicking;
 
 let registered: mutable int = 0;
 

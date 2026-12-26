@@ -3,7 +3,7 @@
 // خروج: 42
 // Allocator: adjacent free large blocks are merged and split, a block at the
 // top lowers it, and a block grows into its free neighbour.
-import std.os.allocation;
+import std.sys.alloc.heap;
 
 def main(): int {
     // A and B (large) separated from the top by a small guard block.

@@ -2,9 +2,9 @@
 // أهداف: x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_suggestion_roundtrip.sn
-import std.text.compare;
-import std.text.from_bytes;
-import std.io.print;
+import std.str.traits;
+import std.string.from_bytes;
+import std.io.stdio.print;
 import std.fs.write_file;
 import std.fs.mutation;
 import sultanc_interface.sources.source_inputs;
@@ -20,11 +20,11 @@ import sultanc_errors.engine;
 import sultanc_error_codes.schema;
 import sultanc_errors.suggestions;
 import std.env.environment;
-import std.hash.random_state;
-import std.hash.hasher;
-import std.text.number;
-from std.text.transform import concat;
-import std.fs.path;
+import std.hash.random;
+import std.hash;
+import std.string.number;
+from std.slice.join import concat;
+import std.path;
 
 // The structured suggestions an editor reads (sultanc_errors/src/suggestions.sn):
 // each case is compiled by the frontend the LSP server uses, the diagnostic
@@ -193,7 +193,7 @@ def main(): int {
     r := check_case(&dir, "mutable", "def main(): i32 {\n    let count: i32 = 3;\n    count := 4;\n    return count;\n}\n",
         "SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE", "declare-mutable", "machine-applicable", 1, 15);
     // The import of the one std module that declares the name.
-    if (r == 0) { r := check_case(&dir, "import", "import std.text.format;\ndef main(): i32 {\n    let text: string = طبيعي_إلى_نص(3);\n    return 0;\n}\n",
+    if (r == 0) { r := check_case(&dir, "import", "import std.string.format;\ndef main(): i32 {\n    let text: string = طبيعي_إلى_نص(3);\n    return 0;\n}\n",
         "SULTANC-NAME-UNKNOWN", "import-module", "machine-applicable", 1, 0); };
     // `*` through a reference to a number.
     if (r == 0) { r := check_case(&dir, "deref", "def main(): i32 {\n    let count: i32 = 3;\n    let r: &i32 = &count;\n    let d: i32 = r;\n    return d;\n}\n",

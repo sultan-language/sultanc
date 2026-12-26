@@ -2,9 +2,9 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_interpreter_external_call.sn
-import std.text.search;
-import std.text.from_bytes;
-import std.io.print;
+import std.str;
+import std.string.from_bytes;
+import std.io.stdio.print;
 import sultanc_error_codes.identity;
 import sultanc_errors.record;
 import sultanc_error_codes.schema;

@@ -5,8 +5,8 @@
 // Program the debugger tests run under gdb and lldb (values.dbg,
 // tools/tests/debugger_tests.sh). Lines marked `// BP:name` are breakpoint
 // targets; the Arabic twin is tests/ar/debugger/قيم.sn.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import "helpers/math.sn";
 
 struct Point { x: int, y: int }

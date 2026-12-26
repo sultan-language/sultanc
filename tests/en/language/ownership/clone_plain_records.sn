@@ -7,7 +7,7 @@
 // numbers, floats, booleans and characters copy element by element; integer
 // vectors (an alias of an integer included) copy with one extend. Each copy
 // is independent of its source, and records that own text still copy deeply.
-import std.text.compare;
+import std.str.traits;
 
 @@derive(Clone)
 struct Cell { a: uint }

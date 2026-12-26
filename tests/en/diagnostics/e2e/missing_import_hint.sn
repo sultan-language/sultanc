@@ -4,8 +4,8 @@
 // خرج-تشخيص-عربي: missing_import_hint.ar.stderr
 // خرج-تشخيص-إنجليزي: missing_import_hint.en.stderr
 // A std module the compilation loaded declares the unknown name public:
-// the help names the module to import (std.io.print loads std.io.writer).
-import std.io.print;
+// the help names the module to import (std.io.stdio.print loads std.io.write).
+import std.io.stdio.print;
 def main(): i32 {
     let written: i32 = اكتب_الكل(3);
     return 0;

@@ -7,7 +7,7 @@
 // parameter or a lifetime of the value's own type name no borrow of the
 // reference a method or `clone` was given, so the result may outlive the
 // value read through it.
-import std.sync.arc;
+import std.sync;
 
 trait source { type Item; def next(self: &mutable Self): option Self.Item; def look(self: &Self): Self.Item; def again(self: &Self): Self; }
 struct words<'a> { at: &'a string, left: int }

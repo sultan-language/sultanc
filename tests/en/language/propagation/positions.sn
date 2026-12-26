@@ -7,7 +7,7 @@
 // The propagation operator `?` (docs/en/reference/errors.md) in its four positions: a let
 // initializer, an assignment, a return and an expression statement, on a
 // result and on an option. The Arabic counterpart spells it `؟`.
-import std.io.println;
+import std.io.stdio.println;
 
 def parse(x: int): result int, string {
     if (x > 0) { return result.ok(x); };

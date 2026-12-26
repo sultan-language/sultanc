@@ -7,7 +7,7 @@
 // value only known at run time. The native selectors replace a constant
 // divisor by a multiply (sultanc_codegen_ssa/src/selection/division_by_constant.sn); LLVM does
 // it itself. Generated; each function checks one divisor.
-import std.process.argument_count;
+import std.env.argument_count;
 
 def t_u8_1(one: u8): bool {
     let d: u8 = 1 * one;

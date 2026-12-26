@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: reject_folded_compile_error.en.txt
 // The specialized copy for 42 takes the branch with compile_error: the
 // compilation fails with its message, never a run-time trap.
-import std.meta.reflect;
+import std.mem.type_info;
 
 def checked(comptime n: int, x: int): int {
     if (n > 10) {

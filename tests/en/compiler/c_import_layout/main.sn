@@ -11,7 +11,7 @@
 // storage of the right size; records pass by value (integer, floating
 // and memory classes) and by pointer.
 import "shapes.c";
-import std.meta.reflect;
+import std.mem;
 
 def main(): int {
     let corners: (i16, i16, i16) = (0, 0, 0);

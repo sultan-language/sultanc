@@ -6,7 +6,8 @@
 // whose pages go back to the system. Live bytes do not change, and the
 // merged space serves a large request.
 // Counterpart: tests/ar/runtime/runtime_allocator_release.sn.
-import std.os.allocation;
+import std.sys.alloc.heap;
+import std.sys.alloc.statistics;
 
 def main(): int {
     // 4096 blocks of 512 bytes (2 MiB) carved one after another from the

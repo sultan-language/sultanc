@@ -2,8 +2,8 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/compiler/link/text_stub.sn
-import std.text.compare;
-import std.text.from_bytes;
+import std.str.traits;
+import std.string.from_bytes;
 import sultanc_link.macho.text_stub;
 
 // The one reader of text-based dylib stubs (.tbd, compiler/sultanc_link/src/macho/

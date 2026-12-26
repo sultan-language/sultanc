@@ -10,13 +10,14 @@
 // thr_new, the thread pointer), futex waits and atomics are per OS and
 // architecture. `join` names both the thread join and the text join here,
 // so the test calls those by their std names.
-import std.io.print;
-import std.text.number;
-import std.text.transform;
-import std.thread.thread;
-import std.sync.channel;
-import std.sync.mutex;
-import std.sync.arc;
+import std.io.stdio.print;
+import std.string.number;
+import std.slice.join;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.sync.mpmc.list;
+import std.sync.nonpoison.mutex;
+import std.sync;
 
 def sum_range(first: u64, last: u64): u64 {
     let total: mutable u64 = 0;

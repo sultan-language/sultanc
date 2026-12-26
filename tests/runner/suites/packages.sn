@@ -1,6 +1,6 @@
 استورد "../common.sn";
-استورد std.text.search;
-استورد std.env.environment;
+import std.str;
+import std.env.environment;
 
 // Package graphs (--package-graph, compiler/sultanc_interface/src/packages/package_graph.sn), in
 // English and Arabic (tests/runner/fixtures/packages): a graph's packages,
@@ -123,7 +123,7 @@
     }
 
     // A dependency whose source_root goes through `main/..`: its diagnostic
-    // names dotdot/util/broken.sn, with no `..` (std.fs.path نظف_المسار).
+    // names dotdot/util/broken.sn, with no `..` (std.path نظف_المسار).
     ليكن رسم_النقطتين: نص = مسار_تثبيت(«--package-graph=», مسار_تثبيت(استنسخ(&الأساس), «/dotdot/graph.toml»));
     ليكن مصدر_النقطتين: نص = مسار_تثبيت(استنسخ(&الأساس), «/dotdot/main/main.sn»);
     ليكن موقع_النقطتين: نص = مسار_تثبيت(استنسخ(&الأساس), «/dotdot/util/broken.sn:»);
@@ -166,7 +166,7 @@
         [«--lang», استنسخ(&ل), «check», استنسخ(&المستقل)], «», 0, انسخ_مملوكا_متجه_نصوص(&بلا));
     // A source of the standard library itself is compiled as std.
     تحقق_رسم(الملخص, اسم_حالة(&ل, «مصدر من المكتبة القياسية»),
-        [«--lang», استنسخ(&ل), «check», «library/core/text/compare.sn»], «», 0, انسخ_مملوكا_متجه_نصوص(&بلا));
+        [«--lang», استنسخ(&ل), «check», «library/core/src/str/traits.sn»], «», 0, انسخ_مملوكا_متجه_نصوص(&بلا));
     // No standard library where the compiler looks.
     تحقق_رسم(الملخص, اسم_حالة(&ل, «مكتبة قياسية غير موجودة»),
         [«--lang», استنسخ(&ل), «--color», «never», «check», المستقل],

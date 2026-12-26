@@ -5,7 +5,7 @@
 // value's type (docs/en/reference/traits.md, "Send, Sync and Detached"):
 // `step` is a plain `fn(): unit`, so the closure is not `Send`. The old spawn
 // capture check took a captured closure as opaque.
-import std.thread.thread;
+import std.thread.functions;
 
 def start(step: fn(): unit): unit {
     match spawn(fn(): unit -> step()) with

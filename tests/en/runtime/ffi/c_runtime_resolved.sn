@@ -7,9 +7,10 @@
 // and call shapes call them there, one with a fixed signature (`*`) and one
 // variadic (`*...4`: the address and three fixed parameters). The
 // interpreter calls a run-time address as the compiled call does.
-import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.from_bytes;
+import std.ffi.c_str;
 
 @@cfg(target_os = "linux")
 extern "libc.so.6" def dlsym(handle: u64, name: *u8): u64;

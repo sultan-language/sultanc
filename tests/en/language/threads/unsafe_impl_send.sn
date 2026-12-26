@@ -7,7 +7,8 @@
 // (docs/en/reference/traits.md, "Send, Sync and Detached"); its author adds
 // the trait with `unsafe impl Send`, vouching for what the pointer reaches.
 // Here main keeps the buffer alive and joins the thread before reading it.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 struct raw_buffer { data: *mutable u8, size: uint }
 unsafe impl Send for raw_buffer { }

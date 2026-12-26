@@ -6,7 +6,8 @@
 // integers and floats held in the formatter's own storage, a width, a
 // precision, a debug form, and a Display implementation that writes through
 // its formatter.
-from std.fmt import format, display_arg, debug_arg, formatter, Display, fmt_error, format_into;
+from std.fmt import format, formatter, Display, fmt_error, format_into;
+from std.fmt.rt import display_arg, debug_arg;
 struct place { x: int, y: int }
 impl Display for place {
     def fmt(self: &place, f: &mutable formatter): result uint, fmt_error {

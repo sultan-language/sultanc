@@ -2,7 +2,7 @@
 // خروج: 0
 // نظير: tests/en/compiler/semantic/public_imports/selective.sn
 // يجد الاستيراد الانتقائي من مجلد الأسماء التي يمررها ملفه الجذري.
-من tests.ar.compiler.semantic.public_imports.shapes استورد دائرة, أنشئ_دائرة مثل جديدة, الصنف;
+من tests.ar.compiler.semantic.public_imports.shapes استورد دائرة، أنشئ_دائرة مثل جديدة، الصنف;
 
 عرف الرئيسية(): عدد {
     ليكن الدائرة: دائرة = جديدة(4);

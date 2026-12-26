@@ -1,0 +1,27 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 5
+// تفاضلي: نعم
+// خرج-قياسي: <1 == 2> 27
+// نظير: tests/ar/runtime/failure/program_handler.sn
+// A program's own `@@panic_handler` replaces std's
+// (docs/en/reference/std-layers.md): it gets the message, the place of a
+// failed assertion and whether an assertion failed.
+import std.io.stdio.print;
+import std.num;
+import std.panic;
+import std.panic.location;
+import std.panicking;
+import std.process.exit;
+import std.string;
+
+@@panic_handler
+def report(info: &PanicInfo): unit {
+    let line: uint;
+    match panic_location(info) with | option.some(place) -> { line := source_location_line(place); } | option.none -> { line := 0; };
+    print("<"); print(panic_message(info)); print("> "); print(&line.to_string());
+    if (panic_is_assertion(info)) { exit(5); };
+    exit(6);
+}
+
+def main(): int { assert_with_message(1 == 2, &"1 == 2"); return 0; }

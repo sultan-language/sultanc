@@ -1,7 +1,7 @@
 // نظير: tests/ar/compiler/semantic/import_alias/main.sn
 // اختبار: قبول
 // خروج: 0
-import std.chars.ascii as ascii;
+import std.num.ascii as ascii;
 
 def main(): int {
     let wide: i64 = 42;

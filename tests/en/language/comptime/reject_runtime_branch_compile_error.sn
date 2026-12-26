@@ -5,7 +5,7 @@
 // A compile_error left on a path run-time data decides is analyzed in the
 // specialized copy and fails the compilation: compile_error never
 // becomes a run-time trap in specialized code.
-import std.meta.reflect;
+import std.mem.type_info;
 
 def guarded(comptime n: int, x: int): int {
     if (x > n) {

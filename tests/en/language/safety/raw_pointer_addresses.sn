@@ -8,7 +8,7 @@
 // no addresses: each local gets a stable, distinct, nonzero one that names it again. The
 // interpreter stopped with an internal error (SULTANC-ICE-INTERPRETER-UNEXPECTED-VALUE-KIND)
 // at the first use of such an address, e.g. std's allocator comparing the address of a local
-// with its thread-stack range (library/std/os/allocation.sn).
+// with its thread-stack range (library/std/src/sys/alloc/alloc.sn).
 def main(): int {
     let first: mutable u64 = 7;
     let second: mutable u64 = 9;

@@ -1,6 +1,7 @@
 // اختبار: قبول
 // خروج: 0
-from std.io import print, println;
+from std.io.stdio.print import print;
+from std.io.stdio.println import println;
 
 def main(): int {
     print("A");

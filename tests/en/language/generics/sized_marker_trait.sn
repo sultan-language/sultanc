@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 42
 // نظير: tests/ar/language/generics/sized_marker_trait.sn
-// `Sized` is core's marker trait (library/core/marker.sn), which a bound
+// `Sized` is core's marker trait (library/core/src/marker.sn), which a bound
 // names without an import: `T: Sized` states the bound every type parameter
 // has, `T: ?Sized` removes it. In a trait `Self` has it only where the trait
 // or a method states it: a default body that takes `self: Self` by value says

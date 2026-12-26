@@ -8,7 +8,7 @@
 // Counterpart: tests/ar/language/calls/default_owning_value_rss_flat.sn. It
 // has no pair directive: the interpreter does not use the std allocator whose
 // counters this reads.
-import std.os.allocation;
+import std.sys.alloc.statistics;
 
 def fill_default(items: vector int = [], label: string = "default text"): int {
     let more: mutable vector int = items;

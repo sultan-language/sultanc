@@ -15,8 +15,8 @@
 // Counterpart: tests/ar/language/ownership/box_payload_moves.sn; no pair
 // directive: the interpreter does not use the std allocator whose counters
 // this reads.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 // Seven digits, on the heap.
 def payload(n: uint): string { return int_to_text((n + 1000000) as int); }

@@ -4,7 +4,7 @@
 // نظير: tests/ar/language/comptime/budget_override.sn
 // comptime_budget raises the instruction budget of the evaluation it runs
 // in: this loop needs more than the default ten million instructions.
-from std.meta import comptime_budget;
+from std.mem.type_info import comptime_budget;
 def long_sum(): int {
     comptime_budget(60000000);
     let total: mutable int = 0;

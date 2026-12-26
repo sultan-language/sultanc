@@ -8,7 +8,7 @@
 // of a reader primitive. Its element type comes from the context (`[]` in a
 // `vector int` position) or, without one, from its first element. Elements
 // are evaluated left to right and moved in, as in `let v: T = [..];`.
-import std.text.number;
+import std.string.number;
 
 struct Bag { items: vector int, label: string }
 

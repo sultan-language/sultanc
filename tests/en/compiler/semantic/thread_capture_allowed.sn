@@ -7,8 +7,8 @@
 // numbers, and a raw pointer wrapped in a type whose author vouches for it
 // with `unsafe impl Send`, which replaces the old exception of a spawn
 // inside an unsafe block.
-import std.thread.thread;
-import std.sync.arc;
+import std.thread.functions;
+import std.sync;
 import std.sync.atomic;
 
 struct cell { value: u64 }

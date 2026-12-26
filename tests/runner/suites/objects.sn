@@ -1,10 +1,10 @@
 استورد "../common.sn";
-استورد std.fs.read_file;
-استورد std.fs.write_file;
-استورد std.text.from_bytes;
-استورد std.text.compare;
-استورد std.text.search;
-استورد std.text.number;
+import std.fs.read_file;
+import std.fs.write_file;
+import std.string.from_bytes;
+import std.str.traits;
+import std.str;
+import std.string.number;
 
 عرف اقرأ16(ب: &متجه ط8, م: طبيعي): طبيعي {
     أرجع ((*ب)[م] مثل طبيعي)
@@ -685,7 +685,7 @@
 // the LLVM provider writes (IR, assembly, object, executable) calls it.
 عرف تحقق_عدد_عريض_إل_إل_في_إم(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن مترجم: نص = مسار_المترجم();
-    ليكن المصادر: متجه نص = [«tests/en/stdlib/behavior/int128_text.sn», «tests/ar/stdlib/behavior/int128_text.sn»];
+    ليكن المصادر: متجه نص = [«library/alloctests/tests/en/string/int128_text.sn», «library/alloctests/tests/ar/string/int128_text.sn»];
     ليكن اللغات: متجه نص = [«en», «ar»];
     ليكن المخرجات: متجه نص = [«--emit=llvm-ir», «--emit=asm», «--emit=obj», «--emit=exe»];
     ليكن الامتدادات: متجه نص = [«.ll», «.s», «.o», «»];

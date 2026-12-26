@@ -1,7 +1,7 @@
 // `sultanc test` (tests/runner/suites/testing.sn): every test passes, in
 // this file and in helpers.sn; the program has no main. Expected: exit 0.
 import "helpers.sn";
-import std.debug.assert;
+import std.panicking;
 
 @@test
 def adds(): unit {

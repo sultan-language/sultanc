@@ -13,7 +13,7 @@
 // Counterpart: tests/ar/language/ownership/drop_chain_returns.sn; no pair
 // directive: the interpreter does not use the std allocator whose counters
 // this reads.
-import std.os.allocation;
+import std.sys.alloc.statistics;
 
 def make(n: uint): string {
     if ((n % 2) == 0) { return "even"; };

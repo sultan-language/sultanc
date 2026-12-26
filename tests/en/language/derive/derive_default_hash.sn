@@ -6,9 +6,9 @@
 // @@derive(Hash) hashes each member in order, an enum's constructor first
 // (docs/en/reference/traits.md, "Derived implementations"). Equal values
 // hash equally, so a derived key works in a hashed map and a hashed set.
-from std.hash.hasher import hash_one;
-from std.collections import map, new_hashed_map, map_insert, map_get;
-from std.collections import set, new_hashed_set, set_insert, set_contains;
+from std.hash import hash_one;
+from std.collections.hash.map import map, new_hashed_map, map_insert, map_get;
+from std.collections.hash.set import set, new_hashed_set, set_insert, set_contains;
 
 @@derive(Default, Hash, PartialEq, Eq)
 struct settings { level: int, name: string, flags: vector u8, limit: option int }

@@ -2,7 +2,7 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_roundtrip.sn
-import std.text.compare;
+import std.str.traits;
 import sultanc_error_codes.identity;
 import sultanc_error_codes.reason;
 import sultanc_error_codes.registry;

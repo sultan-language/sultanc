@@ -4,8 +4,8 @@
 // Every kind of item, written carelessly: imports, constants, globals,
 // attributes, records, enums, aliases, traits, implementations, generics,
 // bounds and `where` clauses, items under `@@cfg`, a macro and its call.
-import std.io.println ;
-from std.text.number import int_to_text   as   to_text ,int_to_text;
+import std.io.stdio.println ;
+from std.string.number import int_to_text   as   to_text ,int_to_text;
 let LIMIT :int=10;
 let   counter:  mutable int = 0;
 @@thread_local

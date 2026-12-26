@@ -2,7 +2,7 @@
 // خروج: 1
 // تشخيص: SULTANC-COMPTIME-FAILED
 // نظير: tests/ar/language/comptime/reject_compile_error.sn
-import std.meta.reflect;
+import std.mem.type_info;
 
 def checked(comptime n: int): int {
     if (n > 10) {

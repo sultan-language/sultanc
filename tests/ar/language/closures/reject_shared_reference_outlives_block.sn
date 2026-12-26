@@ -2,7 +2,7 @@
 // تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/en/language/closures/reject_shared_reference_outlives_block.sn
 // يسمي `مشترك<&عدد>` مرجعا، فيحمل الاستعارة التي صنع منها.
-استورد المكتبة.مزامنة.مشترك;
+استورد المكتبة.مزامنة;
 
 عرف اصنع<'a>(س: &'a عدد): مشترك<&'a عدد> { أرجع أنشئ_مشترك(س); }
 

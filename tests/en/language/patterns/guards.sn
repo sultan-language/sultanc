@@ -9,8 +9,8 @@
 // an owned payload the guard read moves into the chosen arm afterwards, even
 // after an earlier arm's guard failed on it. A guarded arm does not count
 // toward exhaustiveness, so the arms after it still cover its values.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 enum Shape { Circle of int, Square of int, Dot }
 enum Named { One of string, Two of (string, string), Nothing }

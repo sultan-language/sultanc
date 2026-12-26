@@ -7,7 +7,8 @@
 // of its names writes it: `I.Item` and `I.العنصر` are one type, and so are
 // `I.IntoIter` and `I.المكرر` (rustc_hir_analysis/src/hir_ty_lowering/mod.rs:1451
 // @834b3b6309a8: a projection holds the declaration's identity).
-import std.iter.iterator;
+import std.iter.traits.iterator;
+import std.iter.traits.collect;
 
 def first_of<I: IntoIterator>(items: I): option I.Item {
     let iterator: mutable I.IntoIter = items.into_iter();

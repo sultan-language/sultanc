@@ -1,6 +1,6 @@
-تحذير[SULTANC-UNUSED-IMPORT]: استيراد غير مستعمل: ⁨`import std.text.compare;`⁩
-  --> tests/en/diagnostics/semantic/unused_imports.sn:10:1..10:25
+تحذير[SULTANC-UNUSED-IMPORT]: استيراد غير مستعمل: ⁨`import std.str.traits;`⁩
+  --> tests/en/diagnostics/semantic/unused_imports.sn:10:1..10:23
     |
- 10 | import std.text.compare;
-    | ^^^^^^^^^^^^^^^^^^^^^^^^
+ 10 | import std.str.traits;
+    | ^^^^^^^^^^^^^^^^^^^^^^
     |

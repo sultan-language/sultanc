@@ -6,7 +6,8 @@
 // A module derives Debug without importing std.fmt (modules/debug_point.sn):
 // the derived impl names the trait and the formatter by their place in the
 // library. This module formats the values, so it imports std.fmt.
-import std.fmt.fmt;
+import std.fmt.rt;
+import std.fmt;
 import "modules/debug_point.sn";
 
 // The formatted text, empty on an error.

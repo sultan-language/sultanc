@@ -7,8 +7,8 @@
 // were. Counterpart: tests/ar/language/surface/temporary_members_rss_flat.sn.
 // It has no pair directive: the interpreter does not use the std allocator
 // whose counters this reads.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 struct Inner { name: string, n: int }
 struct Rec { name: string, id: int, callback: fn(int): int, inner: Inner, items: vector string }

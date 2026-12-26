@@ -6,7 +6,7 @@
 // storage it borrows. Move an owned value in, share it through an Arc, or
 // borrow it from a scoped thread. The old spawn capture check rejected it as
 // SULTANC-THREAD-CAPTURE-REFERENCE.
-import std.thread.thread;
+import std.thread.functions;
 
 def first(r: &vector i64): i64 { return (*r)[0]; }
 def keep(x: i64): unit { }

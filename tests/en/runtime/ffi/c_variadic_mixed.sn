@@ -9,10 +9,11 @@
 // the stack (on Apple arm64 every variadic argument does, and System V
 // x86-64 counts the vector registers in AL). The interpreter places them as
 // the compiled call does, so both print the same text.
-import std.io.print;
-import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
+import std.io.stdio.print;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.from_bytes;
+import std.ffi.c_str;
 
 @@cfg(target_os = "linux")
 extern "libc.so.6" def format_mixed(

@@ -4,8 +4,8 @@
 // خرج-تشخيص-عربي: missing_import_hint.ar.stderr
 // خرج-تشخيص-إنجليزي: missing_import_hint.en.stderr
 // A std module the compilation loaded declares the unknown name public:
-// the help names the module to import (std.io.print loads std.io.writer).
-استورد المكتبة.دخ.اطبع;
+// the help names the module to import (std.io.stdio.print loads std.io.write).
+استورد المكتبة.دخ.دخ_قياسي.طباعة;
 عرف الرئيسية(): ص32 {
     ليكن المكتوب: ص32 = اكتب_الكل(3);
     أرجع 0;

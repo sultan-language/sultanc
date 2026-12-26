@@ -1,7 +1,7 @@
 // برنامج الحزمة: مع --tests-in=<هذا الملف> يُشغَّل اختباره وحده، لا اختبار
 // المكتبة (tests/runner/suites/testing.sn).
 استورد «lib.sn»;
-استورد std.debug.assert;
+import std.panicking;
 
 @@اختبار
 عرف البرنامج_يضاعف_ثلاثا(): فراغ {

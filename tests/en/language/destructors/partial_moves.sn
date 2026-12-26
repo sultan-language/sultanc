@@ -10,8 +10,8 @@
 // member, a move in each loop pass, a move out of a parameter, a member
 // assigned again before the whole value moves, and a parameter moved into a
 // local first (docs/en/reference/ownership.md, "Partial moves").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 def say(word: &string): unit {
     let written: result int, int = print(word);

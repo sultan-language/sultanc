@@ -9,29 +9,14 @@
 // layout and its byte order, and the system calls (socketcall is not used on
 // i686) differ per OS and architecture: MIPS numbers SOCK_STREAM 2 and
 // SOL_SOCKET 0xffff, s390x and SPARC are big-endian.
-from std.net import
-    parse_socket_addr,
-    tcp_bind_with_options,
-    tcp_connect,
-    tcp_accept,
-    tcp_read,
-    tcp_write,
-    tcp_stream_set_option,
-    tcp_stream_close,
-    tcp_listener_close,
-    udp_bind,
-    udp_connect,
-    udp_send,
-    udp_recv,
-    udp_set_option,
-    udp_close,
-    socket_option,
-    reuse_address,
-    receive_timeout_ms;
-import std.io.print;
-import std.text.from_bytes;
-import std.text.number;
-import std.text.transform;
+from std.net.parser import parse_socket_addr;
+from std.net.tcp import tcp_bind_with_options, tcp_connect, tcp_accept, tcp_read, tcp_write, tcp_stream_set_option, tcp_stream_close, tcp_listener_close;
+from std.net.udp import udp_bind, udp_connect, udp_send, udp_recv, udp_set_option, udp_close;
+from std.net.options import socket_option, reuse_address, receive_timeout_ms;
+import std.io.stdio.print;
+import std.string.from_bytes;
+import std.string.number;
+import std.slice.join;
 
 def tcp_round_trip(): option string {
     let text: string = "127.0.0.1:38631";

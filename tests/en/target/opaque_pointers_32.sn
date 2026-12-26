@@ -6,7 +6,7 @@
 // Pointers to an opaque type on 32-bit targets: a pointer is the target's
 // 32-bit word, `p as u32` and `w as *mutable T` are the address word in both
 // directions, and casts between raw pointers keep the address.
-import std.meta.reflect;
+import std.mem;
 
 type Db = opaque;
 struct Holder { db: *Db }

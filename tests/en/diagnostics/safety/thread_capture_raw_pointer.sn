@@ -6,7 +6,7 @@
 // to be safe to reach from another thread. Wrap it in a type its author
 // vouches for with `unsafe impl Send`, or share heap state through std.sync.
 // The old spawn capture check rejected it as SULTANC-THREAD-CAPTURE-RAW-POINTER.
-import std.thread.thread;
+import std.thread.functions;
 
 struct cell { value: u64 }
 

@@ -2,7 +2,7 @@
 // tests/runner/suites/objects.sn (تحقق_أنماط_التحسين) look into, one pattern
 // each (docs/en/internals/msir-and-codegen.md). Twin:
 // tests/ar/object/source/optimization_patterns.sn.
-import std.math.wrapping;
+import std.num.int_macros;
 
 // A checked add, subtract and multiply: one operation and a branch on its
 // overflow to the report block.

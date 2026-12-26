@@ -1,14 +1,7 @@
 // نظير: tests/ar/runtime/darwin/network_tcp_server.sn
-from std.net import
-    parse_socket_addr,
-    tcp_bind_with_options,
-    tcp_accept,
-    tcp_read,
-    tcp_write,
-    tcp_stream_close,
-    tcp_listener_close,
-    socket_option,
-    reuse_address;
+from std.net.parser import parse_socket_addr;
+from std.net.tcp import tcp_bind_with_options, tcp_accept, tcp_read, tcp_write, tcp_stream_close, tcp_listener_close;
+from std.net.options import socket_option, reuse_address;
 
 def zero_bytes(count: int): vector u8 {
     let out: mutable vector u8 = [];

@@ -7,8 +7,8 @@
 // stacked above a declaration as its documentation. Blank lines: at most
 // one in a row, none at the end of the file.
 
-import std.io.println;      // trailing after an import
-import std.text.number; // glued to the semicolon
+import std.io.stdio.println;      // trailing after an import
+import std.string.number; // glued to the semicolon
 
 // Documentation of a record:
 //   two lines of it, the second indented inside the comment.

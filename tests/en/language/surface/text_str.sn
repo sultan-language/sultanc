@@ -9,7 +9,8 @@
 // return, `&"literal"` is borrowed for a `&str` parameter, and a `&string`
 // becomes a `&dyn` whose data is the text, also when the `dyn` value leaves
 // the generic function that made it. A `&str` formats as text.
-import std.fmt.fmt;
+import std.fmt.rt;
+import std.fmt;
 
 trait Measured { def measure(self: &Self): uint; }
 impl Measured for string { def measure(self: &string): uint { return length(*self) as uint; } }

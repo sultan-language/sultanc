@@ -1,18 +1,21 @@
 استورد "common.sn";
-استورد std.text.compare;
-استورد std.text.search;
-استورد std.text.substring;
-استورد std.text.number;
+import std.str.traits;
+import std.num;
+import std.str;
+import std.str.pattern;
+import std.str.substring;
+import std.string.number;
 استورد "discovery.sn";
-استورد std.fs.read_file;
-استورد std.sync.arc;
-استورد std.sync.atomic;
-استورد std.sync.mutex;
-استورد std.thread.thread;
-استورد std.io.println;
-استورد std.text.from_bytes;
-استورد std.text.transform;
-استورد std.collections.sort;
+import std.fs.read_file;
+import std.sync;
+import std.sync.atomic;
+import std.sync.nonpoison.mutex;
+import std.thread.functions;
+import std.thread.join_handle;
+import std.io.stdio.println;
+import std.string.from_bytes;
+import std.str.transform;
+import std.slice;
 
 عرف اسم_تشغيل(البادئة: &نص, الفهرس: طبيعي): نص {
     ليكن العدد: نص = طبيعي_إلى_نص(الفهرس);
@@ -490,8 +493,7 @@
     طابق (*الوصف).النظير مع
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
     | اختياري.موجود(النظير) -> {
-        ليكن جذر_انجليزي: نص = «tests/en/»;
-        إذا (!يبدأ_بـ(&(*الوصف).المسار, &جذر_انجليزي)) { أرجع اختياري.لا_شيء(); };
+        إذا (!اختبار_إنجليزي(&(*الوصف).المسار)) { أرجع اختياري.لا_شيء(); };
         ليكن بعد_تشغيله: متغير منطقي = خطأ;
         طابق (*الوصف).النمط مع
         | نمط_اختبار.تشغيل -> { بعد_تشغيله := صواب; }
@@ -761,7 +763,7 @@
         "استورد «x.h»;\n", "// سطر\nاستورد «stdlib.h» اربط «c»، «m»;\n", "استورد \"a.c\" مثل س;\n"
     ];
     ليكن غيرها: متجه نص = [
-        "import \"left.sn\";\nimport std.io.println;\n", "// Uses import \"x.h\" elsewhere.\n",
+        "import \"left.sn\";\nimport std.io.stdio.println;\n", "// Uses import \"x.h\" elsewhere.\n",
         "استورد «يسار.sn»;\n", "ليكن ع: نص = \"x.h\";\n"
     ];
     ليكن الاسم: نص = «استيراد سي في مصدر اختبار»;
@@ -803,8 +805,8 @@
 // One progress line, as the run goes (the CI log shows it live, ci_run.sh):
 // the time since the run started (H:MM:SS), the count out of every test,
 // the test, then, when it has finished, its outcome and wall time:
-//   0:12:21 [557/923] tests/en/stdlib/fmt/format.sn
-//   0:12:40 [558/923] tests/en/stdlib/fmt/format.sn passed in 19.2 s
+//   0:12:21 [557/923] library/coretests/tests/en/fmt/arabic.sn
+//   0:12:40 [558/923] library/coretests/tests/en/fmt/arabic.sn passed in 19.2 s
 عرف سطر_تقدم(العمل: &عمل_الاختبارات, العداد: &ذرة_ط64, ف: طبيعي, النتيجة: نص, النانو: عدد): فراغ {
     ليكن الرقم: ط64 = اجمع_واجلب_ط64(العداد, 1 مثل ط64, ترتيب_ذاكرة.تسلسلي()) + (1 مثل ط64);
     ليكن الثواني: عدد = (الآن_نانو() - (*العمل).البداية) / 1000000000;
@@ -843,9 +845,8 @@
 // and, with `// تشخيص:`, the code a diagnostic of the session names in its
 // standard error are what the test expects.
 عرف نفذ_جلسة_تفاعلية(الوصف: &وصف_اختبار, المترجم: &نص, الفهرس: طبيعي): اختياري نص {
-    ليكن جذر_انجليزي: نص = «tests/en/»;
     ليكن اللغة: متغير نص = «ar»;
-    إذا (يبدأ_بـ(&(*الوصف).المسار, &جذر_انجليزي)) { اللغة := «en»; };
+    إذا (اختبار_إنجليزي(&(*الوصف).المسار)) { اللغة := «en»; };
     ليكن الوسائط: متجه نص = [«--lang», اللغة, «repl»];
     ليكن البيئة: متغير متجه نص = [];
     طابق (*الوصف).البيئة مع

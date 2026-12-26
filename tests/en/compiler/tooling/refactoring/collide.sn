@@ -1,8 +1,8 @@
 // Fixture of tests/en/compiler/tooling/refactoring_queries.sn (not a test).
 import "helper.sn";
-import std.text.compare;
-import std.text.search;
-import std.text.compare;
+import std.str.traits;
+import std.str.pattern;
+import std.str.traits;
 
 def main(): int {
     let first: string = "a";

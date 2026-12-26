@@ -10,8 +10,8 @@
 // hold one owned storage twice (an owning name around an owning part)
 // borrows its scrutinee instead, so both names are views and the scrutinee
 // keeps its value (the allocator's counters show nothing is left behind).
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 enum Hand { Rock, Paper, Scissors }
 enum Shape { Circle of int, Square of int }

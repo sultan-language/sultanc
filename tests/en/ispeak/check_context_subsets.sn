@@ -3,12 +3,12 @@
 // خروج: 0
 // نظير: tests/ar/ispeak/check_context_subsets.sn
 import sultanc_error_codes.schema;
-import std.text.from_bytes;
+import std.string.from_bytes;
 import sultanc_error_messages.ispeak;
 import sultanc_error_codes.identity;
 import sultanc_error_codes.reason;
 import sultanc_error_messages.format.facts;
-import std.text.builder;
+import std.string.builder;
 
 // Sweep 262,144 distinct mixed subsets of the 22 canonical fields across
 // both locales using one reused builder. Full 2^22 exhaustive coverage

@@ -3,7 +3,8 @@
 // خروج: 42
 // تفاضلي: نعم
 // نظير: tests/en/language/comptime/reflection.sn
-استورد المكتبة.انعكاس.انعكاس_الأنواع;
+استورد المكتبة.ذاكرة;
+استورد المكتبة.ذاكرة.معلومات_النوع;
 
 بنية Pair { left: ص32, right: ص32 }
 تعداد Shape { Circle, Square, Triangle }

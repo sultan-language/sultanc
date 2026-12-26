@@ -1,23 +1,27 @@
-استورد std.process.child;
-استورد std.env.environment;
-استورد std.fs.read_file;
-استورد std.fs.write_file;
-استورد std.fs.metadata;
-استورد std.fs.mutation;
-استورد std.text.search;
-استورد std.text.substring;
-استورد std.text.number;
-استورد std.text.compare;
-استورد std.text.from_bytes;
-استورد std.io.println;
+import std.process.child;
+import std.env.environment;
+import std.fs.read_file;
+import std.fs.write_file;
+import std.fs.metadata;
+import std.fs.mutation;
+import std.str;
+import std.str.pattern;
+import std.str.substring;
+import std.num;
+import std.string.number;
+import std.str.traits;
+import std.string.from_bytes;
+import std.io.stdio.println;
 @@تكوين(ليس(نظام_تشغيل_الهدف = «windows»))
-استورد std.time.duration;
-استورد std.time.time;
-استورد std.collections.sort;
-استورد std.text.transform;
-استورد std.process.command;
-استورد std.process.panic;
-استورد std.thread.thread;
+import std.time;
+import std.time;
+import std.slice.sort.unstable.heapsort;
+import std.slice.join;
+import std.str.transform;
+import std.process.command;
+import std.panicking;
+import std.thread.join_handle;
+import std.thread.functions;
 
 // هذا الملف هو الأساس المشترك لمشغل اختبارات SultanC.
 // لا يملك أي قائمة حالات؛ الحالات تكتشف من ملفات .sn نفسها.
@@ -92,8 +96,47 @@
     أرجع نتيجة.فشل(«sultanc test runner: SULTANC_TEST_PART must be 1, 2 or 3, or empty for every part»);
 }
 
-// The test paths this run covers: SULTANC_TEST_PATHS, paths relative to
-// tests/en/ and tests/ar/ separated by spaces (`language/traits stdlib/fmt`),
+// The folders that hold test files, each with an `en` and an `ar` folder: the
+// compiler's and the language's tests, then those of the library packages.
+عام عرف مجلدات_الاختبارات(): متجه نص {
+    أرجع [«tests», «library/coretests/tests», «library/alloctests/tests», «library/std/tests»];
+}
+
+// Whether a test file is in the `en` folder of its test folder.
+عام عرف اختبار_إنجليزي(الملف: &نص): منطقي {
+    ليكن المجلدات: متجه نص = مجلدات_الاختبارات();
+    لكل المجلد في &المجلدات {
+        ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(المجلد), «/en/»]);
+        إذا (يبدأ_بـ(الملف, &البادئة)) { أرجع صواب; };
+    }
+    أرجع خطأ;
+}
+
+// A test file's test path, the same for a test and its twin:
+// `language/traits/x.sn` for tests/en/language/traits/x.sn, and
+// `library/std/fs/x.sn` for library/std/tests/en/fs/x.sn.
+عام عرف مسار_الاختبار(الملف: &نص): نص {
+    ليكن المجلدات: متجه نص = مجلدات_الاختبارات();
+    لكل المجلد في &المجلدات {
+        // The package's folder without its `tests` at the end, and nothing for `tests` itself.
+        ليكن الحزمة: طبيعي = (الطول(*المجلد) مثل طبيعي) - 5;
+        ليكن اللغتان: متجه نص = [«/en/», «/ar/»];
+        لكل اللغة في &اللغتان {
+            ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(المجلد), استنسخ(اللغة)]);
+            إذا (يبدأ_بـ(الملف, &البادئة)) {
+                ليكن أول: اختياري نص = مقطع_نص(المجلد, 0, الحزمة);
+                ليكن آخر: اختياري نص = مقطع_نص(الملف, الطول(البادئة) مثل طبيعي, (الطول(*الملف) - الطول(البادئة)) مثل طبيعي);
+                طابق (أول, آخر) مع
+                | (اختياري.موجود(ق), اختياري.موجود(ذ)) -> { أرجع اجمع_نصوص(&[ق, ذ]); }
+                | _ -> { };
+            };
+        }
+    }
+    أرجع استنسخ(الملف);
+}
+
+// The test paths this run covers: SULTANC_TEST_PATHS, test paths
+// (مسار_الاختبار) separated by spaces (`language/traits library/coretests/fmt`),
 // or لا_شيء when unset or empty. A path names a directory and everything in
 // it; a path ending in `*` names every directory whose name starts with it
 // (`compiler/c_import*`). The word `runner` adds the runner's own suites.
@@ -108,29 +151,18 @@
     أرجع اختياري.موجود(الأجزاء);
 }
 
-// Whether a discovered test file (tests/en/… or tests/ar/…) is under one of
-// المسارات (مسارات_التشغيل).
+// Whether a discovered test file is under one of المسارات (مسارات_التشغيل).
 عام عرف ضمن_مسارات_التشغيل(الملف: &نص, المسارات: &متجه نص): منطقي {
-    ليكن اللغتان: متجه نص = [«tests/en/», «tests/ar/»];
+    ليكن مسار_الملف: نص = مسار_الاختبار(الملف);
     ليكن نجمة: نص = «*»;
-    ليكن شرطة: نص = «/»;
-    ليكن ل: متغير طبيعي = 0;
-    طالما (ل < 2) {
-        ليكن ف: متغير طبيعي = 0;
-        طالما (ف < (الطول(*المسارات) مثل طبيعي)) {
-            ليكن المسار: &نص = &(*المسارات)[ف];
-            ليكن البادئة: متغير نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(المسار)]);
-            إذا (ينتهي_بـ(المسار, &نجمة)) {
-                طابق مقطع_نص(المسار, 0, (الطول(*المسار) مثل طبيعي) - 1) مع
-                | اختياري.موجود(الجذر) -> { البادئة := اجمع_نصوص(&[استنسخ(&اللغتان[ل]), الجذر]); }
-                | اختياري.لا_شيء -> { };
-            } وإلا {
-                البادئة := اجمع_نصوص(&[استنسخ(&البادئة), استنسخ(&شرطة)]);
-            };
-            إذا (يبدأ_بـ(الملف, &البادئة)) { أرجع صواب; };
-            ف := ف + 1;
-        }
-        ل := ل + 1;
+    لكل المسار في المسارات {
+        ليكن البادئة: متغير نص = اجمع_نصوص(&[استنسخ(المسار), «/»]);
+        إذا (ينتهي_بـ(المسار, &نجمة)) {
+            طابق مقطع_نص(المسار, 0, (الطول(*المسار) مثل طبيعي) - 1) مع
+            | اختياري.موجود(الجذر) -> { البادئة := الجذر; }
+            | اختياري.لا_شيء -> { };
+        };
+        إذا (يبدأ_بـ(&مسار_الملف, &البادئة)) { أرجع صواب; };
     }
     أرجع خطأ;
 }

@@ -1,5 +1,5 @@
-import std.process.argument_count;
-import std.process.argument;
+import std.env.argument_count;
+import std.env.argument;
 
 def main(): i32 {
     if (argument_count() == 1) {

@@ -1,13 +1,13 @@
 استورد "../common.sn";
-استورد std.fs.write_file;
-استورد std.fs.read_file;
-استورد std.text.search;
-استورد std.text.substring;
-استورد std.text.number;
-استورد std.process.child;
-استورد std.text.compare;
-استورد std.time.duration;
-استورد std.time.time;
+import std.fs.write_file;
+import std.fs.read_file;
+import std.str;
+import std.str.substring;
+import std.num;
+import std.string.number;
+import std.process.child;
+import std.str.traits;
+import std.time;
 
 عرف رمز_إنهاء(النهاية: &حالة_إنهاء): عدد {
     طابق *النهاية مع

@@ -9,7 +9,8 @@
 // counter is unchanged by it (compiler/sultanc_jisr/src/translate/lower.sn: each thread's copy of
 // the thread-local objects' initial values).
 import "tls.c";
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def main(): int {
     let a: i32 = bump();

@@ -11,8 +11,9 @@
 // and float casts, wrapping arithmetic, pop/truncate/capacity/reserve,
 // members of call results, `?`, and panic ending its path. Native, the
 // interpreter and Stage0 agree.
-import std.math.wrapping;
-import std.process.panic;
+import std.num.int_macros;
+import std.num.uint_macros;
+import std.panicking;
 
 let LIMIT: int = 6 * 7;
 let DIGITS: vector u32 = [3, 1, 4];

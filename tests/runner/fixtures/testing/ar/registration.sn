@@ -1,7 +1,7 @@
 // `sultanc test` (tests/runner/suites/testing.sn): يُشغَّل تسجيل مزخرف وقت
 // التعريف قبل الاختبار كما يُشغَّل قبل الرئيسية، فالعداد 1 في الحالتين.
 // المتوقع: يخرج `sultanc test` بالحالة 0، و`run` بالحالة 0.
-استورد std.debug.assert;
+import std.panicking;
 
 ليكن المسجلة: متغير عدد = 0;
 

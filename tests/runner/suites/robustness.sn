@@ -1,8 +1,8 @@
 استورد "../common.sn";
-استورد std.text.search;
-استورد std.text.substring;
-استورد std.text.number;
-استورد std.fs.write_file;
+import std.str;
+import std.str.substring;
+import std.string.number;
+import std.fs.write_file;
 
 عام تعداد أسلوب_طفرة {
     استبدال,
@@ -234,11 +234,11 @@ def main(): int {
     };
 }
 
-// تحرير عنوان ليس كتلة حية داخل الكومة يوقف البرنامج بفخ (std os/allocation.sn).
+// تحرير عنوان ليس كتلة حية داخل الكومة يوقف البرنامج بفخ (std sys/alloc).
 عرف مصدر_تحرير_فاسد(السطر: &نص): نص {
     ليكن أجزاء: متجه نص = [
-        «استورد std.os.allocation;
-استورد std.io.println;
+        «استورد std.sys.alloc.heap;
+import std.io.stdio.println;
 
 عرف الرئيسية(): عدد {
     ليكن أ: ط64 = خصص_ذاكرة_التشغيل(100000);

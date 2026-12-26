@@ -6,8 +6,8 @@
 // the loop, so it would read freed storage. Writing the member keeps the
 // record's other borrows, so the borrow carried over the back edge must not
 // hide the new one.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct holder<'a> { at: &'a string }
 

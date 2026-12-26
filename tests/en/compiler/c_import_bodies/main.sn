@@ -11,7 +11,7 @@
 // follows them still sees the file scope: count_t is int and struct node
 // is the file's, not the block's.
 import "bodies.h";
-import std.meta.reflect;
+import std.mem;
 
 // Type-checks the file-scope struct node (a pointer and an int field).
 def make_node(next: *mutable node): node { return { next: next, value: 5 }; }

@@ -5,7 +5,7 @@
 // line, tab indentation, tabs and runs of spaces between tokens, spaces at
 // the end of lines, blank lines inside a block and after the last line.
 
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let x: int = 1;

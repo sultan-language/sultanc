@@ -4,4 +4,4 @@ error[SULTANC-NAME-UNKNOWN]: unknown name: `اكتب_الكل` — The required 
  10 |     let written: i32 = اكتب_الكل(3);
     |                        ^^^^^^^^^
     |
-  = help: this name is declared `public` in a standard library module that this module does not import; import that module — The affected path is `std.io.writer`.
+  = help: this name is declared `public` in a standard library module that this module does not import; import that module — The affected path is `std.io.write`.

@@ -7,7 +7,7 @@ import sultanc_error_codes.reason;
 import sultanc_error_messages.format.facts;
 import sultanc_error_codes.schema;
 import sultanc_error_messages.ispeak;
-import std.text.compare;
+import std.str.traits;
 
 // Same 200,000 calls through the dynamic API, but with no contextual values.
 def empty_context(): حقائق_سياق_رسالة {

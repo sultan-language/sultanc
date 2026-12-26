@@ -7,8 +7,8 @@
 // read: borrowing a member, a Copy member bound in a match arm, and a
 // wildcard for the rest are accepted, and the value's drop still runs once,
 // before its members' (docs/en/reference/ownership.md, "Destructors").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 def say(word: &string): unit {
     let written: result int, int = print(word);

@@ -6,11 +6,12 @@
 // kernel clone return their squares through join, a file is written and
 // read back, sleeping advances the monotonic clock, and the wall clock is
 // after 2020. On AArch64 every one of these is a raw kernel call.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 import std.fs.read_file;
 import std.fs.write_file;
-import std.time.time;
-import std.text.compare;
+import std.time;
+import std.str.traits;
 
 def square(n: u64): u64 { return n * n; }
 

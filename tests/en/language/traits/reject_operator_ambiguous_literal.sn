@@ -4,7 +4,7 @@
 // A literal operand takes the type of the other operand; where an operator
 // trait is implemented for several types the literal could be, it asks for
 // a typed literal.
-import std.ops.arithmetic;
+import std.ops.arith;
 
 struct meters { value: f64 }
 

@@ -2,9 +2,9 @@
 // أهداف: x86_64-linux
 // خروج: 0
 // نظير: tests/en/ispeak/check_suggestion_roundtrip.sn
-استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.من_بايتات;
-استورد المكتبة.دخ.اطبع;
+استورد المكتبة.دخ.دخ_قياسي.طباعة;
 استورد المكتبة.ملفات.كتابة_ملف;
 استورد المكتبة.ملفات.تعديل;
 استورد sultanc_interface.sources.source_inputs;
@@ -20,11 +20,11 @@
 استورد sultanc_error_codes.schema;
 استورد sultanc_errors.suggestions;
 استورد المكتبة.بيئة.بيئة_العمل;
-استورد المكتبة.تجزئة.حالة_عشوائية;
-استورد المكتبة.تجزئة.المجزئ;
+استورد المكتبة.تجزئة.عشوائية;
+استورد المكتبة.تجزئة;
 استورد المكتبة.نصوص.أعداد;
-استورد المكتبة.نصوص.تحويل;
-استورد المكتبة.ملفات.مسار;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.مسار;
 
 // The structured suggestions an editor reads (sultanc_errors/src/suggestions.sn),
 // in Arabic sources: the edits are written with the Arabic keywords
@@ -171,7 +171,7 @@
     ليكن ر: متغير عدد;
     ر := افحص_حالة(&الدليل, "mutable", "عرف الرئيسية(): ص32 {\n    ليكن العدد: ص32 = 3;\n    العدد := 4;\n    أرجع العدد;\n}\n",
         "SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE", "declare-mutable", "machine-applicable", 1, 16);
-    إذا (ر == 0) { ر := افحص_حالة(&الدليل, "import", "استورد std.text.format;\nعرف الرئيسية(): ص32 {\n    ليكن النص_الناتج: نص = طبيعي_إلى_نص(3);\n    أرجع 0;\n}\n",
+    إذا (ر == 0) { ر := افحص_حالة(&الدليل, "import", "استورد std.string.format;\nعرف الرئيسية(): ص32 {\n    ليكن النص_الناتج: نص = طبيعي_إلى_نص(3);\n    أرجع 0;\n}\n",
         "SULTANC-NAME-UNKNOWN", "import-module", "machine-applicable", 1, 0); };
     إذا (ر == 0) { ر := افحص_حالة(&الدليل, "deref", "عرف الرئيسية(): ص32 {\n    ليكن العدد: ص32 = 3;\n    ليكن المرجع: &ص32 = &العدد;\n    ليكن القيمة: ص32 = المرجع;\n    أرجع القيمة;\n}\n",
         "SULTANC-TYPE-MISMATCH", "dereference", "machine-applicable", 3, 23); };

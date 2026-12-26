@@ -9,20 +9,21 @@
 // records involved (stat, dirent, open flags, lseek) differ per OS and
 // architecture. `join` and `write_bytes` each name two std functions here,
 // so the test calls those by their std names.
-import std.io.print;
-import std.text.number;
-import std.text.transform;
-import std.text.from_bytes;
-import std.text.compare;
+import std.io.stdio.print;
+import std.string.number;
+import std.slice.join;
+import std.string.from_bytes;
+import std.str.traits;
 import std.fs.write_file;
 import std.fs.write_bytes;
 import std.fs.read_file;
 import std.fs.mutation;
 import std.fs.metadata;
 import std.fs.directory;
+import std.io.seek;
 import std.fs.handle;
-import std.fs.path;
-import std.collections.sort;
+import std.path;
+import std.slice;
 
 def remove_quietly(directory: &string, name: string): unit {
     let path: string = صل_المسار(directory, &name);

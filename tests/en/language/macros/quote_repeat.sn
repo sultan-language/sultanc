@@ -4,7 +4,7 @@
 // نظير: tests/ar/language/macros/quote_repeat.sn
 // `$( … ),*` repeats once per element of the vector it names, with a
 // comma between: 1 , 2 , 3 is five tokens.
-from std.meta.syntax import tokens;
+from proc_macro import tokens;
 
 def main(): int {
     let xs: vector int = [1, 2, 3];

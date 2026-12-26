@@ -1,6 +1,7 @@
 // A module of generator_derive.sn: a derive generator that adds a function
 // returning the number of a struct's fields.
-from std.meta.syntax import item, tokens, ident, diagnostic;
+from proc_macro import item, tokens, ident;
+from proc_macro.diagnostic import diagnostic;
 
 @@generator(derive, "FieldCount")
 public def derive_field_count(input: &item): result tokens, diagnostic {

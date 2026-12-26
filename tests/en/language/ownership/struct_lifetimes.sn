@@ -7,8 +7,8 @@
 // signature names them as its arguments: `view<'a>` borrows from what `'a`
 // borrows from, and from nothing else (docs/en/reference/ownership.md,
 // "Lifetimes").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 struct view<'a> { at: &'a int, copy: int }
 

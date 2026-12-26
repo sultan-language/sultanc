@@ -7,8 +7,8 @@
 // (extremes, 0, ±1, around the divisor) and on 500 pseudo-random dividends
 // each (a 64-bit LCG), against the same division by a value only known at
 // run time. Generated.
-import std.process.argument_count;
-import std.math.wrapping;
+import std.env.argument_count;
+import std.num.uint_macros;
 
 def q_u32_1(x: u32): u32 { return x / 1; }
 def r_u32_1(x: u32): u32 { return x % 1; }

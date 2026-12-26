@@ -1,7 +1,7 @@
 // The program of the package: with --tests-in=<this file> only its own test
 // runs, not the library's (tests/runner/suites/testing.sn).
 import "lib.sn";
-import std.debug.assert;
+import std.panicking;
 
 @@test
 def program_triples(): unit {

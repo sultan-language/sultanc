@@ -2,7 +2,7 @@
 // نظير: tests/ar/format/cases/formatted.sn
 // A source already in the canonical layout is its own expected output:
 // `fmt` leaves it byte for byte and `fmt --check` reports nothing.
-import std.io.println;
+import std.io.stdio.println;
 
 struct Counter { count: int, step: int }
 

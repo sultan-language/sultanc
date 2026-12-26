@@ -1,6 +1,6 @@
 // وحدة يستوردها tests/runner/fixtures/testing/ar/main.sn وpassing.sn: تُكتشف
 // اختباراتها مع اختبارات الوحدة المستوردة.
-استورد std.error.failure;
+import std.error.failure;
 
 عام عرف ضاعف(س: عدد): عدد { أرجع س * 2; }
 

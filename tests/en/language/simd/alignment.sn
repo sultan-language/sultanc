@@ -7,7 +7,7 @@
 // 128-bit shape has alignment 16, so a struct pads
 // before a SIMD field (1 byte, 15 of padding, then 16).
 import std.simd;
-import std.meta.reflect;
+import std.mem;
 
 struct tagged { tag: u8, lanes: simd<i32, 4> }
 

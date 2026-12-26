@@ -7,7 +7,7 @@
 // temporary (a chain of `self: &Self` methods, a literal), and its result
 // holds what the closure behind the reference borrows, never the reference:
 // a copy of a handle leaves the function that owned the handle.
-import std.sync.arc;
+import std.sync;
 
 struct handle { count: int, shared: arc<int> }
 

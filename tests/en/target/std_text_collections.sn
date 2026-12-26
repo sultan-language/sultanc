@@ -6,13 +6,15 @@
 // نظير: tests/ar/target/std_text_collections.sn
 // std on every hosted target: standard output, text, numbers, vectors, a hash
 // map and a B-tree map. The line printed is the same everywhere.
-import std.io.print;
-import std.text.number;
-import std.text.transform;
-import std.text.search;
-import std.collections.map;
-import std.collections.btree_map;
-import std.collections.sort;
+import std.io.stdio.print;
+import std.num;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
+import std.str;
+import std.collections.hash.map;
+import std.collections.btree.map;
+import std.slice;
 
 def compare_ints(left: &int, right: &int): int { return *left - *right; }
 def hash_int(value: &int): uint { return ((*value) as uint) * 2654435761; }

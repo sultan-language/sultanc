@@ -11,9 +11,9 @@
 // match on a slice; slices passed to and returned from functions taking
 // `&string`; a slice of a slice; std's read-only text functions; owned
 // copies; printing.
-import std.io.print;
-import std.text.search;
-import std.text.from_bytes;
+import std.io.stdio.print;
+import std.str;
+import std.string.from_bytes;
 
 def count_bytes(text: &str): int {
     return length(*text);

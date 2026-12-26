@@ -4,8 +4,8 @@
 // Each iteration appends a reference to its own `text`, which is destroyed at
 // the end of the iteration. The vector is used again by the next append and
 // after the loop, so it would hold a reference to freed storage.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let held: mutable vector &string = [];

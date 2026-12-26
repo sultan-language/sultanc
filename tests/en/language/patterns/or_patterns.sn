@@ -8,8 +8,8 @@
 // same names, alternatives inside a payload inside a tuple, and owned
 // payloads bound by alternatives (the matched alternative's unbound parts are
 // destroyed; the allocator's counters show nothing is left behind).
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 enum Hand { Rock, Paper, Scissors }
 enum Shape { Circle of int, Square of int, Dot, Line of (int, int) }

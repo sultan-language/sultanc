@@ -10,8 +10,8 @@
 // path only (dropped by the callee on the other), an assignment, release, a
 // generic instance, an enum payload, a box, an option, a statement's
 // temporary and a box dyn.
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 struct noisy { id: int }
 

@@ -1,5 +1,6 @@
 // Four threads trap at once: the run reports one failure.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 import "trap_site.sn";
 
 def work(): unit {

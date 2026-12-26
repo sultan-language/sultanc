@@ -8,8 +8,8 @@
 // comparison takes f64 values through pointers and orders them from largest
 // to smallest. Interpreted, the address is an entry of the interpreter's
 // callback pool, which runs the function and returns its result to C.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 @@cfg(target_os = "linux")
 extern "libc.so.6" def sort_integers(base: *mutable i32, count: u64, size: u64, compare: u64): unit = "qsort";

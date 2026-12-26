@@ -2,18 +2,18 @@
 // أهداف: x86_64-linux
 // خروج: 0
 // نظير: tests/ar/format/formatter.sn
-import std.text.compare;
-import std.text.from_bytes;
+import std.str.traits;
+import std.string.from_bytes;
 import sultanc_format.format;
 import sultanc_format.edits;
 import std.fs.write_file;
-import std.fs.path;
+import std.path;
 import std.fs.mutation;
 import std.env.environment;
-import std.hash.random_state;
-import std.hash.hasher;
-import std.text.number;
-from std.text.transform import concat;
+import std.hash.random;
+import std.hash;
+import std.string.number;
+from std.slice.join import concat;
 
 // The canonical formatter (compiler/sultanc_format): layout, comments in every
 // position, Arabic and mixed-direction text, both keyword languages,
@@ -175,7 +175,7 @@ return match s with
     // before a closing brace, inside a parameter list, between continuation
     // lines, in match arms, in a record literal, at the end of the file.
     if (check_case(«// head comment
-import std.io.println;   // trailing after import
+import std.io.stdio.println;   // trailing after import
 
 
 // before a declaration
@@ -206,7 +206,7 @@ def p(): point {
     return q;
 }
 // last comment   », «// head comment
-import std.io.println;   // trailing after import
+import std.io.stdio.println;   // trailing after import
 
 // before a declaration
 def f(

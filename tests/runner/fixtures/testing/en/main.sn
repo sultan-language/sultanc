@@ -4,8 +4,7 @@
 // exits_seven (exit status 7), PASS double_is_even (helpers.sn); exit 1.
 // An ordinary build runs main only and returns 0.
 import "helpers.sn";
-import std.debug.assert;
-import std.process.panic;
+import std.panicking;
 import std.process.exit;
 import std.error.failure;
 

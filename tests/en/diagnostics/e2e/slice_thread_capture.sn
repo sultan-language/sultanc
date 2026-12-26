@@ -5,7 +5,7 @@
 // خرج-تشخيص-إنجليزي: slice_thread_capture.en.stderr
 // A slice is a borrowed view: a closure handed to another thread may not
 // capture it, as it may not capture a reference.
-import std.thread.thread;
+import std.thread.functions;
 
 def keep(x: int): unit { }
 

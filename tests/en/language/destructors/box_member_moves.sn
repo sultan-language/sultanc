@@ -8,8 +8,8 @@
 // scope ends, then the box's cell is released. The member moved can be
 // assigned again, and the box then moved whole
 // (docs/en/reference/ownership.md, "Partial moves").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 struct noisy { id: int }
 impl Drop for noisy {

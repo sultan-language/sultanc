@@ -4,10 +4,9 @@
 // المضاعف_زوجي (helpers.sn)؛ الحالة 1. والبناء العادي يشغّل الرئيسية وحدها
 // ويعيد 0.
 استورد «helpers.sn»;
-استورد std.debug.assert;
-استورد std.process.panic;
-استورد std.process.exit;
-استورد std.error.failure;
+import std.panicking;
+import std.process.exit;
+import std.error.failure;
 
 @@اختبار
 عرف يضاعف(): فراغ {

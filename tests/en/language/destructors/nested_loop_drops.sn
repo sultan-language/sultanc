@@ -9,8 +9,8 @@
 // loop from inside the inner one drops both; a return from the inner loop
 // drops every value in scope but one moved before it; continue drops the
 // pass's value.
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 struct noisy { id: int }
 

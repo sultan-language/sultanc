@@ -10,7 +10,8 @@
 // own alternate signal stack runs the report, which writes the frame "the
 // program stopped" and the words of a stack overflow, exit status 1. Not run
 // by the interpreter, whose call-depth limit the differential tests cover.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def descend(depth: u64): u64 {
     if (depth == 0) { return 0; };

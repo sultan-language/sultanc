@@ -1,0 +1,6 @@
+import "alias_b.sn";
+
+public type Shown = Middle;
+public struct First { x: int }
+
+public def read_shown(p: Shown): int { return p.x; }

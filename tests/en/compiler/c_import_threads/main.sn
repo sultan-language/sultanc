@@ -4,7 +4,7 @@
 // Counterpart: tests/ar/compiler/c_import_threads/main.sn (no pair
 // directive: the interpreter runs one OS thread and stops at a spawn).
 // A thread std.thread starts in a program linked with the C library is a
-// thread of that library (library/std/os/platform/unix/linux/c_library.sn):
+// thread of that library (library/std/src/sys/thread/unix/c_library.sn):
 // errno, the number conversions, the streams, the heap and thread-local
 // objects work on it as on the main thread, four threads at a time and
 // sixteen one after the other. A handle still answers the thread's id, before
@@ -13,8 +13,10 @@
 // (compiler/sultanc_msir_transform/src/lowering/c_threads.sn).
 import "state.c";
 import "table.c";
-import std.thread.thread;
-import std.sync.arc;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.thread.current;
+import std.sync;
 import std.sync.atomic;
 
 struct outcome { failure: atomic_u64, id: atomic_u64 }

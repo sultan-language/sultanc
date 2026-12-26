@@ -7,9 +7,10 @@
 // auto traits: four threads each own a clone of an `arc<mutex<i64>>`, which
 // is `Send` and `Detached` because `i64` is, and add a thousand to the
 // counter under the lock.
-import std.sync.arc;
-import std.sync.mutex;
-import std.thread.thread;
+import std.sync;
+import std.sync.nonpoison.mutex;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def bump(v: &mutable i64): unit { *v := *v + 1; }
 def read(v: &mutable i64): i64 { return *v; }

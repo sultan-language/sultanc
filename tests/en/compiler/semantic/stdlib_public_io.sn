@@ -1,6 +1,6 @@
 // نظير: tests/ar/compiler/semantic/stdlib_public_io.sn
-import std.io.print;
-import std.io.println;
+import std.io.stdio.print;
+import std.io.stdio.println;
 
 def main(): int {
     print("A");

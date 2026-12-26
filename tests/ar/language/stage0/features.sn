@@ -11,8 +11,9 @@
 // and float casts, wrapping arithmetic, pop/truncate/capacity/reserve,
 // members of call results, `؟`, and إنهيار ending its path. Native, the
 // interpreter and Stage0 agree.
-استورد المكتبة.رياضيات.التفاف;
-استورد المكتبة.عمليات.انهيار;
+استورد المكتبة.أعداد.أعداد_بإشارة;
+استورد المكتبة.أعداد.أعداد_بلا_إشارة;
+استورد المكتبة.إطلاق_الانهيار;
 
 ليكن الحد: عدد = 6 * 7;
 ليكن الأرقام: متجه ط32 = [3, 1, 4];

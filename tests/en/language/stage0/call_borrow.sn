@@ -10,8 +10,8 @@
 // result to a `&string` or `&vector` parameter. Nested borrows work, and a
 // borrow in a loop releases each result: the allocator's live bytes are the
 // same after a thousand of them. Native, the interpreter and Stage0 agree.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 def size(text: &string): int { return length(*text) as int; }
 

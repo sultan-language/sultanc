@@ -1,8 +1,8 @@
 // اختبار: قبول
 // خروج: 0
 // نظير: tests/ar/compiler/semantic/imports/std_root_alias_identity.sn
-import std.chars.ascii;
-import المكتبة.حروف.ascii;
+import std.num.ascii;
+استورد المكتبة.أعداد.أسكي;
 
 def main(): int {
     if (!رقم_عشري(0x35)) { return 1; };

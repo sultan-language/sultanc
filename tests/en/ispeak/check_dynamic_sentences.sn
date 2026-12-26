@@ -2,8 +2,8 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_dynamic_sentences.sn
-import std.text.compare;
-import std.text.from_bytes;
+import std.str.traits;
+import std.string.from_bytes;
 import sultanc_error_codes.identity;
 import sultanc_error_codes.reason;
 import sultanc_error_messages.format.facts;

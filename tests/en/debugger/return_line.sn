@@ -5,8 +5,8 @@
 // Program for return_line.dbg (tools/tests/debugger_tests.sh): a return
 // statement whose value is already computed has a line of its own in the
 // line table (the block terminator carries it), so a debugger stops on it.
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 // Large enough that the optimizer keeps it a function at every level.
 def twice(value: int): int {

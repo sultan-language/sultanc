@@ -5,7 +5,7 @@
 // several lines (their inner spaces and line breaks untouched), characters,
 // numbers in every base, Arabic and mixed-direction text, direction marks
 // inside literals and comments and between tokens.
-import std.io.println;
+import std.io.stdio.println;
 def main():int{
 let escaped:string="tab\there \"quoted\" \\ back\n";
 let raw:string=«C:\raw\path»;

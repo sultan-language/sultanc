@@ -7,7 +7,7 @@
 // arguments decide is folded, so only the taken branch of a condition known
 // at compile time is analyzed: a compile_error on the branch not taken never
 // fires, and compile-time work there is not evaluated.
-import std.meta.reflect;
+import std.mem.type_info;
 
 def checked(comptime n: int, x: int): int {
     if (n > 10) {

@@ -5,7 +5,7 @@
 // نظير: tests/ar/runtime/module_vectors/nested_constants.sn
 // A module-level vector may hold texts and vectors, to any depth: a
 // read-only one is static data, and a mutable one grows as a local does.
-import std.text.compare;
+import std.str.traits;
 
 let names: vector string = ["one", "", "three"];
 let rows: vector vector int = [[1], [], [2, 3, 4]];

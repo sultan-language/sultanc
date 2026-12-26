@@ -1,12 +1,12 @@
 استورد "common.sn";
-استورد std.text.search;
-استورد std.text.substring;
-استورد std.text.number;
-استورد std.text.compare;
-استورد std.fs.directory;
-استورد std.fs.path;
-استورد std.fs.read_file;
-استورد std.text.from_bytes;
+import std.str;
+import std.str.substring;
+import std.num;
+import std.str.traits;
+import std.fs.directory;
+import std.path;
+import std.fs.read_file;
+import std.string.from_bytes;
 
 عام تعداد نمط_اختبار {
     قبول,
@@ -362,33 +362,18 @@
     };
 }
 
-// The part of a discovered test (جزء_التشغيل), from its area: the directory
-// after tests/en/ or tests/ar/, so a test and its twin are in one part.
+// The part of a discovered test (جزء_التشغيل), from its area: the first
+// folder of its test path, so a test and its twin are in one part.
 //   1  the language: language, codegen, msir, frontend, format, generated, abi
-//   2  the compiler and the library: diagnostics, compiler, stdlib, debugger
+//   2  the compiler and the library: diagnostics, compiler, library, debugger
 //      (and iSpeak, tools/tests/ispeak_test.sh)
 //   3  programs that run: runtime, torture, stress, programs, target, object,
 //      any other area, and the runner's own suites (main.sn)
-عام عرف جزء_المسار(المسار: &نص): طبيعي {
+عام عرف جزء_المسار(الملف: &نص): طبيعي {
     ليكن الأول: متجه نص = [«language», «codegen», «msir», «frontend», «format», «generated», «abi»];
-    ليكن الثاني: متجه نص = [«diagnostics», «compiler», «stdlib», «debugger»];
-    ليكن اللغتان: متجه نص = [«tests/en/», «tests/ar/»];
-    ليكن ل: متغير طبيعي = 0;
-    طالما (ل < 2) {
-        ليكن ف: متغير طبيعي = 0;
-        طالما (ف < (الطول(الأول) مثل طبيعي)) {
-            ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(&الأول[ف]), «/»]);
-            إذا (يبدأ_بـ(المسار, &البادئة)) { أرجع 1; };
-            ف := ف + 1;
-        }
-        ف := 0;
-        طالما (ف < (الطول(الثاني) مثل طبيعي)) {
-            ليكن البادئة: نص = اجمع_نصوص(&[استنسخ(&اللغتان[ل]), استنسخ(&الثاني[ف]), «/»]);
-            إذا (يبدأ_بـ(المسار, &البادئة)) { أرجع 2; };
-            ف := ف + 1;
-        }
-        ل := ل + 1;
-    }
+    ليكن الثاني: متجه نص = [«diagnostics», «compiler», «library», «debugger»];
+    إذا (ضمن_مسارات_التشغيل(الملف, &الأول)) { أرجع 1; };
+    إذا (ضمن_مسارات_التشغيل(الملف, &الثاني)) { أرجع 2; };
     أرجع 3;
 }
 
@@ -396,14 +381,16 @@
 // paths (مسارات_التشغيل, CI's test modules), the tests under them.
 عام عرف اكتشف_الاختبارات(الجزء: طبيعي): نتيجة متجه وصف_اختبار, نص {
     ليكن الملفات: متغير متجه نص = [];
-    ليكن عربي: نص = «tests/ar»;
-    ليكن انجليزي: نص = «tests/en»;
-    إذا (!اجمع_ملفات_سن(&عربي, &متغير الملفات)) {
-        أرجع نتيجة.فشل(«تعذر اجتياز tests/ar»);
-    };
-    إذا (!اجمع_ملفات_سن(&انجليزي, &متغير الملفات)) {
-        أرجع نتيجة.فشل(«تعذر اجتياز tests/en»);
-    };
+    ليكن المجلدات: متجه نص = مجلدات_الاختبارات();
+    لكل المجلد في &المجلدات {
+        ليكن اللغتان: متجه نص = [«/ar», «/en»];
+        لكل اللغة في &اللغتان {
+            ليكن الدليل: نص = اجمع_نصوص(&[استنسخ(المجلد), استنسخ(اللغة)]);
+            إذا (!اجمع_ملفات_سن(&الدليل, &متغير الملفات)) {
+                أرجع نتيجة.فشل(اجمع_نصوص(&[«تعذر اجتياز », الدليل]));
+            };
+        }
+    }
 
     ليكن الاختبارات: متغير متجه وصف_اختبار = [];
     // Test paths (SULTANC_TEST_PATHS) select the tests instead of the part.

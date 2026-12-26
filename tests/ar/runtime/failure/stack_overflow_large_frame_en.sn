@@ -11,7 +11,8 @@
 // guard instead of stepping over it into another thread's memory, and the
 // report writes the frame "the program stopped" and the words of a stack
 // overflow, exit status 1. Not run by the interpreter.
-استورد المكتبة.خيوط.خيط;
+استورد المكتبة.خيوط.مقبض_انضمام;
+استورد المكتبة.خيوط.دوال;
 
 // 64 و512 و4096 و32768 و131072 بايتا.
 @@اشتق(نسخ، استنساخ)

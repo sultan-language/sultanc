@@ -11,7 +11,7 @@
 // a block that only leads to a panic, and a function whose every path
 // panics but one each give the same results placed as not, compiled and
 // interpreted.
-import std.process.panic;
+import std.panicking;
 
 def dot(a: &vector int, b: &vector int): int {
     let s: mutable int = 0;

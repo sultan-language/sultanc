@@ -4,7 +4,7 @@
 // نظير: tests/ar/language/macros/quote_count.sn
 // A quote is the tokens it holds, with `$n` the tokens of n:
 // f ( 5 , 5 ) is six tokens.
-from std.meta.syntax import tokens;
+from proc_macro import tokens;
 
 def main(): int {
     let n: int = 5;

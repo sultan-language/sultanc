@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/semantic/regression/alias_later_module.sn
+// An alias that names an alias of a module that comes later: the two modules
+// import each other.
+import "modules/alias_a.sn";
+import "modules/alias_b.sn";
+
+def main(): int {
+    let p: Shown = { x: 40 };
+    return read_shown(p) + read_base({ x: 1 });
+}

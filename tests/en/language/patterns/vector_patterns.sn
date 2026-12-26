@@ -12,8 +12,8 @@
 // front or the middle, inside a loop, an or-pattern and a recursion over a
 // slice; it copies nothing. The allocator's counters show nothing is left
 // behind and that a rest allocates nothing.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 def describe(v: vector int): int {
     match v with

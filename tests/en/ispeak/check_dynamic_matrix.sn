@@ -2,8 +2,8 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_dynamic_matrix.sn
-import std.text.search;
-import std.text.from_bytes;
+import std.str;
+import std.string.from_bytes;
 import sultanc_error_codes.reason;
 import sultanc_error_messages.format.facts;
 import sultanc_error_codes.schema;

@@ -1,0 +1,11 @@
+import "alias_a.sn";
+
+public type Middle = Base;
+public type Other = Third;
+public type Third = First;
+public struct Base { x: int }
+
+public def read_base(p: Shown): int {
+    let one: Other = { x: 1 };
+    return p.x + one.x;
+}

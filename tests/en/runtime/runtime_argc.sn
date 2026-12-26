@@ -1,4 +1,4 @@
-import std.process.argument_count;
+import std.env.argument_count;
 
 def main(): int {
     return argument_count() as int;

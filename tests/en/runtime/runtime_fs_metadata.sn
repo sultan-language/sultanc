@@ -5,7 +5,7 @@
 import std.fs.metadata;
 
 def main(): int {
-    let path: string = "library/std/fs/metadata.sn";
+    let path: string = "library/std/src/fs/metadata.sn";
     match try_path_type(&path) with
     | result.err(_) -> { return 1; }
     | result.ok(kind) -> {

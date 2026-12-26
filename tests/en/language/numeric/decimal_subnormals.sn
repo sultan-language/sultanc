@@ -5,7 +5,8 @@
 // نظير: tests/ar/language/numeric/decimal_subnormals.sn
 // Decimal constants round to the nearest value, ties to even, down to the
 // smallest subnormal of f64 and f32.
-import std.math.float;
+import std.num.f64;
+import std.num.f32;
 
 def main(): int {
     if (f64_to_bits(4.9406564584124654e-324) != 1) { return 1; };

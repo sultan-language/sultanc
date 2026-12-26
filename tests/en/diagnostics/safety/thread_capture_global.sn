@@ -5,7 +5,7 @@
 // reading or writing it is unsafe anywhere (docs/en/reference/concurrency.md),
 // inside a spawned closure too. Use an atomic, a Mutex or an Arc. The old
 // spawn capture check rejected it as SULTANC-THREAD-CAPTURE-NON-ATOMIC-SHARED.
-import std.thread.thread;
+import std.thread.functions;
 
 let hits: mutable i64 = 0;
 

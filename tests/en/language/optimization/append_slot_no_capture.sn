@@ -14,7 +14,7 @@
 // followed by appends each give the same results optimized as not,
 // compiled and interpreted.
 
-import std.collections.vector;
+import std.vec;
 
 def count_primes(limit: int): int {
     let sieve: mutable vector bool = [];

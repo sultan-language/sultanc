@@ -6,7 +6,7 @@
 // The Arabic comma `،` is the comma in every list, in English sources too:
 // parameters and arguments, vectors, tuples, records, generics, constructor
 // payloads, patterns and imports. Both commas mix in one list.
-import std.text.number;
+import std.string.number;
 
 struct Point { x: int، y: int }
 enum Shape { Circle of int, Line of (int، int), Nothing }

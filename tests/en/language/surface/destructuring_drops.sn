@@ -9,11 +9,11 @@
 // payload patterns, with a local or a temporary scrutinee, in a generic
 // instance, and on early return and break. An arm that moves nothing, and a
 // match through a reference, leave the value with its owner. The allocator's
-// counters (std.os.allocation) show no allocation is left behind per round.
+// counters (std.sys.alloc) show no allocation is left behind per round.
 // The checked interpreter does not use the std allocator (its counters stay
 // put); there the rounds still run and a double release would trap.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 struct Inner { label: string, items: vector string }
 struct Rec { name: string, id: int, tags: vector string, inner: Inner, callback: fn(int): int }

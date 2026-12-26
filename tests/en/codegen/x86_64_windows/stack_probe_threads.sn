@@ -7,7 +7,8 @@
 // every page of a large frame in order before moving the stack pointer; the
 // threads start through CreateThread with the closure's C entry, which keeps
 // the registers Windows preserves.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 // 64, 512, 4096 and 8192 bytes.
 @@derive(Copy, Clone)

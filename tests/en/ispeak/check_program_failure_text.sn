@@ -2,18 +2,18 @@
 // أهداف: arm64-darwin,x86_64-linux
 // خروج: 0
 // نظير: tests/ar/ispeak/check_program_failure_text.sn
-import std.text.compare;
+import std.str.traits;
 import std.fs.read_file;
 import sultanc_error_codes.schema;
 import sultanc_error_codes.identity;
 import sultanc_interface.session.program_failure_text;
 
 // The words of a program's runtime failures (docs/en/reference/errors.md): the text of
-// library/core/process/failure_text.sn is exactly the compiler's rendering for
+// library/std/src/panicking/messages.sn is exactly the compiler's rendering for
 // a program compiled in Arabic, which the compiler writes over it at every
 // compilation; the English rendering differs only in the compiled language.
 def main(): int {
-    let path: string = "library/core/process/failure_text.sn";
+    let path: string = "library/std/src/panicking/messages.sn";
     let written: string;
     match read_file(&path) with
     | result.ok(text) -> { written := text; }

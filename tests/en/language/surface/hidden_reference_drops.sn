@@ -9,13 +9,13 @@
 // copy by the callee and the original by the caller; a parameter the callee
 // moves into a variable it then changes by that variable; a record moved
 // down a recursion and back up, and one replaced each loop iteration, by
-// whichever value owns it last. The allocator's counters (std.os.allocation)
+// whichever value owns it last. The allocator's counters (std.sys.alloc)
 // show that every round frees what it allocates: no drop is missed, and a
 // double drop would release a buffer twice. The checked interpreter does
 // not use the std allocator (its counters stay put); there the rounds still
 // run and a double release would trap.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 @@derive(Clone)
 struct Owned { name: string, tags: vector string, n: int }

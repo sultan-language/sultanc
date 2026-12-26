@@ -2,7 +2,7 @@
 // تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/language/closures/reject_shared_reference_outlives_block.sn
 // `arc<&int>` names a reference, so it holds the borrow it was made from.
-import std.sync.arc;
+import std.sync;
 
 def make<'a>(x: &'a int): arc<&'a int> { return arc_new(x); }
 

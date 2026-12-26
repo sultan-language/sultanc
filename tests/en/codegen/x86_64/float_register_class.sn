@@ -13,7 +13,7 @@
 // the float primitives with a float-class destination, f64 fields and vector
 // elements, and non-commutative operations whose right operand is the
 // destination give the same bits compiled and interpreted.
-import std.math.float;
+import std.num.f64;
 
 @@derive(Copy, Clone)
 struct body { x: f64, y: f64, vx: f64, vy: f64, mass: f64 }

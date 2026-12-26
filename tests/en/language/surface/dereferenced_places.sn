@@ -8,7 +8,7 @@
 // `*f(p) := v` and `*(p as *mutable T) := v` read, write, call a method,
 // borrow and append through the pointer that a call, a method or a cast gives.
 // The value of an assignment is evaluated before the place it is written to.
-import std.text.compare;
+import std.str.traits;
 
 struct pair { a: int, b: int }
 struct named { name: string, values: vector int, inner: pair }

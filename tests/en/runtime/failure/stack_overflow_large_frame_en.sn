@@ -11,7 +11,8 @@
 // guard instead of stepping over it into another thread's memory, and the
 // report writes the frame "the program stopped" and the words of a stack
 // overflow, exit status 1. Not run by the interpreter.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 // 64, 512, 4096, 32768 and 131072 bytes.
 @@derive(Copy, Clone)

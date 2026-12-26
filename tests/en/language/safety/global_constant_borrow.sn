@@ -7,8 +7,8 @@
 // without storage does: passed to a library or user function, bound to a
 // reference, inside a loop, of an Arabic text, shadowed by a local; a vector
 // global (static storage) is borrowed in place.
-import std.text.from_bytes;
-import std.text.compare;
+import std.string.from_bytes;
+import std.str.traits;
 
 let name: string = "Sultan";
 let arabic_name: string = "السلطان";

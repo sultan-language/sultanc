@@ -1,9 +1,10 @@
 استورد "../common.sn";
-استورد std.text.search;
-استورد std.text.compare;
-استورد std.text.number;
-استورد std.text.from_bytes;
-استورد std.fs.write_file;
+import std.str.pattern;
+import std.str;
+import std.str.traits;
+import std.string.number;
+import std.string.from_bytes;
+import std.fs.write_file;
 
 عرف تحقق_أمر(
     الملخص: &متغير ملخص_اختبارات,
@@ -117,14 +118,14 @@
     // A target without thread-local storage rejects `@@thread_local` at its
     // place; wasm32 runs one thread, so a key there is a plain global.
     ليكن اسم_محلي_خيط_مرفوض: نص = «@@thread_local على هدف بلا تخزين محلي للخيط»;
-    ليكن و_محلي_خيط_مرفوض: متجه نص = [«--lang», «en», «check», «--target=thumbv7m-none-eabi», «tests/en/stdlib/thread_local/basics.sn»];
+    ليكن و_محلي_خيط_مرفوض: متجه نص = [«--lang», «en», «check», «--target=thumbv7m-none-eabi», «library/std/tests/en/thread_local/basics.sn»];
     ليكن علامة_محلي_خيط_مرفوض: نص = «SULTANC-TARGET-FEATURE-UNSUPPORTED»;
     تحقق_أمر(الملخص, &اسم_محلي_خيط_مرفوض, &و_محلي_خيط_مرفوض, 3, &علامة_محلي_خيط_مرفوض, صواب);
     ليكن اسم_محلي_خيط_مرفوض_ع: نص = «@@محلي_الخيط على هدف بلا تخزين محلي للخيط»;
-    ليكن و_محلي_خيط_مرفوض_ع: متجه نص = [«--lang», «ar», «check», «--target», «thumbv7em-none-eabihf», «tests/ar/stdlib/thread_local/basics.sn»];
+    ليكن و_محلي_خيط_مرفوض_ع: متجه نص = [«--lang», «ar», «check», «--target», «thumbv7em-none-eabihf», «library/std/tests/ar/thread_local/basics.sn»];
     تحقق_أمر(الملخص, &اسم_محلي_خيط_مرفوض_ع, &و_محلي_خيط_مرفوض_ع, 3, &علامة_محلي_خيط_مرفوض, صواب);
     ليكن اسم_محلي_خيط_وازم: نص = «@@thread_local على wasm32 قيمة عامة»;
-    ليكن و_محلي_خيط_وازم: متجه نص = [«check», «--target=wasm32-wasi», «tests/en/stdlib/thread_local/basics.sn»];
+    ليكن و_محلي_خيط_وازم: متجه نص = [«check», «--target=wasm32-wasi», «library/std/tests/en/thread_local/basics.sn»];
     تحقق_أمر(الملخص, &اسم_محلي_خيط_وازم, &و_محلي_خيط_وازم, 0, &علامة_فارغة, صواب);
 
     // واجهة std المرئية: المفسر يجب أن يحافظ على stdout وسياق argv الخاص بالبرنامج.

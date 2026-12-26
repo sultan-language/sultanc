@@ -1,6 +1,6 @@
 // مكتبة حزمة فيها مكتبة وبرنامج: src/main.sn، البرنامج، في جذر مصادر المكتبة
 // (tests/runner/suites/testing.sn).
-استورد std.debug.assert;
+import std.panicking;
 
 عام عرف ثلث_مضاعف(س: عدد): عدد { أرجع س * 3; }
 

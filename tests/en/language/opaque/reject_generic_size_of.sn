@@ -3,7 +3,7 @@
 // تشخيص: SULTANC-TYPE-OPAQUE-TYPE-ARGUMENT
 // نظير: tests/ar/language/opaque/reject_generic_size_of.sn
 // size_of of an opaque type argument inside a generic: it has no size.
-import std.meta.reflect;
+import std.mem;
 type Db = opaque;
 def measure<A>(p: *A): u64 {
     unsafe { return size_of(p as &A); };

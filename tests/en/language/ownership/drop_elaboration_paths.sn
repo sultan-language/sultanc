@@ -14,7 +14,7 @@
 // Counterpart: tests/ar/language/ownership/drop_elaboration_paths.sn; no pair
 // directive: the interpreter does not use the std allocator whose counters
 // this reads.
-import std.os.allocation;
+import std.sys.alloc.statistics;
 
 enum Two { both of (string, string), none_two }
 

@@ -7,8 +7,8 @@
 // call's result does not borrow an argument whose lifetime the result does
 // not have, so that argument may go out of scope while the result is used
 // (docs/en/reference/ownership.md, "Lifetimes").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 struct counter { value: int }
 

@@ -1,7 +1,8 @@
 // A module of generator_visibility.sn: a derive and an attribute generator
 // that read whether the declaration is public.
-import std.text.search;
-from std.meta.syntax import item, tokens, ident, diagnostic;
+import std.str;
+from proc_macro import item, tokens, ident;
+from proc_macro.diagnostic import diagnostic;
 
 def written_public(input: &item): int {
     if (starts_with(&input.tokens().text(), &"public ")) { return 1; };

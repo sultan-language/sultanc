@@ -7,8 +7,8 @@
 // tests/ar/language/surface/vector_literal_rss_flat.sn. It has no pair
 // directive: the interpreter does not use the std allocator whose counters
 // this reads.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 def count(v: vector string): int { return length(v) as int; }
 def make(i: int): vector string { return [int_to_text(i), int_to_text(i + 1)]; }

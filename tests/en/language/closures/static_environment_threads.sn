@@ -8,7 +8,8 @@
 // capture-free function values at once, so their retains and releases race
 // on one count. The count stays atomic and never reaches zero, so the values
 // still call their functions after the threads have ended.
-import std.thread.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def triple(x: int): int { return x * 3; }
 

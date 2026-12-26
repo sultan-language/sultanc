@@ -4,7 +4,8 @@
 // تفاضلي: نعم
 // نظير: tests/ar/language/comptime/reflection.sn
 // Type facts of the referenced type, folded for the target.
-import std.meta.reflect;
+import std.mem;
+import std.mem.type_info;
 
 struct Pair { left: i32, right: i32 }
 enum Shape { Circle, Square, Triangle }

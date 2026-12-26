@@ -4,7 +4,7 @@
 // تفاضلي: نعم
 // فئة: collections
 // نظير: tests/ar/torture/collections/map_record_mix.sn
-from std.collections import map, new_map, map_insert, map_get;
+from std.collections.hash.map import map, new_map, map_insert, map_get;
 
 @@derive(Copy, Clone)
 struct Item { value: i32 }

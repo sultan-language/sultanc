@@ -7,8 +7,8 @@
 // moves only those members: the local is partially moved, its other members
 // can still be used after the match, and those still held are destroyed where
 // the local's scope ends (docs/en/reference/ownership.md, "Destruction").
-import std.io.print;
-import std.text.number;
+import std.io.stdio.print;
+import std.string.number;
 
 def say(word: &string): unit {
     let written: result int, int = print(word);

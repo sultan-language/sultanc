@@ -9,10 +9,10 @@
 // record passed in an integer register. The interpreter splits and joins
 // them as the platform's C convention does, so its output matches the
 // compiled program's.
-import std.io.print;
-import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
+import std.io.stdio.print;
+import std.io.stdio.println;
+import std.string.number;
+import std.string.from_bytes;
 
 struct IntPair { quotient: i32, remainder: i32 }
 struct LongPair { quotient: i64, remainder: i64 }

@@ -16,9 +16,9 @@ import sultanc_ide.names.reference_queries;
 import sultanc_target.spec.target_model;
 import sultanc_target.spec.target_registry;
 import sultanc_span.span;
-import std.text.search;
-import std.text.substring;
-import std.text.compare;
+import std.str.pattern;
+import std.str.substring;
+import std.str.traits;
 
 def host(): اختياري واصف_هدف {
     match حل_هدف_المضيف_المسجل() with

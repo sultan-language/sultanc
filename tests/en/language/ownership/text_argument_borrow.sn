@@ -7,8 +7,8 @@
 // if written `&t`: println and print
 // take `&string`, so a text printed twice is not moved. `&t`, a literal and a
 // call result work as well. Only text is borrowed implicitly.
-import std.io.print;
-import std.io.println;
+import std.io.stdio.print;
+import std.io.stdio.println;
 
 def count(t: &string): int { return length(*t) as int; }
 def word(): string { return "word"; }

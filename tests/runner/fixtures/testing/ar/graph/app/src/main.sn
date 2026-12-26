@@ -1,7 +1,7 @@
 // `sultanc test --package-graph` (tests/runner/suites/testing.sn): اختبار في
 // حزمة الجذر يستعمل اعتمادية. المتوقع: الحالة 0.
 استورد lib.lib;
-استورد std.debug.assert;
+import std.panicking;
 
 @@اختبار
 عرف يضاعف_ثلاثا(): فراغ {

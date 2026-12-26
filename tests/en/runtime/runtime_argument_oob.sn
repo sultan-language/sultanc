@@ -3,7 +3,7 @@
 // خروج: 42
 // خرج-قياسي: <فارغ>
 // خطأ-قياسي: <فارغ>
-import std.process.argument;
+import std.env.argument;
 
 def main(): i32 {
     match argument(9) with

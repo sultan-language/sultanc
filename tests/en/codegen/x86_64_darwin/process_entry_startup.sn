@@ -7,8 +7,8 @@
 // them from dyld's call of `_main` (in RDI, RSI and RDX) and the module
 // initializer from __mod_init_func. The program reads them back through
 // std and checks a global set by the module initializer.
-import std.process.argument_count;
-import std.process.argument;
+import std.env.argument_count;
+import std.env.argument;
 import std.env.environment;
 
 let base: vector u64 = [40, 2];

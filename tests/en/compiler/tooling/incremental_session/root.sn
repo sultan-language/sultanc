@@ -3,5 +3,5 @@ import "lib.sn";
 import "user.sn";
 import "other.sn";
 import "width.sn";
-import std.text.number;
+import std.string.number;
 def main(): int { return scale(2) + use_scale() + other_value() + width_value() + (length(uint_to_text(7)) as int); }

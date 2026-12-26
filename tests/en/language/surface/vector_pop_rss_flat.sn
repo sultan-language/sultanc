@@ -7,8 +7,8 @@
 // Counterpart: tests/ar/language/surface/vector_pop_rss_flat.sn. It has no
 // pair directive: the interpreter does not use the std allocator whose
 // counters this reads.
-import std.os.allocation;
-import std.text.number;
+import std.sys.alloc.statistics;
+import std.string.number;
 
 def adder(k: int): fn(int): int { return fn(x: int): int -> x + k; }
 

@@ -9,7 +9,7 @@
 // program clean. Counterpart: tests/ar/language/propagation/drops.sn; no pair
 // directive: the interpreter does not use the std allocator whose counters
 // this reads.
-import std.os.allocation;
+import std.sys.alloc.statistics;
 
 def check(x: uint): result uint, string {
     if ((x % 2) == 0) { return result.err("عدد زوجي مرفوض"); };

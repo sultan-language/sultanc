@@ -5,7 +5,7 @@
 // A constructor reached through an alias matches in a pattern as it builds in
 // an expression, also nested inside another constructor.
 import std.process.child;
-import std.fs.error;
+import std.sys.io.error;
 
 enum signal { quiet, loud of int }
 alias signal.calm = signal.quiet;

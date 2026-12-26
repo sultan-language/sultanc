@@ -6,7 +6,8 @@
 // Float conversions in module constants are evaluated at compile time with
 // the results they give at run time: truncation and saturation, rounding to
 // nearest, an f32 infinity and an f32 subnormal.
-import std.math.float;
+import std.num.f64;
+import std.num.f32;
 
 let k1: int = 2.5 as int;
 let k2: u8 = (-3.5) as u8;

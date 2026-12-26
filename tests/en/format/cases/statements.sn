@@ -4,7 +4,7 @@
 // Every statement: declarations, a tuple taken apart, assignment, calls,
 // if chains, while, both for loops, match, break, continue, return, unsafe
 // and compile-time blocks, nested blocks.
-import std.io.println;
+import std.io.stdio.println;
 
 def classify(n:int):string{
 if(n<0){return "negative";}else if(n==0){return "zero";}else{return "positive";};
