@@ -124,6 +124,12 @@
             || الهوية == هوية_معمارية.ذراع_أربعة_وستون());
 }
 
+// The internal linker writes the shared libraries of the targets whose
+// images with a loader it writes.
+عام عرف يدعم_إلف_مكتبة_مشتركة(الهدف: &واصف_هدف): منطقي {
+    أرجع يستخدم_رابط_إلف_الداخلي(الهدف) && صور_إلف_حركية_داخلية(الهدف);
+}
+
 // Linux- and FreeBSD-kernel ELF executables SultanC's own ELF linker does
 // not lay out. The LLVM provider emits their `_start` and an external linker
 // links them (sultanc_interface/src/output/external_linker.sn).
