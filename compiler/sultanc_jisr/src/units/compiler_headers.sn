@@ -3,37 +3,33 @@
 استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.ملفات.قراءة_ملف;
 استورد sultanc_span.source_map.read_files;
-استورد sultanc_jisr.headers.language_headers;
-استورد sultanc_jisr.headers.limit_headers;
-استورد sultanc_jisr.headers.atomic_header;
-استورد sultanc_jisr.headers.generic_math_header;
-استورد sultanc_jisr.headers.unwind_header;
 
 // The headers C itself asks of its compiler (C17 4p6 names most of them as
 // the freestanding ones). They say what the compiler alone knows: the types
-// and the limits of the target, and the names of its own operations. So the
-// compiler writes them, from the tables of sultanc_jisr.headers, and no file
-// holds them; their folder has the name below, which no path has.
+// and the limits of the target, and the names of its own operations. They are
+// the files of ../headers, whose text the compiler holds, so a program needs
+// no file of the compiler's beside it; their folder has the name below, which
+// no path has.
 // <inttypes.h> is not one: only the C library knows the formats of its printf.
 
 عام عرف دليل_ترويسات_المترجم_جسر(): نص { أرجع «<compiler>»; }
 
 // The text of the header الاسم; none when the compiler has no such header.
 عرف ترويسة_مترجم_جسر(الاسم: &نص): اختياري نص {
-    إذا (نصان_متساويان(الاسم, &«stddef.h»)) { أرجع اختياري.موجود(ترويسة_stddef_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdarg.h»)) { أرجع اختياري.موجود(ترويسة_stdarg_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdint.h»)) { أرجع اختياري.موجود(ترويسة_stdint_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«limits.h»)) { أرجع اختياري.موجود(ترويسة_limits_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«float.h»)) { أرجع اختياري.موجود(ترويسة_float_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdbool.h»)) { أرجع اختياري.موجود(ترويسة_stdbool_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdatomic.h»)) { أرجع اختياري.موجود(ترويسة_stdatomic_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdalign.h»)) { أرجع اختياري.موجود(ترويسة_stdalign_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdnoreturn.h»)) { أرجع اختياري.موجود(ترويسة_stdnoreturn_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«stdckdint.h»)) { أرجع اختياري.موجود(ترويسة_stdckdint_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«iso646.h»)) { أرجع اختياري.موجود(ترويسة_iso646_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«tgmath.h»)) { أرجع اختياري.موجود(ترويسة_tgmath_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«unwind.h»)) { أرجع اختياري.موجود(ترويسة_unwind_جسر()); };
-    إذا (نصان_متساويان(الاسم, &«varargs.h»)) { أرجع اختياري.موجود(ترويسة_varargs_جسر()); };
+    إذا (نصان_متساويان(الاسم, &«stddef.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stddef.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdarg.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdarg.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdint.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdint.h»)); };
+    إذا (نصان_متساويان(الاسم, &«limits.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/limits.h»)); };
+    إذا (نصان_متساويان(الاسم, &«float.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/float.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdbool.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdbool.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdatomic.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdatomic.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdalign.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdalign.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdnoreturn.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdnoreturn.h»)); };
+    إذا (نصان_متساويان(الاسم, &«stdckdint.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/stdckdint.h»)); };
+    إذا (نصان_متساويان(الاسم, &«iso646.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/iso646.h»)); };
+    إذا (نصان_متساويان(الاسم, &«tgmath.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/tgmath.h»)); };
+    إذا (نصان_متساويان(الاسم, &«unwind.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/unwind.h»)); };
+    إذا (نصان_متساويان(الاسم, &«varargs.h»)) { أرجع اختياري.موجود(ضمن_نصا!(«../headers/varargs.h»)); };
     أرجع اختياري.لا_شيء();
 }
 

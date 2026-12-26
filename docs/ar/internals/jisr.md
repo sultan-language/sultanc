@@ -39,7 +39,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | الحرفيات الصحيحة والعشرية والمحرفية والنصية (C17 6.4.4 و6.4.5)، وتسلسلات الهروب، وترميزات u وU وL وu8 | `compiler/sultanc_jisr/src/parser/literals.sn` |
 | نموذج بيانات سي لهدف مسجل (عرض المؤشر، وLLP64 وLP64 وILP32، وint بعرض 16 بتا، وإشارة char وwchar_t، وlong double، ونوع va_list) | `compiler/sultanc_jisr/src/units/target.sn` |
 | ماكروهات الهدف المعرفة مسبقا: ماكروهات Clang | `compiler/sultanc_jisr/src/units/predefined_macros.sn` |
-| ترويسات المترجم (`stddef.h` و`stdarg.h` و`stdint.h` و`limits.h` و`float.h`، ...) بأسماء ترويسات Clang 20.1.2 وأنواعها. يكتبها المترجم، ولا يحملها ملف | `compiler/sultanc_jisr/src/headers/` و`compiler/sultanc_jisr/src/units/compiler_headers.sn` |
+| ترويسات المترجم (`stddef.h` و`stdarg.h` و`stdint.h` و`limits.h` و`float.h`، ...) بأسماء ترويسات Clang 20.1.2 وأنواعها. وهي ملفات سي نصها مضمن في المترجم، فلا يحتاجها برنامج بجانبه | `compiler/sultanc_jisr/src/headers/` و`compiler/sultanc_jisr/src/units/compiler_headers.sn` |
 | حزم ملفات سي التي عند الترجمة ([أدناه](#حزم-ملفات-سي)) ومجلداتها | `compiler/sultanc_span/src/source_map/c_packages.sn` |
 | الأدلة التي فيها ترويسات الهدف، وماكروهات مكتبة سي نفسها | `compiler/sultanc_jisr/src/units/system_headers.sn` |
 | حزمة تطوير ويندوز وأدوات Visual Studio المثبتة على مضيف ويندوز | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |

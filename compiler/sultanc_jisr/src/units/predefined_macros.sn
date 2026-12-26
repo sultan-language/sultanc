@@ -1,5 +1,5 @@
 // The macros a C file finds defined: those of Clang 20.1.2, by which the
-// compiler writes its headers (compiler_headers.sn). The parts follow Clang's:
+// compiler's own headers are written (../headers). The parts follow Clang's:
 // InitializeStandardPredefinedMacros and InitializePredefinedMacros
 // (lib/Frontend/InitPreprocessor.cpp), getOSDefines
 // (lib/Basic/Targets/OSTargets.h, OSTargets.cpp) and getTargetDefines

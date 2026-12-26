@@ -40,7 +40,7 @@ backends and the interpreter) sees no C.
 | Integer, floating, character and string literals (C17 6.4.4, 6.4.5), escapes, u/U/L/u8 encodings | `compiler/sultanc_jisr/src/parser/literals.sn` |
 | The C data model of a registered target (pointer width, LLP64/LP64/ILP32, 16-bit int, char and wchar_t signedness, long double, va_list kind) | `compiler/sultanc_jisr/src/units/target.sn` |
 | The predefined macros of a target: Clang's | `compiler/sultanc_jisr/src/units/predefined_macros.sn` |
-| The headers of a compiler (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...), with the names and types of Clang 20.1.2's. The compiler writes them; no file holds them | `compiler/sultanc_jisr/src/headers/`, `compiler/sultanc_jisr/src/units/compiler_headers.sn` |
+| The headers of a compiler (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...), with the names and types of Clang 20.1.2's. They are C files whose text is built into the compiler, so no program needs them beside it | `compiler/sultanc_jisr/src/headers/`, `compiler/sultanc_jisr/src/units/compiler_headers.sn` |
 | The packages of C files a compilation has ([below](#the-packages-of-c-files)), and their folders | `compiler/sultanc_span/src/source_map/c_packages.sn` |
 | The directories the headers of a target are in, and the C library's own macros | `compiler/sultanc_jisr/src/units/system_headers.sn` |
 | The Windows SDK and Visual Studio's tools installed on a Windows host | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
