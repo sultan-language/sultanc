@@ -1198,7 +1198,7 @@
 // two files shares one object, initialized before it is read. MSIR binds the
 // extern to that getter, or else to this module's خ_كK_NAME_كائن_محلي, the
 // address of the external data خ_كK_NAME declared with the C symbol (a C
-// library's object), typed as the object's public declaration is, or as bytes
+// library's object), typed as the object's public declaration is, or `unit`
 // (compiler/sultanc_msir_build/src/functions/code_generation_function.sn).
 عرف خارجي_كائن_جسر(ل: &متغير خافض_جسر, م: &متغير محلل_جسر, الكيان: طبيعي, _الرمز: طبيعي): نص {
     مدد_كيانات_جسر(ل, م);
@@ -1207,9 +1207,11 @@
     ليكن الاسم_ج: نص = اسم_م_جسر(م, الكيان_ر.الاسم);
     // The type of the external data: the one of the object's public
     // declaration (emit.sn, اكتب_كائنا_جسر), so one symbol has one type;
-    // bytes for an object without one.
+    // `unit`, of no size, for an object without one: only its address is
+    // taken, and two arrays of unknown length can have one address (Clang
+    // gives them an array of 0 elements, clang/lib/CodeGen/CodeGenTypes.cpp:624).
     ليكن التمثيل: متغير نص = تهجئة_ل_جسر(ل, م, الكيان_ر.النوع, 4);
-    إذا ((الطول(التمثيل) مثل طبيعي) == 0) { التمثيل := «u8»; };
+    إذا ((الطول(التمثيل) مثل طبيعي) == 0) { التمثيل := «unit»; };
     ليكن الرمز_ر: نص = رمز_كيان_جسر(م, الكيان);
     ليكن الرابط: نص = صل_نصين(&علامة_ضعف_جسر(م, الكيان), &الرمز_ر);
     ليكن الكلمة: نص = كلمة_ل_جسر(م);

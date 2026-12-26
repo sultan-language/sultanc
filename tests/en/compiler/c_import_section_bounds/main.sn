@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// تحسين: -O2
+// Twin: tests/ar/compiler/c_import_section_bounds/main.sn (no pair directive: the interpreter
+// has no section table to name).
+// The two ends of an empty table of the linker are equal, and a loop over it runs no time, in C
+// and in the program's own start.
+import "bounds.c";
+
+def main(): int {
+    if (bounds_equal() != 1) { return 1; };
+    if (constructors() != 0) { return 2; };
+    return 42;
+}

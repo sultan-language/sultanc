@@ -612,7 +612,7 @@ process entry as `<unknown>`.
   the return address and `rbp`; on AArch64 `sp`, `x30` and `x29`. From there std unwinds with the call-frame
   information of `.debug_frame` (DWARF 5, section 6.4), or of `.eh_frame` in the LLVM backend's executables, read
   from `/proc/self/exe`, and names each return address
-  minus one with the functions of `.debug_info` and the line table of `.debug_line`. An address inside an inlined
+  minus one with the functions of `.debug_info` and the line table of `.debug_line` (DWARF versions 2 to 5). An address inside an inlined
   call (`DW_TAG_inlined_subroutine`) shows one frame per inlined function, the innermost first, each placed at the
   call of the next one in, so a backtrace of an optimized program shows the same functions as one built with `-O0`.
 - **The interpreter** answers `صف_إطار_المفسر` (MSIR fact `interpreter_frame`) from its own frames, one fact at a

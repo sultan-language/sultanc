@@ -19,6 +19,20 @@
     }
 }
 
+// A bound of the constructor table, of the type an external object of no size
+// has (lowering/module.sn), or the program's own declaration of that type;
+// null when the program declares the symbol as something else. The two bounds
+// are one address in a program without constructors, and LLVM takes two
+// globals for different addresses unless the type of one is empty
+// (llvm/lib/IR/ConstantFold.cpp:959-979).
+عرف حد_منشئات_سي_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم, الاسم: &متغير متجه ط8): مرجع_قيمة_إل_إل_في_إم {
+    ليكن النوع: مرجع_نوع_إل_إل_في_إم = LLVMArrayType2(LLVMInt8TypeInContext((*الحالة).السياق), 0);
+    ليكن المعلن: مرجع_قيمة_إل_إل_في_إم = LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير (*الاسم)[0]);
+    إذا (المعلن == الفارغ) { أرجع LLVMAddGlobal((*الحالة).الوحدة, النوع, &متغير (*الاسم)[0]); };
+    إذا (LLVMGlobalGetValueType(المعلن) != النوع) { أرجع الفارغ; };
+    أرجع المعلن;
+}
+
 // `void sultanc.init_array(int argc, char **argv, char **envp)`: the
 // program's constructors in order (glibc csu/elf-init-2.33.c
 // __libc_csu_init). A glibc before 2.34 runs those it is given; a later one
@@ -30,9 +44,7 @@
     ليكن اسم_البداية: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«__init_array_start»);
     ليكن اسم_النهاية: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«__init_array_end»);
     إذا (LLVMGetNamedFunction((*الحالة).الوحدة, &متغير اسم[0]) != الفارغ
-        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم[0]) != الفارغ
-        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم_البداية[0]) != الفارغ
-        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم_النهاية[0]) != الفارغ) {
+        || LLVMGetNamedGlobal((*الحالة).الوحدة, &متغير اسم[0]) != الفارغ) {
         أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
     };
     ليكن المعاملات: متغير متجه مرجع_نوع_إل_إل_في_إم = [LLVMInt32TypeInContext(السياق), نوع_المؤشر, نوع_المؤشر];
@@ -40,8 +52,11 @@
         LLVMVoidTypeInContext(السياق), &متغير المعاملات[0], 3, 0
     );
     ليكن الدالة: مرجع_قيمة_إل_إل_في_إم = LLVMAddFunction((*الحالة).الوحدة, &متغير اسم[0], التوقيع);
-    ليكن البداية: مرجع_قيمة_إل_إل_في_إم = LLVMAddGlobal((*الحالة).الوحدة, نوع_المؤشر, &متغير اسم_البداية[0]);
-    ليكن النهاية: مرجع_قيمة_إل_إل_في_إم = LLVMAddGlobal((*الحالة).الوحدة, نوع_المؤشر, &متغير اسم_النهاية[0]);
+    ليكن البداية: مرجع_قيمة_إل_إل_في_إم = حد_منشئات_سي_إل_إل_في_إم(الحالة, &متغير اسم_البداية);
+    ليكن النهاية: مرجع_قيمة_إل_إل_في_إم = حد_منشئات_سي_إل_إل_في_إم(الحالة, &متغير اسم_النهاية);
+    إذا (البداية == الفارغ || النهاية == الفارغ) {
+        أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة());
+    };
     // Named only by the assembly of `_start`: external so that no pass drops
     // it, hidden so that it enters no dynamic symbol table.
     ليكن الظهور_المخفي: تعداد_إل_إل_في_إم = 1;
