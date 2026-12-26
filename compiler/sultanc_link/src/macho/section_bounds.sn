@@ -1,8 +1,8 @@
 // `section$start$SEG$SECT`, `section$end$SEG$SECT`, `segment$start$SEG` and
 // `segment$end$SEG`: the bounds of a section or a segment of the image, defined
-// when an input refers to them and none defines them (Zig 0.15.1,
+// when an input refers to them and none defines them (Zig 0.17.0,
 // src/link/MachO/InternalObject.zig:162 resolveBoundarySymbols). A section no
-// input has is created empty (src/link/MachO.zig:1692). A relocatable output
+// input has is created empty (src/link/MachO.zig:1583). A relocatable output
 // leaves the symbols undefined for the final link.
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_link.context;
@@ -137,7 +137,7 @@
 }
 
 // A use of a section's bound keeps the sections it bounds when the program is
-// not optimized, where Zig 0.15.1 discards nothing (src/link/MachO.zig:188).
+// not optimized, where Zig 0.17.0 discards nothing (src/link/MachO.zig:182).
 عام عرف أضف_أقسام_الحدود_إلى_وصول_ماتشو(السياق: &متغير سياق_ربط): فراغ {
     طابق (*السياق).الخطة.سياسة_التجريد مع
     | سياسة_تجريد_ربط.جرد_غير_المستخدم_مع_أقسام_الحدود -> { }

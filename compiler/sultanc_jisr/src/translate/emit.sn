@@ -937,8 +937,8 @@
     إذا (ن.الصنف == 1) { التهجئة := «unit»; };
     إذا ((الطول(التهجئة) مثل طبيعي) == 0 && ن.الصنف == 7) {
         // Only a pointer to it has a value, and that is an address word, so
-        // the program loses nothing (Zig 0.15.1's src/translate_c.zig:4808
-        // translates it without a message).
+        // the program loses nothing (Zig 0.17.1 translates it without a
+        // message: lib/compiler/translate-c/Translator.zig:1237).
         علق_تخطيا_بتحذير_جسر(م, ك, (*الكيان).الاسم, (*الكيان).الملف, (*الكيان).السطر, (*الكيان).العمود,
             سبب_تشخيص.سبب_سي_مخطى_نوع_دالة(), نص_نوع_سي_جسر(م, (*الكيان).النوع), خطأ);
         أرجع;

@@ -1029,7 +1029,7 @@ import std.fs.read_file;
 
 // The relocation model of LLVM's code: position-independent in a shared
 // library, and in a program linked with glibc or Android's C library, as Zig
-// requires it (src/target.zig, requiresPIC, 0.15.1). Its code reads the C
+// requires it (0.17.0, src/target.zig:75 requiresPic). Its code reads the C
 // library's variables through the GOT; read in place, each would be copied
 // into the program under the one name the program uses, and the library sets
 // `environ` as `__environ`.

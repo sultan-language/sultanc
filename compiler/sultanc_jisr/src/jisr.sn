@@ -188,8 +188,8 @@
 
 // The text of the preprocessed file الملف with الدليل searched for what it
 // includes: a module-definition file of the C library's package that is
-// written with the preprocessor's commands (Zig 0.15.1,
-// src/libs/mingw.zig:297-352). None when it cannot be read.
+// written with the preprocessor's commands (Zig 0.17.0,
+// src/libs/mingw.zig:300-319). None when it cannot be read.
 عام عرف نص_ملف_معالج_جسر(الملف: &نص, الدليل: &نص, الهدف: &واصف_هدف): اختياري متجه ط8 {
     ليكن النموذج: نموذج_سي_جسر = نموذج_سي_من_هدف_جسر(الهدف);
     ليكن الجذر: نص = دليل_مسار_جسر(الملف);

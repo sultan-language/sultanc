@@ -393,7 +393,7 @@
 // constructors and destructors that objects carry in .ctors and .dtors, whose
 // starts are __CTOR_LIST__ and __DTOR_LIST__ (llvmorg-20.1.2,
 // lld/COFF/Writer.cpp:2315 insertCtorDtorSymbols), and another name of the
-// image's start (Zig 0.15.1, src/link/Lld.zig coffLink). It is the first
+// image's start (Zig 0.17.0, src/link/Lld.zig:649 coffLink). It is the first
 // input, so its .ctors comes before the others' (final_image.sn).
 عام عرف كائن_مكتبة_مينجو(الآلة: طبيعي): متجه ط8 {
     ليكن الأقسام: متجه نص = [«.ctors», «/4», «.dtors», «/13», «.drectve»];
