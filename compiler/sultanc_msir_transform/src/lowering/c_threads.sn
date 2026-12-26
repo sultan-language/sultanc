@@ -155,7 +155,8 @@
 // its address, and may do so on any thread the C library started. std's own
 // such functions, the stack-overflow handler (which allocates nothing) and
 // the start of a thread of the C library (std.thread turned the lock on), do
-// not count, nor do the C entries of compiled C code.
+// not count, nor do the C entries of compiled C code and the program's `main`
+// (c_main.sn), which the main thread runs.
 عام عرف ينادى_من_سي_مسير(
     البرنامج: &برنامج_مسير, التصحيح: &بيانات_تصحيح_مسير, الأصول: &سجل_أصول_مصدر, المصادر: &خريطة_مصادر
 ): منطقي {
@@ -171,7 +172,9 @@
             && !دالة_اختيارية_هي((*البرنامج).دالة_معالج_فيض_المكدس, ف)) {
             ليكن من_سي: منطقي = ف < (الطول((*البرنامج).دوال_اتفاقية_المنصة) مثل طبيعي)
                 && (*البرنامج).دوال_اتفاقية_المنصة[ف];
-            إذا (!من_سي) { أرجع صواب; };
+            ليكن رئيسية: منطقي = ف < (الطول((*البرنامج).أسماء_ربط_الدوال) مثل طبيعي)
+                && بايتات_متساوية_لخيوط_سي(&(*البرنامج).أسماء_ربط_الدوال[ف], &بايتات_من_نص(«main»));
+            إذا (!من_سي && !رئيسية) { أرجع صواب; };
         };
         ف := ف + 1;
     }

@@ -1355,7 +1355,10 @@
     // For the analysis: the modules whose function bodies are lowered and
     // analysed (all when empty, sultanc_interface/src/msir/template_legality.sn وحدة_مختارة_للملكية);
     // the others' functions stay declared, so calls to them lower.
-    الوحدات_المختارة: &متجه منطقي
+    الوحدات_المختارة: &متجه منطقي,
+    // Whether the C library's own start file starts the program (an object
+    // another linker makes a program of): the start of its package is left out.
+    يبدأ_بملف_سي: منطقي
 ): نتيجة_خفض_مسير {
     ليكن البرنامج: متغير برنامج_مسير = برنامج_مسير_جديد();
     // Lowering asks for the ownership class of a Type at every store,
@@ -1626,8 +1629,10 @@
                     أرجع نتيجة_خفض_مسير.مرفوض(خطأ_خفض_مسير.دالة_دلالية_مفقودة(رمز_البدء));
                 }
                 | اختياري.لا_شيء -> { };
+                ليكن بناة_البدء: متغير متجه باني_سي_مسير = [];
+                لكل الباني في &بناة_سي { إذا (!(*الباني).للعملية || !يبدأ_بملف_سي) { ألحق(بناة_البدء, *الباني); }; }
                 إذا (!غلف_بدء_بلا_ناتج_مسير(&متغير البرنامج, الأنواع)
-                    || !غلف_بدء_ببناة_سي_مسير(&متغير البرنامج, &بناة_سي)) {
+                    || !غلف_بدء_ببناة_سي_مسير(&متغير البرنامج, &بناة_البدء)) {
                     أرجع نتيجة_خفض_مسير.مرفوض(خطأ_خفض_مسير.دالة_دلالية_مفقودة(رمز_البدء));
                 };
             }
@@ -2182,7 +2187,8 @@
 // Public Frontend -> MSIR handoff. Driver passes the canonical whole-unit semantic result
 // without unpacking owner-specific contexts. MSIR consumes the semantic facts internally.
 عام عرف اخفض_واجهة_وحدة_إلى_مسير(
-    الواجهة: متغير نتيجة_واجهة_وحدة
+    الواجهة: متغير نتيجة_واجهة_وحدة,
+    يبدأ_بملف_سي: منطقي
 ): نتيجة_خفض_واجهة_مسير {
     // Lowering takes a copy of the Memory facts, for the borrow events it
     // records: a program that cannot be lowered is analyzed with them again.
@@ -2223,7 +2229,8 @@
         &متغير القوالب,
         خطأ,
         &متغير بلا_نقول,
-        &كل_الوحدات
+        &كل_الوحدات,
+        يبدأ_بملف_سي
     ) مع
     | نتيجة_خفض_مسير.ناجح(البرنامج, التصحيح, الأصول) -> {
         // Verification (including the loader-exposed module-initializer
@@ -2812,7 +2819,8 @@
         &متغير القوالب,
         صواب,
         &متغير النقول,
-        الوحدات_المختارة
+        الوحدات_المختارة,
+        خطأ
     ) مع
     | نتيجة_خفض_مسير.ناجح(البرنامج, _, _) -> {
         ليكن المسير: برنامج_مسير = البرنامج;

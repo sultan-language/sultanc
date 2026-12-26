@@ -74,11 +74,10 @@
     // provider: backends call these definitions for the compiler's storage
     // services instead of an external malloc/realloc/free.
     مزودات_تخصيص_الذاكرة: اختياري مزودات_تخصيص_ذاكرة_مسير,
-    // Loader-visible only for standalone objects: runs before main and before
-    // the executable startup globals are populated. The verifier permits only
-    // compiler-owned vector construction and stores into local empty headers.
-    // Executable initialization instead calls the same generated routine at
-    // language entry, after the process start has initialized its ABI data.
+    // What the loader, or the C library's start, runs of an object or a
+    // shared library (sultanc_msir_transform/src/lowering/library_start.sn).
+    // An executable's entry calls the same generated routine instead
+    // (دالة_تهيئة_الدخول).
     دالة_تهيئة_الوحدة: اختياري معرف_دالة_مسير,
     // The same routine in a program with an entry, whose first instruction
     // calls it: what else the entry calls before its own body

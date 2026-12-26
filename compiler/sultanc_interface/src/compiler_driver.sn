@@ -43,6 +43,7 @@
 استورد sultanc_msir_transform.lowering.runtime_checks;
 استورد sultanc_msir_transform.lowering.c_process_exit;
 استورد sultanc_msir_transform.lowering.c_threads;
+استورد sultanc_msir_transform.lowering.c_main;
 استورد sultanc_msir_transform.lowering.library_start;
 استورد sultanc_msir_transform.utilities.break_critical_edges;
 استورد sultanc_msir_transform.lowering.pre_selection_intrinsic_lowering;
@@ -757,6 +758,23 @@ import std.fs.read_file;
     أرجع يستخدم_رابط_إلف_الداخلي(الهدف) || يستخدم_رابط_إلف_خارجي(الهدف);
 }
 
+// Whether الطلب makes an object that defines C's `main` for the program's
+// entry (sultanc_msir_transform/src/lowering/c_main.sn): the linker that
+// makes a program of it adds the system's start file. On macOS the backends
+// define `_main` themselves, and bare metal has no such file.
+عرف يعرف_رئيسية_سي_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف): منطقي {
+    طابق *الطلب مع
+    | طلب_تجميع_مترجم.كائن(_, _, الصيغة) -> {
+        إذا (الصيغة == نص_مخرج_كائن_مترجم.مسير()) { أرجع خطأ; };
+    }
+    | طلب_تجميع_مترجم.ربط(_, _, نوع_خرج_ربط_مترجم.كائن_مترابط, _, _, _, _) -> { }
+    | _ -> { أرجع خطأ; };
+    إذا ((*الهدف).صيغة_الكائن == صيغة_كائن_هدف.كوف()) {
+        أرجع (*الهدف).المنصة.المنصة == هوية_منصة.ويندوز();
+    };
+    أرجع طابق بدء_مكتبة_سي_للهدف(الهدف) مع | اختياري.موجود(_) -> صواب | اختياري.لا_شيء -> خطأ;
+}
+
 // Whether the program الطلب builds is linked with the C library on a target
 // whose processes SultanC starts and ends itself (sultanc_msir_transform/src/lowering/c_process_exit.sn).
 // macOS programs return to the loader and exit through libSystem anyway, and
@@ -764,28 +782,32 @@ import std.fs.read_file;
 عرف ينتهي_بمكتبة_سي_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف, المصادر: &خريطة_مصادر): منطقي {
     طابق *الطلب مع
     | طلب_تجميع_مترجم.ربط(_, _, نوع_المخرج, _, _, _, _) -> {
-        إذا (!مخرج_تنفيذي_لربط(نوع_المخرج)) { أرجع خطأ; };
+        إذا (!مخرج_تنفيذي_لربط(نوع_المخرج) && !يعرف_رئيسية_سي_لطلب(الطلب, الهدف)) { أرجع خطأ; };
     }
+    | طلب_تجميع_مترجم.كائن(_, _, _) -> { }
     | _ -> { أرجع خطأ; };
     أرجع يربط_بمكتبة_سي_لطلب(الطلب, الهدف, المصادر);
 }
 
 // Whether what الطلب links, a program or a shared library, is linked with
-// the C library on such a target.
+// the C library on such a target. An object is: the program it becomes a part
+// of starts through that library.
 عرف يربط_بمكتبة_سي_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف, المصادر: &خريطة_مصادر): منطقي {
     إذا (!هدف_يسمي_مكتبة_سي(الهدف)) { أرجع خطأ; };
     طابق *الطلب مع
     | طلب_تجميع_مترجم.ربط(_, _, _, مدخلات_الربط, أدلة_المكتبات, _, _) -> {
-        أرجع يربط_مكتبة_سي(المصادر, &مدخلات_الربط, &أدلة_المكتبات, الهدف);
+        أرجع يعرف_رئيسية_سي_لطلب(الطلب, الهدف) || يربط_مكتبة_سي(المصادر, &مدخلات_الربط, &أدلة_المكتبات, الهدف);
     }
+    | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع يعرف_رئيسية_سي_لطلب(الطلب, الهدف); }
     | _ -> { أرجع خطأ; };
 }
 
 // Compiler-required module roots of a compile request. A self-started process
 // needs the std process-exit provider (see the runtime ABI owner,
 // compiler/sultanc_runtime/src/primitives/primitive_runtime_abi.sn): every executable for such a
-// target, and every native object for it, because the native encoder places
-// the process start in the object of a program with an entry. The provider
+// target, and every native object for it: the native encoder places the
+// process start in the object of a program with an entry where that entry is
+// not C's `main` (يعرف_رئيسية_سي_لطلب). The provider
 // module joins the same module graph so programs need not import it. When the
 // environment has no trusted std root nothing is added and the backend fails
 // closed on the missing provider instead of inventing one.
@@ -1604,7 +1626,7 @@ import std.fs.read_file;
     // The locals SULTANC-UNUSED-ASSIGNMENT may name, before lowering takes
     // the Frontend's result.
     ليكن محليات_الإسناد: متجه منطقي = استنسخ(&الواجهة.محليات_الإسناد);
-    طابق اخفض_واجهة_وحدة_إلى_مسير(الواجهة) مع
+    طابق اخفض_واجهة_وحدة_إلى_مسير(الواجهة, يعرف_رئيسية_سي_لطلب(&الطلب, &الهدف_المحدد)) مع
     | نتيجة_خفض_واجهة_مسير.مرفوض(التشخيصات) -> {
         أرجع اختم_سياق_التجميع(
             السياق, نتيجة_تجميع_مترجم.فشل_مسير(التشخيصات)
@@ -1795,6 +1817,11 @@ import std.fs.read_file;
     إذا (يربط_بمكتبة_سي_لطلب(&الطلب, &الهدف_المحدد, &مصادر_وقت_الترجمة)) {
         شغل_الخيوط_بمكتبة_سي_مسير(
             &متغير مسير_وقت_الترجمة, &تصحيح_وقت_الترجمة, &أصول_وقت_الترجمة, &مصادر_وقت_الترجمة
+        );
+    };
+    إذا (يعرف_رئيسية_سي_لطلب(&الطلب, &الهدف_المحدد)) {
+        ليكن _معرفة: منطقي = عرف_رئيسية_سي_مسير(
+            &متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة, &تصحيح_وقت_الترجمة, &أصول_وقت_الترجمة, &مصادر_وقت_الترجمة
         );
     };
     طابق الطلب مع
