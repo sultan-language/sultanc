@@ -72,6 +72,9 @@
 #   cross        the targets the root's compiler cross-builds that no host
 #                tests (plan.py, CROSS_CHECKS), one job each, when a
 #                cross-built host runs
+#   targets      the programs of tests/*/target, built by the root's compiler
+#                through LLVM for every target they name and run where an
+#                emulator can (nightly and full)
 #   tests        in each host's job two branches, compiled (the tests built as
 #                executables and run, the runner's suites, iSpeak) and interp
 #                (the run and differential tests under `sultanc run`), each
@@ -168,6 +171,7 @@ jobs:
       llvm: ${{ steps.plan.outputs.llvm }}
       llvm_seed: ${{ steps.plan.outputs.llvm_seed }}
       llvm_cross: ${{ steps.plan.outputs.llvm_cross }}
+      llvm_targets: ${{ steps.plan.outputs.llvm_targets }}
       pipelines: ${{ steps.plan.outputs.pipelines }}
       pipeline_ids: ${{ steps.plan.outputs.pipeline_ids }}
       expected: ${{ steps.plan.outputs.expected }}
@@ -364,6 +368,40 @@ jobs:
         run: |
           chmod +x build/sultanc
           sh .github/ci/linux.sh cross "$TARGET"
+
+  targets:
+    # The programs of tests/{en,ar}/target on every target their headers name
+    # (linux.sh targets), with the llvm root's compiler.
+    name: LLVM targets
+    needs: [plan, llvm]
+    if: needs.plan.outputs.llvm_targets == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - name: LLVM SDK
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/llvm-sdk-22.1.8
+          key: llvm-sdk-linux-x86_64-${{ hashFiles('.github/ci/llvm.lock') }}
+          fail-on-cache-miss: true
+      - name: The llvm root's compiler
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sultanc-llvm-root
+          path: build
+      - name: Linker and emulators
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lld qemu-user qemu-system-arm
+      - name: Programs of every target
+        timeout-minutes: 75
+        run: |
+          chmod +x build/sultanc
+          sh .github/ci/linux.sh targets
 
   native-linux-x86_64:
     name: Native linux-x86_64
@@ -620,7 +658,7 @@ jobs:
   summary:
     name: Summary
     if: always()
-    needs: [plan, lint, docs, native, llvm, cross, native-linux-x86_64, native-linux-arm64, native-macos-arm64,
+    needs: [plan, lint, docs, native, llvm, cross, targets, native-linux-x86_64, native-linux-arm64, native-macos-arm64,
             native-macos-x86_64, native-windows-x86_64, native-windows-arm64, llvm-linux-x86_64,
             llvm-linux-arm64, llvm-macos-arm64, llvm-macos-x86_64, llvm-windows-x86_64, llvm-windows-arm64]
     runs-on: ubuntu-24.04

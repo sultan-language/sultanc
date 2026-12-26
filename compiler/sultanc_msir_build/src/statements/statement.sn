@@ -988,7 +988,7 @@
     // failing payload test continues with the next arm of the same tag, then
     // with the final irrefutable arm (or a trap). Grouping keeps the source
     // semantics: an arm whose root tag differs from the value's tag can never
-    // match. A payload-free constructor arm ends its tag's chain, so a later
+    // match. A constructor arm that reads no payload ends its tag's chain, so a later
     // arm of the same tag (unreachable) keeps the sequential strategy.
     // Previously any payload pattern disabled the switch, so matches over
     // payload-carrying enums compared tags one by one (O(n) dispatch).
@@ -1036,7 +1036,7 @@
                     حقائق_تحقق_الأنماط[فهرس_التحقق].التحقق.غير_قابل_للدحض;
                 طابق نمط_عند(سجل_الأنماط, الجذر) مع
                 | اختياري.موجود(نمط_دلالي.منشئ(_, _, الحمولات)) -> {
-                    ليكن بلا_حمولة: منطقي = (الطول(الحمولات) مثل طبيعي) == 0;
+                    ليكن بلا_حمولة: منطقي = (الطول(مواضع_مفحوصة_نمط(سجل_الأنماط, &الحمولات)) مثل طبيعي) == 0;
                     طابق هوية_منشئ_نمط_محلولة_عند(&حقائق_تحقق_الأنماط[فهرس_التحقق].التحقق, الجذر) مع
                     | اختياري.لا_شيء -> { مرشح_توجيه_وسم := خطأ; }
                     | اختياري.موجود(الهوية) -> {

@@ -10,7 +10,7 @@
 استورد sultanc_codegen_native.inline_assembly_registers;
 
 // شروط AArch64 الحقيقية الناتجة من NZCV. هذه هوية ISA وليست محمول المقارنة المشترك.
-@@اشتق(نسخ، استنساخ)
+@@اشتق(نسخ، استنساخ، تساوي)
 عام تعداد شرط_ذراع_أربعة_وستون {
     تكافؤ,
     لاتكافؤ,
@@ -22,6 +22,53 @@
     أدنى_أو_يساوي_طبيعي,
     أعلى_طبيعي,
     أعلى_أو_يساوي_طبيعي,
+    // MI and PL: the sign bit, or less and not less of a float compare.
+    سالب,
+    غير_سالب,
+}
+
+// The register operations with a shifted right operand: ADD, SUB, AND, ORR,
+// EOR, and BIC, ORN, EON, which complement the right operand first.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد عملية_سجل_ذراع {
+    جمع,
+    طرح,
+    و_بتي,
+    أو_بتي,
+    أو_حصري,
+    و_نفي,
+    أو_نفي,
+    أو_حصري_نفي,
+}
+
+// The shift of an operand: LSL, LSR, ASR, ROR (logical operations only).
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد إزاحة_معامل_ذراع {
+    يسرى,
+    يمنى_منطقية,
+    يمنى_حسابية,
+    تدوير,
+}
+
+// The extension of an operand: UXTB, UXTH, UXTW, SXTB, SXTH, SXTW.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد توسيع_معامل_ذراع {
+    صفري_8,
+    صفري_16,
+    صفري_32,
+    بإشارة_8,
+    بإشارة_16,
+    بإشارة_32,
+}
+
+// What a conditional select does to its false operand: CSEL, CSINC (+1),
+// CSINV (complement), CSNEG (negation).
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد نوع_اختيار_ذراع {
+    كما_هو,
+    زيادة,
+    نفي,
+    سالب,
 }
 
 // أشكال المعاملات هنا خاصة بـ AArch64 وقابلة للتوسعة لاحقا للإزاحة/التمديد وفئات الفوري المشفرة.
@@ -44,7 +91,7 @@
 }
 
 // العملية الحسابية المنتقاة تحمل عقد MSIR كاملا كي لا يعتمد encoder على التفاف الآلة.
-@@اشتق(نسخ، استنساخ)
+@@اشتق(نسخ، استنساخ، تساوي)
 عام تعداد عملية_حساب_ذراع_أربعة_وستون {
     جمع,
     طرح,
@@ -63,6 +110,9 @@
     طرح_ملتف,
     ضرب_ملتف,
     إزاحة_يسرى_ملتفة,
+    // A right shift whose amount is below the width (proven_division.sn).
+    إزاحة_يمنى_منطقية_ملتفة,
+    إزاحة_يمنى_حسابية_ملتفة,
 }
 
 @@اشتق(نسخ، استنساخ)
@@ -105,17 +155,7 @@
     عائم_إلى_عائم,
 }
 
-@@اشتق(استنساخ)
-عام تعداد مقارنة_عشرية_ذراع_أربعة_وستون {
-    يساوي,
-    لا_يساوي,
-    أصغر,
-    أصغر_أو_يساوي,
-    أكبر,
-    أكبر_أو_يساوي,
-}
-
-@@اشتق(نسخ، استنساخ)
+@@اشتق(نسخ، استنساخ، تساوي)
 عام تعداد عملية_تحويل_ذراع_أربعة_وستون {
     توسيع_بإشارة,
     توسيع_صفري,
@@ -216,7 +256,9 @@
     الهدف: هدف_نداء_مخفض_ذراع,
     الحجج: متجه حامل_سجل_ذراع,
     النواتج: متجه حامل_سجل_ذراع,
-    المنطقة: طبيعي
+    المنطقة: طبيعي,
+    // Whether the last instruction of the function, and a jump then.
+    ذيلي: منطقي
 }
 
 عام عرف انسخ_هدف_نداء_مخفض_ذراع(الهدف: &هدف_نداء_مخفض_ذراع): هدف_نداء_مخفض_ذراع {
@@ -243,8 +285,7 @@
 
 @@اشتق(استنساخ)
 عام بنية ناتج_عودة_ذراع_أربعة_وستون_منتقى {
-    القيمة: قيمة_واجهة_ذراع_أربعة_وستون_منتقاة,
-    عنوان_ناتج_غير_مباشر: اختياري معرف_سجل_افتراضي
+    القيمة: قيمة_واجهة_ذراع_أربعة_وستون_منتقاة
 }
 
 @@اشتق(استنساخ)
@@ -253,6 +294,13 @@
     الهوية: طبيعي,
     الحجم: طبيعي,
     المحاذاة: طبيعي
+}
+
+// Where a pair is: a base register, or a slot of the frame, plus bytes.
+@@اشتق(نسخ، استنساخ)
+عام تعداد عنوان_زوج_ذراع {
+    سجل بنوع (معرف_سجل_افتراضي, طبيعي),
+    خانة بنوع (طبيعي, طبيعي)
 }
 
 @@اشتق(استنساخ)
@@ -306,7 +354,14 @@
     مادي_فوري_ذراع بنوع (معرف_سجل_افتراضي, عدد),
     مادي_فوري_ذراع_طبيعي بنوع (معرف_سجل_افتراضي, طبيعي),
     عنوان_دالة_ذراع بنوع (معرف_سجل_افتراضي, معرف_دالة_منتقاة),
-    عنوان_عام_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير, منطقي),
+    // The global, whether it is imported, and its alignment.
+    عنوان_عام_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير, منطقي, طبيعي),
+    // The page of a global of the program (ADRP), and a load or a store of
+    // one, 2, 4 or 8 bytes at its page and :lo12: offset, zero when the store
+    // names no register.
+    صفحة_عام_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
+    تحميل_ذراع_عام بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_عام_مسير, طبيعي, منطقي),
+    تخزين_ذراع_عام بنوع (اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_عام_مسير, طبيعي),
     // The address of a thread-local global in this thread (local-exec on
     // ELF: TPIDR_EL0 plus the global's link-time offset).
     عنوان_عام_محلي_خيط_ذراع بنوع (معرف_سجل_افتراضي, معرف_عام_مسير),
@@ -323,11 +378,11 @@
     // (selected_simplification.sn, from sultanc_middle/src/msir/intrinsics.sn).
     حساب_صحيح_بمخرج_ذراع بنوع (حساب_صحيح_ذراع_أربعة_وستون, معرف_كتلة_منتقاة),
     // The wrapping add or subtract, or the bitwise AND, ORR or EOR, of a
-    // register and an immediate (the constant's 64-bit pattern: 0..4095 for
-    // add and subtract, a logical immediate for the others), then the
-    // operand type's canonical extension: (operation, destination, left,
-    // immediate, integer). Only the native allocation path's simplification
-    // makes it.
+    // register and an immediate (the constant's pattern: imm12 or imm12
+    // shifted left by 12 for add and subtract, a logical immediate for the
+    // others), or a shift by a constant below the width, at the integer's
+    // width: (operation, destination, left, immediate, integer). Only the
+    // native allocation path's simplification makes it.
     حساب_صحيح_فوري_ذراع بنوع (عملية_حساب_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, وصف_عدد_ذراع_أربعة_وستون),
     // حساب_صحيح_بمخرج_ذراع of a checked add or subtract with an immediate
     // 0..4095 (ADDS or SUBS #imm): (operation, destination, left, immediate,
@@ -335,21 +390,20 @@
     // constant the other operation's positive immediate.
     حساب_صحيح_فوري_بمخرج_ذراع بنوع (عملية_حساب_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, وصف_عدد_ذراع_أربعة_وستون, معرف_كتلة_منتقاة),
     // A branch to the edge when the register is zero (CBZ, false) or not
-    // (CBNZ, true). Only the native allocation path's simplification makes it.
-    فرع_صفري_ذراع بنوع (معرف_سجل_افتراضي, منطقي, متطلبات_نقل_حافة_منتقاة),
+    // (CBNZ, true), at a width (W below 64 bits). Only the native allocation
+    // path's simplification makes it.
+    فرع_صفري_ذراع بنوع (معرف_سجل_افتراضي, منطقي, متطلبات_نقل_حافة_منتقاة, طبيعي),
     // A branch to the edge when bit N of the register is 0 (false) or 1
-    // (true): TBZ or TBNZ to a block laid out within reach before it, TST and
-    // B.EQ or B.NE otherwise. Only the native allocation path's simplification
+    // (true): TBZ or TBNZ, or TST and B.EQ or B.NE to a block out of its
+    // reach (±32 KiB). Only the native allocation path's simplification
     // makes it.
     فرع_بت_ذراع بنوع (معرف_سجل_افتراضي, طبيعي, منطقي, متطلبات_نقل_حافة_منتقاة),
     حساب_عشري_ذراع بنوع (حساب_عشري_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    // Division or remainder by a constant with UMULH/SMULH
-    // (sultanc_codegen_ssa/src/selection/division_by_constant.sn): (destination, dividend,
-    // divisor as 64-bit pattern, bits, signed, remainder).
-    قسمة_على_ثابت_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي, منطقي, منطقي),
+    // UDIV or SDIV of operands the branches before it prove safe
+    // (aarch64.md:4302): (destination, dividend, divisor, signed, bits).
+    قسمة_بلا_حارس_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, منطقي, طبيعي),
     // FMADD: (destination, a, b, c, bits) for a * b + c rounded once.
     ضرب_جمع_مدمج_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    مقارنة_عشرية_إلى_منطق_ذراع بنوع (مقارنة_عشرية_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     تحويل_صحيح_ذراع بنوع تحويل_صحيح_ذراع_أربعة_وستون,
     // (operation, destination, source, source bits, destination bits)
     تحويل_عائم_ذراع بنوع (تحويل_عائم_ذراع_أربعة_وستون, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
@@ -364,18 +418,13 @@
     جمع_فوري_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     طرح_سجل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
     طرح_فوري_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
-    مقارنة_سجل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي),
-    مقارنة_فوري_ذراع بنوع (معرف_سجل_افتراضي, طبيعي),
+    // CMP at a width: W registers at 32 bits and below (the operands of a
+    // narrower compare are extended first), X at 64. The immediate is the
+    // constant's pattern at the width; its negation may be the encoded one
+    // (CMN).
+    مقارنة_سجل_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    مقارنة_فوري_ذراع بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي),
     ثبت_شرط_ذراع بنوع (معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون),
-    // MSIR select (destination, condition, true, false): CMP of the
-    // condition with 0 and CSEL NE, as LLVM's AArch64 lowers a select to
-    // CSELXr.
-    اختيار_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
-    // The same on the flags already set (destination, true, false,
-    // condition): CSEL alone, as LLVM's AArch64 CSEL reads the NZCV of the
-    // compare whose CSET it folds. Only the selected-code simplification
-    // makes it.
-    اختيار_بشرط_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون),
     فخ_ذراع,
     // (operation, destination, address, operand, bits, ordering): the old
     // value. The ordering picks the A/R bits of the LSE form, or the
@@ -403,8 +452,9 @@
     // The address of a C-callable entry that runs the closure whose
     // environment is its argument (an inline trampoline).
     مدخل_سي_ذراع بنوع معرف_سجل_افتراضي,
-    // (selector, targets for tags الأدنى..الأدنى+len-1, default, الأدنى)
-    فرع_جدولي_ذراع بنوع (معرف_سجل_افتراضي, متجه معرف_كتلة_منتقاة, معرف_كتلة_منتقاة, طبيعي),
+    // (selector, targets for tags الأدنى..الأدنى+len-1, default, الأدنى, bits:
+    // 32, or 64 with الأدنى 0)
+    فرع_جدولي_ذراع بنوع (معرف_سجل_افتراضي, متجه معرف_كتلة_منتقاة, معرف_كتلة_منتقاة, طبيعي, طبيعي),
     فرع_ذراع بنوع معرف_كتلة_منتقاة,
     فرع_ذراع_مع_نقلات بنوع متطلبات_نقل_حافة_منتقاة,
     فرع_ذراع_شرطي بنوع (شرط_ذراع_أربعة_وستون, معرف_كتلة_منتقاة),
@@ -419,6 +469,10 @@
     نقل_بعرض_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     عودة_ذراع,
     عودة_ذراع_بقيمة بنوع ناتج_عودة_ذراع_أربعة_وستون_منتقى,
+    // The return of an aggregate in registers: the values fixed in them,
+    // each moved there right before (GCC 15.1 cfgexpand.cc:4041
+    // expand_value_return, expr.cc:2969 emit_group_load_1).
+    عودة_بحوامل_ذراع بنوع متجه حامل_سجل_ذراع,
     تحميل_ذراع_أساس_إزاحة بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_ذراع_أربعة_وستون, طبيعي, منطقي),
     تخزين_ذراع_أساس_إزاحة بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_ذراع_أربعة_وستون, طبيعي),
     // A load or store at a local slot (its MSIR identity) plus a byte offset,
@@ -429,13 +483,76 @@
     // from the zero register (STRXui $xzr: XZR/WZR as the data register).
     تحميل_ذراع_موضع بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي, طبيعي, منطقي),
     تخزين_ذراع_موضع بنوع (اختياري معرف_سجل_افتراضي, طبيعي, طبيعي, طبيعي),
+    // Two registers at adjacent places, the first at the address: LDP, LDPSW
+    // or STP (aarch64-ldpstp.md:21). (first, second, address, size of each,
+    // signed) and (first or none for zero, second, address, size).
+    // load_store_pairs.sn makes them.
+    تحميل_زوج_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, عنوان_زوج_ذراع, طبيعي, منطقي),
+    تخزين_زوج_ذراع بنوع (اختياري معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, عنوان_زوج_ذراع, طبيعي),
     // A load or store at a base plus an index register, the index scaled by
     // the access's size or not (LLVM's register-offset form, LDRXroX
     // [Xn, Xm, lsl #3] or LDRBBroX [Xn, Xm]): (register, base, index, size,
-    // signed, scaled) and (register or none for zero, base, index, size,
-    // scaled). Only the native allocation path's simplification makes these.
-    تحميل_ذراع_فهرس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, منطقي),
-    تخزين_ذراع_فهرس بنوع (اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي),
+    // signed, scaled, extension) and (register or none for zero, base, index,
+    // size, scaled, extension); with an extension the index is the 32-bit
+    // register it extends (aarch64.cc:10549 aarch64_classify_index). Only
+    // the native allocation path's simplification makes these.
+    تحميل_ذراع_فهرس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, منطقي, اختياري توسيع_معامل_ذراع),
+    تخزين_ذراع_فهرس بنوع (اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, اختياري توسيع_معامل_ذراع),
+    // A register operation whose right operand is shifted by a constant
+    // (GCC 15.1 aarch64.md:3010, 3658, 5140, 5404): (operation, destination,
+    // left or none for the zero register, right, shift, amount, bits).
+    حساب_مزاح_ذراع بنوع (عملية_سجل_ذراع, معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, إزاحة_معامل_ذراع, طبيعي, طبيعي),
+    // ADD, or SUB when true, of a register and an extended narrower one shifted
+    // left by 0..4 (aarch64.md:3032, 3052): (subtract, destination, left,
+    // right, extension, amount, bits).
+    حساب_موسع_ذراع بنوع (منطقي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, توسيع_معامل_ذراع, طبيعي, طبيعي),
+    // MADD, MSUB (true) or, with no addend, MNEG (aarch64.md:4137, 4159,
+    // 4183): (destination, a, b, addend, subtract, bits).
+    ضرب_جمع_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, منطقي, طبيعي),
+    // The 64-bit product of two 32-bit values, SMULL or UMULL, added to or
+    // subtracted from an addend with one (aarch64.md:4205, 4214, 4225):
+    // (destination, a, b, addend, subtract, signed).
+    ضرب_موسع_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, منطقي, منطقي),
+    // The high half of a 64-bit product, SMULH or UMULH (aarch64.md:4289):
+    // (destination, a, b, signed).
+    ضرب_عالي_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, منطقي),
+    // SBFM (signed) or UBFM (aarch64.md:6326, 6624, 6641): (destination,
+    // source, immr, imms, signed, bits).
+    حقل_بتات_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي, منطقي, طبيعي),
+    // EXTR, or ROR of a register by a constant when both sources are it
+    // (aarch64.md:6120, 6194): (destination, high, low, amount, bits).
+    استخراج_زوج_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
+    // SUBS, or NEGS with no left operand, both the result and the flags
+    // (aarch64.md:3570, 4046): (destination, left, right, bits).
+    طرح_بأعلام_ذراع بنوع (معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // CMP with a shifted right operand (aarch64.md:4362): (left or none for
+    // the zero register, right, shift, amount, bits).
+    مقارنة_مزاحة_ذراع بنوع (اختياري معرف_سجل_افتراضي, معرف_سجل_افتراضي, إزاحة_معامل_ذراع, طبيعي, طبيعي),
+    // CMP with an extended right operand shifted left by 0..4
+    // (aarch64.md:4373, 4383): (left, right, extension, amount, bits).
+    مقارنة_موسعة_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, توسيع_معامل_ذراع, طبيعي, طبيعي),
+    // CMN: the flags of a sum with 0 (aarch64.md:3000): (left, right, bits).
+    مقارنة_جمع_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // TST of two registers, the right one shifted (aarch64.md:5672, 5723):
+    // (left, right, shift, amount, bits).
+    اختبار_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, إزاحة_معامل_ذراع, طبيعي, طبيعي),
+    // TST with a logical immediate (aarch64.md:5672): (value, pattern, bits).
+    اختبار_فوري_ذراع بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي),
+    // CCMP: the compare when the condition holds, else the given NZCV
+    // (aarch64.md:733): (left, right, nzcv, condition, bits), and with an
+    // immediate 0..31, or -1..-31 as CCMN.
+    مقارنة_شرطية_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, شرط_ذراع_أربعة_وستون, طبيعي),
+    مقارنة_شرطية_فورية_ذراع بنوع (معرف_سجل_افتراضي, طبيعي, طبيعي, شرط_ذراع_أربعة_وستون, طبيعي),
+    // CSEL, CSINC, CSINV or CSNEG on the flags (aarch64.md:4544, 4791, 4803,
+    // 4826): (destination, true, false, condition, kind, bits); none is the
+    // zero register.
+    اختيار_مركب_ذراع بنوع (معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون, نوع_اختيار_ذراع, طبيعي),
+    // FCSEL on the flags (aarch64.md:4621): (destination, true, false,
+    // condition, bits).
+    اختيار_عائم_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, شرط_ذراع_أربعة_وستون, طبيعي),
+    // FCMP (quiet) or FCMPE, against +0.0 with no right operand
+    // (aarch64.md:4338, 4350): (left, right, quiet, bits).
+    مقارنة_عشرية_ذراع بنوع (معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, منطقي, طبيعي),
 }
 
 عام عرف شرط_ذراع_من_محمول(المحمول: محمول_مقارنة_منتقى): شرط_ذراع_أربعة_وستون {

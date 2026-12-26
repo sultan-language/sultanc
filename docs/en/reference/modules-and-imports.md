@@ -144,6 +144,12 @@ hides a passed-on name; two passed-on declarations of one name are ambiguous whe
 (`SULTANC-IMPORT-AMBIGUOUS`). A public import takes no alias, and it is not an unused import when the module itself
 does not use it. This is how a folder's root file offers what the files of the folder declare.
 
+### Which name a use finds
+
+A name is looked up among the module's own declarations, then among its imports, then among the functions the
+compiler provides (such as `length`, `append` and `release`). So a module may
+declare or import a function with one of those names, and its uses there mean that function.
+
 ### Modules that import each other
 
 The modules of one package may import each other, directly or through others: every declaration is registered before

@@ -4,7 +4,7 @@
 std's direct-kernel provider (library/std/src/sys/pal/unix/linux) serves
 FreeBSD where FreeBSD's system calls take the same arguments as Linux's.
 Its flag, option and errno values come from the selected kernel's tables:
-library/std/src/sys/pal/unix/linux/uapi.sn for Linux, and the file this
+library/std/src/sys/pal/unix/linux/uapi for Linux, and the file this
 script writes, library/std/src/sys/pal/unix/freebsd/uapi.sn, for FreeBSD.
 The FreeBSD file defines
 

@@ -112,13 +112,22 @@ import std.str.transform;
     أرجع صواب;
 }
 
+// The compiler's main module in a tree of any commit: compiler/ was one
+// package before it became a folder of packages.
+عرف مصدر_المترجم_في(الشجرة: &نص): نص {
+    ليكن الحزمة: نص = «compiler/sultanc/src/main.sn»;
+    ليكن المسار: نص = صل(&[استنسخ(الشجرة), «/», استنسخ(&الحزمة)]);
+    إذا (يوجد(&المسار)) { أرجع الحزمة; };
+    أرجع «compiler/main.sn»;
+}
+
 // A directory holding the compiler/ and the library/ of الالتزام (git archive)
 // or, when the commit pins packages, all of it, with the packages: its own
 // bootstrap.c fetches them, with the Supax that fetched this checkout's.
 عرف شجرة_الالتزام(الالتزام: &نص): اختياري نص {
     ليكن الشجرة: نص = صل(&[دليل_السلسلة(), «/tree-», جزء_من(الالتزام, 0, 12)]);
-    ليكن الرئيسي: نص = صل(&[استنسخ(&الشجرة), «/compiler/main.sn»]);
-    إذا (يوجد(&الرئيسي)) { أرجع اختياري.موجود(الشجرة); };
+    ليكن المكتبة: نص = صل(&[استنسخ(&الشجرة), «/library»]);
+    إذا (يوجد(&المكتبة)) { أرجع اختياري.موجود(الشجرة); };
     ليكن git: نص = «git»;
     ليكن و_وجود: متجه نص = [«cat-file», «-e», صل(&[استنسخ(الالتزام), «^{commit}»])];
     طابق خرج_أمر(&git, &و_وجود) مع
@@ -241,7 +250,7 @@ import std.str.transform;
             إذا (فارغ_النص(&السابق)) { أرجع أبلغ(«bootstrap/FROZEN: a step needs the stage0 line before it»); };
             قل(&صل(&[«the compiler of the line before builds the compiler of », استنسخ(&الأسطر[ف].الالتزام)]));
             ليكن الوسائط: متغير متجه نص = [
-                «compiler/main.sn», «-O2», صل(&[«--backend=», استنسخ(&الخلفية)]), صل(&[«--target=», استنسخ(&المضيف)]),
+                مصدر_المترجم_في(&الشجرة), «-O2», صل(&[«--backend=», استنسخ(&الخلفية)]), صل(&[«--target=», استنسخ(&المضيف)]),
                 «-o», استنسخ(&الناتج), استنسخ(&المكتبة)
             ];
             ليكن الرسم: نص = صل(&[استنسخ(&الشجرة), «/build/packages/package-graph.toml»]);

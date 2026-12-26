@@ -35,8 +35,12 @@
     مصدر_واحد,
     // MADD, MSUB, SMULH, UMULH (BaseMulAccum, MulHi).
     ثلاثة_مصادر,
+    // EXTR, ROR by a constant (BaseExtractImm).
+    استخراج,
     // CSEL, CSINC, CSINV, CSNEG (BaseCondSelect).
     اختيار_شرطي,
+    // CCMP, CCMN (BaseCondComparisonImm, BaseCondComparisonReg).
+    مقارنة_شرطية,
     // B and BL (BImm), B.cond (BranchCond), CBZ and CBNZ (BaseCmpBranch),
     // TBZ and TBNZ (BaseTestBranch), BR, BLR and RET (BaseBranchReg).
     فرع_مباشر,
@@ -62,6 +66,9 @@
     عائمة_ثنائية,
     عائمة_ثلاثية,
     عائمة_مقارنة,
+    // FCSEL (BaseFPCondSelect); FMOV of a constant (BaseFPMoveImmediate).
+    عائمة_اختيار,
+    عائمة_فورية,
     عائمة_وعامة,
     // MOVI, CNT, ADDV, BIT.
     متجهية,

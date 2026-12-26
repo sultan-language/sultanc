@@ -1,0 +1,108 @@
+// اختبار: تفاضلي
+// أهداف: x86_64-linux,aarch64-linux-gnu,arm64-darwin
+// خروج: 0
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/narrow_values.sn
+alias add = بدائي_جمع_ملتف;
+alias mul = بدائي_ضرب_ملتف;
+
+// A comparison of a value widened with its sign is not one of the narrow value.
+@@inline(never)
+def below_as_unsigned(a: i8): bool { return (a as u32) < 128; }
+
+// The low byte of an arithmetic shift, widened with zeros.
+@@inline(never)
+def shifted_byte(a: i8, by: i8): u32 { return ((a >>> 2) as u8) as u32 + (((a >>> by) as u8) as u32); }
+
+// The shift is made only where the guard allows its amount.
+@@inline(never)
+def guarded_shift(x: u64, by: u64, times: i32): u64 {
+    let total: mutable u64 = 0;
+    let i: mutable i32 = 0;
+    while (i < times) {
+        if (by < 64) { total := add(total, x >> by); };
+        i := i + 1;
+    }
+    return total;
+}
+
+// The low bits of a word: the shift left may leave the loop, its guard not.
+def low_bits(bits: u64): u64 { if (bits >= 64) { return 0xFFFFFFFFFFFFFFFF; }; return ((1 as u64) << bits) - 1; }
+
+@@inline(never)
+def masked(x: u64, bits: u64, times: i32): u64 {
+    let total: mutable u64 = 0;
+    let i: mutable i32 = 0;
+    while (i < times) { total := add(total, x & low_bits(bits)); i := i + 1; }
+    return total;
+}
+
+// One extension of a narrow argument serves its readers in every block, also
+// where a later copy of it is gone.
+@@inline(never)
+def widened_twice(a: u8, b: i16, limit: i32): i64 {
+    if ((a as i32) > limit) { return (a as i64) * 3 + (b as i64); };
+    if ((b as i32) < (a as i32)) { return (b as i64) - (a as i64); };
+    return ((a as u32) ^ 255) as i64;
+}
+
+// A 32-bit counter copied and then read with 64 bits.
+@@inline(never)
+def copied_counter(start: i32, count: i32): i64 {
+    let last: mutable i32 = start;
+    let total: mutable i64 = 0;
+    let i: mutable i32 = 0;
+    while (i < count) {
+        total := total + (last as i64);
+        last := add(last, i);
+        i := i + 1;
+    }
+    return total + (last as i64);
+}
+
+// An element picked by a narrow index.
+@@inline(never)
+def picked(values: &vector i32, at: u8): i32 { return (*values)[at & 3]; }
+
+@@inline(never)
+def signed_quotients(x: i64, sum: i64): i64 {
+    let r: mutable i64 = add(mul(sum, 33), add(x / 7, x % 7));
+    r := add(mul(r, 33), add(x / 10, x % 10));
+    r := add(mul(r, 33), add(x / -8, x % -8));
+    r := add(mul(r, 33), add(x / 16, x % 16));
+    return add(mul(r, 33), add(x / 1000, x % 1000));
+}
+
+@@inline(never)
+def unsigned_quotients(x: u64, sum: u64): u64 {
+    let r: mutable u64 = add(mul(sum, 33), add(x / 7, x % 7));
+    r := add(mul(r, 33), add(x / 10, x % 10));
+    r := add(mul(r, 33), add(x / 16, x % 16));
+    r := add(mul(r, 33), add(x / 1000, x % 1000));
+    return add(mul(r, 33), add(x / 9223372036854775809, x % 9223372036854775809));
+}
+
+def main(): i32 {
+    let negative: i32 = -4096;
+    if ((negative >>> 8) != -16) { return 1; };
+    let small: i8 = -128;
+    if ((small >>> 3) != -16) { return 2; };
+    if (below_as_unsigned(-1) || !below_as_unsigned(5) || !below_as_unsigned(127)) { return 3; };
+    if (shifted_byte(-4, 1) != 509 || shifted_byte(100, 3) != 37) { return 4; };
+    if (guarded_shift(1024, 70, 3) != 0 || guarded_shift(1024, 4, 3) != 192) { return 5; };
+    if (widened_twice(200, -5, 100) != 595 || widened_twice(25, 7, 100) != -18 || widened_twice(25, 300, 100) != 230) { return 6; };
+    if (copied_counter(-3, 5) != 2) { return 7; };
+    let values: vector i32 = [11, 22, 33, 44];
+    if (picked(&values, 254) != 33 || picked(&values, 3) != 44) { return 8; };
+    let numbers: vector i64 = [0, 1, -1, 6, 7, 8, -8, -9, 15, 16, 17, -100, 99, 100, 1000003, 2147483647, -2147483648, 9223372036854775807, -9223372036854775807];
+    let signed_sum: mutable i64 = 0;
+    let unsigned_sum: mutable u64 = 0;
+    for v in &numbers {
+        signed_sum := signed_quotients(*v, signed_sum);
+        unsigned_sum := unsigned_quotients((*v) as u64, unsigned_sum);
+    }
+    if (signed_sum != 8986997847916876535) { return 9; };
+    if (unsigned_sum != 16677261668709058047) { return 10; };
+    if (masked(70000, 64, 3) != 210000 || masked(70000, 8, 3) != 336) { return 11; };
+    return 0;
+}

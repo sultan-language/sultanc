@@ -55,6 +55,15 @@
     حد_نداء: منطقي,
     قابل_للانسكاب: منطقي,
     نقل_مفضل: اختياري قيد_ربط_تخصيص,
+    // The other operand of a commutative instruction with a two-address
+    // form: it too may share the result's register, as the operands swap
+    // (GCC 15.1 ira.cc:1940 ira_get_dup_out_num, the "%" constraint).
+    نقل_بديل: اختياري قيد_ربط_تخصيص,
+    // The instruction needs no move when the result has another register
+    // than the two: sharing one only helps, and counts an eighth of a move
+    // (GCC 15.1 ira-conflicts.cc:419 process_reg_shuffles, :243
+    // get_freq_for_shuffle_copy).
+    مشاركة_بلا_نقل: منطقي,
     سجلات_مفضلة: متجه تفضيل_سجل_تخصيص
 }
 

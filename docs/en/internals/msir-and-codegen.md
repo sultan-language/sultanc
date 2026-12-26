@@ -538,18 +538,21 @@ its own block, with the bindings placed as views; its false edge goes to the nex
 
 Each consumer handles the multiway branch its own way.
 
-- Native x86-64 and ARM64 share one jump-table policy
-  (`compiler/sultanc_codegen_ssa/src/selection/selection_contract.sn`), taken from LLVM's switch lowering: at least
-  4 cases, `cases * 100 >= range * 10`, an unsigned 32-bit selector, edges without block arguments,
-  and a table indexed by `selector - lowest case` with an unsigned bounds check. Each architecture
-  only encodes the plan; ARM64 compares through W17 when the last index exceeds the 12-bit CMP
-  immediate. A switch the policy rejects keeps ordered comparisons, so dispatch is O(1) only for
-  accepted switches. Tags need not be dense from zero. Before selection, an edge of a switch whose
-  tags make a table (`وسوم_تصنع_جدول_قفز`) that carries block arguments gets a block of its own,
-  which only branches to the old target with those arguments
-  (`break_critical_edges.sn`, `اقسم_حواف_فروع_الجداول_مسير`), as LLVM splits a switch's critical
-  edges for their PHI copies. An arm the optimizer folds into the join, whose edge then passes
-  the arm's values, no longer leaves the whole switch to comparisons.
+- Native x86-64 and ARM64 lower it before selection
+  (`compiler/sultanc_msir_transform/src/lowering/switch_lowering.sn`). Above -O0 a match
+  whose arms only pick constants is a computation: a line `a * x + b`, or a load from a table of the
+  values (`sultanc_codegen_ssa/src/selection/switch_conversion.sn`). Else the values are grouped into
+  clusters: a **bit test** (at most three targets, values
+  within a 64-bit word), a **jump table** (dense enough: at most eight times as many entries as
+  values), or a single value or range. The clusters are reached by a balanced tree of comparisons,
+  so a sparse match takes a logarithmic number of them. What is left as a multiway branch is a table:
+  `compiler/sultanc_codegen_ssa/src/selection/selection_contract.sn` plans it, indexed by
+  `selector - lowest tag` with an unsigned bounds check, signed or unsigned, of 32 or 64 bits, and
+  each architecture only encodes the plan. An edge of a table that carries block arguments gets a
+  block of its own, which only branches to the old target with those arguments
+  (`break_critical_edges.sn`, `اقسم_حواف_فروع_الجداول_مسير`), because a table entry is a plain jump.
+  A chain of tests of one value against constants, and an or-pattern, become one multiway branch
+  first. The tests are `tests/*/language/optimization/match_shapes.sn`.
 - LLVM receives an LLVM `switch` and applies its own target lowering.
 - The interpreter's assembler gives a switch whose tags are dense (the same density rule) a table
   indexed by the tag, and compares any other switch's cases in order
@@ -667,12 +670,18 @@ The plans follow LLVM's `UnsignedDivisionByConstantInfo` and `SignedDivisionByCo
   a sign-bit add;
 - powers of two use shifts and masks.
 
-Every width is computed on the 64-bit register after zero- or sign-extending the operand, because
-the 64-bit quotient of the extended value is the N-bit quotient. A remainder is `x - q * d`. A zero
-divisor, and -1 or 1 for signed values, keep the trapping divide, since MIN / -1 must still trap.
-LLVM receives the constant and does the same itself at O2. The tests are
-`tests/*/language/numeric/division_by_constant_*.sn`: every u8 and i8 divisor over every dividend,
-u16 and i16 divisors over every dividend, and 32- and 64-bit edges plus pseudo-random dividends.
+A value of 32 bits or fewer is multiplied at 32 or 64 bits after zero- or sign-extending the
+operand, a 64-bit one takes the high half of the product. A remainder is `x - q * d`. Where the
+ranges of the operands prove that the divisor is not zero, and that MIN / -1 cannot happen, a division
+by a value that is not constant leaves out its guard (`selection/proven_division.sn`). A zero
+divisor, and -1 for signed values, keep the trapping divide. LLVM receives the constant and does the same itself at O2. The
+tests are `tests/*/language/numeric/division_by_constant_*.sn`: every u8 and i8 divisor over every
+dividend, u16 and i16 divisors over every dividend, and 32- and 64-bit edges plus pseudo-random
+dividends.
+
+A multiply by a constant is a chain of shifts and shifted additions where that costs less than the
+multiply (`selection/multiplication_by_constant.sn`): LEA and SHL on x86-64, the shifted-register ADD
+and SUB on ARM64.
 
 ### Checked arithmetic with an overflow exit
 
@@ -1048,9 +1057,9 @@ the functions the split or the promotion changed:
   conversions and compares (LLVM's jump-threading-threshold) goes straight to the block the branch
   would take: the instructions are copied to the end of the entering block, and the block's values
   read in the part the target dominates become new parameters of the target, as loop rotation adds
-  them (LLVM's JumpThreading, with SSAUpdater). A target that dominates the block (a loop header) and
-  a value of the block read where the new entry would reach it without passing the block keep the
-  edge.
+  them (LLVM's JumpThreading, with SSAUpdater). A block that is a loop header, a target that dominates
+  the block and a value of the block read where the new entry would reach it without passing the
+  block keep the edge.
 
 In `match pop(v) with | option.some(x) -> ... | option.none -> ...` the optional's slot, its tag
 test and the switch on it are gone: each entry goes to its arm with the payload as a value. The
@@ -1123,9 +1132,37 @@ The encoder then lays branches out (`شفّر_فرع_مخطط_ذراع`): a jump
 out, a conditional branch whose true edge is the next block branches on the inverse condition to
 the false edge, every branch goes straight to the final target of a chain of blocks that only jump,
 and a move of a register onto itself encodes nothing. A bit test is one TBZ or TBNZ to a block
-already laid out within its 32 KiB reach, else TST and B.EQ or B.NE (B.cond reaches 1 MiB, like
-every other branch the encoder makes). The object check `تحقق_أنماط_التحسين` looks for `cmp #0` then
-B.cond, CBZ/CBNZ and the bit test.
+within its 32 KiB reach, else TST and B.EQ or B.NE (B.cond reaches 1 MiB, like every other branch
+the encoder makes). The object check `تحقق_أنماط_التحسين` looks for `cmp #0` then B.cond, CBZ/CBNZ and
+the bit test.
+
+### Combining selected instructions
+
+Above -O0 each of the two native targets then merges an instruction into its one reader in the same block
+where the machine has one instruction for both (`instruction_combining.sn` in `x86_64/` and
+`arm64/`). The merge happens only when nothing between the two changes what is read, and no flag that
+is still needed is lost.
+
+- On x86-64: a load becomes the memory operand of an integer or float operation or a compare; a
+  load, an operation and a store to the same address become one operation on memory; additions,
+  shifts and constants become the address of a LEA, a load or a store; a compare with zero reads the
+  flags of the operation before it, and a compare of the two values just compared reads the flags that
+  still stand; a bit picked by a register is BT, and one constant bit BTS, BTR or BTC; two opposite
+  shifts are ROL or ROR.
+- On ARM64: a shift or an extension becomes part of the operand that reads it (`add x0, x0, w1, sxtw
+  #2`); a multiply and an addition or subtraction are MADD, MSUB, SMADDL or UMADDL; shifts and masks are
+  UBFX, SBFX, UBFIZ or EXTR; a second compare of a condition is CCMP; a select of a value plus one, its
+  complement or its negation is CSINC, CSINV or CSNEG; an operation compared with zero is ADDS, SUBS
+  or TST.
+
+`arm64/load_store_pairs.sn` joins loads and stores of neighboring addresses into LDP and STP. An
+instruction with the same operands as an earlier one (a compare, an extension, the page of a global)
+is not repeated in its block. Above -O0 a small structure on the stack that is only read and written field by
+field, or copied as a whole, lives in registers (`slot_scalar_replacement.sn` in
+`compiler/sultanc_codegen_ssa/src/selection/`), and a float constant with no instruction of its own is loaded from the read-only data, where each
+value is once (`emit/constant_pool.sn`, `native_output.sn`).
+
+The tests are `tests/*/language/optimization/narrow_values.sn`, besides those of each form's own section.
 
 ### Tail duplication of jump-table blocks
 
@@ -1421,7 +1458,8 @@ On x86-64, three more forms follow LLVM's:
 
 - a store of a register every definition of which materializes one constant takes it as MOV r/m,
   imm (LLVM's `MOV8mi` to `MOV64mi32`; 8 bytes only for a sign-extended 32-bit immediate,
-  `خزن_ثوابت_فورية_إكس`), and so does the selector's own constant store;
+  `خزن_ثوابت_فورية_إكس`), and so does the selector's own constant store; above -O0 this runs again
+  once slots and copies are gone;
 - a zero extension from N bits of a value already zero-extended from at most N bits (a narrow load,
   another zero extension, or a copy of either, earlier in the block) is a copy, as LLVM folds
   `zext (load iK)` into one MOVZX (`أزل_توسيعات_صفرية_مكررة_إكس`), and a zero extension leaves the
@@ -1457,12 +1495,14 @@ its register free elsewhere.
 Before the scan, copies are coalesced (`ادمج_مجالات_النقلات`, `register_allocator.sn`), as LLVM's
 RegisterCoalescer does: the source and destination of a register move, a two-address operation's
 left operand and its result, and an edge move's argument and block parameter become one value
-when their segments meet only at that move. Ties go first, then the other copies, heaviest first
-by the loop depth of their position. A value that is fixed to a register, already spilled, or part
+when their segments meet only at instructions where one ends in an operand and the other starts
+with the result that may take that operand's register. Ties go first, then the edge moves, then the
+other copies, each kind heaviest first by the loop depth of its position. A value that is fixed to a register, already spilled, or part
 of a constraint conflict is never merged. A group whose tie could not be joined is frozen. The
 group is allocated as one value with the union of the members' segments, call crossings and
 clobbers. Each member then takes the group's register, or is spilled with it. Its debug
-information keeps its own segments, so every value still has one location for its whole life.
+information keeps its own segments, so every value still has one location for its whole life. The
+test is `tests/*/language/optimization/shared_registers.sn`.
 A division by a constant is a copy of its source into its destination as well: the sequence reads
 the source before it writes the destination, its last instruction (on x86-64, a 64-bit signed
 division reads the source directly instead of through a scratch copy). In collatz, joining the
@@ -1503,21 +1543,19 @@ the destination on AArch64, so they take no hint. Which block follows which is M
 last (block placement, above); within it, fall-through, inverted conditional
 branches and jump threading belong to each encoder: `شفّر_فرع_مخطط_ذراع` on AArch64 and
 `شفّر_فرع_مخطط_إكس` on x86-64, so a conditional branch whose edges carry no moves is never
-followed by a jump to the block laid out next. Coalesced edge moves make more edges move-free.
+followed by a jump to the block laid out next. Coalesced edge moves make more edges move-free. On
+x86-64 a branch takes its 2-byte form where its target is within 127 bytes
+(`x86_64/branch_relaxation.sn`: every branch starts short, and those out of reach grow until none
+does).
 
-Both encoders then align code as LLVM does (`compiler/sultanc_codegen_ssa/src/emit/code_alignment.sn`): a
-function starts at the target's preferred function alignment, and a block of a natural loop whose
-layout predecessor does not branch to it, or enters the loop from outside, starts at the preferred
-loop alignment after no-op padding (LLVM's `alignMachineBlocks`). Without block frequencies an edge
-that enters a loop is rated cold relative to it and an edge inside a loop is not, which is LLVM's
-static estimate in the common case; so a block a slow path laid out after the loop jumps back to,
-entered on every iteration by falling through, takes no padding. The values are LLVM's: x86-64
-16 and 16 with no limit, padded with its multi-byte NOPs (`X86AsmBackend::writeNopData`, at most
-10 bytes each); ARM64 Linux functions 16 and loops 32 with at most 16 bytes of padding (its
-Neoverse N1-class values), padded with NOP words, the function then starting at 32 and `.text`
-aligned to it; ARM64 macOS and Windows align neither, as LLVM's Apple and generic cores. With the
-loop headers aligned, collatz runs within 6% at every code address (the same code ran between 0.12
-and 0.21 seconds before, by where its loop header fell).
+Both encoders then align code (`compiler/sultanc_codegen_ssa/src/emit/code_alignment.sn`): a function starts
+at the target's function alignment, and the first block of a loop starts at its loop alignment
+after no-op padding when it is entered by falling through less often than by its branches. There are
+no block frequencies, so an edge that enters a loop counts as the rare one and an edge inside it as
+the frequent one. On x86-64 functions start at 16 and loops at 16 when that takes at most 10 bytes
+of padding, else at 8, with multi-byte NOPs; ARM64 Linux functions start at 16 and loops at 32 with
+at most 15 bytes of padding, and the function that has such a loop starts at 32; ARM64 macOS and
+Windows align neither.
 
 A bounds check loads the whole vector to take its length. When that load has no other use and the
 length call follows it, the native selectors read the length through the place
@@ -1530,25 +1568,23 @@ the stack first.
 
 The x86-64 allocation problem has two register classes
 (`compiler/sultanc_codegen_native/src/x86_64/allocation_constraints.sn`): the general registers and the
-float class, XMM8-XMM15 (physical registers 24..31; XMMn is 16 + n). `صنف_سجلات_عائمة_دالة_إكس`
-puts a virtual register in the float class when a 64-bit float operation names it (arithmetic, a
-compare's operands, a conversion's float side), or a register move or an edge move joins it to one
+float class, XMM0-XMM13 (physical registers 16..29; XMMn is 16 + n). `صنف_سجلات_عائمة_دالة_إكس`
+puts a virtual register in the float class when a 32- or 64-bit float operation or a float register
+of the ABI names it (arithmetic, a compare's operands, a conversion's float side, a parameter, a
+call's argument or result, the returned value), or a register move or an edge move joins it to one
 that is in the class, and every instruction that names it can take an XMM register. Besides those
-operations these are register and edge moves, constants (XORPS for +0.0, the bits through R11 and
-MOVQ otherwise), 8-byte loads and stores (MOVSD), spills, and a scalar 8-byte float ABI value: a
-parameter, a call's argument or result, the returned value. Any other use (an integer operation, an
+operations these are register and edge moves, constants (XORPS for +0.0, a load from the constant
+pool otherwise), 4- and 8-byte loads and stores, and spills. Any other use (an integer operation, an
 address, a bitcast's integer side) keeps the value in the general registers, and a move between the
-classes is one MOVQ, as LLVM's x86 lowering keeps each value in one register class and copies
-between classes where an instruction needs the other. 32-bit floats stay in the general registers:
-their upper bits in an XMM register are not kept canonical.
+classes is one MOVQ or MOVD. The upper bits of a 32-bit float carry nothing.
 
-XMM0-XMM7 stay out of allocation. They are the float argument and result registers of System V
-and the first four of Microsoft x64, and the encoder's scratch: an operation stages operands from
-general registers in XMM0/XMM1, the float primitives use XMM2..XMM5, and copies use XMM0/XMM1. So
-no value in the class is overwritten by a call's argument moves or by a sequence's scratch. Every
-call clobbers the whole class: System V preserves no XMM register, and SultanC's internal
-convention may change XMM6-XMM15 on Windows as well (a `@@c_abi` function there saves them). A
-float live across a call is therefore spilled around it, as LLVM does on System V.
+XMM14 and XMM15 are the encoder's scratch, for an operand left in a general register. The sequences
+that use XMM0..XMM5 themselves (16-byte copies, minimum, maximum, copysign) clobber them. Every call
+clobbers the whole class: System V preserves no XMM register, and SultanC's internal convention may
+change XMM6-XMM15 on Windows as well (a `@@c_abi` function there that calls a SultanC function saves
+them, with aligned 16-byte moves). A float live across a call is therefore spilled around it. Only in a
+`@@c_abi` function of Windows does a call of another C function keep RSI, RDI and XMM6-XMM15, as the C
+convention there says (`نداء_سي_يحفظ_إكس`): such a function saves only the ones it writes itself.
 
 The encoder takes either class wherever the class may appear (`ألحق_نقل_سجل_إكس`, the loads and
 stores, `ألحق_حساب_عشري_إكس`): with the destination in an XMM register, ADDSD/SUBSD/MULSD/DIVSD
@@ -1559,22 +1595,17 @@ general one, which every such position also takes. DWARF numbers XMM0-XMM15 17..
 #### ARM64
 
 The ARM64 allocation problem has the same two classes
-(`compiler/sultanc_codegen_native/src/arm64/allocation_constraints.sn`): the float class is V18-V31
-(physical registers 50..63; Vn is 32 + n, and a value in one is a 64-bit float in its D view).
-AAPCS64 and Apple's arm64 ABI pass float arguments and results in V0..V7 and preserve only the low
-halves of V8..V15; the encoder stages float operations in D0..D2 and copies memory through V16/V17.
-V18..V31 are temporaries no call preserves, so every call clobbers the class, and a float live
-across a call is spilled around it, as on x86-64. `صنف_سجلات_عائمة_دالة_ذراع` marks the registers
+(`compiler/sultanc_codegen_native/src/arm64/allocation_constraints.sn`): the float class is V0-V7 and
+V18-V28 (physical registers 32..39 and 50..60; Vn is 32 + n, a value being a 32-bit float in its S
+view or a 64-bit one in its D view). AAPCS64 and Apple's arm64 ABI pass float arguments and results in
+V0..V7 and preserve only the low halves of V8..V15, which no function uses; the encoder copies memory
+through V16/V17 and stages float operations in V29..V31. Every call clobbers the class, and a float
+live across a call is spilled around it, as on x86-64. `صنف_سجلات_عائمة_دالة_ذراع` marks the registers
 the way x86-64 does, through the inference both targets share (`صنف_سجلات_عائمة_تخصيص`,
-`compiler/sultanc_codegen_ssa/src/register_allocation/allocation_contract.sn`): a 64-bit float operation (arithmetic, FMADD, a
-compare's operands, a conversion's float side) prefers the class, register and edge moves join
-registers, and a register any of whose instructions cannot take a V register stays general. Those
-instructions are the float operations, register moves, constants (MOVI for +0.0, otherwise the
-bits through X16 and FMOV), and 8-byte loads and stores (LDR/STR D, scaled, unscaled, through a
-scratch register, or with a register offset). A float at an ABI boundary (a parameter, a call's
-argument or result, the returned value) stays in a general register there, because the ARM64 call
-sequences stage those through general registers and memory; one FMOV moves it between the classes
-(`FMOV Dd, Xn`, `FMOV Xd, Dn`, and `FMOV Dd, Dn` within the class), as LLVM copies an f64. DWARF
+`compiler/sultanc_codegen_ssa/src/register_allocation/allocation_contract.sn`): a float operation
+(arithmetic, FMADD, a compare's operands, a conversion's float side) and a float register of the ABI
+prefer the class, register and edge moves join registers, and a register any of whose instructions
+cannot take a V register stays general. One FMOV moves a value between the classes. DWARF
 numbers V0-V31 64..95.
 
 ## Target boundary

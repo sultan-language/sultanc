@@ -4,10 +4,10 @@
 
 // Allocation counters (Nahr item 10), as jemalloc's stats.allocated and
 // mimalloc's mi_stats: cumulative calls into the entry points below and the
-// payload bytes they asked for. They are process-wide, updated under the
-// allocator lock once threads exist; per-thread counts need thread-local
-// storage, which SultanC does not have yet. Reading them allocates nothing,
-// so a benchmark can take the difference around a request.
+// payload bytes they asked for. The process's counts are these, updated
+// under the allocator lock by threads without a cache, the main cache's own
+// and those of the threads that ended (thread_cache.sn). Reading them
+// allocates nothing, so a benchmark can take the difference around a request.
 عام ليكن عدد_تخصيصات_المخصص: متغير ط64 = 0;
 عام ليكن عدد_تحريرات_المخصص: متغير ط64 = 0;
 عام ليكن عدد_إعادات_تخصيص_المخصص: متغير ط64 = 0;
@@ -30,10 +30,10 @@
 // Process-wide: the main thread's and those of every thread that ended; a
 // running std thread's counts join them when it ends (عدد_تخصيصات_الخيط
 // reads the calling thread's own).
-عام عرف عدد_تخصيصات_النظام(): ط64 { خطر { أرجع عدد_تخصيصات_المخصص + تخصيصات_خيوط_منتهية; } }
-عام عرف عدد_تحريرات_النظام(): ط64 { خطر { أرجع عدد_تحريرات_المخصص + تحريرات_خيوط_منتهية; } }
-عام عرف عدد_إعادات_تخصيص_النظام(): ط64 { خطر { أرجع عدد_إعادات_تخصيص_المخصص + إعادات_خيوط_منتهية; } }
-عام عرف بايتات_مطلوبة_النظام(): ط64 { خطر { أرجع بايتات_مطلوبة_المخصص + بايتات_خيوط_منتهية; } }
+عام عرف عدد_تخصيصات_النظام(): ط64 { خطر { أرجع عدد_تخصيصات_المخصص + تخصيصات_خيوط_منتهية + عداد_المخبأ_الرئيسي(0); } }
+عام عرف عدد_تحريرات_النظام(): ط64 { خطر { أرجع عدد_تحريرات_المخصص + تحريرات_خيوط_منتهية + عداد_المخبأ_الرئيسي(8); } }
+عام عرف عدد_إعادات_تخصيص_النظام(): ط64 { خطر { أرجع عدد_إعادات_تخصيص_المخصص + إعادات_خيوط_منتهية + عداد_المخبأ_الرئيسي(16); } }
+عام عرف بايتات_مطلوبة_النظام(): ط64 { خطر { أرجع بايتات_مطلوبة_المخصص + بايتات_خيوط_منتهية + عداد_المخبأ_الرئيسي(24); } }
 
 عام مرادف allocation_count = عدد_تخصيصات_النظام;
 عام مرادف free_count = عدد_تحريرات_النظام;
@@ -56,7 +56,7 @@
 // Blocks in the main thread's cache are live to the heap but not in use
 // (a std thread's cache is handed back at join): they are left out.
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
-عام عرف بايتات_حية_مخصص_النظام(): ط64 { خطر { أرجع بايتات_كتل_حية_المخصص - بايتات_مخبأ_رئيسي; } }
+عام عرف بايتات_حية_مخصص_النظام(): ط64 { خطر { أرجع بايتات_كتل_حية_المخصص - بايتات_مخبأ_رئيسي(); } }
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
 عام عرف بايتات_حرة_مخصص_النظام(): ط64 { خطر { أرجع بايتات_كتل_حرة_المخصص; } }
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))

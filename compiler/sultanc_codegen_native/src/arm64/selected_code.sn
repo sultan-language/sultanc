@@ -13,7 +13,10 @@
     // The local slots whose every address the simplification folded into
     // memory operands (اطو_عناوين_الكتل_ذراع): the frame reserves them all
     // the same.
-    المواضع_المطوية: متجه حجز_إطار_ذراع_أربعة_وستون
+    المواضع_المطوية: متجه حجز_إطار_ذراع_أربعة_وستون,
+    // The width in bits of each MSIR value's register, by its number: its
+    // integer type's, 0 for any other value.
+    عروض_السجلات: متجه طبيعي
 }
 
 عام بنية شفرة_ذراع_أربعة_وستون_منتقاة {

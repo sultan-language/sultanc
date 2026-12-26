@@ -19,6 +19,7 @@
 استورد sultanc_msir_transform.utilities.simplify_control_flow_graph;
 استورد sultanc_msir_transform.interprocedural.static_closure_environments;
 استورد sultanc_msir_transform.instruction_combining.instruction_combining;
+استورد sultanc_msir_transform.instruction_combining.match_and_simplify;
 استورد sultanc_msir_transform.scalar.correlated_value_propagation;
 استورد sultanc_msir_transform.scalar.if_conversion;
 استورد sultanc_middle.msir.debug_information_metadata;
@@ -183,6 +184,12 @@
     // slices of the split slots.
     ليكن المرقاة_ثانية: متجه منطقي = رقّ_محليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &للترقية);
     ضع_أنواع_قيم_مسير(البرنامج);
+    // Constants folded and operations simplified
+    // (sultanc_msir_transform/src/instruction_combining/match_and_simplify.sn,
+    // GCC's match.pd): a literal's conversion, a sum with zero, a chain of
+    // additions, a compare of a widened value.
+    ليكن المبسطة_عملياتها: متجه منطقي = بسط_عمليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة, خطأ);
+    ضع_أنواع_قيم_مسير(البرنامج);
     // What the promotion made values: repeated expressions, the compares a
     // switch-case edge decides, and the entries a block's constants decide
     // (sultanc_msir_transform/src/scalar/block_threading.sn, LLVM's EarlyCSE,
@@ -190,10 +197,15 @@
     ليكن للتمرير: متغير متجه منطقي = [];
     ج := 0;
     طالما (ج < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
-        ألحق(للتمرير, (ج < (الطول(المجزأة) مثل طبيعي) && المجزأة[ج]) || (ج < (الطول(المرقاة_ثانية) مثل طبيعي) && المرقاة_ثانية[ج]));
+        ألحق(للتمرير, المبسطة_عملياتها[ج] || (ج < (الطول(المجزأة) مثل طبيعي) && المجزأة[ج]) || (ج < (الطول(المرقاة_ثانية) مثل طبيعي) && المرقاة_ثانية[ج]));
         ج := ج + 1;
     }
     ليكن الممررة: متجه منطقي = مرر_بعد_التجزئة_برنامج_مسير(البرنامج, التصحيح, &للتمرير);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // Equal constants are one value to the numbering that follows (GCC 15.1
+    // tree-ssa-sccvn.cc:4341 vn_nary_op_eq compares operands with
+    // expressions_equal_p).
+    ليكن الموحدة_للترقيم: متجه منطقي = وحد_ثوابت_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // Values computed again, and loads of memory already known: an earlier
     // load of it or the value stored there, until something that may write
@@ -231,7 +243,7 @@
     ليكن بالحساب: متغير متجه منطقي = [];
     ليكن ح: متغير طبيعي = 0;
     طالما (ح < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
-        ألحق(بالحساب, (ح < (الطول(المخففة) مثل طبيعي) && المخففة[ح]) || (ح < (الطول(المثبتة) مثل طبيعي) && المثبتة[ح])
+        ألحق(بالحساب, المبسطة_عملياتها[ح] || (ح < (الطول(المخففة) مثل طبيعي) && المخففة[ح]) || (ح < (الطول(المثبتة) مثل طبيعي) && المثبتة[ح])
             || (ح < (الطول(فهارس_مثبتة) مثل طبيعي) && فهارس_مثبتة[ح]));
         ح := ح + 1;
     }
@@ -273,11 +285,21 @@
     // FoldTwoEntryPHINode): after the loop passes, which read branches.
     ليكن المحولة: متجه منطقي = حول_فروعا_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
+    // Again over what value numbering, the loop passes and if-conversion left.
+    ليكن المبسطة_ثانية: متجه منطقي = بسط_عمليات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة, صواب);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // What it left unread goes, and the branches it decided (GCC 15.1
+    // tree-ssa-forwprop.cc:4695, :4775; tree-ssa-dce.cc simple_dce_from_worklist).
+    ليكن _المنظفة_ثانية: متجه منطقي = بسط_تدفق_برنامج_مسير(البرنامج, التصحيح, &المبسطة_ثانية, &المبسطة_ثانية);
+    ضع_أنواع_قيم_مسير(البرنامج);
     ليكن الساكنة: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // Last, each scalar constant once and no constant nothing reads
     // (unique_constants.sn): what inlining copied and the deleted blocks left.
     ليكن الموحدة: متجه منطقي = وحد_ثوابت_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // What an edge passes twice is a constant twice.
+    ليكن المفردة_ثوابتها: متجه منطقي = أفرد_ثوابت_الحواف_برنامج_مسير(البرنامج, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // The order every consumer lays blocks out in: the exits (a failed
     // check's report, a panic) after the blocks that run
@@ -286,9 +308,10 @@
     ليكن المتغيرة: متغير متجه منطقي = [];
     ليكن د: متغير طبيعي = 0;
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
-        ألحق(المتغيرة, الموجهة[د] || المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
+        ألحق(المتغيرة, المبسطة_عملياتها[د] || المبسطة_ثانية[د] || الموجهة[د] || المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
             || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د] || المرتبة[د] || المرقمة[د]
-            || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د] || بلا_ذيلية[د] || بلا_تخصيص[د] || المحولة[د]);
+            || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د] || بلا_ذيلية[د] || بلا_تخصيص[د] || المحولة[د] || المفردة_ثوابتها[د]
+            || الموحدة_للترقيم[د]);
         د := د + 1;
     }
     أرجع المتغيرة;

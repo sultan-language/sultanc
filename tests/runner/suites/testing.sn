@@ -319,10 +319,10 @@ import std.str;
         [
             «PASS doubles», «FAIL assertion_fails: exit status 1», «An assertion failed»,
             // The assertion's place (@@track_caller), then the declaration.
-            «--> tests/runner/fixtures/testing/en/main.sn:19:5», «note: the test is declared at»,
+            «--> tests/runner/fixtures/testing/en/main.sn:18:5», «note: the test is declared at»,
             «FAIL panics: exit status 1», «something went wrong»,
             «FAIL returns_error: returned an error», «double(20) is 40, expected 41»,
-            «FAIL exits_seven: exit status 7», «main.sn:36:5», «PASS double_is_even»,
+            «FAIL exits_seven: exit status 7», «main.sn:35:5», «PASS double_is_even»,
             «test result: FAILED. passed: 2; failed: 4; filtered out: 0»
         ],
         «test result: ok. passed: 5; failed: 0; filtered out: 0»,
@@ -332,10 +332,10 @@ import std.str;
     اختبر_وضع_الاختبار_لغة(الملخص, «ar»,
         [
             «نجح يضاعف», «فشل تأكيد_فاشل: حالة الخروج 1», «فشل تأكيد.»,
-            «--> tests/runner/fixtures/testing/ar/main.sn:19:5», «ملاحظة: الاختبار مصرح به في»,
+            «--> tests/runner/fixtures/testing/ar/main.sn:18:5», «ملاحظة: الاختبار مصرح به في»,
             «فشل ينهار: حالة الخروج 1», «حدث خطأ ما»,
             «فشل يرجع_خطأ: أرجع خطأ», «ضاعف(20) هو 40، والمتوقع 41»,
-            «فشل يخرج_بسبعة: حالة الخروج 7», «main.sn:36:5», «نجح المضاعف_زوجي»,
+            «فشل يخرج_بسبعة: حالة الخروج 7», «main.sn:35:5», «نجح المضاعف_زوجي»,
             «نتيجة الاختبارات: فاشلة. نجح: 2؛ فشل: 4؛ استُبعد: 0»
         ],
         «نتيجة الاختبارات: ناجحة. نجح: 5؛ فشل: 0؛ استُبعد: 0»,

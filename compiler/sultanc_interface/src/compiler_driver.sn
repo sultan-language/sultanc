@@ -32,6 +32,7 @@
 استورد sultanc_middle.msir.module;
 استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.metadata;
+استورد sultanc_msir_transform.lowering.switch_lowering;
 استورد sultanc_msir_transform.scalar.expand_wide_integers;
 استورد sultanc_msir_transform.scalar.stack_coloring;
 استورد sultanc_middle.msir.debug_information_metadata;
@@ -1999,10 +2000,21 @@ import std.fs.read_file;
         // so they are not materialized on every iteration
         // (break_critical_edges.sn), as LLVM's PHI elimination splits it.
         ليكن _تجاهل_المقسومة: متجه منطقي = اقسم_حواف_خروج_الحلقات_مسير(&متغير الحمولة_الجاهزة.المسير);
-        // A switch a jump table serves: its edges with arguments get blocks
-        // of their own, so the table can take it (break_critical_edges.sn).
-        ليكن _تجاهل_الجداول: متجه منطقي =
-            اقسم_حواف_فروع_الجداول_مسير(&متغير الحمولة_الجاهزة.المسير, وسوم_تصنع_جدول_قفز);
+        // Bit tests, tables and compare trees (switch_lowering.sn); then the
+        // tables' edges with arguments get blocks of their own
+        // (break_critical_edges.sn).
+        إذا (الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون()
+            || الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.ذراع_أربعة_وستون()) {
+            ليكن مستوى_الفروع: مستوى_تحسين_مسير = مستوى_تحسين_مسير_من_طلب(مستوى_التحسين);
+            ليكن سياسة_الفروع: سياسة_فروع_متعددة = سياسة_فروع_متعددة_للهدف(
+                الهدف_المحدد.المعمارية.الهوية == هوية_معمارية.ذراع_أربعة_وستون(), !مستوى_مسير_بلا_تحسين(&مستوى_الفروع)
+            );
+            طابق اخفض_فروعا_متعددة_مسير(&متغير الحمولة_الجاهزة.المسير, &الحمولة_الجاهزة.الأنواع, &سياسة_الفروع) مع
+            | نتيجة.نجح(_) -> { }
+            | نتيجة.فشل(_) -> { أرجع اختم_سياق_التجميع(السياق, نتيجة_خطأ_سياق_تجميع()); };
+            ضع_أنواع_قيم_مسير(&متغير الحمولة_الجاهزة.المسير);
+            ليكن _تجاهل_الجداول: متجه منطقي = اقسم_حواف_فروع_الجداول_مسير(&متغير الحمولة_الجاهزة.المسير);
+        };
     };
 
     طابق الطلب مع

@@ -16,9 +16,8 @@
 // A switch a jump table serves gets the same for every edge that carries
 // arguments (اقسم_حواف_فروع_الجداول_مسير), as LLVM's instruction selection
 // splits a switch's critical edges for their PHI copies: a table entry is a
-// plain jump, so an arm the optimizer folded into the join (its edge now
-// passing the arm's values) would otherwise leave the whole switch to
-// comparisons, one per case.
+// plain jump, and an arm the optimizer folded into the join has an edge that
+// passes the arm's values.
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.basic_block;
 استورد sultanc_middle.msir.function;
@@ -152,13 +151,11 @@
     | اختياري.لا_شيء -> { أرجع نفسها; };
 }
 
-// Gives every edge with arguments of a multiway branch يقبل accepts (its
-// tags make a jump table: the selectors' policy, selection_contract.sn
-// وسوم_تصنع_جدول_قفز) a block of its own; the functions it changed, by
-// position.
+// Gives every edge with arguments of a multiway branch (a jump table's:
+// switch_lowering.sn leaves no other) a block of its own; the functions it
+// changed, by position.
 عام عرف اقسم_حواف_فروع_الجداول_مسير(
-    البرنامج: &متغير برنامج_مسير,
-    يقبل: دالة(&فرع_متعدد_مسير): منطقي
+    البرنامج: &متغير برنامج_مسير
 ): متجه منطقي {
     ليكن المتغيرة: متغير متجه منطقي = [];
     ليكن د: متغير طبيعي = 0;
@@ -176,7 +173,7 @@
                     إذا ((الطول(الفرع.الحالات[ف].الحافة.الحجج) مثل طبيعي) > 0) { بحجج := صواب; };
                     ف := ف + 1;
                 }
-                إذا (بحجج && يقبل(&الفرع)) {
+                إذا (بحجج) {
                     ليكن الحالات: متغير متجه حالة_فرع_متعدد_مسير = [];
                     ف := 0;
                     طالما (ف < (الطول(الفرع.الحالات) مثل طبيعي)) {
@@ -210,7 +207,7 @@
 }
 
 // A copy of an edge: its target and its arguments.
-عرف انسخ_حافة_بحججها_مسير(الحافة: &حافة_مسير): حافة_مسير {
+عام عرف انسخ_حافة_بحججها_مسير(الحافة: &حافة_مسير): حافة_مسير {
     ليكن الحجج: متغير متجه معرف_قيمة_مسير = [];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*الحافة).الحجج) مثل طبيعي)) { ألحق(الحجج, (*الحافة).الحجج[ف]); ف := ف + 1; }

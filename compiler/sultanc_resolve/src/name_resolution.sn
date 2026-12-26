@@ -437,6 +437,17 @@
     }
     | اختياري.لا_شيء -> { };
 
+    ليكن الناتج: نتيجة_حل_ظهور_اسم = حل_مستورد_مباشر_باسم_في_حيز(
+        سياق_الأسماء, الرسم, من_الوحدة, الهوية, الاسم, الحيز
+    );
+    طابق الناتج مع
+    | نتيجة_حل_ظهور_اسم.موجود(_) -> { أرجع الناتج; }
+    | نتيجة_حل_ظهور_اسم.غامض -> { أرجع الناتج; }
+    | نتيجة_حل_ظهور_اسم.خاص -> { }
+    | نتيجة_حل_ظهور_اسم.مفقود -> { };
+
+    // The builtin functions come last, after the module's own names and its
+    // imports (rustc df72f21ebb, rustc_resolve/src/ident.rs:199).
     ليكن يقبل_بدائيا: متغير منطقي = صواب;
     طابق الحيز مع
     | حيز_اسم.نوع -> { يقبل_بدائيا := خطأ; }
@@ -451,9 +462,6 @@
     }
     | اختياري.لا_شيء -> { };
 
-    ليكن الناتج: نتيجة_حل_ظهور_اسم = حل_مستورد_مباشر_باسم_في_حيز(
-        سياق_الأسماء, الرسم, من_الوحدة, الهوية, الاسم, الحيز
-    );
     // A trait every module names without an import (sultanc_middle/src/types/language_traits.sn:
     // `Sized`, `Copy`, `Clone`), when no scope and no import has the name;
     // inside a derived impl, the trait it derives, by a name the derive

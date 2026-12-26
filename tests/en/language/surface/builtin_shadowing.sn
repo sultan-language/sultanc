@@ -1,0 +1,27 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/builtin_shadowing.sn
+// A module's own names come before the builtin functions: a function named as
+// one is the module's own in it, and a derived `Clone` still calls the builtin.
+
+@@derive(Clone)
+struct Package { name: vector int, release: int }
+
+def release(n: int): int { return n + 1; }
+def append(a: int, b: int): int { return a * 10 + b; }
+def swap(n: int): int { return 0 - n; }
+def clone(n: int): int { return n * 2; }
+
+def main(): int {
+    let release_: int = release(2);
+    if (release_ != 3) { return 1; };
+    if (append(4, 2) != 42) { return 2; };
+    if (swap(5) != 0 - 5) { return 3; };
+    if (clone(21) != 42) { return 4; };
+    let p: Package = { name: [1, 2, 3], release: 7 };
+    let q: Package = p.clone();
+    if (length(q.name) != 3 || q.release != 7 || length(p.name) != 3) { return 5; };
+    return 42;
+}

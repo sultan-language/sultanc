@@ -79,6 +79,9 @@ Outputs (strings):
   llvm_seed      whether the llvm root builds from the seed
   llvm_cross     a JSON list of the CROSS_CHECKS targets ci.yml's cross job
                  builds (empty when no cross-built host runs)
+  llvm_targets   whether ci.yml's targets job runs: the programs of
+                 tests/*/target on every LLVM target (the nightly and full
+                 tiers)
   pipelines      a JSON object: pipeline id (native-<host>, llvm-<host>) to
                  its inputs for host.yml
   pipeline_ids   a JSON list of the pipelines that run
@@ -547,6 +550,8 @@ def main():
         expected.append("llvm")
     if llvm_cross:
         expected.append("cross")
+    if full and run_llvm:
+        expected.append("targets")
     expected += ids
 
     outputs = {
@@ -556,6 +561,7 @@ def main():
         "llvm": json.dumps(run_llvm),
         "llvm_seed": json.dumps(full),
         "llvm_cross": json.dumps(llvm_cross),
+        "llvm_targets": json.dumps(full and run_llvm),
         "pipelines": json.dumps(pipelines),
         "pipeline_ids": json.dumps(ids),
         "expected": json.dumps(expected),

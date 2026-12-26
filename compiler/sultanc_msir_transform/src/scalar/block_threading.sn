@@ -28,10 +28,10 @@
 // and the block's values read in the part that target dominates become new
 // parameters of the target (the edge from the block passes its value, the
 // new entry the copy's), as loop rotation does. An optional built in one
-// block and matched in the next is then taken straight to its arm. A
-// target that dominates the block (a loop header), an entry from the block
-// itself, and a value of the block read where the new entry would reach it
-// without passing the block keep the edge as it is.
+// block and matched in the next is then taken straight to its arm. A loop
+// header is not skipped. A target that dominates the block, an entry from
+// the block itself, and a value of the block read where the new entry would
+// reach it without passing the block keep the edge as it is.
 
 عام عرف حد_تعليمات_كتلة_تمرير(): طبيعي { أرجع 6; }
 
@@ -231,6 +231,14 @@
             ت := ت + 1;
         }
         إذا (!قابل) { استمر; };
+        // Not into a loop past its header: the passes that read a loop's
+        // test in its header come later, and rotation moves it (GCC 15.1
+        // tree-ssa-threadupdate.cc:1692 thread_through_loop_header).
+        ليكن رأس: متغير منطقي = خطأ;
+        لكل س في &الأسلاف[الكتلة] {
+            إذا (كتلة_تهيمن_على(&ه, معرف_كتلة_مسير_من(معرف_الدالة, الكتلة), معرف_كتلة_مسير_من(معرف_الدالة, *س))) { رأس := صواب; };
+        }
+        إذا (رأس) { استمر; };
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول(الأسلاف[الكتلة]) مثل طبيعي)) {
             ليكن الداخل: طبيعي = الأسلاف[الكتلة][ف];
