@@ -131,6 +131,13 @@ import std.env.environment;
         [«--lang», استنسخ(&ل), «--color», «never», «check», رسم_النقطتين, مصدر_النقطتين], «», 1,
         [«SULTANC-NAME-UNKNOWN», موقع_النقطتين]);
 
+    // A package of headers alone, whose source root is its own folder: a
+    // `.c` import finds the processor headers in it.
+    ليكن رسم_الترويسات: نص = مسار_تثبيت(«--package-graph=», مسار_تثبيت(استنسخ(&الأساس), «/headers/graph.toml»));
+    ليكن مصدر_الترويسات: نص = مسار_تثبيت(استنسخ(&الأساس), «/headers/app/main.sn»);
+    تحقق_رسم(الملخص, اسم_حالة(&ل, «ترويسات من حزمة سي»),
+        [«--lang», استنسخ(&ل), رسم_الترويسات, «run», مصدر_الترويسات], «», 42, انسخ_مملوكا_متجه_نصوص(&بلا));
+
     // Module spellings: `module` naming no child, a spelling two children
     // share, a reserved word as a spelling, and `module` outside a root file,
     // each at its place.
