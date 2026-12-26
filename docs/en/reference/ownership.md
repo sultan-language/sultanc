@@ -831,29 +831,35 @@ lowering destroys temporaries by these rules (`هل_أصل_مؤقت_للخفض`,
 
 ### Borrowing a temporary
 
-`&` of a value that has no place (a literal, a vector or record literal, a call result) creates a temporary that lives
+`&` of a constant (`&5`, `&"total"`, `&-1`, `&(2 * 3)` as an argument) borrows static data, which no scope ends: a local,
+a vector, a match arm and a returned `&'static` reference may all keep it. An expression whose evaluation traps is not
+a constant.
+
+`&` of any other value that has no place (a vector or record literal, a call result) creates a temporary that lives
 to the end of the enclosing statement, in every expression position: a call argument whatever the call returns
-(`larger(&15, &20)`), the receiver of a method (`a.view().first()`), a constructor argument
-(`[fmt_arg.text(&"total")]` passed to `format`), a record field, an element. A member borrowed from such a value
+(`larger(&make(), &20)`), the receiver of a method (`a.view().first()`), a constructor argument
+(`[fmt_arg.text(&name())]` passed to `format`), a record field, an element. A member borrowed from such a value
 (`&make().name`) borrows the whole temporary. In a match arm that is a value, the temporary lives to the end of the
 arm. The language has no `&mutable` of a temporary.
 
 A borrow of a temporary is followed as a borrow of a local is. Reading a value that carries it after the temporary is
 destroyed is `SULTANC-BORROW-REFERENCE-ESCAPE`, with the reason that a temporary is destroyed at the end of its
-statement and the help to bind it with `let`: a reference kept in a local (`let r: &int = &5;`, then a read of `r`), one
-stored through a parameter (`put(&mutable list, &make())`, then a read of `list`), one returned (`return &5;`), and one
-an arm gives as the value of its match. A value whose type holds no reference carries no borrow, so
-`let n: int = *larger(&15, &20);` is accepted; so is a closure in the result, as in `arc_clone(&make())`
-([Capture modes](#capture-modes)).
+statement and the help to bind it with `let`: a reference kept in a local (`let r: &int = larger(&make(), &20);`, then a
+read of `r`), one stored through a parameter (`put(&mutable list, &make())`, then a read of `list`), one returned
+(`return larger(&make(), &20);`), and one an arm gives as the value of its match. A value whose type holds no reference
+carries no borrow, so `let n: int = *larger(&make(), &20);` is accepted; so is a closure in the result, as in
+`arc_clone(&make())` ([Capture modes](#capture-modes)).
 
-MSIR lowering stores the value in a slot of its own, a local with a synthetic Symbol
-(`اخفض_قيمة_إلى_مكان_معنون_مسير`, `compiler/sultanc_msir_build/src/expressions/expression.sn`). Where its statement ends an
-owner is destroyed and any other value has its scope end recorded (`أسقط_مؤقتات_عبارة_خفض`,
-`compiler/sultanc_msir_build/src/scope/cleanup.sn`), so the ownership analysis checks it as it checks a named local.
+A constant becomes a constant global (`مكان_ثابت_معنون_خفض`,
+`compiler/sultanc_msir_build/src/expressions/expression.sn`). MSIR lowering stores any other value in a slot of its own,
+a local with a synthetic Symbol (`اخفض_قيمة_إلى_مكان_معنون_مسير`,
+`compiler/sultanc_msir_build/src/expressions/expression.sn`). Where its statement ends an owner is destroyed and any
+other value has its scope end recorded (`أسقط_مؤقتات_عبارة_خفض`, `compiler/sultanc_msir_build/src/scope/cleanup.sn`), so
+the ownership analysis checks it as it checks a named local.
 `tests/{ar,en}/language/surface/literal_address_temporaries.sn`, `temporary_address_arguments.sn`,
-`temporary_borrow_chains.sn`, `reject_literal_address_kept.sn`, `reject_literal_address_returned.sn`,
-`reject_temporary_address_escape.sn`, `reject_temporary_address_stored.sn`, `reject_arm_value_borrows_arm.sn` and
-`reject_arm_value_borrows_temporary.sn` cover it.
+`temporary_borrow_chains.sn`, `constant_address_static.sn`, `reject_temporary_address_escape.sn`,
+`reject_temporary_address_stored.sn`, `reject_arm_value_borrows_arm.sn` and `reject_arm_value_borrows_temporary.sn`
+cover it.
 
 A vector literal or call result assigned to a slice after the slice's declaration (`s := [...]`, `s := f()`, only a
 `mutable [] T` can be reassigned) is a temporary of the assignment statement: the slice views it, and its owner is
@@ -890,7 +896,7 @@ argument of type `string` (a place, a literal or any other text value) passed to
 borrowed for the call, as if written `&arg`, so `let t: string = "x"; println(t); println(t);` prints twice and
 `t` stays usable. `println(&t)` and `println("x")` work as well. The rule is for text only: a value of any other
 type passed to a reference parameter still needs `&` (`SULTANC-CALL-ARGUMENT-TYPE-MISMATCH` with the help to borrow
-it). A literal or call result becomes a temporary as `&"x"` does (see the temporaries rule in
+it). A literal or call result is borrowed as `&"x"` does (see the temporaries rule in
 [Type system](type-system.md)).
 
 The Type pass accepts the argument by typing it as `string` and records it; the frontend writes the `&` out with the

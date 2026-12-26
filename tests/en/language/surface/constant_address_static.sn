@@ -1,0 +1,42 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/constant_address_static.sn
+// `&` of a constant borrows static data: a local, a vector, the
+// value of a branch and a returned reference may keep it.
+enum Arg<'a> { Text of &'a string, Num of &'a i64 }
+
+def five(): &'static int { return &5; }
+def side(right: bool): &'static string { if (right) { return &"rtl"; }; return &"left"; }
+def add(a: &int, b: &int): int { return *a + *b; }
+def fill(n: int): int { if (n == 0) { return 0; }; let part: int = n * 3; return fill(n - 1) + part; }
+
+def weight(args: &vector Arg): int {
+    let total: mutable int = 0;
+    for arg in args {
+        match *arg with
+        | Arg.Text(t) -> { total := total + (length(*t) as int); }
+        | Arg.Num(n) -> { total := total + ((*n) as int); };
+    }
+    return total;
+}
+
+def main(): int {
+    let args: vector Arg = [Arg.Text(&"total"), Arg.Num(&-3)];
+    let kept: &int = &6;
+    let none: &string = &"";
+    let chosen: mutable &int = &1;
+    let noise: int = fill(9);
+    if (noise == 135) { chosen := if (weight(&args) == 2) { &10 } else { &20 }; };
+    let texts: mutable vector &string = [];
+    append(texts, &"ab");
+    append(texts, if (noise > 0) { &"cde" } else { none });
+    let letter: &char = &'A';
+    let real: &f64 = &1.5;
+    let big: &u128 = &340282366920938463463374607431768211455;
+    if (*letter != 'A' || *real + *real != 3.0 || *big + 0 != 340282366920938463463374607431768211455) { return 1; };
+    let total: int = weight(&args) + *kept + *five() - 5 + add(&(2 + 3), chosen) + (length(*side(true)) as int)
+        + (length(*side(false)) as int) + (length(*texts[0]) as int) + (length(*texts[1]) as int);
+    return total + 7;
+}

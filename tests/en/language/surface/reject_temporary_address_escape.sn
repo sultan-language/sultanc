@@ -2,11 +2,12 @@
 // خروج: 1
 // تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/language/surface/reject_temporary_address_escape.sn
-// The call's result carries the borrow of the temporary `&"x"` past the
+// The call's result carries the borrow of the temporary `&word()` past the
 // statement that destroys it.
+def word(): string { return "x"; }
 def same(t: &string): &string { return t; }
 
 def main(): int {
-    let r: &string = same(&"x");
+    let r: &string = same(&word());
     return length(*r) as int;
 }
