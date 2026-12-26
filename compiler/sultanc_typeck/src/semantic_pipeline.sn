@@ -3117,11 +3117,28 @@
     أرجع اختياري.لا_شيء();
 }
 
+// Whether النوع is a writable view, `mutable [] T`.
+عرف هل_شريحة_للكتابة(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
+    إذا (!هل_نوع_مغلف_بمتغير(الأنواع, النوع)) { أرجع خطأ; };
+    طابق معرف_نوع_أساس_عند(الأنواع, النوع) مع
+    | اختياري.موجود(الأساس) -> {
+        طابق (*الأنواع).الأنواع[الأساس.القيمة] مع
+        | نوع_مقنن.شريحة(_) -> { أرجع صواب; }
+        | _ -> { أرجع خطأ; };
+    }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
 // An argument `&v` / `&mutable v` that a `[] T` (`mutable [] T`) parameter
 // views (compatibility.sn, هل_عرض_مرجع_كشريحة): typed again against the
 // parameter at the call's substitution, so it is the view, as an argument of
-// a parameter of that Type written out is. الإزاحة: the parameter the first
-// argument fills (1 after a method's receiver).
+// a parameter of that Type written out is. So is every argument of a
+// parameter that only the substitution makes a `mutable [] T` (`mutable []
+// V.Lane`): it needs its `&mutable` there too (rustc coerces every argument
+// to its parameter's normalized Type, and never a shared borrow to a unique
+// one: rustc_hir_typeck/src/fn_ctxt/checks.rs:375, coercion.rs:101
+// coerce_mutbls). الإزاحة: the parameter the first argument fills (1 after a
+// method's receiver).
 عرف أعد_كتابة_حجج_عرض_داخلي(
     الحجج: &متجه تعبير,
     أنواع_الحجج: &متجه معرف_نوع,
@@ -3140,7 +3157,8 @@
         طابق نوع_معامل_دالة_دلالي_عند(الأنواع, نوع_المستدعى, ف + الإزاحة) مع
         | اختياري.موجود(الخام) -> {
             ليكن المعامل: معرف_نوع = استبدل_نوعا(الأنواع, الخام, الاستبدالات);
-            إذا (هل_عرض_مرجع_كشريحة(الأنواع, (*أنواع_الحجج)[ف + الإزاحة], المعامل)) {
+            إذا (هل_عرض_مرجع_كشريحة(الأنواع, (*أنواع_الحجج)[ف + الإزاحة], المعامل)
+                || (الخام.القيمة != المعامل.القيمة && هل_شريحة_للكتابة(الأنواع, المعامل))) {
                 طابق ابن_نوع_حجة_داخلي(
                     &(*الحجج)[ف], اختياري.موجود(المعامل), ف, يسمح_بمؤقت, سياق_الأسماء,
                     الأنواع, أنواع_التعبيرات, الروابط, أنواع_الرموز

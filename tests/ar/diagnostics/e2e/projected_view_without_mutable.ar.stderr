@@ -1,0 +1,7 @@
+خطأ[SULTANC-MUTABILITY-VIEW-WITHOUT-MUTABLE]: العرض القابل للكتابة ⁨`متغير [] T`⁩ يُصنع بـ⁨`&متغير`⁩
+  --> tests/ar/diagnostics/e2e/projected_view_without_mutable.sn:13:19..13:24
+    |
+ 13 |     خزن(المسارات، القيم، 0);
+    |                   ^^^^^
+    |
+  = مساعدة: اكتب ⁨`&متغير`⁩ قبله ليعطي عرضا قابلا للكتابة

@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-VIEW-WITHOUT-MUTABLE
+// نظير: tests/ar/diagnostics/e2e/projected_view_without_mutable.sn
+// خرج-تشخيص-عربي: projected_view_without_mutable.ar.stderr
+// خرج-تشخيص-إنجليزي: projected_view_without_mutable.en.stderr
+// The parameter `mutable [] V.Lane` of `store` is a writable view once the call
+// gives V, so the call asks for it with `&mutable` as for a `mutable [] i32`:
+// an immutable vector is never written through it.
+import std.simd;
+
+def main(): int {
+    let lanes: simd<i32, 4> = splat(10);
+    let values: vector i32 = [1, 2, 3, 4];
+    store(lanes, values, 0);
+    return values[0] as int;
+}
