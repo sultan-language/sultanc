@@ -228,7 +228,9 @@
 @@اشتق(نسخ، استنساخ)
 عام بنية حامل_سجل_ذراع {
     السجل: معرف_سجل_افتراضي,
-    الفعلي: معرف_سجل_فعلي
+    الفعلي: معرف_سجل_فعلي,
+    // A whole vector: what its spill slot has to hold.
+    حزمة: منطقي
 }
 
 // The target of a lowered call: a function, a runtime primitive, the code
@@ -554,6 +556,24 @@
     // FCMP (quiet) or FCMPE, against +0.0 with no right operand
     // (aarch64.md:4338, 4350): (left, right, quiet, bits).
     مقارنة_عشرية_ذراع بنوع (معرف_سجل_افتراضي, اختياري معرف_سجل_افتراضي, منطقي, طبيعي),
+    // Instructions on a whole V register. (encoding, destination, a, b): the
+    // encoding is the instruction's word with its register fields zero.
+    حزمة_ذراع بنوع (طبيعي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
+    // (encoding, destination, source): one source, a shift's amount in the
+    // encoding.
+    حزمة_مفردة_ذراع بنوع (طبيعي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
+    // (destination, mask, a, b): the bits of a where the mask has ones, else
+    // those of b (GCC 15.1 aarch64-simd.md:3721 aarch64_simd_bsl<mode>_internal).
+    حزمة_مختارة_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي),
+    // (encoding, destination): MOVI or MVNI with its constant.
+    حزمة_ثابتة_ذراع بنوع (طبيعي, معرف_سجل_افتراضي),
+    // (vector, scalar, bits): DUP, the scalar in every lane.
+    حزمة_مكررة_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // (scalar, vector, lane, bits)
+    حارة_حزمة_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
+    // (destination, vector, scalar, lane, bits): INS, the vector with one
+    // lane the scalar.
+    إدخال_حارة_ذراع بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
 }
 
 عام عرف شرط_ذراع_من_محمول(المحمول: محمول_مقارنة_منتقى): شرط_ذراع_أربعة_وستون {
