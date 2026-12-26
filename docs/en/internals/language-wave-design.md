@@ -1938,9 +1938,9 @@ folder must not take that spelling.
 Where the implementation differs from this design:
 
 - **SIMD.** The `simd` types are records of their lanes (`library/portable-simd/crates/core_simd/src/core_simd.sn`),
-  aligned to their size. The LLVM backend
-  compiles their operations to vector instructions; the native backends and the interpreters run them lane
-  by lane (no SSE2 or NEON code of their own). A literal operand nested inside another operand of a vector operation is
+  aligned to their size. The LLVM and native backends
+  compile their operations to vector instructions (SSE2 on x86-64, NEON on ARM64); wasm32 and the interpreters
+  run them lane by lane. A literal operand nested inside another operand of a vector operation is
   not given the vector's lane type: write the `splat` with its type ([SIMD](../reference/simd.md)).
 - **The spawn capture codes** (`SULTANC-THREAD-CAPTURE-RAW-POINTER`, `…-REFERENCE`, `…-NON-ATOMIC-SHARED`)
   and `SULTANC-BOUND-UNDECLARED-OPERATION` stay registered and are no longer reported.

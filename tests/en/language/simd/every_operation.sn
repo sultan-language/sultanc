@@ -1,0 +1,787 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/simd/every_operation.sn
+// Every operation of `std.simd` on every 128-bit shape (docs/en/reference/simd.md), on lanes at the
+// limits of their type: integer lanes wrap, a shift counts by the low bits of its lane, and float
+// lanes hold NaN and negative zero. The result names the first operation that differs.
+import std.simd;
+
+def same_i8(got: simd<i8, 16>, want: &vector i8): bool {
+    let i: mutable uint = 0;
+    while (i < 16) {
+        let g: i8 = lane(got, i);
+        let w: i8 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_i16(got: simd<i16, 8>, want: &vector i16): bool {
+    let i: mutable uint = 0;
+    while (i < 8) {
+        let g: i16 = lane(got, i);
+        let w: i16 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_i32(got: simd<i32, 4>, want: &vector i32): bool {
+    let i: mutable uint = 0;
+    while (i < 4) {
+        let g: i32 = lane(got, i);
+        let w: i32 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_i64(got: simd<i64, 2>, want: &vector i64): bool {
+    let i: mutable uint = 0;
+    while (i < 2) {
+        let g: i64 = lane(got, i);
+        let w: i64 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_u8(got: simd<u8, 16>, want: &vector u8): bool {
+    let i: mutable uint = 0;
+    while (i < 16) {
+        let g: u8 = lane(got, i);
+        let w: u8 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_u16(got: simd<u16, 8>, want: &vector u16): bool {
+    let i: mutable uint = 0;
+    while (i < 8) {
+        let g: u16 = lane(got, i);
+        let w: u16 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_u32(got: simd<u32, 4>, want: &vector u32): bool {
+    let i: mutable uint = 0;
+    while (i < 4) {
+        let g: u32 = lane(got, i);
+        let w: u32 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_u64(got: simd<u64, 2>, want: &vector u64): bool {
+    let i: mutable uint = 0;
+    while (i < 2) {
+        let g: u64 = lane(got, i);
+        let w: u64 = (*want)[i];
+        if (g != w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_f32(got: simd<f32, 4>, want: &vector f32): bool {
+    let one: f32 = 1.0;
+    let i: mutable uint = 0;
+    while (i < 4) {
+        let g: f32 = lane(got, i);
+        let w: f32 = (*want)[i];
+        if (g != w && !(g != g && w != w)) { return false; };
+        if (w == 0.0 && one / g != one / w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def same_f64(got: simd<f64, 2>, want: &vector f64): bool {
+    let one: f64 = 1.0;
+    let i: mutable uint = 0;
+    while (i < 2) {
+        let g: f64 = lane(got, i);
+        let w: f64 = (*want)[i];
+        if (g != w && !(g != g && w != w)) { return false; };
+        if (w == 0.0 && one / g != one / w) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def check_i8(filler: i8): int {
+    let a_lanes: vector i8 = [127, -128, 126, -127, 57, 112, 118, 17, 85, -12, 100, -126, 81, 4, -7, -15];
+    let b_lanes: vector i8 = [-125, 127, 1, 7, 57, -123, 23, 26, 85, 43, -56, 30, 81, -117, -16, 1];
+    let a: simd<i8, 16> = load(a_lanes, 0);
+    let b: simd<i8, 16> = load(b_lanes, 0);
+    let added: simd<i8, 16> = a + b;
+    if (!same_i8(added, &[2, -1, 127, -120, 114, -11, -115, 43, -86, 31, 44, -96, -94, -113, -23, -14])) { return 1; };
+    let subtracted: simd<i8, 16> = a - b;
+    if (!same_i8(subtracted, &[-4, 1, 125, 122, 0, -21, 95, -9, 0, -55, -100, 100, 0, 121, 9, -16])) { return 2; };
+    let multiplied: simd<i8, 16> = a * b;
+    if (!same_i8(multiplied, &[-3, -128, 126, -121, -79, 48, -102, -70, 57, -4, 32, 60, -95, 44, 112, -15])) { return 3; };
+    let negated: simd<i8, 16> = -a;
+    if (!same_i8(negated, &[-127, -128, -126, 127, -57, -112, -118, -17, -85, 12, -100, 126, -81, -4, 7, 15])) { return 4; };
+    let both: simd<i8, 16> = a & b;
+    if (!same_i8(both, &[3, 0, 0, 1, 57, 0, 22, 16, 85, 32, 64, 2, 81, 0, -16, 1])) { return 5; };
+    let either: simd<i8, 16> = a | b;
+    if (!same_i8(either, &[-1, -1, 127, -121, 57, -11, 119, 27, 85, -1, -20, -98, 81, -113, -7, -15])) { return 6; };
+    let one_only: simd<i8, 16> = a ^ b;
+    if (!same_i8(one_only, &[-4, -1, 127, -122, 0, -11, 97, 11, 0, -33, -84, -100, 0, -113, 9, -16])) { return 7; };
+    let left_by_lane: simd<i8, 16> = a << b;
+    if (!same_i8(left_by_lane, &[-8, 0, -4, -128, 114, 0, 0, 68, -96, -96, 100, -128, -94, 32, -7, -30])) { return 8; };
+    let right_by_lane: simd<i8, 16> = a >> b;
+    if (!same_i8(right_by_lane, &[15, -1, 63, -1, 28, 3, 0, 4, 2, -2, 100, -2, 40, 0, -7, -8])) { return 9; };
+    let three: simd<i8, 16> = splat(3);
+    let left_by_three: simd<i8, 16> = a << three;
+    if (!same_i8(left_by_three, &[-8, 0, -16, 8, -56, -128, -80, -120, -88, -96, 32, 16, -120, 32, -56, -120])) { return 10; };
+    let right_by_three: simd<i8, 16> = a >> three;
+    if (!same_i8(right_by_three, &[15, -16, 15, -16, 7, 14, 14, 2, 10, -2, 12, -16, 10, 0, -1, -2])) { return 11; };
+    let last: simd<i8, 16> = splat(7);
+    let left_by_last: simd<i8, 16> = a << last;
+    if (!same_i8(left_by_last, &[-128, 0, 0, -128, -128, 0, 0, -128, -128, 0, 0, 0, -128, 0, -128, -128])) { return 12; };
+    let right_by_last: simd<i8, 16> = a >> last;
+    if (!same_i8(right_by_last, &[0, -1, 0, -1, 0, 0, 0, 0, 0, -1, 0, -1, 0, 0, -1, -1])) { return 13; };
+    let counts: simd<i8, 16> = splat(filler);
+    let left: simd<i8, 16> = a << counts;
+    if (!same_i8(left, &[-32, 0, -64, 32, 32, 0, -64, 32, -96, -128, -128, 64, 32, -128, 32, 32])) { return 14; };
+    let right: simd<i8, 16> = a >> counts;
+    if (!same_i8(right, &[3, -4, 3, -4, 1, 3, 3, 0, 2, -1, 3, -4, 2, 0, -1, -1])) { return 15; };
+    let smaller: simd<i8, 16> = min(a, b);
+    if (!same_i8(smaller, &[-125, -128, 1, -127, 57, -123, 23, 17, 85, -12, -56, -126, 81, -117, -16, -15])) { return 16; };
+    let larger: simd<i8, 16> = max(a, b);
+    if (!same_i8(larger, &[127, 127, 126, 7, 57, 112, 118, 26, 85, 43, 100, 30, 81, 4, -7, 1])) { return 17; };
+    let equal: simd<u8, 16> = lanes_equal(a, b);
+    if (!same_u8(equal, &[0, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0])) { return 18; };
+    let different: simd<u8, 16> = lanes_not_equal(a, b);
+    if (!same_u8(different, &[255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255])) { return 19; };
+    let below: simd<u8, 16> = lanes_less(a, b);
+    if (!same_u8(below, &[0, 255, 0, 255, 0, 0, 0, 255, 0, 255, 0, 255, 0, 0, 0, 255])) { return 20; };
+    let at_most: simd<u8, 16> = lanes_less_equal(a, b);
+    if (!same_u8(at_most, &[0, 255, 0, 255, 255, 0, 0, 255, 255, 255, 0, 255, 255, 0, 0, 255])) { return 21; };
+    let above: simd<u8, 16> = lanes_greater(a, b);
+    if (!same_u8(above, &[255, 0, 255, 0, 0, 255, 255, 0, 0, 0, 255, 0, 0, 255, 255, 0])) { return 22; };
+    let at_least: simd<u8, 16> = lanes_greater_equal(a, b);
+    if (!same_u8(at_least, &[255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 255, 0, 255, 255, 255, 0])) { return 23; };
+    let any_bits: vector u8 = [0, 128, 255, 1, 0, 128, 255, 1, 0, 128, 255, 1, 0, 128, 255, 1];
+    let mask: simd<u8, 16> = load(any_bits, 0);
+    let chosen: simd<i8, 16> = select(mask, a, b);
+    if (!same_i8(chosen, &[-125, -128, 126, -127, 57, 112, 118, 17, 85, -12, 100, -126, 81, 4, -7, -15])) { return 24; };
+    let chosen_below: simd<i8, 16> = select(lanes_less(a, b), a, b);
+    if (!same_i8(chosen_below, &[-125, -128, 1, -127, 57, -123, 23, 17, 85, -12, -56, -126, 81, -117, -16, -15])) { return 25; };
+    let replaced: simd<i8, 16> = with_lane(a, 15, filler);
+    if (!same_i8(replaced, &[127, -128, 126, -127, 57, 112, 118, 17, 85, -12, 100, -126, 81, 4, -7, 5])) { return 26; };
+    let room: mutable vector i8 = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<i8, 16> = load(room, 1);
+    if (!same_i8(read_back, &[5, 127, -128, 126, -127, 57, 112, 118, 17, 85, -12, 100, -126, 81, 4, -7])) { return 27; };
+    return 0;
+}
+
+def check_i16(filler: i16): int {
+    let a_lanes: vector i16 = [32767, -32768, 32766, -32767, -22621, -4769, -13810, 6963];
+    let b_lanes: vector i16 = [-32765, 32767, 1, 15, -22621, -1600, 32276, -29581];
+    let a: simd<i16, 8> = load(a_lanes, 0);
+    let b: simd<i16, 8> = load(b_lanes, 0);
+    let added: simd<i16, 8> = a + b;
+    if (!same_i16(added, &[2, -1, 32767, -32752, 20294, -6369, 18466, -22618])) { return 28; };
+    let subtracted: simd<i16, 8> = a - b;
+    if (!same_i16(subtracted, &[-4, 1, 32765, 32754, 0, -3169, 19450, -28992])) { return 29; };
+    let multiplied: simd<i16, 8> = a * b;
+    if (!same_i16(multiplied, &[-3, -32768, 32766, -32753, 4553, 28224, -21224, 7145])) { return 30; };
+    let negated: simd<i16, 8> = -a;
+    if (!same_i16(negated, &[-32767, -32768, -32766, 32767, 22621, 4769, 13810, -6963])) { return 31; };
+    let both: simd<i16, 8> = a & b;
+    if (!same_i16(both, &[3, 0, 0, 1, -22621, -5824, 18948, 2099])) { return 32; };
+    let either: simd<i16, 8> = a | b;
+    if (!same_i16(either, &[-1, -1, 32767, -32753, -22621, -545, -482, -24717])) { return 33; };
+    let one_only: simd<i16, 8> = a ^ b;
+    if (!same_i16(one_only, &[-4, -1, 32767, -32754, 0, 5279, -19430, -26816])) { return 34; };
+    let left_by_lane: simd<i16, 8> = a << b;
+    if (!same_i16(left_by_lane, &[-8, 0, -4, -32768, 15640, -4769, -24352, -9832])) { return 35; };
+    let right_by_lane: simd<i16, 8> = a >> b;
+    if (!same_i16(right_by_lane, &[4095, -1, 16383, -1, -2828, -4769, -864, 870])) { return 36; };
+    let three: simd<i16, 8> = splat(3);
+    let left_by_three: simd<i16, 8> = a << three;
+    if (!same_i16(left_by_three, &[-8, 0, -16, 8, 15640, 27384, 20592, -9832])) { return 37; };
+    let right_by_three: simd<i16, 8> = a >> three;
+    if (!same_i16(right_by_three, &[4095, -4096, 4095, -4096, -2828, -597, -1727, 870])) { return 38; };
+    let last: simd<i16, 8> = splat(15);
+    let left_by_last: simd<i16, 8> = a << last;
+    if (!same_i16(left_by_last, &[-32768, 0, 0, -32768, -32768, -32768, 0, -32768])) { return 39; };
+    let right_by_last: simd<i16, 8> = a >> last;
+    if (!same_i16(right_by_last, &[0, -1, 0, -1, -1, -1, -1, 0])) { return 40; };
+    let counts: simd<i16, 8> = splat(filler);
+    let left: simd<i16, 8> = a << counts;
+    if (!same_i16(left, &[-32, 0, -64, 32, -2976, -21536, 16832, 26208])) { return 41; };
+    let right: simd<i16, 8> = a >> counts;
+    if (!same_i16(right, &[1023, -1024, 1023, -1024, -707, -150, -432, 217])) { return 43; };
+    let smaller: simd<i16, 8> = min(a, b);
+    if (!same_i16(smaller, &[-32765, -32768, 1, -32767, -22621, -4769, -13810, -29581])) { return 44; };
+    let larger: simd<i16, 8> = max(a, b);
+    if (!same_i16(larger, &[32767, 32767, 32766, 15, -22621, -1600, 32276, 6963])) { return 45; };
+    let equal: simd<u16, 8> = lanes_equal(a, b);
+    if (!same_u16(equal, &[0, 0, 0, 0, 65535, 0, 0, 0])) { return 46; };
+    let different: simd<u16, 8> = lanes_not_equal(a, b);
+    if (!same_u16(different, &[65535, 65535, 65535, 65535, 0, 65535, 65535, 65535])) { return 47; };
+    let below: simd<u16, 8> = lanes_less(a, b);
+    if (!same_u16(below, &[0, 65535, 0, 65535, 0, 65535, 65535, 0])) { return 48; };
+    let at_most: simd<u16, 8> = lanes_less_equal(a, b);
+    if (!same_u16(at_most, &[0, 65535, 0, 65535, 65535, 65535, 65535, 0])) { return 49; };
+    let above: simd<u16, 8> = lanes_greater(a, b);
+    if (!same_u16(above, &[65535, 0, 65535, 0, 0, 0, 0, 65535])) { return 50; };
+    let at_least: simd<u16, 8> = lanes_greater_equal(a, b);
+    if (!same_u16(at_least, &[65535, 0, 65535, 0, 65535, 0, 0, 65535])) { return 51; };
+    let any_bits: vector u16 = [0, 32768, 65535, 1, 0, 32768, 65535, 1];
+    let mask: simd<u16, 8> = load(any_bits, 0);
+    let chosen: simd<i16, 8> = select(mask, a, b);
+    if (!same_i16(chosen, &[-32765, -32768, 32766, -32767, -22621, -4769, -13810, 6963])) { return 52; };
+    let chosen_below: simd<i16, 8> = select(lanes_less(a, b), a, b);
+    if (!same_i16(chosen_below, &[-32765, -32768, 1, -32767, -22621, -4769, -13810, -29581])) { return 53; };
+    let replaced: simd<i16, 8> = with_lane(a, 7, filler);
+    if (!same_i16(replaced, &[32767, -32768, 32766, -32767, -22621, -4769, -13810, 5])) { return 54; };
+    let room: mutable vector i16 = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<i16, 8> = load(room, 1);
+    if (!same_i16(read_back, &[5, 32767, -32768, 32766, -32767, -22621, -4769, -13810])) { return 55; };
+    return 0;
+}
+
+def check_i32(filler: i32): int {
+    let a_lanes: vector i32 = [2147483647, -2147483648, 2147483646, -2147483647];
+    let b_lanes: vector i32 = [-2147483645, 2147483647, 1, 31];
+    let a: simd<i32, 4> = load(a_lanes, 0);
+    let b: simd<i32, 4> = load(b_lanes, 0);
+    let added: simd<i32, 4> = a + b;
+    if (!same_i32(added, &[2, -1, 2147483647, -2147483616])) { return 56; };
+    let subtracted: simd<i32, 4> = a - b;
+    if (!same_i32(subtracted, &[-4, 1, 2147483645, 2147483618])) { return 57; };
+    let multiplied: simd<i32, 4> = a * b;
+    if (!same_i32(multiplied, &[-3, -2147483648, 2147483646, -2147483617])) { return 58; };
+    let negated: simd<i32, 4> = -a;
+    if (!same_i32(negated, &[-2147483647, -2147483648, -2147483646, 2147483647])) { return 59; };
+    let both: simd<i32, 4> = a & b;
+    if (!same_i32(both, &[3, 0, 0, 1])) { return 60; };
+    let either: simd<i32, 4> = a | b;
+    if (!same_i32(either, &[-1, -1, 2147483647, -2147483617])) { return 61; };
+    let one_only: simd<i32, 4> = a ^ b;
+    if (!same_i32(one_only, &[-4, -1, 2147483647, -2147483618])) { return 62; };
+    let left_by_lane: simd<i32, 4> = a << b;
+    if (!same_i32(left_by_lane, &[-8, 0, -4, -2147483648])) { return 63; };
+    let right_by_lane: simd<i32, 4> = a >> b;
+    if (!same_i32(right_by_lane, &[268435455, -1, 1073741823, -1])) { return 64; };
+    let three: simd<i32, 4> = splat(3);
+    let left_by_three: simd<i32, 4> = a << three;
+    if (!same_i32(left_by_three, &[-8, 0, -16, 8])) { return 65; };
+    let right_by_three: simd<i32, 4> = a >> three;
+    if (!same_i32(right_by_three, &[268435455, -268435456, 268435455, -268435456])) { return 66; };
+    let last: simd<i32, 4> = splat(31);
+    let left_by_last: simd<i32, 4> = a << last;
+    if (!same_i32(left_by_last, &[-2147483648, 0, 0, -2147483648])) { return 67; };
+    let right_by_last: simd<i32, 4> = a >> last;
+    if (!same_i32(right_by_last, &[0, -1, 0, -1])) { return 68; };
+    let counts: simd<i32, 4> = splat(filler);
+    let left: simd<i32, 4> = a << counts;
+    if (!same_i32(left, &[-32, 0, -64, 32])) { return 69; };
+    let right: simd<i32, 4> = a >> counts;
+    if (!same_i32(right, &[67108863, -67108864, 67108863, -67108864])) { return 70; };
+    let smaller: simd<i32, 4> = min(a, b);
+    if (!same_i32(smaller, &[-2147483645, -2147483648, 1, -2147483647])) { return 71; };
+    let larger: simd<i32, 4> = max(a, b);
+    if (!same_i32(larger, &[2147483647, 2147483647, 2147483646, 31])) { return 72; };
+    let equal: simd<u32, 4> = lanes_equal(a, b);
+    if (!same_u32(equal, &[0, 0, 0, 0])) { return 73; };
+    let different: simd<u32, 4> = lanes_not_equal(a, b);
+    if (!same_u32(different, &[4294967295, 4294967295, 4294967295, 4294967295])) { return 74; };
+    let below: simd<u32, 4> = lanes_less(a, b);
+    if (!same_u32(below, &[0, 4294967295, 0, 4294967295])) { return 75; };
+    let at_most: simd<u32, 4> = lanes_less_equal(a, b);
+    if (!same_u32(at_most, &[0, 4294967295, 0, 4294967295])) { return 76; };
+    let above: simd<u32, 4> = lanes_greater(a, b);
+    if (!same_u32(above, &[4294967295, 0, 4294967295, 0])) { return 77; };
+    let at_least: simd<u32, 4> = lanes_greater_equal(a, b);
+    if (!same_u32(at_least, &[4294967295, 0, 4294967295, 0])) { return 78; };
+    let any_bits: vector u32 = [0, 2147483648, 4294967295, 1];
+    let mask: simd<u32, 4> = load(any_bits, 0);
+    let chosen: simd<i32, 4> = select(mask, a, b);
+    if (!same_i32(chosen, &[-2147483645, -2147483648, 2147483646, -2147483647])) { return 79; };
+    let chosen_below: simd<i32, 4> = select(lanes_less(a, b), a, b);
+    if (!same_i32(chosen_below, &[-2147483645, -2147483648, 1, -2147483647])) { return 80; };
+    let replaced: simd<i32, 4> = with_lane(a, 3, filler);
+    if (!same_i32(replaced, &[2147483647, -2147483648, 2147483646, 5])) { return 81; };
+    let room: mutable vector i32 = [5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<i32, 4> = load(room, 1);
+    if (!same_i32(read_back, &[5, 2147483647, -2147483648, 2147483646])) { return 82; };
+    return 0;
+}
+
+def check_i64(filler: i64): int {
+    let a_lanes: vector i64 = [9223372036854775807, -9223372036854775807 - 1];
+    let b_lanes: vector i64 = [-9223372036854775805, 9223372036854775807];
+    let a: simd<i64, 2> = load(a_lanes, 0);
+    let b: simd<i64, 2> = load(b_lanes, 0);
+    let added: simd<i64, 2> = a + b;
+    if (!same_i64(added, &[2, -1])) { return 83; };
+    let subtracted: simd<i64, 2> = a - b;
+    if (!same_i64(subtracted, &[-4, 1])) { return 84; };
+    let multiplied: simd<i64, 2> = a * b;
+    if (!same_i64(multiplied, &[-3, -9223372036854775807 - 1])) { return 85; };
+    let negated: simd<i64, 2> = -a;
+    if (!same_i64(negated, &[-9223372036854775807, -9223372036854775807 - 1])) { return 86; };
+    let both: simd<i64, 2> = a & b;
+    if (!same_i64(both, &[3, 0])) { return 87; };
+    let either: simd<i64, 2> = a | b;
+    if (!same_i64(either, &[-1, -1])) { return 88; };
+    let one_only: simd<i64, 2> = a ^ b;
+    if (!same_i64(one_only, &[-4, -1])) { return 89; };
+    let left_by_lane: simd<i64, 2> = a << b;
+    if (!same_i64(left_by_lane, &[-8, 0])) { return 90; };
+    let right_by_lane: simd<i64, 2> = a >> b;
+    if (!same_i64(right_by_lane, &[1152921504606846975, -1])) { return 91; };
+    let three: simd<i64, 2> = splat(3);
+    let left_by_three: simd<i64, 2> = a << three;
+    if (!same_i64(left_by_three, &[-8, 0])) { return 92; };
+    let right_by_three: simd<i64, 2> = a >> three;
+    if (!same_i64(right_by_three, &[1152921504606846975, -1152921504606846976])) { return 93; };
+    let last: simd<i64, 2> = splat(63);
+    let left_by_last: simd<i64, 2> = a << last;
+    if (!same_i64(left_by_last, &[-9223372036854775807 - 1, 0])) { return 94; };
+    let right_by_last: simd<i64, 2> = a >> last;
+    if (!same_i64(right_by_last, &[0, -1])) { return 95; };
+    let counts: simd<i64, 2> = splat(filler);
+    let left: simd<i64, 2> = a << counts;
+    if (!same_i64(left, &[-32, 0])) { return 96; };
+    let right: simd<i64, 2> = a >> counts;
+    if (!same_i64(right, &[288230376151711743, -288230376151711744])) { return 97; };
+    let smaller: simd<i64, 2> = min(a, b);
+    if (!same_i64(smaller, &[-9223372036854775805, -9223372036854775807 - 1])) { return 98; };
+    let larger: simd<i64, 2> = max(a, b);
+    if (!same_i64(larger, &[9223372036854775807, 9223372036854775807])) { return 99; };
+    let equal: simd<u64, 2> = lanes_equal(a, b);
+    if (!same_u64(equal, &[0, 0])) { return 100; };
+    let different: simd<u64, 2> = lanes_not_equal(a, b);
+    if (!same_u64(different, &[18446744073709551615, 18446744073709551615])) { return 101; };
+    let below: simd<u64, 2> = lanes_less(a, b);
+    if (!same_u64(below, &[0, 18446744073709551615])) { return 102; };
+    let at_most: simd<u64, 2> = lanes_less_equal(a, b);
+    if (!same_u64(at_most, &[0, 18446744073709551615])) { return 103; };
+    let above: simd<u64, 2> = lanes_greater(a, b);
+    if (!same_u64(above, &[18446744073709551615, 0])) { return 104; };
+    let at_least: simd<u64, 2> = lanes_greater_equal(a, b);
+    if (!same_u64(at_least, &[18446744073709551615, 0])) { return 105; };
+    let any_bits: vector u64 = [0, 9223372036854775808];
+    let mask: simd<u64, 2> = load(any_bits, 0);
+    let chosen: simd<i64, 2> = select(mask, a, b);
+    if (!same_i64(chosen, &[-9223372036854775805, -9223372036854775807 - 1])) { return 106; };
+    let chosen_below: simd<i64, 2> = select(lanes_less(a, b), a, b);
+    if (!same_i64(chosen_below, &[-9223372036854775805, -9223372036854775807 - 1])) { return 107; };
+    let replaced: simd<i64, 2> = with_lane(a, 1, filler);
+    if (!same_i64(replaced, &[9223372036854775807, 5])) { return 108; };
+    let room: mutable vector i64 = [5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<i64, 2> = load(room, 1);
+    if (!same_i64(read_back, &[5, 9223372036854775807])) { return 109; };
+    return 0;
+}
+
+def check_u8(filler: u8): int {
+    let a_lanes: vector u8 = [255, 0, 254, 1, 196, 93, 111, 85, 99, 86, 46, 77, 145, 6, 225, 239];
+    let b_lanes: vector u8 = [3, 255, 1, 7, 196, 59, 14, 86, 99, 251, 227, 155, 145, 255, 43, 130];
+    let a: simd<u8, 16> = load(a_lanes, 0);
+    let b: simd<u8, 16> = load(b_lanes, 0);
+    let added: simd<u8, 16> = a + b;
+    if (!same_u8(added, &[2, 255, 255, 8, 136, 152, 125, 171, 198, 81, 17, 232, 34, 5, 12, 113])) { return 110; };
+    let subtracted: simd<u8, 16> = a - b;
+    if (!same_u8(subtracted, &[252, 1, 253, 250, 0, 34, 97, 255, 0, 91, 75, 178, 0, 7, 182, 109])) { return 111; };
+    let multiplied: simd<u8, 16> = a * b;
+    if (!same_u8(multiplied, &[253, 0, 254, 7, 16, 111, 18, 142, 73, 82, 202, 159, 33, 250, 203, 94])) { return 112; };
+    let both: simd<u8, 16> = a & b;
+    if (!same_u8(both, &[3, 0, 0, 1, 196, 25, 14, 84, 99, 82, 34, 9, 145, 6, 33, 130])) { return 113; };
+    let either: simd<u8, 16> = a | b;
+    if (!same_u8(either, &[255, 255, 255, 7, 196, 127, 111, 87, 99, 255, 239, 223, 145, 255, 235, 239])) { return 114; };
+    let one_only: simd<u8, 16> = a ^ b;
+    if (!same_u8(one_only, &[252, 255, 255, 6, 0, 102, 97, 3, 0, 173, 205, 214, 0, 249, 202, 109])) { return 115; };
+    let left_by_lane: simd<u8, 16> = a << b;
+    if (!same_u8(left_by_lane, &[248, 0, 252, 128, 64, 232, 192, 64, 24, 176, 112, 104, 34, 0, 8, 188])) { return 116; };
+    let right_by_lane: simd<u8, 16> = a >> b;
+    if (!same_u8(right_by_lane, &[31, 0, 127, 0, 12, 11, 1, 1, 12, 10, 5, 9, 72, 0, 28, 59])) { return 117; };
+    let three: simd<u8, 16> = splat(3);
+    let left_by_three: simd<u8, 16> = a << three;
+    if (!same_u8(left_by_three, &[248, 0, 240, 8, 32, 232, 120, 168, 24, 176, 112, 104, 136, 48, 8, 120])) { return 118; };
+    let right_by_three: simd<u8, 16> = a >> three;
+    if (!same_u8(right_by_three, &[31, 0, 31, 0, 24, 11, 13, 10, 12, 10, 5, 9, 18, 0, 28, 29])) { return 119; };
+    let last: simd<u8, 16> = splat(7);
+    let left_by_last: simd<u8, 16> = a << last;
+    if (!same_u8(left_by_last, &[128, 0, 0, 128, 0, 128, 128, 128, 128, 0, 0, 128, 128, 0, 128, 128])) { return 120; };
+    let right_by_last: simd<u8, 16> = a >> last;
+    if (!same_u8(right_by_last, &[1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1])) { return 121; };
+    let counts: simd<u8, 16> = splat(filler);
+    let left: simd<u8, 16> = a << counts;
+    if (!same_u8(left, &[224, 0, 192, 32, 128, 160, 224, 160, 96, 192, 192, 160, 32, 192, 32, 224])) { return 122; };
+    let right: simd<u8, 16> = a >> counts;
+    if (!same_u8(right, &[7, 0, 7, 0, 6, 2, 3, 2, 3, 2, 1, 2, 4, 0, 7, 7])) { return 123; };
+    let smaller: simd<u8, 16> = min(a, b);
+    if (!same_u8(smaller, &[3, 0, 1, 1, 196, 59, 14, 85, 99, 86, 46, 77, 145, 6, 43, 130])) { return 124; };
+    let larger: simd<u8, 16> = max(a, b);
+    if (!same_u8(larger, &[255, 255, 254, 7, 196, 93, 111, 86, 99, 251, 227, 155, 145, 255, 225, 239])) { return 125; };
+    let equal: simd<u8, 16> = lanes_equal(a, b);
+    if (!same_u8(equal, &[0, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0])) { return 126; };
+    let different: simd<u8, 16> = lanes_not_equal(a, b);
+    if (!same_u8(different, &[255, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255])) { return 127; };
+    let below: simd<u8, 16> = lanes_less(a, b);
+    if (!same_u8(below, &[0, 255, 0, 255, 0, 0, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0])) { return 128; };
+    let at_most: simd<u8, 16> = lanes_less_equal(a, b);
+    if (!same_u8(at_most, &[0, 255, 0, 255, 255, 0, 0, 255, 255, 255, 255, 255, 255, 255, 0, 0])) { return 129; };
+    let above: simd<u8, 16> = lanes_greater(a, b);
+    if (!same_u8(above, &[255, 0, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 255, 255])) { return 130; };
+    let at_least: simd<u8, 16> = lanes_greater_equal(a, b);
+    if (!same_u8(at_least, &[255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0, 0, 255, 0, 255, 255])) { return 131; };
+    let any_bits: vector u8 = [0, 128, 255, 1, 0, 128, 255, 1, 0, 128, 255, 1, 0, 128, 255, 1];
+    let mask: simd<u8, 16> = load(any_bits, 0);
+    let chosen: simd<u8, 16> = select(mask, a, b);
+    if (!same_u8(chosen, &[3, 0, 254, 1, 196, 93, 111, 85, 99, 86, 46, 77, 145, 6, 225, 239])) { return 132; };
+    let chosen_below: simd<u8, 16> = select(lanes_less(a, b), a, b);
+    if (!same_u8(chosen_below, &[3, 0, 1, 1, 196, 59, 14, 85, 99, 86, 46, 77, 145, 6, 43, 130])) { return 133; };
+    let replaced: simd<u8, 16> = with_lane(a, 15, filler);
+    if (!same_u8(replaced, &[255, 0, 254, 1, 196, 93, 111, 85, 99, 86, 46, 77, 145, 6, 225, 5])) { return 134; };
+    let room: mutable vector u8 = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<u8, 16> = load(room, 1);
+    if (!same_u8(read_back, &[5, 255, 0, 254, 1, 196, 93, 111, 85, 99, 86, 46, 77, 145, 6, 225])) { return 135; };
+    return 0;
+}
+
+def check_u16(filler: u16): int {
+    let a_lanes: vector u16 = [65535, 0, 65534, 1, 41347, 17287, 39616, 25259];
+    let b_lanes: vector u16 = [3, 65535, 1, 15, 41347, 57128, 21710, 20269];
+    let a: simd<u16, 8> = load(a_lanes, 0);
+    let b: simd<u16, 8> = load(b_lanes, 0);
+    let added: simd<u16, 8> = a + b;
+    if (!same_u16(added, &[2, 65535, 65535, 16, 17158, 8879, 61326, 45528])) { return 136; };
+    let subtracted: simd<u16, 8> = a - b;
+    if (!same_u16(subtracted, &[65532, 1, 65533, 65522, 0, 25695, 17906, 4990])) { return 137; };
+    let multiplied: simd<u16, 8> = a * b;
+    if (!same_u16(multiplied, &[65533, 0, 65534, 15, 2313, 9752, 34432, 7439])) { return 138; };
+    let both: simd<u16, 8> = a & b;
+    if (!same_u16(both, &[3, 0, 0, 1, 41347, 17152, 4288, 16937])) { return 139; };
+    let either: simd<u16, 8> = a | b;
+    if (!same_u16(either, &[65535, 65535, 65535, 15, 41347, 57263, 57038, 28591])) { return 140; };
+    let one_only: simd<u16, 8> = a ^ b;
+    if (!same_u16(one_only, &[65532, 65535, 65535, 14, 0, 40111, 52750, 11654])) { return 141; };
+    let left_by_lane: simd<u16, 8> = a << b;
+    if (!same_u16(left_by_lane, &[65528, 0, 65532, 32768, 3096, 34560, 0, 24576])) { return 142; };
+    let right_by_lane: simd<u16, 8> = a >> b;
+    if (!same_u16(right_by_lane, &[8191, 0, 32767, 0, 5168, 67, 2, 3])) { return 143; };
+    let three: simd<u16, 8> = splat(3);
+    let left_by_three: simd<u16, 8> = a << three;
+    if (!same_u16(left_by_three, &[65528, 0, 65520, 8, 3096, 7224, 54784, 5464])) { return 144; };
+    let right_by_three: simd<u16, 8> = a >> three;
+    if (!same_u16(right_by_three, &[8191, 0, 8191, 0, 5168, 2160, 4952, 3157])) { return 145; };
+    let last: simd<u16, 8> = splat(15);
+    let left_by_last: simd<u16, 8> = a << last;
+    if (!same_u16(left_by_last, &[32768, 0, 0, 32768, 32768, 32768, 0, 32768])) { return 146; };
+    let right_by_last: simd<u16, 8> = a >> last;
+    if (!same_u16(right_by_last, &[1, 0, 1, 0, 1, 0, 1, 0])) { return 147; };
+    let counts: simd<u16, 8> = splat(filler);
+    let left: simd<u16, 8> = a << counts;
+    if (!same_u16(left, &[65504, 0, 65472, 32, 12384, 28896, 22528, 21856])) { return 148; };
+    let right: simd<u16, 8> = a >> counts;
+    if (!same_u16(right, &[2047, 0, 2047, 0, 1292, 540, 1238, 789])) { return 149; };
+    let smaller: simd<u16, 8> = min(a, b);
+    if (!same_u16(smaller, &[3, 0, 1, 1, 41347, 17287, 21710, 20269])) { return 150; };
+    let larger: simd<u16, 8> = max(a, b);
+    if (!same_u16(larger, &[65535, 65535, 65534, 15, 41347, 57128, 39616, 25259])) { return 151; };
+    let equal: simd<u16, 8> = lanes_equal(a, b);
+    if (!same_u16(equal, &[0, 0, 0, 0, 65535, 0, 0, 0])) { return 152; };
+    let different: simd<u16, 8> = lanes_not_equal(a, b);
+    if (!same_u16(different, &[65535, 65535, 65535, 65535, 0, 65535, 65535, 65535])) { return 153; };
+    let below: simd<u16, 8> = lanes_less(a, b);
+    if (!same_u16(below, &[0, 65535, 0, 65535, 0, 65535, 0, 0])) { return 154; };
+    let at_most: simd<u16, 8> = lanes_less_equal(a, b);
+    if (!same_u16(at_most, &[0, 65535, 0, 65535, 65535, 65535, 0, 0])) { return 155; };
+    let above: simd<u16, 8> = lanes_greater(a, b);
+    if (!same_u16(above, &[65535, 0, 65535, 0, 0, 0, 65535, 65535])) { return 156; };
+    let at_least: simd<u16, 8> = lanes_greater_equal(a, b);
+    if (!same_u16(at_least, &[65535, 0, 65535, 0, 65535, 0, 65535, 65535])) { return 157; };
+    let any_bits: vector u16 = [0, 32768, 65535, 1, 0, 32768, 65535, 1];
+    let mask: simd<u16, 8> = load(any_bits, 0);
+    let chosen: simd<u16, 8> = select(mask, a, b);
+    if (!same_u16(chosen, &[3, 0, 65534, 1, 41347, 17287, 39616, 25259])) { return 158; };
+    let chosen_below: simd<u16, 8> = select(lanes_less(a, b), a, b);
+    if (!same_u16(chosen_below, &[3, 0, 1, 1, 41347, 17287, 21710, 20269])) { return 159; };
+    let replaced: simd<u16, 8> = with_lane(a, 7, filler);
+    if (!same_u16(replaced, &[65535, 0, 65534, 1, 41347, 17287, 39616, 5])) { return 160; };
+    let room: mutable vector u16 = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<u16, 8> = load(room, 1);
+    if (!same_u16(read_back, &[5, 65535, 0, 65534, 1, 41347, 17287, 39616])) { return 161; };
+    return 0;
+}
+
+def check_u32(filler: u32): int {
+    let a_lanes: vector u32 = [4294967295, 0, 4294967294, 1];
+    let b_lanes: vector u32 = [3, 4294967295, 1, 31];
+    let a: simd<u32, 4> = load(a_lanes, 0);
+    let b: simd<u32, 4> = load(b_lanes, 0);
+    let added: simd<u32, 4> = a + b;
+    if (!same_u32(added, &[2, 4294967295, 4294967295, 32])) { return 162; };
+    let subtracted: simd<u32, 4> = a - b;
+    if (!same_u32(subtracted, &[4294967292, 1, 4294967293, 4294967266])) { return 163; };
+    let multiplied: simd<u32, 4> = a * b;
+    if (!same_u32(multiplied, &[4294967293, 0, 4294967294, 31])) { return 164; };
+    let both: simd<u32, 4> = a & b;
+    if (!same_u32(both, &[3, 0, 0, 1])) { return 165; };
+    let either: simd<u32, 4> = a | b;
+    if (!same_u32(either, &[4294967295, 4294967295, 4294967295, 31])) { return 166; };
+    let one_only: simd<u32, 4> = a ^ b;
+    if (!same_u32(one_only, &[4294967292, 4294967295, 4294967295, 30])) { return 167; };
+    let left_by_lane: simd<u32, 4> = a << b;
+    if (!same_u32(left_by_lane, &[4294967288, 0, 4294967292, 2147483648])) { return 168; };
+    let right_by_lane: simd<u32, 4> = a >> b;
+    if (!same_u32(right_by_lane, &[536870911, 0, 2147483647, 0])) { return 169; };
+    let three: simd<u32, 4> = splat(3);
+    let left_by_three: simd<u32, 4> = a << three;
+    if (!same_u32(left_by_three, &[4294967288, 0, 4294967280, 8])) { return 170; };
+    let right_by_three: simd<u32, 4> = a >> three;
+    if (!same_u32(right_by_three, &[536870911, 0, 536870911, 0])) { return 171; };
+    let last: simd<u32, 4> = splat(31);
+    let left_by_last: simd<u32, 4> = a << last;
+    if (!same_u32(left_by_last, &[2147483648, 0, 0, 2147483648])) { return 172; };
+    let right_by_last: simd<u32, 4> = a >> last;
+    if (!same_u32(right_by_last, &[1, 0, 1, 0])) { return 173; };
+    let counts: simd<u32, 4> = splat(filler);
+    let left: simd<u32, 4> = a << counts;
+    if (!same_u32(left, &[4294967264, 0, 4294967232, 32])) { return 174; };
+    let right: simd<u32, 4> = a >> counts;
+    if (!same_u32(right, &[134217727, 0, 134217727, 0])) { return 175; };
+    let smaller: simd<u32, 4> = min(a, b);
+    if (!same_u32(smaller, &[3, 0, 1, 1])) { return 176; };
+    let larger: simd<u32, 4> = max(a, b);
+    if (!same_u32(larger, &[4294967295, 4294967295, 4294967294, 31])) { return 177; };
+    let equal: simd<u32, 4> = lanes_equal(a, b);
+    if (!same_u32(equal, &[0, 0, 0, 0])) { return 178; };
+    let different: simd<u32, 4> = lanes_not_equal(a, b);
+    if (!same_u32(different, &[4294967295, 4294967295, 4294967295, 4294967295])) { return 179; };
+    let below: simd<u32, 4> = lanes_less(a, b);
+    if (!same_u32(below, &[0, 4294967295, 0, 4294967295])) { return 180; };
+    let at_most: simd<u32, 4> = lanes_less_equal(a, b);
+    if (!same_u32(at_most, &[0, 4294967295, 0, 4294967295])) { return 181; };
+    let above: simd<u32, 4> = lanes_greater(a, b);
+    if (!same_u32(above, &[4294967295, 0, 4294967295, 0])) { return 182; };
+    let at_least: simd<u32, 4> = lanes_greater_equal(a, b);
+    if (!same_u32(at_least, &[4294967295, 0, 4294967295, 0])) { return 183; };
+    let any_bits: vector u32 = [0, 2147483648, 4294967295, 1];
+    let mask: simd<u32, 4> = load(any_bits, 0);
+    let chosen: simd<u32, 4> = select(mask, a, b);
+    if (!same_u32(chosen, &[3, 0, 4294967294, 1])) { return 184; };
+    let chosen_below: simd<u32, 4> = select(lanes_less(a, b), a, b);
+    if (!same_u32(chosen_below, &[3, 0, 1, 1])) { return 185; };
+    let replaced: simd<u32, 4> = with_lane(a, 3, filler);
+    if (!same_u32(replaced, &[4294967295, 0, 4294967294, 5])) { return 186; };
+    let room: mutable vector u32 = [5, 5, 5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<u32, 4> = load(room, 1);
+    if (!same_u32(read_back, &[5, 4294967295, 0, 4294967294])) { return 187; };
+    return 0;
+}
+
+def check_u64(filler: u64): int {
+    let a_lanes: vector u64 = [18446744073709551615, 0];
+    let b_lanes: vector u64 = [3, 18446744073709551615];
+    let a: simd<u64, 2> = load(a_lanes, 0);
+    let b: simd<u64, 2> = load(b_lanes, 0);
+    let added: simd<u64, 2> = a + b;
+    if (!same_u64(added, &[2, 18446744073709551615])) { return 188; };
+    let subtracted: simd<u64, 2> = a - b;
+    if (!same_u64(subtracted, &[18446744073709551612, 1])) { return 189; };
+    let multiplied: simd<u64, 2> = a * b;
+    if (!same_u64(multiplied, &[18446744073709551613, 0])) { return 190; };
+    let both: simd<u64, 2> = a & b;
+    if (!same_u64(both, &[3, 0])) { return 191; };
+    let either: simd<u64, 2> = a | b;
+    if (!same_u64(either, &[18446744073709551615, 18446744073709551615])) { return 192; };
+    let one_only: simd<u64, 2> = a ^ b;
+    if (!same_u64(one_only, &[18446744073709551612, 18446744073709551615])) { return 193; };
+    let left_by_lane: simd<u64, 2> = a << b;
+    if (!same_u64(left_by_lane, &[18446744073709551608, 0])) { return 194; };
+    let right_by_lane: simd<u64, 2> = a >> b;
+    if (!same_u64(right_by_lane, &[2305843009213693951, 0])) { return 195; };
+    let three: simd<u64, 2> = splat(3);
+    let left_by_three: simd<u64, 2> = a << three;
+    if (!same_u64(left_by_three, &[18446744073709551608, 0])) { return 196; };
+    let right_by_three: simd<u64, 2> = a >> three;
+    if (!same_u64(right_by_three, &[2305843009213693951, 0])) { return 197; };
+    let last: simd<u64, 2> = splat(63);
+    let left_by_last: simd<u64, 2> = a << last;
+    if (!same_u64(left_by_last, &[9223372036854775808, 0])) { return 198; };
+    let right_by_last: simd<u64, 2> = a >> last;
+    if (!same_u64(right_by_last, &[1, 0])) { return 199; };
+    let counts: simd<u64, 2> = splat(filler);
+    let left: simd<u64, 2> = a << counts;
+    if (!same_u64(left, &[18446744073709551584, 0])) { return 200; };
+    let right: simd<u64, 2> = a >> counts;
+    if (!same_u64(right, &[576460752303423487, 0])) { return 201; };
+    let smaller: simd<u64, 2> = min(a, b);
+    if (!same_u64(smaller, &[3, 0])) { return 202; };
+    let larger: simd<u64, 2> = max(a, b);
+    if (!same_u64(larger, &[18446744073709551615, 18446744073709551615])) { return 203; };
+    let equal: simd<u64, 2> = lanes_equal(a, b);
+    if (!same_u64(equal, &[0, 0])) { return 204; };
+    let different: simd<u64, 2> = lanes_not_equal(a, b);
+    if (!same_u64(different, &[18446744073709551615, 18446744073709551615])) { return 205; };
+    let below: simd<u64, 2> = lanes_less(a, b);
+    if (!same_u64(below, &[0, 18446744073709551615])) { return 206; };
+    let at_most: simd<u64, 2> = lanes_less_equal(a, b);
+    if (!same_u64(at_most, &[0, 18446744073709551615])) { return 207; };
+    let above: simd<u64, 2> = lanes_greater(a, b);
+    if (!same_u64(above, &[18446744073709551615, 0])) { return 208; };
+    let at_least: simd<u64, 2> = lanes_greater_equal(a, b);
+    if (!same_u64(at_least, &[18446744073709551615, 0])) { return 209; };
+    let any_bits: vector u64 = [0, 9223372036854775808];
+    let mask: simd<u64, 2> = load(any_bits, 0);
+    let chosen: simd<u64, 2> = select(mask, a, b);
+    if (!same_u64(chosen, &[3, 0])) { return 210; };
+    let chosen_below: simd<u64, 2> = select(lanes_less(a, b), a, b);
+    if (!same_u64(chosen_below, &[3, 0])) { return 211; };
+    let replaced: simd<u64, 2> = with_lane(a, 1, filler);
+    if (!same_u64(replaced, &[18446744073709551615, 5])) { return 212; };
+    let room: mutable vector u64 = [5, 5, 5, 5, 5];
+    store(a, &mutable room, 2);
+    let read_back: simd<u64, 2> = load(room, 1);
+    if (!same_u64(read_back, &[5, 18446744073709551615])) { return 213; };
+    return 0;
+}
+
+def check_f32(filler: f32): int {
+    let zero: f32 = 0.0;
+    let nan: f32 = zero / zero;
+    let a_lanes: vector f32 = [1.5, -0.0, nan, -2.25];
+    let b_lanes: vector f32 = [-2.25, 0.0, 3.0, -2.25];
+    let a: simd<f32, 4> = load(a_lanes, 0);
+    let b: simd<f32, 4> = load(b_lanes, 0);
+    let added: simd<f32, 4> = a + b;
+    if (!same_f32(added, &[-0.75, 0.0, nan, -4.5])) { return 214; };
+    let subtracted: simd<f32, 4> = a - b;
+    if (!same_f32(subtracted, &[3.75, -0.0, nan, 0.0])) { return 215; };
+    let multiplied: simd<f32, 4> = a * b;
+    if (!same_f32(multiplied, &[-3.375, -0.0, nan, 5.0625])) { return 216; };
+    let divided: simd<f32, 4> = a / b;
+    if (!same_f32(divided, &[-0.6666666865348816, nan, nan, 1.0])) { return 217; };
+    let negated: simd<f32, 4> = -a;
+    if (!same_f32(negated, &[-1.5, 0.0, nan, 2.25])) { return 218; };
+    let smaller: simd<f32, 4> = min(a, b);
+    if (!same_f32(smaller, &[-2.25, -0.0, 3.0, -2.25])) { return 219; };
+    let larger: simd<f32, 4> = max(a, b);
+    if (!same_f32(larger, &[1.5, 0.0, 3.0, -2.25])) { return 220; };
+    let equal: simd<u32, 4> = lanes_equal(a, b);
+    if (!same_u32(equal, &[0, 4294967295, 0, 4294967295])) { return 221; };
+    let different: simd<u32, 4> = lanes_not_equal(a, b);
+    if (!same_u32(different, &[4294967295, 0, 4294967295, 0])) { return 222; };
+    let below: simd<u32, 4> = lanes_less(a, b);
+    if (!same_u32(below, &[0, 0, 0, 0])) { return 223; };
+    let at_most: simd<u32, 4> = lanes_less_equal(a, b);
+    if (!same_u32(at_most, &[0, 4294967295, 0, 4294967295])) { return 224; };
+    let above: simd<u32, 4> = lanes_greater(a, b);
+    if (!same_u32(above, &[4294967295, 0, 0, 0])) { return 225; };
+    let at_least: simd<u32, 4> = lanes_greater_equal(a, b);
+    if (!same_u32(at_least, &[4294967295, 4294967295, 0, 4294967295])) { return 226; };
+    let any_bits: vector u32 = [0, 2147483648, 4294967295, 1];
+    let mask: simd<u32, 4> = load(any_bits, 0);
+    let chosen: simd<f32, 4> = select(mask, a, b);
+    if (!same_f32(chosen, &[-2.25, -0.0, nan, -2.25])) { return 227; };
+    let chosen_below: simd<f32, 4> = select(lanes_less(a, b), a, b);
+    if (!same_f32(chosen_below, &[-2.25, 0.0, 3.0, -2.25])) { return 228; };
+    let replaced: simd<f32, 4> = with_lane(a, 3, filler);
+    if (!same_f32(replaced, &[1.5, -0.0, nan, 0.5])) { return 229; };
+    let room: mutable vector f32 = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    store(a, &mutable room, 2);
+    let read_back: simd<f32, 4> = load(room, 1);
+    if (!same_f32(read_back, &[0.5, 1.5, -0.0, nan])) { return 230; };
+    return 0;
+}
+
+def check_f64(filler: f64): int {
+    let zero: f64 = 0.0;
+    let nan: f64 = zero / zero;
+    let a_lanes: vector f64 = [nan, -0.0];
+    let b_lanes: vector f64 = [2.5, 0.0];
+    let a: simd<f64, 2> = load(a_lanes, 0);
+    let b: simd<f64, 2> = load(b_lanes, 0);
+    let added: simd<f64, 2> = a + b;
+    if (!same_f64(added, &[nan, 0.0])) { return 231; };
+    let subtracted: simd<f64, 2> = a - b;
+    if (!same_f64(subtracted, &[nan, -0.0])) { return 232; };
+    let multiplied: simd<f64, 2> = a * b;
+    if (!same_f64(multiplied, &[nan, -0.0])) { return 233; };
+    let divided: simd<f64, 2> = a / b;
+    if (!same_f64(divided, &[nan, nan])) { return 234; };
+    let negated: simd<f64, 2> = -a;
+    if (!same_f64(negated, &[nan, 0.0])) { return 235; };
+    let smaller: simd<f64, 2> = min(a, b);
+    if (!same_f64(smaller, &[2.5, -0.0])) { return 236; };
+    let larger: simd<f64, 2> = max(a, b);
+    if (!same_f64(larger, &[2.5, 0.0])) { return 237; };
+    let equal: simd<u64, 2> = lanes_equal(a, b);
+    if (!same_u64(equal, &[0, 18446744073709551615])) { return 238; };
+    let different: simd<u64, 2> = lanes_not_equal(a, b);
+    if (!same_u64(different, &[18446744073709551615, 0])) { return 239; };
+    let below: simd<u64, 2> = lanes_less(a, b);
+    if (!same_u64(below, &[0, 0])) { return 240; };
+    let at_most: simd<u64, 2> = lanes_less_equal(a, b);
+    if (!same_u64(at_most, &[0, 18446744073709551615])) { return 241; };
+    let above: simd<u64, 2> = lanes_greater(a, b);
+    if (!same_u64(above, &[0, 0])) { return 242; };
+    let at_least: simd<u64, 2> = lanes_greater_equal(a, b);
+    if (!same_u64(at_least, &[0, 18446744073709551615])) { return 243; };
+    let any_bits: vector u64 = [0, 9223372036854775808];
+    let mask: simd<u64, 2> = load(any_bits, 0);
+    let chosen: simd<f64, 2> = select(mask, a, b);
+    if (!same_f64(chosen, &[2.5, -0.0])) { return 244; };
+    let chosen_below: simd<f64, 2> = select(lanes_less(a, b), a, b);
+    if (!same_f64(chosen_below, &[2.5, 0.0])) { return 245; };
+    let replaced: simd<f64, 2> = with_lane(a, 1, filler);
+    if (!same_f64(replaced, &[nan, 0.5])) { return 246; };
+    let room: mutable vector f64 = [0.5, 0.5, 0.5, 0.5, 0.5];
+    store(a, &mutable room, 2);
+    let read_back: simd<f64, 2> = load(room, 1);
+    if (!same_f64(read_back, &[0.5, nan])) { return 247; };
+    return 0;
+}
+
+def main(): int {
+    let r_i8: int = check_i8(5);
+    if (r_i8 != 0) { return r_i8; };
+    let r_i16: int = check_i16(5);
+    if (r_i16 != 0) { return r_i16; };
+    let r_i32: int = check_i32(5);
+    if (r_i32 != 0) { return r_i32; };
+    let r_i64: int = check_i64(5);
+    if (r_i64 != 0) { return r_i64; };
+    let r_u8: int = check_u8(5);
+    if (r_u8 != 0) { return r_u8; };
+    let r_u16: int = check_u16(5);
+    if (r_u16 != 0) { return r_u16; };
+    let r_u32: int = check_u32(5);
+    if (r_u32 != 0) { return r_u32; };
+    let r_u64: int = check_u64(5);
+    if (r_u64 != 0) { return r_u64; };
+    let r_f32: int = check_f32(0.5);
+    if (r_f32 != 0) { return r_f32; };
+    let r_f64: int = check_f64(0.5);
+    if (r_f64 != 0) { return r_f64; };
+    return 42;
+}

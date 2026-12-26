@@ -88,16 +88,19 @@ splat(2);`).
 ## How it is compiled
 
 Each shape is a record of its N lanes in `library/portable-simd/crates/core_simd/src/core_simd.sn`, with
-the operator traits implemented lane by lane. The compiler
+the operator traits implemented by one compiler operation on the whole value each. The compiler
 names the record for the written type: the parser reads `simd<T, N>` as a name of the kind
 `صنف_اسم_تركيبي.حزمة` (`compiler/sultanc_parse/src/parser/types.sn`), and Name binds it to the record its shape
 names, which the frontend registers as a language item (`شكل_حزمة_مكتوب`,
 `compiler/sultanc_middle/src/types/language_traits.sn`). The records are aligned to
 their size: 16 bytes for every 128-bit shape (`هل_نوع_حزمة`, `compiler/sultanc_abi/src/layout/layout_resolution.sn`),
-so `align_of` is 16 and a struct pads before a SIMD field. The LLVM backend compiles the lane operations to
-vector instructions (`paddd`, `mulps` on x86-64; NEON on AArch64) at `-O2`. The
-native backends and the interpreter run them as the scalar operations of the record's lanes, with the same
-results. The allocator returns 16-byte aligned blocks (`allocator_alignment`, `library/core/src/alloc/layout.sn`),
+so `align_of` is 16 and a struct pads before a SIMD field. A value is one vector in MSIR
+(`نوع_مسير.متجه_آلي`) and stays in a vector register. The native backends compile its operations to SSE2 on
+x86-64 and NEON on ARM64, at every optimization level, and the LLVM backend to the target's vector
+instructions. Where the target has no instruction for an operation, such as the product of 64-bit integer
+lanes, and on wasm32 and in the interpreter, the operation runs lane by lane with the same results
+(`compiler/sultanc_msir_transform/src/scalar/expand_vector_operations.sn`). A vector is passed to a function
+and to C as C passes `__m128i` or `int32x4_t`: in a vector register while there is one. The allocator returns 16-byte aligned blocks (`allocator_alignment`, `library/core/src/alloc/layout.sn`),
 so every element of a `vector` of SIMD values is aligned as well (`tests/en/language/simd/heap_alignment.sn`).
 
 ## See also

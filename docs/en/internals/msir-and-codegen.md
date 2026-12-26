@@ -598,10 +598,11 @@ load and each assignment a store. One pass, `compiler/sultanc_msir_transform/src
 (`رق_محليات_برنامج_مسير`), the first of the optimization pipeline after it, promotes those places to SSA
 values (Cytron et al., TOPLAS 1991). At -O0 no pass runs and every local stays in its frame slot.
 A local of any other Type is promoted when it is stored once, before every load of it: each load
-becomes the stored value. A promoted place's debug variables move to its stored values and added
+becomes the stored value, and a load of one member through its address an extraction of that member from
+the stored value. A promoted place's debug variables move to its stored values and added
 parameters; a value an assignment already bound to the variable keeps that binding.
 
-A local place is promoted when its type is an integer, a float, a bool or a raw pointer (as
+A local place is promoted when its type is an integer, a float, a bool, a vector or a raw pointer (as
 LLVM's mem2reg promotes a pointer alloca; a path with no store passes the null pointer), every use is a whole
 load or store, and its loads, its stored values and the place have one exact type. Block
 parameters are added at the iterated dominance frontier (Cooper-Harvey-Kennedy frontiers over
@@ -610,7 +611,7 @@ by the reaching value, and parameters that nothing reads are removed (pruned SSA
 the local holds no value passes the type's zero, as LLVM passes undef. The place's debug variables
 are bound to the stored values and the added parameters, so both backends still describe the local.
 
-A place whose address is taken, a member place, an aggregate stored more than once, or a place in
+A place whose address is taken for more than loads of its members, an aggregate stored more than once, or a place in
 a function whose entry block has predecessors keeps its storage. The verifier then checks the promoted program like any
 other. Renumbering lookups answer a dense map (entry i maps value i) by index
 (`sultanc_msir_transform/src/utilities/value_mapper.sn`), so the pass stays linear per function.
