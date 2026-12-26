@@ -495,7 +495,7 @@ status 1. [Compile-time evaluation](comptime.md#stddebugassert) specifies them.
 
 ### Runtime checks
 
-An integer operation whose result does not fit its type, an index past the end of a vector or a text, a
+An integer operation whose result does not fit its type, an index past the end of a vector, a slice or a text, a
 division or remainder by zero, and a shift by the width of its type or more stop the program as a panic does: through
 `إنهيار` / `panic`, so the program's panic handler reports them, with the kind and the place in the source. With
 `SULTANC_LANG=en`:
@@ -539,7 +539,7 @@ These checks report:
   unsigned, so a negative amount is past the width too. A left shift by less that shifts out a significant bit (for a
   signed type, one that changes the sign) is an integer overflow. Compile-time work keeps its own failure: such a
   shift there stops the compilation, as any trap there does;
-- an index past the end of a vector or a text;
+- an index past the end of a vector, a slice or a text;
 - a slice `v[a..b]` or `&s[a..b]` whose start or end is outside its vector or text, or whose end is before its start,
   and a slice of text with a bound inside a character.
 

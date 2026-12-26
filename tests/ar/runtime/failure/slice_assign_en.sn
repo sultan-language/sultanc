@@ -1,0 +1,19 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: slice_assign_en.stderr
+// نظير: tests/en/runtime/failure/slice_assign_en.sn
+// A write at an index past the end of a slice, though inside the vector it views
+// (docs/en/reference/errors.md, "Runtime checks"), stops the program.
+عرف ضع(القيم: متغير [] عدد, الموضع: طبيعي): فراغ {
+    القيم[الموضع] := 40;
+}
+
+عرف الرئيسية(): عدد {
+    ليكن القيم: متغير متجه عدد = [10, 20, 30];
+    ضع(&متغير القيم[0..2], 2);
+    أرجع القيم[2];
+}

@@ -98,13 +98,16 @@
     };
 }
 
-// Whether an index into a value of this Type is bounds-checked: vectors and
-// text own a length. Raw pointers are indexed only in unsafe code.
+// Whether an index into a value of this Type is bounds-checked: vectors,
+// slices and text have a length (rustc df72f21,
+// compiler/rustc_mir_build/src/builder/expr/as_place.rs:747, bounds_check).
+// Raw pointers are indexed only in unsafe code.
 عام عرف نوع_يتحقق_من_حدود_فهرسه_للخفض(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
     طابق وصف_شكل_نوع_دلالي_عند(الأنواع, النوع) مع
     | اختياري.موجود(الوصف) -> {
         طابق الوصف.الصنف مع
         | صنف_شكل_نوع_دلالي.متجه -> { أرجع صواب; }
+        | صنف_شكل_نوع_دلالي.شريحة -> { أرجع صواب; }
         | صنف_شكل_نوع_دلالي.بدائي(البدائي) -> { أرجع البدائي == نوع_بدائي_مقنن.نص(); }
         | _ -> { أرجع خطأ; };
     }
@@ -143,7 +146,7 @@
     أرجع تحقق_حدود_فهرس_قيمة_للخفض(البرنامج, الحالة, النطاق, القيمة_المحملة, قيمة_الفهرس, الأنواع);
 }
 
-// The same check on a vector or text value (an index read).
+// The same check on a vector, slice or text value (an index read).
 عام عرف تحقق_حدود_فهرس_قيمة_للخفض(
     البرنامج: &متغير برنامج_مسير,
     الحالة: &متغير حالة_خفض_دالة,

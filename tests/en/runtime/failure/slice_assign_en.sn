@@ -1,0 +1,19 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 1
+// تفاضلي: نعم
+// بيئة: SULTANC_LANG=en
+// خرج-قياسي: <فارغ>
+// خطأ-قياسي-ملف: slice_assign_en.stderr
+// نظير: tests/ar/runtime/failure/slice_assign_en.sn
+// A write at an index past the end of a slice, though inside the vector it views
+// (docs/en/reference/errors.md, "Runtime checks"), stops the program.
+def set(values: mutable [] int, position: uint): unit {
+    values[position] := 40;
+}
+
+def main(): int {
+    let values: mutable vector int = [10, 20, 30];
+    set(&mutable values[0..2], 2);
+    return values[2];
+}
