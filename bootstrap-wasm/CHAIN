@@ -12,13 +12,8 @@
 #                  bump's own sources build with the previous compiler, and its
 #                  compiler has what the next sources use.
 #
-# The start is the language wave (traits, impls, methods, Copy and Clone,
-# dyn, ranges, operators, named arguments, Send and Sync, SIMD, 128-bit
-# integers), after which the compiler changed most. A later seed bump adds a
-# step line here.
-start fa4fcfb2a11500da938402b57a2145bb55c0d6db
-step  fcba980f5409deff469e8ec39790ed4963702ac1
-step  76b95647a023c43a0130840097b77ad533d21568
-step  1b2836bf53927b34d0064908fca7ae5e458e87a6
-step  69dca010ae95a30cff0379f69e4d62c8c5343041
-step  e6a0343fc3677edaab26ff4ed071304a094b1321
+# The start is the last commit that only its own seed builds: its sources use
+# `@@cfg`, which the compiler before it does not read, so the chain cannot
+# begin earlier. A later seed bump adds a step line here.
+start 2964be23db07903be0beacd1208880a094c9e2a1
+step  2fc42f1ae2a0a4d98af8b0ea7dec3e798eba2b3a
