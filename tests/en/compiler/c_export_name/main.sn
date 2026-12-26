@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// Twin: tests/ar/compiler/c_export_name/main.sn (no `نظير` header: a
+// program with @@c_abi functions runs as an executable, not interpreted).
+// `@@export_name("NAME")` gives a `@@c_abi` function the name C code calls it
+// by, directly and through its address; another SultanC module declares it by
+// that name too (docs/en/internals/jisr.md, "Callbacks").
+import "calls.c";
+import "functions.sn";
+
+extern def by_name(value: i32): i32 = "scale";
+
+def main(): int {
+    if (scaled_sum(4, 5) != 27) { return 1; };
+    if (average_is(3.0) != 1) { return 2; };
+    unsafe { if (by_name(7) != 21) { return 3; }; }
+    if (three_times(2) != 6) { return 4; };
+    return 42;
+}

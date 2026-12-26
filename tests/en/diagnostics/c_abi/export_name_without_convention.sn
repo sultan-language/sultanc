@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-ABI-MISUSE
+// نظير: tests/ar/diagnostics/c_abi/export_name_without_convention.sn
+// C calls a function by a name only with its own calling convention.
+@@export_name("twice")
+def twice(n: i64): i64 { return n * 2; }
+
+def main(): int { return twice(21) as int; }

@@ -1,0 +1,15 @@
+@@export_name("scale")
+@@c_abi
+public def three_times(value: i32): i32 { return value * 3; }
+
+@@export_name("average")
+@@c_abi
+def mean(numbers: *f64, count: u64): f64 {
+    let total: mutable f64 = 0.0;
+    let index: mutable u64 = 0;
+    while (index < count) {
+        unsafe { total := total + *((numbers as u64 + index * 8) as *f64); }
+        index := index + 1;
+    }
+    return total / (count as f64);
+}

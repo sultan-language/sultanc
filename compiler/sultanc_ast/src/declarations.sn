@@ -146,6 +146,8 @@
     // (sultanc_interface/src/analysis/semantic_pipeline.sn).
     مؤجلة: منطقي,
     المكتبة_الخارجية: اختياري متجه ط8,
+    // The symbol an extern names (`= "symbol"`), or the name C calls a
+    // `@@c_abi` function by (`@@export_name`, `@@اسم_التصدير`).
     اسم_الربط: اختياري متجه ط8,
     // `@@track_caller` (`@@يتتبع_المستدعي`): its last parameter, a
     // std.panic.location source location, is the place of each call

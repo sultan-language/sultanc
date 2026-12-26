@@ -1045,7 +1045,8 @@
 
 // Records function الدالة of the module at المصدر, just declared (the last
 // binding of دوال_الخفض), when it is an extern of a C import or of a
-// SultanC module, or a public function compiled from a .c import.
+// SultanC module, a public function compiled from a .c import, or a SultanC
+// function with a C name.
 عام عرف سجل_دالة_سي_للخفض(
     المصدر: &مصدر,
     الدالة: &تصريح_دالة,
@@ -1063,7 +1064,18 @@
     إذا (العدد == 0) { أرجع; };
     طابق (*الدالة).الجسم مع
     | اختياري.موجود(_) -> {
-        إذا (!من_سي) { أرجع; };
+        إذا (!من_سي) {
+            // A SultanC function with a C name (`@@export_name`) is what the
+            // C entry of a compiled C function is: C calls it at its address.
+            طابق (*الدالة).اسم_الربط مع
+            | اختياري.موجود(اسم_التصدير) -> {
+                ألحق(*التعريفات, دالة_سي_جديدة_للخفض(
+                    المصدر, انسخ_بايتات(&اسم_التصدير), العدد - 1, صواب, خطأ, انسخ_اسم_للخفض(المصدر, &(*الدالة).الاسم)
+                ));
+            }
+            | اختياري.لا_شيء -> { };
+            أرجع;
+        };
         ليكن الاسم_ت: متجه ط8 = انسخ_اسم_للخفض(المصدر, &(*الدالة).الاسم);
         إذا (!(*الدالة).علني) {
             // A variadic call shape's marshaller, an object's own address,
