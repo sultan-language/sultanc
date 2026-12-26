@@ -2,6 +2,6 @@
 // تشخيص: SULTANC-TYPE-ADDRESS-OF-NON-LVALUE
 // نظير: tests/en/diagnostics/semantic/address_of_value.sn
 عرف الرئيسية(): ص32 {
-    ليكن المرجع: & ص32 = &5;
+    ليكن المرجع: &متغير ص32 = &متغير 5;
     أرجع 0;
 }

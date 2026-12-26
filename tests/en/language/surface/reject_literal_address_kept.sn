@@ -1,6 +1,6 @@
 // اختبار: رفض
 // خروج: 1
-// تشخيص: SULTANC-TYPE-ADDRESS-OF-NON-LVALUE
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/language/surface/reject_literal_address_kept.sn
 // `&"total"` is a temporary that ends with its statement: a vector kept in a
 // local past the statement cannot hold its borrow.

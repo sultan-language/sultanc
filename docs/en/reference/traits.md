@@ -1081,8 +1081,8 @@ The receiver is adjusted to the method's first parameter:
 Through a `box R` the receiver is the box's contents, written through it when they are `mutable`,
 unless a trait the box itself implements has the method: `b.clone()` clones the box (each type on the
 way is tried before the one it dereferences to), `(*b).clone()` its contents. A
-temporary receiver is borrowed for `&Self` by the temporary-borrow rule: the call's result must name no
-reference (`SULTANC-TYPE-ADDRESS-OF-NON-LVALUE` otherwise, [Ownership](ownership.md#borrowing-a-temporary)).
+temporary receiver is borrowed for `&Self` to the end of the statement, whatever the call returns
+([Ownership](ownership.md#borrowing-a-temporary)).
 A `&mutable Self` method is called on a place only, since the language has no `&mutable` of a temporary;
 a receiver that is not writable is `SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE`. `self: Self` reached through
 a reference copies a value that owns no memory; one that owns memory is not moved out of the reference

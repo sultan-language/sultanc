@@ -1,0 +1,43 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/temporary_borrow_chains.sn
+// A call whose result borrows a temporary argument or receiver: the temporary,
+// an owner or not, lives to the end of the statement, so the chain reads it.
+struct View<'a, T> { items: [] T, at: uint }
+struct List<T> { items: vector T }
+
+impl<T: Copy> List<T> {
+    def view(self: &Self): View<'_, T> { return { items: self.items, at: 0 }; }
+}
+impl<'a, T: Copy> View<'a, T> {
+    def skip(self: &Self, n: uint): View<'_, T> { return { items: self.items, at: self.at + n }; }
+    def first(self: &Self): T { return self.items[self.at]; }
+}
+
+def make(n: int): List<int> { return { items: [n, n + 1, n + 2] }; }
+def second<T: Copy>(list: &List<T>): T { return (*list).view().skip(1).first(); }
+def larger<'a>(a: &'a int, b: &'a int): &'a int { if (*a > *b) { return a; }; return b; }
+def same<'a>(list: &'a List<int>): &'a List<int> { return list; }
+def count(list: &List<int>): int { return length((*list).items) as int; }
+
+def main(): int {
+    let list: List<int> = { items: [1, 2, 3] };
+    let t: mutable int = second(&list);
+    t := t + list.view().skip(1).skip(1).first();
+    t := t + make(4).view().skip(2).first();
+    t := t + *larger(&5, &(2 + 7));
+    // The condition's temporaries, made again on every round.
+    let i: mutable int = 0;
+    while (i < same(&make(3)).items[0] && count(&make(i)) == 3) {
+        t := t + same(&make(i)).items[0];
+        i := i + 1;
+    }
+    if (same(&make(9)).view().first() == 9) { t := t + 10; };
+    // The scrutinee's, and those of an arm.
+    let r: int = match same(&make(5)).view().skip(1).first() with
+        | 6 -> same(&make(9)).view().first()
+        | _ -> 0;
+    return t + r;
+}

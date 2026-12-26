@@ -662,6 +662,15 @@
     أرجع ألحق_حدود_عبر_مشترك_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, الأصل, الناتج);
 }
 
+// The Symbol of the temporary the source النطاق is kept in, if its address is
+// taken (cleanup.sn, سجل_مؤقتا_معنونا_خفض).
+عرف مؤقت_معنون_عند_خفض(الحالة: &حالة_خفض_دالة, النطاق_المسألة: نطاق): اختياري معرف_رمز {
+    لكل المؤقت في &(*الحالة).المؤقتات_المعنونة {
+        إذا (نطاقان_متساويان((*المؤقت).النطاق, النطاق_المسألة)) { أرجع اختياري.موجود((*المؤقت).الرمز); };
+    }
+    أرجع اختياري.لا_شيء();
+}
+
 // The term of a borrow of the place التعبير names (حصرية: exclusive): of
 // the local it is rooted at, or a read through the reference (or box) it is
 // reached through. النطاق: the source that takes it. A place that starts at
@@ -712,8 +721,9 @@
 
 // The origins of a borrow of the place التعبير, which starts at a value and
 // not at a local: those of the outermost reference it is reached through
-// (`f(p)` in `&(*f(p)).a` and in `&f(p).a`), and those of the value it
-// starts at when it crosses none. A borrow of what a reference refers to
+// (`f(p)` in `&(*f(p)).a` and in `&f(p).a`), and, when it crosses none, a
+// borrow of the temporary the value is kept in (cleanup.sn,
+// سجل_مؤقتا_معنونا_خفض) with those of the value. A borrow of what a reference refers to
 // lives no longer than that reference does (rustc_borrowck/src/type_check/mod.rs:2358,
 // add_reborrow_constraint, at 20ddd01716a8: the constraint is made for each
 // dereference of the place, whatever the place starts at). A raw pointer
@@ -733,7 +743,12 @@
     | تعبير.مقطع(_, الأصل, _, _, _) -> { ألحق_حدود_أصل_مكان_قيمة_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, &(*الأصل), الناتج); }
     | تعبير.فك_موضع(_, الداخل) -> { ألحق_حدود_أصل_مكان_قيمة_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, &(*الداخل), الناتج); }
     | تعبير.أحادي(_, عامل_أحادي.فك, الداخل) -> { ألحق_حدود_أصل_مكان_قيمة_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, &(*الداخل), الناتج); }
-    | _ -> { ألحق_حدود_أصول_استعارة_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, التعبير, الناتج); };
+    | _ -> {
+        طابق مؤقت_معنون_عند_خفض(الحالة, نطاق_تعبير(التعبير)) مع
+        | اختياري.موجود(المؤقت) -> { ألحق_حد_استعارة_خفض(الناتج, 1, المؤقت, 0); }
+        | اختياري.لا_شيء -> { };
+        ألحق_حدود_أصول_استعارة_خفض(الحالة, روابط_الأسماء, دوال_الخفض, أنواع_التعبيرات, الأنواع, التعبير, الناتج);
+    };
 }
 
 عرف ألحق_حدود_أصل_مكان_قيمة_خفض(

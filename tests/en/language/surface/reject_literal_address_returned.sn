@@ -1,6 +1,6 @@
 // اختبار: رفض
 // خروج: 1
-// تشخيص: SULTANC-TYPE-ADDRESS-OF-NON-LVALUE
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
 // نظير: tests/ar/language/surface/reject_literal_address_returned.sn
 // A returned reference outlives the statement, so it cannot borrow the
 // temporary of `&5`.

@@ -148,8 +148,16 @@
     // operands it already holds the borrows of (scope/ownership_markers.sn,
     // احتجز_حجج_سابقة_خفض).
     يحتجز_المعاملات: منطقي,
-    المعاملات_المحتجزة: متجه معامل_محتجز_خفض
+    المعاملات_المحتجزة: متجه معامل_محتجز_خفض,
+    // The temporaries whose address is taken (scope/cleanup.sn,
+    // سجل_مؤقتا_معنونا_خفض), while the statement that makes them runs.
+    المؤقتات_المعنونة: متجه مؤقت_معنون_خفض
 }
+
+// The value of the source النطاق, which has no place of its own, is kept in
+// the place of the synthetic local الرمز.
+@@اشتق(نسخ، استنساخ)
+عام بنية مؤقت_معنون_خفض { النطاق: نطاق, الرمز: معرف_رمز }
 
 // A borrow a call takes while it runs, or a reservation: the place of a
 // local, with whether it is exclusive; or a local that keeps what it holds

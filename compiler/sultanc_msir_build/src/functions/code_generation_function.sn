@@ -640,7 +640,8 @@
         للتحليل: (*دوال_الخفض).للتحليل,
         مثيل_وقت_الترجمة: المثيل,
         يحتجز_المعاملات: خطأ,
-        المعاملات_المحتجزة: []
+        المعاملات_المحتجزة: [],
+        المؤقتات_المعنونة: []
     };
     // Drop elaboration: owner storage in the entry block, the body in a fresh
     // block, returns through the exit block (cleanup.sn).

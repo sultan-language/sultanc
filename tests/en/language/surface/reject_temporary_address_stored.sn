@@ -1,0 +1,19 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/surface/reject_temporary_address_stored.sn
+// A temporary's borrow stored through a parameter: the vector keeps it past
+// the statement that destroys the temporary.
+struct Pair { a: int, b: int }
+
+def make(n: int): Pair { return { a: n, b: n }; }
+def put<'a>(list: &mutable vector &'a Pair, item: &'a Pair): unit { append(*list, item); }
+
+def main(): int {
+    let list: mutable vector &Pair = [];
+    let i: mutable int = 0;
+    while (i < 2) {
+        put(&mutable list, &make(40 + i));
+        i := i + 1;
+    }
+    return (*list[0]).a;
+}
