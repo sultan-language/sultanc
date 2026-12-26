@@ -1,0 +1,103 @@
+// <tgmath.h> (C17 7.25): each function of <math.h> and <complex.h> by one
+// name for every type. As in Clang 20.1.2's (lib/Headers/tgmath.h), a name is
+// a macro over functions overloaded by type, its arguments converted to the
+// type their promotions share.
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_jisr.headers.header_text;
+
+// The functions, a line for each kind:
+//
+//   names ; result ; parameters ; value ; complex result ; complex value ; arguments
+//
+// $T is the real type and $C its complex type; $F the name of the function
+// and $S what ends it for the type ("f", "" or "l"); $L what ends a constant
+// of it. A kind with no complex functions has - for them. The arguments are
+// the macro's, where @1, @2 and @3 are the conversions to the type of the
+// first one, two and three.
+عرف جدول_الدوال_العامة_جسر(): نص {
+    أرجع «acos asin atan acosh asinh atanh cos sin tan cosh sinh tanh exp log sqrt;$T;$T __x;$F$S(__x);$C;c$F$S(__x);@1(x)
+pow;$T;$T __x, $T __y;$F$S(__x, __y);$C;c$F$S(__x, __y);@2(x), @2(y)
+fabs;$T;$T __x;$F$S(__x);$T;cabs$S(__x);@1(x)
+cbrt ceil erf erfc exp2 expm1 floor lgamma log10 log1p log2 logb nearbyint rint round tgamma trunc;$T;$T __x;$F$S(__x);-;-;@1(x)
+atan2 copysign fdim fmax fmin fmod hypot nextafter remainder;$T;$T __x, $T __y;$F$S(__x, __y);-;-;@2(x), @2(y)
+fma;$T;$T __x, $T __y, $T __z;$F$S(__x, __y, __z);-;-;@3(x), @3(y), @3(z)
+frexp;$T;$T __x, int *__y;$F$S(__x, __y);-;-;@1(x), y
+remquo;$T;$T __x, $T __y, int *__z;$F$S(__x, __y, __z);-;-;@2(x), @2(y), (z)
+ldexp scalbn;$T;$T __x, int __y;$F$S(__x, __y);-;-;@1(x), y
+scalbln;$T;$T __x, long __y;$F$S(__x, __y);-;-;@1(x), y
+nexttoward;$T;$T __x, long double __y;$F$S(__x, __y);-;-;@1(x), (y)
+ilogb;int;$T __x;$F$S(__x);-;-;@1(x)
+lrint lround;long;$T __x;$F$S(__x);-;-;@1(x)
+llrint llround;long long;$T __x;$F$S(__x);-;-;@1(x)
+carg;$T;$T __x;atan2$S(0.$L, __x);$T;$F$S(__x);@1(x)
+cimag;$T;$T __x;0;$T;$F$S(__x);@1(x)
+creal;$T;$T __x;__x;$T;$F$S(__x);@1(x)
+conj;$C;$T __x;__x;$C;$F$S(__x);@1(x)
+cproj;$C;$T __x;$F$S(__x);$C;$F$S(__x);@1(x)»;
+}
+
+// A function of الاسم for the real types, or their complex types.
+عرف دالة_لكل_نوع_جسر(الاسم: &نص, العائد: &نص, المعاملات: &نص, القيمة: &نص): نص {
+    ليكن القالب: نص = صل_النصوص(&[
+        «static », انسخ_نص(العائد), « __TG_FUNCTION __tg_$F(», انسخ_نص(المعاملات), «) { return », انسخ_نص(القيمة), "; }\n"
+    ], &«»);
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن الأنواع: متجه نص = قسم_النص(&«float;f;F|double;;|long double;l;L», &«|»);
+    لكل النوع في &الأنواع {
+        ليكن الأقسام: متجه نص = قسم_النص(النوع, &«;»);
+        ألحق(الناتج, عوض_جسر(&القالب, &[
+            «$T», انسخ_نص(&الأقسام[0]), «$C», صل_نصين(&الأقسام[0], &« _Complex»), «$F», انسخ_نص(الاسم), «$S», انسخ_نص(&الأقسام[1]), «$L», انسخ_نص(&الأقسام[2])
+        ]));
+    }
+    أرجع صل_النصوص(&الناتج, &«»);
+}
+
+عام عرف ترويسة_tgmath_جسر(): نص {
+    ليكن الأجزاء: متغير متجه نص = [«#include <math.h>
+#if defined(__APPLE__) && __STDC_HOSTED__ && __has_include_next(<tgmath.h>)
+#include_next <tgmath.h>
+#else
+#include <complex.h>
+#define __TG_FUNCTION __attribute__((__overloadable__, __always_inline__))
+#define __TG_TYPE __attribute__((__overloadable__))
+typedef void _Argument_type_is_not_arithmetic;
+static _Argument_type_is_not_arithmetic __tg_promote(...) __attribute__((__unavailable__, __overloadable__));
+»];
+    // The type an argument is promoted to: an integer's is double.
+    ليكن الصحيحة: متجه نص = قسم_النص(&«int|unsigned int|long|unsigned long|long long|unsigned long long», &«|»);
+    لكل النوع في &الصحيحة {
+        ألحق(الأجزاء, صل_ثلاثة_نصوص(&«static double __TG_TYPE __tg_promote(», النوع, &");\n"));
+    }
+    ليكن العائمة: متجه نص = قسم_النص(&«float|double|long double|float _Complex|double _Complex|long double _Complex», &«|»);
+    لكل النوع في &العائمة {
+        ألحق(الأجزاء, عوض_جسر(&"static $T __TG_TYPE __tg_promote($T);\n", &[«$T», انسخ_نص(النوع)]));
+    }
+    ألحق(الأجزاء, «#define __tg_promote1(x) (__typeof__(__tg_promote(x)))
+#define __tg_promote2(x, y) (__typeof__(__tg_promote(x) + __tg_promote(y)))
+#define __tg_promote3(x, y, z) (__typeof__(__tg_promote(x) + __tg_promote(y) + __tg_promote(z)))
+»);
+    ليكن الأسطر: متجه نص = قسم_النص(&جدول_الدوال_العامة_جسر(), &"\n");
+    لكل السطر في &الأسطر {
+        ليكن الأقسام: متجه نص = قسم_النص(السطر, &«;»);
+        ليكن عدد_المعاملات: طبيعي = الطول(قسم_النص(&الأقسام[2], &«,»)) مثل طبيعي;
+        ليكن معطيات: نص = إذا (عدد_المعاملات == 1) { «x» } وإلا إذا (عدد_المعاملات == 2) { «x, y» } وإلا { «x, y, z» };
+        ليكن المحولة: نص = عوض_جسر(&الأقسام[6], &[
+            «@1(», «__tg_promote1((x))(», «@2(», «__tg_promote2((x), (y))(», «@3(», «__tg_promote3((x), (y), (z))(»
+        ]);
+        ليكن الأسماء: متجه نص = قسم_النص(&الأقسام[0], &« »);
+        لكل الاسم في &الأسماء {
+            ألحق(الأجزاء, دالة_لكل_نوع_جسر(الاسم, &الأقسام[1], &الأقسام[2], &الأقسام[3]));
+            إذا (!نصان_متساويان(&الأقسام[4], &«-»)) {
+                ألحق(الأجزاء, دالة_لكل_نوع_جسر(الاسم, &الأقسام[4], &استبدل_في_النص(&الأقسام[2], &«$T», &«$C»), &الأقسام[5]));
+            };
+            ألحق(الأجزاء, عوض_جسر(
+                &"#undef $F\n#define $F($P) __tg_$F($A)\n", &[«$F», انسخ_نص(الاسم), «$P», انسخ_نص(&معطيات), «$A», انسخ_نص(&المحولة)]
+            ));
+        }
+    }
+    ألحق(الأجزاء, "#endif\n");
+    أرجع محروسة_جسر(«__CLANG_TGMATH_H», صل_النصوص(&الأجزاء, &«»));
+}

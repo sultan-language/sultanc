@@ -1,0 +1,84 @@
+// <stdatomic.h> (C17 7.17): C's names for the atomic operations of the
+// compiler, __c11_atomic_* and __ATOMIC_*. The names, and when each is
+// defined, are those of Clang 20.1.2's (lib/Headers/stdatomic.h).
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_jisr.headers.header_text;
+
+عام عرف ترويسة_stdatomic_جسر(): نص {
+    ليكن الأجزاء: متغير متجه نص = [«#include <stddef.h>
+#include <stdint.h>
+»];
+    ألحق(الأجزاء, لكل_كلمة_جسر(
+        «BOOL CHAR CHAR16_T CHAR32_T WCHAR_T SHORT INT LONG LLONG POINTER», "#define ATOMIC_$N_LOCK_FREE __CLANG_ATOMIC_$N_LOCK_FREE\n"
+    ));
+    ألحق(الأجزاء, «#if __STDC_VERSION__ >= 202311L
+#define ATOMIC_CHAR8_T_LOCK_FREE __CLANG_ATOMIC_CHAR8_T_LOCK_FREE
+typedef _Atomic(unsigned char) atomic_char8_t;
+#elif defined(__STDC_VERSION__)
+#define ATOMIC_VAR_INIT(value) (value)
+#if __STDC_VERSION__ >= 201710L && !defined(_CLANG_DISABLE_CRT_DEPRECATION_WARNINGS)
+#pragma clang deprecated(ATOMIC_VAR_INIT)
+#endif
+#endif
+#define atomic_init __c11_atomic_init
+typedef enum memory_order {
+  memory_order_relaxed = __ATOMIC_RELAXED,
+  memory_order_consume = __ATOMIC_CONSUME,
+  memory_order_acquire = __ATOMIC_ACQUIRE,
+  memory_order_release = __ATOMIC_RELEASE,
+  memory_order_acq_rel = __ATOMIC_ACQ_REL,
+  memory_order_seq_cst = __ATOMIC_SEQ_CST
+} memory_order;
+#define kill_dependency(value) (value)
+»);
+    // The fences are functions of the C library too.
+    ألحق(الأجزاء, لكل_كلمة_جسر(
+        «thread signal», "void atomic_$N_fence(memory_order);\n#define atomic_$N_fence(order) __c11_atomic_$N_fence(order)\n"
+    ));
+    ألحق(الأجزاء, «#define atomic_is_lock_free(object) __c11_atomic_is_lock_free(sizeof(*(object)))
+typedef _Atomic(_Bool) atomic_bool;
+typedef _Atomic(char) atomic_char;
+typedef _Atomic(signed char) atomic_schar;
+typedef _Atomic(unsigned char) atomic_uchar;
+typedef _Atomic(short) atomic_short;
+typedef _Atomic(unsigned short) atomic_ushort;
+typedef _Atomic(int) atomic_int;
+typedef _Atomic(unsigned int) atomic_uint;
+typedef _Atomic(long) atomic_long;
+typedef _Atomic(unsigned long) atomic_ulong;
+typedef _Atomic(long long) atomic_llong;
+typedef _Atomic(unsigned long long) atomic_ullong;
+typedef _Atomic(uint_least16_t) atomic_char16_t;
+typedef _Atomic(uint_least32_t) atomic_char32_t;
+»);
+    ألحق(الأجزاء, لكل_كلمة_جسر(
+        «wchar_t int_least8_t uint_least8_t int_least16_t uint_least16_t int_least32_t uint_least32_t int_least64_t uint_least64_t int_fast8_t uint_fast8_t int_fast16_t uint_fast16_t int_fast32_t uint_fast32_t int_fast64_t uint_fast64_t intptr_t uintptr_t size_t ptrdiff_t intmax_t uintmax_t»,
+        "typedef _Atomic($N) atomic_$N;\n"
+    ));
+    // Each operation, sequentially consistent by its short name.
+    ألحق(الأجزاء, لكل_كلمة_جسر(
+        «store exchange fetch_add fetch_sub fetch_or fetch_xor fetch_and»,
+        "#define atomic_$N(object, value) __c11_atomic_$N(object, value, __ATOMIC_SEQ_CST)\n#define atomic_$N_explicit __c11_atomic_$N\n"
+    ));
+    ألحق(الأجزاء, لكل_كلمة_جسر(
+        «strong weak»,
+        "#define atomic_compare_exchange_$N(object, expected, value) __c11_atomic_compare_exchange_$N(object, expected, value, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)\n#define atomic_compare_exchange_$N_explicit __c11_atomic_compare_exchange_$N\n"
+    ));
+    ألحق(الأجزاء, «#define atomic_load(object) __c11_atomic_load(object, __ATOMIC_SEQ_CST)
+#define atomic_load_explicit __c11_atomic_load
+typedef struct atomic_flag { atomic_bool _Value; } atomic_flag;
+#define ATOMIC_FLAG_INIT { 0 }
+_Bool atomic_flag_test_and_set(volatile atomic_flag *);
+_Bool atomic_flag_test_and_set_explicit(volatile atomic_flag *, memory_order);
+void atomic_flag_clear(volatile atomic_flag *);
+void atomic_flag_clear_explicit(volatile atomic_flag *, memory_order);
+#define atomic_flag_test_and_set(object) atomic_flag_test_and_set_explicit(object, __ATOMIC_SEQ_CST)
+#define atomic_flag_test_and_set_explicit(object, order) __c11_atomic_exchange(&(object)->_Value, 1, order)
+#define atomic_flag_clear(object) atomic_flag_clear_explicit(object, __ATOMIC_SEQ_CST)
+#define atomic_flag_clear_explicit(object, order) __c11_atomic_store(&(object)->_Value, 0, order)
+»);
+    أرجع محروسة_جسر(«__CLANG_STDATOMIC_H», أو_ترويسة_المكتبة_جسر(«stdatomic.h», صل_النصوص(&الأجزاء, &«»)));
+}

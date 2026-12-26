@@ -1,0 +1,252 @@
+// The headers of the limits and the widths of the arithmetic types (C17
+// 5.2.4.2, 7.10, 7.7, 7.20; C23 5.2.5.3, 7.22): <limits.h>, <float.h> and
+// <stdint.h>. The values are the target's: the predefined macros
+// (predefined_macros.sn) hold them, and these headers give them C's names.
+// The names, and when each is defined, are those of Clang 20.1.2's
+// (lib/Headers).
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_jisr.headers.header_text;
+
+// The C library's own <limits.h> comes first: it has the limits of the
+// system. glibc's asks whether the compiler's was included (_GCC_LIMITS_H_).
+عام عرف ترويسة_limits_جسر(): نص {
+    ليكن الأجزاء: متجه نص = [
+        «#ifndef _GCC_LIMITS_H_
+#define _GCC_LIMITS_H_
+#endif
+#if __STDC_HOSTED__ && __has_include_next(<limits.h>)
+#include_next <limits.h>
+#endif
+»,
+        لكل_كلمة_جسر(
+            «CHAR_BIT CHAR_MIN CHAR_MAX SCHAR_MIN SCHAR_MAX UCHAR_MAX SHRT_MIN SHRT_MAX USHRT_MAX INT_MIN INT_MAX UINT_MAX LONG_MIN LONG_MAX ULONG_MAX»,
+            "#undef $N\n"
+        ),
+        «#define CHAR_BIT __CHAR_BIT__
+#ifndef MB_LEN_MAX
+#define MB_LEN_MAX 1
+#endif
+#define UCHAR_MAX (__SCHAR_MAX__*2+1)
+#ifdef __CHAR_UNSIGNED__
+#define CHAR_MIN 0
+#define CHAR_MAX UCHAR_MAX
+#else
+#define CHAR_MIN SCHAR_MIN
+#define CHAR_MAX __SCHAR_MAX__
+#endif
+»,
+        حدا_صحيح_جسر(«SCHAR», «SCHAR», «»), حدا_صحيح_جسر(«SHRT», «SHRT», «»), حدا_صحيح_جسر(«INT», «INT», «»), حدا_صحيح_جسر(«LONG», «LONG», «L»),
+        «#if __SHRT_WIDTH__ < __INT_WIDTH__
+#define USHRT_MAX (__SHRT_MAX__*2+1)
+#else
+#define USHRT_MAX (__SHRT_MAX__*2U+1U)
+#endif
+#define UINT_MAX (__INT_MAX__*2U+1U)
+#define ULONG_MAX (__LONG_MAX__*2UL+1UL)
+#if __STDC_VERSION__ >= 199901L
+#undef LLONG_MIN
+#undef LLONG_MAX
+#undef ULLONG_MAX
+»,
+        حدا_صحيح_جسر(«LLONG», «LONG_LONG», «LL»),
+        «#define ULLONG_MAX (__LONG_LONG_MAX__*2ULL+1ULL)
+#endif
+#if (defined(__GNU_LIBRARY__) ? defined(__USE_GNU) : !defined(__STRICT_ANSI__)) || defined(__BIONIC__)
+#undef LONG_LONG_MIN
+#undef LONG_LONG_MAX
+#undef ULONG_LONG_MAX
+»,
+        حدا_صحيح_جسر(«LONG_LONG», «LONG_LONG», «LL»),
+        «#define ULONG_LONG_MAX (__LONG_LONG_MAX__*2ULL+1ULL)
+#endif
+#if __STDC_VERSION__ >= 202311L
+#define BOOL_WIDTH __BOOL_WIDTH__
+#define BITINT_MAXWIDTH __BITINT_MAXWIDTH__
+»,
+        لكل_كلمة_جسر(«CHAR SCHAR UCHAR», "#define $N_WIDTH __CHAR_BIT__\n"),
+        لكل_كلمة_جسر(«SHRT INT LONG LLONG», "#define $N_WIDTH __$N_WIDTH__\n#define U$N_WIDTH __$N_WIDTH__\n"),
+        "#endif\n"
+    ];
+    أرجع محروسة_جسر(«__CLANG_LIMITS_H», صل_النصوص(&الأجزاء, &«»));
+}
+
+// NAME_MIN and NAME_MAX of a signed type, whose greatest value is __VALUE_MAX__.
+عرف حدا_صحيح_جسر(الاسم: نص, القيمة: نص, اللاحقة: نص): نص {
+    أرجع عوض_جسر(
+        &"#define $N_MAX __$V_MAX__\n#define $N_MIN (-__$V_MAX__-1$S)\n", &[«$N», الاسم, «$V», القيمة, «$S», اللاحقة]
+    );
+}
+
+// The characteristics of float, double and long double. Those of a C library
+// that has its own (Apple's, Windows') come first, and the compiler's take
+// their place.
+عام عرف ترويسة_float_جسر(): نص {
+    ليكن الأجزاء: متجه نص = [
+        «#if (defined(__APPLE__) || defined(__MINGW32__) || defined(_MSC_VER)) && __STDC_HOSTED__ && __has_include_next(<float.h>)
+#ifdef __APPLE__
+#define _FLOAT_H_
+#endif
+#include_next <float.h>
+#endif
+#undef FLT_EVAL_METHOD
+#if __STDC_VERSION__ >= 199901L
+#define FLT_EVAL_METHOD __FLT_EVAL_METHOD__
+#endif
+#undef FLT_ROUNDS
+#define FLT_ROUNDS (__builtin_flt_rounds())
+#undef FLT_RADIX
+#define FLT_RADIX __FLT_RADIX__
+»,
+        خصائص_عائم_جسر(«MANT_DIG DIG MIN_EXP MIN_10_EXP MAX_EXP MAX_10_EXP MAX EPSILON MIN»),
+        «#if __STDC_VERSION__ >= 199901L || !defined(__STRICT_ANSI__)
+#undef DECIMAL_DIG
+#define DECIMAL_DIG __DECIMAL_DIG__
+#endif
+#if __STDC_VERSION__ >= 201112L || !defined(__STRICT_ANSI__)
+»,
+        خصائص_عائم_جسر(«TRUE_MIN=DENORM_MIN DECIMAL_DIG HAS_SUBNORM=HAS_DENORM»),
+        «#endif
+#if __STDC_VERSION__ >= 202311L || !defined(__STRICT_ANSI__)
+#undef INFINITY
+#define INFINITY (__builtin_inff())
+#undef NAN
+#define NAN (__builtin_nanf(""))
+»,
+        خصائص_عائم_جسر(«NORM_MAX»),
+        «#endif
+#ifdef __STDC_WANT_IEC_60559_TYPES_EXT__
+»,
+        لكل_كلمة_جسر(
+            «MANT_DIG DECIMAL_DIG DIG MIN_EXP MIN_10_EXP MAX_EXP MAX_10_EXP MAX EPSILON MIN TRUE_MIN», "#define FLT16_$N __FLT16_$N__\n"
+        ),
+        "#endif\n"
+    ];
+    أرجع محروسة_جسر(«__CLANG_FLOAT_H», صل_النصوص(&الأجزاء, &«»));
+}
+
+// The macro NAME of each of the three types, from __FLT_NAME__, or
+// __FLT_VALUE__ for NAME=VALUE.
+عرف خصائص_عائم_جسر(القائمة: نص): نص {
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن الخصائص: متجه نص = كلمات_جسر(القائمة);
+    لكل الخاصية في &الخصائص {
+        ليكن القسمان: متجه نص = قسم_النص(الخاصية, &«=»);
+        ليكن القيمة: نص = انسخ_نص(&القسمان[(الطول(القسمان) مثل طبيعي) - 1]);
+        ليكن القالب: نص = عوض_جسر(&"#undef $N_$P\n#define $N_$P __$N_$V__\n", &[«$P», انسخ_نص(&القسمان[0]), «$V», القيمة]);
+        ألحق(الناتج, لكل_كلمة_جسر(«FLT DBL LDBL», القالب));
+    }
+    أرجع صل_النصوص(&الناتج, &«»);
+}
+
+// <stdint.h> where the C library has none. __int8_t_defined and its kin say
+// that the C library's <sys/types.h> defined the type.
+// A macro is not expanded in what it gives (C17 6.10.3.4p2), so the names of
+// the limits are joined by one of their own.
+عام عرف ترويسة_stdint_جسر(): نص {
+    ليكن الأجزاء: متغير متجه نص = [«#define __stdint_join(a, b, c) a##b##c
+#define __stdint_name(a, b, c) a##b##c
+#define __stdint_c(value, suffix) __stdint_join(value, suffix, )
+#define __stdint_uc(value, suffix) __stdint_join(value, U, suffix)
+»];
+    ألحق(الأجزاء, أنواع_بعرض_جسر(«64», «9223372036854775807», «18446744073709551615»));
+    ألحق(الأجزاء, أنواع_بعرض_جسر(«32», «2147483647», «4294967295»));
+    ألحق(الأجزاء, أنواع_بعرض_جسر(«16», «32767», «65535»));
+    ألحق(الأجزاء, أنواع_بعرض_جسر(«8», «127», «255»));
+    ألحق(الأجزاء, «#ifndef __int8_t_defined
+#define __int8_t_defined
+#endif
+#ifndef __uint32_t_defined
+#define __uint32_t_defined
+#endif
+#ifndef _INTPTR_T
+#ifndef __intptr_t_defined
+typedef __INTPTR_TYPE__ intptr_t;
+#define __intptr_t_defined
+#define _INTPTR_T
+#endif
+#endif
+#ifndef _UINTPTR_T
+typedef __UINTPTR_TYPE__ uintptr_t;
+#define _UINTPTR_T
+#endif
+typedef __INTMAX_TYPE__ intmax_t;
+typedef __UINTMAX_TYPE__ uintmax_t;
+#define INTMAX_C(value) __stdint_c(value, __INTMAX_C_SUFFIX__)
+#define UINTMAX_C(value) __stdint_c(value, __UINTMAX_C_SUFFIX__)
+»);
+    ألحق(الأجزاء, لكل_كلمة_جسر(«INTPTR PTRDIFF INTMAX», "#define $N_MIN (-__$N_MAX__-1)\n#define $N_MAX __$N_MAX__\n"));
+    ألحق(الأجزاء, لكل_كلمة_جسر(«UINTPTR UINTMAX SIZE», "#define $N_MAX __$N_MAX__\n"));
+    ألحق(الأجزاء, «#if __STDC_WANT_LIB_EXT1__ >= 1
+#define RSIZE_MAX (SIZE_MAX >> 1)
+#endif
+#define __INTN_MIN(n) __stdint_name(INT, n, _MIN)
+#define __INTN_MAX(n) __stdint_name(INT, n, _MAX)
+#define __UINTN_MAX(n) __stdint_name(UINT, n, _MAX)
+#define __INTN_C(n, value) __stdint_name(INT, n, _C(value))
+#define __UINTN_C(n, value) __stdint_name(UINT, n, _C(value))
+#define SIG_ATOMIC_MIN __INTN_MIN(__SIG_ATOMIC_WIDTH__)
+#define SIG_ATOMIC_MAX __INTN_MAX(__SIG_ATOMIC_WIDTH__)
+#ifdef __WINT_UNSIGNED__
+#define WINT_MIN __UINTN_C(__WINT_WIDTH__, 0)
+#define WINT_MAX __UINTN_MAX(__WINT_WIDTH__)
+#else
+#define WINT_MIN __INTN_MIN(__WINT_WIDTH__)
+#define WINT_MAX __INTN_MAX(__WINT_WIDTH__)
+#endif
+#ifndef WCHAR_MAX
+#define WCHAR_MAX __WCHAR_MAX__
+#endif
+#ifndef WCHAR_MIN
+#if __WCHAR_MAX__ == __INTN_MAX(__WCHAR_WIDTH__)
+#define WCHAR_MIN __INTN_MIN(__WCHAR_WIDTH__)
+#else
+#define WCHAR_MIN __UINTN_C(__WCHAR_WIDTH__, 0)
+#endif
+#endif
+#if __STDC_VERSION__ >= 202311L
+»);
+    ألحق(الأجزاء, لكل_كلمة_جسر(«INTPTR UINTPTR INTMAX UINTMAX PTRDIFF SIG_ATOMIC SIZE WCHAR WINT», "#define $N_WIDTH __$N_WIDTH__\n"));
+    ألحق(الأجزاء, "#endif\n");
+    أرجع محروسة_جسر(«__CLANG_STDINT_H», أو_ترويسة_المكتبة_جسر(«stdint.h», صل_النصوص(&الأجزاء, &«»)));
+}
+
+// The types of a width, exact, least and fastest, with their constants and
+// their limits. Every target has the four widths, so the three are one type.
+عرف أنواع_بعرض_جسر(العرض: نص, الأكبر: نص, الأكبر_بلا_إشارة: نص): نص {
+    ليكن الحدود: متغير متجه نص = [];
+    ليكن الأنواع: متجه نص = [«_LEAST», «_FAST»];
+    لكل النوع في &الأنواع {
+        ألحق(الحدود, عوض_جسر(&«#define INT$K$W_MIN INT$W_MIN
+#define INT$K$W_MAX INT$W_MAX
+#define UINT$K$W_MAX UINT$W_MAX
+#if __STDC_VERSION__ >= 202311L
+#define INT$K$W_WIDTH $W
+#define UINT$K$W_WIDTH $W
+#endif
+», &[«$K», انسخ_نص(النوع)]));
+    }
+    ليكن القالب: نص = صل_نصين(&«#ifndef __int8_t_defined
+typedef __INT$W_TYPE__ int$W_t;
+#endif
+#if $W != 32 || !defined(__uint32_t_defined)
+typedef __UINT$W_TYPE__ uint$W_t;
+#endif
+typedef int$W_t int_least$W_t;
+typedef uint$W_t uint_least$W_t;
+typedef int$W_t int_fast$W_t;
+typedef uint$W_t uint_fast$W_t;
+#define INT$W_C(value) __stdint_c(value, __INT$W_C_SUFFIX__)
+#define UINT$W_C(value) __stdint_uc(value, __INT$W_C_SUFFIX__)
+#define INT$W_MAX INT$W_C($M)
+#define INT$W_MIN (-INT$W_C($M)-1)
+#define UINT$W_MAX UINT$W_C($U)
+#if __STDC_VERSION__ >= 202311L
+#define INT$W_WIDTH $W
+#define UINT$W_WIDTH $W
+#endif
+», &صل_النصوص(&الحدود, &«»));
+    أرجع عوض_جسر(&القالب, &[«$W», العرض, «$M», الأكبر, «$U», الأكبر_بلا_إشارة]);
+}

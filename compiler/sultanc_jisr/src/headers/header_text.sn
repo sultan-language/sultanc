@@ -1,0 +1,44 @@
+// How the text of the compiler's own headers is made (compiler_headers.sn):
+// from patterns, where $NAME stands for what a table gives.
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.تحويل;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.نصوص.من_بايتات;
+
+// The words of a list, separated by spaces.
+عام عرف كلمات_جسر(القائمة: نص): متجه نص { أرجع قسم_النص(&القائمة, &« »); }
+
+// The pattern with each $NAME of البدائل written as its text: البدائل is the
+// name, then the text, for each. A name that begins with another comes first.
+عام عرف عوض_جسر(القالب: &نص, البدائل: &متجه نص): نص {
+    ليكن الناتج: متغير نص = انسخ_نص(القالب);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف + 1 < (الطول(*البدائل) مثل طبيعي)) {
+        الناتج := استبدل_في_النص(&الناتج, &(*البدائل)[ف], &(*البدائل)[ف + 1]);
+        ف := ف + 2;
+    }
+    أرجع الناتج;
+}
+
+// The pattern once for each word of القائمة, which $N stands for.
+عام عرف لكل_كلمة_جسر(القائمة: نص, القالب: نص): نص {
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن الكلمات: متجه نص = كلمات_جسر(القائمة);
+    لكل الكلمة في &الكلمات {
+        ألحق(الناتج, عوض_جسر(&القالب, &[«$N», انسخ_نص(الكلمة)]));
+    }
+    أرجع صل_النصوص(&الناتج, &«»);
+}
+
+// The text guarded by الحارس: a second inclusion is empty.
+عام عرف محروسة_جسر(الحارس: نص, النص: نص): نص {
+    أرجع صل_النصوص(&[«#ifndef », انسخ_نص(&الحارس), "\n#define ", الحارس, "\n", النص, "#endif\n"], &«»);
+}
+
+// A header the C library of a hosted compilation may have too: that one when
+// it does, else النص.
+عام عرف أو_ترويسة_المكتبة_جسر(الاسم: نص, النص: نص): نص {
+    أرجع صل_النصوص(&[
+        «#if __STDC_HOSTED__ && __has_include_next(<», انسخ_نص(&الاسم), ">)\n# include_next <", الاسم, ">\n#else\n", النص, "#endif\n"
+    ], &«»);
+}
