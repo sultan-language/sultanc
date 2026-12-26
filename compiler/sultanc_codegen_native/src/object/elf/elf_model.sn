@@ -2,6 +2,7 @@
 استورد sultanc_target.spec.target_model;
 استورد sultanc_codegen_ssa.object.object_reference_model;
 استورد sultanc_codegen_ssa.object.dwarf.dwarf_model;
+استورد sultanc_codegen_native.object.arm64_mapping_symbols;
 
 // حقائق ELF مستقلة عن Mach-O وعن تمثيل ISA. الكاتب يحول encoded x86 إلى هذه الحقائق ثم يسلسلها.
 @@اشتق(نسخ، استنساخ)
@@ -57,6 +58,8 @@
     النص: متجه ط8,
     // sh_addralign of .text: the largest start alignment of its code.
     محاذاة_النص: طبيعي,
+    // By place; only on AArch64.
+    علامات_النص: متجه علامة_نص_ذراع,
     البيانات: متجه ط8,
     محاذاة_البيانات: طبيعي,
     // The thread-local template (SHF_ALLOC | SHF_WRITE | SHF_TLS): its
@@ -76,5 +79,9 @@
     // EI_OSABI: 9 (ELFOSABI_FREEBSD) for FreeBSD, else 0. lld keeps the
     // value of the input objects (sultanc_link/src/elf/target_policy.sn).
     هوية_النظام: طبيعي,
+    // The name of the source without its directory: the symbol of the file.
+    اسم_المصدر: متجه ط8,
+    // Whether the object has a .note.GNU-stack.
+    ملاحظة_المكدس: منطقي,
     دوارف: حزمة_دوارف
 }

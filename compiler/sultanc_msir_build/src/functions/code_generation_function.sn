@@ -1128,6 +1128,40 @@
     | _ -> { };
 }
 
+// Whether an object keeps a definition of the module at المصدر, a module of
+// the root's package, although nothing reaches it (برنامج_مسير.الدوال_الباقية).
+// Every one of a SultanC module; of an imported .c file those other files can
+// name, not its `static` ones, which C compilers emit only on use, and none
+// an imported header holds (clang/lib/AST/ASTContext.cpp, DeclMustBeEmitted).
+عام عرف تعريف_يبقى_للخفض(المصدر: &مصدر, علني: منطقي): منطقي {
+    إذا (ينتهي_مصدر_سي_للخفض(المصدر, 0x68)) { أرجع خطأ; };
+    أرجع علني || !ينتهي_مصدر_سي_للخفض(المصدر, 0x63);
+}
+
+// Marks the function just declared (the last binding of دوال_الخفض) in
+// المعلمة (برنامج_مسير.الدوال_الباقية) when it has a body and an object
+// keeps it (تعريف_يبقى_للخفض).
+عام عرف علم_دالة_باقية_للخفض(
+    المصدر: &مصدر,
+    الدالة: &تصريح_دالة,
+    دوال_الخفض: &سياق_دوال_خفض,
+    المعلمة: &متغير متجه منطقي
+): فراغ {
+    إذا (!تعريف_يبقى_للخفض(المصدر, (*الدالة).علني)) { أرجع; };
+    ليكن العدد: طبيعي = الطول((*دوال_الخفض).الدوال) مثل طبيعي;
+    إذا (العدد == 0) { أرجع; };
+    ليكن الهدف: هدف_دالة_خفض = (*دوال_الخفض).الدوال[العدد - 1].الهدف;
+    طابق الهدف مع
+    | هدف_دالة_خفض.داخلية(المعرف) -> { علم_موضعا_للخفض(المعلمة, المعرف.القيمة مثل طبيعي); }
+    | _ -> { };
+}
+
+// Marks الموضع in a vector that may be shorter.
+عام عرف علم_موضعا_للخفض(المعلمة: &متغير متجه منطقي, الموضع: طبيعي): فراغ {
+    طالما ((الطول(*المعلمة) مثل طبيعي) <= الموضع) { ألحق(*المعلمة, خطأ); }
+    (*المعلمة)[الموضع] := صواب;
+}
+
 // Marks the function just declared (the last binding of دوال_الخفض) in
 // المعلمة (برنامج_مسير.دوال_اتفاقية_سي) when it is defined `@@c_abi`: it is
 // compiled with the platform's C calling convention.

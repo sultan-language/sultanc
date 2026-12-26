@@ -111,6 +111,20 @@
     ));
 }
 
+// Why a storage service was not built: the target has no allocator and the
+// program defines none, which is the program's to answer, as rustc reports a
+// crate that needs an allocator and links none
+// (compiler/rustc_metadata/src/creader.rs, inject_allocator_crate,
+// GlobalAllocRequired). Its place is filled in where the MSIR instruction is
+// known (freestanding_check.sn, فشل_تعليمة_بموقعها_إل_إل_في_إم).
+عام عرف فشل_خدمة_ذاكرة_إل_إل_في_إم(الهدف: &واصف_هدف): فشل_مزود_إل_إل_في_إم {
+    إذا (خدمات_الذاكرة_متاحة(الهدف)) { أرجع فشل_مزود_إل_إل_في_إم.بدائي_غير_مدعوم(); };
+    ليكن الحقائق: روتين_تشغيل_غير_متاح_إل_إل_في_إم = {
+        الهدف: (*الهدف).المعرف, العملية: [], النوع: [], الدالة: [], الموقع: اختياري.لا_شيء()
+    };
+    أرجع فشل_مزود_إل_إل_في_إم.بلا_مخصص_ذاكرة(الحقائق);
+}
+
 عام عرف ابن_تخصيص_ذاكرة_إل_إل_في_إم(
     الحالة: &متغير حالة_مزود_إل_إل_في_إم,
     الهدف: &واصف_هدف,

@@ -225,7 +225,9 @@ NEON؛ والدالة التي مدمجها غير موجود يبلغ عنها 
 
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). ولا يربط رمز كهذا: تضع كل خلفية العبارة مكان النداء. فتخصص
 الخلفيتان الأصليتان سجلات المعاملات، وتحفظان ما تغيره العبارة، وتجمعان النص (`inline_assembler.sn` في كل معمارية، وبصيغة
-AT&T على x86-64). وتكتبه خلفية LLVM نداء asm مضمنا. والبرنامج الذي فيه عبارة `asm` لا يفسر: يبنيه `sultanc run` ثم يشغله.
+AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فالتعليمات جداوله هو (`instruction_templates.sn`، و`vector_templates.sn`
+لما له بادئة VEX أو EVEX مثل AVX وAVX-512)، وتوجيهات البيانات والمحاذاة و`.rept` وما فيها من أعداد في
+`inline_assembly_text.sn` و`inline_assembly_float.sn`. وتكتبه خلفية LLVM نداء asm مضمنا. والبرنامج الذي فيه عبارة `asm` لا يفسر: يبنيه `sultanc run` ثم يشغله.
 والعبارة التي لا نص لها، وهي حاجز للمترجم، تعمل على كل هدف. والتعليمة التي لا يعرفها المجمع هي `SULTANC-C-UNSUPPORTED` عند
 سطر العبارة.
 
@@ -437,7 +439,9 @@ r := خ_7_عنوان((bn as u64), b);
   (من GCC وحده، ويرفضهما Clang)؛ و`_Decimal32` وأمثاله؛ و`__builtin_apply` و`__builtin_va_arg_pack`.
 - `scalar_storage_order` بترتيب البايتات الآخر؛ وكائنات `_Atomic` الأكبر من 8 بايتات وسجلات `_Atomic`.
 - في `asm`: المعاملات في سجلات MMX أو سجلات الأقنعة، والقيد `f`، والثابت الذي هو عنوان كائن (`"i"(&x)`)، والبيانات ورموز
-  المكتبات في `asm` خارج الدوال، و`.symver`، والعبارة ذات النص على هدف غير x86-64 وAArch64.
+  المكتبات في `asm` خارج الدوال، و`.symver`، والعبارة ذات النص على هدف غير x86-64 وAArch64. وعلى x86-64 كذلك
+  تعليمات APX وMPX والقفز أو النداء إلى عدد؛ وعلى AArch64 تعليمات SVE وSME و`ldr x0, =value`؛ وعلى كليهما `.pushsection`
+  و`.irp` والماكرو.
 
 ما يخالف مترجم سي:
 
@@ -472,7 +476,8 @@ r := خ_7_عنوان((bn as u64), b);
 من استيراد آخر. `tests/{en,ar}/compiler/c_import_switch` و`c_import_long_double` و`c_import_builtins` و`c_import_sse2`
 و`c_import_initializers` و`c_import_parameters` (الاتحادات الشفافة): الفقرات المسماة بها أعلاه. `tests/{en,ar}/compiler/c_import_asm`: معاملات عبارات `asm` وما تغيره
 ووسومها وشروطها على x86-64 وAArch64. `tests/{en,ar}/compiler/c_import_sse_control`: سجل التحكم في SSE.
-`c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_vectors` و`c_import_complex`
+`c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
+كثيرة تقارن بايتاتها. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.
 `tests/{en,ar}/compiler/c_import_settings`: ماكروهات `jisr.h` ومجلد ترويساته، وبقاؤها في مجلده.

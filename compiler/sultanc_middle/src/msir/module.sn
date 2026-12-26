@@ -134,6 +134,15 @@
     // (إسقاط_مستخدم_مسير), which lowering instantiates and the ownership glue
     // calls; no backend reads them.
     الإسقاطات_المستخدمة: متجه إسقاط_مستخدم_مسير,
+    // The definitions an object or a library keeps although nothing in the
+    // program reaches them, by FunctionID and by GlobalID (each shorter when
+    // the last ones are not): those the root module's package states. The
+    // others are LLVM's discardable definitions (llvm/include/llvm/IR/GlobalValue.h,
+    // isDiscardableIfUnused): the functions of the standard library and of
+    // other packages, and every instance. Read by
+    // global_dead_code_elimination.sn.
+    الدوال_الباقية: متجه منطقي,
+    العوام_الباقية: متجه منطقي,
     // std's runtime-check report (std/process/runtime_check.sn,
     // فشل_فحص_تشغيل), when it is loaded: every failing integer operation and
     // bounds check calls it with its kind and source place
@@ -374,6 +383,8 @@
         جداول_السمات: انسخ_جداول_سمات_مسير(&(*القيمة).جداول_السمات),
         طلبات_الرفع_الديناميكي: انسخ_طلبات_رفع_ديناميكي_مسير(&(*القيمة).طلبات_الرفع_الديناميكي),
         الإسقاطات_المستخدمة: انسخ_إسقاطات_مستخدمة_مسير(&(*القيمة).الإسقاطات_المستخدمة),
+        الدوال_الباقية: انسخ_منطقيات_دوال_مسير(&(*القيمة).الدوال_الباقية),
+        العوام_الباقية: انسخ_منطقيات_دوال_مسير(&(*القيمة).العوام_الباقية),
         دالة_فشل_فحص_التشغيل: (*القيمة).دالة_فشل_فحص_التشغيل,
         دالة_تثبيت_تقرير_فيض_المكدس: (*القيمة).دالة_تثبيت_تقرير_فيض_المكدس,
         دالة_معالج_فيض_المكدس: (*القيمة).دالة_معالج_فيض_المكدس,

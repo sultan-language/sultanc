@@ -196,13 +196,14 @@
 // product a_hi*b_lo + a_lo*b_hi reaches 2^32, or adding it (shifted) to
 // a_lo*b_lo carries. Signed: the magnitudes are multiplied unsigned, and
 // the product overflows past 2^63 - 1, or 2^63 when the signs differ.
-عام عرف ضرب_64_بالأنصاف_إل_إل_في_إم(
+// Answers the overflow flag; the product itself is one wrapping multiply.
+عرف تجاوز_ضرب_64_بالأنصاف_إل_إل_في_إم(
     الحالة: &حالة_مزود_إل_إل_في_إم,
+    الباني: مرجع_بان_إل_إل_في_إم,
     أ: مرجع_قيمة_إل_إل_في_إم,
     ب: مرجع_قيمة_إل_إل_في_إم,
     موقع: منطقي
-): ضرب_مفحوص_إل_إل_في_إم {
-    ليكن الباني: مرجع_بان_إل_إل_في_إم = (*الحالة).الباني;
+): مرجع_قيمة_إل_إل_في_إم {
     ليكن ف: متغير متجه ط8 = [0];
     ليكن نوع_عدد: مرجع_نوع_إل_إل_في_إم = نوع_صحيح_إل_إل_في_إم((*الحالة).السياق, 64);
     ليكن صفر: مرجع_قيمة_إل_إل_في_إم = LLVMConstInt(نوع_عدد, 0, 0);
@@ -245,16 +246,69 @@
         تجاوز := LLVMBuildOr(الباني, تجاوز,
             LLVMBuildICmp(الباني, 34, المقدار, الحد, &متغير ف[0]), &متغير ف[0]);
     };
+    أرجع تجاوز;
+}
+
+// The internal function sultanc.umulov64 or sultanc.smulov64, one per
+// module: whether a * b overflows (above). LLVM calls a run-time routine for
+// the checked product, __mulodi4 (compiler-rt/lib/builtins/mulodi4.c;
+// llvm/lib/CodeGen/SelectionDAG/LegalizeIntegerTypes.cpp, ExpandIntRes_XMULO),
+// whose temporaries are in its own frame. Expanded in place at -O0, where
+// each value may take a stack slot, a few products overflow BPF's 512-byte
+// frame (llvm/lib/Target/BPF/BPFRegisterInfo.cpp, bpf-stack-size). Always
+// inlined where LLVM optimizes.
+عرف دالة_تجاوز_ضرب_64_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم, موقع: منطقي): مرجع_قيمة_إل_إل_في_إم {
+    ليكن الاسم: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«sultanc.umulov64»);
+    إذا (موقع) { الاسم := بايتات_منتهية_بصفر_من_نص(«sultanc.smulov64»); };
+    ليكن الموجودة: مرجع_قيمة_إل_إل_في_إم = LLVMGetNamedFunction((*الحالة).الوحدة, &متغير الاسم[0]);
+    إذا (الموجودة != الفارغ) { أرجع الموجودة; };
+    ليكن السياق: مرجع_سياق_إل_إل_في_إم = (*الحالة).السياق;
+    ليكن الدالة: مرجع_قيمة_إل_إل_في_إم = LLVMAddFunction(
+        (*الحالة).الوحدة, &متغير الاسم[0], توقيع_تجاوز_ضرب_64_إل_إل_في_إم(السياق)
+    );
+    LLVMSetLinkage(الدالة, ربط_داخلي_إل_إل_في_إم());
+    ليكن اسم_السمة: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«alwaysinline»);
+    ليكن نوع_السمة: ط32 = LLVMGetEnumAttributeKindForName(مؤشر_اسم_سي_لإل_إل_في_إم(&متغير اسم_السمة), 12);
+    LLVMAddAttributeAtIndex(الدالة, 4294967295, LLVMCreateEnumAttribute(السياق, نوع_السمة, 0));
+    ليكن اسم_الدخول: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«entry»);
+    ليكن الباني: مرجع_بان_إل_إل_في_إم = LLVMCreateBuilderInContext(السياق);
+    LLVMPositionBuilderAtEnd(الباني, LLVMAppendBasicBlockInContext(السياق, الدالة, &متغير اسم_الدخول[0]));
+    LLVMBuildRet(الباني, تجاوز_ضرب_64_بالأنصاف_إل_إل_في_إم(
+        الحالة, الباني, LLVMGetParam(الدالة, 0), LLVMGetParam(الدالة, 1), موقع
+    ));
+    LLVMDisposeBuilder(الباني);
+    أرجع الدالة;
+}
+
+عرف توقيع_تجاوز_ضرب_64_إل_إل_في_إم(السياق: مرجع_سياق_إل_إل_في_إم): مرجع_نوع_إل_إل_في_إم {
+    ليكن نوع_عدد: مرجع_نوع_إل_إل_في_إم = نوع_صحيح_إل_إل_في_إم(السياق, 64);
+    ليكن المعاملات: متغير متجه مرجع_نوع_إل_إل_في_إم = [نوع_عدد, نوع_عدد];
+    أرجع LLVMFunctionType(نوع_صحيح_إل_إل_في_إم(السياق, 1), &متغير المعاملات[0], 2, 0);
+}
+
+// A checked 64-bit product of the program.
+عام عرف ضرب_64_مفحوص_إل_إل_في_إم(
+    الحالة: &حالة_مزود_إل_إل_في_إم,
+    أ: مرجع_قيمة_إل_إل_في_إم,
+    ب: مرجع_قيمة_إل_إل_في_إم,
+    موقع: منطقي
+): ضرب_مفحوص_إل_إل_في_إم {
+    ليكن ف: متغير متجه ط8 = [0];
+    ليكن الدالة: مرجع_قيمة_إل_إل_في_إم = دالة_تجاوز_ضرب_64_إل_إل_في_إم(الحالة, موقع);
+    ليكن الوسائط: متغير متجه مرجع_قيمة_إل_إل_في_إم = [أ, ب];
     ليكن الناتج: ضرب_مفحوص_إل_إل_في_إم = {
-        الناتج: LLVMBuildMul(الباني, أ, ب, &متغير ف[0]),
-        التجاوز: تجاوز
+        الناتج: LLVMBuildMul((*الحالة).الباني, أ, ب, &متغير ف[0]),
+        التجاوز: LLVMBuildCall2(
+            (*الحالة).الباني, توقيع_تجاوز_ضرب_64_إل_إل_في_إم((*الحالة).السياق), الدالة, &متغير الوسائط[0], 2, &متغير ف[0]
+        )
     };
     أرجع الناتج;
 }
 
 // Replaces every llvm.umul/smul.with.overflow.i64 left after optimization
 // (InstCombine forms them from user code too, such as `b > MAX / a`) with
-// the halves expansion above, on targets without a 128-bit product.
+// the halves expansion above, on targets without a 128-bit product. In
+// place: nothing is inlined after this.
 عام عرف وسع_ضرب_التجاوز_64_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم): فراغ {
     إذا (!(*الحالة).ضرب_التجاوز_بالقسمة) { أرجع; };
     ليكن ف: متغير متجه ط8 = [0];
@@ -279,8 +333,13 @@
                         إذا (الهوية != 0 && (الهوية == هوية_طبيعي || الهوية == هوية_موقع)
                             && LLVMGetIntTypeWidth(LLVMTypeOf(أ)) == 64) {
                             LLVMPositionBuilderBefore((*الحالة).الباني, التعليمة);
-                            ليكن الضرب: ضرب_مفحوص_إل_إل_في_إم = ضرب_64_بالأنصاف_إل_إل_في_إم(
-                                الحالة, أ, LLVMGetOperand(التعليمة, 1), الهوية == هوية_موقع);
+                            ليكن ب: مرجع_قيمة_إل_إل_في_إم = LLVMGetOperand(التعليمة, 1);
+                            ليكن الضرب: ضرب_مفحوص_إل_إل_في_إم = {
+                                الناتج: LLVMBuildMul((*الحالة).الباني, أ, ب, &متغير ف[0]),
+                                التجاوز: تجاوز_ضرب_64_بالأنصاف_إل_إل_في_إم(
+                                    الحالة, (*الحالة).الباني, أ, ب, الهوية == هوية_موقع
+                                )
+                            };
                             ليكن البنية: متغير مرجع_قيمة_إل_إل_في_إم = LLVMGetUndef(LLVMTypeOf(التعليمة));
                             البنية := LLVMBuildInsertValue((*الحالة).الباني, البنية, الضرب.الناتج, 0, &متغير ف[0]);
                             البنية := LLVMBuildInsertValue((*الحالة).الباني, البنية, الضرب.التجاوز, 1, &متغير ف[0]);

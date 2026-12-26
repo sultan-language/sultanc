@@ -1,0 +1,12 @@
+// نظير: tests/ar/object/source/kept_definitions.sn
+// What an object holds: `spare`, which nothing calls, is this package's
+// definition and stays; of `pick`, only the instance `main` uses; and of the
+// standard library, nothing, for nothing here uses it.
+def spare(): int { return 7717; }
+
+def pick<T>(a: T, b: T, first: bool): T {
+    if (first) { return a; };
+    return b;
+}
+
+def main(): int { return pick(42, 1, true); }

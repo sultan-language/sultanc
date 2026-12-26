@@ -241,7 +241,10 @@ each constraint. `lower.sn` writes the statement as a call of an external functi
 
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). No such symbol is linked: each backend puts the statement where
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
-(`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64). The LLVM backend writes an inline asm call. A
+(`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64), byte for byte as the GNU assembler does. The
+instructions are its own tables (`instruction_templates.sn`, and `vector_templates.sn` for AVX, AVX-512 and the others
+with a VEX or EVEX prefix); its data, alignment and `.rept` directives and the numbers in them are in
+`inline_assembly_text.sn` and `inline_assembly_float.sn`. The LLVM backend writes an inline asm call. A
 program with an `asm` statement is not interpreted: `sultanc run` builds it and runs it. A statement without text, a
 compiler barrier, works on every target. An instruction the assembler does not know is `SULTANC-C-UNSUPPORTED` at the
 statement's line.
@@ -488,7 +491,8 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
 - In `asm`: operands in MMX or mask registers, the constraint `f`, a constant that is the address of an object
   (`"i"(&x)`), data and symbols of a library in `asm` outside functions, `.symver`, and a statement with text on a target
-  other than x86-64 and AArch64.
+  other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on AArch64
+  the SVE and SME instructions and `ldr x0, =value`; on both `.pushsection`, `.irp` and macros.
 
 Different from a C compiler:
 
@@ -529,7 +533,8 @@ through function pointers, unions, bit-fields, packed and aligned records includ
 `c_import_initializers` and `c_import_parameters` (transparent unions): the sections above of those names.
 `tests/{en,ar}/compiler/c_import_asm`: the operands, clobbers, labels and conditions of `asm` statements on x86-64 and
 AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of SSE.
-`c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_vectors`,
+`c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_forms`: instructions
+and directives of many kinds, their bytes compared. `c_import_vectors`,
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.

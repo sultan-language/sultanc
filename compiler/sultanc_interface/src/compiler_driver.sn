@@ -1147,17 +1147,18 @@
     | _ -> { أرجع خطأ; };
 }
 
-// Whether the request's program keeps only what its entry reaches, the rest
-// erased (sultanc_msir_transform/src/interprocedural/global_dead_code_elimination.sn):
-// `check`, `run` and an executable. Objects and shared libraries keep
-// everything, as LLVM keeps every definition that is not discardable.
-عرف يحذف_القيم_العامة_الميتة_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
+// Whether the request's output keeps the definitions of the root module's
+// package that nothing reaches
+// (sultanc_msir_transform/src/interprocedural/global_dead_code_elimination.sn):
+// objects and shared libraries do. `check`, `run` and an executable hold only
+// what the entry reaches.
+عرف تبقى_تعريفات_الحزمة_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
     طابق *الطلب مع
-    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع صواب; }
-    | طلب_تجميع_مترجم.توسيع(_) -> { أرجع صواب; }
-    | طلب_تجميع_مترجم.تفسير(_, _, _, _, _) -> { أرجع صواب; }
-    | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع خطأ; }
-    | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> { أرجع مخرج_تنفيذي_لربط(النوع); };
+    | طلب_تجميع_مترجم.تحقق(_) -> { أرجع خطأ; }
+    | طلب_تجميع_مترجم.توسيع(_) -> { أرجع خطأ; }
+    | طلب_تجميع_مترجم.تفسير(_, _, _, _, _) -> { أرجع خطأ; }
+    | طلب_تجميع_مترجم.كائن(_, _, _) -> { أرجع صواب; }
+    | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> { أرجع !مخرج_تنفيذي_لربط(النوع); };
 }
 
 // Whether this compiler contains the provider at all. The native provider is
@@ -1641,8 +1642,9 @@
     //      work itself was the type checker's, so the lowered program holds
     //      its constants and the instances of functions with compile-time
     //      parameters already);
-    //   3. for `check`, `run` and an executable, the functions, globals,
-    //      static environments and tables the entry does not reach are
+    //   3. the functions, globals, static environments and tables nothing
+    //      the output keeps reaches (its entry; in an object or a library
+    //      also its package's definitions) are
     //      erased (global_dead_code_elimination.sn, LLVM's GlobalDCE), and
     //      what is left is verified (the canonical verifier, which rejects
     //      any ownership operation left);
@@ -1787,13 +1789,12 @@
             &متغير مسير_وقت_الترجمة, &تصحيح_وقت_الترجمة, &أصول_وقت_الترجمة, &مصادر_وقت_الترجمة
         );
     };
-    // What the entry does not reach is erased before anything verifies,
+    // What the output does not keep is erased before anything verifies,
     // optimizes or emits it (global_dead_code_elimination.sn).
-    إذا (يحذف_القيم_العامة_الميتة_لطلب(&الطلب)) {
-        ليكن _المحذوفة: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
-            &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
-        );
-    };
+    ليكن تبقى_التعريفات: منطقي = تبقى_تعريفات_الحزمة_لطلب(&الطلب);
+    ليكن _المحذوفة: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
+        &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة, تبقى_التعريفات
+    );
     طابق الطلب مع
     | طلب_تجميع_مترجم.تحقق(_) -> { }
     | _ -> {
@@ -1845,7 +1846,7 @@
         // The pipeline answers which functions it changed: only those (and
         // the program-level facts) are verified again.
         ليكن يلون_الإطارات: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && طلب_بالخلفية_الأصلية(&الطلب);
-        ليكن يحذف_بعد_التحسين: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار) && يحذف_القيم_العامة_الميتة_لطلب(&الطلب);
+        ليكن يحذف_بعد_التحسين: منطقي = !مستوى_مسير_بلا_تحسين(&مستوى_المسار);
         ليكن المتغيرة: متغير متجه منطقي = حسن_برنامج_مسير(
             &متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة,
             مستوى_المسار
@@ -1857,7 +1858,7 @@
         // global values after each erased one, so all are verified again.
         إذا (يحذف_بعد_التحسين) {
             ليكن بعد_التحسين: حذف_قيم_عامة_مسير = احذف_القيم_العامة_الميتة_مسير(
-                &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة
+                &متغير مسير_وقت_الترجمة, &متغير تصحيح_وقت_الترجمة, تبقى_التعريفات
             );
             إذا (بعد_التحسين.حذف) {
                 المتغيرة := دوال_محسنة_مسير(&مسير_وقت_الترجمة);

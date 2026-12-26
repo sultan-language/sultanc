@@ -243,6 +243,7 @@
     | سبب_تشخيص.سبب_إل_إل_في_إم_مفقود_عام -> { أرجع «The LLVM backend could not find a global value it needs»; }
     | سبب_تشخيص.سبب_إل_إل_في_إم_مفقود_نوع -> { أرجع «The LLVM backend has no LLVM type for a SultanC type»; }
     | سبب_تشخيص.سبب_إل_إل_في_إم_مفقود_قيمة -> { أرجع «The LLVM backend could not find a value it needs»; }
+    | سبب_تشخيص.سبب_إل_إل_في_إم_مفقود_مخصص_ذاكرة -> { أرجع «The target has no memory allocator and the program defines none (`@@global_alloc`, `@@global_realloc`, `@@global_dealloc`)»; }
     | سبب_تشخيص.سبب_إل_إل_في_إم_كائن_إخراج_غير_مدعوم -> { أرجع «The LLVM backend cannot write an object file for this target»; }
     | سبب_تشخيص.سبب_إل_إل_في_إم_تحسين_فشل -> { أرجع «LLVM optimization failed»; }
     | سبب_تشخيص.سبب_إل_إل_في_إم_مؤشر_حجم_عدم_تطابق -> { أرجع «The target pointer size does not match what the LLVM backend expects»; }

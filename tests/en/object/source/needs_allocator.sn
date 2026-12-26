@@ -1,0 +1,9 @@
+// نظير: tests/ar/object/source/needs_allocator.sn
+// A vector that grows needs a memory allocator: a target that has none
+// rejects the statement below, on line 7, unless the program defines one
+// (`@@global_alloc`).
+def main(): int {
+    let values: mutable vector int = [];
+    append(values, 42);
+    return values[0];
+}

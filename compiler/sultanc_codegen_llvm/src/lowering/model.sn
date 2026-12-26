@@ -121,6 +121,11 @@
     // True on BPF: before ISA v4 there is no signed divide or modulo, and
     // LLVM rejects sdiv/srem. Signed division divides the magnitudes unsigned.
     قسمة_موقعة_بالمقادير: منطقي,
+    // True where a memory copy is one instruction of any size (SPIR-V,
+    // OpCopyMemorySized): a fixed-size copy is then llvm.memcpy, which never
+    // becomes a call, and not llvm.memcpy.inline, which only the instruction
+    // selectors that expand it know (values.sn).
+    نسخ_الذاكرة_تعليمة: منطقي,
     // The program's std allocation-service providers (MSIR program fact), used
     // for storage services where the target has no C allocator (wasm32).
     مزودات_تخصيص_الذاكرة: اختياري مزودات_تخصيص_ذاكرة_مسير
@@ -155,6 +160,10 @@
     // An operation the target's instruction set lacks that LLVM would lower
     // to a run-time routine SultanC does not provide (freestanding_check.sn).
     روتين_تشغيل_غير_متاح بنوع روتين_تشغيل_غير_متاح_إل_إل_في_إم,
+    // Code that needs storage (a vector that grows, a box, a closure's
+    // environment), when the target has no allocator and the program defines
+    // none (runtime.sn, فشل_خدمة_ذاكرة_إل_إل_في_إم); no operation or type.
+    بلا_مخصص_ذاكرة بنوع روتين_تشغيل_غير_متاح_إل_إل_في_إم,
 }
 
 // The facts of that failure: the target, the operation (an LLVM opcode or

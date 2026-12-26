@@ -3,8 +3,8 @@
 // operands against. They are the GNU assembler's (binutils 2.42,
 // opcodes/i386-opc.tbl), every name's in that table's order, since the first
 // that matches is the encoding (gas/config/tc-i386.c:8425, match_template).
-// The rows for processors without a 64-bit mode, and those of the EVEX and MPX
-// encodings and of the YMM registers, are left out.
+// The rows for processors without a 64-bit mode, and those of the MPX
+// encodings, are left out; those of VEX and EVEX are in vector_templates.sn.
 //
 // A group is `SUFFIXES FLAGS OPERANDS | NAME=OPCODE[/EXTENSION] ...`; `-`
 // stands for nothing.
@@ -14,6 +14,7 @@
 // FLAGS (the modifiers of i386-opc.tbl):
 //   W  bit 0 of the opcode is the size (W)
 //   D  the operands may be reversed (D)
+//   V  it only loads, the store has a template of its own (Load)
 //   C  the operation is commutative (C)
 //   K  registers are of one size (CheckOperandSize)
 //   I  no 66 prefix for a 16-bit operand (IgnoreSize)
@@ -39,9 +40,6 @@
 //   0 1 3  a string instruction; 1 and 3: its first or second operand is in
 //      ES (IsString, IsStringEsOp0, IsStringEsOp1)
 //   X  a prefix (IsPrefix)
-//   V  the VEX encoding of 128 bits or of general registers (Vex128)
-//   U  with it, the first operand is the one VEX.vvvv names (SwapSources),
-//      not the second
 //
 // OPERANDS, in AT&T order, each the classes and sizes it accepts:
 //   r  a general register, or an x87 one (rt)
@@ -220,11 +218,12 @@
         «- DM8 rq,xo | movd=660f6e»,
         «- DIM rlm,y | movd=0f6e»,
         «- DM8 rq,y | movd=0f6e»,
-        «- M xom,xo | movq=f30f7e packssdw=660f6b packsswb=660f63 packuswb=660f67 pandn=660fdf pcmpgtb=660f64 pcmpgtw=660f65 pcmpgtd=660f66 psllw=660ff1 pslld=660ff2 psllq=660ff3 psraw=660fe1 psrad=660fe2 psrlw=660fd1 psrld=660fd2 psrlq=660fd3 psubb=660ff8 psubw=660ff9 psubd=660ffa psubq=660ffb psubsb=660fe8 psubsw=660fe9 psubusb=660fd8 psubusw=660fd9 punpckhbw=660f68 punpckhwd=660f69 punpckhdq=660f6a punpcklbw=660f60 punpcklwd=660f61 punpckldq=660f62 addps=0f58 addss=f30f58 andnps=0f55 comiss=0f2f divps=0f5e divss=f30f5e maxps=0f5f maxss=f30f5f minps=0f5d minss=f30f5d mulps=0f59 mulss=f30f59 rcpps=0f53 rcpss=f30f53 rsqrtps=0f52 rsqrtss=f30f52 sqrtps=0f51 sqrtss=f30f51 subps=0f5c subss=f30f5c ucomiss=0f2e unpckhps=0f15 unpcklps=0f14 addpd=660f58 addsd=f20f58 andnpd=660f55 comisd=660f2f divpd=660f5e divsd=f20f5e maxpd=660f5f maxsd=f20f5f minpd=660f5d minsd=f20f5d mulpd=660f59 mulsd=f20f59 sqrtpd=660f51 sqrtsd=f20f51 subpd=660f5c subsd=f20f5c ucomisd=660f2e unpckhpd=660f15 unpcklpd=660f14 cvtdq2pd=f30fe6 cvtpd2dq=f20fe6 cvtdq2ps=0f5b cvtpd2ps=660f5a cvtps2pd=0f5a cvtps2dq=660f5b cvtsd2ss=f20f5a cvtss2sd=f30f5a cvttpd2dq=660fe6 cvttps2dq=f30f5b punpckhqdq=660f6d punpcklqdq=660f6c addsubpd=660fd0 addsubps=f20fd0 haddpd=660f7c haddps=f20f7c hsubpd=660f7d hsubps=f20f7d movddup=f20f12 movshdup=f30f16 movsldup=f30f12 phaddw=660f3801 phaddd=660f3802 phaddsw=660f3803 phsubw=660f3805 phsubd=660f3806 phsubsw=660f3807 pmaddubsw=660f3804 pmulhrsw=660f380b pshufb=660f3800 psignb=660f3808 psignw=660f3809 psignd=660f380a pabsb=660f381c pabsw=660f381d pabsd=660f381e packusdw=660f382b pcmpeqq=660f3829 phminposuw=660f3841 pmaxsb=660f383c pmaxsd=660f383d pmaxud=660f383f pmaxuw=660f383e pminsb=660f3838 pminsd=660f3839 pminud=660f383b pminuw=660f383a pmovsxbw=660f3820 pmovsxbd=660f3821 pmovsxbq=660f3822 pmovsxwd=660f3823 pmovsxwq=660f3824 pmovsxdq=660f3825 pmovzxbw=660f3830 pmovzxbd=660f3831 pmovzxbq=660f3832 pmovzxwd=660f3833 pmovzxwq=660f3834 pmovzxdq=660f3835 pmuldq=660f3828 pmulld=660f3840 ptest=660f3817 pcmpgtq=660f3837 aesdec=660f38de aesdeclast=660f38df aesenc=660f38dc aesenclast=660f38dd aesimc=660f38db gf2p8mulb=660f38cf sha1nexte=0f38c8 sha1msg1=0f38c9 sha1msg2=0f38ca sha256msg1=0f38cc sha256msg2=0f38cd»,
+        «- VM xom,xo | movq=f30f7e»,
         «- M xo,xom | movq=660fd6»,
         «- DM8 rqm,xo | movq=660f6e»,
         «- DM ym,y | movq=0f6f»,
         «- DM8 rqm,y | movq=0f6e»,
+        «- M xom,xo | packssdw=660f6b packsswb=660f63 packuswb=660f67 pandn=660fdf pcmpgtb=660f64 pcmpgtw=660f65 pcmpgtd=660f66 psllw=660ff1 pslld=660ff2 psllq=660ff3 psraw=660fe1 psrad=660fe2 psrlw=660fd1 psrld=660fd2 psrlq=660fd3 psubb=660ff8 psubw=660ff9 psubd=660ffa psubq=660ffb psubsb=660fe8 psubsw=660fe9 psubusb=660fd8 psubusw=660fd9 punpckhbw=660f68 punpckhwd=660f69 punpckhdq=660f6a punpcklbw=660f60 punpcklwd=660f61 punpckldq=660f62 addps=0f58 addss=f30f58 andnps=0f55 comiss=0f2f divps=0f5e divss=f30f5e maxps=0f5f maxss=f30f5f minps=0f5d minss=f30f5d mulps=0f59 mulss=f30f59 rcpps=0f53 rcpss=f30f53 rsqrtps=0f52 rsqrtss=f30f52 sqrtps=0f51 sqrtss=f30f51 subps=0f5c subss=f30f5c ucomiss=0f2e unpckhps=0f15 unpcklps=0f14 addpd=660f58 addsd=f20f58 andnpd=660f55 comisd=660f2f divpd=660f5e divsd=f20f5e maxpd=660f5f maxsd=f20f5f minpd=660f5d minsd=f20f5d mulpd=660f59 mulsd=f20f59 sqrtpd=660f51 sqrtsd=f20f51 subpd=660f5c subsd=f20f5c ucomisd=660f2e unpckhpd=660f15 unpcklpd=660f14 cvtdq2pd=f30fe6 cvtpd2dq=f20fe6 cvtdq2ps=0f5b cvtpd2ps=660f5a cvtps2pd=0f5a cvtps2dq=660f5b cvtsd2ss=f20f5a cvtss2sd=f30f5a cvttpd2dq=660fe6 cvttps2dq=f30f5b punpckhqdq=660f6d punpcklqdq=660f6c addsubpd=660fd0 addsubps=f20fd0 haddpd=660f7c haddps=f20f7c hsubpd=660f7d hsubps=f20f7d movddup=f20f12 movshdup=f30f16 movsldup=f30f12 phaddw=660f3801 phaddd=660f3802 phaddsw=660f3803 phsubw=660f3805 phsubd=660f3806 phsubsw=660f3807 pmaddubsw=660f3804 pmulhrsw=660f380b pshufb=660f3800 psignb=660f3808 psignw=660f3809 psignd=660f380a pabsb=660f381c pabsw=660f381d pabsd=660f381e packusdw=660f382b pcmpeqq=660f3829 phminposuw=660f3841 pmaxsb=660f383c pmaxsd=660f383d pmaxud=660f383f pmaxuw=660f383e pminsb=660f3838 pminsd=660f3839 pminud=660f383b pminuw=660f383a pmovsxbw=660f3820 pmovsxbd=660f3821 pmovsxbq=660f3822 pmovsxwd=660f3823 pmovsxwq=660f3824 pmovsxdq=660f3825 pmovzxbw=660f3830 pmovzxbd=660f3831 pmovzxbq=660f3832 pmovzxwd=660f3833 pmovzxwq=660f3834 pmovzxdq=660f3835 pmuldq=660f3828 pmulld=660f3840 ptest=660f3817 pcmpgtq=660f3837 aesdec=660f38de aesdeclast=660f38df aesenc=660f38dc aesenclast=660f38dd aesimc=660f38db gf2p8mulb=660f38cf sha1nexte=0f38c8 sha1msg1=0f38c9 sha1msg2=0f38ca sha256msg1=0f38cc sha256msg2=0f38cd»,
         «- M ym,y | packssdw=0f6b packsswb=0f63 packuswb=0f67 pandn=0fdf pcmpgtb=0f64 pcmpgtw=0f65 pcmpgtd=0f66 psllw=0ff1 pslld=0ff2 psllq=0ff3 psraw=0fe1 psrad=0fe2 psrlw=0fd1 psrld=0fd2 psrlq=0fd3 psubb=0ff8 psubw=0ff9 psubd=0ffa psubq=0ffb psubsb=0fe8 psubsw=0fe9 psubusb=0fd8 psubusw=0fd9 punpckhbw=0f68 punpckhwd=0f69 punpckhdq=0f6a punpcklbw=0f60 punpcklwd=0f61 punpckldq=0f62 pavgb=0fe0 pavgw=0fe3 psadbw=0ff6 phaddw=0f3801 phaddd=0f3802 phaddsw=0f3803 phsubw=0f3805 phsubd=0f3806 phsubsw=0f3807 pmaddubsw=0f3804 pmulhrsw=0f380b pshufb=0f3800 psignb=0f3808 psignw=0f3809 psignd=0f380a pabsb=0f381c pabsw=0f381d pabsd=0f381e»,
         «- CM xom,xo | paddb=660ffc paddw=660ffd paddd=660ffe paddq=660fd4 paddsb=660fec paddsw=660fed paddusb=660fdc paddusw=660fdd pand=660fdb pcmpeqb=660f74 pcmpeqw=660f75 pcmpeqd=660f76 pmaddwd=660ff5 pmulhw=660fe5 pmullw=660fd5 por=660feb pxor=660fef andps=0f54 orps=0f56 pavgb=660fe0 pavgw=660fe3 pmaxsw=660fee pmaxub=660fde pminsw=660fea pminub=660fda pmulhuw=660fe4 psadbw=660ff6 xorps=0f57 andpd=660f54 orpd=660f56 xorpd=660f57 pmuludq=660ff4»,
         «- CM ym,y | paddb=0ffc paddw=0ffd paddd=0ffe paddsb=0fec paddsw=0fed paddusb=0fdc paddusw=0fdd pand=0fdb pcmpeqb=0f74 pcmpeqw=0f75 pcmpeqd=0f76 pmaddwd=0ff5 pmulhw=0fe5 pmullw=0fd5 por=0feb pxor=0fef»,
@@ -232,10 +231,6 @@
         «- M i,xo | psllw=660f71/6 pslld=660f72/6 psllq=660f73/6 psraw=660f71/4 psrad=660f72/4 psrlw=660f71/2 psrld=660f72/2 psrlq=660f73/2 pslldq=660f73/7 psrldq=660f73/3»,
         «- M i,y | psllw=0f71/6 pslld=0f72/6 psllq=0f73/6 psraw=0f71/4 psrad=0f72/4 psrlw=0f71/2 psrld=0f72/2 psrlq=0f73/2»,
         «- CMZ xom,xo | cmpeqps=0fc2/0 cmpunordps=0fc2/3 cmpneqps=0fc2/4 cmpordps=0fc2/7 cmpeqss=f30fc2/0 cmpunordss=f30fc2/3 cmpneqss=f30fc2/4 cmpordss=f30fc2/7 cmpeqpd=660fc2/0 cmpunordpd=660fc2/3 cmpneqpd=660fc2/4 cmpordpd=660fc2/7 cmpeqsd=f20fc2/0 cmpunordsd=f20fc2/3 cmpneqsd=f20fc2/4 cmpordsd=f20fc2/7»,
-        «lq VKM rlqm,rlq,rlq | andn=0f38f2 mulx=f20f38f6 pdep=f20f38f5 pext=f30f38f5»,
-        «lq VUKM rlq,rlqm,rlq | bextr=0f38f7 bzhi=0f38f5 sarx=f30f38f7 shlx=660f38f7 shrx=f20f38f7»,
-        «lq VKM is,rlqm,rlq | rorx=f20f3af0»,
-        «lq VKM rlqm,rlq | blsi=0f38f3/3 blsmsk=0f38f3/2 blsr=0f38f3/1»,
         «- MZ xom,xo | cmpltps=0fc2/1 cmpleps=0fc2/2 cmpnltps=0fc2/5 cmpnleps=0fc2/6 cmpltss=f30fc2/1 cmpless=f30fc2/2 cmpnltss=f30fc2/5 cmpnless=f30fc2/6 cmpltpd=660fc2/1 cmplepd=660fc2/2 cmpnltpd=660fc2/5 cmpnlepd=660fc2/6 cmpltsd=f20fc2/1 cmplesd=f20fc2/2 cmpnltsd=f20fc2/5 cmpnlesd=f20fc2/6 pclmullqlqdq=660f3a44/0 pclmulhqlqdq=660f3a44/1 pclmullqhqdq=660f3a44/10 pclmulhqhqdq=660f3a44/11»,
         «- M i,xom,xo | cmpps=0fc2 cmpss=f30fc2 cmppd=660fc2 cmpsd=f20fc2 palignr=660f3a0f insertps=660f3a21 roundps=660f3a08 roundpd=660f3a09 roundss=660f3a0a roundsd=660f3a0b pcmpistri=660f3a63 pcmpistrm=660f3a62 aeskeygenassist=660f3adf gf2p8affineqb=660f3ace gf2p8affineinvqb=660f3acf»,
         «- M ym,xo | cvtpi2ps=0f2a»,
@@ -244,12 +239,12 @@
         «lq IM xom,rlq | cvtss2si=f30f2d cvttss2si=f30f2c cvtsd2si=f20f2d cvttsd2si=f20f2c»,
         «- M y,y | maskmovq=0ff7»,
         «- DM xom,xo | movaps=0f28 movss=f30f10 movups=0f10 movapd=660f28 movsd=f20f10 movupd=660f10 movdqa=660f6f movdqu=f30f6f»,
-        «- M xo,xo | movhlps=0f12 movlhps=0f16 maskmovdqu=660ff7 loadiwkey=f30f38dc»,
+        «- M xo,xo | movhlps=0f12 movlhps=0f16 maskmovdqu=660ff7 insertq=f20f79»,
         «- DM m,xo | movhps=0f16 movlps=0f12 movhpd=660f16 movlpd=660f12»,
         «lq INM xo,rlq | movmskps=0f50 pmovmskb=660fd7 movmskpd=660f50»,
-        «- M xo,m | movntps=0f2b movntdq=660fe7 movntpd=660f2b»,
+        «- M xo,m | movntps=0f2b movntdq=660fe7 movntpd=660f2b movntsd=f20f2b movntss=f30f2b»,
         «- M y,m | movntq=0fe7»,
-        «lq INM i,xo,rlq | pextrw=660fc5»,
+        «lq VINM i,xo,rlq | pextrw=660fc5»,
         «lq INM i,y,rlq | pextrw=0fc5»,
         «lq INM i,rlq,xo | pinsrw=660fc4»,
         «- M i,m,xo | pinsrw=660fc4»,
@@ -289,6 +284,9 @@
         «- A Awlq,Cl | invlpga=0f01df»,
         «- I Al | skinit=0f01de»,
         «- A Awlq | vmload=0f01da vmrun=0f01d8 vmsave=0f01db clzero=0f01fc pvalidate=f20f01ff»,
+        «- M i,i,xo | extrq=660f78/0»,
+        «- M xo,xo | extrq=660f79»,
+        «- M i,i,xo,xo | insertq=f20f78»,
         «lq KIM rlqm,rlq | adcx=660f38f6 adox=f30f38f6»,
         «- KIN Alq,Clq,Blq | mwaitx=0f01fb»,
         «- NM rq | rdpid=f30fc7/7 senduipi=f30fc7/6»,
@@ -304,8 +302,11 @@
         «- A Alq | psmash=f30f01ff rmpadjust=f30f01fe»,
         «- A Alq,Cq | rmpupdate=f20f01fe»,
         «- A Alq | rmpupdate=f20f01fe»,
+        «- VM xo,xo | loadiwkey=f30f38dc»,
         «- M rl,rl | encodekey128=f30f38fa encodekey256=f30f38fb»,
-        «- KIM rlq,m | aadd=0f38fc aand=660f38fc aor=f20f38fc axor=f30f38fc»
+        «- KIM rlq,m | aadd=0f38fc aand=660f38fc aor=f20f38fc axor=f30f38fc»,
+        «- NMG rq,rq | urdmsr=f20f38f8»,
+        «- NM rq,rq | uwrmsr=f30f38f8»
     ];
 }
 
@@ -349,7 +350,7 @@
 // The bits of النوع that are sizes: the first six letters.
 عام عرف أحجام_نوع_إكس(النوع: طبيعي): طبيعي { أرجع النوع & 63; }
 
-عرف كلمة_قالب_إكس(المجموعة: &نص, ف: &متغير طبيعي): نص {
+عام عرف كلمة_قالب_إكس(المجموعة: &نص, ف: &متغير طبيعي): نص {
     ليكن البداية: طبيعي = *ف;
     طالما ((*المجموعة)[*ف] != 0x20) { *ف := *ف + 1; }
     ليكن الناتج: نص = جزء_تجميع(المجموعة, البداية, *ف);
@@ -412,30 +413,34 @@
     أرجع الناتج;
 }
 
+// Where the opcode of the instruction الاسم begins in المجموعة; none when it is
+// not of the group.
+عام عرف موضع_اسم_قالب_إكس(المجموعة: &نص, الاسم: &نص): اختياري طبيعي {
+    ليكن طول_الاسم: طبيعي = الطول(*الاسم) مثل طبيعي;
+    ليكن ن: طبيعي = الطول(*المجموعة) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن && (*المجموعة)[ف] != 0x7C) { ف := ف + 1; }
+    ف := ف + 2;
+    طالما (ف < ن && طول_الاسم > 0) {
+        ليكن ط: متغير طبيعي = 0;
+        طالما (ط < طول_الاسم && ف + ط < ن && (*المجموعة)[ف + ط] == (*الاسم)[ط]) { ط := ط + 1; }
+        إذا (ط == طول_الاسم && ف + ط < ن && (*المجموعة)[ف + ط] == 0x3D) { أرجع اختياري.موجود(ف + ط + 1); };
+        طالما (ف < ن && (*المجموعة)[ف] != 0x20) { ف := ف + 1; }
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
 // The templates of the instruction الاسم, in their order; empty when there
 // is no such name.
 عام عرف قوالب_باسم_إكس(الاسم: &نص): متجه قالب_إكس {
     ليكن الناتج: متغير متجه قالب_إكس = [];
-    ليكن طول_الاسم: طبيعي = الطول(*الاسم) مثل طبيعي;
-    إذا (طول_الاسم == 0) { أرجع الناتج; };
     ليكن المجموعات: متجه نص = مجموعات_قوالب_إكس();
     ليكن ج: متغير طبيعي = 0;
     طالما (ج < (الطول(المجموعات) مثل طبيعي)) {
-        ليكن المجموعة: &نص = &المجموعات[ج];
-        ليكن ن: طبيعي = الطول(*المجموعة) مثل طبيعي;
-        ليكن ف: متغير طبيعي = 0;
-        طالما (ف < ن && (*المجموعة)[ف] != 0x7C) { ف := ف + 1; }
-        ف := ف + 2;
-        طالما (ف < ن) {
-            ليكن ط: متغير طبيعي = 0;
-            طالما (ط < طول_الاسم && ف + ط < ن && (*المجموعة)[ف + ط] == (*الاسم)[ط]) { ط := ط + 1; }
-            إذا (ط == طول_الاسم && ف + ط < ن && (*المجموعة)[ف + ط] == 0x3D) {
-                ألحق(الناتج, قالب_من_مجموعة_إكس(المجموعة, ف + ط + 1));
-                اخرج;
-            };
-            طالما (ف < ن && (*المجموعة)[ف] != 0x20) { ف := ف + 1; }
-            ف := ف + 1;
-        }
+        طابق موضع_اسم_قالب_إكس(&المجموعات[ج], الاسم) مع
+        | اختياري.موجود(ف) -> { ألحق(الناتج, قالب_من_مجموعة_إكس(&المجموعات[ج], ف)); }
+        | اختياري.لا_شيء -> { };
         ج := ج + 1;
     }
     أرجع الناتج;

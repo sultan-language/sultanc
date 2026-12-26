@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_forms/main.sn
+// Instructions and directives of many kinds in the `asm` statements of an imported C file:
+// their bytes are compared with the encodings the text stands for.
+// Every C function returns 0, or the line that failed.
+import "forms.c";
+
+def main(): int {
+    if (forms_code() != 0) { return 1; };
+    if (forms_data() != 0) { return 2; };
+    if (forms_registers() != 0) { return 3; };
+    return 42;
+}

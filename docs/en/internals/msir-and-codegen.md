@@ -94,9 +94,9 @@ not depend on the default.
 
 ### Global dead code elimination
 
-For `check`, `run` and an executable, the functions, globals, static closure environments and `dyn`
-tables the program entry does not reach are erased before the program is first verified, and again
-after the pipeline's inlining above `-O0`
+The functions, globals, static closure environments and `dyn` tables that nothing the output keeps
+reaches are erased before the program is first verified, and again after the pipeline's inlining
+above `-O0`
 (`compiler/sultanc_msir_transform/src/interprocedural/global_dead_code_elimination.sn`). It follows LLVM's
 GlobalDCE (`llvm/lib/Transforms/IPO/GlobalDCE.cpp`), which LLVM also runs after its inliner
 (`llvm/lib/Passes/PassBuilderPipelines.cpp`). The tables are LLVM's vtables, and a static
@@ -105,6 +105,11 @@ environment is a global the program defines for a closure that captures nothing:
 - The roots are the entry and the functions the program's facts name: the process exit, the
   allocation providers and counters, the runtime-check and stack-overflow reports, the task context
   switch, the caller-context capture, the interpreter's frame query and the module initializer.
+- An object, a shared library, a relocatable object and a target module also keep the definitions of
+  the root module's package, reached or not: its functions and globals, and the non-`static` ones of
+  the `.c` files it imports. The standard library's functions, other packages', those of an imported
+  header and every instance of a generic function are LLVM's discardable definitions
+  (`isDiscardableIfUnused`): the output holds them only when something it keeps uses them.
 - A live function makes live what it calls, the function constants it holds, the closures it builds
   with their destructors and, for a closure that captures nothing, its static environment, the
   globals it addresses, and the tables of the `dyn` values it makes.
@@ -119,9 +124,9 @@ environment is a global the program defines for a closure that captures nothing:
 The test harness becomes the entry before the first erasure, so that the erasure keeps what it runs.
 The target's facts (`size_of`, `align_of`, `field_count`, `constructor_count`) are folded in every
 function before the first erasure (`compiler/sultanc_interface/src/session/target_folding.sn`), so a size the target cannot
-answer is reported wherever it is written, reached or not. Objects and shared libraries keep
-everything, as LLVM keeps every definition that is not discardable. Every backend and the
-interpreter then compile everything they receive.
+answer is reported wherever it is written, reached or not. Every backend and the interpreter then
+compile everything they receive, so a target never has to compile a library function the program does
+not use. `check` of a library, which has no entry and no output, keeps everything.
 
 ## MSIR text form
 
@@ -393,7 +398,8 @@ Several rules follow from sharing one verifier between consumers.
   (`compiler/sultanc_link/src/dependency/llvm.sn`).
 - Which functions an output defines is decided in MSIR, before any backend: the program of an
   executable holds only what its entry and roots reach (Global dead code elimination, above);
-  objects, shared libraries, relocatable objects and target modules keep everything.
+  objects, shared libraries, relocatable objects and target modules also keep the definitions of the
+  root module's package.
 
 ## What MSIR owns
 

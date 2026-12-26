@@ -1,0 +1,3232 @@
+// The templates of the ARM64 instructions an `asm` statement may hold: what
+// the inline assembler (instruction_matcher.sn) matches an instruction's
+// operands against. They are the GNU assembler's (binutils 2.42,
+// opcodes/aarch64-tbl.h, aarch64_opcode_table), in its order, without those of
+// SVE and SME.
+//
+// A row is `NAME OPCODE MASK CLASS OPERATION FEATURES OPERANDS QUALIFIERS
+// FLAGS REAL`; `-` stands for nothing.
+//
+// CLASS and OPERATION are aarch64_insn_class and aarch64_op
+// (include/opcode/aarch64.h), FEATURES the AARCH64_FEATURE_ names an
+// instruction needs, OPERANDS the aarch64_opnd names.
+//
+// QUALIFIERS: the lists an instruction's operands may have, a letter each:
+//   -  none                 W X  a general register, w x  WSP or SP
+//   b h s d q  a scalar, or an element of a vector; 4 2  4B and 2H elements
+//   A B 8B 16B   C D E 2H 4H 8H   F G 2S 4S   H I 1D 2D   J 1Q
+//   t  a tag granule   c 0-15   7 0-7   5 0-15   1 0-31   3 0-63
+//   6  1-32   8  1-64   L M  LSL or MSL
+//
+// FLAGS are the F_ bits of include/opcode/aarch64.h. REAL is the row, counted
+// from 0, an alias with F_CONV is converted to (opcodes/aarch64-asm-2.c,
+// aarch64_find_real_opcode).
+استورد المكتبة.نصوص.مقارنة;
+استورد المكتبة.حروف.أسكي;
+استورد sultanc_codegen_native.inline_assembly_text;
+
+عام عرف قوالب_ذراع_جدول(): نص {
+    أرجع «adc 1a000000 7fe0fc00 addsub_carry - V8 Rd,Rn,Rm WWW,XXX 20 -
+adcs 3a000000 7fe0fc00 addsub_carry - V8 Rd,Rn,Rm WWW,XXX 20 -
+sbc 5a000000 7fe0fc00 addsub_carry - V8 Rd,Rn,Rm WWW,XXX 22 -
+ngc 5a0003e0 7fe0ffe0 addsub_carry - V8 Rd,Rm WW,XX 21 -
+sbcs 7a000000 7fe0fc00 addsub_carry - V8 Rd,Rn,Rm WWW,XXX 22 -
+ngcs 7a0003e0 7fe0ffe0 addsub_carry - V8 Rd,Rm WW,XX 21 -
+add 0b200000 7fe00000 addsub_ext - V8 Rd_SP,Rn_SP,Rm_EXT WWW,XXW,XXX 20 -
+adds 2b200000 7fe00000 addsub_ext - V8 Rd,Rn_SP,Rm_EXT WWW,XXW,XXX 22 -
+cmn 2b20001f 7fe0001f addsub_ext - V8 Rn_SP,Rm_EXT WW,XW,XX 21 -
+sub 4b200000 7fe00000 addsub_ext - V8 Rd_SP,Rn_SP,Rm_EXT WWW,XXW,XXX 20 -
+subs 6b200000 7fe00000 addsub_ext - V8 Rd,Rn_SP,Rm_EXT WWW,XXW,XXX 22 -
+cmp 6b20001f 7fe0001f addsub_ext - V8 Rn_SP,Rm_EXT WW,XW,XX 21 -
+add 11000000 7f000000 addsub_imm ADD V8 Rd_SP,Rn_SP,AIMM WW-,XX- 22 -
+mov 11000000 7ffffc00 addsub_imm - V8 Rd_SP,Rn_SP wW,Ww,xX,Xx 21 -
+adds 31000000 7f000000 addsub_imm - V8 Rd,Rn_SP,AIMM WW-,XX- 22 -
+cmn 3100001f 7f00001f addsub_imm - V8 Rn_SP,AIMM W-,X- 21 -
+sub 51000000 7f000000 addsub_imm - V8 Rd_SP,Rn_SP,AIMM WW-,XX- 20 -
+subs 71000000 7f000000 addsub_imm - V8 Rd,Rn_SP,AIMM WW-,XX- 22 -
+cmp 7100001f 7f00001f addsub_imm - V8 Rn_SP,AIMM W-,X- 21 -
+addg 91800000 ffc0c000 addsub_imm - MEMTAG Rd_SP,Rn_SP,UIMM10,UIMM4_ADDG XX-5 0 -
+subg d1800000 ffc0c000 addsub_imm - MEMTAG Rd_SP,Rn_SP,UIMM10,UIMM4_ADDG XX-5 0 -
+add 0b000000 7f200000 addsub_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+adds 2b000000 7f200000 addsub_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+cmn 2b00001f 7f20001f addsub_shift - V8 Rn,Rm_SFT WW,XX 21 -
+sub 4b000000 7f200000 addsub_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+neg 4b0003e0 7f2003e0 addsub_shift - V8 Rd,Rm_SFT WW,XX 21 -
+subs 6b000000 7f200000 addsub_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+cmp 6b00001f 7f20001f addsub_shift - V8 Rn,Rm_SFT WW,XX 25 -
+negs 6b0003e0 7f2003e0 addsub_shift - V8 Rd,Rm_SFT WW,XX 21 -
+saddlv 0e303800 bf3ffc00 asimdall - SIMD Fd,Vn hA,hB,sD,sE,dG 40 -
+smaxv 0e30a800 bf3ffc00 asimdall - SIMD Fd,Vn bA,bB,hD,hE,sG 40 -
+sminv 0e31a800 bf3ffc00 asimdall - SIMD Fd,Vn bA,bB,hD,hE,sG 40 -
+addv 0e31b800 bf3ffc00 asimdall - SIMD Fd,Vn bA,bB,hD,hE,sG 40 -
+uaddlv 2e303800 bf3ffc00 asimdall - SIMD Fd,Vn hA,hB,sD,sE,dG 40 -
+umaxv 2e30a800 bf3ffc00 asimdall - SIMD Fd,Vn bA,bB,hD,hE,sG 40 -
+uminv 2e31a800 bf3ffc00 asimdall - SIMD Fd,Vn bA,bB,hD,hE,sG 40 -
+fmaxnmv 2e30c800 bfbffc00 asimdall - SIMD Fd,Vn sG 40 -
+fmaxnmv 0e30c800 bffffc00 asimdall - SIMD+F16 Fd,Vn hD,hE 40 -
+fmaxv 2e30f800 bfbffc00 asimdall - SIMD Fd,Vn sG 40 -
+fmaxv 0e30f800 bffffc00 asimdall - SIMD+F16 Fd,Vn hD,hE 40 -
+fminnmv 2eb0c800 bfbffc00 asimdall - SIMD Fd,Vn sG 40 -
+fminnmv 0eb0c800 bffffc00 asimdall - SIMD+F16 Fd,Vn hD,hE 40 -
+fminv 2eb0f800 bfbffc00 asimdall - SIMD Fd,Vn sG 40 -
+fminv 0eb0f800 bffffc00 asimdall - SIMD+F16 Fd,Vn hD,hE 40 -
+saddl 0e200000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+saddl2 4e200000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+saddw 0e201000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEA,GGD,IIF 40 -
+saddw2 4e201000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEB,GGE,IIG 40 -
+ssubl 0e202000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+ssubl2 4e202000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+ssubw 0e203000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEA,GGD,IIF 40 -
+ssubw2 4e203000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEB,GGE,IIG 40 -
+addhn 0e204000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm AEE,DGG,FII 40 -
+addhn2 4e204000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm BEE,EGG,GII 40 -
+sabal 0e205000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+sabal2 4e205000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+subhn 0e206000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm AEE,DGG,FII 40 -
+subhn2 4e206000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm BEE,EGG,GII 40 -
+sabdl 0e207000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+sabdl2 4e207000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+smlal 0e208000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+smlal2 4e208000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+sqdmlal 0e209000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GDD,IFF 40 -
+sqdmlal2 4e209000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GEE,IGG 40 -
+smlsl 0e20a000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+smlsl2 4e20a000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+sqdmlsl 0e20b000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GDD,IFF 40 -
+sqdmlsl2 4e20b000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GEE,IGG 40 -
+smull 0e20c000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+smull2 4e20c000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+sqdmull 0e20d000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GDD,IFF 40 -
+sqdmull2 4e20d000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm GEE,IGG 40 -
+pmull 0e20e000 ffe0fc00 asimddiff - SIMD Vd,Vn,Vm EAA 0 -
+pmull 0ee0e000 ffe0fc00 asimddiff - V8+AES Vd,Vn,Vm JHH 0 -
+pmull2 4e20e000 ffe0fc00 asimddiff - SIMD Vd,Vn,Vm EBB 0 -
+pmull2 4ee0e000 ffe0fc00 asimddiff - V8+AES Vd,Vn,Vm JII 0 -
+uaddl 2e200000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+uaddl2 6e200000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+uaddw 2e201000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEA,GGD,IIF 40 -
+uaddw2 6e201000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEB,GGE,IIG 40 -
+usubl 2e202000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+usubl2 6e202000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+usubw 2e203000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEA,GGD,IIF 40 -
+usubw2 6e203000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EEB,GGE,IIG 40 -
+raddhn 2e204000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm AEE,DGG,FII 40 -
+raddhn2 6e204000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm BEE,EGG,GII 40 -
+uabal 2e205000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+uabal2 6e205000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+rsubhn 2e206000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm AEE,DGG,FII 40 -
+rsubhn2 6e206000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm BEE,EGG,GII 40 -
+uabdl 2e207000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+uabdl2 6e207000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+umlal 2e208000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+umlal2 6e208000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+umlsl 2e20a000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+umlsl2 6e20a000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+umull 2e20c000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EAA,GDD,IFF 40 -
+umull2 6e20c000 ff20fc00 asimddiff - SIMD Vd,Vn,Vm EBB,GEE,IGG 40 -
+smlal 0f002000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+smlal2 4f002000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+sqdmlal 0f003000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+sqdmlal2 4f003000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+smlsl 0f006000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+smlsl2 4f006000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+sqdmlsl 0f007000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+sqdmlsl2 4f007000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+mul 0f008000 bf00f400 asimdelem - SIMD Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+smull 0f00a000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+smull2 4f00a000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+sqdmull 0f00b000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+sqdmull2 4f00b000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+sqdmulh 0f00c000 bf00f400 asimdelem - SIMD Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+sqrdmulh 0f00d000 bf00f400 asimdelem - SIMD Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+fmla 0f801000 bf80f400 asimdelem - SIMD Vd,Vn,Em FFs,GGs,IId 40 -
+fmla 0f001000 bfc0f400 asimdelem - SIMD+F16 Vd,Vn,Em16 DDh,EEh 40 -
+fmls 0f805000 bf80f400 asimdelem - SIMD Vd,Vn,Em FFs,GGs,IId 40 -
+fmls 0f005000 bfc0f400 asimdelem - SIMD+F16 Vd,Vn,Em16 DDh,EEh 40 -
+fmul 0f809000 bf80f400 asimdelem - SIMD Vd,Vn,Em FFs,GGs,IId 40 -
+fmul 0f009000 bfc0f400 asimdelem - SIMD+F16 Vd,Vn,Em16 DDh,EEh 40 -
+mla 2f000000 bf00f400 asimdelem - SIMD Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+umlal 2f002000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+umlal2 6f002000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+mls 2f004000 bf00f400 asimdelem - SIMD Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+umlsl 2f006000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+umlsl2 6f006000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+umull 2f00a000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GDh,IFs 40 -
+umull2 6f00a000 ff00f400 asimdelem - SIMD Vd,Vn,Em16 GEh,IGs 40 -
+fmulx 2f809000 bf80f400 asimdelem - SIMD Vd,Vn,Em FFs,GGs,IId 40 -
+fmulx 2f009000 bfc0f400 asimdelem - SIMD+F16 Vd,Vn,Em16 DDh,EEh 40 -
+sqrdmlah 2f00d000 bf00f400 asimdelem - RDMA Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+sqrdmlsh 2f00f000 bf00f400 asimdelem - RDMA Vd,Vn,Em16 DDh,EEh,FFs,GGs 40 -
+fcmla 2f001000 bf009400 asimdelem FCMLA_ELEM COMPNUM Vd,Vn,Em,IMM_ROT2 DDh-,EEh-,GGs- 40 -
+ext 2e000000 bfe08400 asimdext - SIMD Vd,Vn,Vm,IDX AAA7,BBB5 40 -
+movi 0f000400 bff89c00 asimdimm - SIMD Vd,SIMD_IMM_SFT FL,GL 40 -
+orr 0f001400 bff89c00 asimdimm - SIMD Vd,SIMD_IMM_SFT FL,GL 40 -
+movi 0f008400 bff8dc00 asimdimm - SIMD Vd,SIMD_IMM_SFT DL,EL 40 -
+orr 0f009400 bff8dc00 asimdimm - SIMD Vd,SIMD_IMM_SFT DL,EL 40 -
+movi 0f00c400 bff8ec00 asimdimm - SIMD Vd,SIMD_IMM_SFT FM,GM 40 -
+movi 0f00e400 bff8fc00 asimdimm - SIMD Vd,SIMD_IMM_SFT AL,BL 40 -
+fmov 0f00f400 bff8fc00 asimdimm - SIMD Vd,SIMD_FPIMM F-,G- 40 -
+fmov 0f00fc00 bff8fc00 asimdimm - SIMD+F16 Vd,SIMD_FPIMM D-,E- 40 -
+mvni 2f000400 bff89c00 asimdimm - SIMD Vd,SIMD_IMM_SFT FL,GL 40 -
+bic 2f001400 bff89c00 asimdimm - SIMD Vd,SIMD_IMM_SFT FL,GL 40 -
+mvni 2f008400 bff8dc00 asimdimm - SIMD Vd,SIMD_IMM_SFT DL,EL 40 -
+bic 2f009400 bff8dc00 asimdimm - SIMD Vd,SIMD_IMM_SFT DL,EL 40 -
+mvni 2f00c400 bff8ec00 asimdimm - SIMD Vd,SIMD_IMM_SFT FM,GM 40 -
+movi 2f00e400 fff8fc00 asimdimm - SIMD Sd,SIMD_IMM d- 40 -
+movi 6f00e400 fff8fc00 asimdimm - SIMD Vd,SIMD_IMM I- 40 -
+fmov 6f00f400 fff8fc00 asimdimm - SIMD Vd,SIMD_FPIMM I- 40 -
+dup 0e000400 bfe0fc00 asimdins - SIMD Vd,En Ab,Bb,Dh,Eh,Fs,Gs,Id 200 -
+dup 0e000c00 bfe0fc00 asimdins - SIMD Vd,Rn AW,BW,DW,EW,FW,GW,IX 200 -
+smov 0e002c00 bfe0fc00 asimdins - SIMD Rd,En Wh,Xh,Xs,Wb,Xb 400 -
+umov 0e003c00 bfe0fc00 asimdins - SIMD Rd,En Wh,Ws,Xd,Wb 402 -
+mov 0e003c00 bfe0fc00 asimdins - SIMD Rd,En Ws,Xd 401 -
+ins 4e001c00 ffe0fc00 asimdins - SIMD Ed,Rn hW,sW,dX,bW 2 -
+mov 4e001c00 ffe0fc00 asimdins - SIMD Ed,Rn hW,sW,dX,bW 1 -
+ins 6e000400 ffe08400 asimdins - SIMD Ed,En bb,hh,ss,dd 2 -
+mov 6e000400 ffe08400 asimdins - SIMD Ed,En bb,hh,ss,dd 1 -
+frint32z 0e21e800 bfbffc00 asimdmisc - FRINTTS Vd,Vn FF,GG,II 40 -
+frint32x 2e21e800 bfbffc00 asimdmisc - FRINTTS Vd,Vn FF,GG,II 40 -
+frint64z 0e21f800 bfbffc00 asimdmisc - FRINTTS Vd,Vn FF,GG,II 40 -
+frint64x 2e21f800 bfbffc00 asimdmisc - FRINTTS Vd,Vn FF,GG,II 40 -
+rev64 0e200800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG 40 -
+rev16 0e201800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB 40 -
+saddlp 0e202800 bf3ffc00 asimdmisc - SIMD Vd,Vn DA,EB,FD,GE,HF,IG 40 -
+suqadd 0e203800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+cls 0e204800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG 40 -
+cnt 0e205800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB 40 -
+sadalp 0e206800 bf3ffc00 asimdmisc - SIMD Vd,Vn DA,EB,FD,GE,HF,IG 40 -
+sqabs 0e207800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+cmgt 0e208800 bf3ffc00 asimdmisc - SIMD Vd,Vn,IMM0 AA-,BB-,DD-,EE-,FF-,GG-,II- 40 -
+cmeq 0e209800 bf3ffc00 asimdmisc - SIMD Vd,Vn,IMM0 AA-,BB-,DD-,EE-,FF-,GG-,II- 40 -
+cmlt 0e20a800 bf3ffc00 asimdmisc - SIMD Vd,Vn,IMM0 AA-,BB-,DD-,EE-,FF-,GG-,II- 40 -
+abs 0e20b800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+xtn 0e212800 ff3ffc00 asimdmisc - SIMD Vd,Vn AE,DG,FI 40 -
+xtn2 4e212800 ff3ffc00 asimdmisc - SIMD Vd,Vn BE,EG,GI 40 -
+sqxtn 0e214800 ff3ffc00 asimdmisc - SIMD Vd,Vn AE,DG,FI 40 -
+sqxtn2 4e214800 ff3ffc00 asimdmisc - SIMD Vd,Vn BE,EG,GI 40 -
+fcvtn 0e216800 ffbffc00 asimdmisc FCVTN SIMD Vd,Vn DG,FI 400000 -
+fcvtn2 4e216800 ffbffc00 asimdmisc FCVTN2 SIMD Vd,Vn EG,GI 400000 -
+fcvtl 0e217800 ffbffc00 asimdmisc FCVTL SIMD Vd,Vn GD,IF 400000 -
+fcvtl2 4e217800 ffbffc00 asimdmisc FCVTL2 SIMD Vd,Vn GE,IG 400000 -
+frintn 0e218800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frintn 0e798800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+frintm 0e219800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frintm 0e799800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtns 0e21a800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtns 0e79a800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtms 0e21b800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtms 0e79b800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtas 0e21c800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtas 0e79c800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+scvtf 0e21d800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+scvtf 0e79d800 bfbffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcmgt 0ea0c800 bfbffc00 asimdmisc - SIMD Vd,Vn,FPIMM0 FF-,GG-,II- 40 -
+fcmgt 0ef8c800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn,FPIMM0 DD-,EE- 40 -
+fcmeq 0ea0d800 bfbffc00 asimdmisc - SIMD Vd,Vn,FPIMM0 FF-,GG-,II- 40 -
+fcmeq 0ef8d800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn,FPIMM0 DD-,EE- 40 -
+fcmlt 0ea0e800 bfbffc00 asimdmisc - SIMD Vd,Vn,FPIMM0 FF-,GG-,II- 40 -
+fcmlt 0ef8e800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn,FPIMM0 DD-,EE- 40 -
+fabs 0ea0f800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fabs 0ef8f800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+frintp 0ea18800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frintp 0ef98800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+frintz 0ea19800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frintz 0ef99800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtps 0ea1a800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtps 0ef9a800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtzs 0ea1b800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtzs 0ef9b800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+urecpe 0ea1c800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG 40 -
+frecpe 0ea1d800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frecpe 0ef9d800 bfbffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+rev32 2e200800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE 40 -
+uaddlp 2e202800 bf3ffc00 asimdmisc - SIMD Vd,Vn DA,EB,FD,GE,HF,IG 40 -
+usqadd 2e203800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+clz 2e204800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG 40 -
+uadalp 2e206800 bf3ffc00 asimdmisc - SIMD Vd,Vn DA,EB,FD,GE,HF,IG 40 -
+sqneg 2e207800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+cmge 2e208800 bf3ffc00 asimdmisc - SIMD Vd,Vn,IMM0 AA-,BB-,DD-,EE-,FF-,GG-,II- 40 -
+cmle 2e209800 bf3ffc00 asimdmisc - SIMD Vd,Vn,IMM0 AA-,BB-,DD-,EE-,FF-,GG-,II- 40 -
+neg 2e20b800 bf3ffc00 asimdmisc - SIMD Vd,Vn AA,BB,DD,EE,FF,GG,II 40 -
+sqxtun 2e212800 ff3ffc00 asimdmisc - SIMD Vd,Vn AE,DG,FI 40 -
+sqxtun2 6e212800 ff3ffc00 asimdmisc - SIMD Vd,Vn BE,EG,GI 40 -
+shll 2e213800 ff3ffc00 asimdmisc - SIMD Vd,Vn,SHLL_IMM EA-,GD-,IF- 40 -
+shll2 6e213800 ff3ffc00 asimdmisc - SIMD Vd,Vn,SHLL_IMM EB-,GE-,IG- 40 -
+uqxtn 2e214800 ff3ffc00 asimdmisc - SIMD Vd,Vn AE,DG,FI 40 -
+uqxtn2 6e214800 ff3ffc00 asimdmisc - SIMD Vd,Vn BE,EG,GI 40 -
+fcvtxn 2e616800 fffffc00 asimdmisc - SIMD Vd,Vn FI 0 -
+fcvtxn2 6e616800 fffffc00 asimdmisc - SIMD Vd,Vn GI 0 -
+frinta 2e218800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frinta 2e798800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+frintx 2e219800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frintx 2e799800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtnu 2e21a800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtnu 2e79a800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtmu 2e21b800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtmu 2e79b800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtau 2e21c800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtau 2e79c800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+ucvtf 2e21d800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+ucvtf 2e79d800 bfbffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+not 2e205800 bffffc00 asimdmisc - SIMD Vd,Vn AA,BB 42 -
+mvn 2e205800 bffffc00 asimdmisc - SIMD Vd,Vn AA,BB 41 -
+rbit 2e605800 bffffc00 asimdmisc - SIMD Vd,Vn AA,BB 40 -
+fcmge 2ea0c800 bfbffc00 asimdmisc - SIMD Vd,Vn,FPIMM0 FF-,GG-,II- 40 -
+fcmge 2ef8c800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn,FPIMM0 DD-,EE- 40 -
+fcmle 2ea0d800 bfbffc00 asimdmisc - SIMD Vd,Vn,FPIMM0 FF-,GG-,II- 40 -
+fcmle 2ef8d800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn,FPIMM0 DD-,EE- 40 -
+fneg 2ea0f800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fneg 2ef8f800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+frinti 2ea19800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frinti 2ef99800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtpu 2ea1a800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtpu 2ef9a800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fcvtzu 2ea1b800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fcvtzu 2ef9b800 bffffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+ursqrte 2ea1c800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG 40 -
+frsqrte 2ea1d800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+frsqrte 2ef9d800 bfbffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+fsqrt 2ea1f800 bfbffc00 asimdmisc - SIMD Vd,Vn FF,GG,II 40 -
+fsqrt 2ef9f800 bfbffc00 asimdmisc - SIMD+F16 Vd,Vn DD,EE 40 -
+uzp1 0e001800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+trn1 0e002800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+zip1 0e003800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+uzp2 0e005800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+trn2 0e006800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+zip2 0e007800 bf20fc00 asimdperm - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+shadd 0e200400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sqadd 0e200c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+srhadd 0e201400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+shsub 0e202400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sqsub 0e202c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmgt 0e203400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmge 0e203c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+sshl 0e204400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+sqshl 0e204c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+srshl 0e205400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+sqrshl 0e205c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+smax 0e206400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+smin 0e206c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sabd 0e207400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+saba 0e207c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+add 0e208400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmtst 0e208c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+mla 0e209400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+mul 0e209c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+smaxp 0e20a400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sminp 0e20ac00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sqdmulh 0e20b400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm DDD,EEE,FFF,GGG 40 -
+addp 0e20bc00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+fmaxnm 0e20c400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmaxnm 0e400400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmla 0e20cc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmla 0e400c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fadd 0e20d400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fadd 0e401400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmulx 0e20dc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmulx 0e401c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fcmeq 0e20e400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fcmeq 0e402400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmax 0e20f400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmax 0e403400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+frecps 0e20fc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+frecps 0e403c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+and 0e201c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+bic 0e601c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+fminnm 0ea0c400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fminnm 0ec00400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmls 0ea0cc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmls 0ec00c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fsub 0ea0d400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fsub 0ec01400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmin 0ea0f400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmin 0ec03400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+frsqrts 0ea0fc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+frsqrts 0ec03c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+orr 0ea01c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 42 -
+mov 0ea01c00 bfe0fc00 asimdsame MOV_V SIMD Vd,Vn AA,BB 100001 317
+orn 0ee01c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+uhadd 2e200400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uqadd 2e200c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+urhadd 2e201400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uhsub 2e202400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uqsub 2e202c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmhi 2e203400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmhs 2e203c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+ushl 2e204400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+uqshl 2e204c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+urshl 2e205400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+uqrshl 2e205c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+umax 2e206400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+umin 2e206c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uabd 2e207400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uaba 2e207c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sub 2e208400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+cmeq 2e208c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG,III 40 -
+mls 2e209400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+pmul 2e209c00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+umaxp 2e20a400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+uminp 2e20ac00 bf20fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB,DDD,EEE,FFF,GGG 40 -
+sqrdmulh 2e20b400 bf20fc00 asimdsame - SIMD Vd,Vn,Vm DDD,EEE,FFF,GGG 40 -
+fmaxnmp 2e20c400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmaxnmp 2e400400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+faddp 2e20d400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+faddp 2e401400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmul 2e20dc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmul 2e401c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fcmge 2e20e400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fcmge 2e402400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+facge 2e20ec00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+facge 2e402c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fmaxp 2e20f400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fmaxp 2e403400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fdiv 2e20fc00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fdiv 2e403c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+eor 2e201c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+bsl 2e601c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+fminnmp 2ea0c400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fminnmp 2ec00400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fabd 2ea0d400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fabd 2ec01400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fcmgt 2ea0e400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fcmgt 2ec02400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+facgt 2ea0ec00 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+facgt 2ec02c00 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+fminp 2ea0f400 bfa0fc00 asimdsame - SIMD Vd,Vn,Vm FFF,GGG,III 40 -
+fminp 2ec03400 bfe0fc00 asimdsame - SIMD+F16 Vd,Vn,Vm DDD,EEE 40 -
+bit 2ea01c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+bif 2ee01c00 bfe0fc00 asimdsame - SIMD Vd,Vn,Vm AAA,BBB 40 -
+sqrdmlah 2e008400 bf20fc00 asimdsame - RDMA Vd,Vn,Vm DDD,EEE,FFF,GGG 40 -
+sqrdmlsh 2e008c00 bf20fc00 asimdsame - RDMA Vd,Vn,Vm DDD,EEE,FFF,GGG 40 -
+fcmla 2e00c400 bf20e400 asimdsame - COMPNUM Vd,Vn,Vm,IMM_ROT1 DDD-,EEE-,FFF-,GGG-,III- 40 -
+fcadd 2e00e400 bf20ec00 asimdsame - COMPNUM Vd,Vn,Vm,IMM_ROT3 DDD-,EEE-,FFF-,GGG-,III- 40 -
+sshr 0f000400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+ssra 0f001400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+srshr 0f002400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+srsra 0f003400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+shl 0f005400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+sqshl 0f007400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+shrn 0f008400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+shrn2 4f008400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+rshrn 0f008c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+rshrn2 4f008c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+sqshrn 0f009400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+sqshrn2 4f009400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+sqrshrn 0f009c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+sqrshrn2 4f009c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+sshll 0f00a400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL EAA,GDD,IFF 2 -
+sxtl 0f00a400 ff87fc00 asimdshf SXTL SIMD Vd,Vn EA,GD,IF 100001 388
+sshll2 4f00a400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL EBB,GEE,IGG 2 -
+sxtl2 4f00a400 ff87fc00 asimdshf SXTL2 SIMD Vd,Vn EB,GE,IG 100001 390
+scvtf 0f00e400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR FFF,GGG,III 0 -
+scvtf 0f10e400 bf80fc00 asimdshf - SIMD+F16 Vd,Vn,IMM_VLSR DDD,EEE 0 -
+fcvtzs 0f00fc00 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR FFF,GGG,III 0 -
+fcvtzs 0f10fc00 bf80fc00 asimdshf - SIMD+F16 Vd,Vn,IMM_VLSR DDD,EEE 0 -
+ushr 2f000400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+usra 2f001400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+urshr 2f002400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+ursra 2f003400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+sri 2f004400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+sli 2f005400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+sqshlu 2f006400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+uqshl 2f007400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL AAA,BBB,DDD,EEE,FFF,GGG,III 0 -
+sqshrun 2f008400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+sqshrun2 6f008400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+sqrshrun 2f008c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+sqrshrun2 6f008c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+uqshrn 2f009400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+uqshrn2 6f009400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+uqrshrn 2f009c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR AEA,DGD,FIF 0 -
+uqrshrn2 6f009c00 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR BEB,EGE,GIG 0 -
+ushll 2f00a400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL EAA,GDD,IFF 2 -
+uxtl 2f00a400 ff87fc00 asimdshf UXTL SIMD Vd,Vn EA,GD,IF 100001 412
+ushll2 6f00a400 ff80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSL EBB,GEE,IGG 2 -
+uxtl2 6f00a400 ff87fc00 asimdshf UXTL2 SIMD Vd,Vn EB,GE,IG 100001 414
+ucvtf 2f00e400 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR FFF,GGG,III 0 -
+ucvtf 2f10e400 bf80fc00 asimdshf - SIMD+F16 Vd,Vn,IMM_VLSR DDD,EEE 0 -
+fcvtzu 2f00fc00 bf80fc00 asimdshf - SIMD Vd,Vn,IMM_VLSR FFF,GGG,III 0 -
+fcvtzu 2f10fc00 bf80fc00 asimdshf - SIMD+F16 Vd,Vn,IMM_VLSR DDD,EEE 0 -
+tbl 0e000000 bfe09c00 asimdtbl - SIMD Vd,LVn,Vm ABA,BBB 40 -
+tbx 0e001000 bfe09c00 asimdtbl - SIMD Vd,LVn,Vm ABA,BBB 40 -
+sqdmlal 5e209000 ff20fc00 asisddiff - SIMD Sd,Sn,Sm shh,dss 100 -
+sqdmlsl 5e20b000 ff20fc00 asisddiff - SIMD Sd,Sn,Sm shh,dss 100 -
+sqdmull 5e20d000 ff20fc00 asisddiff - SIMD Sd,Sn,Sm shh,dss 100 -
+sqdmlal 5f003000 ff00f400 asisdelem - SIMD Sd,Sn,Em16 shh,dss 100 -
+sqdmlsl 5f007000 ff00f400 asisdelem - SIMD Sd,Sn,Em16 shh,dss 100 -
+sqdmull 5f00b000 ff00f400 asisdelem - SIMD Sd,Sn,Em16 shh,dss 100 -
+sqdmulh 5f00c000 ff00f400 asisdelem - SIMD Sd,Sn,Em16 hhh,sss 100 -
+sqrdmulh 5f00d000 ff00f400 asisdelem - SIMD Sd,Sn,Em16 hhh,sss 100 -
+fmla 5f801000 ff80f400 asisdelem - SIMD Sd,Sn,Em sss,ddd 100 -
+fmla 5f001000 ffc0f400 asisdelem - SIMD+F16 Sd,Sn,Em16 hhh 100 -
+fmls 5f805000 ff80f400 asisdelem - SIMD Sd,Sn,Em sss,ddd 100 -
+fmls 5f005000 ffc0f400 asisdelem - SIMD+F16 Sd,Sn,Em16 hhh 100 -
+fmul 5f809000 ff80f400 asisdelem - SIMD Sd,Sn,Em sss,ddd 100 -
+fmul 5f009000 ffc0f400 asisdelem - SIMD+F16 Sd,Sn,Em16 hhh 100 -
+fmulx 7f809000 ff80f400 asisdelem - SIMD Sd,Sn,Em sss,ddd 100 -
+fmulx 7f009000 ffc0f400 asisdelem - SIMD+F16 Sd,Sn,Em16 hhh 100 -
+sqrdmlah 7f00d000 ff00f400 asisdelem - RDMA Sd,Sn,Em16 hhh,sss 100 -
+sqrdmlsh 7f00f000 ff00f400 asisdelem - RDMA Sd,Sn,Em16 hhh,sss 100 -
+st4 0c000000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 4000040 -
+st1 0c000000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+st2 0c000000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 2000040 -
+st3 0c000000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 3000040 -
+ld4 0c400000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 4000040 -
+ld1 0c400000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+ld2 0c400000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 2000040 -
+ld3 0c400000 bfff0000 asisdlse - SIMD LVt,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,I- 3000040 -
+st4 0c800000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 4000040 -
+st1 0c800000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+st2 0c800000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 2000040 -
+st3 0c800000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 3000040 -
+ld4 0cc00000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 4000040 -
+ld1 0cc00000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+ld2 0cc00000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 2000040 -
+ld3 0cc00000 bfe00000 asisdlsep - SIMD LVt,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,I- 3000040 -
+st1 0d000000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 1000000 -
+st3 0d002000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 3000000 -
+st2 0d200000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 2000000 -
+st4 0d202000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 4000000 -
+ld1 0d400000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 1000000 -
+ld3 0d402000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 3000000 -
+ld1r 0d40c000 bffff000 asisdlso - SIMD LVt_AL,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+ld3r 0d40e000 bffff000 asisdlso - SIMD LVt_AL,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 3000040 -
+ld2 0d600000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 2000000 -
+ld4 0d602000 bfff2000 asisdlso - SIMD LEt,SIMD_ADDR_SIMPLE b-,h-,s-,d- 4000000 -
+ld2r 0d60c000 bffff000 asisdlso - SIMD LVt_AL,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 2000040 -
+ld4r 0d60e000 bffff000 asisdlso - SIMD LVt_AL,SIMD_ADDR_SIMPLE A-,B-,D-,E-,F-,G-,H-,I- 4000040 -
+st1 0d800000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 1000000 -
+st3 0d802000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 3000000 -
+st2 0da00000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 2000000 -
+st4 0da02000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 4000000 -
+ld1 0dc00000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 1000000 -
+ld3 0dc02000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 3000000 -
+ld1r 0dc0c000 bfe0f000 asisdlsop - SIMD LVt_AL,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 1000040 -
+ld3r 0dc0e000 bfe0f000 asisdlsop - SIMD LVt_AL,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 3000040 -
+ld2 0de00000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 2000000 -
+ld4 0de02000 bfe02000 asisdlsop - SIMD LEt,SIMD_ADDR_POST b-,h-,s-,d- 4000000 -
+ld2r 0de0c000 bfe0f000 asisdlsop - SIMD LVt_AL,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 2000040 -
+ld4r 0de0e000 bfe0f000 asisdlsop - SIMD LVt_AL,SIMD_ADDR_POST A-,B-,D-,E-,F-,G-,H-,I- 4000040 -
+suqadd 5e203800 ff3ffc00 asisdmisc - SIMD Sd,Sn bb,hh,ss,dd 100 -
+sqabs 5e207800 ff3ffc00 asisdmisc - SIMD Sd,Sn bb,hh,ss,dd 100 -
+cmgt 5e208800 ff3ffc00 asisdmisc - SIMD Sd,Sn,IMM0 dd- 100 -
+cmeq 5e209800 ff3ffc00 asisdmisc - SIMD Sd,Sn,IMM0 dd- 100 -
+cmlt 5e20a800 ff3ffc00 asisdmisc - SIMD Sd,Sn,IMM0 dd- 100 -
+abs 5e20b800 ff3ffc00 asisdmisc - SIMD Sd,Sn dd 100 -
+sqxtn 5e214800 ff3ffc00 asisdmisc - SIMD Sd,Sn bh,hs,sd 100 -
+fcvtns 5e21a800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtns 5e79a800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtms 5e21b800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtms 5e79b800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtas 5e21c800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtas 5e79c800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+scvtf 5e21d800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+scvtf 5e79d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcmgt 5ea0c800 ffbffc00 asisdmisc - SIMD Sd,Sn,FPIMM0 ss-,dd- 100 -
+fcmgt 5ef8c800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn,FPIMM0 hh- 100 -
+fcmeq 5ea0d800 ffbffc00 asisdmisc - SIMD Sd,Sn,FPIMM0 ss-,dd- 100 -
+fcmeq 5ef8d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn,FPIMM0 hh- 100 -
+fcmlt 5ea0e800 ffbffc00 asisdmisc - SIMD Sd,Sn,FPIMM0 ss-,dd- 100 -
+fcmlt 5ef8e800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn,FPIMM0 hh- 100 -
+fcvtps 5ea1a800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtps 5ef9a800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtzs 5ea1b800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtzs 5ef9b800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+frecpe 5ea1d800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+frecpe 5ef9d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+frecpx 5ea1f800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+frecpx 5ef9f800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+usqadd 7e203800 ff3ffc00 asisdmisc - SIMD Sd,Sn bb,hh,ss,dd 100 -
+sqneg 7e207800 ff3ffc00 asisdmisc - SIMD Sd,Sn bb,hh,ss,dd 100 -
+cmge 7e208800 ff3ffc00 asisdmisc - SIMD Sd,Sn,IMM0 dd- 100 -
+cmle 7e209800 ff3ffc00 asisdmisc - SIMD Sd,Sn,IMM0 dd- 100 -
+neg 7e20b800 ff3ffc00 asisdmisc - SIMD Sd,Sn dd 100 -
+sqxtun 7e212800 ff3ffc00 asisdmisc - SIMD Sd,Sn bh,hs,sd 100 -
+uqxtn 7e214800 ff3ffc00 asisdmisc - SIMD Sd,Sn bh,hs,sd 100 -
+fcvtxn 7e216800 ffbffc00 asisdmisc FCVTXN_S SIMD Sd,Sn sd 400000 -
+fcvtnu 7e21a800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtnu 7e79a800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtmu 7e21b800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtmu 7e79b800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtau 7e21c800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtau 7e79c800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+ucvtf 7e21d800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+ucvtf 7e79d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcmge 7ea0c800 ffbffc00 asisdmisc - SIMD Sd,Sn,FPIMM0 ss-,dd- 100 -
+fcmge 7ef8c800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn,FPIMM0 hh- 100 -
+fcmle 7ea0d800 ffbffc00 asisdmisc - SIMD Sd,Sn,FPIMM0 ss-,dd- 100 -
+fcmle 7ef8d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn,FPIMM0 hh- 100 -
+fcvtpu 7ea1a800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtpu 7ef9a800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+fcvtzu 7ea1b800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+fcvtzu 7ef9b800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+frsqrte 7ea1d800 ffbffc00 asisdmisc - SIMD Sd,Sn ss,dd 100 -
+frsqrte 7ef9d800 fffffc00 asisdmisc - SIMD+F16 Sd,Sn hh 100 -
+dup 5e000400 ffe0fc00 asisdone - SIMD Sd,En bb,hh,ss,dd 2 -
+mov 5e000400 ffe0fc00 asisdone - SIMD Sd,En bb,hh,ss,dd 1 -
+addp 5e31b800 ff3ffc00 asisdpair - SIMD Sd,Vn dI 40 -
+fmaxnmp 7e30c800 ffbffc00 asisdpair - SIMD Sd,Vn sF,dI 40 -
+fmaxnmp 5e30c800 fffffc00 asisdpair - SIMD+F16 Sd,Vn hC 40 -
+faddp 7e30d800 ffbffc00 asisdpair - SIMD Sd,Vn sF,dI 40 -
+faddp 5e30d800 fffffc00 asisdpair - SIMD+F16 Sd,Vn hC 40 -
+fmaxp 7e30f800 ffbffc00 asisdpair - SIMD Sd,Vn sF,dI 40 -
+fmaxp 5e30f800 fffffc00 asisdpair - SIMD+F16 Sd,Vn hC 40 -
+fminnmp 7eb0c800 ffbffc00 asisdpair - SIMD Sd,Vn sF,dI 40 -
+fminnmp 5eb0c800 fffffc00 asisdpair - SIMD+F16 Sd,Vn hC 40 -
+fminp 7eb0f800 ffbffc00 asisdpair - SIMD Sd,Vn sF,dI 40 -
+fminp 5eb0f800 fffffc00 asisdpair - SIMD+F16 Sd,Vn hC 40 -
+sqadd 5e200c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+sqsub 5e202c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+sqshl 5e204c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+sqrshl 5e205c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+sqdmulh 5e20b400 ff20fc00 asisdsame - SIMD Sd,Sn,Sm hhh,sss 100 -
+fmulx 5e20dc00 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+fmulx 5e401c00 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+fcmeq 5e20e400 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+fcmeq 5e402400 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+frecps 5e20fc00 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+frecps 5e403c00 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+frsqrts 5ea0fc00 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+frsqrts 5ec03c00 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+cmgt 5ee03400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+cmge 5ee03c00 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+sshl 5ee04400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+srshl 5ee05400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+add 5ee08400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+cmtst 5ee08c00 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+uqadd 7e200c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+uqsub 7e202c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+uqshl 7e204c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+uqrshl 7e205c00 ff20fc00 asisdsame - SIMD Sd,Sn,Sm bbb,hhh,sss,ddd 100 -
+sqrdmulh 7e20b400 ff20fc00 asisdsame - SIMD Sd,Sn,Sm hhh,sss 100 -
+fcmge 7e20e400 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+fcmge 7e402400 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+facge 7e20ec00 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+facge 7e402c00 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+fabd 7ea0d400 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+fabd 7ec01400 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+fcmgt 7ea0e400 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+fcmgt 7ec02400 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+facgt 7ea0ec00 ffa0fc00 asisdsame - SIMD Sd,Sn,Sm sss,ddd 100 -
+facgt 7ec02c00 ffe0fc00 asisdsame - SIMD+F16 Sd,Sn,Sm hhh 100 -
+cmhi 7ee03400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+cmhs 7ee03c00 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+ushl 7ee04400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+urshl 7ee05400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+sub 7ee08400 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+cmeq 7ee08c00 ffe0fc00 asisdsame - SIMD Sd,Sn,Sm ddd 100 -
+sqrdmlah 7e008400 ff20fc00 asimdsame - RDMA Sd,Sn,Sm hhh,sss 100 -
+sqrdmlsh 7e008c00 ff20fc00 asimdsame - RDMA Sd,Sn,Sm hhh,sss 100 -
+sshr 5f000400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+ssra 5f001400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+srshr 5f002400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+srsra 5f003400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+shl 5f005400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSL ddd 0 -
+sqshl 5f007400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSL bbb,hhh,sss,ddd 0 -
+sqshrn 5f009400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+sqrshrn 5f009c00 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+scvtf 5f00e400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR sss,ddd 0 -
+scvtf 5f10e400 ff80fc00 asisdshf - SIMD+F16 Sd,Sn,IMM_VLSR hhh 0 -
+fcvtzs 5f00fc00 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR sss,ddd 0 -
+fcvtzs 5f10fc00 ff80fc00 asisdshf - SIMD+F16 Sd,Sn,IMM_VLSR hhh 0 -
+ushr 7f000400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+usra 7f001400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+urshr 7f002400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+ursra 7f003400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+sri 7f004400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR ddd 0 -
+sli 7f005400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSL ddd 0 -
+sqshlu 7f006400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSL bbb,hhh,sss,ddd 0 -
+uqshl 7f007400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSL bbb,hhh,sss,ddd 0 -
+sqshrun 7f008400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+sqrshrun 7f008c00 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+uqshrn 7f009400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+uqrshrn 7f009c00 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR bhb,hsh,sds 0 -
+ucvtf 7f00e400 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR sss,ddd 0 -
+ucvtf 7f10e400 ff80fc00 asisdshf - SIMD+F16 Sd,Sn,IMM_VLSR hhh 0 -
+fcvtzu 7f00fc00 ff80fc00 asisdshf - SIMD Sd,Sn,IMM_VLSR sss,ddd 0 -
+fcvtzu 7f10fc00 ff80fc00 asisdshf - SIMD+F16 Sd,Sn,IMM_VLSR hhh 0 -
+sbfm 13000000 7f800000 bitfield - V8 Rd,Rn,IMMR,IMMS WW11,XX33 800022 -
+sbfiz 13000000 7f800000 bitfield SBFIZ V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 618
+sbfx 13000000 7f800000 bitfield SBFX V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 618
+sxtb 13001c00 7fbffc00 bitfield - V8 Rd,Rn WW,XW 80002d -
+sxth 13003c00 7fbffc00 bitfield - V8 Rd,Rn WW,XW 80002d -
+sxtw 93407c00 fffffc00 bitfield - V8 Rd,Rn XW d -
+asr 13000000 7f800000 bitfield ASR_IMM V8 Rd,Rn,IMM WW1,XX3 100009 618
+bfm 33000000 7f800000 bitfield - V8 Rd,Rn,IMMR,IMMS WW11,XX33 800022 -
+bfi 33000000 7f800000 bitfield BFI V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 625
+bfc 330003e0 7f8003e0 bitfield BFC V8 Rd,IMM,WIDTH W16,X38 100009 625
+bfxil 33000000 7f800000 bitfield BFXIL V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 625
+ubfm 53000000 7f800000 bitfield - V8 Rd,Rn,IMMR,IMMS WW11,XX33 800022 -
+ubfiz 53000000 7f800000 bitfield UBFIZ V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 629
+ubfx 53000000 7f800000 bitfield UBFX V8 Rd,Rn,IMM,WIDTH WW16,XX38 100005 629
+uxtb 53001c00 fffffc00 bitfield UXTB V8 Rd,Rn WW d -
+uxth 53003c00 fffffc00 bitfield UXTH V8 Rd,Rn WW d -
+lsl 53000000 7f800000 bitfield LSL_IMM V8 Rd,Rn,IMM WW1,XX3 100009 629
+lsr 53000000 7f800000 bitfield LSR_IMM V8 Rd,Rn,IMM WW1,XX3 100009 629
+b 14000000 fc000000 branch_imm B V8 ADDR_PCREL26 - 0 -
+bl 94000000 fc000000 branch_imm BL V8 ADDR_PCREL26 - 0 -
+br d61f0000 fffffc1f branch_reg - V8 Rn X 0 -
+blr d63f0000 fffffc1f branch_reg - V8 Rn X 0 -
+ret d65f0000 fffffc1f branch_reg - V8 Rn X f1000 -
+eret d69f03e0 ffffffff branch_reg - V8 - - 0 -
+drps d6bf03e0 ffffffff branch_reg - V8 - - 0 -
+braa d71f0800 fffffc00 branch_reg - PAC Rn,Rd_SP XX 0 -
+brab d71f0c00 fffffc00 branch_reg - PAC Rn,Rd_SP XX 0 -
+blraa d73f0800 fffffc00 branch_reg - PAC Rn,Rd_SP XX 0 -
+blrab d73f0c00 fffffc00 branch_reg - PAC Rn,Rd_SP XX 0 -
+braaz d61f081f fffffc1f branch_reg - PAC Rn X 0 -
+brabz d61f0c1f fffffc1f branch_reg - PAC Rn X 0 -
+blraaz d63f081f fffffc1f branch_reg - PAC Rn X 0 -
+blrabz d63f0c1f fffffc1f branch_reg - PAC Rn X 0 -
+retaa d65f0bff ffffffff branch_reg - PAC - - 0 -
+retab d65f0fff ffffffff branch_reg - PAC - - 0 -
+eretaa d69f0bff ffffffff branch_reg - PAC - - 0 -
+eretab d69f0fff ffffffff branch_reg - PAC - - 0 -
+cbz 34000000 7f000000 compbranch - V8 Rt,ADDR_PCREL19 W-,X- 20 -
+cbnz 35000000 7f000000 compbranch - V8 Rt,ADDR_PCREL19 W-,X- 20 -
+b.c 54000000 ff000010 condbranch - V8 ADDR_PCREL19 - 10 -
+ccmn 3a400800 7fe00c10 condcmp_imm - V8 Rn,CCMP_IMM,NZCV,COND W---,X--- 20 -
+ccmp 7a400800 7fe00c10 condcmp_imm - V8 Rn,CCMP_IMM,NZCV,COND W---,X--- 20 -
+ccmn 3a400000 7fe00c10 condcmp_reg - V8 Rn,Rm,NZCV,COND WW--,XX-- 20 -
+ccmp 7a400000 7fe00c10 condcmp_reg - V8 Rn,Rm,NZCV,COND WW--,XX-- 20 -
+csel 1a800000 7fe00c00 condsel - V8 Rd,Rn,Rm,COND WWW-,XXX- 20 -
+csinc 1a800400 7fe00c00 condsel - V8 Rd,Rn,Rm,COND WWW-,XXX- 22 -
+cinc 1a800400 7fe00c00 condsel CINC V8 Rd,Rn,COND1 WWW,XXX 100021 663
+cset 1a9f07e0 7fff0fe0 condsel CSET V8 Rd,COND1 W-,X- 100025 663
+csinv 5a800000 7fe00c00 condsel - V8 Rd,Rn,Rm,COND WWW-,XXX- 22 -
+cinv 5a800000 7fe00c00 condsel CINV V8 Rd,Rn,COND1 WWW,XXX 100021 666
+csetm 5a9f03e0 7fff0fe0 condsel CSETM V8 Rd,COND1 W-,X- 100025 666
+csneg 5a800400 7fe00c00 condsel - V8 Rd,Rn,Rm,COND WWW-,XXX- 22 -
+cneg 5a800400 7fe00c00 condsel CNEG V8 Rd,Rn,COND1 WWW,XXX 100021 669
+aese 4e284800 fffffc00 cryptoaes - V8+AES Vd,Vn BB 0 -
+aesd 4e285800 fffffc00 cryptoaes - V8+AES Vd,Vn BB 0 -
+aesmc 4e286800 fffffc00 cryptoaes - V8+AES Vd,Vn BB 0 -
+aesimc 4e287800 fffffc00 cryptoaes - V8+AES Vd,Vn BB 0 -
+sha1h 5e280800 fffffc00 cryptosha2 - V8+SHA2 Fd,Fn ss 0 -
+sha1su1 5e281800 fffffc00 cryptosha2 - V8+SHA2 Vd,Vn GG 0 -
+sha256su0 5e282800 fffffc00 cryptosha2 - V8+SHA2 Vd,Vn GG 0 -
+sha1c 5e000000 ffe0fc00 cryptosha3 - V8+SHA2 Fd,Fn,Vm qsG 0 -
+sha1p 5e001000 ffe0fc00 cryptosha3 - V8+SHA2 Fd,Fn,Vm qsG 0 -
+sha1m 5e002000 ffe0fc00 cryptosha3 - V8+SHA2 Fd,Fn,Vm qsG 0 -
+sha1su0 5e003000 ffe0fc00 cryptosha3 - V8+SHA2 Vd,Vn,Vm GGG 0 -
+sha256h 5e004000 ffe0fc00 cryptosha3 - V8+SHA2 Fd,Fn,Vm qqG 0 -
+sha256h2 5e005000 ffe0fc00 cryptosha3 - V8+SHA2 Fd,Fn,Vm qqG 0 -
+sha256su1 5e006000 ffe0fc00 cryptosha3 - V8+SHA2 Vd,Vn,Vm GGG 0 -
+rbit 5ac00000 7ffffc00 dp_1src - V8 Rd,Rn WW,XX 20 -
+rev16 5ac00400 7ffffc00 dp_1src - V8 Rd,Rn WW,XX 20 -
+rev 5ac00800 fffffc00 dp_1src - V8 Rd,Rn WW 0 -
+rev dac00c00 fffffc00 dp_1src - V8 Rd,Rn XX 26 -
+rev64 dac00c00 fffffc00 dp_1src - V8 Rd,Rn XX 21 -
+clz 5ac01000 7ffffc00 dp_1src - V8 Rd,Rn WW,XX 20 -
+cls 5ac01400 7ffffc00 dp_1src - V8 Rd,Rn WW,XX 20 -
+rev32 dac00800 fffffc00 dp_1src - V8 Rd,Rn XX 0 -
+pacia dac10000 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+pacib dac10400 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+pacda dac10800 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+pacdb dac10c00 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+autia dac11000 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+autib dac11400 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+autda dac11800 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+autdb dac11c00 fffffc00 dp_1src - PAC Rd,Rn_SP XX 0 -
+paciza dac123e0 ffffffe0 dp_1src - PAC Rd X 0 -
+pacizb dac127e0 ffffffe0 dp_1src - PAC Rd X 0 -
+pacdza dac12be0 ffffffe0 dp_1src - PAC Rd X 0 -
+pacdzb dac12fe0 ffffffe0 dp_1src - PAC Rd X 0 -
+autiza dac133e0 ffffffe0 dp_1src - PAC Rd X 0 -
+autizb dac137e0 ffffffe0 dp_1src - PAC Rd X 0 -
+autdza dac13be0 ffffffe0 dp_1src - PAC Rd X 0 -
+autdzb dac13fe0 ffffffe0 dp_1src - PAC Rd X 0 -
+xpaci dac143e0 ffffffe0 dp_1src - PAC Rd X 0 -
+xpacd dac147e0 ffffffe0 dp_1src - PAC Rd X 0 -
+udiv 1ac00800 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 20 -
+sdiv 1ac00c00 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 20 -
+lslv 1ac02000 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 22 -
+lsl 1ac02000 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 21 -
+lsrv 1ac02400 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 22 -
+lsr 1ac02400 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 21 -
+asrv 1ac02800 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 22 -
+asr 1ac02800 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 21 -
+rorv 1ac02c00 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 22 -
+ror 1ac02c00 7fe0fc00 dp_2src - V8 Rd,Rn,Rm WWW,XXX 21 -
+subp 9ac00000 ffe0fc00 dp_2src - MEMTAG Rd,Rn_SP,Rm_SP XXX 0 -
+subps bac00000 ffe0fc00 dp_2src - MEMTAG Rd,Rn_SP,Rm_SP XXX 2 -
+cmpp bac0001f ffe0fc1f dp_2src - MEMTAG Rn_SP,Rm_SP XX 1 -
+irg 9ac01000 ffe0fc00 dp_2src - MEMTAG Rd_SP,Rn_SP,Rm XXX fb000 -
+gmi 9ac01400 ffe0fc00 dp_2src - MEMTAG Rd,Rn_SP,Rm XXX 0 -
+pacga 9ac03000 ffe0fc00 dp_2src - PAC Rd,Rn,Rm_SP XXX 0 -
+crc32b 1ac04000 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32h 1ac04400 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32w 1ac04800 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32x 9ac04c00 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWX 0 -
+crc32cb 1ac05000 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32ch 1ac05400 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32cw 1ac05800 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWW 0 -
+crc32cx 9ac05c00 ffe0fc00 dp_2src - CRC Rd,Rn,Rm WWX 0 -
+madd 1b000000 7fe08000 dp_3src - V8 Rd,Rn,Rm,Ra WWWW,XXXX 22 -
+mul 1b007c00 7fe0fc00 dp_3src - V8 Rd,Rn,Rm WWW,XXX 21 -
+msub 1b008000 7fe08000 dp_3src - V8 Rd,Rn,Rm,Ra WWWW,XXXX 22 -
+mneg 1b00fc00 7fe0fc00 dp_3src - V8 Rd,Rn,Rm WWW,XXX 21 -
+smaddl 9b200000 ffe08000 dp_3src - V8 Rd,Rn,Rm,Ra XWWX 2 -
+smull 9b207c00 ffe0fc00 dp_3src - V8 Rd,Rn,Rm XWW 1 -
+smsubl 9b208000 ffe08000 dp_3src - V8 Rd,Rn,Rm,Ra XWWX 2 -
+smnegl 9b20fc00 ffe0fc00 dp_3src - V8 Rd,Rn,Rm XWW 1 -
+smulh 9b407c00 ffe08000 dp_3src - V8 Rd,Rn,Rm XXX 0 -
+umaddl 9ba00000 ffe08000 dp_3src - V8 Rd,Rn,Rm,Ra XWWX 2 -
+umull 9ba07c00 ffe0fc00 dp_3src - V8 Rd,Rn,Rm XWW 1 -
+umsubl 9ba08000 ffe08000 dp_3src - V8 Rd,Rn,Rm,Ra XWWX 2 -
+umnegl 9ba0fc00 ffe0fc00 dp_3src - V8 Rd,Rn,Rm XWW 1 -
+umulh 9bc07c00 ffe08000 dp_3src - V8 Rd,Rn,Rm XXX 0 -
+svc d4000001 ffe0001f exception - V8 EXCEPTION - 0 -
+hvc d4000002 ffe0001f exception - V8 EXCEPTION - 0 -
+smc d4000003 ffe0001f exception - V8 EXCEPTION - 0 -
+brk d4200000 ffe0001f exception - V8 EXCEPTION - 0 -
+hlt d4400000 ffe0001f exception - V8 EXCEPTION - 0 -
+udf 00000000 ffff0000 exception - V8 UNDEFINED - 0 -
+dcps1 d4a00001 ffe0001f exception - V8 EXCEPTION - 1000 -
+dcps2 d4a00002 ffe0001f exception - V8 EXCEPTION - 1000 -
+dcps3 d4a00003 ffe0001f exception - V8 EXCEPTION - 1000 -
+extr 13800000 7fa00000 extract - V8 Rd,Rn,Rm,IMMS WWW1,XXX3 800022 -
+ror 13800000 7fa00000 extract ROR_IMM V8 Rd,Rm,IMMS WW1,XX3 100001 758
+scvtf 1e020000 7f3f0000 float2fix - FP Fd,Rn,FBITS dW6,sW6,dX8,sX8 a0 -
+scvtf 1ec20000 7f3f0000 float2fix - FP+F16 Fd,Rn,FBITS hW6,hX8 a0 -
+ucvtf 1e030000 7f3f0000 float2fix - FP Fd,Rn,FBITS dW6,sW6,dX8,sX8 a0 -
+ucvtf 1ec30000 7f3f0000 float2fix - FP+F16 Fd,Rn,FBITS hW6,hX8 a0 -
+fcvtzs 1e180000 7f3f0000 float2fix - FP Rd,Fn,FBITS Wd6,Ws6,Xd8,Xs8 a0 -
+fcvtzs 1ed80000 7f3f0000 float2fix - FP+F16 Rd,Fn,FBITS Wh6,Xh8 a0 -
+fcvtzu 1e190000 7f3f0000 float2fix - FP Rd,Fn,FBITS Wd6,Ws6,Xd8,Xs8 a0 -
+fcvtzu 1ed90000 7f3f0000 float2fix - FP+F16 Rd,Fn,FBITS Wh6,Xh8 a0 -
+fcvtns 1e200000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtns 1ee00000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtnu 1e210000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtnu 1ee10000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+scvtf 1e220000 7f3ffc00 float2int - FP Fd,Rn dW,sW,dX,sX a0 -
+scvtf 1ee20000 7f3ffc00 float2int - FP+F16 Fd,Rn hW,hX a0 -
+ucvtf 1e230000 7f3ffc00 float2int - FP Fd,Rn dW,sW,dX,sX a0 -
+ucvtf 1ee30000 7f3ffc00 float2int - FP+F16 Fd,Rn hW,hX a0 -
+fcvtas 1e240000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtas 1ee40000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtau 1e250000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtau 1ee50000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fmov 1e260000 7f3ffc00 float2int - FP Rd,Fn Ws,Xd a0 -
+fmov 1ee60000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fmov 1e270000 7f3ffc00 float2int - FP Fd,Rn sW,dX a0 -
+fmov 1ee70000 7f3ffc00 float2int - FP+F16 Fd,Rn hW,hX a0 -
+fcvtps 1e280000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtps 1ee80000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtpu 1e290000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtpu 1ee90000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtms 1e300000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtms 1ef00000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtmu 1e310000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtmu 1ef10000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtzs 1e380000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtzs 1ef80000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fcvtzu 1e390000 7f3ffc00 float2int - FP Rd,Fn Wd,Ws,Xd,Xs a0 -
+fcvtzu 1ef90000 7f3ffc00 float2int - FP+F16 Rd,Fn Wh,Xh a0 -
+fmov 9eae0000 fffffc00 float2int - FP Rd,VnD1 Xd 0 -
+fmov 9eaf0000 fffffc00 float2int - FP VdD1,Rn dX 0 -
+fjcvtzs 1e7e0000 fffffc00 float2int - JSCVT Rd,Fn Wd 0 -
+fccmp 1e200400 ff200c10 floatccmp - FP Fn,Fm,NZCV,COND ss--,dd-- 80 -
+fccmp 1ee00400 ff200c10 floatccmp - FP+F16 Fn,Fm,NZCV,COND hh-- 80 -
+fccmpe 1e200410 ff200c10 floatccmp - FP Fn,Fm,NZCV,COND ss--,dd-- 80 -
+fccmpe 1ee00410 ff200c10 floatccmp - FP+F16 Fn,Fm,NZCV,COND hh-- 80 -
+fcmp 1e202000 ff20fc1f floatcmp - FP Fn,Fm ss,dd 80 -
+fcmp 1ee02000 ff20fc1f floatcmp - FP+F16 Fn,Fm hh 80 -
+fcmpe 1e202010 ff20fc1f floatcmp - FP Fn,Fm ss,dd 80 -
+fcmpe 1ee02010 ff20fc1f floatcmp - FP+F16 Fn,Fm hh 80 -
+fcmp 1e202008 ff20fc1f floatcmp - FP Fn,FPIMM0 s-,d- 80 -
+fcmp 1ee02008 ff20fc1f floatcmp - FP+F16 Fn,FPIMM0 hh 80 -
+fcmpe 1e202018 ff20fc1f floatcmp - FP Fn,FPIMM0 s-,d- 80 -
+fcmpe 1ee02018 ff20fc1f floatcmp - FP+F16 Fn,FPIMM0 hh 80 -
+xaflag d500403f ffffffff aarch64_misc - FLAGMANIP - - 0 -
+axflag d500405f ffffffff aarch64_misc - FLAGMANIP - - 0 -
+frint32z 1e284000 ffbffc00 floatdp1 - FRINTTS Fd,Fn ss,dd 80 -
+frint32x 1e28c000 ffbffc00 floatdp1 - FRINTTS Fd,Fn ss,dd 80 -
+frint64z 1e294000 ffbffc00 floatdp1 - FRINTTS Fd,Fn ss,dd 80 -
+frint64x 1e29c000 ffbffc00 floatdp1 - FRINTTS Fd,Fn ss,dd 80 -
+fmov 1e204000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+fmov 1ee04000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+fabs 1e20c000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+fabs 1ee0c000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+fneg 1e214000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+fneg 1ee14000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+fsqrt 1e21c000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+fsqrt 1ee1c000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+fcvt 1e224000 ff3e7c00 floatdp1 FCVT FP Fd,Fn sh,sd,dh,ds,hs,hd 400080 -
+frintn 1e244000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frintn 1ee44000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frintp 1e24c000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frintp 1ee4c000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frintm 1e254000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frintm 1ee54000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frintz 1e25c000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frintz 1ee5c000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frinta 1e264000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frinta 1ee64000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frintx 1e274000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frintx 1ee74000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+frinti 1e27c000 ff3ffc00 floatdp1 - FP Fd,Fn ss,dd 80 -
+frinti 1ee7c000 ff3ffc00 floatdp1 - FP+F16 Fd,Fn hh 80 -
+fmul 1e200800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fmul 1ee00800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fdiv 1e201800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fdiv 1ee01800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fadd 1e202800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fadd 1ee02800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fsub 1e203800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fsub 1ee03800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fmax 1e204800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fmax 1ee04800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fmin 1e205800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fmin 1ee05800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fmaxnm 1e206800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fmaxnm 1ee06800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fminnm 1e207800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fminnm 1ee07800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fnmul 1e208800 ff20fc00 floatdp2 - FP Fd,Fn,Fm sss,ddd 80 -
+fnmul 1ee08800 ff20fc00 floatdp2 - FP+F16 Fd,Fn,Fm hhh 80 -
+fmadd 1f000000 ff208000 floatdp3 - FP Fd,Fn,Fm,Fa ssss,dddd 80 -
+fmadd 1fc00000 ff208000 floatdp3 - FP+F16 Fd,Fn,Fm,Fa hhhh 80 -
+fmsub 1f008000 ff208000 floatdp3 - FP Fd,Fn,Fm,Fa ssss,dddd 80 -
+fmsub 1fc08000 ff208000 floatdp3 - FP+F16 Fd,Fn,Fm,Fa hhhh 80 -
+fnmadd 1f200000 ff208000 floatdp3 - FP Fd,Fn,Fm,Fa ssss,dddd 80 -
+fnmadd 1fe00000 ff208000 floatdp3 - FP+F16 Fd,Fn,Fm,Fa hhhh 80 -
+fnmsub 1f208000 ff208000 floatdp3 - FP Fd,Fn,Fm,Fa ssss,dddd 80 -
+fnmsub 1fe08000 ff208000 floatdp3 - FP+F16 Fd,Fn,Fm,Fa hhhh 80 -
+fmov 1e201000 ff201fe0 floatimm - FP Fd,FPIMM s-,d- 80 -
+fmov 1ee01000 ff201fe0 floatimm - FP+F16 Fd,FPIMM h- 80 -
+fcsel 1e200c00 ff200c00 floatsel - FP Fd,Fn,Fm,COND sss-,ddd- 80 -
+fcsel 1ee00c00 ff200c00 floatsel - FP+F16 Fd,Fn,Fm,COND hhh- 80 -
+strb 38000400 ffe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wb 0 -
+ldrb 38400400 ffe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wb 0 -
+ldrsb 38800400 ffa00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wb,Xb 800 -
+str 3c000400 3f600400 ldst_imm9 - V8 Ft,ADDR_SIMM9 bb,hh,ss,dd,qq 0 -
+ldr 3c400400 3f600400 ldst_imm9 - V8 Ft,ADDR_SIMM9 bb,hh,ss,dd,qq 0 -
+strh 78000400 ffe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wh 0 -
+ldrh 78400400 ffe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wh 0 -
+ldrsh 78800400 ffa00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Wh,Xh 800 -
+str b8000400 bfe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldr b8400400 bfe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldrsw b8800400 ffe00400 ldst_imm9 - V8 Rt,ADDR_SIMM9 Xs 0 -
+stg d9200800 ffe00c00 ldst_unscaled - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+stzg d9600800 ffe00c00 ldst_unscaled - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+st2g d9a00800 ffe00c00 ldst_unscaled - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+stz2g d9e00800 ffe00c00 ldst_unscaled - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+stg d9200400 ffe00400 ldst_imm9 - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+stzg d9600400 ffe00400 ldst_imm9 - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+st2g d9a00400 ffe00400 ldst_imm9 - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+stz2g d9e00400 ffe00400 ldst_imm9 - MEMTAG Rt_SP,ADDR_SIMM13 Xt,xt 0 -
+strb 39000000 ffc00000 ldst_pos STRB_POS V8 Rt,ADDR_UIMM12 Wb 0 -
+ldrb 39400000 ffc00000 ldst_pos LDRB_POS V8 Rt,ADDR_UIMM12 Wb 0 -
+ldrsb 39800000 ff800000 ldst_pos LDRSB_POS V8 Rt,ADDR_UIMM12 Wb,Xb 800 -
+str 3d000000 3f400000 ldst_pos STRF_POS V8 Ft,ADDR_UIMM12 bb,hh,ss,dd,qq 0 -
+ldr 3d400000 3f400000 ldst_pos LDRF_POS V8 Ft,ADDR_UIMM12 bb,hh,ss,dd,qq 0 -
+strh 79000000 ffc00000 ldst_pos STRH_POS V8 Rt,ADDR_UIMM12 Wh 0 -
+ldrh 79400000 ffc00000 ldst_pos LDRH_POS V8 Rt,ADDR_UIMM12 Wh 0 -
+ldrsh 79800000 ff800000 ldst_pos LDRSH_POS V8 Rt,ADDR_UIMM12 Wh,Xh 800 -
+str b9000000 bfc00000 ldst_pos STR_POS V8 Rt,ADDR_UIMM12 Ws,Xd 400 -
+ldr b9400000 bfc00000 ldst_pos LDR_POS V8 Rt,ADDR_UIMM12 Ws,Xd 400 -
+ldrsw b9800000 ffc00000 ldst_pos LDRSW_POS V8 Rt,ADDR_UIMM12 Xs 0 -
+prfm f9800000 ffc00000 ldst_pos PRFM_POS V8 PRFOP,ADDR_UIMM12 -d 0 -
+strb 38200800 ffe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wb 0 -
+ldrb 38600800 ffe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wb 0 -
+ldrsb 38a00800 ffa00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wb,Xb 800 -
+str 3c200800 3f600c00 ldst_regoff - V8 Ft,ADDR_REGOFF bb,hh,ss,dd,qq 0 -
+ldr 3c600800 3f600c00 ldst_regoff - V8 Ft,ADDR_REGOFF bb,hh,ss,dd,qq 0 -
+strh 78200800 ffe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wh 0 -
+ldrh 78600800 ffe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wh 0 -
+ldrsh 78a00800 ffa00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Wh,Xh 800 -
+str b8200800 bfe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Ws,Xd 400 -
+ldr b8600800 bfe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Ws,Xd 400 -
+ldrsw b8a00800 ffe00c00 ldst_regoff - V8 Rt,ADDR_REGOFF Xs 0 -
+prfm f8a00800 ffe00c00 ldst_regoff - V8 PRFOP,ADDR_REGOFF -d 0 -
+sttrb 38000800 ffe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wb 0 -
+ldtrb 38400800 ffe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wb 0 -
+ldtrsb 38800800 ffa00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wb,Xb 800 -
+sttrh 78000800 ffe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wh 0 -
+ldtrh 78400800 ffe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wh 0 -
+ldtrsh 78800800 ffa00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Wh,Xh 800 -
+sttr b8000800 bfe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldtr b8400800 bfe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldtrsw b8800800 ffe00c00 ldst_unpriv - V8 Rt,ADDR_SIMM9 Xs 0 -
+sturb 38000000 ffe00c00 ldst_unscaled STURB V8 Rt,ADDR_SIMM9 Wb 0 -
+ldurb 38400000 ffe00c00 ldst_unscaled LDURB V8 Rt,ADDR_SIMM9 Wb 0 -
+ldursb 38800000 ffa00c00 ldst_unscaled LDURSB V8 Rt,ADDR_SIMM9 Wb,Xb 800 -
+stur 3c000000 3f600c00 ldst_unscaled STURV V8 Ft,ADDR_SIMM9 bb,hh,ss,dd,qq 0 -
+ldur 3c400000 3f600c00 ldst_unscaled LDURV V8 Ft,ADDR_SIMM9 bb,hh,ss,dd,qq 0 -
+sturh 78000000 ffe00c00 ldst_unscaled STURH V8 Rt,ADDR_SIMM9 Wh 0 -
+ldurh 78400000 ffe00c00 ldst_unscaled LDURH V8 Rt,ADDR_SIMM9 Wh 0 -
+ldursh 78800000 ffa00c00 ldst_unscaled LDURSH V8 Rt,ADDR_SIMM9 Wh,Xh 800 -
+stur b8000000 bfe00c00 ldst_unscaled STUR V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldur b8400000 bfe00c00 ldst_unscaled LDUR V8 Rt,ADDR_SIMM9 Ws,Xd 400 -
+ldursw b8800000 ffe00c00 ldst_unscaled LDURSW V8 Rt,ADDR_SIMM9 Xs 0 -
+prfum f8800000 ffe00c00 ldst_unscaled PRFUM V8 PRFOP,ADDR_SIMM9 -d 0 -
+ldg d9600000 ffe00c00 ldst_unscaled - MEMTAG Rt,ADDR_SIMM13 Xt 0 -
+ldraa f8200400 ffa00400 ldst_imm10 - PAC Rt,ADDR_SIMM10 X- 0 -
+ldrab f8a00400 ffa00400 ldst_imm10 - PAC Rt,ADDR_SIMM10 X- 0 -
+stxrb 08007c00 ffe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW- 0 -
+stlxrb 0800fc00 ffe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldxrb 085f7c00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+ldaxrb 085ffc00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+stlrb 089ffc00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+ldarb 08dffc00 ffeffc00 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+stxrh 48007c00 ffe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW- 0 -
+stlxrh 4800fc00 ffe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldxrh 485f7c00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+ldaxrh 485ffc00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+stlrh 489ffc00 ffe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+ldarh 48dffc00 fffffc00 ldstexcl - V8 Rt,ADDR_SIMPLE W- 0 -
+stxr 88007c00 bfe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW-,WX- 400 -
+stlxr 8800fc00 bfe08000 ldstexcl - V8 Rs,Rt,ADDR_SIMPLE WW-,WX- 400 -
+stxp 88200000 bfe08000 ldstexcl - V8 Rs,Rt,Rt2,ADDR_SIMPLE WWW-,WXX- 400 -
+stlxp 88208000 bfe08000 ldstexcl - V8 Rs,Rt,Rt2,ADDR_SIMPLE WWW-,WXX- 400 -
+ldxr 885f7c00 bfe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W-,X- 400 -
+ldaxr 885ffc00 bfe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W-,X- 400 -
+ldxp 887f0000 bfe08000 ldstexcl - V8 Rt,Rt2,ADDR_SIMPLE WW-,XX- 400 -
+ldaxp 887f8000 bfe08000 ldstexcl - V8 Rt,Rt2,ADDR_SIMPLE WW-,XX- 400 -
+stlr 889ffc00 bfe08000 ldstexcl - V8 Rt,ADDR_SIMPLE W-,X- 400 -
+ldar 88dffc00 bfeffc00 ldstexcl - V8 Rt,ADDR_SIMPLE W-,X- 400 -
+ldaprb 38bfc000 fffffc00 ldstexcl - RCPC Rt,ADDR_SIMPLE W- 0 -
+ldaprh 78bfc000 fffffc00 ldstexcl - RCPC Rt,ADDR_SIMPLE W- 0 -
+ldapr b8bfc000 bffffc00 ldstexcl - RCPC Rt,ADDR_SIMPLE W-,X- 400 -
+ldgm d9e00000 fffffc00 ldstexcl - MEMTAG Rt,ADDR_SIMPLE X- 0 -
+stgm d9a00000 fffffc00 ldstexcl - MEMTAG Rt,ADDR_SIMPLE X- 0 -
+stzgm d9200000 fffffc00 ldstexcl - MEMTAG Rt,ADDR_SIMPLE X- 0 -
+ldlar 88df7c00 bfe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W-,X- 400 -
+ldlarb 08df7c00 ffe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W- 0 -
+ldlarh 48df7c00 ffe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W- 0 -
+stllr 889f7c00 bfe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W-,X- 400 -
+stllrb 089f7c00 ffe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W- 0 -
+stllrh 489f7c00 bfe08000 ldstexcl - LOR Rt,ADDR_SIMPLE W- 0 -
+stnp 28000000 7fc00000 ldstnapair_offs - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+ldnp 28400000 7fc00000 ldstnapair_offs - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+stnp 2c000000 3fc00000 ldstnapair_offs - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+ldnp 2c400000 3fc00000 ldstnapair_offs - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+stp 29000000 7ec00000 ldstpair_off - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+ldp 29400000 7ec00000 ldstpair_off - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+stp 2d000000 3fc00000 ldstpair_off - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+ldp 2d400000 3fc00000 ldstpair_off - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+ldpsw 69400000 ffc00000 ldstpair_off - V8 Rt,Rt2,ADDR_SIMM7 XXs 0 -
+stgp 69000000 ffc00000 ldstpair_off - MEMTAG Rt,Rt2,ADDR_SIMM11 XXt 0 -
+stp 28800000 7ec00000 ldstpair_indexed - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+ldp 28c00000 7ec00000 ldstpair_indexed - V8 Rt,Rt2,ADDR_SIMM7 WWs,XXd 20 -
+stp 2c800000 3ec00000 ldstpair_indexed - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+ldp 2cc00000 3ec00000 ldstpair_indexed - V8 Ft,Ft2,ADDR_SIMM7 sss,ddd,qqq 0 -
+ldpsw 68c00000 fec00000 ldstpair_indexed - V8 Rt,Rt2,ADDR_SIMM7 XXs 0 -
+stgp 68800000 fec00000 ldstpair_indexed - MEMTAG Rt,Rt2,ADDR_SIMM11 XXt 0 -
+ldr 18000000 bf000000 loadlit LDR_LIT V8 Rt,ADDR_PCREL19 W-,X- 400 -
+ldr 1c000000 3f000000 loadlit LDRV_LIT V8 Ft,ADDR_PCREL19 s-,d-,q- 0 -
+ldrsw 98000000 ff000000 loadlit LDRSW_LIT V8 Rt,ADDR_PCREL19 X- 0 -
+prfm d8000000 ff000000 loadlit PRFM_LIT V8 PRFOP,ADDR_PCREL19 -- 0 -
+ld64b f83fd000 fffffc00 lse_atomic - LS64 Rt_LS64,ADDR_SIMPLE X- 0 -
+st64b f83f9000 fffffc00 lse_atomic - LS64 Rt_LS64,ADDR_SIMPLE X- 0 -
+st64bv f820b000 ffe0fc00 lse_atomic - LS64 Rs,Rt_LS64,ADDR_SIMPLE XX- 0 -
+st64bv0 f820a000 ffe0fc00 lse_atomic - LS64 Rs,Rt_LS64,ADDR_SIMPLE XX- 0 -
+and 12000000 7f800000 log_imm - V8 Rd_SP,Rn,LIMM WW-,XX- 22 -
+bic 12000000 7f800000 log_imm BIC V8 Rd_SP,Rn,LIMM WW-,XX- 200021 -
+orr 32000000 7f800000 log_imm - V8 Rd_SP,Rn,LIMM WW-,XX- 22 -
+mov 320003e0 7f8003e0 log_imm MOV_IMM_LOG V8 Rd_SP,IMM_MOV W-,X- 100025 997
+eor 52000000 7f800000 log_imm - V8 Rd_SP,Rn,LIMM WW-,XX- 20 -
+ands 72000000 7f800000 log_imm - V8 Rd,Rn,LIMM WW-,XX- 22 -
+tst 7200001f 7f80001f log_imm - V8 Rn,LIMM W-,X- 21 -
+and 0a000000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+bic 0a200000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+orr 2a000000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+mov 2a0003e0 7fe0ffe0 log_shift - V8 Rd,Rm_SFT WW,XX 21 -
+uxtw 2a0003e0 7f2003e0 log_shift UXTW V8 Rd,Rm WW 200001 -
+orn 2a200000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+mvn 2a2003e0 7f2003e0 log_shift - V8 Rd,Rm_SFT WW,XX 21 -
+eor 4a000000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+eon 4a200000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+ands 6a000000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 22 -
+tst 6a00001f 7f20001f log_shift - V8 Rn,Rm_SFT WW,XX 21 -
+bics 6a200000 7f200000 log_shift - V8 Rd,Rn,Rm_SFT WWW,XXX 20 -
+casb 08a07c00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+cash 48a07c00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+cas 88a07c00 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+casab 08e07c00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+caslb 08a0fc00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+casalb 08e0fc00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+casah 48e07c00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+caslh 48a0fc00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+casalh 48e0fc00 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+casa 88e07c00 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+casl 88a0fc00 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+casal 88e0fc00 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+casp 08207c00 bfe0fc00 lse_atomic - LSE Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE WWWW-,XXXX- 8000000 -
+caspa 08607c00 bfe0fc00 lse_atomic - LSE Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE WWWW-,XXXX- 8000000 -
+caspl 0820fc00 bfe0fc00 lse_atomic - LSE Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE WWWW-,XXXX- 8000000 -
+caspal 0860fc00 bfe0fc00 lse_atomic - LSE Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE WWWW-,XXXX- 8000000 -
+swpb 38208000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swph 78208000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swp b8208000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+swpab 38a08000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swplb 38608000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swpalb 38e08000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swpah 78a08000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swplh 78608000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swpalh 78e08000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+swpa b8a08000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+swpl b8608000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+swpal b8e08000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldaddb 38200000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldaddh 78200000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldadd b8200000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldaddab 38a00000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldaddlb 38600000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldaddalb 38e00000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldaddah 78a00000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldaddlh 78600000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldaddalh 78e00000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldadda b8a00000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldaddl b8600000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldaddal b8e00000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldclrb 38201000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldclrh 78201000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldclr b8201000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldclrab 38a01000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldclrlb 38601000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldclralb 38e01000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldclrah 78a01000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldclrlh 78601000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldclralh 78e01000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldclra b8a01000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldclrl b8601000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldclral b8e01000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldeorb 38202000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldeorh 78202000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldeor b8202000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldeorab 38a02000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldeorlb 38602000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldeoralb 38e02000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldeorah 78a02000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldeorlh 78602000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldeoralh 78e02000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldeora b8a02000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldeorl b8602000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldeoral b8e02000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsetb 38203000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldseth 78203000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldset b8203000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsetab 38a03000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsetlb 38603000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsetalb 38e03000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsetah 78a03000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsetlh 78603000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsetalh 78e03000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldseta b8a03000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsetl b8603000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsetal b8e03000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsmaxb 38204000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsmaxh 78204000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsmax b8204000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsmaxab 38a04000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsmaxlb 38604000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsmaxalb 38e04000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsmaxah 78a04000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsmaxlh 78604000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsmaxalh 78e04000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsmaxa b8a04000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsmaxl b8604000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsmaxal b8e04000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsminb 38205000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsminh 78205000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsmin b8205000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsminab 38a05000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsminlb 38605000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsminalb 38e05000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsminah 78a05000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsminlh 78605000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldsminalh 78e05000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldsmina b8a05000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldsminl b8605000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldsminal b8e05000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldumaxb 38206000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldumaxh 78206000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldumax b8206000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldumaxab 38a06000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldumaxlb 38606000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldumaxalb 38e06000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldumaxah 78a06000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldumaxlh 78606000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldumaxalh 78e06000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldumaxa b8a06000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+ldumaxl b8606000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+ldumaxal b8e06000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+lduminb 38207000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+lduminh 78207000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+ldumin b8207000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+lduminab 38a07000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+lduminlb 38607000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+lduminalb 38e07000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+lduminah 78a07000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+lduminlh 78607000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 2 -
+lduminalh 78e07000 ffe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW- 0 -
+ldumina b8a07000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+lduminl b8607000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000002 -
+lduminal b8e07000 bfe0fc00 lse_atomic - LSE Rs,Rt,ADDR_SIMPLE WW-,XX- 8000000 -
+staddb 3820001f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+staddh 7820001f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stadd b820001f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+staddlb 3860001f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+staddlh 7860001f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+staddl b860001f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stclrb 3820101f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stclrh 7820101f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stclr b820101f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stclrlb 3860101f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stclrlh 7860101f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stclrl b860101f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+steorb 3820201f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+steorh 7820201f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+steor b820201f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+steorlb 3860201f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+steorlh 7860201f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+steorl b860201f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsetb 3820301f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stseth 7820301f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stset b820301f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsetlb 3860301f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsetlh 7860301f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsetl b860301f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsmaxb 3820401f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsmaxh 7820401f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsmax b820401f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsmaxlb 3860401f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsmaxlh 7860401f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsmaxl b860401f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsminb 3820501f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsminh 7820501f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsmin b820501f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stsminlb 3860501f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsminlh 7860501f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stsminl b860501f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stumaxb 3820601f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stumaxh 7820601f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stumax b820601f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stumaxlb 3860601f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stumaxlh 7860601f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stumaxl b860601f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stuminb 3820701f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stuminh 7820701f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stumin b820701f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+stuminlb 3860701f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stuminlh 7860701f ffe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W- 1 -
+stuminl b860701f bfe0fc1f lse_atomic - LSE Rs,ADDR_SIMPLE W-,X- 8000001 -
+ldclrp 19201000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldclrpa 19a01000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldclrpal 19e01000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldclrpl 19601000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldsetp 19203000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldsetpa 19a03000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldsetpal 19e03000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldsetpl 19603000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+swpp 19208000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+swppa 19a08000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+swppal 19e08000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+swppl 19608000 ffe0fc00 lse128_atomic - LSE+LSE128 LSE128_Rt,LSE128_Rt2,ADDR_SIMPLE XX- 0 -
+ldiapp 19400800 3fe0ec00 rcpc3 - RCPC3 Rt,Rs,RCPC3_ADDR_OPT_POSTIND WW-,XX- 800000000 -
+stilp 19000800 3fe0ec00 rcpc3 - RCPC3 Rt,Rs,RCPC3_ADDR_OPT_PREIND_WB WW-,XX- 800000000 -
+ldapr 19c00800 3ffffc00 rcpc3 - RCPC3 Rt,RCPC3_ADDR_POSTIND W-,X- 800000000 -
+stlr 19800800 3ffffc00 rcpc3 - RCPC3 Rt,RCPC3_ADDR_PREIND_WB W-,X- 800000000 -
+stl1 0d018400 bffffc00 rcpc3 - RCPC3 LEt,SIMD_ADDR_SIMPLE d- 1000000 -
+ldap1 0d418400 bffffc00 rcpc3 - RCPC3 LEt,SIMD_ADDR_SIMPLE d- 1000000 -
+ldapur 1d400800 3f600c00 rcpc3 - RCPC3 Ft,RCPC3_ADDR_OFFSET bb,hh,ss,dd,qq 800000000 -
+stlur 1d000800 3f600c00 rcpc3 - RCPC3 Ft,RCPC3_ADDR_OFFSET bb,hh,ss,dd,qq 800000000 -
+movn 12800000 7f800000 movewide MOVN V8 Rd,HALF W-,X- 22 -
+mov 12800000 7f800000 movewide MOV_IMM_WIDEN V8 Rd,IMM_MOV W-,X- 100021 1206
+movz 52800000 7f800000 movewide MOVZ V8 Rd,HALF W-,X- 22 -
+mov 52800000 7f800000 movewide MOV_IMM_WIDE V8 Rd,IMM_MOV W-,X- 100021 1208
+movk 72800000 7f800000 movewide MOVK V8 Rd,HALF W-,X- 20 -
+adr 10000000 9f000000 pcreladdr - V8 Rd,ADDR_PCREL21 X- 0 -
+adrp 90000000 9f000000 pcreladdr - V8 Rd,ADDR_ADRP X- 0 -
+tstart d5233060 ffffffe0 aarch64_misc - TME Rd X 0 -
+tcommit d503307f ffffffff aarch64_misc - TME - - 0 -
+ttest d5233160 ffffffe0 aarch64_misc - TME Rd X 0 -
+tcancel d4600000 ffe0001f aarch64_misc - TME TME_UIMM16 - 0 -
+chkfeat d503251f ffffffff ic_system - CHK X16 X 0 -
+msr d500401f fff8f01f ic_system - V8 PSTATEFIELD,UIMM4 -- 40000000 -
+hint d503201f fffff01f ic_system - V8 UIMM7 - 2 -
+nop d503201f ffffffff ic_system - V8 - - 1 -
+csdb d503229f ffffffff ic_system - V8 - - 1 -
+bti d503241f ffffff3f ic_system - V8 BTI_TARGET - 1001 -
+yield d503203f ffffffff ic_system - V8 - - 1 -
+wfe d503205f ffffffff ic_system - V8 - - 1 -
+wfi d503207f ffffffff ic_system - V8 - - 1 -
+sev d503209f ffffffff ic_system - V8 - - 1 -
+sevl d50320bf ffffffff ic_system - V8 - - 1 -
+dgh d50320df ffffffff ic_system - V8 - - 0 -
+xpaclri d50320ff ffffffff ic_system - V8 - - 1 -
+pacia1716 d503211f ffffffff ic_system - V8 - - 1 -
+pacib1716 d503215f ffffffff ic_system - V8 - - 1 -
+autia1716 d503219f ffffffff ic_system - V8 - - 1 -
+autib1716 d50321df ffffffff ic_system - V8 - - 1 -
+esb d503221f ffffffff ic_system - V8 - - 1 -
+psb d503223f ffffffff ic_system - V8 BARRIER_PSB - 1 -
+tsb d503225f ffffffff ic_system - V8 BARRIER_PSB - 1 -
+clearbhb d50322df ffffffff ic_system - V8 - - 1 -
+clrex d503305f fffff0ff ic_system - V8 UIMM4 - 79000 -
+dsb d503309f fffff0ff ic_system - V8 BARRIER - 2 -
+dsb d503323f fffff3ff ic_system - XS BARRIER_DSB_NXS - 2 -
+dfb d5033c9f ffffffff ic_system - V8R - - 1 -
+ssbb d503309f ffffffff ic_system - V8 - - 1 -
+pssbb d503349f ffffffff ic_system - V8 - - 1 -
+dmb d50330bf fffff0ff ic_system - V8 BARRIER - 0 -
+isb d50330df fffff0ff ic_system - V8 BARRIER_ISB - 79000 -
+sb d50330ff ffffffff ic_system - SB - - 0 -
+gcspushx d508779f ffffffff gcs - GCS - - 0 -
+gcspopx d50877df ffffffff gcs - GCS - - 0 -
+gcspopcx d50877bf ffffffff gcs - GCS - - 0 -
+gcsss1 d50b7740 ffffffe0 gcs - GCS Rt X 0 -
+gcspushm d50b7700 ffffffe0 gcs - GCS Rt X 0 -
+gcsss2 d52b7760 ffffffe0 gcs - GCS Rt X 0 -
+gcspopm d52b773f ffffffff gcs - GCS - - 0 -
+gcspopm d52b7720 ffffffe0 gcs - GCS Rt X 0 -
+gcsstr d91f0c00 fffffc00 gcs - GCS Rt,ADDR_SIMPLE X- 0 -
+gcssttr d91f1c00 fffffc00 gcs - GCS Rt,ADDR_SIMPLE X- 0 -
+gcsb d503227f ffffffff ic_system - V8 BARRIER_GCSB - 1 -
+sys d5080000 fff80000 ic_system - V8 UIMM3_OP1,CRn,CRm,UIMM3_OP2,Rt -cc-X fd002 -
+sysp d5480000 fff80000 ic_system - D128 UIMM3_OP1,CRn,CRm,UIMM3_OP2,Rt,PAIRREG_OR_XZR -cc-XX 3000fd002 -
+at d5080000 fff80000 ic_system - V8 SYSREG_AT,Rt -X 1 -
+dc d5080000 fff80000 ic_system - V8 SYSREG_DC,Rt -X 1 -
+ic d5080000 fff80000 ic_system - V8 SYSREG_IC,Rt_SYS -X fa001 -
+tlbi d5080000 fff80000 ic_system - V8 SYSREG_TLBI,Rt_SYS -X fa001 -
+tlbip d5480000 fff80000 ic_system - D128 SYSREG_TLBIP,Rt_SYS,PAIRREG_OR_XZR -XX 1000fa001 -
+wfet d5031000 ffffffe0 ic_system - WFXT Rd X 2 -
+wfit d5031020 ffffffe0 ic_system - WFXT Rd X 2 -
+cfp d50b7380 ffffffe0 ic_system - PREDRES SYSREG_SR,Rt -X 1 -
+dvp d50b73a0 ffffffe0 ic_system - PREDRES SYSREG_SR,Rt -X 1 -
+cpp d50b73e0 ffffffe0 ic_system - PREDRES SYSREG_SR,Rt -X 1 -
+cosp d50b73c0 ffffffe0 ic_system - PREDRES+PREDRES2 SYSREG_SR,Rt -X 1 -
+cfinv d500401f ffffffff ic_system - FLAGM - - 0 -
+msr d5000000 ffe00000 ic_system - V8 SYSREG,Rt -X 40000000 -
+sysl d5280000 fff80000 ic_system - V8 Rt,UIMM3_OP1,CRn,CRm,UIMM3_OP2 X-cc- 0 -
+mrs d5200000 ffe00000 ic_system - V8 Rt,SYSREG X- 20000000 -
+mrrs d5700000 fff00000 ic_system - D128 Rt,PAIRREG,SYSREG128 XX- 20000000 -
+msrr d5500000 fff00000 ic_system - D128 SYSREG128,Rt,PAIRREG -XX 40000000 -
+paciaz d503231f ffffffff ic_system - V8 - - 1 -
+paciasp d503233f ffffffff ic_system - V8 - - 1 -
+pacibz d503235f ffffffff ic_system - V8 - - 1 -
+pacibsp d503237f ffffffff ic_system - V8 - - 1 -
+autiaz d503239f ffffffff ic_system - V8 - - 1 -
+autiasp d50323bf ffffffff ic_system - V8 - - 1 -
+autibz d50323df ffffffff ic_system - V8 - - 1 -
+autibsp d50323ff ffffffff ic_system - V8 - - 1 -
+tbz 36000000 7f000000 testbranch - V8 Rt,BIT_NUM,ADDR_PCREL14 X3- 0 -
+tbnz 37000000 7f000000 testbranch - V8 Rt,BIT_NUM,ADDR_PCREL14 X3- 0 -
+beq 54000000 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bne 54000001 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bcs 54000002 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bhs 54000002 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bcc 54000003 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+blo 54000003 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bmi 54000004 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bpl 54000005 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bvs 54000006 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bvc 54000007 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bhi 54000008 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bls 54000009 ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bge 5400000a ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+blt 5400000b ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+bgt 5400000c ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+ble 5400000d ff00001f condbranch - V8 ADDR_PCREL19 - 200001 -
+rprfm f8a04818 ffe04c18 sme_misc - V8 RPRFMOP,Rm,SIMD_ADDR_SIMPLE -X- 0 -
+udot 2e009400 bf20fc00 dotproduct - DOTPROD Vd,Vn,Vm FAA,GBB 40 -
+sdot 0e009400 bf20fc00 dotproduct - DOTPROD Vd,Vn,Vm FAA,GBB 40 -
+udot 2f00e000 bf00f400 dotproduct - DOTPROD Vd,Vn,Em FA4,GB4 40 -
+sdot 0f00e000 bf00f400 dotproduct - DOTPROD Vd,Vn,Em FA4,GB4 40 -
+sha512h ce608000 ffe0fc00 cryptosha2 - V8+SHA2 Fd,Fn,Vm qqI 0 -
+sha512h2 ce608400 ffe0fc00 cryptosha2 - V8+SHA2 Fd,Fn,Vm qqI 0 -
+sha512su0 cec08000 fffffc00 cryptosha2 - V8+SHA2 Vd,Vn II 0 -
+sha512su1 ce608800 ffe0fc00 cryptosha2 - V8+SHA2 Vd,Vn,Vm III 0 -
+eor3 ce000000 ffe08000 cryptosha3 - FP+SIMD+SHA2+SHA3 Vd,Vn,Vm,Va BBBB 0 -
+rax1 ce608c00 ffe0fc00 cryptosha3 - FP+SIMD+SHA2+SHA3 Vd,Vn,Vm III 0 -
+xar ce800000 ffe00000 cryptosha3 - FP+SIMD+SHA2+SHA3 Vd,Vn,Vm,IMM III3 0 -
+bcax ce200000 ffe08000 cryptosha3 - FP+SIMD+SHA2+SHA3 Vd,Vn,Vm,Va BBBB 0 -
+sm3ss1 ce400000 ffe08000 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Vm,Va GGGG 0 -
+sm3tt1a ce408000 ffe0cc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Em GGs 0 -
+sm3tt1b ce408400 ffe0cc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Em GGs 0 -
+sm3tt2a ce408800 ffe0cc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Em GGs 0 -
+sm3tt2b ce408c00 ffe0cc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Em GGs 0 -
+sm3partw1 ce60c000 ffe0fc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Vm GGG 0 -
+sm3partw2 ce60c400 ffe0fc00 cryptosm3 - FP+SIMD+SM4 Vd,Vn,Vm GGG 0 -
+sm4e cec08400 fffffc00 cryptosm4 - FP+SIMD+SM4 Vd,Vn GG 0 -
+sm4ekey ce60c800 ffe0fc00 cryptosm4 - FP+SIMD+SM4 Vd,Vn,Vm GGG 0 -
+fmlal 0e20ec00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm FCC 0 -
+fmlsl 0ea0ec00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm FCC 0 -
+fmlal2 2e20cc00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm FCC 0 -
+fmlsl2 2ea0cc00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm FCC 0 -
+fmlal 4e20ec00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm GDD 0 -
+fmlsl 4ea0ec00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm GDD 0 -
+fmlal2 6e20cc00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm GDD 0 -
+fmlsl2 6ea0cc00 ffa0fc00 asimdsame - FP+F16+F16_FML Vd,Vn,Vm GDD 0 -
+fmlal 0f800000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 FCh 0 -
+fmlsl 0f804000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 FCh 0 -
+fmlal2 2f808000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 FCh 0 -
+fmlsl2 2f80c000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 FCh 0 -
+fmlal 4f800000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 GDh 0 -
+fmlsl 4f804000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 GDh 0 -
+fmlal2 6f808000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 GDh 0 -
+fmlsl2 6f80c000 ffc0f400 asimdelem - FP+F16+F16_FML Vd,Vn,Em16 GDh 0 -
+rmif ba000400 ffe07c10 ic_system - FLAGM Rn,IMM_2,MASK X35 0 -
+setf8 3a00080d fffffc1f ic_system - FLAGM Rn W 0 -
+setf16 3a00480d fffffc1f ic_system - FLAGM Rn W 0 -
+stlurb 19000000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapurb 19400000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapursb 19c00000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapursb 19800000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET X- 0 -
+stlurh 59000000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapurh 59400000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapursh 59c00000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapursh 59800000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET X- 0 -
+stlur 99000000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapur 99400000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET W- 0 -
+ldapursw 99800000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET X- 0 -
+stlur d9000000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET X- 0 -
+ldapur d9400000 ffe00c00 ldst_unscaled - RCPC2 Rt,ADDR_OFFSET X- 0 -
+smmla 4e80a400 ffe0fc00 aarch64_misc - I8MM Vd,Vn,Vm GBB 0 -
+ummla 6e80a400 ffe0fc00 aarch64_misc - I8MM Vd,Vn,Vm GBB 0 -
+usmmla 4e80ac00 ffe0fc00 aarch64_misc - I8MM Vd,Vn,Vm GBB 0 -
+usdot 0e809c00 bfe0fc00 aarch64_misc - I8MM Vd,Vn,Vm FAA,GBB 40 -
+usdot 0f80f000 bfc0f400 dotproduct - I8MM Vd,Vn,Em FA4,GB4 40 -
+sudot 0f00f000 bfc0f400 dotproduct - I8MM Vd,Vn,Em FA4,GB4 40 -
+bfdot 2e40fc00 bfe0fc00 bfloat16 - BFLOAT16 Vd,Vn,Vm FDD,GEE 40 -
+bfdot 0f40f000 bfc0f400 dotproduct - BFLOAT16 Vd,Vn,Em FD2,GE2 40 -
+bfmmla 6e40ec00 ffe0fc00 bfloat16 - BFLOAT16 Vd,Vn,Vm GEE 40 -
+bfcvtn 0ea16800 fffffc00 bfloat16 - BFLOAT16 Vd,Vn DG 0 -
+bfcvtn2 4ea16800 fffffc00 bfloat16 - BFLOAT16 Vd,Vn EG 0 -
+bfcvt 1e634000 fffffc00 bfloat16 - BFLOAT16 Fd,Fn hs 0 -
+bfmlalt 6ec0fc00 ffe0fc00 bfloat16 - BFLOAT16 Vd,Vn,Vm GEE 0 -
+bfmlalb 2ec0fc00 ffe0fc00 bfloat16 - BFLOAT16 Vd,Vn,Vm GEE 0 -
+bfmlalt 4fc0f000 ffc0f400 bfloat16 - BFLOAT16 Vd,Vn,Em16 GEh 0 -
+bfmlalb 0fc0f000 ffc0f400 bfloat16 - BFLOAT16 Vd,Vn,Em16 GEh 0 -
+cpyfp 19000400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfm 19400400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfe 19800400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpwn 19004400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmwn 19404400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfewn 19804400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfprn 19008400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmrn 19408400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfern 19808400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpn 1900c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmn 1940c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfen 1980c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpwt 19001400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmwt 19401400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfewt 19801400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpwtwn 19005400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmwtwn 19405400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfewtwn 19805400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpwtrn 19009400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmwtrn 19409400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfewtrn 19809400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpwtn 1900d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmwtn 1940d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfewtn 1980d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfprt 19002400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmrt 19402400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfert 19802400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfprtwn 19006400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmrtwn 19406400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfertwn 19806400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfprtrn 1900a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmrtrn 1940a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfertrn 1980a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfprtn 1900e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmrtn 1940e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfertn 1980e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfpt 19003400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmt 19403400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfet 19803400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfptwn 19007400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmtwn 19407400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfetwn 19807400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfptrn 1900b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmtrn 1940b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfetrn 1980b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfptn 1900f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpyfmtn 1940f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyfetn 1980f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyp 1d000400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpym 1d400400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpye 1d800400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypwn 1d004400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymwn 1d404400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyewn 1d804400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyprn 1d008400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymrn 1d408400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyern 1d808400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypn 1d00c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymn 1d40c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyen 1d80c400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypwt 1d001400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymwt 1d401400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyewt 1d801400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypwtwn 1d005400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymwtwn 1d405400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyewtwn 1d805400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypwtrn 1d009400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymwtrn 1d409400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyewtrn 1d809400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypwtn 1d00d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymwtn 1d40d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyewtn 1d80d400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyprt 1d002400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymrt 1d402400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyert 1d802400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyprtwn 1d006400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymrtwn 1d406400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyertwn 1d806400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyprtrn 1d00a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymrtrn 1d40a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyertrn 1d80a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyprtn 1d00e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymrtn 1d40e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyertn 1d80e400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpypt 1d003400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymt 1d403400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyet 1d803400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyptwn 1d007400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymtwn 1d407400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyetwn 1d807400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyptrn 1d00b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymtrn 1d40b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyetrn 1d80b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyptn 1d00f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 80000000 -
+cpymtn 1d40f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+cpyetn 1d80f400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_ADDR_Rs,MOPS_WB_Rd XXX 0 -
+setp 19c00400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setm 19c04400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+sete 19c08400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setpt 19c01400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setmt 19c05400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setet 19c09400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setpn 19c02400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setmn 19c06400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+seten 19c0a400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setptn 19c03400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setmtn 19c07400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setetn 19c0b400 ffe0fc00 aarch64_misc - MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgp 1dc00400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setgm 1dc04400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setge 1dc08400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgpt 1dc01400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setgmt 1dc05400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setget 1dc09400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgpn 1dc02400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setgmn 1dc06400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgen 1dc0a400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgptn 1dc03400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 80000000 -
+setgmtn 1dc07400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+setgetn 1dc0b400 ffe0fc00 aarch64_misc - MEMTAG+MOPS MOPS_ADDR_Rd,MOPS_WB_Rd,Rm XXX 0 -
+bc.c 54000010 ff000010 condbranch - HBC ADDR_PCREL19 - 10 -
+smax 11c00000 7ffc0000 cssc - CSSC Rd,Rn,CSSC_SIMM8 WW-,XX- 20 -
+umax 11c40000 7ffc0000 cssc - CSSC Rd,Rn,CSSC_UIMM8 WW-,XX- 20 -
+smin 11c80000 7ffc0000 cssc - CSSC Rd,Rn,CSSC_SIMM8 WW-,XX- 20 -
+umin 11cc0000 7ffc0000 cssc - CSSC Rd,Rn,CSSC_UIMM8 WW-,XX- 20 -
+abs 5ac02000 7ffffc00 cssc - CSSC Rd,Rn WW,XX 20 -
+cnt 5ac01c00 7ffffc00 cssc - CSSC Rd,Rn WW,XX 20 -
+ctz 5ac01800 7ffffc00 cssc - CSSC Rd,Rn WW,XX 20 -
+smax 1ac06000 7fe0fc00 cssc - CSSC Rd,Rn,Rm WWW,XXX 20 -
+umax 1ac06400 7fe0fc00 cssc - CSSC Rd,Rn,Rm WWW,XXX 20 -
+smin 1ac06800 7fe0fc00 cssc - CSSC Rd,Rn,Rm WWW,XXX 20 -
+umin 1ac06c00 7fe0fc00 cssc - CSSC Rd,Rn,Rm WWW,XXX 20 -
+clrbhb d50322df ffffffff ic_system - V8 - - 1 -
+trcit d50b72e0 ffffffe0 ic_system - ITE Rt X 1 -
+rcwcas 19200800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwcasa 19a00800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwcasal 19e00800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwcasl 19600800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwcasp 19200c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwcaspa 19a00c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwcaspal 19e00c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwcaspl 19600c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwscas 59200800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwscasa 59a00800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwscasal 59e00800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwscasl 59600800 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwscasp 59200c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwscaspa 59a00c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwscaspal 59e00c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwscaspl 59600c00 ffe0fc00 the - THE+D128 Rs,PAIRREG,Rt,PAIRREG,ADDR_SIMPLE XXXX- 0 -
+rcwclr 38209000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwclra 38a09000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwclral 38e09000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwclrl 38609000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwclrp 19209000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwclrpa 19a09000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwclrpal 19e09000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwclrpl 19609000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsclr 78209000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsclra 78a09000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsclral 78e09000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsclrl 78609000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsclrp 59209000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsclrpa 59a09000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsclrpal 59e09000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsclrpl 59609000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwset 3820b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwseta 38a0b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsetal 38e0b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsetl 3860b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsetp 1920b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsetpa 19a0b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsetpal 19e0b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsetpl 1960b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsset 7820b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsseta 78a0b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwssetal 78e0b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwssetl 7860b000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwssetp 5920b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwssetpa 59a0b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwssetpal 59e0b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwssetpl 5960b000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwswp 3820a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwswpa 38a0a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwswpal 38e0a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwswpl 3860a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwswpp 1920a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwswppa 19a0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwswppal 19e0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwswppl 1960a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsswp 7820a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsswpa 78a0a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsswpal 78e0a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsswpl 7860a000 ffe0fc00 the - THE Rs,Rt,ADDR_SIMPLE XX- 0 -
+rcwsswpp 5920a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsswppa 59a0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsswppal 59e0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+rcwsswppl 5960a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+»;
+}
+
+// The fields of the operands that are one number, most significant first:
+// `NAME=BIT:WIDTH,...` (opcodes/aarch64-tbl.h, AARCH64_OPERANDS).
+عام عرف حقول_معاملات_ذراع_جدول(): نص {
+    أرجع «Rd=0:5 Rn=5:5 Rm=16:5 Rd_SP=0:5 Rn_SP=5:5 AIMM=22:2,10:12 UIMM10=16:6 UIMM4_ADDG=10:4 Fd=0:5 Vn=5:5 Vd=0:5 Vm=16:5 Em16=16:5 Em=16:5 IMM_ROT2=13:2 IDX=11:4 Sd=0:5 En=5:5 Ed=0:5 IMM_ROT1=11:2 IMM_ROT3=12:1 LVn=5:5 Sn=5:5 Sm=16:5 IMMR=16:6 IMMS=10:6 IMM=10:6 WIDTH=10:6 ADDR_PCREL26=0:26 Rt=0:5 ADDR_PCREL19=5:19 CCMP_IMM=16:5 NZCV=0:4 Fn=5:5 Rm_SP=16:5 Ra=10:5 EXCEPTION=5:16 UNDEFINED=0:16 FBITS=10:6 VnD1=5:5 VdD1=0:5 Fm=16:5 Fa=10:5 FPIMM=13:8 Ft=0:5 Rt_SP=0:5 Rs=16:5 Rt2=10:5 Ft2=10:5 Rt_LS64=0:5 LIMM=22:1,16:6,10:6 LSE128_Rt=0:5 LSE128_Rt2=16:5 HALF=5:16 ADDR_PCREL21=5:19,29:2 TME_UIMM16=5:16 UIMM4=8:4 UIMM7=8:4,5:3 UIMM3_OP1=16:3 CRn=12:4 CRm=8:4 UIMM3_OP2=5:3 Rt_SYS=0:5 BIT_NUM=31:1,19:5 ADDR_PCREL14=5:14 RPRFMOP=15:1,12:2,0:3 Va=10:5 IMM_2=15:6 MASK=0:4 MOPS_ADDR_Rd=0:5 MOPS_ADDR_Rs=16:5 MOPS_WB_Rd=5:5 CSSC_SIMM8=10:8 CSSC_UIMM8=10:8»;
+}
+
+// The system registers, `NAME=ENCODING[/FEATURE+...]`; `*` after the
+// encoding: also 128 bits wide (opcodes/aarch64-sys-regs.def).
+عام عرف سجلات_نظام_ذراع_كلها(): نص {
+    أرجع «accdata_el1=c685
+actlr_el1=c081
+actlr_el2=e081
+actlr_el3=f081
+afsr0_el1=c288
+afsr0_el12=ea88/V8_1A
+afsr0_el2=e288
+afsr0_el3=f288
+afsr1_el1=c289
+afsr1_el12=ea89/V8_1A
+afsr1_el2=e289
+afsr1_el3=f289
+aidr_el1=c807
+allint=c218/V8_8A
+amair_el1=c518
+amair_el12=ed18/V8_1A
+amair_el2=e518
+amair_el3=f518
+amair2_el1=c519/AIE
+amair2_el12=ed19/AIE
+amair2_el2=e519/AIE
+amair2_el3=f519/AIE
+amcfgr_el0=de91/V8_4A
+amcg1idr_el0=de96/V8_6A
+amcgcr_el0=de92/V8_4A
+amcntenclr0_el0=de94/V8_4A
+amcntenclr1_el0=de98/V8_4A
+amcntenset0_el0=de95/V8_4A
+amcntenset1_el0=de99/V8_4A
+amcr_el0=de90/V8_4A
+amevcntr00_el0=dea0/V8_4A
+amevcntr01_el0=dea1/V8_4A
+amevcntr02_el0=dea2/V8_4A
+amevcntr03_el0=dea3/V8_4A
+amevcntr10_el0=dee0/V8_4A
+amevcntr110_el0=deea/V8_4A
+amevcntr111_el0=deeb/V8_4A
+amevcntr112_el0=deec/V8_4A
+amevcntr113_el0=deed/V8_4A
+amevcntr114_el0=deee/V8_4A
+amevcntr115_el0=deef/V8_4A
+amevcntr11_el0=dee1/V8_4A
+amevcntr12_el0=dee2/V8_4A
+amevcntr13_el0=dee3/V8_4A
+amevcntr14_el0=dee4/V8_4A
+amevcntr15_el0=dee5/V8_4A
+amevcntr16_el0=dee6/V8_4A
+amevcntr17_el0=dee7/V8_4A
+amevcntr18_el0=dee8/V8_4A
+amevcntr19_el0=dee9/V8_4A
+amevcntvoff00_el2=e6c0/V8_6A
+amevcntvoff010_el2=e6ca/V8_6A
+amevcntvoff011_el2=e6cb/V8_6A
+amevcntvoff012_el2=e6cc/V8_6A
+amevcntvoff013_el2=e6cd/V8_6A
+amevcntvoff014_el2=e6ce/V8_6A
+amevcntvoff015_el2=e6cf/V8_6A
+amevcntvoff01_el2=e6c1/V8_6A
+amevcntvoff02_el2=e6c2/V8_6A
+amevcntvoff03_el2=e6c3/V8_6A
+amevcntvoff04_el2=e6c4/V8_6A
+amevcntvoff05_el2=e6c5/V8_6A
+amevcntvoff06_el2=e6c6/V8_6A
+amevcntvoff07_el2=e6c7/V8_6A
+amevcntvoff08_el2=e6c8/V8_6A
+amevcntvoff09_el2=e6c9/V8_6A
+amevcntvoff10_el2=e6d0/V8_6A
+amevcntvoff110_el2=e6da/V8_6A
+amevcntvoff111_el2=e6db/V8_6A
+amevcntvoff112_el2=e6dc/V8_6A
+amevcntvoff113_el2=e6dd/V8_6A
+amevcntvoff114_el2=e6de/V8_6A
+amevcntvoff115_el2=e6df/V8_6A
+amevcntvoff11_el2=e6d1/V8_6A
+amevcntvoff12_el2=e6d2/V8_6A
+amevcntvoff13_el2=e6d3/V8_6A
+amevcntvoff14_el2=e6d4/V8_6A
+amevcntvoff15_el2=e6d5/V8_6A
+amevcntvoff16_el2=e6d6/V8_6A
+amevcntvoff17_el2=e6d7/V8_6A
+amevcntvoff18_el2=e6d8/V8_6A
+amevcntvoff19_el2=e6d9/V8_6A
+amevtyper00_el0=deb0/V8_4A
+amevtyper01_el0=deb1/V8_4A
+amevtyper02_el0=deb2/V8_4A
+amevtyper03_el0=deb3/V8_4A
+amevtyper10_el0=def0/V8_4A
+amevtyper110_el0=defa/V8_4A
+amevtyper111_el0=defb/V8_4A
+amevtyper112_el0=defc/V8_4A
+amevtyper113_el0=defd/V8_4A
+amevtyper114_el0=defe/V8_4A
+amevtyper115_el0=deff/V8_4A
+amevtyper11_el0=def1/V8_4A
+amevtyper12_el0=def2/V8_4A
+amevtyper13_el0=def3/V8_4A
+amevtyper14_el0=def4/V8_4A
+amevtyper15_el0=def5/V8_4A
+amevtyper16_el0=def6/V8_4A
+amevtyper17_el0=def7/V8_4A
+amevtyper18_el0=def8/V8_4A
+amevtyper19_el0=def9/V8_4A
+amuserenr_el0=de93/V8_4A
+apdakeyhi_el1=c111/V8_3A
+apdakeylo_el1=c110/V8_3A
+apdbkeyhi_el1=c113/V8_3A
+apdbkeylo_el1=c112/V8_3A
+apgakeyhi_el1=c119/V8_3A
+apgakeylo_el1=c118/V8_3A
+apiakeyhi_el1=c109/V8_3A
+apiakeylo_el1=c108/V8_3A
+apibkeyhi_el1=c10b/V8_3A
+apibkeylo_el1=c10a/V8_3A
+brbcr_el1=8c80
+brbcr_el12=ac80
+brbcr_el2=a480
+brbfcr_el1=8c81
+brbidr0_el1=8c90
+brbinf0_el1=8c00
+brbinf10_el1=8c50
+brbinf11_el1=8c58
+brbinf12_el1=8c60
+brbinf13_el1=8c68
+brbinf14_el1=8c70
+brbinf15_el1=8c78
+brbinf16_el1=8c04
+brbinf17_el1=8c0c
+brbinf18_el1=8c14
+brbinf19_el1=8c1c
+brbinf1_el1=8c08
+brbinf20_el1=8c24
+brbinf21_el1=8c2c
+brbinf22_el1=8c34
+brbinf23_el1=8c3c
+brbinf24_el1=8c44
+brbinf25_el1=8c4c
+brbinf26_el1=8c54
+brbinf27_el1=8c5c
+brbinf28_el1=8c64
+brbinf29_el1=8c6c
+brbinf2_el1=8c10
+brbinf30_el1=8c74
+brbinf31_el1=8c7c
+brbinf3_el1=8c18
+brbinf4_el1=8c20
+brbinf5_el1=8c28
+brbinf6_el1=8c30
+brbinf7_el1=8c38
+brbinf8_el1=8c40
+brbinf9_el1=8c48
+brbinfinj_el1=8c88
+brbsrc0_el1=8c01
+brbsrc10_el1=8c51
+brbsrc11_el1=8c59
+brbsrc12_el1=8c61
+brbsrc13_el1=8c69
+brbsrc14_el1=8c71
+brbsrc15_el1=8c79
+brbsrc16_el1=8c05
+brbsrc17_el1=8c0d
+brbsrc18_el1=8c15
+brbsrc19_el1=8c1d
+brbsrc1_el1=8c09
+brbsrc20_el1=8c25
+brbsrc21_el1=8c2d
+brbsrc22_el1=8c35
+brbsrc23_el1=8c3d
+brbsrc24_el1=8c45
+brbsrc25_el1=8c4d
+brbsrc26_el1=8c55
+brbsrc27_el1=8c5d
+brbsrc28_el1=8c65
+brbsrc29_el1=8c6d
+brbsrc2_el1=8c11
+brbsrc30_el1=8c75
+brbsrc31_el1=8c7d
+brbsrc3_el1=8c19
+brbsrc4_el1=8c21
+brbsrc5_el1=8c29
+brbsrc6_el1=8c31
+brbsrc7_el1=8c39
+brbsrc8_el1=8c41
+brbsrc9_el1=8c49
+brbsrcinj_el1=8c89
+brbtgt0_el1=8c02
+brbtgt10_el1=8c52
+brbtgt11_el1=8c5a
+brbtgt12_el1=8c62
+brbtgt13_el1=8c6a
+brbtgt14_el1=8c72
+brbtgt15_el1=8c7a
+brbtgt16_el1=8c06
+brbtgt17_el1=8c0e
+brbtgt18_el1=8c16
+brbtgt19_el1=8c1e
+brbtgt1_el1=8c0a
+brbtgt20_el1=8c26
+brbtgt21_el1=8c2e
+brbtgt22_el1=8c36
+brbtgt23_el1=8c3e
+brbtgt24_el1=8c46
+brbtgt25_el1=8c4e
+brbtgt26_el1=8c56
+brbtgt27_el1=8c5e
+brbtgt28_el1=8c66
+brbtgt29_el1=8c6e
+brbtgt2_el1=8c12
+brbtgt30_el1=8c76
+brbtgt31_el1=8c7e
+brbtgt3_el1=8c1a
+brbtgt4_el1=8c22
+brbtgt5_el1=8c2a
+brbtgt6_el1=8c32
+brbtgt7_el1=8c3a
+brbtgt8_el1=8c42
+brbtgt9_el1=8c4a
+brbtgtinj_el1=8c8a
+brbts_el1=8c82
+ccsidr2_el1=c802/V8_3A
+ccsidr_el1=c800
+clidr_el1=c801
+cntfrq_el0=df00
+cnthctl_el2=e708
+cnthp_ctl_el2=e711
+cnthp_cval_el2=e712
+cnthp_tval_el2=e710
+cnthps_ctl_el2=e729/V8_4A
+cnthps_cval_el2=e72a/V8_4A
+cnthps_tval_el2=e728/V8_4A
+cnthv_ctl_el2=e719/V8_1A
+cnthv_cval_el2=e71a/V8_1A
+cnthv_tval_el2=e718/V8_1A
+cnthvs_ctl_el2=e721/V8_4A
+cnthvs_cval_el2=e722/V8_4A
+cnthvs_tval_el2=e720/V8_4A
+cntkctl_el1=c708
+cntkctl_el12=ef08/V8_1A
+cntp_ctl_el0=df11
+cntp_ctl_el02=ef11/V8_1A
+cntp_cval_el0=df12
+cntp_cval_el02=ef12/V8_1A
+cntp_tval_el0=df10
+cntp_tval_el02=ef10/V8_1A
+cntpct_el0=df01
+cntpctss_el0=df05/V8_6A
+cntpoff_el2=e706/V8_6A
+cntps_ctl_el1=ff11
+cntps_cval_el1=ff12
+cntps_tval_el1=ff10
+cntv_ctl_el0=df19
+cntv_ctl_el02=ef19/V8_1A
+cntv_cval_el0=df1a
+cntv_cval_el02=ef1a/V8_1A
+cntv_tval_el0=df18
+cntv_tval_el02=ef18/V8_1A
+cntvct_el0=df02
+cntvctss_el0=df06/V8_6A
+cntvoff_el2=e703
+contextidr_el1=c681
+contextidr_el12=ee81/V8_1A
+contextidr_el2=e681/V8_1A
+cpacr_el1=c082
+cpacr_el12=e882/V8_1A
+cptr_el2=e08a
+cptr_el3=f08a
+csrcr_el0=9c00
+csrcr_el1=8400
+csrcr_el12=ac00
+csrcr_el2=a400
+csridr_el0=9c02
+csrptr_el0=9c01
+csrptr_el1=8401
+csrptr_el12=ac01
+csrptr_el2=a401
+csrptridx_el0=9c03
+csrptridx_el1=8403
+csrptridx_el2=a403
+csselr_el1=d000
+ctr_el0=d801
+currentel=c212
+dacr32_el2=e180
+daif=da11
+dbgauthstatus_el1=83f6
+dbgbcr0_el1=8005
+dbgbcr10_el1=8055
+dbgbcr11_el1=805d
+dbgbcr12_el1=8065
+dbgbcr13_el1=806d
+dbgbcr14_el1=8075
+dbgbcr15_el1=807d
+dbgbcr1_el1=800d
+dbgbcr2_el1=8015
+dbgbcr3_el1=801d
+dbgbcr4_el1=8025
+dbgbcr5_el1=802d
+dbgbcr6_el1=8035
+dbgbcr7_el1=803d
+dbgbcr8_el1=8045
+dbgbcr9_el1=804d
+dbgbvr0_el1=8004
+dbgbvr10_el1=8054
+dbgbvr11_el1=805c
+dbgbvr12_el1=8064
+dbgbvr13_el1=806c
+dbgbvr14_el1=8074
+dbgbvr15_el1=807c
+dbgbvr1_el1=800c
+dbgbvr2_el1=8014
+dbgbvr3_el1=801c
+dbgbvr4_el1=8024
+dbgbvr5_el1=802c
+dbgbvr6_el1=8034
+dbgbvr7_el1=803c
+dbgbvr8_el1=8044
+dbgbvr9_el1=804c
+dbgclaimclr_el1=83ce
+dbgclaimset_el1=83c6
+dbgdtr_el0=9820
+dbgdtrrx_el0=9828
+dbgdtrtx_el0=9828
+dbgprcr_el1=80a4
+dbgvcr32_el2=a038
+dbgwcr0_el1=8007
+dbgwcr10_el1=8057
+dbgwcr11_el1=805f
+dbgwcr12_el1=8067
+dbgwcr13_el1=806f
+dbgwcr14_el1=8077
+dbgwcr15_el1=807f
+dbgwcr1_el1=800f
+dbgwcr2_el1=8017
+dbgwcr3_el1=801f
+dbgwcr4_el1=8027
+dbgwcr5_el1=802f
+dbgwcr6_el1=8037
+dbgwcr7_el1=803f
+dbgwcr8_el1=8047
+dbgwcr9_el1=804f
+dbgwvr0_el1=8006
+dbgwvr10_el1=8056
+dbgwvr11_el1=805e
+dbgwvr12_el1=8066
+dbgwvr13_el1=806e
+dbgwvr14_el1=8076
+dbgwvr15_el1=807e
+dbgwvr1_el1=800e
+dbgwvr2_el1=8016
+dbgwvr3_el1=801e
+dbgwvr4_el1=8026
+dbgwvr5_el1=802e
+dbgwvr6_el1=8036
+dbgwvr7_el1=803e
+dbgwvr8_el1=8046
+dbgwvr9_el1=804e
+dczid_el0=d807
+disr_el1=c609/RAS
+dit=da15/V8_4A
+dlr_el0=da29
+dspsr_el0=da28
+elr_el1=c201
+elr_el12=ea01/V8_1A
+elr_el2=e201
+elr_el3=f201
+erridr_el1=c298/RAS
+errselr_el1=c299/RAS
+erxaddr_el1=c2a3/RAS
+erxctlr_el1=c2a1/RAS
+erxfr_el1=c2a0/RAS
+erxgsr_el1=c29a/RASv2
+erxmisc0_el1=c2a8/RAS
+erxmisc1_el1=c2a9/RAS
+erxmisc2_el1=c2aa/RAS
+erxmisc3_el1=c2ab/RAS
+erxpfgcdn_el1=c2a6/RAS
+erxpfgctl_el1=c2a5/RAS
+erxpfgf_el1=c2a4/RAS
+erxstatus_el1=c2a2/RAS
+esr_el1=c290
+esr_el12=ea90/V8_1A
+esr_el2=e290
+esr_el3=f290
+far_el1=c300
+far_el12=eb00/V8_1A
+far_el2=e300
+far_el3=f300
+fpcr=da20
+fpexc32_el2=e298
+fpsr=da21
+gcspr_el0=d929/GCS
+gcspr_el1=c129/GCS
+gcspr_el2=e129/GCS
+gcspr_el12=e929/GCS
+gcspr_el3=f129/GCS
+gcscre0_el1=c12a/GCS
+gcscr_el1=c128/GCS
+gcscr_el2=e128/GCS
+gcscr_el12=e928/GCS
+gcscr_el3=f128/GCS
+gcr_el1=c086/MEMTAG
+gmid_el1=c804/MEMTAG
+gpccr_el3=f10e
+gptbr_el3=f10c
+hacr_el2=e08f
+hafgrtr_el2=e18e/V8_6A
+hcr_el2=e088
+hcrx_el2=e092/V8_7A
+hdfgrtr_el2=e18c/V8_6A
+hdfgrtr2_el2=e188/FGT2
+hdfgwtr_el2=e18d/V8_6A
+hdfgwtr2_el2=e189/FGT2
+hfgitr_el2=e08e/V8_6A
+hfgrtr_el2=e08c/V8_6A
+hfgrtr2_el2=e18a/FGT2
+hfgwtr_el2=e08d/V8_6A
+hfgwtr2_el2=e18b/FGT2
+hpfar_el2=e304
+hstr_el2=e08b
+icc_ap0r0_el1=c644
+icc_ap0r1_el1=c645
+icc_ap0r2_el1=c646
+icc_ap0r3_el1=c647
+icc_ap1r0_el1=c648
+icc_ap1r1_el1=c649
+icc_ap1r2_el1=c64a
+icc_ap1r3_el1=c64b
+icc_asgi1r_el1=c65e
+icc_bpr0_el1=c643
+icc_bpr1_el1=c663
+icc_ctlr_el1=c664
+icc_ctlr_el3=f664
+icc_dir_el1=c659
+icc_eoir0_el1=c641
+icc_eoir1_el1=c661
+icc_hppir0_el1=c642
+icc_hppir1_el1=c662
+icc_iar0_el1=c640
+icc_iar1_el1=c660
+icc_igrpen0_el1=c666
+icc_igrpen1_el1=c667
+icc_igrpen1_el3=f667
+icc_nmiar1_el1=c64d/V8_8A
+icc_pmr_el1=c230
+icc_rpr_el1=c65b
+icc_sgi0r_el1=c65f
+icc_sgi1r_el1=c65d
+icc_sre_el1=c665
+icc_sre_el2=e64d
+icc_sre_el3=f665
+ich_ap0r0_el2=e640
+ich_ap0r1_el2=e641
+ich_ap0r2_el2=e642
+ich_ap0r3_el2=e643
+ich_ap1r0_el2=e648
+ich_ap1r1_el2=e649
+ich_ap1r2_el2=e64a
+ich_ap1r3_el2=e64b
+ich_eisr_el2=e65b
+ich_elrsr_el2=e65d
+ich_hcr_el2=e658
+ich_lr0_el2=e660
+ich_lr10_el2=e66a
+ich_lr11_el2=e66b
+ich_lr12_el2=e66c
+ich_lr13_el2=e66d
+ich_lr14_el2=e66e
+ich_lr15_el2=e66f
+ich_lr1_el2=e661
+ich_lr2_el2=e662
+ich_lr3_el2=e663
+ich_lr4_el2=e664
+ich_lr5_el2=e665
+ich_lr6_el2=e666
+ich_lr7_el2=e667
+ich_lr8_el2=e668
+ich_lr9_el2=e669
+ich_misr_el2=e65a
+ich_vmcr_el2=e65f
+ich_vtr_el2=e659
+id_aa64afr0_el1=c02c
+id_aa64afr1_el1=c02d
+id_aa64dfr0_el1=c028
+id_aa64dfr1_el1=c029
+id_aa64isar0_el1=c030
+id_aa64isar1_el1=c031
+id_aa64isar2_el1=c032
+id_aa64mmfr0_el1=c038
+id_aa64mmfr1_el1=c039
+id_aa64mmfr2_el1=c03a
+id_aa64mmfr3_el1=c03b
+id_aa64mmfr4_el1=c03c
+id_aa64pfr0_el1=c020
+id_aa64pfr1_el1=c021
+id_aa64smfr0_el1=c025/SME
+id_aa64zfr0_el1=c024/SVE
+id_afr0_el1=c00b
+id_dfr0_el1=c00a
+id_dfr1_el1=c01d
+id_isar0_el1=c010
+id_isar1_el1=c011
+id_isar2_el1=c012
+id_isar3_el1=c013
+id_isar4_el1=c014
+id_isar5_el1=c015
+id_isar6_el1=c017
+id_mmfr0_el1=c00c
+id_mmfr1_el1=c00d
+id_mmfr2_el1=c00e
+id_mmfr3_el1=c00f
+id_mmfr4_el1=c016
+id_mmfr5_el1=c01e
+id_pfr0_el1=c008
+id_pfr1_el1=c009
+id_pfr2_el1=c01c/ID_PFR2
+ifsr32_el2=e281
+isr_el1=c608
+lorc_el1=c523/LOR
+lorea_el1=c521/LOR
+lorid_el1=c527/LOR
+lorn_el1=c522/LOR
+lorsa_el1=c520/LOR
+mair_el1=c510
+mair_el12=ed10/V8_1A
+mair_el2=e510
+mair_el3=f510
+mair2_el1=c511/AIE
+mair2_el12=ed11/AIE
+mair2_el2=e509/AIE
+mair2_el3=f509/AIE
+mdccint_el1=8010
+mdccsr_el0=9808
+mdcr_el2=e089
+mdcr_el3=f099
+mdrar_el1=8080
+mdscr_el1=8012
+mdselr_el1=8022/DEBUGv8p9
+mecid_a0_el2=e541
+mecid_a1_el2=e543
+mecid_p0_el2=e540
+mecid_p1_el2=e542
+mecid_rl_a_el3=f551
+mecidr_el2=e547
+mfar_el3=f305
+midr_el1=c000
+mpam0_el1=c529
+mpam1_el1=c528
+mpam1_el12=ed28
+mpam2_el2=e528
+mpam3_el3=f528
+mpamhcr_el2=e520
+mpamidr_el1=c524
+mpamsm_el1=c52b/SME
+mpamvpm0_el2=e530
+mpamvpm1_el2=e531
+mpamvpm2_el2=e532
+mpamvpm3_el2=e533
+mpamvpm4_el2=e534
+mpamvpm5_el2=e535
+mpamvpm6_el2=e536
+mpamvpm7_el2=e537
+mpamvpmv_el2=e521
+mpidr_el1=c005
+mpuir_el1=c004/V8R
+mpuir_el2=e004/V8R
+mvfr0_el1=c018
+mvfr1_el1=c019
+mvfr2_el1=c01a
+nzcv=da10
+osdlr_el1=809c
+osdtrrx_el1=8002
+osdtrtx_el1=801a
+oseccr_el1=8032
+oslar_el1=8084
+oslsr_el1=808c
+pir_el1=c513/S1PIE
+pir_el12=ed13/S1PIE
+pir_el2=e513/S1PIE
+pir_el3=f513/S1PIE
+pire0_el1=c512/S1PIE
+pire0_el12=ed12/S1PIE
+pire0_el2=e512/S1PIE
+pan=c213/PAN
+par_el1=c3a0*
+pfar_el1=c305/PFAR
+pfar_el12=eb05/PFAR
+pfar_el2=e305/PFAR
+pmbidr_el1=c4d7/PROFILE
+pmblimitr_el1=c4d0/PROFILE
+pmbptr_el1=c4d1/PROFILE
+pmbsr_el1=c4d3/PROFILE
+pmccfiltr_el0=df7f
+pmccntr_el0=dce8
+pmccntsvr_el1=875f/PMUv3_SS
+pmceid0_el0=dce6
+pmceid1_el0=dce7
+pmcntenclr_el0=dce2
+pmcntenset_el0=dce1
+pmcr_el0=dce0
+pmecr_el1=c4f5/SEBEP
+pmevcntr0_el0=df40
+pmevcntr10_el0=df4a
+pmevcntr11_el0=df4b
+pmevcntr12_el0=df4c
+pmevcntr13_el0=df4d
+pmevcntr14_el0=df4e
+pmevcntr15_el0=df4f
+pmevcntr16_el0=df50
+pmevcntr17_el0=df51
+pmevcntr18_el0=df52
+pmevcntr19_el0=df53
+pmevcntr1_el0=df41
+pmevcntr20_el0=df54
+pmevcntr21_el0=df55
+pmevcntr22_el0=df56
+pmevcntr23_el0=df57
+pmevcntr24_el0=df58
+pmevcntr25_el0=df59
+pmevcntr26_el0=df5a
+pmevcntr27_el0=df5b
+pmevcntr28_el0=df5c
+pmevcntr29_el0=df5d
+pmevcntr2_el0=df42
+pmevcntr30_el0=df5e
+pmevcntr3_el0=df43
+pmevcntr4_el0=df44
+pmevcntr5_el0=df45
+pmevcntr6_el0=df46
+pmevcntr7_el0=df47
+pmevcntr8_el0=df48
+pmevcntr9_el0=df49
+pmevcntsvr0_el1=8740/PMUv3_SS
+pmevcntsvr10_el1=874a/PMUv3_SS
+pmevcntsvr11_el1=874b/PMUv3_SS
+pmevcntsvr12_el1=874c/PMUv3_SS
+pmevcntsvr13_el1=874d/PMUv3_SS
+pmevcntsvr14_el1=874e/PMUv3_SS
+pmevcntsvr15_el1=874f/PMUv3_SS
+pmevcntsvr16_el1=8750/PMUv3_SS
+pmevcntsvr17_el1=8751/PMUv3_SS
+pmevcntsvr18_el1=8752/PMUv3_SS
+pmevcntsvr19_el1=8753/PMUv3_SS
+pmevcntsvr1_el1=8741/PMUv3_SS
+pmevcntsvr20_el1=8754/PMUv3_SS
+pmevcntsvr21_el1=8755/PMUv3_SS
+pmevcntsvr22_el1=8756/PMUv3_SS
+pmevcntsvr23_el1=8757/PMUv3_SS
+pmevcntsvr24_el1=8758/PMUv3_SS
+pmevcntsvr25_el1=8759/PMUv3_SS
+pmevcntsvr26_el1=875a/PMUv3_SS
+pmevcntsvr27_el1=875b/PMUv3_SS
+pmevcntsvr28_el1=875c/PMUv3_SS
+pmevcntsvr29_el1=875d/PMUv3_SS
+pmevcntsvr2_el1=8742/PMUv3_SS
+pmevcntsvr30_el1=875e/PMUv3_SS
+pmevcntsvr3_el1=8743/PMUv3_SS
+pmevcntsvr4_el1=8744/PMUv3_SS
+pmevcntsvr5_el1=8745/PMUv3_SS
+pmevcntsvr6_el1=8746/PMUv3_SS
+pmevcntsvr7_el1=8747/PMUv3_SS
+pmevcntsvr8_el1=8748/PMUv3_SS
+pmevcntsvr9_el1=8749/PMUv3_SS
+pmevtyper0_el0=df60
+pmevtyper10_el0=df6a
+pmevtyper11_el0=df6b
+pmevtyper12_el0=df6c
+pmevtyper13_el0=df6d
+pmevtyper14_el0=df6e
+pmevtyper15_el0=df6f
+pmevtyper16_el0=df70
+pmevtyper17_el0=df71
+pmevtyper18_el0=df72
+pmevtyper19_el0=df73
+pmevtyper1_el0=df61
+pmevtyper20_el0=df74
+pmevtyper21_el0=df75
+pmevtyper22_el0=df76
+pmevtyper23_el0=df77
+pmevtyper24_el0=df78
+pmevtyper25_el0=df79
+pmevtyper26_el0=df7a
+pmevtyper27_el0=df7b
+pmevtyper28_el0=df7c
+pmevtyper29_el0=df7d
+pmevtyper2_el0=df62
+pmevtyper30_el0=df7e
+pmevtyper3_el0=df63
+pmevtyper4_el0=df64
+pmevtyper5_el0=df65
+pmevtyper6_el0=df66
+pmevtyper7_el0=df67
+pmevtyper8_el0=df68
+pmevtyper9_el0=df69
+pmiar_el1=c4f7/SEBEP
+pmicfiltr_el0=dcb0/PMUv3_ICNTR
+pmicntr_el0=dca0/PMUv3_ICNTR
+pmicntsvr_el1=8760/PMUv3_SS
+pmintenclr_el1=c4f2
+pmintenset_el1=c4f1
+pmmir_el1=c4f6/V8_4A
+pmovsclr_el0=dce3
+pmovsset_el0=dcf3
+pmscr_el1=c4c8/PROFILE
+pmscr_el12=ecc8/PROFILE
+pmscr_el2=e4c8/PROFILE
+pmsdsfr_el1=e4d4/SPE_FDS
+pmselr_el0=dce5
+pmsevfr_el1=c4cd/PROFILE
+pmsfcr_el1=c4cc/PROFILE
+pmsicr_el1=c4ca/PROFILE
+pmsidr_el1=c4cf/PROFILE
+pmsirr_el1=c4cb/PROFILE
+pmslatfr_el1=c4ce/PROFILE
+pmsnevfr_el1=c4c9/V8_7A
+pmsscr_el1=c4eb/PMUv3_SS
+pmswinc_el0=dce4
+pmuacr_el1=c4f4/PMUv3p9
+pmuserenr_el0=dcf0
+pmxevcntr_el0=dcea
+pmxevtyper_el0=dce9
+pmzr_el0=dcec/PMUv3_ICNTR
+por_el0=dd14/S1POE
+por_el1=c514/S1POE
+por_el12=ed14/S1POE
+por_el2=e514/S1POE
+por_el3=f514/S1POE
+prbar10_el1=c368/V8R
+prbar10_el2=e368/V8R
+prbar11_el1=c36c/V8R
+prbar11_el2=e36c/V8R
+prbar12_el1=c370/V8R
+prbar12_el2=e370/V8R
+prbar13_el1=c374/V8R
+prbar13_el2=e374/V8R
+prbar14_el1=c378/V8R
+prbar14_el2=e378/V8R
+prbar15_el1=c37c/V8R
+prbar15_el2=e37c/V8R
+prbar1_el1=c344/V8R
+prbar1_el2=e344/V8R
+prbar2_el1=c348/V8R
+prbar2_el2=e348/V8R
+prbar3_el1=c34c/V8R
+prbar3_el2=e34c/V8R
+prbar4_el1=c350/V8R
+prbar4_el2=e350/V8R
+prbar5_el1=c354/V8R
+prbar5_el2=e354/V8R
+prbar6_el1=c358/V8R
+prbar6_el2=e358/V8R
+prbar7_el1=c35c/V8R
+prbar7_el2=e35c/V8R
+prbar8_el1=c360/V8R
+prbar8_el2=e360/V8R
+prbar9_el1=c364/V8R
+prbar9_el2=e364/V8R
+prbar_el1=c340/V8R
+prbar_el2=e340/V8R
+prenr_el1=c309/V8R
+prenr_el2=e309/V8R
+prlar10_el1=c369/V8R
+prlar10_el2=e369/V8R
+prlar11_el1=c36d/V8R
+prlar11_el2=e36d/V8R
+prlar12_el1=c371/V8R
+prlar12_el2=e371/V8R
+prlar13_el1=c375/V8R
+prlar13_el2=e375/V8R
+prlar14_el1=c379/V8R
+prlar14_el2=e379/V8R
+prlar15_el1=c37d/V8R
+prlar15_el2=e37d/V8R
+prlar1_el1=c345/V8R
+prlar1_el2=e345/V8R
+prlar2_el1=c349/V8R
+prlar2_el2=e349/V8R
+prlar3_el1=c34d/V8R
+prlar3_el2=e34d/V8R
+prlar4_el1=c351/V8R
+prlar4_el2=e351/V8R
+prlar5_el1=c355/V8R
+prlar5_el2=e355/V8R
+prlar6_el1=c359/V8R
+prlar6_el2=e359/V8R
+prlar7_el1=c35d/V8R
+prlar7_el2=e35d/V8R
+prlar8_el1=c361/V8R
+prlar8_el2=e361/V8R
+prlar9_el1=c365/V8R
+prlar9_el2=e365/V8R
+prlar_el1=c341/V8R
+prlar_el2=e341/V8R
+prselr_el1=c311/V8R
+prselr_el2=e311/V8R
+rcwmask_el1=c686*/THE
+rcwsmask_el1=c683*/THE
+revidr_el1=c006
+rgsr_el1=c085/MEMTAG
+rmr_el1=c602
+rmr_el2=e602
+rmr_el3=f602
+rndr=d920/RNG
+rndrrs=d921/RNG
+rvbar_el1=c601
+rvbar_el2=e601
+rvbar_el3=f601
+scr_el3=f088
+sctlr_el1=c080
+sctlr_el12=e880/V8_1A
+sctlr_el2=e080
+sctlr_el3=f080
+sctlr2_el1=c083/SCTLR2
+sctlr2_el12=e883/SCTLR2
+sctlr2_el2=e083/SCTLR2
+sctlr2_el3=f083/SCTLR2
+scxtnum_el0=de87/SCXTNUM
+scxtnum_el1=c687/SCXTNUM
+scxtnum_el12=ee87/SCXTNUM
+scxtnum_el2=e687/SCXTNUM
+scxtnum_el3=f687/SCXTNUM
+sder32_el2=e099/V8_4A
+sder32_el3=f089
+smcr_el1=c096/SME
+smcr_el12=e896/SME
+smcr_el2=e096/SME
+smcr_el3=f096/SME
+smidr_el1=c806/SME
+smpri_el1=c094/SME
+smprimap_el2=e095/SME
+sp_el0=c208
+sp_el1=e208
+sp_el2=f208
+spsel=c210
+spsr_abt=e219
+spsr_el1=c200
+spsr_el12=ea00/V8_1A
+spsr_el2=e200
+spsr_el3=f200
+spsr_fiq=e21b
+spsr_hyp=e200
+spsr_irq=e218
+spsr_svc=c200
+spsr_und=e21a
+ssbs=da16/SSBS
+svcr=da12/SME
+s2pir_el2=e515/S2PIE
+s2por_el1=c515/S2POE
+tco=da17/MEMTAG
+tcr_el1=c102
+tcr_el12=e902/V8_1A
+tcr_el2=e102
+tcr_el3=f102
+tcr2_el1=c103/TCR2
+tcr2_el12=e903/TCR2
+tcr2_el2=e103/TCR2
+teecr32_el1=9000
+teehbr32_el1=9080
+tfsr_el1=c2b0/MEMTAG
+tfsr_el12=eab0/MEMTAG
+tfsr_el2=e2b0/MEMTAG
+tfsr_el3=f2b0/MEMTAG
+tfsre0_el1=c2b1/MEMTAG
+tpidr2_el0=de85/SME
+tpidr_el0=de82
+tpidr_el1=c684
+tpidr_el2=e682
+tpidr_el3=f682
+tpidrro_el0=de83
+trbbaser_el1=c4da
+trbidr_el1=c4df
+trblimitr_el1=c4d8
+trbmar_el1=c4dc
+trbptr_el1=c4d9
+trbsr_el1=c4db
+trbtrg_el1=c4de
+trcacatr0=8902
+trcacatr1=8912
+trcacatr10=8923
+trcacatr11=8933
+trcacatr12=8943
+trcacatr13=8953
+trcacatr14=8963
+trcacatr15=8973
+trcacatr2=8922
+trcacatr3=8932
+trcacatr4=8942
+trcacatr5=8952
+trcacatr6=8962
+trcacatr7=8972
+trcacatr8=8903
+trcacatr9=8913
+trcacvr0=8900
+trcacvr1=8910
+trcacvr10=8921
+trcacvr11=8931
+trcacvr12=8941
+trcacvr13=8951
+trcacvr14=8961
+trcacvr15=8971
+trcacvr2=8920
+trcacvr3=8930
+trcacvr4=8940
+trcacvr5=8950
+trcacvr6=8960
+trcacvr7=8970
+trcacvr8=8901
+trcacvr9=8911
+trcauthstatus=8bf6
+trcauxctlr=8830
+trcbbctlr=8878
+trcccctlr=8870
+trccidcctlr0=8982
+trccidcctlr1=898a
+trccidcvr0=8980
+trccidcvr1=8990
+trccidcvr2=89a0
+trccidcvr3=89b0
+trccidcvr4=89c0
+trccidcvr5=89d0
+trccidcvr6=89e0
+trccidcvr7=89f0
+trccidr0=8be7
+trccidr1=8bef
+trccidr2=8bf7
+trccidr3=8bff
+trcclaimclr=8bce
+trcclaimset=8bc6
+trccntctlr0=8825
+trccntctlr1=882d
+trccntctlr2=8835
+trccntctlr3=883d
+trccntrldvr0=8805
+trccntrldvr1=880d
+trccntrldvr2=8815
+trccntrldvr3=881d
+trccntvr0=8845
+trccntvr1=884d
+trccntvr2=8855
+trccntvr3=885d
+trcconfigr=8820
+trcdevaff0=8bd6
+trcdevaff1=8bde
+trcdevarch=8bfe
+trcdevid=8b97
+trcdevtype=8b9f
+trcdvcmr0=8906
+trcdvcmr1=8926
+trcdvcmr2=8946
+trcdvcmr3=8966
+trcdvcmr4=8907
+trcdvcmr5=8927
+trcdvcmr6=8947
+trcdvcmr7=8967
+trcdvcvr0=8904
+trcdvcvr1=8924
+trcdvcvr2=8944
+trcdvcvr3=8964
+trcdvcvr4=8905
+trcdvcvr5=8925
+trcdvcvr6=8945
+trcdvcvr7=8965
+trceventctl0r=8840
+trceventctl1r=8848
+trcextinselr=8844
+trcextinselr0=8844
+trcextinselr1=884c
+trcextinselr2=8854
+trcextinselr3=885c
+trcidr0=8847
+trcidr1=884f
+trcidr10=8816
+trcidr11=881e
+trcidr12=8826
+trcidr13=882e
+trcidr2=8857
+trcidr3=885f
+trcidr4=8867
+trcidr5=886f
+trcidr6=8877
+trcidr7=887f
+trcidr8=8806
+trcidr9=880e
+trcimspec0=8807
+trcimspec1=880f
+trcimspec2=8817
+trcimspec3=881f
+trcimspec4=8827
+trcimspec5=882f
+trcimspec6=8837
+trcimspec7=883f
+trcitctrl=8b84
+trcitecr_el1=c093/ITE
+trcitecr_el12=e893/ITE
+trcitecr_el2=e093/ITE
+trciteedcr=8811/ITE
+trclar=8be6
+trclsr=8bee
+trcoslar=8884
+trcoslsr=888c
+trcpdcr=88a4
+trcpdsr=88ac
+trcpidr0=8bc7
+trcpidr1=8bcf
+trcpidr2=8bd7
+trcpidr3=8bdf
+trcpidr4=8ba7
+trcpidr5=8baf
+trcpidr6=8bb7
+trcpidr7=8bbf
+trcprgctlr=8808
+trcprocselr=8810
+trcqctlr=8809
+trcrsctlr10=88d0
+trcrsctlr11=88d8
+trcrsctlr12=88e0
+trcrsctlr13=88e8
+trcrsctlr14=88f0
+trcrsctlr15=88f8
+trcrsctlr16=8881
+trcrsctlr17=8889
+trcrsctlr18=8891
+trcrsctlr19=8899
+trcrsctlr2=8890
+trcrsctlr20=88a1
+trcrsctlr21=88a9
+trcrsctlr22=88b1
+trcrsctlr23=88b9
+trcrsctlr24=88c1
+trcrsctlr25=88c9
+trcrsctlr26=88d1
+trcrsctlr27=88d9
+trcrsctlr28=88e1
+trcrsctlr29=88e9
+trcrsctlr3=8898
+trcrsctlr30=88f1
+trcrsctlr31=88f9
+trcrsctlr4=88a0
+trcrsctlr5=88a8
+trcrsctlr6=88b0
+trcrsctlr7=88b8
+trcrsctlr8=88c0
+trcrsctlr9=88c8
+trcrsr=8850
+trcseqevr0=8804
+trcseqevr1=880c
+trcseqevr2=8814
+trcseqrstevr=8834
+trcseqstr=883c
+trcssccr0=8882
+trcssccr1=888a
+trcssccr2=8892
+trcssccr3=889a
+trcssccr4=88a2
+trcssccr5=88aa
+trcssccr6=88b2
+trcssccr7=88ba
+trcsscsr0=88c2
+trcsscsr1=88ca
+trcsscsr2=88d2
+trcsscsr3=88da
+trcsscsr4=88e2
+trcsscsr5=88ea
+trcsscsr6=88f2
+trcsscsr7=88fa
+trcsspcicr0=8883
+trcsspcicr1=888b
+trcsspcicr2=8893
+trcsspcicr3=889b
+trcsspcicr4=88a3
+trcsspcicr5=88ab
+trcsspcicr6=88b3
+trcsspcicr7=88bb
+trcstallctlr=8858
+trcstatr=8818
+trcsyncpr=8868
+trctraceidr=8801
+trctsctlr=8860
+trcvdarcctlr=8852
+trcvdctlr=8842
+trcvdsacctlr=884a
+trcvictlr=8802
+trcviiectlr=880a
+trcvipcssctlr=881a
+trcvissctlr=8812
+trcvmidcctlr0=8992
+trcvmidcctlr1=899a
+trcvmidcvr0=8981
+trcvmidcvr1=8991
+trcvmidcvr2=89a1
+trcvmidcvr3=89b1
+trcvmidcvr4=89c1
+trcvmidcvr5=89d1
+trcvmidcvr6=89e1
+trcvmidcvr7=89f1
+trfcr_el1=c091/V8_4A
+trfcr_el12=e891/V8_4A
+trfcr_el2=e091/V8_4A
+ttbr0_el1=c100*
+ttbr0_el12=e900*/V8_1A
+ttbr0_el2=e100*/V8A
+ttbr0_el3=f100
+ttbr1_el1=c101*
+ttbr1_el12=e901*/V8_1A
+ttbr1_el2=e101*/V8A+V8_1A
+uao=c214/V8_2A
+vbar_el1=c600
+vbar_el12=ee00/V8_1A
+vbar_el2=e600
+vbar_el3=f600
+vdisr_el2=e609/RAS
+vmecid_a_el2=e549
+vmecid_p_el2=e548
+vmpidr_el2=e005
+vncr_el2=e110/V8_4A
+vpidr_el2=e000
+vsctlr_el2=e100/V8R
+vsesr_el2=e293/RAS
+vstcr_el2=e132/V8_4A
+vsttbr_el2=e130/V8A+V8_4A
+vtcr_el2=e10a
+vttbr_el2=e108*/V8A
+zcr_el1=c090/SVE
+zcr_el12=e890/SVE
+zcr_el2=e090/SVE
+zcr_el3=f090/SVE
+»;
+}
+
+// The operations of IC, DC, AT, TLBI and the prediction restrictions,
+// `INSTRUCTION.NAME=ENCODING[x][*][/FEATURE+...]`; `x`: it takes a register
+// (opcodes/aarch64-opc.c, aarch64_sys_regs_ic and the tables after it).
+عام عرف عمليات_نظام_ذراع_جدول(): نص {
+    أرجع «ic.ialluis=4388
+ic.iallu=43a8
+ic.ivau=5ba9x
+dc.zva=5ba1x
+dc.gva=5ba3x/MEMTAG
+dc.gzva=5ba4x/MEMTAG
+dc.ivac=43b1x
+dc.igvac=43b3x/MEMTAG
+dc.igsw=43b4x/MEMTAG
+dc.isw=43b2x
+dc.igdvac=43b5x/MEMTAG
+dc.igdsw=43b6x/MEMTAG
+dc.cvac=5bd1x
+dc.cgvac=5bd3x/MEMTAG
+dc.cgdvac=5bd5x/MEMTAG
+dc.csw=43d2x
+dc.cgsw=43d4x/MEMTAG
+dc.cgdsw=43d6x/MEMTAG
+dc.cvau=5bd9x
+dc.cvap=5be1x/V8_2A
+dc.cgvap=5be3x/MEMTAG
+dc.cgdvap=5be5x/MEMTAG
+dc.cvadp=5be9x/CVADP
+dc.cgvadp=5bebx/MEMTAG
+dc.cgdvadp=5bedx/MEMTAG
+dc.civac=5bf1x
+dc.cigvac=5bf3x/MEMTAG
+dc.cigdvac=5bf5x/MEMTAG
+dc.cisw=43f2x
+dc.cigsw=43f4x/MEMTAG
+dc.cigdsw=43f6x/MEMTAG
+dc.cipapa=73f1x
+dc.cigdpapa=73f5x
+at.s1e1r=43c0x
+at.s1e1w=43c1x
+at.s1e0r=43c2x
+at.s1e0w=43c3x
+at.s12e1r=63c4x
+at.s12e1w=63c5x
+at.s12e0r=63c6x
+at.s12e0w=63c7x
+at.s1e2r=63c0x
+at.s1e2w=63c1x
+at.s1e3r=73c0x
+at.s1e3w=73c1x
+at.s1e1rp=43c8x/V8_2A
+at.s1e1wp=43c9x/V8_2A
+at.s1e1a=43cax/ATS1A
+at.s1e2a=63cax/ATS1A
+at.s1e3a=73cax/ATS1A
+tlbi.rpaos=7423x
+tlbi.rpalos=7427x
+tlbi.paallos=740c
+tlbi.paall=743c
+tlbi.vmalle1=4438
+tlbi.vmalle1nxs=44b8/XS
+tlbi.vae1=4439x*
+tlbi.vae1nxs=44b9x*/XS
+tlbi.aside1=443ax
+tlbi.aside1nxs=44bax/XS
+tlbi.vaae1=443bx*
+tlbi.vaae1nxs=44bbx*/XS
+tlbi.vmalle1is=4418
+tlbi.vmalle1isnxs=4498/XS
+tlbi.vae1is=4419x*
+tlbi.vae1isnxs=4499x*/XS
+tlbi.aside1is=441ax
+tlbi.aside1isnxs=449ax/XS
+tlbi.vaae1is=441bx*
+tlbi.vaae1isnxs=449bx*/XS
+tlbi.ipas2e1is=6401x*
+tlbi.ipas2e1isnxs=6481x*/XS
+tlbi.ipas2le1is=6405x*
+tlbi.ipas2le1isnxs=6485x*/XS
+tlbi.ipas2e1=6421x*
+tlbi.ipas2e1nxs=64a1x*/XS
+tlbi.ipas2le1=6425x*
+tlbi.ipas2le1nxs=64a5x*/XS
+tlbi.vae2=6439x*
+tlbi.vae2nxs=64b9x*/XS
+tlbi.vae2is=6419x*
+tlbi.vae2isnxs=6499x*/XS
+tlbi.vmalls12e1=643e
+tlbi.vmalls12e1nxs=64be/XS
+tlbi.vmalls12e1is=641e
+tlbi.vmalls12e1isnxs=649e/XS
+tlbi.vae3=7439x*
+tlbi.vae3nxs=74b9x*/XS
+tlbi.vae3is=7419x*
+tlbi.vae3isnxs=7499x*/XS
+tlbi.alle2=6438
+tlbi.alle2nxs=64b8/XS
+tlbi.alle2is=6418
+tlbi.alle2isnxs=6498/XS
+tlbi.alle1=643c
+tlbi.alle1nxs=64bc/XS
+tlbi.alle1is=641c
+tlbi.alle1isnxs=649c/XS
+tlbi.alle3=7438
+tlbi.alle3nxs=74b8/XS
+tlbi.alle3is=7418
+tlbi.alle3isnxs=7498/XS
+tlbi.vale1is=441dx*
+tlbi.vale1isnxs=449dx*/XS
+tlbi.vale2is=641dx*
+tlbi.vale2isnxs=649dx*/XS
+tlbi.vale3is=741dx*
+tlbi.vale3isnxs=749dx*/XS
+tlbi.vaale1is=441fx*
+tlbi.vaale1isnxs=449fx*/XS
+tlbi.vale1=443dx*
+tlbi.vale1nxs=44bdx*/XS
+tlbi.vale2=643dx*
+tlbi.vale2nxs=64bdx*/XS
+tlbi.vale3=743dx*
+tlbi.vale3nxs=74bdx*/XS
+tlbi.vaale1=443fx*
+tlbi.vaale1nxs=44bfx*/XS
+tlbi.vmalle1os=4408/V8_4A
+tlbi.vmalle1osnxs=4488/XS
+tlbi.vae1os=4409x*/V8_4A
+tlbi.vae1osnxs=4489x*/XS
+tlbi.aside1os=440ax/V8_4A
+tlbi.aside1osnxs=448ax/XS
+tlbi.vaae1os=440bx*/V8_4A
+tlbi.vaae1osnxs=448bx*/XS
+tlbi.vale1os=440dx*/V8_4A
+tlbi.vale1osnxs=448dx*/XS
+tlbi.vaale1os=440fx*/V8_4A
+tlbi.vaale1osnxs=448fx*/XS
+tlbi.ipas2e1os=6420x*/V8_4A
+tlbi.ipas2e1osnxs=64a0x*/XS
+tlbi.ipas2le1os=6424x*/V8_4A
+tlbi.ipas2le1osnxs=64a4x*/XS
+tlbi.vae2os=6409x*/V8_4A
+tlbi.vae2osnxs=6489x*/XS
+tlbi.vale2os=640dx*/V8_4A
+tlbi.vale2osnxs=648dx*/XS
+tlbi.vmalls12e1os=640e/V8_4A
+tlbi.vmalls12e1osnxs=648e/XS
+tlbi.vae3os=7409x*/V8_4A
+tlbi.vae3osnxs=7489x*/XS
+tlbi.vale3os=740dx*/V8_4A
+tlbi.vale3osnxs=748dx*/XS
+tlbi.alle2os=6408/V8_4A
+tlbi.alle2osnxs=6488/XS
+tlbi.alle1os=640c/V8_4A
+tlbi.alle1osnxs=648c/XS
+tlbi.alle3os=7408/V8_4A
+tlbi.alle3osnxs=7488/XS
+tlbi.rvae1=4431x*/V8_4A
+tlbi.rvae1nxs=44b1x*/XS
+tlbi.rvaae1=4433x*/V8_4A
+tlbi.rvaae1nxs=44b3x*/XS
+tlbi.rvale1=4435x*/V8_4A
+tlbi.rvale1nxs=44b5x*/XS
+tlbi.rvaale1=4437x*/V8_4A
+tlbi.rvaale1nxs=44b7x*/XS
+tlbi.rvae1is=4411x*/V8_4A
+tlbi.rvae1isnxs=4491x*/XS
+tlbi.rvaae1is=4413x*/V8_4A
+tlbi.rvaae1isnxs=4493x*/XS
+tlbi.rvale1is=4415x*/V8_4A
+tlbi.rvale1isnxs=4495x*/XS
+tlbi.rvaale1is=4417x*/V8_4A
+tlbi.rvaale1isnxs=4497x*/XS
+tlbi.rvae1os=4429x*/V8_4A
+tlbi.rvae1osnxs=44a9x*/XS
+tlbi.rvaae1os=442bx*/V8_4A
+tlbi.rvaae1osnxs=44abx*/XS
+tlbi.rvale1os=442dx*/V8_4A
+tlbi.rvale1osnxs=44adx*/XS
+tlbi.rvaale1os=442fx*/V8_4A
+tlbi.rvaale1osnxs=44afx*/XS
+tlbi.ripas2e1is=6402x*/V8_4A
+tlbi.ripas2e1isnxs=6482x*/XS
+tlbi.ripas2le1is=6406x*/V8_4A
+tlbi.ripas2le1isnxs=6486x*/XS
+tlbi.ripas2e1=6422x*/V8_4A
+tlbi.ripas2e1nxs=64a2x*/XS
+tlbi.ripas2le1=6426x*/V8_4A
+tlbi.ripas2le1nxs=64a6x*/XS
+tlbi.ripas2e1os=6423x*/V8_4A
+tlbi.ripas2e1osnxs=64a3x*/XS
+tlbi.ripas2le1os=6427x*/V8_4A
+tlbi.ripas2le1osnxs=64a7x*/XS
+tlbi.rvae2=6431x*/V8_4A
+tlbi.rvae2nxs=64b1x*/XS
+tlbi.rvale2=6435x*/V8_4A
+tlbi.rvale2nxs=64b5x*/XS
+tlbi.rvae2is=6411x*/V8_4A
+tlbi.rvae2isnxs=6491x*/XS
+tlbi.rvale2is=6415x*/V8_4A
+tlbi.rvale2isnxs=6495x*/XS
+tlbi.rvae2os=6429x*/V8_4A
+tlbi.rvae2osnxs=64a9x*/XS
+tlbi.rvale2os=642dx*/V8_4A
+tlbi.rvale2osnxs=64adx*/XS
+tlbi.rvae3=7431x*/V8_4A
+tlbi.rvae3nxs=74b1x*/XS
+tlbi.rvale3=7435x*/V8_4A
+tlbi.rvale3nxs=74b5x*/XS
+tlbi.rvae3is=7411x*/V8_4A
+tlbi.rvae3isnxs=7491x*/XS
+tlbi.rvale3is=7415x*/V8_4A
+tlbi.rvale3isnxs=7495x*/XS
+tlbi.rvae3os=7429x*/V8_4A
+tlbi.rvae3osnxs=74a9x*/XS
+tlbi.rvale3os=742dx*/V8_4A
+tlbi.rvale3osnxs=74adx*/XS
+sr.rctx=5b98x/PREDRES
+»;
+}
+
+// The features of an architecture (`.arch`) and of a processor (`.cpu`):
+// `NAME=FEATURE+...`, of those the tables above name
+// (gas/config/tc-aarch64.c:10237, aarch64_cpus; 10326, aarch64_archs).
+عام عرف معماريات_ذراع_جدول(): نص {
+    أرجع «armv8-a=V8+V8A+FP+SIMD+RAS+CHK
+armv8.1-a=V8+V8A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+CHK
+armv8.2-a=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+CHK
+armv8.3-a=V8+V8A+V8_2A+V8_3A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+COMPNUM+JSCVT+CHK
+armv8.4-a=V8+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGM+CHK
+armv8.5-a=V8+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+FLAGM+CHK
+armv8.6-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+I8MM+FLAGM+CHK
+armv8.7-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+I8MM+FLAGM+CHK
+armv8.8-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+MOPS+HBC+I8MM+FLAGM+V8_8A+CHK
+armv8.9-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+MOPS+HBC+I8MM+FLAGM+V8_8A+CHK+SPE_FDS+RASv2+SCTLR2+FGT2+PFAR+ATS1A+AIE+S1PIE+S2PIE+S1POE+S2POE+TCR2+PREDRES2+DEBUGv8p9+PMUv3p9+PMUv3_SS+PMUv3_ICNTR+SEBEP
+armv8-r=V8+V8_2A+V8_3A+V8_4A+V8R+PAC+FP+SIMD+CRC+LSE+PAN+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGM+CHK
+armv9-a=V8+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+FLAGM+CHK
+armv9.1-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+I8MM+FLAGM+CHK
+armv9.2-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+I8MM+FLAGM+CHK
+armv9.3-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+MOPS+HBC+I8MM+FLAGM+V8_8A+CHK
+armv9.4-a=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+XS+WFXT+MOPS+HBC+I8MM+FLAGM+V8_8A+CHK+SPE_FDS+RASv2+SCTLR2+FGT2+PFAR+ATS1A+AIE+S1PIE+S2PIE+S1POE+S2POE+TCR2+PREDRES2+DEBUGv8p9+PMUv3p9+PMUv3_SS+PMUv3_ICNTR+SEBEP
+»;
+}
+
+عام عرف معالجات_ذراع_جدول(): نص {
+    أرجع «cortex-a34=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a35=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a53=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a57=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a72=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a73=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-a55=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+CHK
+cortex-a75=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+CHK
+cortex-a76=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+CHK
+cortex-a76ae=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+SSBS+CHK
+cortex-a77=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+SSBS+CHK
+cortex-a65=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+SSBS+CHK
+cortex-a65ae=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+SSBS+CHK
+cortex-a78=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+SSBS+CHK
+cortex-a78ae=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+SSBS+CHK
+cortex-a78c=V8+V8A+V8_2A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+SSBS+FLAGM+CHK
+cortex-a510=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+I8MM+FLAGM+CHK
+cortex-a520=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+XS+WFXT+I8MM+FLAGM+CHK
+cortex-a710=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+I8MM+FLAGM+CHK
+cortex-a720=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+XS+WFXT+I8MM+FLAGM+CHK
+ares=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+CHK
+exynos-m1=V8+V8A+FP+SIMD+CRC+RAS+SHA2+AES+CHK
+falkor=V8+V8A+FP+SIMD+CRC+RDMA+RAS+SHA2+AES+CHK
+neoverse-e1=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+RCPC+DOTPROD+SSBS+CHK
+neoverse-n1=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+CHK
+neoverse-n2=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+RNG+SCXTNUM+ID_PFR2+SSBS+MEMTAG+I8MM+FLAGM+CHK
+neoverse-v1=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+CVADP+RNG+SSBS+I8MM+FLAGM+CHK
+qdf24xx=V8+V8A+FP+SIMD+CRC+RDMA+RAS+SHA2+AES+CHK
+saphira=V8+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+PROFILE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+SHA2+AES+F16_FML+FLAGM+CHK
+thunderx=V8+V8A+FP+SIMD+CRC+RAS+SHA2+AES+CHK
+vulcan=V8+V8A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+RAS+SHA2+AES+CHK
+xgene-1=V8+V8A+FP+SIMD+RAS+CHK
+xgene1=V8+V8A+FP+SIMD+RAS+CHK
+xgene2=V8+V8A+FP+SIMD+CRC+RAS+CHK
+cortex-r82=V8+V8_2A+V8_3A+V8_4A+V8R+PAC+FP+SIMD+CRC+LSE+PAN+RDMA+V8_1A+RAS+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGM+CHK
+cortex-x1=V8+V8A+V8_2A+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+RCPC+DOTPROD+SSBS+CHK
+cortex-x2=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+I8MM+FLAGM+CHK
+cortex-x3=V8+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+I8MM+FLAGM+CHK
+cortex-x4=V8+V8_6A+BFLOAT16+V8A+V8_2A+V8_3A+V8_4A+V8_7A+LS64+PAC+FP+SIMD+CRC+LSE+PAN+LOR+RDMA+V8_1A+F16+RAS+PROFILE+SVE+RCPC+RCPC2+COMPNUM+JSCVT+DOTPROD+F16_FML+FLAGMANIP+FRINTTS+SB+PREDRES+CVADP+SCXTNUM+ID_PFR2+SSBS+MEMTAG+XS+WFXT+I8MM+FLAGM+CHK
+generic=V8+V8A+FP+SIMD+RAS+CHK
+»;
+}
+
+// The extensions of `.arch_extension`: `NAME=ADDED/REMOVED`, what the name
+// adds, and what `no` before it takes away
+// (gas/config/tc-aarch64.c:10355, aarch64_features; 10444, 10461).
+عام عرف امتدادات_ذراع_جدول(): نص {
+    أرجع «crc=CRC/CRC
+crypto=FP+SIMD+SHA2+AES/SHA2+SHA3+AES
+fp=FP/BFLOAT16+SME+FP+SIMD+RDMA+F16+SVE+COMPNUM+JSCVT+DOTPROD+SM4+SHA2+SHA3+AES+F16_FML+FRINTTS+I8MM
+lse=LSE/LSE+LSE128+D128
+lse128=LSE+LSE128/LSE128+D128
+simd=FP+SIMD/SME+SIMD+RDMA+SVE+COMPNUM+DOTPROD+SM4+SHA2+SHA3+AES+FRINTTS+I8MM
+pan=PAN/PAN
+lor=LOR/LOR
+ras=RAS/RAS+RASv2
+rdma=FP+SIMD+RDMA/RDMA
+rdm=FP+SIMD+RDMA/RDMA
+fp16=FP+F16/SME+F16+SVE+COMPNUM+F16_FML
+fp16fml=FP+F16+F16_FML/F16_FML
+profile=PROFILE/PROFILE
+sve=FP+SIMD+F16+SVE+COMPNUM/SME+SVE
+tme=TME/TME
+fcma=FP+SIMD+F16+COMPNUM/SME+SVE+COMPNUM
+compnum=FP+SIMD+F16+COMPNUM/SME+SVE+COMPNUM
+jscvt=FP+JSCVT/JSCVT
+rcpc=RCPC/RCPC+RCPC2+RCPC3
+rcpc2=RCPC+RCPC2/RCPC2+RCPC3
+dotprod=FP+SIMD+DOTPROD/DOTPROD
+sha2=FP+SHA2/SHA2+SHA3
+frintts=FP+SIMD+FRINTTS/FRINTTS
+sb=SB/SB
+predres=PREDRES/PREDRES+PREDRES2
+predres2=PREDRES+PREDRES2/PREDRES2
+aes=FP+SIMD+AES/AES
+sm4=FP+SIMD+SM4/SM4
+sha3=FP+SHA2+SHA3/SHA3
+rng=RNG/RNG
+ssbs=SSBS/SSBS
+memtag=MEMTAG/MEMTAG
+sve2=FP+SIMD+F16+SVE+COMPNUM/SME
+sve2-sm4=FP+SIMD+F16+SVE+COMPNUM+SM4/-
+sve2-aes=FP+SIMD+F16+SVE+COMPNUM+AES/-
+sve2-sha3=FP+SIMD+F16+SVE+COMPNUM+SHA2+SHA3/-
+sve2-bitperm=FP+SIMD+F16+SVE+COMPNUM/-
+sme=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/SME
+sme-f64=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/-
+sme-f64f64=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/-
+sme-i64=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/-
+sme-i16i64=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/-
+sme2=BFLOAT16+SME+FP+SIMD+F16+SVE+COMPNUM/-
+bf16=BFLOAT16+FP/BFLOAT16+SME
+i8mm=FP+SIMD+I8MM/I8MM
+f32mm=FP+SIMD+F16+SVE+COMPNUM/-
+f64mm=FP+SIMD+F16+SVE+COMPNUM/-
+ls64=LS64/LS64
+flagm=FLAGM/FLAGMANIP+FLAGM
+flagm2=FLAGMANIP+FLAGM/FLAGMANIP
+pauth=PAC/PAC
+xs=XS/XS
+wfxt=WFXT/WFXT
+mops=MOPS/MOPS
+hbc=HBC/HBC
+cssc=CSSC/CSSC
+chk=CHK/CHK
+gcs=GCS/GCS
+the=THE/THE
+rasv2=RAS+RASv2/RASv2
+ite=ITE/ITE
+d128=LSE+LSE128+D128/D128
+rcpc3=RCPC+RCPC2+RCPC3/RCPC3
+»;
+}
+
+@@اشتق(استنساخ)
+عام بنية قالب_ذراع {
+    الاسم: نص,
+    الكلمة: ط64,
+    القناع: ط64,
+    الصنف: نص,
+    العملية: نص,
+    الميزات: نص,
+    المعاملات: متجه نص,
+    المحددات: متجه نص,
+    الأعلام: ط64,
+    // The row of its real form, or the number of rows.
+    الحقيقي: طبيعي
+}
+
+عرف حتى_ذراع(النص: &نص, ف: &متغير طبيعي, الفاصل: ط8): نص {
+    ليكن البداية: طبيعي = *ف;
+    ليكن ن: طبيعي = الطول(*النص) مثل طبيعي;
+    طالما (*ف < ن && (*النص)[*ف] != الفاصل && (*النص)[*ف] != 0x0A) { *ف := *ف + 1; }
+    ليكن الناتج: نص = جزء_تجميع(النص, البداية, *ف);
+    إذا (*ف < ن) { *ف := *ف + 1; };
+    أرجع الناتج;
+}
+
+// The parts of النص between الفاصل; none for `-`.
+عام عرف أجزاء_ذراع(النص: &نص, الفاصل: ط8): متجه نص {
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن ن: طبيعي = الطول(*النص) مثل طبيعي;
+    إذا (ن == 1 && (*النص)[0] == 0x2D) { أرجع الناتج; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن) { ألحق(الناتج, حتى_ذراع(النص, &متغير ف, الفاصل)); }
+    أرجع الناتج;
+}
+
+عام عرف قيمة_سداسية_ذراع(النص: &نص): ط64 {
+    ليكن الناتج: متغير ط64 = 0;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*النص) مثل طبيعي)) {
+        ليكن الرقم: عدد = قيمة_رقم_أسكي((*النص)[ف]);
+        إذا (الرقم < 0 || الرقم > 15) { أرجع الناتج; };
+        الناتج := (الناتج << 4) | (الرقم مثل ط64);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
+عرف قالب_من_سطر_ذراع(الجدول: &نص, الموضع: طبيعي): قالب_ذراع {
+    ليكن ف: متغير طبيعي = الموضع;
+    ليكن الاسم: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الكلمة: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن القناع: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الصنف: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن العملية: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الميزات: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن المعاملات: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن المحددات: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الأعلام: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الحقيقي_ن: نص = حتى_ذراع(الجدول, &متغير ف, 0x20);
+    ليكن الحقيقي: متغير طبيعي = 0;
+    طابق قيمة_عبارة_تجميع(&الحقيقي_ن) مع
+    | اختياري.موجود(ق) -> { الحقيقي := ق مثل طبيعي; }
+    | اختياري.لا_شيء -> { };
+    ليكن الناتج: قالب_ذراع = {
+        الاسم: الاسم, الكلمة: قيمة_سداسية_ذراع(&الكلمة), القناع: قيمة_سداسية_ذراع(&القناع), الصنف: الصنف,
+        العملية: العملية, الميزات: الميزات, المعاملات: أجزاء_ذراع(&المعاملات, 0x2C),
+        المحددات: أجزاء_ذراع(&المحددات, 0x2C), الأعلام: قيمة_سداسية_ذراع(&الأعلام), الحقيقي: الحقيقي
+    };
+    أرجع الناتج;
+}
+
+عرف سطر_تال_ذراع(الجدول: &نص, الموضع: طبيعي): طبيعي {
+    ليكن ن: طبيعي = الطول(*الجدول) مثل طبيعي;
+    ليكن ف: متغير طبيعي = الموضع;
+    طالما (ف < ن && (*الجدول)[ف] != 0x0A) { ف := ف + 1; }
+    أرجع ف + 1;
+}
+
+// The templates of الاسم in the order they are tried: the table's first, then
+// the others from the last to the second (gas/config/tc-aarch64.c:9790,
+// fill_instruction_hash_table).
+عام عرف قوالب_باسم_ذراع(الاسم: &نص): متجه قالب_ذراع {
+    ليكن المواضع: متغير متجه طبيعي = [];
+    ليكن الجدول: نص = قوالب_ذراع_جدول();
+    ليكن ن: طبيعي = الطول(الجدول) مثل طبيعي;
+    ليكن طول_الاسم: طبيعي = الطول(*الاسم) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن && طول_الاسم > 0) {
+        ليكن ط: متغير طبيعي = 0;
+        طالما (ط < طول_الاسم && ف + ط < ن && الجدول[ف + ط] == (*الاسم)[ط]) { ط := ط + 1; }
+        إذا (ط == طول_الاسم && ف + ط < ن && الجدول[ف + ط] == 0x20) { ألحق(المواضع, ف); };
+        ف := سطر_تال_ذراع(&الجدول, ف);
+    }
+    ليكن الناتج: متغير متجه قالب_ذراع = [];
+    ليكن العدد: طبيعي = الطول(المواضع) مثل طبيعي;
+    ليكن م: متغير طبيعي = 0;
+    طالما (م < العدد) {
+        إذا (م == 0) { ألحق(الناتج, قالب_من_سطر_ذراع(&الجدول, المواضع[0])); }
+        وإلا { ألحق(الناتج, قالب_من_سطر_ذراع(&الجدول, المواضع[العدد - م])); };
+        م := م + 1;
+    }
+    أرجع الناتج;
+}
+
+عام عرف قالب_برقم_ذراع(الرقم: طبيعي): قالب_ذراع {
+    ليكن الجدول: نص = قوالب_ذراع_جدول();
+    ليكن ف: متغير طبيعي = 0;
+    ليكن م: متغير طبيعي = 0;
+    طالما (م < الرقم) { ف := سطر_تال_ذراع(&الجدول, ف); م := م + 1; }
+    أرجع قالب_من_سطر_ذراع(&الجدول, ف);
+}
+
+// The template of operation العملية among those of الاسم.
+عام عرف قالب_بعملية_ذراع(الاسم: &نص, العملية: &نص): اختياري قالب_ذراع {
+    ليكن القوالب: متجه قالب_ذراع = قوالب_باسم_ذراع(الاسم);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(القوالب) مثل طبيعي)) {
+        إذا (نصان_متساويان(&القوالب[ف].العملية, العملية)) { أرجع اختياري.موجود(القوالب[ف].استنسخ()); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+// What follows `NAME=` in الجدول, up to a space or a new line.
+عام عرف قيمة_باسم_ذراع(الجدول: &نص, الاسم: &نص): اختياري نص {
+    ليكن ن: طبيعي = الطول(*الجدول) مثل طبيعي;
+    ليكن طول_الاسم: طبيعي = الطول(*الاسم) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن && طول_الاسم > 0) {
+        ليكن ط: متغير طبيعي = 0;
+        طالما (ط < طول_الاسم && ف + ط < ن && (*الجدول)[ف + ط] == (*الاسم)[ط]) { ط := ط + 1; }
+        إذا (ط == طول_الاسم && ف + ط < ن && (*الجدول)[ف + ط] == 0x3D) {
+            ف := ف + ط + 1;
+            أرجع اختياري.موجود(حتى_ذراع(الجدول, &متغير ف, 0x20));
+        };
+        طالما (ف < ن && (*الجدول)[ف] != 0x20 && (*الجدول)[ف] != 0x0A) { ف := ف + 1; }
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}

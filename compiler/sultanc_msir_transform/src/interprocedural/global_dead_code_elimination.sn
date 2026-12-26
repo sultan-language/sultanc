@@ -39,16 +39,24 @@
 // initializer names; a table is live when a live function makes a `dyn`
 // value with it, and keeps its drop function and methods, as a live vtable
 // keeps the functions it holds; a static environment is live when a live
-// construction evaluates to it. A program without an entry (a library)
-// keeps everything, as LLVM keeps every externally visible definition.
+// construction evaluates to it.
+//
+// For an object or a library (تبقى_التعريفات) the roots are also the
+// definitions of the root module's package (برنامج_مسير.الدوال_الباقية and
+// العوام_الباقية), reached or not. The rest of the program, the standard
+// library's functions, other packages' and every instance, are discardable
+// (GlobalDCE.cpp keeps a definition unless isDiscardableIfUnused), as rustc
+// takes an upstream crate's function and a generic instance into a crate's
+// object only on use (compiler/rustc_monomorphize/src/collector.rs,
+// collect_roots, is_root). An executable is LLVM's internalized module: its
+// entry is the only root. A program without an entry that is not emitted
+// (`check` of a library) keeps everything.
 //
 // Where it runs (sultanc_interface/src/compiler_driver.sn): once on the finalized program,
-// before it is first verified, for the requests that run or link an
-// executable and for `check`; and again after the optimization pipeline
+// before it is first verified, for every request; and again after the optimization pipeline
 // above -O0, which may have inlined every call to a function, as LLVM runs
 // GlobalDCE after its inliner (llvm/lib/Passes/PassBuilderPipelines.cpp,
-// buildModuleSimplificationPipeline). Objects and shared libraries keep
-// everything.
+// buildModuleSimplificationPipeline).
 
 // What is live, by position: the functions, the globals, the static
 // environments and the tables, and the live functions not yet scanned. LLVM
@@ -206,13 +214,12 @@
 }
 
 // The live functions, globals, static environments and tables: the roots
-// above and what they reach. None for a program without an entry, which
-// keeps everything.
-عرف قيم_مسير_حية(البرنامج: &برنامج_مسير): اختياري قيم_عامة_حية_مسير {
-    ليكن البدء: معرف_دالة_مسير;
+// above and what they reach. None for a program without an entry that no
+// output holds, which keeps everything.
+عرف قيم_مسير_حية(البرنامج: &برنامج_مسير, تبقى_التعريفات: منطقي): اختياري قيم_عامة_حية_مسير {
     طابق (*البرنامج).دالة_بدء_البرنامج مع
-    | اختياري.موجود(د) -> { البدء := د; }
-    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); };
+    | اختياري.موجود(_) -> { }
+    | اختياري.لا_شيء -> { إذا (!تبقى_التعريفات) { أرجع اختياري.لا_شيء(); }; };
     ليكن عدد_الدوال: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
     ليكن بيئات_الدوال: متغير متجه طبيعي = [];
     احجز_سعة(بيئات_الدوال, عدد_الدوال);
@@ -233,7 +240,21 @@
         بيئات_الدوال: بيئات_الدوال
     };
 
-    علّم_دالة_حية_مسير(&متغير الحية, البدء);
+    علّم_دالة_اختيارية_حية_مسير(&متغير الحية, (*البرنامج).دالة_بدء_البرنامج);
+    إذا (تبقى_التعريفات) {
+        ف := 0;
+        طالما (ف < (الطول((*البرنامج).الدوال_الباقية) مثل طبيعي)) {
+            إذا ((*البرنامج).الدوال_الباقية[ف]) { علّم_دالة_حية_مسير(&متغير الحية, معرف_دالة_مسير_من(ف)); };
+            ف := ف + 1;
+        }
+        ف := 0;
+        طالما (ف < (الطول((*البرنامج).العوام_الباقية) مثل طبيعي)) {
+            إذا ((*البرنامج).العوام_الباقية[ف]) {
+                علّم_عاما_حيا_مسير(البرنامج, &متغير الحية, معرف_عام_مسير_من(ف));
+            };
+            ف := ف + 1;
+        }
+    };
     علّم_دالة_اختيارية_حية_مسير(&متغير الحية, (*البرنامج).دالة_خروج_العملية);
     علّم_دالة_اختيارية_حية_مسير(&متغير الحية, (*البرنامج).دالة_تبديل_سياق_المهام);
     علّم_دالة_اختيارية_حية_مسير(&متغير الحية, (*البرنامج).دالة_التقاط_سياق_المستدعي);
@@ -590,12 +611,14 @@
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).دوال_اتفاقية_المنصة, الحية);
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).دوال_اتفاقية_سي, الحية);
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).سمات_تحسين_الدوال, الحية);
+    احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).الدوال_الباقية, الحية);
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).مصادر_الاستخدامات, الحية);
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).دوال_المصدر, الحية);
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).أحداث_الاستعارة, الحية);
     // The live globals, static environments and tables keep their order;
     // a global's identity is its position.
     احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).العوام, &(*القيم_الحية).العوام);
+    احتفظ_بالمواقع_الحية_مسير(&متغير (*البرنامج).العوام_الباقية, &(*القيم_الحية).العوام);
     ف := 0;
     طالما (ف < (الطول((*البرنامج).العوام) مثل طبيعي)) {
         (*البرنامج).العوام[ف].المعرف := معرف_عام_مسير_من(ف);
@@ -760,10 +783,12 @@
 }
 
 // Erases the functions, globals, static environments and tables nothing
-// live reaches. Nothing is erased from a program without an entry.
+// live reaches. تبقى_التعريفات says the output is an object or a library,
+// which keeps its package's definitions.
 عام عرف احذف_القيم_العامة_الميتة_مسير(
     البرنامج: &متغير برنامج_مسير,
-    التصحيح: &متغير بيانات_تصحيح_مسير
+    التصحيح: &متغير بيانات_تصحيح_مسير,
+    تبقى_التعريفات: منطقي
 ): حذف_قيم_عامة_مسير {
     ليكن العدد: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
     ليكن كما_هي: متغير متجه اختياري معرف_دالة_مسير = [];
@@ -771,7 +796,7 @@
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < العدد) { ألحق(كما_هي, اختياري.موجود(معرف_دالة_مسير_من(ف))); ف := ف + 1; }
     ليكن الحية: قيم_عامة_حية_مسير;
-    طابق قيم_مسير_حية(البرنامج) مع
+    طابق قيم_مسير_حية(البرنامج, تبقى_التعريفات) مع
     | اختياري.موجود(ح) -> { الحية := ح; }
     | اختياري.لا_شيء -> {
         ليكن بلا_حذف: حذف_قيم_عامة_مسير = { الدوال: كما_هي, حذف: خطأ };
