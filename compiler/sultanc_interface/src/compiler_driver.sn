@@ -33,6 +33,7 @@
 استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.metadata;
 استورد sultanc_msir_transform.lowering.switch_lowering;
+استورد sultanc_msir_transform.scalar.expand_vector_operations;
 استورد sultanc_msir_transform.scalar.expand_wide_integers;
 استورد sultanc_msir_transform.scalar.stack_coloring;
 استورد sultanc_middle.msir.debug_information_metadata;
@@ -1359,6 +1360,16 @@ import std.fs.read_file;
     };
 }
 
+// Whether the request's consumer computes the operations on the vectors of
+// std.simd one lane at a time (sultanc_msir_transform/src/scalar/expand_vector_operations.sn):
+// the native backends and `run`; LLVM has vector instructions for them all,
+// and `check` and an MSIR listing keep them as they are.
+عرف يفكك_عمليات_الحزم_لطلب(الطلب: &طلب_تجميع_مترجم): منطقي {
+    طابق *الطلب مع
+    | طلب_تجميع_مترجم.تفسير(_, _, _, _, _) -> { أرجع صواب; }
+    | _ -> { أرجع يختار_بلا_جواهر_تجاوز_لطلب(الطلب); };
+}
+
 عرف مدى_تفكيك_عريض_لمزود(المزود: هوية_مزود_خلفية, الهدف: &واصف_هدف): مدى_تفكيك_عريض_مسير {
     طابق المزود مع
     | هوية_مزود_خلفية.أصلي -> { أرجع مدى_تفكيك_عريض_أصلي_مسير(); }
@@ -2013,6 +2024,17 @@ import std.fs.read_file;
         | اختياري.لا_شيء -> { };
     }
     | اختياري.لا_شيء -> { };
+
+    // The vector operations on their lanes for the consumers without vector
+    // instructions, and what that changed verified again.
+    إذا (يفكك_عمليات_الحزم_لطلب(&الطلب)) {
+        ليكن المفككة: متجه منطقي = فكك_عمليات_الحزم_مسير(&متغير مسير_وقت_الترجمة, &أنواع_وقت_الترجمة);
+        طابق تحقق_دوال_مسير_التجميع(&مسير_وقت_الترجمة, &أنواع_وقت_الترجمة, &المفككة) مع
+        | اختياري.موجود(التشخيصات) -> {
+            أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
+        }
+        | اختياري.لا_شيء -> { };
+    };
 
     ليكن الحمولة_الجاهزة: حمولة_مسير_مخفضة = {
         المسير: مسير_وقت_الترجمة,
@@ -3159,6 +3181,17 @@ import std.fs.read_file;
         | اختياري.لا_شيء -> { };
     }
     | اختياري.لا_شيء -> { };
+
+    // The vector operations on their lanes for the consumers without vector
+    // instructions, and what that changed verified again.
+    إذا (يفكك_عمليات_الحزم_لطلب(&الطلب)) {
+        ليكن المفككة: متجه منطقي = فكك_عمليات_الحزم_مسير(&متغير البرنامج_المقروء, &الأنواع_المقروءة);
+        طابق تحقق_دوال_مسير_التجميع(&البرنامج_المقروء, &الأنواع_المقروءة, &المفككة) مع
+        | اختياري.موجود(التشخيصات) -> {
+            أرجع اختم_سياق_التجميع(السياق, نتيجة_تجميع_مترجم.فشل_داخلي(التشخيصات));
+        }
+        | اختياري.لا_شيء -> { };
+    };
     ليكن الحمولة: حمولة_مسير_مخفضة = {
         المسير: البرنامج_المقروء,
         الأنواع: الأنواع_المقروءة,
