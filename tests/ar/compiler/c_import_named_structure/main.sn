@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/en/compiler/c_import_named_structure/main.sn
+
+استورد "defined.h";
+استورد "named.h";
+استورد "total.c";
+
+// named.h only names the structure that defined.h defines: one type.
+عرف الرئيسية(): عدد {
+    ليكن الموضع: متغير place = { x: 40, y: 2 };
+    ليكن المؤشر: *متغير place = &متغير الموضع;
+    خطر { أرجع total(المؤشر) مثل عدد; }
+}

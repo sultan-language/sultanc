@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_named_structure/main.sn
+
+import "defined.h";
+import "named.h";
+import "total.c";
+
+// named.h only names the structure that defined.h defines: one type.
+def main(): int {
+    let place: mutable place = { x: 40, y: 2 };
+    let pointer: *mutable place = &mutable place;
+    unsafe { return total(pointer) as int; }
+}
