@@ -36,7 +36,8 @@
 // taken from, `0` one that the result replaces, `s` and `o` the
 // same for a scalar, `d` and `O` for one twice as wide, `j` an int in a vector
 // register, `g` an integer and `r` an address in a general register, `i` a
-// constant, `b` one counted in elements.
+// constant, `b` one counted in elements, `k` and `y` a vector in the first 16
+// and 8 registers, `p` the value of FPMR.
 //
 // The instruction names operand N as `$NT`: `T` with its arrangement (`%N.4s`,
 // or the scalar `%dN` for one element of 64 bits), `A` the arrangement even
@@ -56,7 +57,7 @@
         «T|w|~ $0T, $1T»,
         «abs=^abs qabs=sqabs qneg=sqneg cls=cls clz=clz cnt=cnt rbit=rbit recpe=*recpe rsqrte=*rsqrte rnd=frintz rnda=frinta rndi=frinti rndm=frintm rndn=frintn rndp=frintp rndx=frintx rnd32x=frint32x rnd32z=frint32z rnd64x=frint64x rnd64z=frint64z sqrt=fsqrt cvt_f16=*cvtf cvt_f32=*cvtf cvt_f64=*cvtf cvt_s16=fcvtzs cvt_s32=fcvtzs cvt_s64=fcvtzs cvt_u16=fcvtzu cvt_u32=fcvtzu cvt_u64=fcvtzu cvta_s16=fcvtas cvta_s32=fcvtas cvta_s64=fcvtas cvta_u16=fcvtau cvta_u32=fcvtau cvta_u64=fcvtau cvtm_s16=fcvtms cvtm_s32=fcvtms cvtm_s64=fcvtms cvtm_u16=fcvtmu cvtm_u32=fcvtmu cvtm_u64=fcvtmu cvtn_s16=fcvtns cvtn_s32=fcvtns cvtn_s64=fcvtns cvtn_u16=fcvtnu cvtn_u32=fcvtnu cvtn_u64=fcvtnu cvtp_s16=fcvtps cvtp_s32=fcvtps cvtp_s64=fcvtps cvtp_u16=fcvtpu cvtp_u32=fcvtpu cvtp_u64=fcvtpu aesimc=aesimc aesmc=aesmc»,
         «T|w w|~ $0T, $1T, $2T»,
-        «abd=*abd hadd=*hadd hsub=*hsub rhadd=*rhadd max=*max min=*min maxnm=fmaxnm minnm=fminnm amax=famax amin=famin scale=fscale mul=pmul mulx=fmulx padd=^addp pmax=*maxp pmin=*minp pmaxnm=fmaxnmp pminnm=fminnmp qadd=*qadd qsub=*qsub shl=*shl rshl=*rshl qshl=*qshl qrshl=*qrshl recps=frecps rsqrts=frsqrts cage=facge cagt=facgt tst=cmtst qdmulh=sqdmulh qrdmulh=sqrdmulh rax1=rax1 sm4ekey=sm4ekey»,
+        «abd=*abd hadd=*hadd hsub=*hsub rhadd=*rhadd max=*max min=*min maxnm=fmaxnm minnm=fminnm mul=pmul mulx=fmulx padd=^addp pmax=*maxp pmin=*minp pmaxnm=fmaxnmp pminnm=fminnmp qadd=*qadd qsub=*qsub shl=*shl rshl=*rshl qshl=*qshl qrshl=*qrshl recps=frecps rsqrts=frsqrts cage=facge cagt=facgt tst=cmtst qdmulh=sqdmulh qrdmulh=sqrdmulh rax1=rax1 sm4ekey=sm4ekey»,
         «T|w w|~ $0T, $2T, $1T», «cale=facge calt=facgt»,
         «T|w w|eor $0B, $1B, $2B», «add»,
         «T|0 w|~ $0T, $2T», «sqadd=usqadd uqadd=suqadd sha1su1=sha1su1 sha256su0=sha256su0 sha512su0=sha512su0 sm4e=sm4e aesd=aesd aese=aese»,
@@ -83,7 +84,6 @@
         «V|w|~», «cvt_low_bf16=bfcvtn\_%0.4h,\_%1.4s cvt_f32:4h=fcvtl\_%0.4s,\_%1.4h cvt_f64:2f=fcvtl\_%0.2d,\_%1.2s»,
         «V|0 w|bfcvtn2 %0.8h, %2.4s», «cvt_high_bf16»,
         «T|w|~ $0T, $1N, #0», «movl=*shll»,
-        «T|w i|~ $0T, $1N, #$2», «shll_n=*shll»,
         «T|w w|~ $0T, $1N, $2N», «mull=*mull qdmull=sqdmull»,
         «T|0 w w|~ $0T, $2N, $3N», «qdmlal=sqdmlal qdmlsl=sqdmlsl»,
         «T|w|~ $0A, $1H», «paddl=*addlp»,
@@ -127,12 +127,39 @@
         «r|s i|~ %w0, $1S, #$2», «cvt+_n_s16=fcvtzs cvt+_n_s32=fcvtzs cvt+_n_u16=fcvtzu cvt+_n_u32=fcvtzu»,
         «x|s i|~ %x0, $1S, #$2», «cvt+_n_s64=fcvtzs cvt+_n_u64=fcvtzu»,
         «F|s i|~ $0S, $1S, #$2», «cvt+_n_f32=*cvtf cvt+_n_f64=*cvtf»,
-        «H|g i|~ %h0, $1R, #$2», «cvth_n_f16=*cvtf»,
+        // Eight-bit floating point, its formats in FPMR (Clang 20.1.2,
+        // CodeGen/CGBuiltin.cpp:6755, EmitFP8NeonCall), and the tables.
+        «V|w p|.arch_extension fp8\n\tmsr S3_3_C4_C4_2, %x2\n\t~ %0.8h, %1.8b»,
+        «cvt1_bf16_mf8_fpm=bf1cvtl cvt1_low_bf16_mf8_fpm=bf1cvtl cvt1_f16_mf8_fpm=f1cvtl cvt1_low_f16_mf8_fpm=f1cvtl cvt2_bf16_mf8_fpm=bf2cvtl cvt2_low_bf16_mf8_fpm=bf2cvtl cvt2_f16_mf8_fpm=f2cvtl cvt2_low_f16_mf8_fpm=f2cvtl»,
+        «V|w p|.arch_extension fp8\n\tmsr S3_3_C4_C4_2, %x2\n\t~ %0.8h, %1.16b»,
+        «cvt1_high_bf16_mf8_fpm=bf1cvtl2 cvt1_high_f16_mf8_fpm=f1cvtl2 cvt2_high_bf16_mf8_fpm=bf2cvtl2 cvt2_high_f16_mf8_fpm=f2cvtl2»,
+        «v|w w p|.arch_extension fp8\n\tmsr S3_3_C4_C4_2, %x3\n\tfcvtn %0.8b, %1.@, %2.@»,
+        «cvt_mf8_f32_fpm=,4s cvt_mf8_f16_fpm:8=,4h»,
+        «V|w w p|.arch_extension fp8\n\tmsr S3_3_C4_C4_2, %x3\n\tfcvtn %0.16b, %1.8h, %2.8h»,
+        «cvt_mf8_f16_fpm:16»,
+        «V|0 w w p|.arch_extension fp8\n\tmsr S3_3_C4_C4_2, %x4\n\tfcvtn2 %0.16b, %2.4s, %3.4s»,
+        «cvt_high_mf8_f32_fpm»,
+        «T|0 w w p|.arch_extension fp8dot2\n\t.arch_extension fp8dot4\n\t.arch_extension fp8fma\n\tmsr S3_3_C4_C4_2, %x4\n\t~ %0.@, $2B, $3B»,
+        «dot_f16_mf8_fpm:8=fdot,4h dot_f16_mf8_fpm:16=fdot,8h dot_f32_mf8_fpm:8=fdot,2s dot_f32_mf8_fpm:16=fdot,4s mlalb_f16_mf8_fpm=fmlalb,8h mlalt_f16_mf8_fpm=fmlalt,8h mlallbb_f32_mf8_fpm=fmlallbb,4s mlallbt_f32_mf8_fpm=fmlallbt,4s mlalltb_f32_mf8_fpm=fmlalltb,4s mlalltt_f32_mf8_fpm=fmlalltt,4s»,
+        «T|0 w k i p|.arch_extension fp8dot2\n\t.arch_extension fp8dot4\n\t.arch_extension fp8fma\n\tmsr S3_3_C4_C4_2, %x5\n\t~ %0.@, $2B, %3.2b[%4]»,
+        «dot_lane_f16_mf8_fpm:8=fdot,4h dot_laneq_f16_mf8_fpm:8=fdot,4h dot_lane_f16_mf8_fpm:16=fdot,8h dot_laneq_f16_mf8_fpm:16=fdot,8h»,
+        «T|0 w w i p|.arch_extension fp8dot2\n\t.arch_extension fp8dot4\n\t.arch_extension fp8fma\n\tmsr S3_3_C4_C4_2, %x5\n\t~ %0.@, $2B, %3.4b[%4]»,
+        «dot_lane_f32_mf8_fpm:8=fdot,2s dot_laneq_f32_mf8_fpm:8=fdot,2s dot_lane_f32_mf8_fpm:16=fdot,4s dot_laneq_f32_mf8_fpm:16=fdot,4s»,
+        «T|0 w y i p|.arch_extension fp8dot2\n\t.arch_extension fp8dot4\n\t.arch_extension fp8fma\n\tmsr S3_3_C4_C4_2, %x5\n\t~ %0.@, $2B, %3.b[%4]»,
+        «mlalb_lane_f16_mf8_fpm=fmlalb,8h mlalb_laneq_f16_mf8_fpm=fmlalb,8h mlalt_lane_f16_mf8_fpm=fmlalt,8h mlalt_laneq_f16_mf8_fpm=fmlalt,8h mlallbb_lane_f32_mf8_fpm=fmlallbb,4s mlallbb_laneq_f32_mf8_fpm=fmlallbb,4s mlallbt_lane_f32_mf8_fpm=fmlallbt,4s mlallbt_laneq_f32_mf8_fpm=fmlallbt,4s mlalltb_lane_f32_mf8_fpm=fmlalltb,4s mlalltb_laneq_f32_mf8_fpm=fmlalltb,4s mlalltt_lane_f32_mf8_fpm=fmlalltt,4s mlalltt_laneq_f32_mf8_fpm=fmlalltt,4s»,
+        «T|w w|.arch_extension faminmax\n\t~ $0T, $1T, $2T»,
+        «amax=famax amin=famin»,
+        «T|w w|.arch_extension fp8\n\tfscale $0T, $1T, $2T»,
+        «scale»,
+        «V|w w i|.arch_extension lut\n\t~ %0.16b, {%1.16b}, %2[%3]»,
+        «luti2_lane:16=luti2 luti2_laneq:16=luti2 luti4_lane:16=luti4 luti4_laneq:16=luti4»,
+        «V|w w i|.arch_extension lut\n\tluti2 %0.8h, {%1.8h}, %2[%3]»,
+        «luti2_lane:8 luti2_laneq:8»,
         // Memory.
         «T|r|~ {$0A}, [$1]», «ld1=ld1 ld1_dup=ld1r»,
-        «T|r 0 i|~ {$0L}[$3], [$1]», «ld1_lane=ld1 ldap1_lane=ldap1»,
+        «T|r 0 i|~ {$0L}[$3], [$1]», «ld1_lane=ld1»,
         «-|r w|st1 {$2A}, [$1]», «st1»,
-        «-|r w i|~ {$2L}[$3], [$1]», «st1_lane=st1 stl1_lane=stl1»,
+        «-|r w i|~ {$2L}[$3], [$1]», «st1_lane=st1»,
         «-|r r|~ $&@A, [$2]\n\tst1 $&@A, [$1]»,
         «ld2=ld2,2 ld3=ld3,3 ld4=ld4,4 ld2:1=ld1,2 ld3:1=ld1,3 ld4:1=ld1,4 ld2_dup=ld2r,2 ld3_dup=ld3r,3 ld4_dup=ld4r,4 ld1_x2=ld1,2 ld1_x3=ld1,3 ld1_x4=ld1,4»
     ];
@@ -153,8 +180,17 @@
         «tst+», «(-(((_1) & (_2)) != 0))»,
         «ceq+», «(-((_1) == (_2)))», «cge+», «(-((_1) >= (_2)))», «cgt+», «(-((_1) > (_2)))», «cle+», «(-((_1) <= (_2)))», «clt+», «(-((_1) < (_2)))»,
         «ceqz+», «(-((_1) == 0))», «cgez+», «(-((_1) >= 0))», «cgtz+», «(-((_1) > 0))», «clez+», «(-((_1) <= 0))», «cltz+», «(-((_1) < 0))»,
+        // Clang takes a shift up to the wide element's last bit
+        // (Basic/arm_neon.td, SHLL_N) and lowers to the two operations.
+        «shll_n:8i=*shll,8 shll_n:4i=*shll,16 shll_n:2l=*shll,32»,
+        «({ $t __jisr_r; __builtin_choose_expr((_2) < @, ({ __asm__("~ $0T, $1N, #%2" : "=w"(__jisr_r) : "w"(_1), "i"(_2)); 0; }), ({ __asm__("~ $0T, $1N, #0\n\tshl $0T, $0T, #%2" : "=w"(__jisr_r) : "w"(_1), "i"(_2)); 0; })); __jisr_r; })»,
         «cvts_f32», «((float)(_1))», «cvtd_f64», «((double)(_1))», «cvth_f16», «((__fp16)(_1))»,
         «cvtxd_f32», «({ float __jisr_r; __asm__("fcvtxn %s0, %d1" : "=w"(__jisr_r) : "w"(_1)); __jisr_r; })»,
+        // A half and an integer of any size through 16 bits, as Clang selects
+        // them (llvm/lib/Target/AArch64/AArch64InstrInfo.td, FCVTZSh, SCVTFh).
+        «cvth_n_s16=fcvtzs,int cvth_n_s32=fcvtzs,int cvth_n_s64=fcvtzs,long cvth_n_u16=fcvtzu,int cvth_n_u32=fcvtzu,int cvth_n_u64=fcvtzu,long»,
+        «({ @ __jisr_r; __asm__("~ %h0, %h1, #%2" : "=w"(__jisr_r) : "w"((int)__builtin_bit_cast(unsigned short, _1)), "i"(_2)); __jisr_r; })»,
+        «cvth_n_f16=*cvtf», «({ int __jisr_r; __asm__("~ %h0, %h1, #%2" : "=w"(__jisr_r) : "w"((int)(_1)), "i"(_2)); __builtin_bit_cast(__fp16, (unsigned short)__jisr_r); })»,
         «cvth_bf16», «({ int __jisr_r; __asm__("bfcvt %h0, %s1" : "=w"(__jisr_r) : "w"(_1)); __builtin_bit_cast(__bf16, (unsigned short)__jisr_r); })»,
         «mull:1», «({ $w __jisr_r; __asm__("pmull %0.1q, %1.1d, %2.1d" : "=w"(__jisr_r) : "w"((long long)(_1)), "w"((long long)(_2))); __builtin_bit_cast(unsigned __int128, __jisr_r); })»,
         // As in Clang the type under the argument's cast tells an integer
@@ -170,6 +206,10 @@
         «st2_lane=st2,2 st3_lane=st3,3 st4_lane=st4,4», «({ $t __jisr_t[@] = { $*2 }; __asm__ __volatile__("ld1 $&@B, [%0]\n\t~ $&@L[%2], [%1]" : : "r"(__jisr_t), "r"(_1), "i"($+2) : "memory", "v0", "v1", "v2", "v3"); (void)0; })»,
         «qtbl1=,1 qtbl2=,2 qtbl3=,3 qtbl4=,4», «({ $t __jisr_r; $w __jisr_t[@] = { $*1 }; __asm__("ld1 $&@Q, [%1]\n\ttbl $0B, $&@Q, $2B" : "=w"(__jisr_r) : "r"(__jisr_t), "w"($+1) : "memory", "v0", "v1", "v2", "v3"); __jisr_r; })»,
         «qtbx1=,1 qtbx2=,2 qtbx3=,3 qtbx4=,4», «({ $t __jisr_r = (_1); $w __jisr_t[@] = { $*2 }; __asm__("ld1 $&@Q, [%1]\n\ttbx $0B, $&@Q, $2B" : "+w"(__jisr_r) : "r"(__jisr_t), "w"($+2) : "memory", "v0", "v1", "v2", "v3"); __jisr_r; })»,
+        «luti4_lane_s16_x2=,2 luti4_lane_u16_x2=,2 luti4_lane_f16_x2=,2 luti4_lane_p16_x2=,2 luti4_lane_x2=,2 luti4_laneq_s16_x2=,2 luti4_laneq_u16_x2=,2 luti4_laneq_f16_x2=,2 luti4_laneq_p16_x2=,2 luti4_laneq_x2=,2», «({ $w __jisr_r, __jisr_t[@] = { $*1 }; __asm__(".arch_extension lut\n\tld1 $&@Q, [%1]\n\tluti4 %0.8h, {v0.8h, v1.8h}, %2[%3]" : "=w"(__jisr_r) : "r"(__jisr_t), "w"($+1), "i"($+2) : "memory", "v0", "v1"); __jisr_r; })»,
+        // As Clang selects the acquiring load and the releasing store of a lane.
+        «ldap1_lane», «({ $t __jisr_r = (_2); long __jisr_v; __asm__("ldar %x1, [%2]\n\tmov %0.d[%3], %x1" : "+w"(__jisr_r), "=&r"(__jisr_v) : "r"(_1), "i"(_3) : "memory"); __jisr_r; })»,
+        «stl1_lane», «({ long __jisr_v; __asm__ __volatile__("mov %x0, %2.d[%3]\n\tstlr %x0, [%1]" : "=&r"(__jisr_v) : "r"(_1), "w"(_2), "i"(_3) : "memory"); (void)0; })»,
         // The older tables of 8 bytes each, in pairs with zero after an odd one.
         «tbl1=1,1 tbl2=1,2 tbl3=2,3 tbl4=2,4», «({ $t __jisr_r, __jisr_t[2 * ~] = { $*1 }; __asm__("ld1 $&~Q, [%1]\n\ttbl %0.8b, $&~Q, %2.8b" : "=w"(__jisr_r) : "r"(__jisr_t), "w"($+1) : "memory", "v0", "v1"); __jisr_r; })»,
         «tbx2=1,2 tbx4=2,4», «({ $t __jisr_r = (_1), __jisr_t[2 * ~] = { $*2 }; __asm__("ld1 $&~Q, [%1]\n\ttbx %0.8b, $&~Q, %2.8b" : "+w"(__jisr_r) : "r"(__jisr_t), "w"($+2) : "memory", "v0", "v1"); __jisr_r; })»,
@@ -184,6 +224,25 @@
 // ..., "" for an unknown one. الرمز is the type code that the last argument
 // is, if a number is; عدد_الحجج counts it, and is 0 to ask for the name alone.
 عام عرف تعبير_نيون_جسر(الاسم: &نص, الرمز: اختياري طبيعي, عدد_الحجج: طبيعي): نص {
+    // A last constant that is the instruction's own (the shift of
+    // `vshrd_n_s64`) is not a code; the count of the arguments tells.
+    إذا (عدد_الحجج > 0 && !ينتهي_بـ(الاسم, &«_v»)) {
+        ليكن بلا_رمز: نص = تعبير_برمز_نيون_جسر(الاسم, اختياري.لا_شيء(), عدد_الحجج);
+        إذا ((الطول(بلا_رمز) مثل طبيعي) > 0) { أرجع بكل_الميزات_جسر(&بلا_رمز); };
+    };
+    أرجع بكل_الميزات_جسر(&تعبير_برمز_نيون_جسر(الاسم, الرمز, عدد_الحجج));
+}
+
+// The features a builtin's instruction needs are its caller's business, which
+// is not the assembler's to ask: its statement names an architecture that has
+// them all (gas/config/tc-aarch64.c, s_aarch64_arch).
+عرف بكل_الميزات_جسر(التعبير: &نص): نص {
+    ليكن المعمارية: نص = «.arch armv8.9-a+aes+sha3+sm4+fp16fml+rcpc3\n\t»;
+    ليكن الأول: نص = استبدل_في_النص(التعبير, &«__asm__("», &صل_نصين(&«__asm__("», &المعمارية));
+    أرجع استبدل_في_النص(&الأول, &«__volatile__("», &صل_نصين(&«__volatile__("», &المعمارية));
+}
+
+عرف تعبير_برمز_نيون_جسر(الاسم: &نص, الرمز: اختياري طبيعي, عدد_الحجج: طبيعي): نص {
     // bfloat16 lists name their type before the count: vld1q_bf16_x2.
     ليكن بالنوع: متجه نص = جزآ_النوع_جسر(&استبدل_في_النص(الاسم, &«_bf16_x», &«_x»));
     ليكن بلا_حرف: متغير نص = انسخ_نص(&بالنوع[0]);
@@ -521,6 +580,9 @@
     إذا (نصان_متساويان(الشكل, &«0»)) { أرجع صل_نصين(&«"0"», &الحجة); };
     إذا (نصان_متساويان(الشكل, &«r»)) { أرجع صل_نصين(&«"r"», &الحجة); };
     إذا (نصان_متساويان(الشكل, &«i»)) { أرجع صل_نصين(&«"i"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«k»)) { أرجع صل_نصين(&«"x"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«y»)) { أرجع صل_نصين(&«"y"», &الحجة); };
+    إذا (نصان_متساويان(الشكل, &«p»)) { أرجع صل_ثلاثة_نصوص(&«"r"((unsigned long)», &الحجة, &«)»); };
     إذا (نصان_متساويان(الشكل, &«b»)) {
         ليكن الحجم: نص = طبيعي_إلى_نص(8 / حارات_جسر((*الوصف).الرتبة, 8));
         ليكن المضروب: متجه نص = [«"i"(», الحجة, « * », الحجم, «)»];

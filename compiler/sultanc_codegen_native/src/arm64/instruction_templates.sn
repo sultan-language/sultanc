@@ -2,7 +2,8 @@
 // the inline assembler (instruction_matcher.sn) matches an instruction's
 // operands against. They are the GNU assembler's (binutils 2.42,
 // opcodes/aarch64-tbl.h, aarch64_opcode_table), in its order, without those of
-// SVE and SME.
+// SVE and SME; the last ones, from famax on, are of the same table in
+// binutils 2.44 (:4558, 6854, 6911, 6934).
 //
 // A row is `NAME OPCODE MASK CLASS OPERATION FEATURES OPERANDS QUALIFIERS
 // FLAGS REAL`; `-` stands for nothing.
@@ -13,7 +14,7 @@
 //
 // QUALIFIERS: the lists an instruction's operands may have, a letter each:
 //   -  none                 W X  a general register, w x  WSP or SP
-//   b h s d q  a scalar, or an element of a vector; 4 2  4B and 2H elements
+//   b h s d q  a scalar, or an element of a vector; 4 2 9  4B, 2H and 2B elements
 //   A B 8B 16B   C D E 2H 4H 8H   F G 2S 4S   H I 1D 2D   J 1Q
 //   t  a tag granule   c 0-15   7 0-7   5 0-15   1 0-31   3 0-63
 //   6  1-32   8  1-64   L M  LSL or MSL
@@ -1597,13 +1598,50 @@ rcwsswpp 5920a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
 rcwsswppa 59a0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
 rcwsswppal 59e0a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
 rcwsswppl 5960a000 ffe0fc00 the - THE+D128 Rt,Rs,ADDR_SIMPLE XX- 0 -
+famax 0ec01c00 bfe0fc00 asimdsame - FAMINMAX Vd,Vn,Vm DDD,EEE 40 -
+famax 0ea0dc00 bfa0fc00 asimdsame - FAMINMAX Vd,Vn,Vm FFF,GGG,III 40 -
+famin 2ec01c00 bfe0fc00 asimdsame - FAMINMAX Vd,Vn,Vm DDD,EEE 40 -
+famin 2ea0dc00 bfa0fc00 asimdsame - FAMINMAX Vd,Vn,Vm FFF,GGG,III 40 -
+bf1cvtl 2ea17800 fffffc00 asimdmisc - FP8 Vd,Vn EA 0 -
+bf1cvtl2 6ea17800 fffffc00 asimdmisc - FP8 Vd,Vn EB 0 -
+bf2cvtl 2ee17800 fffffc00 asimdmisc - FP8 Vd,Vn EA 0 -
+bf2cvtl2 6ee17800 fffffc00 asimdmisc - FP8 Vd,Vn EB 0 -
+f1cvtl 2e217800 fffffc00 asimdmisc - FP8 Vd,Vn EA 0 -
+f1cvtl2 6e217800 fffffc00 asimdmisc - FP8 Vd,Vn EB 0 -
+f2cvtl 2e617800 fffffc00 asimdmisc - FP8 Vd,Vn EA 0 -
+f2cvtl2 6e617800 fffffc00 asimdmisc - FP8 Vd,Vn EB 0 -
+fcvtn 0e00f400 ffe0fc00 asimdmisc - FP8 Vd,Vn,Vm AGG 0 -
+fcvtn2 4e00f400 ffe0fc00 asimdmisc - FP8 Vd,Vn,Vm BGG 0 -
+fcvtn 0e40f400 bfe0fc00 asimdmisc - FP8 Vd,Vn,Vm ADD,BEE 40 -
+fscale 2ec03c00 bfe0fc00 asimdmisc - FP8 Vd,Vn,Vm DDD,EEE 40 -
+fscale 2ea0fc00 bfa0fc00 asimdmisc - FP8 Vd,Vn,Vm FFF,GGG,III 40 -
+luti2 4e801000 ffe09c00 lut - LUT Vd,LVn_LUT,Em_INDEX2_13 BB- 1000000 -
+luti2 4ec00000 ffe08c00 lut - LUT Vd,LVn_LUT,Em_INDEX3_12 EE- 1000000 -
+luti4 4e402000 ffe0bc00 lut - LUT Vd,LVn_LUT,Em_INDEX1_14 BB- 1000000 -
+luti4 4e401000 ffe09c00 lut - LUT Vd,LVn_LUT,Em_INDEX2_13 EE- 2000000 -
+fdot 0e00fc00 bfe0fc00 dotproduct - FP8DOT4 Vd,Vn,Vm FAA,GBB 40 -
+fdot 0f000000 bfc0f400 dotproduct - FP8DOT4 Vd,Vn,Em FA4,GB4 40 -
+fdot 0e40fc00 bfe0fc00 dotproduct - FP8DOT2 Vd,Vn,Vm DAA,EBB 40 -
+fdot 0f400000 bfc0f400 dotproduct - FP8DOT2 Vd,Vn,Em16 DA9,EB9 40 -
+fmlalb 0ec0fc00 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm EBB 0 -
+fmlalt 4ec0fc00 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm EBB 0 -
+fmlalb 0fc00000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 EBb 0 -
+fmlalt 4fc00000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 EBb 0 -
+fmlallbb 0e00c400 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm GBB 0 -
+fmlallbt 0e40c400 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm GBB 0 -
+fmlalltb 4e00c400 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm GBB 0 -
+fmlalltt 4e40c400 ffe0fc00 asimdsame - FP8FMA Vd,Vn,Vm GBB 0 -
+fmlallbb 2f008000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 GBb 0 -
+fmlallbt 2f408000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 GBb 0 -
+fmlalltb 6f008000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 GBb 0 -
+fmlalltt 6f408000 ffc0f400 asimdsame - FP8FMA Vd,Vn,Em8 GBb 0 -
 »;
 }
 
 // The fields of the operands that are one number, most significant first:
 // `NAME=BIT:WIDTH,...` (opcodes/aarch64-tbl.h, AARCH64_OPERANDS).
 عام عرف حقول_معاملات_ذراع_جدول(): نص {
-    أرجع «Rd=0:5 Rn=5:5 Rm=16:5 Rd_SP=0:5 Rn_SP=5:5 AIMM=22:2,10:12 UIMM10=16:6 UIMM4_ADDG=10:4 Fd=0:5 Vn=5:5 Vd=0:5 Vm=16:5 Em16=16:5 Em=16:5 IMM_ROT2=13:2 IDX=11:4 Sd=0:5 En=5:5 Ed=0:5 IMM_ROT1=11:2 IMM_ROT3=12:1 LVn=5:5 Sn=5:5 Sm=16:5 IMMR=16:6 IMMS=10:6 IMM=10:6 WIDTH=10:6 ADDR_PCREL26=0:26 Rt=0:5 ADDR_PCREL19=5:19 CCMP_IMM=16:5 NZCV=0:4 Fn=5:5 Rm_SP=16:5 Ra=10:5 EXCEPTION=5:16 UNDEFINED=0:16 FBITS=10:6 VnD1=5:5 VdD1=0:5 Fm=16:5 Fa=10:5 FPIMM=13:8 Ft=0:5 Rt_SP=0:5 Rs=16:5 Rt2=10:5 Ft2=10:5 Rt_LS64=0:5 LIMM=22:1,16:6,10:6 LSE128_Rt=0:5 LSE128_Rt2=16:5 HALF=5:16 ADDR_PCREL21=5:19,29:2 TME_UIMM16=5:16 UIMM4=8:4 UIMM7=8:4,5:3 UIMM3_OP1=16:3 CRn=12:4 CRm=8:4 UIMM3_OP2=5:3 Rt_SYS=0:5 BIT_NUM=31:1,19:5 ADDR_PCREL14=5:14 RPRFMOP=15:1,12:2,0:3 Va=10:5 IMM_2=15:6 MASK=0:4 MOPS_ADDR_Rd=0:5 MOPS_ADDR_Rs=16:5 MOPS_WB_Rd=5:5 CSSC_SIMM8=10:8 CSSC_UIMM8=10:8»;
+    أرجع «Em8=16:5 LVn_LUT=5:5 Em_INDEX1_14=16:5,14:1 Em_INDEX2_13=16:5,13:2 Em_INDEX3_12=16:5,12:3 Rd=0:5 Rn=5:5 Rm=16:5 Rd_SP=0:5 Rn_SP=5:5 AIMM=22:2,10:12 UIMM10=16:6 UIMM4_ADDG=10:4 Fd=0:5 Vn=5:5 Vd=0:5 Vm=16:5 Em16=16:5 Em=16:5 IMM_ROT2=13:2 IDX=11:4 Sd=0:5 En=5:5 Ed=0:5 IMM_ROT1=11:2 IMM_ROT3=12:1 LVn=5:5 Sn=5:5 Sm=16:5 IMMR=16:6 IMMS=10:6 IMM=10:6 WIDTH=10:6 ADDR_PCREL26=0:26 Rt=0:5 ADDR_PCREL19=5:19 CCMP_IMM=16:5 NZCV=0:4 Fn=5:5 Rm_SP=16:5 Ra=10:5 EXCEPTION=5:16 UNDEFINED=0:16 FBITS=10:6 VnD1=5:5 VdD1=0:5 Fm=16:5 Fa=10:5 FPIMM=13:8 Ft=0:5 Rt_SP=0:5 Rs=16:5 Rt2=10:5 Ft2=10:5 Rt_LS64=0:5 LIMM=22:1,16:6,10:6 LSE128_Rt=0:5 LSE128_Rt2=16:5 HALF=5:16 ADDR_PCREL21=5:19,29:2 TME_UIMM16=5:16 UIMM4=8:4 UIMM7=8:4,5:3 UIMM3_OP1=16:3 CRn=12:4 CRm=8:4 UIMM3_OP2=5:3 Rt_SYS=0:5 BIT_NUM=31:1,19:5 ADDR_PCREL14=5:14 RPRFMOP=15:1,12:2,0:3 Va=10:5 IMM_2=15:6 MASK=0:4 MOPS_ADDR_Rd=0:5 MOPS_ADDR_Rs=16:5 MOPS_WB_Rd=5:5 CSSC_SIMM8=10:8 CSSC_UIMM8=10:8»;
 }
 
 // The system registers, `NAME=ENCODING[/FEATURE+...]`; `*` after the
@@ -3026,10 +3064,10 @@ generic=V8+V8A+FP+SIMD+RAS+CHK
 عام عرف امتدادات_ذراع_جدول(): نص {
     أرجع «crc=CRC/CRC
 crypto=FP+SIMD+SHA2+AES/SHA2+SHA3+AES
-fp=FP/BFLOAT16+SME+FP+SIMD+RDMA+F16+SVE+COMPNUM+JSCVT+DOTPROD+SM4+SHA2+SHA3+AES+F16_FML+FRINTTS+I8MM
+fp=FP/BFLOAT16+SME+FP+SIMD+RDMA+F16+SVE+COMPNUM+JSCVT+DOTPROD+SM4+SHA2+SHA3+AES+F16_FML+FRINTTS+I8MM+FAMINMAX+FP8+LUT+FP8FMA+FP8DOT4+FP8DOT2
 lse=LSE/LSE+LSE128+D128
 lse128=LSE+LSE128/LSE128+D128
-simd=FP+SIMD/SME+SIMD+RDMA+SVE+COMPNUM+DOTPROD+SM4+SHA2+SHA3+AES+FRINTTS+I8MM
+simd=FP+SIMD/SME+SIMD+RDMA+SVE+COMPNUM+DOTPROD+SM4+SHA2+SHA3+AES+FRINTTS+I8MM+FAMINMAX+FP8+LUT+FP8FMA+FP8DOT4+FP8DOT2
 pan=PAN/PAN
 lor=LOR/LOR
 ras=RAS/RAS+RASv2
@@ -3088,6 +3126,12 @@ rasv2=RAS+RASv2/RASv2
 ite=ITE/ITE
 d128=LSE+LSE128+D128/D128
 rcpc3=RCPC+RCPC2+RCPC3/RCPC3
+faminmax=FP+SIMD+FAMINMAX/FAMINMAX
+fp8=FP+SIMD+FP8/FP8+FP8FMA+FP8DOT4+FP8DOT2
+lut=FP+SIMD+LUT/LUT
+fp8fma=FP+SIMD+FP8+FP8FMA/FP8FMA
+fp8dot4=FP+SIMD+FP8+FP8DOT4/FP8DOT4
+fp8dot2=FP+SIMD+FP8+FP8DOT2/FP8DOT2
 »;
 }
 

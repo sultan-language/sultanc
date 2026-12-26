@@ -50,6 +50,8 @@ backends and the interpreter) sees no C.
 | The `__builtin_*` functions that are C text: a definition over the predefined macros, or a C library function | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
 | `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/sultanc_jisr/src/translate/types.sn` |
+| The instructions behind the processor headers' builtins, and the features and constants each needs | `compiler/sultanc_jisr/src/preprocessor/x86_builtins.sn`, `x86_vector_builtins.sn`, `x86_builtin_rules.sn`, `arm64_builtins.sn` |
+| Which target features a C function has, and the calls that need more | `compiler/sultanc_jisr/src/translate/target_features.sn` |
 | How C passes and returns a record by value on the target, as the words of a SultanC record | `compiler/sultanc_jisr/src/translate/value_passing.sn` |
 | Declarations, declarators, extensions, `_Static_assert`, integer constant expressions | `compiler/sultanc_jisr/src/parser/parser.sn` |
 | Typed expression and statement trees of function bodies and initializers | `compiler/sultanc_jisr/src/translate/body.sn` |
@@ -223,12 +225,21 @@ multiplication and division of complex numbers treat infinities and NaNs as C17 
 other processors are Clang's own files. Their functions call builtins of the compiler, and `processor_builtins.sn` gives
 the meaning of each as C over the lanes of its vectors: the code runs on every backend, in the interpreter, and on a
 processor without the instruction. `asm` is used only for what C cannot say: control registers, fences, counters and
-random numbers. x86 has the builtins up to SSE4.2 with AES, SHA and BMI, and AArch64 those of NEON; a function whose
-builtin is not there is reported where it is used. `__builtin_cpu_supports` asks the processor; the macros of an option
-(`__AVX2__`) are not defined, since no option enables an instruction here. Some functions are only declared in these
+random numbers, and for the instructions after SSE4.2, which need the processor to have them. Their builtins are tables:
+`x86_builtins.sn` and `x86_vector_builtins.sn` give the instruction and operands of each, `x86_builtin_rules.sn` the
+features it needs and its constants' ranges, and `arm64_builtins.sn` those of NEON. x86 has the builtins of every
+extension but AMX and AVX10.2, and AArch64 all of `<arm_neon.h>`; a function whose builtin is not there is reported where
+it is used. `__builtin_cpu_supports` asks the processor. Some functions are only declared in these
 headers and known to the compiler by their names, `_mm_pause` and `_mm_getcsr` among them and, for Windows, the
 `_Interlocked` and bit functions of `<intrin.h>`; `library_builtins.sn` has them. A program that defines one of them
 itself calls its own.
+
+**Target features.** On x86, `-march=CPU`, `-mFEATURE` and `-mno-FEATURE` choose the processor C is compiled for, and
+`__attribute__((target("avx2")))` adds to it for one function. The features of each processor and those a feature implies
+are in `sultanc_target`'s `x86_features.sn`; the predefined macros (`__AVX2__`) follow from them. A call of a builtin or an
+`always_inline` function that needs a feature its caller lacks is `SULTANC-C-TARGET-FEATURE`, which names the feature
+(`target_features.sn`; the rules are Clang's, CodeGen/CodeGenFunction.cpp, checkTargetFeatures). The options change
+imported C only: SultanC code uses the baseline of its target. A `target` attribute has no effect on AArch64.
 
 **`_Atomic` and `volatile`.** Every access of an `_Atomic` object is an atomic operation of its width, up to 8 bytes, in
 sequential order unless the call names another; `<stdatomic.h>` is Clang's. A `volatile` access is made where it is
@@ -493,7 +504,7 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - Structured exception handling (`__try`, `__except`, `__finally`); nested functions and arrays of variable length inside
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
-- In `asm`: operands in MMX or mask registers, the constraint `f`, a constant that is the address of an object
+- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, a constant that is the address of an object
   (`"i"(&x)`), data and symbols of a library in `asm` outside functions, `.symver`, and a statement with text on a target
   other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on AArch64
   the SVE and SME instructions and `ldr x0, =value`; on both `.pushsection`, `.irp` and macros.
@@ -502,6 +513,8 @@ Different from a C compiler:
 
 - `__builtin_return_address` and `__builtin_frame_address` above the own frame answer 0.
 - Redefining a function of the C library (`llabs`) changes the calls of this program, not a builtin's meaning.
+- `a * b + c` is rounded twice: no operator is fused into an FMA (`-ffp-contract=off`). `fma` and the headers' FMA functions
+  round once.
 - Division of complex numbers has the accuracy of LLVM's compiler-rt, not of libgcc.
 - On ELF an undefined weak name is a null address; on COFF it is an ordinary undefined symbol.
 
@@ -538,7 +551,9 @@ through function pointers, unions, bit-fields, packed and aligned records includ
 `tests/{en,ar}/compiler/c_import_asm`: the operands, clobbers, labels and conditions of `asm` statements on x86-64 and
 AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of SSE.
 `c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_forms`: instructions
-and directives of many kinds, their bytes compared. `c_import_vectors`,
+and directives of many kinds, their bytes compared. `c_import_wide_vectors`: vectors wider than 16 bytes, target
+attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
+`c_import_vectors`,
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.

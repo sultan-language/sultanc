@@ -11,6 +11,8 @@
 استورد المكتبة.شرائح_نصية;
 استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_jisr.preprocessor.x86_builtins;
+استورد sultanc_jisr.preprocessor.x86_builtin_rules;
+استورد sultanc_target.spec.x86_features;
 استورد sultanc_jisr.preprocessor.arm64_builtins;
 استورد sultanc_jisr.preprocessor.library_builtins;
 
@@ -478,14 +480,16 @@ static __inline__ int __builtin_cpu_supports(const char *n) {
     أرجع صل_النصوص(&الأسماء, &« »);
 }
 
-// Whether Jisr has builtin الاسم on the processor (`__has_builtin`).
-عام عرف مدمج_معروف_جسر(الاسم: &نص, المعمارية: طبيعي, مايكروسوفت: منطقي): منطقي {
+// Whether Jisr has builtin الاسم on the processor (`__has_builtin`): one of
+// x86 only when the command line gives the features it needs
+// (clang/lib/Lex/PPMacroExpansion.cpp, ExpandBuiltinMacro).
+عام عرف مدمج_معروف_جسر(الاسم: &نص, المعمارية: طبيعي, مايكروسوفت: منطقي, الميزات: &مجموعة_ميزات_إكس86): منطقي {
     إذا ((الطول(تعبير_دالة_ترويسة_جسر(الاسم, المعمارية, مايكروسوفت)) مثل طبيعي) > 0) { أرجع صواب; };
     إذا ((الطول(تعبير_عام_جسر(الاسم, المعمارية)) مثل طبيعي) > 0) { أرجع صواب; };
     إذا (المعمارية == 1) {
         إذا (نصان_متساويان(الاسم, &«__rdtsc»)) { أرجع صواب; };
         طابق بعد_بادئة_جسر(الاسم, «__builtin_ia32_») مع
-        | اختياري.موجود(القصير) -> { أرجع (الطول(تعبير_إكس86_جسر(&القصير)) مثل طبيعي) > 0; }
+        | اختياري.موجود(القصير) -> { أرجع (الطول(تعبير_إكس86_جسر(&القصير)) مثل طبيعي) > 0 && تلبي_ميزات_إكس86(الميزات, &شرط_مدمج_إكس86_جسر(&القصير)); }
         | اختياري.لا_شيء -> { };
     };
     إذا (المعمارية == 2) {

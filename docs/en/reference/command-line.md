@@ -131,6 +131,11 @@ linked with the program, which is how a routine written in a separate assembly f
 ([Intrinsics](intrinsics.md#machine-code-in-a-separate-assembly-file)). With an output that is not linked
 (`obj`, `asm`, `llvm-ir`), a file after the source is an error, `SULTANC-CLI-UNEXPECTED-ARGUMENT`.
 
+Imported C code is compiled for the baseline processor of the target. On x86, `-march=CPU` (`haswell`,
+`x86-64-v3`, ...), `-mFEATURE` (`-mavx2`) and `-mno-FEATURE` choose another, for its predefined macros and the
+functions of `<immintrin.h>` it may call ([Jisr](../internals/jisr.md#compiled-c-imports)). They do not change
+SultanC code, and the program then needs a processor with those features. For another target they are an error.
+
 ## Optimization levels
 
 `-O0`, `-O1`, `-O2` and `-O3` (also `--opt-level=N`) choose how much the compiler optimizes. Without

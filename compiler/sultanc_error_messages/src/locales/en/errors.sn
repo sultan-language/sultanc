@@ -104,6 +104,8 @@
     | معرف_تشخيص.سي_توجيه_تحذير -> { أرجع «C #warning directive»; }
     | معرف_تشخيص.سي_بلا_ترويسات_نظام -> { أرجع «no C system headers for the target»; }
     | معرف_تشخيص.سي_نداء_متغير_غير_مدعوم -> { أرجع «variadic C call not supported on this target»; }
+    | معرف_تشخيص.سي_ميزة_هدف_مفقودة -> { أرجع «C code needs a feature the target does not have here»; }
+    | معرف_تشخيص.سي_تحذير_ميزات_الهدف -> { أرجع «C code and the features of the target do not agree»; }
     | معرف_تشخيص.سي_نص_يوتيف8_غير_صالح -> { أرجع «C source is not valid UTF-8»; }
     | معرف_تشخيص.سي_محرف_معرف_غير_صالح -> { أرجع «character not allowed in a C identifier»; }
     | معرف_تشخيص.سي_تعارض_اسم_متخطى -> { أرجع «C declaration skipped: its name is taken»; }

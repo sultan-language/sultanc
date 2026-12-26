@@ -86,6 +86,10 @@
     // --check-cfg 'cfg(NAME, values(...))': names and values the compilation
     // expects besides the target's and the command line's.
     التكوينات_المعلنة: متجه تكوين_متوقع,
+    // -march=CPU, -mFEATURE and -mno-FEATURE, of x86: what imported C is
+    // compiled for (sultanc_target/src/spec/x86_features.sn).
+    المعالج: نص,
+    ميزات_المعالج: متجه نص,
     // --msir-lang=ar: --emit=msir writes the program's text in Arabic
     // (sultanc_middle/src/msir/assembly_vocabulary.sn); English
     // otherwise. A .msir file is read in either.
@@ -105,6 +109,8 @@
         بلا_خزن: خطأ,
         التكوينات: [],
         التكوينات_المعلنة: [],
+        المعالج: «»,
+        ميزات_المعالج: [],
         مسير_بالعربية: خطأ
     };
     أرجع الناتج;
@@ -120,6 +126,8 @@
         بلا_خزن: (*الإعداد).بلا_خزن,
         التكوينات: استنسخ(&(*الإعداد).التكوينات),
         التكوينات_المعلنة: استنسخ(&(*الإعداد).التكوينات_المعلنة),
+        المعالج: انسخ_نص(&(*الإعداد).المعالج),
+        ميزات_المعالج: استنسخ(&(*الإعداد).ميزات_المعالج),
         مسير_بالعربية: (*الإعداد).مسير_بالعربية
     };
     أرجع الناتج;

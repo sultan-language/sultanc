@@ -1,5 +1,6 @@
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح.وصل;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.spec.target_spelling;
 استورد sultanc_target.spec.target_registry;
@@ -50,7 +51,12 @@
     // Set at -O0, unset at -O1 and above.
     تأكيدات_التصحيح: منطقي,
     // `sultanc test`.
-    اختبار: منطقي
+    اختبار: منطقي,
+    // `-march=`, "" without one, and `-mFEATURE` and `-mno-FEATURE` as
+    // `+FEATURE` and `-FEATURE`, in order: what imported C is compiled for
+    // (x86_features.sn).
+    المعالج: نص,
+    ميزات_المعالج: متجه نص
 }
 
 // The configuration a source is parsed with.
@@ -491,7 +497,7 @@
 // A compilation without a session (a tool parsing a source) is unoptimized
 // and not a test build.
 عام عرف تكوين_جلسة_افتراضي(): تكوين_الجلسة {
-    ليكن التكوين: تكوين_الجلسة = { المضافة: [], المعلنة: [], تأكيدات_التصحيح: صواب, اختبار: خطأ };
+    ليكن التكوين: تكوين_الجلسة = { المضافة: [], المعلنة: [], تأكيدات_التصحيح: صواب, اختبار: خطأ, المعالج: «», ميزات_المعالج: [] };
     أرجع التكوين;
 }
 
@@ -837,5 +843,7 @@
         ألحق(الأسطر, من_بايتات(&البايتات));
         ف := ف + 1;
     }
+    إذا ((الطول((*الجلسة).المعالج) مثل طبيعي) > 0) { ألحق(الأسطر, صل_نصين(&«march:», &(*الجلسة).المعالج)); };
+    لكل الميزة في &(*الجلسة).ميزات_المعالج { ألحق(الأسطر, صل_نصين(&«m:», الميزة)); }
     أرجع الأسطر;
 }

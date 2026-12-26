@@ -13,14 +13,15 @@
 // entry for each parameter, outputs first, then the registers the text
 // changes, separated by commas:
 //
-//     [= | +] [&] (r | Q | x | x{REGISTER} | m | {REGISTER} | s) : BITS
+//     [= | +] [&] (r | Q | x | x{REGISTER} | k | k{REGISTER} | m | {REGISTER} | s) : BITS
 //     ~{REGISTER}
 //     ~{!naked}
 //     ~{!twice}
 //
 //   * `r` a general register, `Q` one of A, B, C and D (their high bytes
 //     have names), `x` a floating-point or vector register (`x{...}` that
-//     one), `{...}` that general register, `m` memory.
+//     one), `k` a mask register of AVX-512 (`k{...}` that one), `{...}` that
+//     general register, `m` memory.
 //   * `=` is written by the text, `+` read and written: the parameter is
 //     the address of the value. So it is for every `m` and `x`. Any other
 //     parameter is the value itself, in 64 bits.
@@ -42,6 +43,7 @@
     سجل_عام,
     عام_ببايت_عال,
     متجهي,
+    قناع,
     ذاكرة,
     مسمى,
     رمز,
@@ -50,7 +52,7 @@
 @@اشتق(استنساخ)
 عام بنية معامل_تجميع {
     الصنف: صنف_معامل_تجميع,
-    // The register's name, for مسمى and a متجهي fixed in one.
+    // The register's name, for مسمى and a متجهي or قناع fixed in one.
     السجل: متجه ط8,
     يقرأ: منطقي,
     يكتب: منطقي,
@@ -129,11 +131,12 @@
         وإلا إذا (ب == 0x26) { الناتج.مبكر := صواب; }
         وإلا إذا (ب == 0x51) { الناتج.الصنف := صنف_معامل_تجميع.عام_ببايت_عال(); }
         وإلا إذا (ب == 0x78) { الناتج.الصنف := صنف_معامل_تجميع.متجهي(); }
+        وإلا إذا (ب == 0x6B) { الناتج.الصنف := صنف_معامل_تجميع.قناع(); }
         وإلا إذا (ب == 0x6D) { الناتج.الصنف := صنف_معامل_تجميع.ذاكرة(); }
         وإلا إذا (ب == 0x73) { الناتج.الصنف := صنف_معامل_تجميع.رمز(); }
         وإلا إذا (ب == 0x7B) {
             ليكن ن: طبيعي = موضع_بايت(ق, ف, 0x7D);
-            إذا (الناتج.الصنف != صنف_معامل_تجميع.متجهي()) { الناتج.الصنف := صنف_معامل_تجميع.مسمى(); };
+            إذا (الناتج.الصنف == صنف_معامل_تجميع.سجل_عام()) { الناتج.الصنف := صنف_معامل_تجميع.مسمى(); };
             الناتج.السجل := بايتات_من_إلى(ق, ف + 1, ن);
             ف := ن;
         }

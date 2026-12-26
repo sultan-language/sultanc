@@ -1,0 +1,569 @@
+// The processors and features of x86 as Clang knows them (llvmorg-20.1.2,
+// llvm/lib/TargetParser/X86TargetParser.cpp and
+// llvm/include/llvm/TargetParser/X86TargetParser.def): the features of each
+// processor, the features one implies, and what `-march=`, `-mFEATURE` and
+// `__attribute__((target(...)))` make of them (clang/lib/Basic/Targets/X86.cpp,
+// initFeatureMap).
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.شرائح_نصية.مقطع;
+استورد المكتبة.شرائح_نصية.تحويل;
+
+// A set of features, a bit for each name of أسماء_ميزات_إكس86.
+@@اشتق(نسخ، استنساخ)
+عام بنية مجموعة_ميزات_إكس86 { الأولى: ط64, الثانية: ط64 }
+
+// What `target("...")` says (TargetInfo.cpp, parseTargetAttr): a processor,
+// "" for none, features with their sign, and the parts Clang has no such
+// feature or processor for.
+عام بنية سمة_هدف_إكس86 { المعالج: نص, الميزات: متجه نص, المجهول: نص }
+
+عرف أسماء_ميزات_إكس86(): متجه نص {
+    ليكن الأسطر: متجه نص = [
+        «cmov mmx popcnt sse sse2 sse3 ssse3 sse4.1 sse4.2 avx avx2 sse4a fma4 xop fma avx512f bmi bmi2»,
+        «aes pclmul avx512vl avx512bw avx512dq avx512cd nf cf avx512vbmi avx512ifma avx5124vnniw»,
+        «avx5124fmaps avx512vpopcntdq avx512vbmi2 gfni vpclmulqdq avx512vnni avx512bitalg avx512bf16»,
+        «avx512vp2intersect adx 64bit cldemote clflushopt clwb clzero cx16 cx8 enqcmd f16c fsgsbase crc32»,
+        «invpcid rdpru sahf vzeroupper lwp lzcnt movbe movdir64b movdiri mwaitx x87 pconfig pku evex512»,
+        «prfchw ptwrite rdpid rdrnd rdseed rtm serialize sgx sha shstk tbm tsxldtrk vaes waitpkg wbnoinvd»,
+        «xsave xsavec xsaveopt xsaves amx-tile amx-int8 amx-bf16 uintr hreset kl fxsr widekl avxvnni»,
+        «avx512fp16 ccmp push2pop2 ppx ndd avxifma avxvnniint8 avxneconvert cmpccxadd amx-fp16 prefetchi»,
+        «raoint amx-complex avxvnniint16 sm3 sha512 sm4 egpr usermsr avx10.1-256 avx10.1-512 avx10.2-256»,
+        «avx10.2-512 movrs zu amx-fp8 amx-transpose amx-movrs amx-avx512 amx-tf32»
+    ];
+    ليكن الناتج: متغير متجه نص = [];
+    لكل السطر في الأسطر { لكل الاسم في قسم_النص(&السطر, &« ») { ألحق(الناتج, الاسم); }; }
+    أرجع الناتج;
+}
+
+// The features a feature implies, one step (ImpliedFeatures...).
+عرف لوازم_ميزات_إكس86(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «xsavec=xsave», «xsaveopt=xsave», «xsaves=xsave», «sse2=sse», «sse3=sse2», «ssse3=sse3»,
+        «sse4.1=ssse3», «sse4.2=sse4.1», «avx=sse4.2», «avx2=avx», «avx512f=avx2 f16c fma», «aes=sse2»,
+        «f16c=avx», «fma=avx», «gfni=sse2», «pclmul=sse2», «sha=sse2», «vaes=aes avx2»,
+        «vpclmulqdq=avx pclmul», «sm3=avx», «sm4=avx2», «avx512cd=avx512f», «avx512bw=avx512f»,
+        «avx512dq=avx512f», «avx512vl=avx512f», «avx512bf16=avx512bw», «avx512bitalg=avx512bw»,
+        «avx512ifma=avx512f», «avx512vnni=avx512f», «avx512vpopcntdq=avx512f», «avx512vbmi=avx512bw»,
+        «avx512vbmi2=avx512bw», «avx512vp2intersect=avx512f», «sse4a=sse3», «fma4=avx sse4a», «xop=fma4»,
+        «amx-bf16=amx-tile», «amx-fp16=amx-tile», «amx-int8=amx-tile», «amx-complex=amx-tile»,
+        «amx-fp8=amx-tile», «amx-transpose=amx-tile», «amx-movrs=amx-tile»,
+        «amx-avx512=amx-tile avx10.2-512», «amx-tf32=amx-tile», «avxvnniint16=avx2», «avxvnniint8=avx2»,
+        «avxifma=avx2», «avxneconvert=avx2», «sha512=avx2», «avx512fp16=avx512bw avx512dq avx512vl»,
+        «kl=sse2», «widekl=kl», «avxvnni=avx2»,
+        «avx10.1-256=avx512cd avx512vbmi avx512ifma avx512vnni avx512bf16 avx512vpopcntdq avx512vbmi2 avx512bitalg vaes vpclmulqdq avx512fp16»,
+        «avx10.1-512=avx10.1-256 evex512», «avx10.2-256=avx10.1-256», «avx10.2-512=avx10.2-256 avx10.1-512»
+    ];
+    أرجع الأزواج;
+}
+
+// The features of the processor families (Features...): a word that begins
+// with a capital is another family, one that begins with `-` is taken away.
+عرف عائلات_معالجات_إكس86(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «PentiumMMX=x87 cx8 mmx»,
+        «Pentium2=x87 cx8 mmx fxsr cmov»,
+        «Pentium3=Pentium2 sse»,
+        «Pentium4=Pentium3 sse2»,
+        «Prescott=Pentium4 sse3»,
+        «Nocona=Prescott 64bit cx16»,
+        «X86_64=Pentium4 64bit»,
+        «X86_64_V2=X86_64 sahf popcnt crc32 sse4.2 cx16»,
+        «X86_64_V3=X86_64_V2 avx2 bmi bmi2 f16c fma lzcnt movbe xsave»,
+        «X86_64_V4=X86_64_V3 evex512 avx512bw avx512cd avx512dq avx512vl»,
+        «Core2=Nocona sahf ssse3»,
+        «Penryn=Core2 sse4.1»,
+        «Nehalem=Penryn popcnt crc32 sse4.2»,
+        «Westmere=Nehalem pclmul»,
+        «SandyBridge=Westmere avx xsave xsaveopt»,
+        «IvyBridge=SandyBridge f16c fsgsbase rdrnd»,
+        «Haswell=IvyBridge avx2 bmi bmi2 fma invpcid lzcnt movbe»,
+        «Broadwell=Haswell adx prfchw rdseed»,
+        «KNL=Broadwell aes avx512f evex512 avx512cd»,
+        «KNM=KNL avx512vpopcntdq»,
+        «SkylakeClient=Broadwell aes clflushopt xsavec xsaves sgx»,
+        «SkylakeServer=SkylakeClient avx512f evex512 avx512cd avx512dq avx512bw avx512vl clwb pku -sgx»,
+        «CascadeLake=SkylakeServer avx512vnni»,
+        «CooperLake=CascadeLake avx512bf16»,
+        «Cannonlake=SkylakeClient avx512f evex512 avx512cd avx512dq avx512bw avx512vl avx512ifma avx512vbmi pku sha»,
+        «ICLClient=Cannonlake avx512bitalg avx512vbmi2 avx512vnni avx512vpopcntdq gfni rdpid vaes vpclmulqdq»,
+        «Rocketlake=ICLClient -sgx»,
+        «ICLServer=ICLClient clwb pconfig wbnoinvd»,
+        «Tigerlake=ICLClient avx512vp2intersect movdir64b clwb movdiri shstk kl widekl»,
+        «SapphireRapids=ICLServer amx-bf16 amx-int8 amx-tile avx512bf16 avx512fp16 avxvnni cldemote enqcmd movdir64b movdiri ptwrite serialize shstk tsxldtrk uintr waitpkg»,
+        «GraniteRapids=SapphireRapids amx-fp16 prefetchi»,
+        «DiamondRapids=GraniteRapids amx-complex avx10.2-512 cmpccxadd avxifma avxneconvert avxvnniint8 avxvnniint16 sha512 sm3 sm4 egpr zu ccmp push2pop2 ppx ndd nf cf movrs amx-movrs amx-avx512 amx-fp8 amx-tf32 amx-transpose usermsr»,
+        «Bonnell=Core2 movbe»,
+        «Silvermont=Bonnell Westmere prfchw rdrnd»,
+        «Goldmont=Silvermont aes clflushopt fsgsbase rdseed sha xsave xsavec xsaveopt xsaves»,
+        «GoldmontPlus=Goldmont ptwrite rdpid sgx»,
+        «Tremont=GoldmontPlus clwb gfni»,
+        «Alderlake=Tremont adx bmi bmi2 f16c fma invpcid lzcnt pconfig pku serialize shstk vaes vpclmulqdq cldemote movdir64b movdiri waitpkg avxvnni hreset widekl»,
+        «Sierraforest=Alderlake cmpccxadd avxifma uintr enqcmd avxneconvert avxvnniint8»,
+        «ArrowlakeS=Sierraforest avxvnniint16 sha512 sm3 sm4»,
+        «Pantherlake=ArrowlakeS prefetchi»,
+        «Clearwaterforest=ArrowlakeS usermsr prefetchi»,
+        «Geode=x87 cx8 mmx prfchw»,
+        «K6=x87 cx8 mmx»,
+        «Athlon=x87 cx8 mmx prfchw»,
+        «AthlonXP=Athlon fxsr sse»,
+        «K8=AthlonXP sse2 64bit»,
+        «K8SSE3=K8 sse3»,
+        «AMDFAM10=K8SSE3 cx16 lzcnt popcnt prfchw sahf sse4a»,
+        «BTVER1=x87 cx8 cx16 64bit fxsr lzcnt mmx popcnt prfchw sse sse2 sse3 ssse3 sse4a sahf»,
+        «BTVER2=BTVER1 aes avx bmi crc32 f16c movbe pclmul xsave xsaveopt»,
+        «BDVER1=x87 aes avx cx8 cx16 crc32 64bit fma4 fxsr lwp lzcnt mmx pclmul popcnt prfchw sahf sse sse2 sse3 ssse3 sse4.1 sse4.2 sse4a xop xsave»,
+        «BDVER2=BDVER1 bmi fma f16c tbm»,
+        «BDVER3=BDVER2 fsgsbase xsaveopt»,
+        «BDVER4=BDVER3 avx2 bmi2 movbe mwaitx rdrnd»,
+        «ZNVER1=x87 adx aes avx avx2 bmi bmi2 clflushopt clzero cx8 cx16 crc32 64bit f16c fma fsgsbase fxsr lzcnt mmx movbe mwaitx pclmul popcnt prfchw rdrnd rdseed sahf sha sse sse2 sse3 ssse3 sse4.1 sse4.2 sse4a xsave xsavec xsaveopt xsaves»,
+        «ZNVER2=ZNVER1 clwb rdpid rdpru wbnoinvd»,
+        «ZNVER3=ZNVER2 invpcid pku vaes vpclmulqdq»,
+        «ZNVER4=ZNVER3 avx512f evex512 avx512cd avx512dq avx512bw avx512vl avx512ifma avx512vbmi avx512vbmi2 avx512vnni avx512bitalg avx512vpopcntdq avx512bf16 gfni shstk»,
+        «ZNVER5=ZNVER4 avxvnni movdiri movdir64b avx512vp2intersect prefetchi»
+    ];
+    أرجع الأزواج;
+}
+
+// The processors: their names, their features and the words of their macros
+// (Targets/X86.cpp, getTargetDefines), `__` before and after for a word
+// without them.
+عرف معالجات_إكس86(): متجه نص {
+    ليكن الصفوف: متجه نص = [
+        «i386=x87=__tune_i386__», «i486=x87=i486», «winchip-c6=PentiumMMX=i486», «winchip2=PentiumMMX prfchw=i486»,
+        «c3=PentiumMMX prfchw=i486», «i586=x87 cx8=i586 pentium», «pentium=x87 cx8=i586 pentium»,
+        «pentium-mmx=PentiumMMX=__pentium_mmx__ __tune_pentium_mmx__ i586 pentium», «pentiumpro=cmov x87 cx8=i686 pentiumpro»,
+        «i686=cmov x87 cx8=i686 pentiumpro», «pentium2=Pentium2=__tune_pentium2__ i686 pentiumpro»,
+        «pentium3 pentium3m=Pentium3=__tune_pentium3__ __tune_pentium2__ i686 pentiumpro»,
+        «pentium-m=Pentium4=__tune_pentium3__ __tune_pentium2__ i686 pentiumpro»,
+        «c3-2=Pentium3=__tune_pentium2__ i686 pentiumpro», «yonah=Prescott=nocona», «pentium4 pentium4m=Pentium4=pentium4»,
+        «prescott=Prescott=nocona», «nocona=Nocona=nocona», «core2=Core2=core2», «penryn=Penryn=core2»,
+        «bonnell atom=Bonnell=atom», «silvermont slm=Silvermont=slm», «goldmont=Goldmont=goldmont»,
+        «goldmont-plus=GoldmontPlus=goldmont_plus», «tremont=Tremont=tremont», «nehalem corei7=Nehalem=corei7»,
+        «westmere=Westmere=corei7», «sandybridge corei7-avx=SandyBridge=corei7», «ivybridge core-avx-i=IvyBridge=corei7»,
+        «haswell core-avx2=Haswell=corei7», «broadwell=Broadwell=corei7», «skylake=SkylakeClient=corei7»,
+        «skylake-avx512 skx=SkylakeServer=corei7», «cascadelake=CascadeLake=corei7», «cooperlake=CooperLake=corei7»,
+        «cannonlake=Cannonlake=corei7», «icelake-client=ICLClient=corei7», «rocketlake=Rocketlake=corei7»,
+        «icelake-server=ICLServer=corei7», «tigerlake=Tigerlake=corei7», «sapphirerapids=SapphireRapids=corei7»,
+        «alderlake=Alderlake=corei7», «raptorlake=Alderlake=corei7», «meteorlake=Alderlake=corei7»,
+        «arrowlake=Sierraforest=corei7», «arrowlake-s=ArrowlakeS=corei7», «lunarlake=ArrowlakeS=corei7»,
+        «gracemont=Alderlake=corei7», «pantherlake=Pantherlake=corei7», «sierraforest=Sierraforest=corei7»,
+        «grandridge=Sierraforest=corei7», «graniterapids=GraniteRapids=corei7»,
+        «graniterapids-d=GraniteRapids amx-complex=corei7», «emeraldrapids=SapphireRapids=corei7»,
+        «clearwaterforest=Clearwaterforest=corei7», «diamondrapids=DiamondRapids=corei7», «knl=KNL=knl», «knm=KNM=»,
+        «lakemont=cx8=i586- pentium- __tune_lakemont__», «k6=K6=k6», «k6-2=K6 prfchw=__k6_2__ __tune_k6_2__ k6»,
+        «k6-3=K6 prfchw=__k6_3__ __tune_k6_3__ k6», «athlon athlon-tbird=Athlon=athlon»,
+        «athlon-xp athlon-mp athlon-4=AthlonXP=athlon», «k8 athlon64 athlon-fx opteron=K8=k8»,
+        «k8-sse3 athlon64-sse3 opteron-sse3=K8SSE3=k8», «amdfam10 barcelona=AMDFAM10=amdfam10», «btver1=BTVER1=btver1»,
+        «btver2=BTVER2=btver2», «bdver1=BDVER1=bdver1», «bdver2=BDVER2=bdver2», «bdver3=BDVER3=bdver3», «bdver4=BDVER4=bdver4»,
+        «znver1=ZNVER1=znver1», «znver2=ZNVER2=znver2», «znver3=ZNVER3=znver3», «znver4=ZNVER4=znver4», «znver5=ZNVER5=znver5»,
+        «x86-64=X86_64=k8», «x86-64-v2=X86_64_V2=», «x86-64-v3=X86_64_V3=», «x86-64-v4=X86_64_V4=», «geode=Geode=geode»
+    ];
+    أرجع الصفوف;
+}
+
+// The macros of the features (Targets/X86.cpp, getTargetDefines).
+عرف ماكروهات_الميزات(): متجه نص {
+    ليكن الأزواج: متجه نص = [
+        «aes=__AES__», «vaes=__VAES__», «pclmul=__PCLMUL__», «vpclmulqdq=__VPCLMULQDQ__», «lzcnt=__LZCNT__»,
+        «rdrnd=__RDRND__», «fsgsbase=__FSGSBASE__», «bmi=__BMI__», «bmi2=__BMI2__», «popcnt=__POPCNT__»,
+        «rtm=__RTM__», «prfchw=__PRFCHW__», «rdseed=__RDSEED__», «adx=__ADX__», «tbm=__TBM__», «lwp=__LWP__»,
+        «mwaitx=__MWAITX__», «movbe=__MOVBE__», «fma=__FMA__», «f16c=__F16C__», «gfni=__GFNI__»,
+        «evex512=__EVEX512__», «avx10.1-256=__AVX10_1__», «avx10.1-512=__AVX10_1_512__»,
+        «avx10.2-256=__AVX10_2__», «avx10.2-512=__AVX10_2_512__», «avx512cd=__AVX512CD__»,
+        «avx512vpopcntdq=__AVX512VPOPCNTDQ__», «avx512vnni=__AVX512VNNI__», «avx512bf16=__AVX512BF16__»,
+        «avx512fp16=__AVX512FP16__», «avx512dq=__AVX512DQ__», «avx512bitalg=__AVX512BITALG__»,
+        «avx512bw=__AVX512BW__», «avx512vl=__AVX512VL__ __EVEX256__», «avx512vbmi=__AVX512VBMI__»,
+        «avx512vbmi2=__AVX512VBMI2__», «avx512ifma=__AVX512IFMA__»,
+        «avx512vp2intersect=__AVX512VP2INTERSECT__», «sha=__SHA__», «sha512=__SHA512__», «fxsr=__FXSR__»,
+        «xsave=__XSAVE__», «xsaveopt=__XSAVEOPT__», «xsavec=__XSAVEC__», «xsaves=__XSAVES__», «pku=__PKU__»,
+        «clflushopt=__CLFLUSHOPT__», «clwb=__CLWB__», «wbnoinvd=__WBNOINVD__», «shstk=__SHSTK__»,
+        «sgx=__SGX__», «sm3=__SM3__», «sm4=__SM4__», «prefetchi=__PREFETCHI__», «clzero=__CLZERO__»,
+        «kl=__KL__», «widekl=__WIDEKL__», «rdpid=__RDPID__», «rdpru=__RDPRU__», «cldemote=__CLDEMOTE__»,
+        «waitpkg=__WAITPKG__», «movdiri=__MOVDIRI__», «movdir64b=__MOVDIR64B__», «movrs=__MOVRS__»,
+        «pconfig=__PCONFIG__», «ptwrite=__PTWRITE__», «invpcid=__INVPCID__», «enqcmd=__ENQCMD__»,
+        «hreset=__HRESET__», «amx-tile=__AMX_TILE__», «amx-int8=__AMX_INT8__», «amx-bf16=__AMX_BF16__»,
+        «amx-fp16=__AMX_FP16__», «amx-complex=__AMX_COMPLEX__», «amx-fp8=__AMX_FP8__»,
+        «amx-movrs=__AMX_MOVRS__», «amx-transpose=__AMX_TRANSPOSE__», «amx-avx512=__AMX_AVX512__»,
+        «amx-tf32=__AMX_TF32__», «cmpccxadd=__CMPCCXADD__», «raoint=__RAOINT__», «avxifma=__AVXIFMA__»,
+        «avxneconvert=__AVXNECONVERT__», «avxvnni=__AVXVNNI__», «avxvnniint16=__AVXVNNIINT16__»,
+        «avxvnniint8=__AVXVNNIINT8__», «serialize=__SERIALIZE__», «tsxldtrk=__TSXLDTRK__», «uintr=__UINTR__»,
+        «usermsr=__USERMSR__», «crc32=__CRC32__», «egpr=__EGPR__», «push2pop2=__PUSH2POP2__», «ppx=__PPX__»,
+        «ndd=__NDD__», «ccmp=__CCMP__», «nf=__NF__», «cf=__CF__», «zu=__ZU__», «mmx=__MMX__»,
+        «cx8=__GCC_HAVE_SYNC_COMPARE_AND_SWAP_8», «avx512f=__AVX512F__», «avx2=__AVX2__», «avx=__AVX__»,
+        «sse4.2=__SSE4_2__», «sse4.1=__SSE4_1__», «ssse3=__SSSE3__», «sse3=__SSE3__», «xop=__XOP__»,
+        «fma4=__FMA4__», «sse4a=__SSE4A__», «sse2=__SSE2__ __SSE2_MATH__», «sse=__SSE__ __SSE_MATH__»
+    ];
+    أرجع الأزواج;
+}
+
+// The part of a row `مفتاح=...` whose key is الاسم, "" without one.
+عرف قيمة_صف_إكس86(الصفوف: &متجه نص, الاسم: &نص): نص {
+    لكل الصف في الصفوف {
+        ليكن القسمان: متجه نص = قسم_النص(الصف, &«=»);
+        إذا (نصان_متساويان(&القسمان[0], الاسم)) { أرجع انسخ_نص(&القسمان[1]); };
+    }
+    أرجع «»;
+}
+
+عرف موضع_ميزة_إكس86(الأسماء: &متجه نص, الاسم: &نص): اختياري طبيعي {
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*الأسماء) مثل طبيعي)) {
+        إذا (نصان_متساويان(&(*الأسماء)[ف], الاسم)) { أرجع اختياري.موجود(ف); };
+        ف := ف + 1;
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+عرف بت_إكس86(الميزات: &مجموعة_ميزات_إكس86, الموضع: طبيعي): منطقي {
+    إذا (الموضع < 64) { أرجع (((*الميزات).الأولى >> (الموضع مثل ط64)) & 1) == 1; };
+    أرجع (((*الميزات).الثانية >> ((الموضع - 64) مثل ط64)) & 1) == 1;
+}
+
+عرف ضع_بت_إكس86(الميزات: &متغير مجموعة_ميزات_إكس86, الموضع: طبيعي, مفعلة: منطقي): فراغ {
+    ليكن واحد: ط64 = 1;
+    إذا (الموضع < 64) {
+        ليكن القناع: ط64 = واحد << (الموضع مثل ط64);
+        (*الميزات).الأولى := (*الميزات).الأولى | القناع;
+        إذا (!مفعلة) { (*الميزات).الأولى := (*الميزات).الأولى ^ القناع; };
+    } وإلا {
+        ليكن القناع: ط64 = واحد << ((الموضع - 64) مثل ط64);
+        (*الميزات).الثانية := (*الميزات).الثانية | القناع;
+        إذا (!مفعلة) { (*الميزات).الثانية := (*الميزات).الثانية ^ القناع; };
+    };
+}
+
+// The first feature in الأولى that is not in الثانية, "" without one.
+عام عرف أول_ميزة_زائدة_إكس86(الأولى: &مجموعة_ميزات_إكس86, الثانية: &مجموعة_ميزات_إكس86): نص {
+    ليكن الأسماء: متجه نص = أسماء_ميزات_إكس86();
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الأسماء) مثل طبيعي)) {
+        إذا (بت_إكس86(الأولى, ف) && !بت_إكس86(الثانية, ف)) { أرجع انسخ_نص(&الأسماء[ف]); };
+        ف := ف + 1;
+    }
+    أرجع «»;
+}
+
+// Whether الميزات has the feature الاسم.
+عام عرف له_ميزة_إكس86(الميزات: &مجموعة_ميزات_إكس86, الاسم: &نص): منطقي {
+    طابق موضع_ميزة_إكس86(&أسماء_ميزات_إكس86(), الاسم) مع
+    | اختياري.موجود(الموضع) -> { أرجع بت_إكس86(الميزات, الموضع); }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+// setFeatureEnabled and updateImpliedFeatures: a feature turned on brings
+// what it implies, one turned off takes what implies it.
+عرف فعل_ميزة_إكس86(الميزات: &متغير مجموعة_ميزات_إكس86, الأسماء: &متجه نص, الاسم_المكتوب: &نص, مفعلة: منطقي): فراغ {
+    ليكن الاسم: متغير نص = انسخ_نص(الاسم_المكتوب);
+    إذا (نصان_متساويان(الاسم_المكتوب, &«sse4»)) {
+        إذا (مفعلة) { الاسم := «sse4.2»; } وإلا { الاسم := «sse4.1»; };
+    };
+    طابق موضع_ميزة_إكس86(الأسماء, &الاسم) مع
+    | اختياري.موجود(الموضع) -> { ضع_بت_إكس86(الميزات, الموضع, مفعلة); }
+    | اختياري.لا_شيء -> { أرجع; };
+    ليكن اللوازم: متجه نص = لوازم_ميزات_إكس86();
+    ليكن المنتظرة: متغير متجه نص = [الاسم];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(المنتظرة) مثل طبيعي)) {
+        ليكن الحالية: نص = انسخ_نص(&المنتظرة[ف]);
+        ف := ف + 1;
+        ليكن التالية: متغير متجه نص = [];
+        إذا (مفعلة) {
+            ليكن القيمة: نص = قيمة_صف_إكس86(&اللوازم, &الحالية);
+            إذا ((الطول(القيمة) مثل طبيعي) > 0) { التالية := قسم_النص(&القيمة, &« »); };
+        } وإلا {
+            لكل الصف في &اللوازم {
+                ليكن القسمان: متجه نص = قسم_النص(الصف, &«=»);
+                لكل اللازمة في قسم_النص(&القسمان[1], &« ») {
+                    إذا (نصان_متساويان(&اللازمة, &الحالية)) { ألحق(التالية, انسخ_نص(&القسمان[0])); };
+                }
+            }
+        };
+        لكل الاسم_التالي في التالية {
+            طابق موضع_ميزة_إكس86(الأسماء, &الاسم_التالي) مع
+            | اختياري.موجود(الموضع) -> {
+                ضع_بت_إكس86(الميزات, الموضع, مفعلة);
+                طابق موضع_ميزة_إكس86(&المنتظرة, &الاسم_التالي) مع
+                | اختياري.موجود(_) -> { }
+                | اختياري.لا_شيء -> { ألحق(المنتظرة, الاسم_التالي); };
+            }
+            | اختياري.لا_شيء -> { };
+        }
+    }
+}
+
+// The words of family الكلمات, its families opened, appended to الناتج.
+عرف افتح_عائلات_إكس86(الكلمات: &نص, الناتج: &متغير متجه نص): فراغ {
+    ليكن العائلات: متجه نص = عائلات_معالجات_إكس86();
+    ليكن المفككة: متجه نص = قسم_النص(الكلمات, &« »);
+    لكل الكلمة في المفككة {
+        ليكن أول: ط8 = الكلمة[0];
+        إذا (أول >= 0x41 && أول <= 0x5A) {
+            ليكن الداخلة: نص = قيمة_صف_إكس86(&العائلات, &الكلمة);
+            افتح_عائلات_إكس86(&الداخلة, الناتج);
+        } وإلا إذا (أول == 0x2D) {
+            ليكن المحذوفة: نص = بقية_نص_إكس86(&الكلمة, 1);
+            ليكن الباقية: متغير متجه نص = [];
+            لكل السابقة في &(*الناتج) {
+                إذا (!نصان_متساويان(السابقة, &المحذوفة)) { ألحق(الباقية, انسخ_نص(السابقة)); };
+            }
+            *الناتج := الباقية;
+        } وإلا {
+            ألحق(*الناتج, الكلمة);
+        };
+    }
+}
+
+عرف بقية_نص_إكس86(النص: &نص, البدء: طبيعي): نص {
+    طابق مقطع_نص(النص, البدء, (الطول(*النص) مثل طبيعي) - البدء) مع
+    | اختياري.موجود(البقية) -> { أرجع البقية; }
+    | اختياري.لا_شيء -> { أرجع «»; };
+}
+
+// The row of processor الاسم, none for an unknown one. A processor without
+// 64-bit mode is unknown to x86-64 (parseArchX86).
+عرف صف_معالج_إكس86(الاسم: &نص, أربعة_وستون: منطقي): اختياري متجه نص {
+    لكل الصف في معالجات_إكس86() {
+        ليكن الأقسام: متجه نص = قسم_النص(&الصف, &«=»);
+        لكل المعالج في قسم_النص(&الأقسام[0], &« ») {
+            إذا (نصان_متساويان(&المعالج, الاسم)) {
+                ليكن الميزات: متغير متجه نص = [];
+                افتح_عائلات_إكس86(&الأقسام[1], &متغير الميزات);
+                طابق موضع_ميزة_إكس86(&الميزات, &«64bit») مع
+                | اختياري.موجود(_) -> { }
+                | اختياري.لا_شيء -> { إذا (أربعة_وستون) { أرجع اختياري.لا_شيء(); }; };
+                أرجع اختياري.موجود(الأقسام);
+            };
+        }
+    }
+    أرجع اختياري.لا_شيء();
+}
+
+عام عرف معالج_إكس86_معروف(الاسم: &نص, أربعة_وستون: منطقي): منطقي {
+    طابق صف_معالج_إكس86(الاسم, أربعة_وستون) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+// Whether `-mالاسم` and `target("الاسم")` name a feature
+// (isValidFeatureName).
+عام عرف ميزة_إكس86_معروفة(الاسم: &نص): منطقي {
+    ليكن المستعارة: متجه نص = [«sse4», «general-regs-only», «prefer-256-bit»];
+    لكل المستعار في المستعارة { إذا (نصان_متساويان(الاسم, &المستعار)) { أرجع صواب; }; }
+    ليكن الداخلية: متجه نص = [«cmov», «avx5124vnniw», «avx5124fmaps», «64bit», «cx8», «vzeroupper»];
+    لكل الداخلي في الداخلية { إذا (نصان_متساويان(الاسم, &الداخلي)) { أرجع خطأ; }; }
+    طابق موضع_ميزة_إكس86(&أسماء_ميزات_إكس86(), الاسم) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+// The feature of the option `-mالاسم`, "" for none (clang/include/clang/Driver/
+// Options.td, m_x86_Features_Group): the parts of APX have no option each,
+// and -m80387 is -mx87.
+عام عرف ميزة_خيار_إكس86(الاسم: &نص): نص {
+    إذا (نصان_متساويان(الاسم, &«80387»)) { أرجع «x87»; };
+    إذا (نصان_متساويان(الاسم, &«vzeroupper»)) { أرجع «vzeroupper»; };
+    ليكن بلا_خيار: متجه نص = [«prefer-256-bit», «egpr», «push2pop2», «ppx», «ndd», «ccmp», «nf», «cf», «zu»];
+    لكل الميزة في بلا_خيار { إذا (نصان_متساويان(الاسم, &الميزة)) { أرجع «»; }; }
+    إذا (ميزة_إكس86_معروفة(الاسم)) { أرجع انسخ_نص(الاسم); };
+    أرجع «»;
+}
+
+// The features of processor المعالج with the changes الطلبات, each with its
+// sign (initFeatureMap).
+عام عرف ميزات_معالج_إكس86(المعالج: &نص, الطلبات: &متجه نص, أربعة_وستون: منطقي): مجموعة_ميزات_إكس86 {
+    ليكن الأسماء: متجه نص = أسماء_ميزات_إكس86();
+    ليكن الميزات: متغير مجموعة_ميزات_إكس86 = { الأولى: 0, الثانية: 0 };
+    إذا (أربعة_وستون) { فعل_ميزة_إكس86(&متغير الميزات, &الأسماء, &«sse2», صواب); };
+    طابق صف_معالج_إكس86(المعالج, أربعة_وستون) مع
+    | اختياري.موجود(الأقسام) -> {
+        ليكن ميزاته: متغير متجه نص = [];
+        افتح_عائلات_إكس86(&الأقسام[1], &متغير ميزاته);
+        لكل الميزة في ميزاته {
+            إذا (!نصان_متساويان(&الميزة, &«64bit»)) { فعل_ميزة_إكس86(&متغير الميزات, &الأسماء, &الميزة, صواب); };
+        }
+    }
+    | اختياري.لا_شيء -> { };
+    ليكن له_512: متغير منطقي = له_ميزة_إكس86(&الميزات, &«avx512f»);
+    ليكن له_10: متغير منطقي = له_ميزة_إكس86(&الميزات, &«avx10.1-256»);
+    ليكن له_10_512: متغير منطقي = له_ميزة_إكس86(&الميزات, &«avx10.1-512»);
+    // 0 not said, 1 `-evex512`, 2 `+evex512`.
+    ليكن إيفكس: متغير طبيعي = 0;
+    ليكن المرتبة: متغير متجه نص = [];
+    ليكن المؤجلة: متغير متجه نص = [];
+    لكل الطلب في الطلبات {
+        إذا (نصان_متساويان(الطلب, &«+general-regs-only»)) {
+            ألحق(المرتبة, «-x87»);
+            ألحق(المرتبة, «-mmx»);
+            ألحق(المرتبة, «-sse»);
+            استمر;
+        };
+        إذا (يبدأ_بـ(الطلب, &«+avx10.»)) {
+            له_10 := صواب;
+            إذا (ينتهي_بـ(الطلب, &«512»)) { له_10_512 := صواب; };
+            ألحق(المؤجلة, انسخ_نص(الطلب));
+            استمر;
+        };
+        إذا (يبدأ_بـ(الطلب, &«-avx10.»)) {
+            إذا (نصان_متساويان(الطلب, &«-avx10.1-256»)) { له_10 := خطأ; له_10_512 := خطأ; };
+            إذا (نصان_متساويان(الطلب, &«-avx10.1-512»)) { له_10_512 := خطأ; };
+            ألحق(المؤجلة, انسخ_نص(الطلب));
+            استمر;
+        };
+        إذا (!له_512 && يبدأ_بـ(الطلب, &«+avx512»)) { له_512 := صواب; }
+        وإلا إذا (له_512 && نصان_متساويان(الطلب, &«-avx512f»)) { له_512 := خطأ; }
+        وإلا إذا (نصان_متساويان(الطلب, &«+evex512»)) { إيفكس := 2; استمر; }
+        وإلا إذا (نصان_متساويان(الطلب, &«-evex512»)) { إيفكس := 1; استمر; };
+        ألحق(المرتبة, انسخ_نص(الطلب));
+    }
+    لكل المؤجل في المؤجلة { ألحق(المرتبة, المؤجل); }
+    إذا (!له_10_512 && له_512) {
+        إذا (إيفكس == 1) { ألحق(المرتبة, «-evex512»); } وإلا { ألحق(المرتبة, «+evex512»); };
+    } وإلا إذا (له_10) {
+        إذا (له_10_512) { ألحق(المرتبة, «+evex512»); } وإلا { ألحق(المرتبة, «-evex512»); };
+    };
+    لكل الطلب في &المرتبة {
+        ليكن اسم_الميزة: نص = بقية_نص_إكس86(الطلب, 1);
+        فعل_ميزة_إكس86(&متغير الميزات, &الأسماء, &اسم_الميزة, (*الطلب)[0] == 0x2B);
+    }
+    // What another feature turns on unless it is turned off by name.
+    ليكن التوابع: متجه نص = [«sse4.2», «popcnt», «sse», «mmx», «avx», «xsave», «sse4.2», «crc32»];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(التوابع) مثل طبيعي)) {
+        ليكن المانع: نص = صل_نصين(&«-», &التوابع[ف + 1]);
+        ليكن ممنوع: متغير منطقي = خطأ;
+        لكل الطلب في &المرتبة { إذا (نصان_متساويان(الطلب, &المانع)) { ممنوع := صواب; }; }
+        إذا (!ممنوع && له_ميزة_إكس86(&الميزات, &التوابع[ف])) {
+            طابق موضع_ميزة_إكس86(&الأسماء, &التوابع[ف + 1]) مع
+            | اختياري.موجود(الموضع) -> { ضع_بت_إكس86(&متغير الميزات, الموضع, صواب); }
+            | اختياري.لا_شيء -> { };
+        };
+        ف := ف + 2;
+    }
+    أرجع الميزات;
+}
+
+// The macros of processor المعالج with الميزات.
+عام عرف ماكروهات_معالج_إكس86(المعالج: &نص, الميزات: &مجموعة_ميزات_إكس86, أربعة_وستون: منطقي): متجه نص {
+    ليكن الناتج: متغير متجه نص = [];
+    طابق صف_معالج_إكس86(المعالج, أربعة_وستون) مع
+    | اختياري.موجود(الأقسام) -> {
+        إذا ((الطول(الأقسام[2]) مثل طبيعي) > 0) {
+            لكل الكلمة في قسم_النص(&الأقسام[2], &« ») {
+                إذا (يبدأ_بـ(&الكلمة, &«__»)) { ألحق(الناتج, الكلمة); استمر; };
+                ليكن بلا_ضبط: منطقي = ينتهي_بـ(&الكلمة, &«-»);
+                ليكن الاسم: نص = استبدل_في_النص(&الكلمة, &«-», &«»);
+                ألحق(الناتج, صل_نصين(&«__», &الاسم));
+                ألحق(الناتج, صل_ثلاثة_نصوص(&«__», &الاسم, &«__»));
+                إذا (!بلا_ضبط) { ألحق(الناتج, صل_ثلاثة_نصوص(&«__tune_», &الاسم, &«__»)); };
+            }
+        };
+    }
+    | اختياري.لا_شيء -> { };
+    ليكن الأسماء: متجه نص = أسماء_ميزات_إكس86();
+    لكل الصف في ماكروهات_الميزات() {
+        ليكن القسمان: متجه نص = قسم_النص(&الصف, &«=»);
+        طابق موضع_ميزة_إكس86(&الأسماء, &القسمان[0]) مع
+        | اختياري.موجود(الموضع) -> {
+            إذا (بت_إكس86(الميزات, الموضع)) {
+                لكل الماكرو في قسم_النص(&القسمان[1], &« ») { ألحق(الناتج, الماكرو); }
+            };
+        }
+        | اختياري.لا_شيء -> { };
+    }
+    إذا (له_ميزة_إكس86(الميزات, &«sahf») || !أربعة_وستون) { ألحق(الناتج, «__LAHF_SAHF__»); };
+    ليكن أبكس: متجه نص = [«egpr», «push2pop2», «ppx», «ndd», «ccmp», «nf», «cf», «zu»];
+    ليكن كلها: متغير منطقي = صواب;
+    لكل الميزة في أبكس { إذا (!له_ميزة_إكس86(الميزات, &الميزة)) { كلها := خطأ; }; }
+    إذا (كلها) { ألحق(الناتج, «__APX_F__»); };
+    أرجع الناتج;
+}
+
+// The text of `target("...")` in its parts.
+عام عرف حلل_سمة_هدف_إكس86(النص: &نص, أربعة_وستون: منطقي): سمة_هدف_إكس86 {
+    ليكن الناتج: متغير سمة_هدف_إكس86 = { المعالج: «», الميزات: [], المجهول: «» };
+    // What checkTargetAttr (clang/lib/Sema/SemaDeclAttr.cpp) reports, in its
+    // order: the first of them is the warning.
+    ليكن المرفوضة: متغير متجه نص = [«», «», «», «», «», «»];
+    ليكن بمعالج: متغير منطقي = خطأ;
+    ليكن بضبط: متغير منطقي = خطأ;
+    إذا (نصان_متساويان(النص, &«default»)) { أرجع الناتج; };
+    لكل الجزء_المكتوب في قسم_النص(النص, &«,») {
+        ليكن الجزء: نص = استبدل_في_النص(&الجزء_المكتوب, &« », &«»);
+        إذا (يبدأ_بـ(&الجزء, &«fpmath=»)) { المرفوضة[0] := «fpmath=»; استمر; };
+        إذا (يبدأ_بـ(&الجزء, &«branch-protection=»)) { المرفوضة[5] := «branch-protection»; استمر; };
+        ليكن للمعالج: منطقي = يبدأ_بـ(&الجزء, &«arch=»);
+        إذا (للمعالج || يبدأ_بـ(&الجزء, &«tune=»)) {
+            ليكن المعالج: نص = بقية_نص_إكس86(&الجزء, 5);
+            ليكن معروف: منطقي = معالج_إكس86_معروف(&المعالج, أربعة_وستون);
+            إذا (للمعالج) {
+                إذا (بمعالج) { المرفوضة[3] := «arch=»; استمر; };
+                بمعالج := صواب;
+                إذا (!معروف) { المرفوضة[1] := انسخ_نص(&المعالج); };
+                الناتج.المعالج := المعالج;
+                استمر;
+            };
+            إذا (بضبط) { المرفوضة[3] := «tune=»; استمر; };
+            بضبط := صواب;
+            إذا (!معروف) { المرفوضة[2] := المعالج; };
+            استمر;
+        };
+        ليكن الإشارة: متغير نص = «+»;
+        ليكن الاسم: متغير نص = انسخ_نص(&الجزء);
+        إذا (يبدأ_بـ(&الجزء, &«no-»)) { الإشارة := «-»; الاسم := بقية_نص_إكس86(&الجزء, 3); };
+        إذا (!ميزة_إكس86_معروفة(&الاسم) && (الطول(المرفوضة[4]) مثل طبيعي) == 0) { المرفوضة[4] := انسخ_نص(&الاسم); };
+        ألحق(الناتج.الميزات, صل_نصين(&الإشارة, &الاسم));
+    }
+    لكل المرفوض في &المرفوضة {
+        إذا ((الطول(*المرفوض) مثل طبيعي) > 0) { الناتج.المجهول := انسخ_نص(المرفوض); أرجع الناتج; };
+    }
+    أرجع الناتج;
+}
+
+// Whether الميزات meets الشرط: `,` is and, `|` is or, `,` binds tighter,
+// with parentheses (Builtins.cpp, evaluateRequiredTargetFeatures).
+عام عرف تلبي_ميزات_إكس86(الميزات: &مجموعة_ميزات_إكس86, الشرط: &نص): منطقي {
+    ليكن البايتات: متجه ط8 = بايتات_من_نص(انسخ_نص(الشرط));
+    إذا ((الطول(البايتات) مثل طبيعي) == 0) { أرجع صواب; };
+    ليكن الأسماء: متجه نص = أسماء_ميزات_إكس86();
+    ليكن الموضع: متغير طبيعي = 0;
+    أرجع بدائل_شرط_إكس86(الميزات, &الأسماء, &البايتات, &متغير الموضع);
+}
+
+عرف بدائل_شرط_إكس86(
+    الميزات: &مجموعة_ميزات_إكس86, الأسماء: &متجه نص, البايتات: &متجه ط8, الموضع: &متغير طبيعي
+): منطقي {
+    ليكن الطول_: طبيعي = الطول(*البايتات) مثل طبيعي;
+    ليكن الناتج: متغير منطقي = خطأ;
+    ليكن المجموعة: متغير منطقي = صواب;
+    طالما (*الموضع < الطول_ && (*البايتات)[*الموضع] != 0x29) {
+        ليكن ب: ط8 = (*البايتات)[*الموضع];
+        إذا (ب == 0x7C) {
+            الناتج := الناتج || المجموعة;
+            المجموعة := صواب;
+            *الموضع := *الموضع + 1;
+        } وإلا إذا (ب == 0x2C) {
+            *الموضع := *الموضع + 1;
+        } وإلا إذا (ب == 0x28) {
+            *الموضع := *الموضع + 1;
+            ليكن الداخل: منطقي = بدائل_شرط_إكس86(الميزات, الأسماء, البايتات, الموضع);
+            *الموضع := *الموضع + 1;
+            المجموعة := المجموعة && الداخل;
+        } وإلا {
+            ليكن الاسم: متغير متجه ط8 = [];
+            طالما (*الموضع < الطول_ && !فاصل_شرط_إكس86((*البايتات)[*الموضع])) {
+                ألحق(الاسم, (*البايتات)[*الموضع]);
+                *الموضع := *الموضع + 1;
+            }
+            ليكن النص: نص = الاسم مثل نص;
+            طابق موضع_ميزة_إكس86(الأسماء, &النص) مع
+            | اختياري.موجود(رقمها) -> { المجموعة := المجموعة && بت_إكس86(الميزات, رقمها); }
+            | اختياري.لا_شيء -> { المجموعة := خطأ; };
+        };
+    }
+    أرجع الناتج || المجموعة;
+}
+
+عرف فاصل_شرط_إكس86(ب: ط8): منطقي { أرجع ب == 0x2C || ب == 0x7C || ب == 0x28 || ب == 0x29; }

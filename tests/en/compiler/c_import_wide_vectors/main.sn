@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_wide_vectors/main.sn
+// C vectors wider than 16 bytes and records aligned above the stack as arguments and results,
+// target attributes, wide and mask registers in `asm`, and the edge values of the processors' headers.
+// Every C function returns 0, or the line that failed.
+import "wide.c";
+
+def main(): int {
+    let shift: mutable i32 = 0;
+    while (shift < 4) {
+        if (aligned_records(shift * 5) != 0) { return 1; };
+        shift := shift + 1;
+    }
+    if (processor_wide_vectors() != 0) { return 2; };
+    if (processor_edges() != 0) { return 3; };
+    return 42;
+}

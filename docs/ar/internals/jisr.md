@@ -49,6 +49,8 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | دوال `__builtin_*` التي هي نص سي: تعريف بالماكروهات المعرفة مسبقا أو دالة من مكتبة سي | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
 | `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | أنواع سي، وتخطيط السجلات (حقول البتات بقواعد System V وMicrosoft، وpacked، وaligned، والمصفوفات المرنة)، والتوافق | `compiler/sultanc_jisr/src/translate/types.sn` |
+| تعليمات مدمجات ترويسات المعالج، وما يحتاجه كل منها من ميزات وثوابت | `compiler/sultanc_jisr/src/preprocessor/x86_builtins.sn` و`x86_vector_builtins.sn` و`x86_builtin_rules.sn` و`arm64_builtins.sn` |
+| ميزات الهدف عند كل دالة سي، والنداءات التي تحتاج أكثر منها | `compiler/sultanc_jisr/src/translate/target_features.sn` |
 | كيف تمرر سي سجلا وتعيده بالقيمة على الهدف، كلمات لسجل سلطاني | `compiler/sultanc_jisr/src/translate/value_passing.sn` |
 | التصريحات والمصرحات (declarators) والامتدادات و`_Static_assert` والتعابير الثابتة الصحيحة | `compiler/sultanc_jisr/src/parser/parser.sn` |
 | أشجار التعابير والعبارات المنمطة لأجسام الدوال والمهيئات | `compiler/sultanc_jisr/src/translate/body.sn` |
@@ -208,11 +210,20 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 **ترويسات المعالج.** `<immintrin.h>` و`<arm_neon.h>` و`<arm_acle.h>` و`<intrin.h>` و`<cpuid.h>` وترويسات المعالجات الأخرى
 هي ملفات Clang نفسها. وتنادي دوالها مدمجات في المترجم، ويعطي `processor_builtins.sn` معنى كل منها بسي على حارات
 متجهاتها: فتعمل الشيفرة على كل واجهة خلفية، وفي المفسر، وعلى معالج ليست فيه التعليمة. ولا يستعمل `asm` إلا لما لا تقوله
-سي: سجلات التحكم والحواجز والعدادات والأعداد العشوائية. وفي x86 المدمجات حتى SSE4.2 مع AES وSHA وBMI، وفي AArch64 مدمجات
-NEON؛ والدالة التي مدمجها غير موجود يبلغ عنها حيث تستعمل. ويسأل `__builtin_cpu_supports` المعالج نفسه؛ أما ماكروهات
-الخيارات (`__AVX2__`) فلا تعرف، إذ لا خيار هنا يفعل تعليمة. ومن الدوال ما تصرح به هذه الترويسات ولا تعرفه، ويعرفه المترجم
+سي: سجلات التحكم والحواجز والعدادات والأعداد العشوائية، وللتعليمات التي بعد SSE4.2، وهي تحتاج معالجا فيه هذه التعليمات.
+ومدمجاتها جداول: يعطي `x86_builtins.sn` و`x86_vector_builtins.sn` تعليمة كل مدمج ومعاملاته، و`x86_builtin_rules.sn` ما
+يحتاجه من ميزات ومدى ثوابته، و`arm64_builtins.sn` مدمجات NEON. وفي x86 مدمجات كل الامتدادات إلا AMX وAVX10.2، وفي AArch64
+مدمجات `<arm_neon.h>` كلها؛ والدالة التي مدمجها غير موجود يبلغ عنها حيث تستعمل. ويسأل `__builtin_cpu_supports` المعالج
+نفسه. ومن الدوال ما تصرح به هذه الترويسات ولا تعرفه، ويعرفه المترجم
 باسمه، ومنه `_mm_pause` و`_mm_getcsr`، ومنه على Windows دوال `_Interlocked` ودوال البتات في `<intrin.h>`؛ وهي في
 `library_builtins.sn`. وإن عرف البرنامج إحداها بنفسه نودي تعريفه.
+
+**ميزات الهدف.** تختار `-march=CPU` و`-mFEATURE` و`-mno-FEATURE` على x86 المعالج الذي تصرف له سي، وتزيد
+`__attribute__((target("avx2")))` عليه لدالة واحدة. وميزات كل معالج وما تستلزمه كل ميزة في `x86_features.sn` من
+`sultanc_target`؛ ومنها الماكروهات المعرفة مسبقا (`__AVX2__`). ونداء مدمج أو دالة `always_inline` تحتاج ميزة ليست عند
+مناديها خطأ `SULTANC-C-TARGET-FEATURE` يسمي الميزة (`target_features.sn`؛ والقواعد قواعد Clang في
+CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيارات إلا سي المستوردة: فشيفرة السلطان تستعمل أساس هدفها.
+ولا أثر لسمة `target` على AArch64.
 
 **`_Atomic` و`volatile`.** كل وصول إلى كائن `_Atomic` عملية ذرية بعرضه، حتى 8 بايتات، بالترتيب التتابعي ما لم يسم النداء
 غيره؛ و`<stdatomic.h>` ترويسة Clang. ويجرى الوصول إلى `volatile` حيث كتب، مرة واحدة، بترتيب البرنامج.
@@ -441,7 +452,7 @@ r := خ_7_عنوان((bn as u64), b);
 - معالجة الاستثناءات البنيوية (`__try` و`__except` و`__finally`)؛ والدوال المتداخلة والمصفوفات متغيرة الطول داخل البنية
   (من GCC وحده، ويرفضهما Clang)؛ و`_Decimal32` وأمثاله؛ و`__builtin_apply` و`__builtin_va_arg_pack`.
 - `scalar_storage_order` بترتيب البايتات الآخر؛ وكائنات `_Atomic` الأكبر من 8 بايتات وسجلات `_Atomic`.
-- في `asm`: المعاملات في سجلات MMX أو سجلات الأقنعة، والقيد `f`، والثابت الذي هو عنوان كائن (`"i"(&x)`)، والبيانات ورموز
+- في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، والثابت الذي هو عنوان كائن (`"i"(&x)`)، والبيانات ورموز
   المكتبات في `asm` خارج الدوال، و`.symver`، والعبارة ذات النص على هدف غير x86-64 وAArch64. وعلى x86-64 كذلك
   تعليمات APX وMPX والقفز أو النداء إلى عدد؛ وعلى AArch64 تعليمات SVE وSME و`ldr x0, =value`؛ وعلى كليهما `.pushsection`
   و`.irp` والماكرو.
@@ -450,6 +461,7 @@ r := خ_7_عنوان((bn as u64), b);
 
 - يعطي `__builtin_return_address` و`__builtin_frame_address` لما فوق الإطار نفسه 0.
 - إعادة تعريف دالة من مكتبة سي (`llabs`) تغير نداءات هذا البرنامج، لا معنى مدمج.
+- يقرب `a * b + c` مرتين: لا تدمج العمليتان في FMA (`-ffp-contract=off`). وتقرب `fma` ودوال FMA في الترويسات مرة واحدة.
 - لقسمة الأعداد العقدية دقة compiler-rt من LLVM لا دقة libgcc.
 - الاسم الضعيف غير المعرف على ELF عنوان فارغ؛ وعلى COFF رمز غير معرف عادي.
 
@@ -480,7 +492,8 @@ r := خ_7_عنوان((bn as u64), b);
 و`c_import_initializers` و`c_import_parameters` (الاتحادات الشفافة): الفقرات المسماة بها أعلاه. `tests/{en,ar}/compiler/c_import_asm`: معاملات عبارات `asm` وما تغيره
 ووسومها وشروطها على x86-64 وAArch64. `tests/{en,ar}/compiler/c_import_sse_control`: سجل التحكم في SSE.
 `c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
-كثيرة تقارن بايتاتها. `c_import_vectors` و`c_import_complex`
+كثيرة تقارن بايتاتها. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
+والسجلات العريضة وسجلات الأقنعة، وقيم حدية لترويسات المعالج. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.
 `c_import_program_start`: البدء عبر مكتبة سي. `c_import_packed`: السجلات المعبأة والزائدة المحاذاة وأنواع
