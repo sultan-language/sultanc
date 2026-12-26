@@ -44,6 +44,7 @@
 استورد sultanc_msir_transform.lowering.c_process_exit;
 استورد sultanc_msir_transform.lowering.c_threads;
 استورد sultanc_msir_transform.lowering.c_main;
+استورد sultanc_msir_transform.lowering.dll_entry;
 استورد sultanc_msir_transform.lowering.library_start;
 استورد sultanc_msir_transform.lowering.exported_objects;
 استورد sultanc_msir_transform.utilities.break_critical_edges;
@@ -782,6 +783,16 @@ import std.fs.read_file;
 عرف مكتبة_إلف_مشتركة_لربط(النوع: نوع_خرج_ربط_مترجم, الهدف: &واصف_هدف): منطقي {
     أرجع مخرج_مستقل_الموضع_لربط(النوع) && (*الهدف).صيغة_الكائن == صيغة_كائن_هدف.إلف()
         && هدف_يسمي_مكتبة_سي(الهدف);
+}
+
+// Whether الطلب makes a DLL, whose entry point the compiler defines
+// (sultanc_msir_transform/src/lowering/dll_entry.sn).
+عرف مكتبة_ويندوز_مشتركة_لطلب(الطلب: &طلب_تجميع_مترجم, الهدف: &واصف_هدف): منطقي {
+    طابق *الطلب مع
+    | طلب_تجميع_مترجم.ربط(_, _, النوع, _, _, _, _) -> {
+        أرجع مخرج_مستقل_الموضع_لربط(النوع) && (*الهدف).صيغة_الكائن == صيغة_كائن_هدف.كوف();
+    }
+    | _ -> { أرجع خطأ; };
 }
 
 // Whether the program الطلب builds is linked with the C library on a target
@@ -1850,6 +1861,9 @@ import std.fs.read_file;
         ابن_بدء_المكتبة_مسير(
             &متغير مسير_وقت_الترجمة, &تصحيح_وقت_الترجمة, &أصول_وقت_الترجمة, &مصادر_وقت_الترجمة
         );
+        إذا (مكتبة_ويندوز_مشتركة_لطلب(&الطلب, &الهدف_المحدد)) {
+            ليكن _معرف: منطقي = عرف_مدخل_مكتبة_ويندوز_مسير(&متغير مسير_وقت_الترجمة, &متغير أنواع_وقت_الترجمة);
+        };
     };
     // Nothing else is linked to an executable or an interpreted program that
     // names their functions (LLVM internalizes them:

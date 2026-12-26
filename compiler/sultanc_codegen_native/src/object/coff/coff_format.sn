@@ -48,8 +48,8 @@
 // Then, the numbers counted without those:
 //  10 .debug$S CodeView symbols and lines (x86-64; codeview.sn)
 //  11 .debug$T CodeView types (x86-64)
-// When it has thread-local globals and holds the process entry, it has the
-// image's TLS directory as
+// When it has thread-local globals and holds the process entry, or is a
+// DLL's, it has the image's TLS directory as
 // a C runtime's TLS support defines it: `_tls_start` opening .tls and
 // `_tls_end` in .tls$ZZZ, which a PE linker sorts around every .tls$
 // contribution, with `_tls_index` and `_tls_used` (IMAGE_TLS_DIRECTORY64)
@@ -574,7 +574,7 @@
 }
 
 // .drectve of a library that has names for others, which are then all it
-// exports: ` /EXPORT:NAME` for each, ` -export:NAME` for the GNU environment,
+// exports, but the hidden ones: ` /EXPORT:NAME` for each, ` -export:NAME` for the GNU environment,
 // with `,DATA` (`,data`) for an object (llvmorg-20.1.2, llvm/lib/IR/Mangler.cpp:213, emitLinkerFlagsForGlobalCOFF).
 عرف ألحق_صادرات_كوف(
     الأقسام: &متغير متجه قسم_ملف_كوف, المرفقات: &مرفقات_كائن_مشفرة, الهدف: &واصف_هدف, الرموز_الخارجية: &متجه متجه ط8
@@ -587,7 +587,8 @@
     ليكن بايتات_البيانات: متجه ط8 = بايتات_من_نص(للبيانات);
     ليكن المحتوى: متغير متجه ط8 = [];
     لكل الرمز في &(*المرفقات).التجميع.الرموز {
-        إذا (!(*الرمز).معرف || !(*الرمز).نسخة || ((*الرمز).النوع != 2 && (*الرمز).النوع != 1) || (*الرمز).الارتباط == 0) { استمر; };
+        إذا (!(*الرمز).معرف || !(*الرمز).نسخة || ((*الرمز).النوع != 2 && (*الرمز).النوع != 1) || (*الرمز).الارتباط == 0
+            || (*الرمز).الرؤية != 0) { استمر; };
         ليكن الاسم: &متجه ط8 = &(*الرموز_الخارجية)[(*الرمز).الخارجي];
         ليكن مقتبس: متغير منطقي = خطأ;
         لكل ب في &*الاسم {
@@ -1434,7 +1435,7 @@
     | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> { }
     | _ -> { أرجع نتيجة_كوف.خطأ(خطأ_كوف.معمارية_غير_مدعومة((*الهدف).المعرف)); };
     ليكن له_محليات: منطقي = فيه_محليات_خيط_كوف(&(*الشفرة).المرفقات);
-    ليكن له_دليل: متغير منطقي = خطأ;
+    ليكن له_دليل: متغير منطقي = له_محليات && (*الشفرة).المرفقات.لمكتبة_مشتركة;
     طابق دخول_العملية مع
     | اختياري.لا_شيء -> { }
     | اختياري.موجود(_) -> { له_دليل := له_محليات; };
@@ -2241,7 +2242,7 @@
     | هوية_معمارية.ذراع_أربعة_وستون -> { }
     | _ -> { أرجع نتيجة_كوف.خطأ(خطأ_كوف.معمارية_غير_مدعومة((*الهدف).المعرف)); };
     ليكن له_محليات: منطقي = فيه_محليات_خيط_كوف(&(*الشفرة).المرفقات);
-    ليكن له_دليل: متغير منطقي = خطأ;
+    ليكن له_دليل: متغير منطقي = له_محليات && (*الشفرة).المرفقات.لمكتبة_مشتركة;
     طابق (*الشفرة).دخول_عملية_لينكس مع
     | اختياري.لا_شيء -> { }
     | اختياري.موجود(_) -> { له_دليل := له_محليات; };
