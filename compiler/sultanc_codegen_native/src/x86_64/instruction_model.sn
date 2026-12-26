@@ -190,6 +190,24 @@
     و_بتي,
 }
 
+// The number of a packed instruction's encoding: its mandatory prefix, its
+// opcode after 0F, and the opcode extension of ModRM.reg (0 for none).
+عام عرف رمز_حزمة_إكس(البادئة: طبيعي, الرمز_الثنائي: طبيعي, الامتداد: طبيعي): طبيعي {
+    أرجع الامتداد * 65536 + البادئة * 256 + الرمز_الثنائي;
+}
+
+// Whether OP a, b is OP b, a: additions, products, minima and maxima of
+// integers, bitwise operations and equality (sse.md, the "%" of
+// *<insn><mode>3 and *sse2_eq<mode>3, GCC 15.1).
+عام عرف تبديلية_حزمة_إكس(الرمز: طبيعي): منطقي {
+    ليكن التبديلية: متجه طبيعي = [
+        0x58, 0x59, 0x54, 0x56, 0x57, 0x66DB, 0x66EB, 0x66EF, 0x66FC, 0x66FD, 0x66FE, 0x66D4,
+        0x66D5, 0x66F4, 0x6674, 0x6675, 0x6676, 0x66DA, 0x66EA, 0x66DE, 0x66EE, 0x6658, 0x6659
+    ];
+    لكل ر في &التبديلية { إذا (*ر == الرمز) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
 // The operations with one SSE instruction, dest OP= right, and those of
 // them whose operands commute (i386.md:23426 *fop_<mode>_comm, :23524
 // *fop_<mode>_1).
@@ -432,6 +450,23 @@
     // the product and c negated or not (GCC 13.3 sse.md:5350, 5443, 5546,
     // 5649 *fma_f[n]m{add,sub}_<mode>).
     ضرب_جمع_مدمج_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, منطقي, منطقي),
+    // Instructions on a whole XMM register, by the number رمز_حزمة_إكس makes
+    // of an encoding: (encoding, destination, a, b, immediate), the
+    // destination first set to a, then OP destination, b[, immediate].
+    حزمة_إكس بنوع (طبيعي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, اختياري طبيعي),
+    // (encoding, destination, source, immediate): a shuffle of one source,
+    // or a shift of the destination, first set to the source.
+    حزمة_فورية_إكس بنوع (طبيعي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // All its bits zero, or one.
+    حزمة_ثابتة_إكس بنوع (معرف_سجل_افتراضي, منطقي),
+    // (vector, scalar, bits): the scalar in the lowest lane; the other lanes
+    // carry nothing.
+    حزمة_من_سلم_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // (scalar, vector, lane, bits)
+    حارة_حزمة_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
+    // (destination, vector, scalar, lane, bits): the vector with one lane
+    // the scalar.
+    إدخال_حارة_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
     // The high 64 bits of a 64-bit value times a constant pattern, signed or
     // not: (destination, value, constant, signed), MUL or IMUL r/m64 (GCC
     // 15.1 i386.md:11123 <s>mul<mode>3_highpart).
