@@ -8,6 +8,7 @@
 استورد sultanc_span.source_map.source_map;
 استورد sultanc_span.source_map.provenance;
 استورد sultanc_codegen_llvm.back.target;
+استورد sultanc_codegen_llvm.lowering.functions;
 استورد sultanc_codegen_llvm.lowering.module;
 استورد sultanc_codegen_llvm.lowering.lowering;
 استورد sultanc_codegen_llvm.back.optimization;
@@ -59,7 +60,8 @@
     // True for an executable whose process start SultanC emits (driver بدء_عملية_ذاتي_لربط).
     بدء_عملية_ذاتي: منطقي,
     // Target assembly text instead of an object (--emit=asm).
-    فرض_التجميع: منطقي
+    فرض_التجميع: منطقي,
+    مكتبة_مشتركة: منطقي
 ): نتيجة_مزود_إل_إل_في_إم {
     ليكن الحالة: متغير حالة_مزود_إل_إل_في_إم;
     طابق هيئ_حالة_مزود_إل_إل_في_إم(
@@ -123,6 +125,7 @@
         أرجع نتيجة_مزود_إل_إل_في_إم.خطأ(الخطأ);
     }
     | اختياري.لا_شيء -> { };
+    إذا (مكتبة_مشتركة) { اخف_الداخلية_إل_إل_في_إم(&الحالة, المسير, الهدف); };
     اختم_حالة_تصحيح_إل_إل_في_إم(&متغير حالة_التصحيح);
     علّم_جداول_فك_المكدس_إل_إل_في_إم(&الحالة, الهدف, محسن);
     علم_الدوال_بلا_فك_مكدس_إل_إل_في_إم(&الحالة);

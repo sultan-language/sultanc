@@ -17,6 +17,7 @@
 استورد sultanc_middle.msir.attributes;
 استورد sultanc_middle.msir.metadata;
 استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.weak_symbol;
 استورد sultanc_middle.msir.instruction_builder;
 استورد sultanc_middle.msir.assembly_writer_metadata;
 استورد sultanc_runtime.policies.wide_integer;
@@ -2415,6 +2416,13 @@
     };
     إذا (اسم_يساوي(الاسم, «msir.global_sections»)) { (*البرنامج).أقسام_العوام := أقسام_عقدة(&العقدة); أرجع; };
     إذا (اسم_يساوي(الاسم, «msir.function_sections»)) { (*البرنامج).أقسام_الدوال := أقسام_عقدة(&العقدة); أرجع; };
+    إذا (اسم_يساوي(الاسم, «msir.function_names»)) {
+        ليكن القائمة: متجه عقدة_وصفية_مسير = عناصر_عقدة(&العقدة);
+        لكل العنصر في &القائمة {
+            ضع_اسم_ربط_مسير(&متغير (*البرنامج).أسماء_ربط_الدوال, عدد_عقدة(&عنصر_عقدة(العنصر, 0)), نص_عقدة(&عنصر_عقدة(العنصر, 1)));
+        }
+        أرجع;
+    };
     إذا (اسم_يساوي(الاسم, «msir.function_attributes»)) {
         ليكن الأعداد: متجه طبيعي = أعداد_عقدة(&العقدة);
         ليكن ف: متغير طبيعي = 0;

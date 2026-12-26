@@ -245,6 +245,8 @@
         «إنهيار», «نداء_معالج_الانهيار», «معالج_انهيار_المكتبة», «فشل_فحص_تشغيل», «ثبت_تقرير_فيض_المكدس», «معالج_فيض_المكدس»,
         // The entry of a program C code can call back (sultanc_msir_transform/src/lowering/c_threads.sn).
         «هيئ_المخصص_لنداءات_سي»,
+        // The start of an object or a shared library (sultanc_msir_transform/src/lowering/library_start.sn).
+        «احفظ_وسائط_بدء_المكتبة», «هيئ_المخصص_لمكتبة»,
         // `sultanc test` calls these from the entry it writes (sultanc_test_harness/src/harness.sn).
         «اختبار_مطلوب_تشغيله», «أنه_نتيجة_اختبار», «اختبار_بلا_ناتج»,
         // A generator runs through one of these (شغل_مولدا_في_واجهة).

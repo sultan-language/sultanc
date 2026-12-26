@@ -46,7 +46,7 @@
 
 // The function الاسم of the std module الوحدة, or of the C file الوحدة of
 // wasi-libc, when the program has it.
-عرف دالة_مكتبة_باسم_مسير(
+عام عرف دالة_مكتبة_باسم_مسير(
     البرنامج: &برنامج_مسير,
     التصحيح: &بيانات_تصحيح_مسير,
     الأصول: &سجل_أصول_مصدر,
@@ -150,34 +150,43 @@
     ليكن _الإرجاع: نتيجة_بناء_منهي_مسير = اختم_بإرجاع_مسير(البرنامج, &البناء, الدالة, الكتلة, المرجعة);
 }
 
+// Whether C code can call the program on a thread of its own. C reaches
+// SultanC code only through a function defined `@@c_abi`, by its symbol or
+// its address, and may do so on any thread the C library started. std's own
+// such functions, the stack-overflow handler (which allocates nothing) and
+// the start of a thread of the C library (std.thread turned the lock on), do
+// not count, nor do the C entries of compiled C code.
+عام عرف ينادى_من_سي_مسير(
+    البرنامج: &برنامج_مسير, التصحيح: &بيانات_تصحيح_مسير, الأصول: &سجل_أصول_مصدر, المصادر: &خريطة_مصادر
+): منطقي {
+    ليكن بدء_الخيط: اختياري معرف_دالة_مسير = دالة_مكتبة_باسم_مسير(
+        البرنامج, التصحيح, الأصول, المصادر, &«std/sys/thread/unix/c_library.sn», &«مدخل_خيط_سي»
+    );
+    ليكن بدء_المكتبة: اختياري معرف_دالة_مسير = دالة_مكتبة_باسم_مسير(
+        البرنامج, التصحيح, الأصول, المصادر, &«std/sys/pal/unix/process_startup.sn», &«احفظ_وسائط_بدء_المكتبة»
+    );
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)) {
+        إذا ((*البرنامج).دوال_اتفاقية_سي[ف] && !دالة_اختيارية_هي(بدء_الخيط, ف) && !دالة_اختيارية_هي(بدء_المكتبة, ف)
+            && !دالة_اختيارية_هي((*البرنامج).دالة_معالج_فيض_المكدس, ف)) {
+            ليكن من_سي: منطقي = ف < (الطول((*البرنامج).دوال_اتفاقية_المنصة) مثل طبيعي)
+                && (*البرنامج).دوال_اتفاقية_المنصة[ف];
+            إذا (!من_سي) { أرجع صواب; };
+        };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
 // The allocator of an executable whose code C can call: its entry calls
-// std's هيئ_المخصص_لنداءات_سي, which turns the allocator's lock on. C
-// reaches SultanC code only through a function defined `@@c_abi`, by its
-// symbol or its address, and may do so on any thread the C library started.
-// std's own such functions, the stack-overflow handler (which allocates
-// nothing) and the start of a thread of the C library (std.thread turned the
-// lock on), do not count, nor do the C entries of compiled C code.
+// std's هيئ_المخصص_لنداءات_سي, which turns the allocator's lock on.
 عام عرف هيئ_المخصص_لنداءات_سي_مسير(
     البرنامج: &متغير برنامج_مسير,
     التصحيح: &بيانات_تصحيح_مسير,
     الأصول: &سجل_أصول_مصدر,
     المصادر: &خريطة_مصادر
 ): فراغ {
-    ليكن بدء_الخيط: اختياري معرف_دالة_مسير = دالة_مكتبة_باسم_مسير(
-        البرنامج, التصحيح, الأصول, المصادر, &«std/sys/thread/unix/c_library.sn», &«مدخل_خيط_سي»
-    );
-    ليكن تنادى: متغير منطقي = خطأ;
-    ليكن ف: متغير طبيعي = 0;
-    طالما (!تنادى && ف < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)) {
-        إذا ((*البرنامج).دوال_اتفاقية_سي[ف] && !دالة_اختيارية_هي(بدء_الخيط, ف)
-            && !دالة_اختيارية_هي((*البرنامج).دالة_معالج_فيض_المكدس, ف)) {
-            ليكن من_سي: منطقي = ف < (الطول((*البرنامج).دوال_اتفاقية_المنصة) مثل طبيعي)
-                && (*البرنامج).دوال_اتفاقية_المنصة[ف];
-            تنادى := !من_سي;
-        };
-        ف := ف + 1;
-    }
-    إذا (!تنادى) { أرجع; };
+    إذا (!ينادى_من_سي_مسير(البرنامج, التصحيح, الأصول, المصادر)) { أرجع; };
     طابق دالة_مكتبة_باسم_مسير(
         البرنامج, التصحيح, الأصول, المصادر, &«std/alloc/alloc.sn», &«هيئ_المخصص_لنداءات_سي»
     ) مع
@@ -185,12 +194,13 @@
     | اختياري.موجود(التهيئة) -> { ليكن _الدخول: اختياري طبيعي = أضف_نداء_للدخول_مسير(البرنامج, التهيئة); };
 }
 
-// Makes the entry fill the data of every C file the program still uses, by
-// the file's initializer ج_هيئ (sultanc_jisr/src/translate/lower.sn): the
-// objects whose values are addresses are ready before the program starts (C17
-// 5.1.2p1, 6.2.4p3), so no two threads fill them at their first use. The
-// file's functions still ask for it, for an object or a shared library, which
-// has no entry. After the dead functions went, so a file nothing uses stays out.
+// Makes the entry, or the start of an object or a shared library, fill the
+// data of every C file the program still uses, by the file's initializer
+// ج_هيئ (sultanc_jisr/src/translate/lower.sn): the objects whose values are
+// addresses are ready before the program starts (C17 5.1.2p1, 6.2.4p3), so no
+// two threads fill them at their first use. The file's functions still ask
+// for it, for a constructor of another object that runs before this one's.
+// After the dead functions went, so a file nothing uses stays out.
 عام عرف هيئ_ملفات_سي_عند_الدخول_مسير(
     البرنامج: &متغير برنامج_مسير,
     التصحيح: &بيانات_تصحيح_مسير,
@@ -220,7 +230,7 @@
         | اختياري.لا_شيء -> { };
         ف := ف + 1;
     }
-    لكل المهيئ في &المهيئات { ليكن _الدخول: اختياري طبيعي = أضف_نداء_للدخول_مسير(البرنامج, *المهيئ); }
+    لكل المهيئ في &المهيئات { أضف_نداء_للبداية_مسير(البرنامج, *المهيئ); }
 }
 
 عرف اسم_ملف_سي(الاسم: &نص): منطقي {

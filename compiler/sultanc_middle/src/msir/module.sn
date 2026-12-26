@@ -148,6 +148,11 @@
     // (section_attribute.sn).
     أقسام_العوام: متجه قسم_مسير,
     أقسام_الدوال: متجه قسم_مسير,
+    // The link names of the functions other files call by name, by FunctionID,
+    // empty for the others: `@@export_name` and the C entry of a compiled C
+    // function. A `~` before one makes the definition weak
+    // (weak_symbol.sn). Only outputs that another link reads keep them.
+    أسماء_ربط_الدوال: متجه متجه ط8,
     // std's runtime-check report (std/process/runtime_check.sn,
     // فشل_فحص_تشغيل), when it is loaded: every failing integer operation and
     // bounds check calls it with its kind and source place
@@ -392,6 +397,7 @@
         العوام_الباقية: انسخ_منطقيات_دوال_مسير(&(*القيمة).العوام_الباقية),
         أقسام_العوام: (*القيمة).أقسام_العوام.استنسخ(),
         أقسام_الدوال: (*القيمة).أقسام_الدوال.استنسخ(),
+        أسماء_ربط_الدوال: (*القيمة).أسماء_ربط_الدوال.استنسخ(),
         دالة_فشل_فحص_التشغيل: (*القيمة).دالة_فشل_فحص_التشغيل,
         دالة_تثبيت_تقرير_فيض_المكدس: (*القيمة).دالة_تثبيت_تقرير_فيض_المكدس,
         دالة_معالج_فيض_المكدس: (*القيمة).دالة_معالج_فيض_المكدس,

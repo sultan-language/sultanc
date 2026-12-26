@@ -1,5 +1,8 @@
 // Weak references to external symbols.
 //
+// A definition with the link name `~SYMBOL` is a weak one: another file's
+// strong definition of SYMBOL is taken before it.
+//
 // The link name `~SYMBOL` of an external function or object names SYMBOL
 // weakly: when no input of the link defines it, the reference stays
 // undefined and its address is 0 (ELF gABI, "Symbol Binding": "undefined
@@ -28,6 +31,13 @@
 عام عرف رمز_ربط_حرفي(الاسم: &متجه ط8): منطقي {
     ليكن ف: طبيعي = بداية_رمز_الربط(الاسم);
     أرجع (الطول(*الاسم) مثل طبيعي) > ف + 1 && (*الاسم)[ف] == 1;
+}
+
+// Puts the link name الاسم at الموضع in a list by FunctionID
+// (برنامج_مسير.أسماء_ربط_الدوال).
+عام عرف ضع_اسم_ربط_مسير(الأسماء: &متغير متجه متجه ط8, الموضع: طبيعي, الاسم: متجه ط8): فراغ {
+    طالما ((الطول(*الأسماء) مثل طبيعي) <= الموضع) { ألحق(*الأسماء, []); }
+    (*الأسماء)[الموضع] := الاسم;
 }
 
 // The symbol of the link name الاسم.
