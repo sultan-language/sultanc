@@ -22,6 +22,7 @@
 استورد sultanc_error_codes.reason;
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.translate.types;
+استورد sultanc_jisr.translate.value_passing;
 استورد sultanc_jisr.preprocessor.preprocessor;
 استورد sultanc_jisr.parser.parser;
 استورد sultanc_jisr.translate.body;
@@ -864,6 +865,22 @@
         // An instruction of every target (lower.sn).
         ليكن الجذر: متجه طبيعي = [قيمة_ت_جسر(م, ش, (*الحجج)[0])];
         أرجع مدمج_بحجج_جسر(ش, 64, النوع, النوع, &الجذر, الرمز);
+    };
+    إذا (ويب_أسمبلي_جسر(م) && (النوع == ن_عائم_جسر() || النوع == ن_مزدوج_جسر())) {
+        // One instruction each (LLVM 20.1.2 WebAssemblyInstrFloat.td:53-81:
+        // ceil, floor, trunc, nearest for FNEARBYINT, FRINT and FROUNDEVEN,
+        // min and max for FMINIMUM and FMAXIMUM).
+        ليكن الأسماء: متجه نص = [« ceil », « floor », « trunc », « rint nearbyint roundeven », « minimum », « maximum »];
+        ليكن المطلوب: نص = صل_ثلاثة_نصوص(&« », الاسم, &« »);
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < 6) {
+            إذا (يحتوي_نصا(&الأسماء[ف], &المطلوب)) {
+                ليكن القيم: متغير متجه طبيعي = [];
+                لكل الحجة في الحجج { ألحق(القيم, قيمة_ت_جسر(م, ش, *الحجة)); }
+                أرجع مدمج_بحجج_جسر(ش, (65 + ف) مثل ط64, النوع, النوع, &القيم, الرمز);
+            };
+            ف := ف + 1;
+        }
     };
     ليكن اللاحقة: متغير نص = «»;
     إذا (النوع == ن_عائم_جسر()) { اللاحقة := «f»; };

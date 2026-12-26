@@ -21,6 +21,14 @@ _Static_assert((char)-1 > 0 && (wchar_t)-1 > 0, "char and wchar_t are unsigned o
 #elif defined(_WIN64) && defined(_MSC_VER)
 #  define PLATFORM 5
 _Static_assert(sizeof(long) == 4 && sizeof(wchar_t) == 2 && sizeof(size_t) == 8, "Windows is LLP64 with a 16-bit wchar_t");
+#elif defined(_WIN64) && defined(__MINGW32__)
+#  define PLATFORM 7
+_Static_assert(sizeof(long) == 4 && sizeof(wchar_t) == 2 && sizeof(size_t) == 8, "Windows is LLP64 with a 16-bit wchar_t");
+#  if defined(__x86_64__)
+_Static_assert(sizeof(long double) == 16 && __LDBL_MANT_DIG__ == 64, "long double is the x87 one with MinGW on x86-64");
+#  else
+_Static_assert(sizeof(long double) == 8, "long double is double with MinGW on AArch64");
+#  endif
 #elif defined(__i386__)
 #  define PLATFORM 6
 _Static_assert(sizeof(long) == 4 && sizeof(void *) == 4, "i386 is ILP32");

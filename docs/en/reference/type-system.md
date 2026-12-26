@@ -427,6 +427,7 @@ data layout (`compiler/sultanc_middle/src/msir/data_layout.sn`), and compile-tim
 | `packed(N)` on a struct | each field aligned to at most `N`; the struct's alignment is at most `N` |
 | `align(N)` | the type's alignment is at least `N`, and its size a multiple of it |
 | `complex` on a struct | the layout does not change; an external function takes and returns the struct as C's complex number, its real part then its imaginary part |
+| `long_double` on a struct of two `u64` | the layout does not change; an external function takes and returns the struct as C's `long double`, on the targets where that is wider than `double` and the code generator passes it (64-bit RISC-V, LoongArch, MIPS, SPARC, PowerPC and System z, and i386); on another target the call is rejected |
 
 ```sultan
 @@repr(C)

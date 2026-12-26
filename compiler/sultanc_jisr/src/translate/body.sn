@@ -988,8 +988,11 @@
                 ليكن _ت: منطقي = توقع_جسر(م, ك.ك_rparen, «)»);
                 وجد := صواب;
                 إذا (عند_جسر(م, ك.ك_lbrace)) {
+                    // Its postfix pieces belong to the operand (Clang
+                    // ParseExpr.cpp:2541-2549).
                     ليكن المركب: طبيعي = حلل_حرفيا_مركبا_جسر(م, ش, النوع_ن, محفوظ);
-                    النوع_ن := (*ش).التعابير[المركب].النوع;
+                    ليكن المعامل_ح: طبيعي = حلل_لواحق_ب_جسر(م, ش, المركب);
+                    النوع_ن := (*ش).التعابير[المعامل_ح].النوع;
                 };
             } وإلا {
                 (*م).الموضع := محفوظ;
@@ -1107,6 +1110,20 @@
             (*ش).فيها_قفز := صواب;
             أرجع ت_جديد_جسر(ش, 1, مؤشر_إلى_جسر(&متغير (*م).ج, ن_فراغ_جسر()), 0, 0, 0, (اللافتة + 1) مثل ط64, الرمز);
         };
+    };
+    إذا (عند_جسر(م, ك.ك_lparen)) {
+        // A compound literal is a postfix expression, with or without a cast
+        // before it (Clang ParseExpr.cpp:1121-1124).
+        تقدم_جسر(م);
+        إذا (بداية_نوع_جسر(م)) {
+            ليكن النوع_ن: طبيعي = حلل_اسم_نوع_جسر(م);
+            ليكن _ت: منطقي = توقع_جسر(م, ك.ك_rparen, «)»);
+            إذا (عند_جسر(م, ك.ك_lbrace)) {
+                ليكن المركب: طبيعي = حلل_حرفيا_مركبا_جسر(م, ش, النوع_ن, الرمز);
+                أرجع حلل_لواحق_ب_جسر(م, ش, المركب);
+            };
+        };
+        (*م).الموضع := الرمز;
     };
     أرجع حلل_لواحق_ب_جسر(م, ش, حلل_أوليا_ب_جسر(م, ش));
 }
@@ -1547,9 +1564,11 @@
 }
 
 // The value of the global register variable الكيان, read where it is named.
-// Its register is one the compiler keeps for its use, the stack or the frame
-// pointer, as Clang asks (llvmorg-22.1.8, clang/lib/Basic/Targets/X86.h:817,
-// AArch64.cpp:233), and code cannot assign it.
+// Its register is one the compiler keeps for its use: the stack or the frame
+// pointer, or X18 where the system has it (llvmorg-22.1.8,
+// clang/lib/Basic/Targets/X86.h:817, AArch64.cpp:233;
+// llvm/lib/TargetParser/AArch64TargetParser.cpp, isX18ReservedByDefault).
+// Code cannot assign it.
 عرف سجل_عام_جسر(م: &متغير محلل_جسر, ش: &متغير شجرة_جسر, الكيان: &كيان_سي_جسر, التسمية: طبيعي, الموقع: &رمز_جسر, الرمز: طبيعي): طبيعي {
     ليكن المعمارية: ط8 = معمارية_نداء_جسر(م);
     ليكن السجل: نص = سجل_مسمى_جسر(المعمارية, &اسم_م_جسر(م, التسمية));
@@ -1557,6 +1576,9 @@
     إذا (نصان_متساويان(&السجل, &«rsp»)) { القراءة := «movq %%rsp, %0»; };
     إذا (نصان_متساويان(&السجل, &«rbp»)) { القراءة := «movq %%rbp, %0»; };
     إذا (نصان_متساويان(&السجل, &«sp»)) { القراءة := «mov %0, sp»; };
+    إذا (نصان_متساويان(&السجل, &«x18») && ((*م).النموذج.ويندوز || (*م).النموذج.داروين || (*م).النموذج.أندرويد)) {
+        القراءة := «mov %0, x18»;
+    };
     إذا ((الطول(القراءة) مثل طبيعي) == 0 || (*ش).خارج_الدوال) {
         شخص_م_رمز_جسر(م, سبب_تشخيص.سبب_سي_سجل_تجميع(), الموقع, اسم_م_جسر(م, التسمية));
         أرجع ثابت_ب_جسر(ش, بلا_ثابت_جسر(م, (*الكيان).النوع), 0, الرمز);
@@ -1715,7 +1737,7 @@
     ليكن القوائم: متجه نص = [
         « __builtin_add_overflow », « __builtin_sub_overflow », « __builtin_mul_overflow », « __atomic_load_n », « __atomic_store_n »,
         « __atomic_exchange_n __sync_lock_test_and_set », « __atomic_compare_exchange_n », « __sync_val_compare_and_swap »,
-        « __sync_bool_compare_and_swap », « __atomic_thread_fence __atomic_signal_fence __sync_synchronize », « __builtin_alloca __builtin_alloca_with_align alloca », « __builtin_clz __builtin_clzl __builtin_clzll »,
+        « __sync_bool_compare_and_swap », « __atomic_thread_fence __atomic_signal_fence __sync_synchronize », « __builtin_alloca __builtin_alloca_with_align alloca », « __jisr_memory_grow », « __builtin_clz __builtin_clzl __builtin_clzll »,
         « __builtin_ctz __builtin_ctzl __builtin_ctzll », « __builtin_popcount __builtin_popcountl __builtin_popcountll »,
         « __builtin_bswap16 __builtin_bswap32 __builtin_bswap64 »,
         « __builtin_expect __builtin_expect_with_probability __builtin_assume_aligned __builtin_extract_return_addr __builtin_frob_return_addr », « __builtin_prefetch », « __builtin_assume »,
@@ -1730,7 +1752,7 @@
         « __builtin_frame_address », « __builtin_return_address », « __builtin_isunordered », « __builtin_islessgreater », « __builtin_iseqsig »,
         « __builtin_add_overflow_p », « __builtin_sub_overflow_p », « __builtin_mul_overflow_p »
     ];
-    ليكن الأرقام: متجه ط64 = [1, 2, 3, 10, 11, 12, 13, 14, 15, 40, 50, 60, 61, 62, 63, 100, 101, 102, 103, 104, 105, 106, 107, 110, 111, 112, 120, 121, 122, 123, 130, 140, 141, 142, 143, 144, 145, 146, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164];
+    ليكن الأرقام: متجه ط64 = [1, 2, 3, 10, 11, 12, 13, 14, 15, 40, 50, 71, 60, 61, 62, 63, 100, 101, 102, 103, 104, 105, 106, 107, 110, 111, 112, 120, 121, 122, 123, 130, 140, 141, 142, 143, 144, 145, 146, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164];
     ليكن المطلوب: نص = صل_ثلاثة_نصوص(&« », الاسم, &« »);
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(القوائم) مثل طبيعي)) {
@@ -1838,6 +1860,10 @@
         ليكن ص: ط8 = (*ش).التعابير[أصول[0]].الصنف;
         ليكن ثابت: منطقي = ص == 1 || ص == 2 || ص == 3 || (عددي_ن_جسر(م, (*ش).التعابير[الحجج[0]].النوع) && ثابت_شجرة_جسر(م, ش, الحجج[0]).ثابت);
         أرجع ثابت_ب_جسر(ش, ن_صحيح_جسر(), اختر_ب64_جسر(ثابت, 1, 0), الرمز);
+    };
+    إذا (العملية == 71) {
+        ليكن الصفحات: متجه طبيعي = [حول_ت_جسر(م, ش, الحجج[0], الحجم_ن)];
+        أرجع مدمج_بحجج_جسر(ش, 71, الحجم_ن, الحجم_ن, &الصفحات, الرمز);
     };
     إذا (العملية == 104) { أرجع ت_جديد_جسر(ش, 29, ن_فراغ_جسر(), 0, 0, 0, 1, الرمز); };
     إذا (العملية == 107) {

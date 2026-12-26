@@ -158,23 +158,6 @@
     | _ -> { أرجع اختياري.لا_شيء(); };
 }
 
-// bionic libc/arch-common/bionic/crtbegin.c: __libc_init(raw_args, onexit,
-// main, structors), whose loader runs the constructors: a structors_array_t
-// of six empty words.
-عرف نص_بدء_بيونيك(الهوية: هوية_معمارية): اختياري نص {
-    طابق الهوية مع
-    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> {
-        أرجع اختياري.موجود(«.text;.globl _start;.type _start,@function;_start:;xorl %ebp,%ebp;movq %rsp,%rdi;andq $-16,%rsp;xorl %esi,%esi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;pushq %rsi;movq %rsp,%rcx;leaq main(%rip),%rdx;callq __libc_init@PLT;ud2;.size _start,.-_start»);
-    }
-    | هوية_معمارية.ذراع_أربعة_وستون -> {
-        أرجع اختياري.موجود(«.text;.globl _start;.type _start,%function;_start:;mov x29,#0;mov x30,#0;mov x0,sp;and x9,x0,#0xfffffffffffffff0;mov sp,x9;stp xzr,xzr,[sp,#-48]!;stp xzr,xzr,[sp,#16];stp xzr,xzr,[sp,#32];mov x1,#0;adrp x2,main;add x2,x2,:lo12:main;mov x3,sp;bl __libc_init;brk #0;.size _start,.-_start»);
-    }
-    | هوية_معمارية.ذراع_سبعة -> {
-        أرجع اختياري.موجود(«.text;.arm;.p2align 2;.globl _start;.type _start,%function;_start:;mov fp,#0;mov lr,#0;mov r0,sp;bic r3,sp,#15;sub sp,r3,#32;mov r1,#0;str r1,[sp];str r1,[sp,#4];str r1,[sp,#8];str r1,[sp,#12];str r1,[sp,#16];str r1,[sp,#20];movw r2,#:lower16:main;movt r2,#:upper16:main;mov r3,sp;bl __libc_init;udf #0;.size _start,.-_start»);
-    }
-    | _ -> { أرجع اختياري.لا_شيء(); };
-}
-
 عام عرف أضف_بدء_عملية_بمكتبة_سي_إل_إل_في_إم(
     الحالة: &حالة_مزود_إل_إل_في_إم, الهدف: &واصف_هدف, البدء: بدء_مكتبة_سي, محليات_الخيط: منطقي
 ): اختياري فشل_مزود_إل_إل_في_إم {
@@ -192,7 +175,9 @@
         ألحق_نص_بدء(&متغير النص, &«.section .note.tag,"a",%note;.p2align 2;.long 8;.long 4;.long 1;.asciz "FreeBSD";.long 1402000;.long 8;.long 4;.long 2;.asciz "FreeBSD";.long 0;.data;.p2align 3;.globl environ;.type environ,%object;environ:;.quad 0;.size environ,8;.globl __progname;.type __progname,%object;__progname:;.quad .Lsultanc_no_name;.size __progname,8;.section .rodata.str1.1,"aMS",%progbits,1;.Lsultanc_no_name:;.asciz "";»);
         الدخول := نص_بدء_فري_بي_إس_دي(الهوية);
     }
-    | بدء_مكتبة_سي.بيونيك -> { الدخول := نص_بدء_بيونيك(الهوية); };
+    // The kit's crtbegin object defines `_start` and calls main (bionic
+    // libc/arch-common/bionic/crtbegin.c).
+    | بدء_مكتبة_سي.بيونيك -> { الدخول := اختياري.موجود(«»); };
     طابق الدخول مع
     | اختياري.لا_شيء -> { أرجع اختياري.موجود(فشل_مزود_إل_إل_في_إم.واجهة_ثنائية_غير_متاحة()); }
     | اختياري.موجود(نصه) -> { ألحق_نص_بدء(&متغير النص, &نصه); };
@@ -201,6 +186,7 @@
         ألحق_نص_بدء(&متغير النص, &«;.globl __aeabi_read_tp;.type __aeabi_read_tp,%function;.p2align 2;__aeabi_read_tp:;mrc p15,0,r0,c13,c0,3;bx lr;.size __aeabi_read_tp,.-__aeabi_read_tp»);
     };
     ليكن الطول_الفعلي: طبيعي = الطول(النص) مثل طبيعي;
+    إذا (الطول_الفعلي == 0) { أرجع اختياري.لا_شيء(); };
     LLVMAppendModuleInlineAsm((*الحالة).الوحدة, &النص[0], الطول_الفعلي);
     أرجع اختياري.لا_شيء();
 }

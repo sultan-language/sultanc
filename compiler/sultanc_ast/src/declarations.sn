@@ -40,6 +40,8 @@
 // field (0: none). Several `@@repr` add up: the largest alignment and the
 // smallest packing win. عقدي: `complex` (`عقدي`), the calling convention of
 // a C `_Complex` value on the record of its real and imaginary parts.
+// عائم_طويل: `long_double` (`عائم_طويل`), that of a C `long double` wider
+// than `double` on the record of its two words.
 // النطاق: the last `@@repr` written.
 @@اشتق(نسخ، استنساخ)
 عام بنية تمثيل_تصريح {
@@ -51,13 +53,14 @@
     وسم_بإشارة: منطقي,
     المحاذاة: طبيعي,
     التعبئة: طبيعي,
-    عقدي: منطقي
+    عقدي: منطقي,
+    عائم_طويل: منطقي
 }
 
 عام عرف تمثيل_تصريح_فارغ(): تمثيل_تصريح {
     ليكن الناتج: تمثيل_تصريح = {
         مكتوب: خطأ, النطاق: نطاق_فارغ(), سي: خطأ, شفاف: خطأ, بتات_الوسم: 0, وسم_بإشارة: خطأ, المحاذاة: 0, التعبئة: 0,
-        عقدي: خطأ
+        عقدي: خطأ, عائم_طويل: خطأ
     };
     أرجع الناتج;
 }

@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu,riscv64-linux-gnu,loongarch64-linux-gnu,mips64el-linux-gnuabi64,powerpc64le-linux-gnu,s390x-linux-gnu,sparcv9-linux-gnu
+// خروج: 42
+// نظير: tests/en/target/c_long_double_records.sn
+// دوال سي في ملفين تأخذ `long double` والبنى التي فيها منه بالقيمة وتعيدها،
+// كما تمررها أعراف سي في كل معالج
+// (compiler/sultanc_jisr/src/translate/value_passing.sn).
+استورد «c_long_double_records_1.c»;
+استورد «c_long_double_records_2.c»;
+
+عرف الرئيسية(): عدد {
+    ليكن الحالة: ص32 = long_double_records();
+    إذا (الحالة != 0) { أرجع الحالة مثل عدد; };
+    أرجع 42;
+}

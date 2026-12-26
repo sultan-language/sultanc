@@ -8,7 +8,7 @@
 // وثوابته وأحجام بناه للهدف. وعلى مضيف بلا ترويسات سي للهدف تحل ترويسات المضيف
 // محل ترويسات النظام وحدها؛ ويبقى target.h يرى ماكروهات الهدف. وينجح أيضا
 // `check --target T` لـx86_64-darwin وaarch64-linux-gnu وx86_64-windows-msvc
-// وaarch64-windows-msvc وi686-linux-gnu.
+// وaarch64-windows-msvc وx86_64-windows-gnu وaarch64-windows-gnu وi686-linux-gnu.
 استورد "target.h";
 
 @@تكوين(كل(نظام_تشغيل_الهدف = «macos», معمارية_الهدف = «aarch64»))

@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu,riscv64-linux-gnu,loongarch64-linux-gnu,mips64el-linux-gnuabi64,powerpc64le-linux-gnu,s390x-linux-gnu,sparcv9-linux-gnu
+// خروج: 42
+// نظير: tests/ar/target/c_long_double_records.sn
+// C functions of two files take and return `long double` and structures that
+// hold it by value, as each processor's C convention passes them
+// (compiler/sultanc_jisr/src/translate/value_passing.sn).
+import "c_long_double_records_1.c";
+import "c_long_double_records_2.c";
+
+def main(): int {
+    let status: i32 = long_double_records();
+    if (status != 0) { return status as int; };
+    return 42;
+}

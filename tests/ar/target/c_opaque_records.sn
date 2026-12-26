@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu,x86_64-windows-gnu,wasm32-wasi
+// خروج: 42
+// نظير: tests/en/target/c_opaque_records.sn
+// ملف سي يسمي بنية يعرفها ملف آخر ويمرر مؤشرا إليها في نداء يتركه المحسن
+// كما هو.
+استورد "c_opaque_records_1.c";
+استورد "c_opaque_records_2.c";
+
+عرف الرئيسية(): عدد {
+    أرجع box_total() مثل عدد;
+}

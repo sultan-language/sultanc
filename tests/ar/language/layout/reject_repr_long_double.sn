@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/en/language/layout/reject_repr_long_double.sn
+// لا يجتمع `عائم_طويل` و`عقدي`.
+@@تمثيل(عائم_طويل، عقدي)
+بنية زوج { أ: ط64، ب: ط64 }
+
+عرف الرئيسية(): عدد { أرجع 0; }

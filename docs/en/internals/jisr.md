@@ -44,7 +44,7 @@ backends and the interpreter) sees no C.
 | The C libraries' headers for every system, and the parts of a C library a link needs, as their projects publish them | `library/libc/` |
 | The directories the headers of a target are in, and the C library's own macros | `compiler/sultanc_jisr/src/units/system_headers.sn` |
 | The Windows SDK and Visual Studio's tools installed on a Windows host | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
-| The parts of glibc that are in each program (`atexit`, `stat`), compiled from its sources | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
+| The parts of a C library that are in each program (glibc's `atexit` and `stat`, what MinGW-w64 adds to the DLLs of Windows, all of WASI's C library), compiled from its sources | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
 | The builtins of Clang's processor headers (`__builtin_ia32_*`, `__builtin_neon_*`) as C over the lanes of their vectors | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
 | The functions the processor headers only declare (`_mm_pause`, `_InterlockedExchange`, ...), by their names | `compiler/sultanc_jisr/src/preprocessor/library_builtins.sn` |
 | The `__builtin_*` functions that are C text: a definition over the predefined macros, or a C library function | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
@@ -91,9 +91,10 @@ The search order is the importer's directory, the folders the library's `jisr.h`
 3. For the host's own target, the directories its other libraries keep their headers in.
 
 So C is imported for any of these targets on any host, with nothing installed: Linux with glibc on every processor SultanC
-has a target for, FreeBSD, macOS and WASI. `$SULTANC_C_SYSROOT` names a root whose directories take the place of 2 and 3.
+has a target for, FreeBSD, macOS, WASI and Windows with the GNU environment (`-windows-gnu`, the headers of MinGW-w64).
+`$SULTANC_C_SYSROOT` names a root whose directories take the place of 2 and 3.
 Two systems do not let others give their C library: Android's headers come from its kit (name it with
-`$SULTANC_C_SYSROOT`), and those of the Windows targets from an installed Visual Studio. Without them, and on a target
+`$SULTANC_C_SYSROOT`), and those of the `-windows-msvc` targets from an installed Visual Studio. Without them, and on a target
 with no system, only the compiler's headers are available (`SULTANC-C-NO-SYSTEM-HEADERS`).
 
 The macros a file finds defined are Clang's for the target (`predefined_macros.sn`). With the headers of
@@ -207,7 +208,7 @@ the type of any member; in a definition the body sees the union, filled from the
 
 **`long double`.** x87's 80-bit format and binary128 have no SultanC scalar. A value is two words, and each operation is
 a helper of the module that computes on 128-bit significands and rounds to nearest, ties to even, as the hardware does.
-Where `long double` is `double` (Apple arm64, Windows) it is `f64`.
+Where `long double` is `double` (Apple arm64, Windows but for `x86_64-windows-gnu`, whose format is x87's) it is `f64`.
 
 **Builtins.** `builtins.sn` declares the ones that are ordinary C (`__builtin_memcpy`, `__builtin_fabs`) before the
 file's first line; `body.sn` types the generic ones (`__builtin_add_overflow`, `__atomic_*`, `__sync_*`,
@@ -283,11 +284,39 @@ destructors run when the program ends, in the reverse order (`program_start.sn`)
 constructors, and once.
 
 A program linked with the C library starts through it, as a C program does: its first instruction calls
-`__libc_start_main` (glibc), `__libc_start1` (FreeBSD) or `__libc_init` (Android) with SultanC's `main`, so the library is
+`__libc_start_main` (glibc) or `__libc_start1` (FreeBSD) with SultanC's `main`, so the library is
 set up before any code of the program runs (`compiler/sultanc_codegen_native/src/x86_64/c_library_entry.sn`, the same file
 for ARM64, and `compiler/sultanc_codegen_llvm/src/back/c_library_entry.sn`). A program without it starts by itself. Every way out of it (the return of the entry function, `std.process.exit`, the end of a panic) then calls the C
 library's `exit`, so the functions registered with `atexit` run and the streams are written out
 (`compiler/sultanc_msir_transform/src/lowering/c_process_exit.sn`).
+
+**Android.** The start is the kit's own object, as for every program of that system: the link takes `crtbegin_dynamic.o`
+before the program and `crtend_android.o` after the libraries, or `crtbegin_static.o` when every library found is an
+archive (`كائنات_بدء_لربط`, `library_search.sn`), and SultanC gives `main` alone. They are looked for in the `-L`
+directories and then in `$SULTANC_C_SYSROOT/usr/lib/TRIPLE/29` and `usr/lib/TRIPLE`; one that is missing is an error that
+names it. A program with a shared library is position-independent, since the system's loader refuses any other: it runs
+the constructors and destructors, from the arrays that `crtbegin_dynamic.o` starts and `crtend_android.o` ends. A static one has a fixed
+address. A program without C has none of this and starts by itself, at a fixed address.
+
+### The parts of the C library in the program
+
+Some functions of a C library are not in the library a program links but in the program. Jisr compiles them from the C
+library's own sources, in `library/libc/`, when the program uses them (`c_library_parts.sn`): `symbols` beside the sources
+says which file defines which name, and each file added may ask for others in turn. The folder's `jisr.h` holds the
+macros and include folders the library is built with.
+
+- **glibc**: the few functions of `libc_nonshared.a`.
+- **MinGW-w64** (`-windows-gnu`): what it adds to the DLLs, such as its `printf` for the 80-bit `long double`, the
+  mathematics of that type and the POSIX threads. A program that uses the C library also has its start, `crtexe.c`, which
+  runs before every constructor and makes `argc` and `argv` (`jisr_start.c`), and a `main` when the program has only a
+  `WinMain` (`jisr_winmain.c`). The functions of a DLL come from its
+  definition file (`lib-common/*.def`), which the linker turns into an import library (`import_library.sn`).
+- **WASI** (`wasm32-wasi`): the whole C library, since the system has no library to link. `-l wasi-emulated-signal` and
+  the like give the parts that emulate what WASI lacks.
+
+On all three the program ends through the C library's `exit`, which runs what `atexit` registered. std keeps its own heap
+beside `malloc`'s. In WebAssembly, where both grow one linear memory, each uses only the pages its own `memory.grow` gave it
+(`library/std/src/sys/alloc/heap.sn`).
 
 Objects whose values are addresses (a table of strings or of functions) are filled when the program starts, before any
 constructor and any thread, for each `.c` file it still uses (`هيئ_ملفات_سي_عند_الدخول_مسير`,
@@ -343,7 +372,10 @@ raw-pointer parameters and result, or records and tuples of those, which are C s
 The functions that keep a marker are listed below. A pointer to one of them is the address of its marker:
 
 - a variadic definition, whose variadic arguments are 8-byte slots, not C's variadic convention;
-- any function on WebAssembly and 32-bit targets, where no machine address can be called.
+- any function on a target that has no address of code in its data memory (AVR, BPF, the graphics processors).
+
+On WebAssembly the address of a function is its index in the module's function table, as every C compiler there has it, and
+a call through a pointer names the type of the function: one to a function of another type, or a null one, traps.
 
 The same holds for SultanC code: `@@c_abi def compare(a: *i32, b: *i32): i32 { ... }` and
 `c_function_address(compare)`. Such a function is no function value: a closure call passes an environment in the
@@ -504,8 +536,9 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - Structured exception handling (`__try`, `__except`, `__finally`); nested functions and arrays of variable length inside
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
-- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, a constant that is the address of an object
-  (`"i"(&x)`), data and symbols of a library in `asm` outside functions, `.symver`, and a statement with text on a target
+- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, a constant that is the
+  address of an object (`"i"(&x)`), in `asm` outside functions sections of their own and symbols of a library (data its
+  code reads is read), `.symver`, and a statement with text on a target
   other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on AArch64
   the SVE and SME instructions and `ldr x0, =value`; on both `.pushsection`, `.irp` and macros.
 
@@ -526,11 +559,16 @@ Different from a C compiler:
 
 Of the targets:
 
-- On WebAssembly: calls through a C function pointer at a machine address (none are callable there; such a call traps, and
-  taking a library function's address is reported).
-- A structure holding a `long double` by value on the processors other than x86-64 and AArch64.
+- On WebAssembly: a variadic function defined in an object another compiler made, a vector or a `_BitInt` of more than 128
+  bits by value in a call of such an object, and the attribute `export_name`.
+- An object SultanC writes does not have a compiled C function under its C name, on any target: C code another compiler
+  made gets its address from SultanC, as a callback.
+- On the `-windows-gnu` targets: a program whose entry is `wmain`, and the callbacks of `__declspec(thread)`
+  data with a destructor.
+- A structure holding a `long double` by value on 32-bit x86, and `_Complex long double` by value there and on MIPS and
+  SPARC.
 - On Windows for AArch64, a variadic argument that would be split between registers and the stack.
-- Thread-local objects of a C library.
+- Thread-local objects of a C library that is linked and not compiled into the program.
 - Under `sultanc run`, a `@@c_abi` function that takes or returns a record has no address the interpreter can give C.
 - The Windows unwinder does not restore the saved XMM registers on an exception that passes through a callback; a normal
   return does.
@@ -557,6 +595,8 @@ attributes, over-aligned records by value, wide and mask registers, and edge val
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.
+`tests/{en,ar}/target/c_library_calls`: functions of the C library from C, on systems whose library comes with SultanC
+too. `tests/{en,ar}/target/c_long_double_records`: `long double`, alone and in records, by value on each processor.
 `c_import_program_start`: the start through the C library. `c_import_packed`: packed and over-aligned records and
 `aligned(1)` types. `c_import_overloads`: `overloadable` functions and constant `_Generic`.
 `tests/{en,ar}/compiler/c_import_settings`: the macros and include folder of a `jisr.h`, and that they stay in its folder.

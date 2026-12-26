@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu,x86_64-windows-gnu,aarch64-windows-gnu,wasm32-wasi
+// خروج: 42
+// نظير: tests/ar/target/c_library_calls.sn
+// C code uses the C library of each target that SultanC ships or links:
+// glibc, the C runtime of Windows with MinGW-w64, and WASI's.
+import "c_library_calls.c";
+
+def main(): int {
+    let status: mutable i32 = check_text();
+    if (status == 0) { status := check_numbers(); };
+    if (status == 0) { status := check_file(); };
+    if (status != 0) { return status as int; };
+    // The heap of std works beside the C code's.
+    let words: mutable vector string = [];
+    append(words, "heap");
+    if (length(words) != 1) { return 20; };
+    return 42;
+}

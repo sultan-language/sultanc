@@ -331,7 +331,7 @@
         ألحق_بايتات_نص(الناتج, "\n");
     };
     // The records and enums written with `@@repr(...)`, by symbol: C,
-    // transparent, the tag's bits, alignment, packing and complex, seven each
+    // transparent, the tag's bits, alignment, packing, complex and long_double, eight each
     // (the layout reads them from the registry, which the reader rebuilds).
     إذا ((الطول((*الأنواع).تمثيلات_الأنواع) مثل طبيعي) > 0) {
         ليكن التمثيلات: متغير متجه طبيعي = [];
@@ -345,6 +345,7 @@
             ألحق(التمثيلات, التمثيل.المحاذاة);
             ألحق(التمثيلات, التمثيل.التعبئة);
             إذا (التمثيل.عقدي) { ألحق(التمثيلات, 1); } وإلا { ألحق(التمثيلات, 0); };
+            إذا (التمثيل.عائم_طويل) { ألحق(التمثيلات, 1); } وإلا { ألحق(التمثيلات, 0); };
             ت := ت + 1;
         }
         ألحق_سطرا_وصفيا(الناتج, «repr», اختياري.لا_شيء());

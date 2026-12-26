@@ -153,6 +153,18 @@
     أرجع الهدف;
 }
 
+// Windows with the GNU environment: MinGW-w64's headers and start files over
+// the universal C runtime, and its C ABI (x87 long double on x86-64). The
+// machine path is that of the MSVC environment.
+عرف هدف_ويندوز_جنو(المعرف: طبيعي, الأساس: واصف_هدف, التهجئة: نص, الثلاثي: نص): واصف_هدف {
+    ليكن الهدف: متغير واصف_هدف = الأساس;
+    الهدف.المعرف := معرف_هدف_من(المعرف);
+    الهدف.التهجئة := التهجئة;
+    الهدف.الثلاثي_المقنن := الثلاثي;
+    الهدف.المنصة.البيئة := هوية_بيئة.جنو();
+    أرجع الهدف;
+}
+
 // Android runs the Linux kernel ABI without a C library, and FreeBSD
 // executables enter their kernel directly too: both are static ELF images
 // like Linux ones, so the native machine path is the Linux ELF composition
@@ -223,6 +235,8 @@
     ألحق(الأهداف, هدف_ذراع_إم(35, «thumbv7m-none-eabi», «thumbv7m-none-eabi», صنف_ذراع_إم.في_سبعة_إم(), هوية_بيئة.إي_إيه_بي_آي()));
     ألحق(الأهداف, هدف_ذراع_إم(36, «thumbv7em-none-eabi», «thumbv7em-none-eabi», صنف_ذراع_إم.في_سبعة_إي_إم(), هوية_بيئة.إي_إيه_بي_آي()));
     ألحق(الأهداف, هدف_ذراع_إم(37, «thumbv7em-none-eabihf», «thumbv7em-none-eabihf», صنف_ذراع_إم.في_سبعة_إي_إم(), هوية_بيئة.إي_إيه_بي_آي_إتش_إف()));
+    ألحق(الأهداف, هدف_ويندوز_جنو(38, هدف_إكس_ستة_وثمانون_أربعة_وستون_ويندوز(), «x86_64-windows-gnu», «x86_64-unknown-windows-gnu»));
+    ألحق(الأهداف, هدف_ويندوز_جنو(39, هدف_ذراع_أربعة_وستون_ويندوز(), «aarch64-windows-gnu», «aarch64-unknown-windows-gnu»));
     أرجع الأهداف;
 }
 

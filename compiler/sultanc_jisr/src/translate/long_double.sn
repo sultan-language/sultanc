@@ -155,10 +155,12 @@ def ج_عط_إلى_ع64(v: ج_عط_جزء): f64 {
 }
 
 // The helpers of representation التمثيل and its الصيغة; الكلمة is the target's
-// address word, كبير whether its words are stored high first.
-عام عرف اكتب_مساعدات_عائم_طويل(المخرج: &متغير متجه ط8, التمثيل: &نص, الكلمة: &نص, الصيغة: ط8, كبير: منطقي): فراغ {
+// address word, كبير whether its words are stored high first, بالقيمة whether
+// a function of C code compiled elsewhere has it by value.
+عام عرف اكتب_مساعدات_عائم_طويل(المخرج: &متغير متجه ط8, التمثيل: &نص, الكلمة: &نص, الصيغة: ط8, كبير: منطقي, بالقيمة: منطقي): فراغ {
     ليكن النص: متغير متجه ط8 = [];
     ليكن الناتج: &متغير متجه ط8 = &متغير النص;
+    إذا (بالقيمة) { ألحق_بايتات_نص(الناتج, «@@repr(long_double) »); };
     // The words in memory order, as C code elsewhere takes the value; the
     // high double of a pair comes first everywhere.
     ليكن حقول: متغير نص = «lo: u64, hi: u64»;
@@ -217,6 +219,8 @@ def ج_عائم_طويل_ضم(v: ج_عط_جزء): ج_عائم_طويل {
     return ج_عائم_طويل_بتات(r.m as u64, (((r.m >> 64) as u64) & 281474976710655) | ((r.e as u64) << 48) | ج_عط_إشارة(r.neg, 9223372036854775808));
 }
 def ج_عائم_طويل_سالب(a: ج_عائم_طويل): ج_عائم_طويل { return ج_عائم_طويل_بتات(a.lo, a.hi ^ 9223372036854775808); }
+def ج_عائم_طويل_من_عدد128(v: u128): ج_عائم_طويل { return ج_عائم_طويل_بتات(v as u64, (v >> 64) as u64); }
+def ج_عائم_طويل_إلى_عدد128(a: ج_عائم_طويل): u128 { return ((a.hi as u128) << 64) | (a.lo as u128); }
 »);
         };
         ليكن أول: متغير نص = «lo»;

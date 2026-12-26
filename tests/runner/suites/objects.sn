@@ -1205,19 +1205,22 @@ import std.string.number;
     ليكن اللغات: متجه نص = [«en», «ar»];
     ليكن الأهداف: متجه نص = [
         «x86_64-linux», «x86_64-android», «x86_64-freebsd», «aarch64-linux-gnu», «aarch64-android», «aarch64-freebsd»,
-        «x86_64-darwin», «arm64-darwin», «x86_64-windows-msvc», «aarch64-windows-msvc», «wasm32-wasi»
+        «x86_64-darwin», «arm64-darwin», «x86_64-windows-msvc», «aarch64-windows-msvc», «x86_64-windows-gnu»,
+        «aarch64-windows-gnu», «wasm32-wasi»
     ];
     ليكن الدوال: متجه نص = [
         «, @function», «, @function», «, @function», «, %function», «, %function», «, %function»,
-        «.build_version macos, 10, 15», «.build_version macos, 11, 0», «.seh_proc», «.seh_proc», «.functype»
+        «.build_version macos, 10, 15», «.build_version macos, 11, 0», «.seh_proc», «.seh_proc», «.seh_proc»,
+        «.seh_proc», «.functype»
     ];
     ليكن الإطارات: متجه نص = [
         «.cfi_startproc», «.cfi_startproc», «.cfi_startproc», «.cfi_startproc», «.cfi_startproc», «.cfi_startproc»,
-        «.cfi_startproc», «.cfi_startproc», «.seh_endprologue», «.seh_endprologue», «end_function»
+        «.cfi_startproc», «.cfi_startproc», «.seh_endprologue», «.seh_endprologue», «.seh_endprologue»,
+        «.seh_endprologue», «end_function»
     ];
     ليكن الجداول: متجه نص = [
         «.init_array», «.init_array», «.init_array», «.init_array», «.init_array», «.init_array»,
-        «.mod_init_func», «__mod_init_func», «.CRT$XCU», «.CRT$XCU», «.init_array»
+        «.mod_init_func», «__mod_init_func», «.CRT$XCU», «.CRT$XCU», «.CRT$XCU», «.CRT$XCU», «.init_array»
     ];
     ليكن م: متغير طبيعي = 0;
     طالما (م < 2) {
@@ -1302,6 +1305,71 @@ import std.string.number;
     }
 }
 
+// A C program of the windows-gnu targets whose entry is WinMain links: the C
+// library gives it the `main` that calls it.
+عرف تحقق_مدخل_النوافذ(الملخص: &متغير ملخص_اختبارات): فراغ {
+    ليكن مترجم: نص = مسار_المترجم();
+    ليكن الأهداف: متجه نص = [«x86_64-windows-gnu», «aarch64-windows-gnu»];
+    لكل الهدف في &الأهداف {
+        ليكن أجزاء_الاسم: متجه نص = [«برنامج سي مدخله WinMain على », انسخ_نص_اختبار(الهدف)];
+        ليكن الاسم: نص = اجمع_نصوص(&أجزاء_الاسم);
+        ليكن الوسائط: متجه نص = [
+            «--backend=native», «--target», انسخ_نص_اختبار(الهدف), «tests/runner/fixtures/win_main/program.c»,
+            «-o», «build/tests-sultanc/win_main.exe»
+        ];
+        ليكن النتيجة: نتيجة_أمر = نفذ_أمرا(&مترجم, &الوسائط, &الاسم);
+        إذا (النتيجة.الحالة == 0) { سجل_نجاح(الملخص, &الاسم); }
+        وإلا {
+            ليكن سبب: نص = انسخ_نص_اختبار(&النتيجة.الخطأ);
+            سجل_فشل(الملخص, &الاسم, &سبب);
+        };
+    }
+}
+
+// A C program of an Android target starts through its kit's own objects
+// (crtbegin_static.o, crtend_android.o; docs/en/internals/jisr.md, "The
+// start and the end of the program"), and one that is missing is named.
+عرف تحقق_بدء_أندرويد(الملخص: &متغير ملخص_اختبارات): فراغ {
+    ليكن مترجم: نص = مسار_المترجم();
+    ليكن الخلفيات: متجه نص = [«native», «llvm»];
+    لكل الخلفية في &الخلفيات {
+        ليكن أجزاء_الاسم: متجه نص = [«برنامج سي لأندرويد يبدأ بكائنات الحزمة (», انسخ_نص_اختبار(الخلفية), «)»];
+        ليكن الاسم: نص = اجمع_نصوص(&أجزاء_الاسم);
+        ليكن أجزاء_الخلفية: متجه نص = [«--backend=», انسخ_نص_اختبار(الخلفية)];
+        ليكن خيار_الخلفية: نص = اجمع_نصوص(&أجزاء_الخلفية);
+        ليكن الناتج: نص = «build/tests-sultanc/android_start»;
+        ليكن الوسائط: متجه نص = [
+            انسخ_نص_اختبار(&خيار_الخلفية), «--target», «x86_64-android», «tests/runner/fixtures/android_kit/program.c»,
+            «-L», «tests/runner/fixtures/android_kit/library», «-L», «tests/runner/fixtures/android_kit/start»,
+            «-o», انسخ_نص_اختبار(&الناتج)
+        ];
+        ليكن النتيجة: نتيجة_أمر = نفذ_أمرا(&مترجم, &الوسائط, &الاسم);
+        إذا (النتيجة.الحالة != 0) {
+            ليكن سبب: نص = انسخ_نص_اختبار(&النتيجة.الخطأ);
+            سجل_فشل(الملخص, &الاسم, &سبب);
+        } وإلا إذا (!تحقق_تنفيذ_42_لينكس(&الناتج, &الاسم)) {
+            ليكن سبب: نص = «البرنامج لم يخرج بالحالة 42»;
+            سجل_فشل(الملخص, &الاسم, &سبب);
+        } وإلا { سجل_نجاح(الملخص, &الاسم); };
+        ليكن أجزاء_اسم_النقص: متجه نص = [«كائن بدء ناقص من حزمة أندرويد (», انسخ_نص_اختبار(الخلفية), «)»];
+        ليكن اسم_النقص: نص = اجمع_نصوص(&أجزاء_اسم_النقص);
+        ليكن وسائط_النقص: متجه نص = [
+            خيار_الخلفية, «--target», «x86_64-android», «tests/runner/fixtures/android_kit/program.c»,
+            «-L», «tests/runner/fixtures/android_kit/library», «-o», الناتج
+        ];
+        ليكن نتيجة_النقص: نتيجة_أمر = نفذ_أمرا(&مترجم, &وسائط_النقص, &اسم_النقص);
+        ليكن الخرج: متجه ط8 = بايتات_من_نص(نتيجة_النقص.الخطأ);
+        ليكن الكود: نص = «SULTANC-IO-INPUT-NOT-FOUND»;
+        ليكن الملف: نص = «crtbegin_static.o»;
+        إذا (نتيجة_النقص.الحالة != 0 && بايتات_تحتوي(&الخرج, &الكود) && بايتات_تحتوي(&الخرج, &الملف)) {
+            سجل_نجاح(الملخص, &اسم_النقص);
+        } وإلا {
+            ليكن سبب: نص = «الخطأ لا يسمي الملف الناقص»;
+            سجل_فشل(الملخص, &اسم_النقص, &سبب);
+        };
+    }
+}
+
 عام عرف اختبر_الكائنات(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن مصدر_خارجي: نص = «tests/en/object/source/external_call.sn»;
     ليكن بسيط: نص = «tests/en/object/source/simple.sn»;
@@ -1328,5 +1396,7 @@ import std.string.number;
     تحقق_الفحوص_المثبتة(الملخص);
     تحقق_بيانات_وحدة_مكتبة(الملخص);
     تحقق_نص_التجميع(الملخص);
+    تحقق_مدخل_النوافذ(الملخص);
+    تحقق_بدء_أندرويد(الملخص);
     تحقق_سجلات_كف_الطويلة(الملخص);
 }

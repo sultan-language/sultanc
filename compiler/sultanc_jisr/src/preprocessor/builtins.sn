@@ -386,12 +386,53 @@ static __inline__ int __builtin_cpu_supports(const char *n) {
     أرجع «»;
 }
 
+// WebAssembly's: a mathematical builtin that is one instruction, which the C
+// library's function of the same name is written with (LLVM 20.1.2
+// WebAssemblyInstrFloat.td:53-81), the processor's own min and max (Clang
+// 20.1.2 CGBuiltin.cpp:22412-22433) and the size of the memory (:22309-22323;
+// growing it by nothing answers its size).
+عرف تعبير_ويب_جسر(الاسم: &نص): نص {
+    ليكن العمليات: متجه نص = [«sqrt», «ceil», «floor», «trunc», «rint», «nearbyint», «roundeven»];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(العمليات) مثل طبيعي)) {
+        ليكن المزدوج: نص = صل_نصين(&«__builtin_», &العمليات[ف]);
+        إذا (نصان_متساويان(الاسم, &المزدوج)) { أرجع صل_ثلاثة_نصوص(&«__builtin_elementwise_», &العمليات[ف], &«((double)(_1))»); };
+        إذا (نصان_متساويان(الاسم, &صل_نصين(&المزدوج, &«f»))) { أرجع صل_ثلاثة_نصوص(&«__builtin_elementwise_», &العمليات[ف], &«((float)(_1))»); };
+        ف := ف + 1;
+    }
+    ليكن الأزواج: متجه نص = [
+        «__builtin_wasm_min_f32», «__builtin_elementwise_minimum((float)(_1), (float)(_2))»,
+        «__builtin_wasm_min_f64», «__builtin_elementwise_minimum((double)(_1), (double)(_2))»,
+        «__builtin_wasm_max_f32», «__builtin_elementwise_maximum((float)(_1), (float)(_2))»,
+        «__builtin_wasm_max_f64», «__builtin_elementwise_maximum((double)(_1), (double)(_2))»,
+        «__builtin_wasm_memory_size», «((void)(_1), __jisr_memory_grow(0))»,
+        «__builtin_wasm_memory_grow», «((void)(_1), __jisr_memory_grow(_2))»
+    ];
+    ف := 0;
+    طالما (ف < (الطول(الأزواج) مثل طبيعي)) {
+        إذا (نصان_متساويان(الاسم, &الأزواج[ف])) { أرجع انسخ_نص(&الأزواج[ف + 1]); };
+        ف := ف + 2;
+    }
+    أرجع «»;
+}
+
 // The builtins of every processor that are an expression over their arguments
 // _1, _2, ... (Clang Language Extensions); "" for another name. المعمارية is
-// معمارية_نداء_جسر's number.
+// معمارية_نداء_جسر's number, 3 for WebAssembly.
 عام عرف تعبير_عام_جسر(الاسم: &نص, المعمارية: طبيعي): نص {
     إذا (نصان_متساويان(الاسم, &«__builtin_bit_cast»)) {
         أرجع «({ union { __typeof__(_2) __jisr_f; __typeof__(_1) __jisr_t; } __jisr_u = { (_2) }; __jisr_u.__jisr_t; })»;
+    };
+    // FLT_ROUNDS: the rounding mode of the floating environment
+    // (llvmorg-20.1.2, X86ISelLowering.cpp LowerGET_ROUNDING,
+    // AArch64ISelLowering.cpp LowerGET_ROUNDING).
+    إذا (نصان_متساويان(الاسم, &«__builtin_flt_rounds»)) {
+        إذا (المعمارية == 1) { أرجع «({ unsigned short __jisr_w; __asm__ __volatile__("fnstcw %0" : "=m"(__jisr_w)); (0x2d >> ((__jisr_w & 0xc00) >> 9)) & 3; })»; };
+        إذا (المعمارية == 2) { أرجع «({ unsigned long long __jisr_w; __asm__ __volatile__("mrs %0, fpcr" : "=r"(__jisr_w)); (int)(((unsigned)__jisr_w + (1u << 22)) >> 22 & 3); })»; };
+    };
+    إذا (المعمارية == 3) {
+        ليكن المعنى: نص = تعبير_ويب_جسر(الاسم);
+        إذا ((الطول(المعنى) مثل طبيعي) > 0) { أرجع المعنى; };
     };
     إذا (نصان_متساويان(الاسم, &«__builtin_nondeterministic_value»)) { أرجع «({ __typeof__(_1) __jisr_v; __jisr_v; })»; };
     ليكن الدوران: متجه نص = [«8», «char», «16», «short», «32», «int», «64», «long long»];

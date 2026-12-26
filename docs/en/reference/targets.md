@@ -2,7 +2,7 @@
 
 # Targets
 
-`sultanc targets` lists the 38 registered compilation targets. This page records, for each one,
+`sultanc targets` lists the 40 registered compilation targets. This page records, for each one,
 which backend generates its code, what standard library support it has, how its executable is
 linked and how it is verified. It also describes where target-specific code lives in the
 repository, for contributors who add or port a target.
@@ -67,6 +67,8 @@ no libc; [Platform dependencies](platform-dependencies.md) lists every import.
 | `x86_64-darwin` | x86_64 | LLVM | built-in Mach-O linker | built |
 | `x86_64-windows-msvc` | x86_64 | LLVM | built-in COFF linker | Wine |
 | `aarch64-windows-msvc` | aarch64 | LLVM | built-in COFF linker | built |
+| `x86_64-windows-gnu` | x86_64 | native, LLVM | built-in COFF linker | Wine |
+| `aarch64-windows-gnu` | aarch64 | native, LLVM | built-in COFF linker | built |
 | `x86_64-freebsd` | x86_64 | LLVM | built-in ELF linker | FreeBSD 14.2 amd64 VM |
 | `aarch64-freebsd` | aarch64 | LLVM | built-in ELF linker | FreeBSD 14.5 VM under qemu |
 | `riscv64-freebsd` | riscv64 | LLVM | built-in ELF linker | FreeBSD 14.5 VM under qemu |
@@ -80,6 +82,17 @@ Linux and Android targets use the Linux kernel ABI directly. The 32-bit targets 
 on every other target that lacks a divide instruction or a wide divide, the backend expands
 division in IR so no compiler-rt is linked (see [What lives where](#what-lives-where)).
 
+The `-windows-gnu` targets are Windows with the headers and the C runtime of MinGW-w64, which come with SultanC, so C is
+imported and linked for them on any host with nothing installed. A program without C is the same on both Windows
+environments. With C, `long double` on `x86_64-windows-gnu` is the 80-bit one, the start and the parts of the runtime a
+program holds itself are compiled into it from their sources, and the rest comes from the DLLs of Windows
+(`api-ms-win-crt-*.dll`, the universal C runtime). `-l NAME` finds the library of a system DLL in the shipped
+definition files, and otherwise a `libNAME.a` or `NAME.lib` as on other systems.
+
+The Android targets are for API level 29. A program with C needs the headers, libraries and start objects of the
+Android kit (the `sysroot` folder of the NDK, named with `$SULTANC_C_SYSROOT`), and is then position-independent, as the
+system's loader requires; a program without C needs no kit.
+
 The FreeBSD targets use raw system calls with no libc. They require FreeBSD 13 or later (for
 `close_range`) and are built against the 14.2 headers. The executable is static, with
 `ELFOSABI_FREEBSD` and the `.note.tag` ABI note.
@@ -88,7 +101,7 @@ The FreeBSD targets use raw system calls with no libc. They require FreeBSD 13 o
 
 | Target | Backend | Executable | Notes |
 |---|---|---|---|
-| `wasm32-wasi` | native, LLVM | built-in wasm linker | the full std over WASI preview 1; sockets are limited to preopened ones; no processes, threads or file locks. Runs under a wasmtime-compatible runner. |
+| `wasm32-wasi` | native, LLVM | built-in wasm linker | the full std over WASI preview 1; sockets are limited to preopened ones; no processes, threads or file locks. C code is linked with the WASI C library, compiled from its sources in SultanC. Runs under a wasmtime-compatible runner. |
 | `wasm32-browser` | native, LLVM | built-in wasm linker | freestanding: language core only. The heap grows the module's linear memory, the module imports nothing, and a failed run-time check traps. |
 | `wasm64-unknown-unknown` | LLVM | objects | freestanding: language core only |
 
@@ -157,7 +170,7 @@ Each target is verified at the strongest level its environment allows.
 |---|---|---|
 | Native run | `x86_64-linux`; `arm64-darwin` on an arm64 Mac | the built executable runs on the host |
 | qemu-user | aarch64, riscv64, loongarch64, powerpc64le, s390x, mips64el, sparcv9, i686 and armv7 Linux; the Android targets | examples run under `qemu-<arch>` and their output is compared with x86_64 |
-| Wine | `x86_64-windows-msvc` | the PE executable runs under Wine |
+| Wine | `x86_64-windows-msvc`, `x86_64-windows-gnu` | the PE executable runs under Wine |
 | FreeBSD VM | `x86_64-freebsd`; `aarch64-freebsd` and `riscv64-freebsd` under qemu system emulation | examples run in a FreeBSD guest |
 | WASI runner | `wasm32-wasi` | a wasmtime-compatible runner |
 | CI runner | `x86_64-darwin` (`macos-15-intel`), `x86_64-windows-msvc` (`windows-2025`), `aarch64-windows-msvc` (`windows-11-arm`) | the compiler the host builds for itself runs there in the full CI tier (`.github/workflows/host.yml`; these runners are its first run on those systems): it builds and runs a program, interprets one, and runs every test module; `tools/audit/macos_imports_audit.py` also checks Mach-O imports against the SDK |

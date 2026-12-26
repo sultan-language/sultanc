@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ANNOTATION-INVALID
+// نظير: tests/ar/language/layout/reject_repr_long_double.sn
+// long_double does not go together with complex.
+@@repr(long_double, complex)
+struct pair { a: u64, b: u64 }
+
+def main(): int { return 0; }

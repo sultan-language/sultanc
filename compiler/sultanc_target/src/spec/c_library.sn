@@ -10,6 +10,7 @@
 عام تعداد نظام_مكتبة_سي {
     جليبك,
     فري_بي_إس_دي,
+    مينجو,
 }
 
 عام بنية مكتبة_سي_مشحونة {
@@ -62,7 +63,33 @@
     | _ -> { أرجع «»; };
 }
 
-// The C library shipped for the target: glibc on Linux and FreeBSD's own.
+عرف هدف_قائمة_مينجو(الهدف: &واصف_هدف): نص {
+    إذا (!هل_هدف_مينجو(الهدف)) { أرجع «»; };
+    طابق (*الهدف).المعمارية.الهوية مع
+    | هوية_معمارية.إكس_ستة_وثمانون_أربعة_وستون -> { أرجع «x86_64-windows-gnu»; }
+    | هوية_معمارية.ذراع_أربعة_وستون -> { أرجع «aarch64-windows-gnu»; }
+    | _ -> { أرجع «»; };
+}
+
+// Whether the C library of the target is mingw-w64's: Windows with the GNU
+// environment (std/Target.zig isMinGW).
+عام عرف هل_هدف_مينجو(الهدف: &واصف_هدف): منطقي {
+    أرجع (*الهدف).المنصة.المنصة == هوية_منصة.ويندوز() && (*الهدف).المنصة.البيئة == هوية_بيئة.جنو();
+}
+
+// Whether the target's C library is shipped as sources that the program is
+// compiled with: mingw-w64's own part, and wasi-libc.
+عام عرف مكتبة_سي_من_مصادر(الهدف: &واصف_هدف): منطقي {
+    أرجع هل_هدف_مينجو(الهدف) || هل_هدف_واسي(الهدف);
+}
+
+عام عرف هل_هدف_واسي(الهدف: &واصف_هدف): منطقي {
+    أرجع (*الهدف).المنصة.المنصة == هوية_منصة.واسي()
+        && (*الهدف).المعمارية.الهوية == هوية_معمارية.ويب_أسمبلي_اثنان_وثلاثون();
+}
+
+// The C library shipped for the target: glibc on Linux, FreeBSD's own, and
+// mingw-w64's on windows-gnu, which has no version.
 عام عرف مكتبة_سي_مشحونة_للهدف(الهدف: &واصف_هدف): اختياري مكتبة_سي_مشحونة {
     ليكن النظام: متغير نظام_مكتبة_سي = نظام_مكتبة_سي.جليبك();
     ليكن اسم_الهدف: متغير نص = «»;
@@ -76,6 +103,10 @@
         الأكبر := 1;
         الأصغر := 7;
     }
+    | هوية_منصة.ويندوز -> {
+        النظام := نظام_مكتبة_سي.مينجو();
+        اسم_الهدف := هدف_قائمة_مينجو(الهدف);
+    }
     | _ -> { };
     إذا (الطول(اسم_الهدف) == 0) { أرجع اختياري.لا_شيء(); };
     ليكن الناتج: مكتبة_سي_مشحونة = {
@@ -88,16 +119,28 @@
 عام عرف مجلد_مكتبة_سي_مشحونة(المكتبة: &مكتبة_سي_مشحونة): نص {
     طابق (*المكتبة).النظام مع
     | نظام_مكتبة_سي.جليبك -> { أرجع «glibc»; }
-    | نظام_مكتبة_سي.فري_بي_إس_دي -> { أرجع «freebsd»; };
+    | نظام_مكتبة_سي.فري_بي_إس_دي -> { أرجع «freebsd»; }
+    | نظام_مكتبة_سي.مينجو -> { أرجع «mingw»; };
 }
 
 // Its parts, as abilists names them (src/libs/glibc.zig and freebsd.zig
-// `libs`).
+// `libs`); of mingw-w64's, the DLLs every program links beside its own part,
+// `c` (src/libs/mingw.zig:1015 always_link_libs).
 عام عرف أجزاء_قائمة_مكتبة_سي(المكتبة: &مكتبة_سي_مشحونة): متجه نص {
     طابق (*المكتبة).النظام مع
     | نظام_مكتبة_سي.جليبك -> { أرجع [«m», «pthread», «c», «dl», «rt», «ld», «util», «resolv»]; }
     | نظام_مكتبة_سي.فري_بي_إس_دي -> {
         أرجع [«m», «stdthreads», «thr», «c», «dl», «rt», «ld», «util», «execinfo»];
+    }
+    | نظام_مكتبة_سي.مينجو -> {
+        أرجع [
+            «c», «api-ms-win-crt-conio-l1-1-0», «api-ms-win-crt-convert-l1-1-0», «api-ms-win-crt-environment-l1-1-0»,
+            «api-ms-win-crt-filesystem-l1-1-0», «api-ms-win-crt-heap-l1-1-0», «api-ms-win-crt-locale-l1-1-0»,
+            «api-ms-win-crt-math-l1-1-0», «api-ms-win-crt-multibyte-l1-1-0», «api-ms-win-crt-private-l1-1-0»,
+            «api-ms-win-crt-process-l1-1-0», «api-ms-win-crt-runtime-l1-1-0», «api-ms-win-crt-stdio-l1-1-0»,
+            «api-ms-win-crt-string-l1-1-0», «api-ms-win-crt-time-l1-1-0», «api-ms-win-crt-utility-l1-1-0»,
+            «advapi32», «kernel32», «ntdll», «shell32», «user32»
+        ];
     };
 }
 
@@ -157,6 +200,31 @@
     أرجع خطأ;
 }
 
+// Whether الاسم names a part of mingw-w64's C library that is in the program
+// itself or in the DLLs every program links (Zig, std/zig/target.zig
+// isLibCLibName: letter case is ignored).
+عام عرف جزء_مكتبة_سي_مينجو(الاسم: &نص): منطقي {
+    ليكن الصغير: نص = حول_النص_إلى_صغير_أسكي(الاسم);
+    ليكن الأسماء: متجه نص = [
+        «c», «adsiid», «amstrmid», «bits», «delayimp», «dloadhelper», «dmoguids», «dxerr8», «dxerr9», «dxguid», «ksguid»,
+        «largeint», «m», «mfuuid», «mingw32», «mingwex», «mingwthrd», «moldname», «msvcrt-os», «portabledeviceguids»,
+        «pthread», «strmiids», «uuid», «wbemuuid», «wiaguid», «winpthread», «wmcodecdspuuid»
+    ];
+    لكل الواحد في &الأسماء { إذا (نصان_متساويان(الواحد, &الصغير)) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
+// Whether الاسم names wasi-libc or a library that is a part of it (Zig,
+// std/zig/target.zig isLibCLibName).
+عام عرف جزء_مكتبة_سي_واسي(الاسم: &نص): منطقي {
+    ليكن الأسماء: متجه نص = [
+        «c», «m», «rt», «pthread», «util», «resolv», «dl», «crypt», «xnet», «wasi-emulated-getpid», «wasi-emulated-mman»,
+        «wasi-emulated-process-clocks», «wasi-emulated-signal»
+    ];
+    لكل الواحد في &الأسماء { إذا (نصان_متساويان(الواحد, الاسم)) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
 // The function of the target's C library that starts a program linked with
 // it: what the C start file of each system calls from `_start`.
 @@اشتق(نسخ، استنساخ، تساوي)
@@ -169,11 +237,13 @@
     // (FreeBSD lib/csu/<cpu>/crt1_s.S). The loader has run the constructors.
     فري_بي_إس_دي,
     // __libc_init(raw_args, onexit, main, structors)
-    // (bionic libc/arch-common/bionic/crtbegin.c). As above.
+    // (bionic libc/arch-common/bionic/crtbegin.c), called by the start
+    // object of the user's kit: the program defines `main` only.
     بيونيك,
 }
 
-// None for a target whose start is not SultanC's or that has no C library.
+// None for a target whose start file SultanC neither writes nor links, or
+// that has no C library.
 عام عرف بدء_مكتبة_سي_للهدف(الهدف: &واصف_هدف): اختياري بدء_مكتبة_سي {
     إذا ((*الهدف).صيغة_الكائن != صيغة_كائن_هدف.إلف()) { أرجع اختياري.لا_شيء(); };
     طابق (*الهدف).المنصة.المنصة مع

@@ -39,7 +39,7 @@ Both texts are nonempty and contain no NUL byte. External data names its library
 One linker symbol is one function or one object. Every extern of a function symbol declares the same parameter and
 result types, and every extern of a data symbol the same type; externs of one data symbol that differ only in
 `mutable` are one object. An address extern (`= "&symbol"`, [jisr.md](../internals/jisr.md)) refers to the symbol another
-declaration declares, a function or data. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
+declaration declares, a function or data; external data whose link name is `"&symbol"` is an address extern too, whatever its type. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
 
 A link name that exists on only some architectures goes under a `@@cfg` on the architecture
 (`@@cfg(target_arch = "x86_64")`, and `@@cfg(not(target_arch = "x86_64"))` for the others). Darwin's
@@ -183,7 +183,7 @@ The signatures were checked against the macOS SDK headers. On both Darwin ABIs, 
 ## Windows: system DLLs, no CRT
 
 The Win32 API in the system DLLs is the supported boundary on Windows. The NT syscall numbers are
-private. std links no C runtime: there is no `mainCRTStartup`, and no `memcpy`, `malloc` or
+private. std links no C runtime, on either Windows environment: there is no `mainCRTStartup`, and no `memcpy`, `malloc` or
 `printf`. The DLL is named at each declaration.
 
 Signatures were checked against the MSDN declarations. `BOOL` and `int` are i32; `DWORD`, `UINT` and

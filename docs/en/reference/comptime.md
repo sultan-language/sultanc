@@ -311,9 +311,10 @@ The LLVM backend passes the same four attributes to LLVM.
 | `u8` `u16` `u32` `u64` `i8` `i16` `i32` `i64` | `ط8` … `ص64` | enums with at least one constructor, whose constructors the type counts |
 | `align(N)` | `محاذاة(ع)` | structs, enums |
 | `complex` | `عقدي` | structs with exactly two fields |
+| `long_double` | `عائم_طويل` | structs with exactly two fields |
 
 `N` is a power of two no larger than 2^29. `transparent` takes no other hint, `packed` and `align` do not go
-together, `complex` goes with none of the three, an enum takes at most one integer type, and a packed struct may not hold a type with `align`. Any
+together, `complex` goes with none of the three, `long_double` with none of them but `align`, an enum takes at most one integer type, and a packed struct may not hold a type with `align`. Any
 other hint, or a hint on a declaration it does not apply to, is `SULTANC-ANNOTATION-INVALID`. What each
 hint does to the layout is in [Type layout](type-system.md#type-layout).
 

@@ -3,6 +3,7 @@
 استورد sultanc_abi.calling_conventions.arm64_macos;
 استورد sultanc_abi.calling_conventions.x86_64_linux;
 استورد sultanc_abi.calling_conventions.portable_abi;
+استورد sultanc_abi.calling_conventions.foreign_call_shapes;
 استورد sultanc_abi.calling_conventions.x86_64_windows;
 استورد sultanc_abi.calling_conventions.arm64_aapcs64;
 استورد sultanc_abi.calling_conventions.riscv;
@@ -14,8 +15,10 @@
 استورد sultanc_abi.calling_conventions.arm_aapcs;
 استورد sultanc_abi.calling_conventions.x86_32_linux;
 استورد sultanc_abi.calling_conventions.ve;
+استورد sultanc_abi.calling_conventions.webassembly;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.type_registry;
 استورد sultanc_middle.types.builtins_generated;
 استورد sultanc_middle.types.type_semantic_shape;
 استورد sultanc_middle.types.type_semantic_shape_queries;
@@ -398,7 +401,8 @@
 //   (riscv/systems/elf, loongarch/systems/linux).
 // - PowerPC64 ELFv2, s390x, MIPS64 n64, SPARC V9 and VE: their ELF ABIs
 //   (powerpc64, systemz, mips64, sparc64, ve under architectures/).
-// - Every other registered target (32-bit x86 and Arm, WebAssembly, GPUs and
+// - WebAssembly (32 and 64 bits): its basic C ABI (webassembly.sn).
+// - Every other registered target (32-bit x86 and Arm, GPUs and
 //   microcontrollers) has no implemented C classifier: scalars and pointers
 //   pass directly and structures are rejected explicitly instead of being
 //   passed by the portable SultanC rule.
@@ -548,6 +552,16 @@
             الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
         ));
     }
+    | هوية_معمارية.ويب_أسمبلي_اثنان_وثلاثون -> {
+        أرجع خطة_مصنف_خارجي(صنف_واجهة_ويب_أسمبلي_خارجية(
+            الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
+        ));
+    }
+    | هوية_معمارية.ويب_أسمبلي_أربعة_وستون -> {
+        أرجع خطة_مصنف_خارجي(صنف_واجهة_ويب_أسمبلي_خارجية(
+            الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
+        ));
+    }
     | هوية_معمارية.في_إي -> {
         أرجع خطة_مصنف_خارجي(صنف_واجهة_في_إي_خارجية(
             الأنواع, الهدف, سجل_التخطيط, المعاملات, نوع_الناتج
@@ -576,7 +590,49 @@
         };
         ف := ف + 1;
     }
+    ليكن المواضع: متغير متجه طبيعي = [];
+    ليكن النوع_ع: متغير اختياري معرف_نوع = اختياري.لا_شيء();
+    // MIPS64: a result of one such member has it in $f0 and $f1, `inreg`
+    // (Clang 20.1.2, CodeGen/Targets/Mips.cpp, classifyReturnType).
+    ليكن ضمن_سجل: متغير منطقي = خطأ;
+    طابق الناتج مع
+    | اختياري.موجود(النوع) -> {
+        طابق عدد_حقول_سجل(الأنواع, النوع) مع
+        | اختياري.موجود(العدد) -> {
+            إذا (العدد == 1 && (*الهدف).المعمارية.الهوية == هوية_معمارية.ميبس_أربعة_وستون()) {
+                طابق حقل_سجل_عند(الأنواع, النوع, 0) مع
+                | اختياري.موجود(الحقل) -> { ضمن_سجل := سجل_عائم_طويل(الأنواع, نوع_حقل_سجل(&الحقل)); }
+                | اختياري.لا_شيء -> { };
+            };
+        }
+        | اختياري.لا_شيء -> { };
+        إذا (ضمن_سجل || سجل_عائم_طويل(الأنواع, النوع)) { ألحق(المواضع, 0); النوع_ع := اختياري.موجود(النوع); };
+    }
+    | اختياري.لا_شيء -> { };
+    ف := 0;
+    طالما (ف < (الطول(*المعاملات) مثل طبيعي)) {
+        إذا (سجل_عائم_طويل(الأنواع, (*المعاملات)[ف])) {
+            ألحق(المواضع, ف + 1);
+            النوع_ع := اختياري.موجود((*المعاملات)[ف]);
+        };
+        ف := ف + 1;
+    }
+    طابق النوع_ع مع
+    | اختياري.موجود(النوع) -> {
+        إذا (!ضع_مواضع_عشرية_عريضة_في_خطة(الهدف, &متغير الخطة, &المواضع)) {
+            أرجع نتيجة.فشل(خطأ_حل_واجهة_هدف.خطأ_واجهة_ثنائية(خطأ_واجهة.نوع_غير_مدعوم(النوع)));
+        };
+        إذا (ضمن_سجل) { الخطة.الناتج.التصنيف.أجزاء_مرصوصة := صواب; };
+    }
+    | اختياري.لا_شيء -> { };
     أرجع نتيجة.نجح(الخطة);
+}
+
+// Whether النوع is the record of a C `long double` (`@@repr(long_double)`).
+عرف سجل_عائم_طويل(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
+    طابق تمثيل_نوع_مسمى(الأنواع, النوع) مع
+    | اختياري.موجود(التمثيل) -> { أرجع التمثيل.عائم_طويل; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
 }
 
 // A C variadic call (MSIR دالة_خارجية_مسير.المعاملات_الثابتة): the

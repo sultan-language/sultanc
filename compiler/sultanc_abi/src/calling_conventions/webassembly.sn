@@ -1,0 +1,80 @@
+استورد sultanc_abi.calling_conventions.abi_model;
+استورد sultanc_abi.calling_conventions.aggregate_leaves;
+استورد sultanc_abi.calling_conventions.foreign_plan;
+استورد sultanc_middle.types.type_identity;
+استورد sultanc_middle.types.type_context;
+استورد sultanc_middle.types.type_registry;
+استورد sultanc_target.layout.layout_model;
+استورد sultanc_target.spec.target_model;
+
+// WebAssembly's basic C ABI for foreign (C) calls on wasm32. Clang reference:
+// CodeGen/Targets/WebAssembly.cpp:100-159 (classifyArgumentType and
+// classifyReturnType) with DefaultABIInfo (CodeGen/ABIInfoImpl.cpp), LLVM
+// 20.1.2, not the experimental multivalue variant:
+// - an empty structure takes no parameter;
+// - a structure of one scalar member that fills it travels as that scalar;
+// - every other structure, complex values included, goes by address: an
+//   argument of a copy made for the call, a result of memory the caller gives;
+// - integers narrower than 32 bits are extended by signedness.
+// The arguments of a C variadic call are written by Jisr (sultanc_jisr,
+// translate/value_passing.sn).
+
+// Whether a structure is one of `@@repr(complex)`, which has two parts,
+// though the second may take no bytes.
+عرف سجل_عقدي_ويب(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
+    طابق تمثيل_نوع_مسمى(الأنواع, النوع) مع
+    | اختياري.موجود(التمثيل) -> { أرجع التمثيل.عقدي; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
+}
+
+عرف صنف_قيمة_ويب_أسمبلي_سي(
+    الأنواع: &سجل_أنواع,
+    الهدف: &واصف_هدف,
+    سجل_التخطيط: &متغير سجل_تخطيط,
+    النوع: معرف_نوع
+): نتيجة قيمة_مصنفة_واجهة, خطأ_واجهة {
+    ليكن الوصف: وصف_قيمة_خارجية;
+    طابق صف_قيمة_خارجية(الأنواع, الهدف, سجل_التخطيط, النوع) مع
+    | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+    | نتيجة.نجح(القيمة) -> { الوصف := القيمة; };
+    إذا (الوصف.فارغة) { أرجع نتيجة.نجح(قيمة_متجاهلة_خارجية()); };
+    إذا (!الوصف.بنية_مركبة) {
+        أرجع نتيجة.نجح(قيمة_سلمية_خارجية(
+            &الوصف, توسيع_عدد_ضيق_واجهة(الأنواع, النوع, 32, 0)
+        ));
+    };
+    إذا ((الطول(الوصف.الأوراق) مثل طبيعي) == 1 && !سجل_عقدي_ويب(الأنواع, النوع)) {
+        ليكن الورقة: ورقة_تجميع_واجهة = الوصف.الأوراق[0];
+        // isSingleElementStruct (ABIInfoImpl.cpp:339): not with padding
+        // beyond the element.
+        إذا (الورقة.الحجم == الوصف.الحجم) {
+            ليكن الفئة: متغير فئة_سجل_واجهة = فئة_سجل_واجهة.عدد_صحيح();
+            إذا (الورقة.عائمي) { الفئة := فئة_سجل_واجهة.عائم_متجه(); };
+            ليكن الأشكال: متجه شكل_جزء_واجهة = [شكل_جزء_واجهة_جديد(0, الورقة.الحجم, الفئة)];
+            أرجع نتيجة.نجح(قيمة_أجزاء_خارجية(&الوصف, الأشكال, خطأ));
+        };
+    };
+    أرجع نتيجة.نجح(قيمة_غير_مباشرة_خارجية(&الوصف));
+}
+
+عام عرف صنف_واجهة_ويب_أسمبلي_خارجية(
+    الأنواع: &سجل_أنواع,
+    الهدف: &واصف_هدف,
+    سجل_التخطيط: &متغير سجل_تخطيط,
+    المعاملات: &متجه معرف_نوع,
+    الناتج: معرف_نوع
+): نتيجة خطة_دالة_واجهة, خطأ_واجهة {
+    ليكن القيم: متغير متجه قيمة_مصنفة_واجهة = [];
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*المعاملات) مثل طبيعي)) {
+        طابق صنف_قيمة_ويب_أسمبلي_سي(الأنواع, الهدف, سجل_التخطيط, (*المعاملات)[ف]) مع
+        | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+        | نتيجة.نجح(القيمة) -> { ألحق(القيم, القيمة); };
+        ف := ف + 1;
+    }
+    ليكن قيمة_الناتج: قيمة_مصنفة_واجهة;
+    طابق صنف_قيمة_ويب_أسمبلي_سي(الأنواع, الهدف, سجل_التخطيط, الناتج) مع
+    | نتيجة.فشل(الخطأ) -> { أرجع نتيجة.فشل(الخطأ); }
+    | نتيجة.نجح(القيمة) -> { قيمة_الناتج := القيمة; };
+    أرجع نتيجة.نجح(ابن_خطة_واجهة_خارجية(المعاملات, &القيم, الناتج, &قيمة_الناتج, 4, 16));
+}

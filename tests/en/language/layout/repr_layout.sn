@@ -18,6 +18,8 @@ struct wire2 { tag: u8, length: u32, flags: u16 }
 struct line16 { byte: u8 }
 @@repr(complex)
 struct complex32 { re: f32, im: f32 }
+@@repr(long_double, align(16))
+struct wide_float { low: u64, high: u64 }
 @@repr(transparent)
 struct meters { value: u64 }
 @@repr(u8)
@@ -70,5 +72,8 @@ def main(): int {
     // complex keeps the layout: it only names how C passes the struct.
     let z: complex32 = { re: 1.5, im: 2.5 };
     if (size_of(&z) != 8 || align_of(&z) != 4 || z.re + z.im != 4.0) { return 28; };
+    // Nor does long_double change it; it may come with align.
+    let q: wide_float = { low: 5, high: 6 };
+    if (size_of(&q) != 16 || align_of(&q) != 16 || q.low + q.high != 11) { return 29; };
     return 0;
 }

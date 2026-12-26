@@ -486,6 +486,22 @@
         ماكرو_مسبق_جسر(س, «_WIN32», «1»);
         إذا ((*م).عرض_المؤشر == 64) { ماكرو_مسبق_جسر(س, «_WIN64», «1»); };
     };
+    إذا ((*م).ويندوز && !(*م).إم_إس_في_سي) {
+        // addMinGWDefines, addCygMingDefines.
+        ماكروهات_قائمة_جسر(س, «WIN32 __WIN32 __WIN32__ WINNT __WINNT __WINNT__ __MSVCRT__ __MINGW32__»);
+        // InitPreprocessor.cpp (InitializePredefinedMacros). Its __SEH__ is
+        // left out: with it, setjmp.h gives longjmp the frame the Windows
+        // unwinder knows the function by, which __builtin_frame_address is
+        // not here; without it, longjmp restores the registers.
+        ماكرو_مسبق_جسر(س, «__GXX_TYPEINFO_EQUALITY_INLINE», «0»);
+        إذا ((*م).عرض_المؤشر == 64) { ماكروهات_قائمة_جسر(س, «WIN64 __WIN64 __WIN64__ __MINGW64__»); };
+        ماكرو_مسبق_جسر(س, «__declspec(a)», «__attribute__((a))»);
+        ماكروهات_قائمة_جسر(س, «_cdecl=__attribute__((__cdecl__)) __cdecl=__attribute__((__cdecl__))»);
+        ماكروهات_قائمة_جسر(س, «_stdcall=__attribute__((__stdcall__)) __stdcall=__attribute__((__stdcall__))»);
+        ماكروهات_قائمة_جسر(س, «_fastcall=__attribute__((__fastcall__)) __fastcall=__attribute__((__fastcall__))»);
+        ماكروهات_قائمة_جسر(س, «_thiscall=__attribute__((__thiscall__)) __thiscall=__attribute__((__thiscall__))»);
+        ماكروهات_قائمة_جسر(س, «_pascal=__attribute__((__pascal__)) __pascal=__attribute__((__pascal__))»);
+    };
     إذا ((*م).إم_إس_في_سي) {
         // addVisualCDefines.
         ماكروهات_قائمة_جسر(س, «_MSC_VER=1933 _MSC_FULL_VER=193300000 _MSC_BUILD _MSC_EXTENSIONS _INTEGRAL_MAX_BITS=64 _MSVC_CONSTEXPR_ATTRIBUTE»);
@@ -495,7 +511,8 @@
     };
     إذا ((*م).واسي) { ماكرو_مسبق_جسر(س, «__wasi__», «1»); };
     // HasFloat128: the systems whose C library has the type.
-    إذا (((*م).لينكس || (*م).أندرويد || (*م).فري_بي_إس_دي) && إكس_ستة_وثمانون_جسر(ع)) {
+    إذا (((*م).لينكس || (*م).أندرويد || (*م).فري_بي_إس_دي || ((*م).ويندوز && !(*م).إم_إس_في_سي))
+        && إكس_ستة_وثمانون_جسر(ع)) {
         ماكروهات_قائمة_جسر(س, «__FLOAT128__ __SIZEOF_FLOAT128__=16»);
     };
 }

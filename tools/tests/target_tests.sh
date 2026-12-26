@@ -60,7 +60,7 @@ runner_for() {
     wasm32-wasi) wasi_runner; return ;;
     wasm32-browser) command -v node > /dev/null && echo "node $OUT/run-browser.js"; return ;;
     x86_64-freebsd) echo "$emulator"; return ;;
-    x86_64-windows-msvc) command -v wine > /dev/null && echo "env WINEDEBUG=-all wine"; return ;;
+    x86_64-windows-msvc|x86_64-windows-gnu) command -v wine > /dev/null && echo "env WINEDEBUG=-all wine"; return ;;
   esac
   if [ -n "$q" ] && command -v "$q" > /dev/null; then echo "$q"; fi
 }
