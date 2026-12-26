@@ -18,17 +18,17 @@ $ supax run -- needle haystack.txt
 
 ## Reading the arguments
 
-`std.process.argument` has `argument(i)`, which returns the argument at position `i` as an
+`std.env.argument` has `argument(i)`, which returns the argument at position `i` as an
 `option string`: `some(text)`, or `none` when there is no argument at that position.
-`std.process.argument_count` has `argument_count()`, the number of arguments. Start by printing them
+`std.env.argument_count` has `argument_count()`, the number of arguments. Start by printing them
 all:
 
 <sub>Listing 12-1: printing every argument. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.process.argument;
-import std.process.argument_count;
+import std.io.stdio.println;
+import std.env.argument;
+import std.env.argument_count;
 
 def main(): int {
     let count: uint = argument_count();
@@ -62,9 +62,9 @@ usual status for a program called the wrong way:
 <sub>Listing 12-2: the query and the file path. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.process.argument;
-import std.text.transform;
+import std.io.stdio.println;
+import std.env.argument;
+import std.slice.join;
 
 def main(): int {
     let query: string;

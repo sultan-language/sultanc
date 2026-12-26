@@ -18,8 +18,8 @@ the program does not compile.
 everything else, as long as they do no input or output:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def sum_of_squares(limit: int): int {
     let total: mutable int = 0;
@@ -46,8 +46,8 @@ A `comptime` block computes a value with several statements. Its value is the la
 written without a semicolon:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let fibonacci_20: int = comptime {
@@ -74,13 +74,13 @@ def main(): int {
 ## Compile-time parameters
 
 A parameter marked `comptime` must be given a value known while compiling. The function can then check
-that value, and `compile_error` (from `std.meta.reflect`) stops the build with a message when it is
+that value, and `compile_error` (from `std.mem.type_info`) stops the build with a message when it is
 wrong:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.meta.reflect;
+import std.io.stdio.println;
+import std.string.number;
+import std.mem.type_info;
 
 def checked_width(comptime bits: int): int {
     if (bits > 64) {

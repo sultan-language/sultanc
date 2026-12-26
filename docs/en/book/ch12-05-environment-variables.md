@@ -8,16 +8,16 @@ that the shell passes to every program it starts.
 
 ## A second search function
 
-First the library, test first. `to_ascii_lowercase`, from `std.text.transform`, turns the Latin capital
+First the library, test first. `to_ascii_lowercase`, from `std.str.transform`, turns the Latin capital
 letters of a text into small ones; comparing the small forms ignores the difference. The settings get a
 third field, `ignore_case`, which `build_config` receives from its caller. Here is the whole library:
 
 <sub>Listing 12-9: searching without regard to case. Filename: src/search.sn</sub>
 
 ```sultan test
-import std.debug.assert;
-import std.text.search;
-import std.text.transform;
+import std.panicking;
+import std.str;
+import std.str.transform;
 
 public struct Config { query: string, file_path: string, ignore_case: bool }
 

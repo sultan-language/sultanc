@@ -12,8 +12,8 @@ As chapter 6 showed, a function that can fail returns `result T, E`: either `res
 of type `T`, or `result.err(problem)`, an error of type `E`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): result int, string {
     if (b == 0) {
@@ -60,8 +60,8 @@ four lines for every call:
 returned `err`, the function returns that error at once:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): result int, string {
     if (b == 0) {
@@ -135,8 +135,9 @@ library provides it: `Error`, in `std.error.failure`. An `Error` has a message, 
 identity (a domain and a kind, for code that must decide what to do), a cause, and notes.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.num;
+import std.string.number;
 import std.error.failure;
 
 def parse_age(text: &string): result int, Error {
@@ -178,8 +179,9 @@ messages in several languages.
 an error, the program prints it on standard error and exits with status 1:
 
 ```sultan exit=1
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.num;
+import std.string.number;
 import std.error.failure;
 
 def parse_age(text: &string): result int, Error {

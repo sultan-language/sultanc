@@ -135,13 +135,16 @@ Stage1 الذي تركه تشغيل `./build-bootstrap`. وعلى مضيف لا 
 | `Supax.toml` | مساحة العمل: حزم المترجم (`compiler/*`) ومشغل البناء والاختبارات وفحص المنسق على المصادر |
 | `compiler/*/Supax.toml` | ما تستورده كل حزمة من حزم المترجم، بإصدارات الحزم الخارجية |
 | `Supax.lock` | كل حزمة، مع ما تعتمد عليه، مثبتة على التزام وبصمة محتوى |
+| `library/Supax.toml` و`library/Supax.lock` | مثلهما للمكتبة القياسية، وهي مساحة عمل مستقلة |
 | `bootstrap-wasm/supax-release` | إصدار Supax الذي يجلبها: عنوانه، وبصمة SHA-256 لأرشيف كل مضيف |
-| `build/packages/` | ما جلب: Supax والحزم ورسم لكل برنامج (`--package-graph`): `package-graph.toml` (المترجم) و`build-graph.toml` (مشغل البناء) و`tests-graph.toml` (الاختبارات التي تستورد المترجم) و`format-graph.toml` (فحص المنسق) |
+| `build/packages/` | ما جلب: Supax والحزم وحزم المكتبة (`library/`) ورسم لكل برنامج (`--package-graph`): `package-graph.toml` (المترجم) و`build-graph.toml` (مشغل البناء) و`tests-graph.toml` (الاختبارات التي تستورد المترجم) و`format-graph.toml` (فحص المنسق) |
+| `library/package-graph.toml` | رسم المكتبة القياسية، ويقرؤه المترجم بجوار حزمها؛ وليس في المستودع |
 
 يفعل ذلك `bootstrap.c`، و`build.sh` يستعمله أيضا. فهو ينزل أرشيف الإصدار ويفحص بصمته ولا يأخذ منه إلا `supax`، ثم يشغل
-`supax metadata --locked` لكل برنامج، وهو يقابل كل حزمة ببصمتها في `Supax.lock`. ويحتاج ذلك إلى الشبكة و`curl` و`tar` و`git`. ولا
-تحتاج الأبنية التالية إلى شيء منها حتى يتغير `Supax.toml` أو `Supax.lock` أو `supax-release`: ففي
-`build/packages/packages.stamp` بصمة الثلاثة. و`./build.sh packages` (أو `./build-bootstrap --packages-only`) يجلب الحزم
+`supax metadata --locked` لكل برنامج، وهو يقابل كل حزمة ببصمتها في ملف القفل. أما رسم المكتبة
+فيكتبه `bootstrap.c` نفسه من `library/Supax.lock`، ويجلب حزمها الخارجية بالتزاماتها المذكورة فيه إلى
+`build/packages/library/`. ويحتاج ذلك إلى الشبكة و`curl` و`tar` و`git`. ولا تحتاج الأبنية التالية إلى شيء منها حتى يتغير ملف بيان أو ملف قفل أو `supax-release`: ففي
+`build/packages/packages.stamp` بصمة الخمسة. و`./build.sh packages` (أو `./build-bootstrap --packages-only`) يجلب الحزم
 وحدها.
 
 ويستعمل `SUPAX=<مسار>` نسخة Supax تلك فلا ينزل شيئا. ويحتاج إليه المضيف الذي لا إصدار من Supax له، أو إلى نسخة من

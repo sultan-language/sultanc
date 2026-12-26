@@ -7,7 +7,7 @@ A comment is a note for the people who read the code. The compiler ignores it.
 A comment starts with `//` and runs to the end of the line:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 // Prints the opening hours of the shop.
 def main(): int {

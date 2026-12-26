@@ -13,9 +13,9 @@ This is an *anonymous function*: `fn`, the parameters with their types, the retu
 one expression whose value the function returns.
 
 ```sultan
-import std.io.println;
-import std.text.transform;
-import std.collections.sort;
+import std.io.stdio.println;
+import std.slice.join;
+import std.slice.sort.unstable.heapsort;
 
 def main(): int {
     let words: mutable vector string = ["banana", "fig", "apple"];
@@ -37,8 +37,8 @@ The body of an anonymous function is one expression. When the work needs stateme
 An anonymous function can use the variables around the place where it is written. It *captures* them:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def make_adder(amount: int): fn(int): int {
     return fn(value: int): int -> value + amount;
@@ -74,8 +74,8 @@ A variable is borrowed only where the body uses it: a body that reads `p.x` borr
 still be changed while the closure may be called. A variable taken by value is taken whole.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_one(counter: &mutable int): unit {
     *counter := *counter + 1;
@@ -116,8 +116,8 @@ it captures by value: an owning value moves into the closure, which owns it and 
 itself goes away.
 
 ```sultan
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.slice.join;
 
 def make_greeter(greeting: string): fn(&string): string {
     return move fn(name: &string): string -> concat3(&greeting, &" ", name);
@@ -184,8 +184,8 @@ and one of type `fn(): unit` accepts only `Fn` closures. A generic function boun
 of them, with the signature after the trait:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def twice<F>(f: mutable F): int where F: FnMut(): int {
     return f() + f();
@@ -243,8 +243,8 @@ With function parameters, a handful of general functions cover many loops. `keep
 pass a test; `fold` combines all values into one:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def keep(values: &vector int, test: fn(int): bool): vector int {
     let output: mutable vector int = [];

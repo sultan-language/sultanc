@@ -269,7 +269,7 @@ The canonical English and Arabic **context** formatting code now has a
 caller-provided, reusable-buffer entry point:
 
 ```sultanc
-import std.text.builder;
+import std.string.builder;
 import ispeak.ispeak;
 
 // Create once, outside a diagnostic loop.

@@ -10,8 +10,9 @@ compile-time check, and is written for programmers who format text and for those
 `std.fmt`.
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     let name: string = "Sultan";
@@ -145,7 +146,7 @@ and `{{` and `}}` are literal braces. Every argument must be used.
 A type that does not apply to an argument (`{:x}` of text, `{}` of a list) is the error
 `mismatched_type`.
 
-Float digits come from `std.text.float`: the shortest decimal that reads back to the same value,
+Float digits come from `std.num.imp.flt2dec`: the shortest decimal that reads back to the same value,
 or, with a precision, the exact value rounded half to even (the modes of `digits_mode`).
 Both try Grisu
 (shortest and counted modes) and fall back to the exact big-integer algorithm when Grisu cannot be
@@ -156,11 +157,11 @@ sure (Grisu, then Dragon).
 Width and precision of text count characters (Unicode scalar values). A letter and each of its
 harakat are separate characters, so `{:>10}` of «مُحَمَّد» (8 characters) adds 2 fill
 characters, and a precision of 2 keeps «مُ». A precision never cuts a character in the middle.
-A caller that wants user-perceived characters measures them with the `unicode_algorithms`
+A caller that wants user-perceived characters measures them with the `unicode_segmentation`
 package and pads the text itself.
 
 `std.fmt` inserts no direction marks. The caller isolates bidirectional text where it needs to,
-with `std.text.bidi`.
+with `std.error.bidi`.
 
 ### Debug text
 
@@ -178,8 +179,9 @@ bytes it wrote. `@@derive(Debug)` writes `Debug` from the type's members. `displ
 makes it itself.
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 struct Point { x: int, y: int }
 
@@ -219,8 +221,9 @@ A `custom` argument holds a closure that writes into the formatter, for a form t
 `Display` or `Debug`:
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.print_formatted;
 
 def show_minutes(seconds: int, f: &mutable formatter): result uint, fmt_error {
     return format_into(f, "{}:{:02}", [fmt_arg.int(seconds / 60), fmt_arg.int(seconds % 60)]);
@@ -292,7 +295,7 @@ error[SULTANC-FORMAT-STRING]: invalid format string — The format argument's ze
    |                      ^
 ```
 
-The tests are `tests/{ar,en}/stdlib/fmt/compile_check.sn` and `reject_format_*.sn`.
+The tests are `library/coretests/tests/{ar,en}/fmt/compile_check.sn` and `reject_format_*.sn`.
 
 ## Errors
 
@@ -329,7 +332,7 @@ At compile time the first nine are the reasons of `SULTANC-FORMAT-STRING`:
 
 ## Spec tests
 
-The spec tests, `tests/{en,ar}/stdlib/fmt/spec_reference.sn`, check every element of the format-spec
+The spec tests, `library/coretests/tests/{en,ar}/fmt/spec_reference.sn`, check every element of the format-spec
 mini-language against reference text for the same format strings and arguments. They are generated
 by `tools/generate/generate_fmt_tests.py`.
 
@@ -339,7 +342,7 @@ by `tools/generate/generate_fmt_tests.py`.
 literal text and the arguments. The formatter allocates nothing itself: numbers, text, chars and booleans
 are written straight to the output, a number's digits from a buffer on the stack. Padding needs
 the width of the content, which for text with a width or precision is its count of characters. A run of 10^5 mixed formatting rounds leaves
-the allocator's live bytes unchanged (`tests/{en,ar}/stdlib/fmt/rss_flat.sn`).
+the allocator's live bytes unchanged (`library/coretests/tests/{en,ar}/fmt/rss_flat.sn`).
 
 ## Limitations
 
@@ -347,7 +350,7 @@ the allocator's live bytes unchanged (`tests/{en,ar}/stdlib/fmt/rss_flat.sn`).
 - Custom closures capture plain values only.
 - Debug-only argument kinds (`ints`, `texts`, `list`) reject Display placeholders.
 
-`std.text.format` (`format_text`, `format_int`, …) also exists as a set of older helpers; new code uses
+`std.string.format` (`format_text`, `format_int`, …) also exists as a set of older helpers; new code uses
 `std.fmt`.
 
 ## See also

@@ -100,7 +100,7 @@ lowering states about each owner ([Ownership Analysis](ownership-analysis.md)).
    (`compiler/sultanc_msir_transform/src/lowering/ownership_glue.sn`). Vectors drop their elements and release the buffer,
    tagged values drop the payload of their constructor, and boxes drop the payload and release the
    cell. Native, LLVM and the interpreter run the same glue, on finalized MSIR only.
-5. The std allocator (`library/std/os/allocation.sn`) reuses released blocks, merges free neighbours
+5. The std allocator (`library/std/src/sys/alloc/alloc.sn`) reuses released blocks, merges free neighbours
    and returns large free ranges to the operating system.
 
 Closure environments are reference counted and released through the same glue; the model is
@@ -131,7 +131,7 @@ not for operations that merely reach the operating system.
 | Raw kernel call (`raw_kernel_call`) | yes | bypasses every typed OS interface: the kernel reads and writes through unchecked pointers, lengths and handles |
 | C call at an address (`raw_c_call`) | yes | trusts an address and a signature that nothing checks; only the interpreter's foreign-call bridge uses it ([Interpreter](interpreter.md)) |
 | Any use of a writable global whose type is not a scalar (a vector, text, a record) | yes | any function may change it while another holds a reference into it (an append can move its buffer), which SSF, tracking locals, cannot see. A writable scalar global (a counter, a flag, a machine word) is read and written by value and needs no unsafe scope |
-| std filesystem, networking, process, time and environment APIs | no | std's implementations uphold SultanC's guarantees and hold the unsafe scopes internally (`library/std/os/platform/**`) |
+| std filesystem, networking, process, time and environment APIs | no | std's implementations uphold SultanC's guarantees and hold the unsafe scopes internally (`library/std/src/sys/pal/**`) |
 | Extern (foreign) functions | no | declared platform boundaries, audited in [Platform Dependencies](../reference/platform-dependencies.md) |
 
 There is no inline assembly: `asm` is rejected by the parser in every context

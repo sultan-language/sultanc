@@ -7,14 +7,14 @@ directory. Chapter 12 used the first two; here they are together.
 
 ## The command line
 
-`arguments()`, from `std.process.arguments`, returns the whole command line as a vector of strings, with
+`arguments()`, from `std.env.arguments`, returns the whole command line as a vector of strings, with
 the program itself at position 0. Chapter 12 wrote the same function by hand from `argument` and
 `argument_count`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.process.arguments;
+import std.io.stdio.println;
+import std.string.number;
+import std.env.arguments;
 
 def main(): int {
     let all: vector string = arguments();
@@ -35,7 +35,7 @@ Started without arguments, the program prints 0.
 environment cannot be read, `none` if the variable is not set, and `some(value)` otherwise:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 import std.env.environment;
 
 def main(): int {
@@ -61,7 +61,7 @@ where to keep its data, which language to speak, whether to print more detail.
 names, and `/tmp` when the variable is not set. Both return a `result`:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 import std.env.environment;
 
 def main(): int {

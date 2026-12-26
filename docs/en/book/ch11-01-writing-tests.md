@@ -10,7 +10,7 @@ expects with `assert`: a test *passes* if it runs to its end, and *fails* if an 
 <sub>Filename: calc.sn</sub>
 
 ```sultan test
-import std.debug.assert;
+import std.panicking;
 
 def add(a: int, b: int): int {
     return a + b;
@@ -57,7 +57,7 @@ test that `@@cfg` leaves out of the build is not.
 Here is a test with a wrong expectation:
 
 ```sultan test
-import std.debug.assert;
+import std.panicking;
 
 def add(a: int, b: int): int {
     return a + b;
@@ -102,7 +102,7 @@ Test the failure cases too; they are where bugs hide. A `match` with `assert(fal
 must not happen checks that a function fails when it should:
 
 ```sultan test
-import std.debug.assert;
+import std.panicking;
 
 def divide(a: int, b: int): result int, string {
     if (b == 0) {
@@ -143,7 +143,7 @@ When a function should give known answers for many inputs, put the cases in a ve
 check them in a loop. Adding a case is then one line:
 
 ```sultan test
-import std.debug.assert;
+import std.panicking;
 
 def is_leap_year(year: int): bool {
     return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;

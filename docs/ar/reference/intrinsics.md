@@ -26,7 +26,7 @@
 ## الاستيراد
 
 ```sultan
-استورد المكتبة.مضمنات.مضمنات;
+استورد المكتبة.مضمنات;
 
 عرف الرئيسية(): عدد {
     ليكن الكلمة: ط32 = 0x12345678;
@@ -37,8 +37,8 @@
 }
 ```
 
-والاستيراد بالإنجليزية `import std.intrinsics.intrinsics;`. يولّد الوحدةَ `tools/generate/generate_intrinsics.py`
-(ويتحقق منها الخيار `--check`) في `library/std/intrinsics/intrinsics.sn`.
+والاستيراد بالإنجليزية `import std.intrinsics;`. يولّد الوحدةَ `tools/generate/generate_intrinsics.py`
+(ويتحقق منها الخيار `--check`) في `library/core/src/intrinsics.sn`.
 
 ## عمليات البتات
 
@@ -58,7 +58,7 @@
 والمعامل من نوع آخر خطأ المستدعي عند الحجة (`SULTANC-CALL-ARGUMENT-TYPE-MISMATCH`): فلا تحويل ضمني، ومقدار
 التدوير `ط32` لا عدد موقّع أبدًا.
 
-وتبقي `المكتبة.رياضيات.صحيح` دوالها الأقدم للنوع `طبيعي` (`أصفار_بادئة_طبيعي`، `عدد_بتات_واحد`،
+وتبقي `المكتبة.أعداد.أعداد_بلا_إشارة` دوالها الأقدم للنوع `طبيعي` (`أصفار_بادئة_طبيعي`، `عدد_بتات_واحد`،
 `تدوير_يسار_طبيعي` بمقدار من النوع `طبيعي`، ...). واسماها الإنجليزيان `rotate_left_uint` و`rotate_right_uint`
 مشتركان بين الوحدتين: فالبرنامج الذي يستورد الاثنتين ويستعمل أحدهما يختاره باستيراد انتقائي أو باسم بديل
 للاستيراد (وإلا فالتشخيص `SULTANC-IMPORT-AMBIGUOUS`).
@@ -144,7 +144,7 @@ sultanc main.sn block.o -o main
 البدائيات هي `هوية_بدائي_مترجم.عملية_بتية` و`تلميح_انتظار` و`عداد_الدورات`
 (`compiler/sultanc_runtime/src/primitives/primitive_identity.sn`)، وتتحقق أنواعها في `compiler/sultanc_trait_selection/src/intrinsics/primitive_call.sn`، وتخفض
 في كل منتق (`compiler/sultanc_codegen_native/src/{x86_64,arm64,wasm32}/`) وفي
-`compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`. ويضم `tests/{ar,en}/stdlib/intrinsics/` الاختبارات التفاضلية
+`compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`. ويضم `library/coretests/tests/{ar,en}/intrinsics/` الاختبارات التفاضلية
 (`bit_operations.sn` يفحص كل عملية لكل نوع على حدوده، وهو مولَّد بقيم محسوبة باستقلال؛ و`bit_operations_comptime.sn`
 و`spin_and_fences.sn` و`cycle_counter.sn`) واختبارات الرفض.
 

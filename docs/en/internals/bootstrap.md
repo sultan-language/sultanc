@@ -140,13 +140,16 @@ The compiler and the build driver import packages as any program does: `json.esc
 | `Supax.toml` | the workspace: the compiler's packages (`compiler/*`), the build driver, the tests and the formatter's corpus check |
 | `compiler/*/Supax.toml` | what each package of the compiler imports, with the versions of the packages from outside |
 | `Supax.lock` | each package, with the ones it depends on, pinned to a commit and a content checksum |
+| `library/Supax.toml`, `library/Supax.lock` | the same for the standard library, which is a workspace of its own |
 | `bootstrap-wasm/supax-release` | the released Supax that fetches them: its address, and the SHA-256 of each host's archive |
-| `build/packages/` | what was fetched: Supax, the packages, and one graph per program (`--package-graph`): `package-graph.toml` (the compiler), `build-graph.toml` (the build driver), `tests-graph.toml` (the tests that import the compiler) and `format-graph.toml` (the corpus check) |
+| `build/packages/` | what was fetched: Supax, the packages, those of the library (`library/`), and one graph per program (`--package-graph`): `package-graph.toml` (the compiler), `build-graph.toml` (the build driver), `tests-graph.toml` (the tests that import the compiler) and `format-graph.toml` (the corpus check) |
+| `library/package-graph.toml` | the graph of the standard library, which the compiler reads beside its packages; not in the repository |
 
 `bootstrap.c` does it, for `build.sh` too. It downloads the released archive, checks its SHA-256 and takes only
 `supax` from it, then runs `supax metadata --locked` for each program, which checks each package against the checksum in
-`Supax.lock`. This needs the network, `curl`, `tar` and `git`. Later builds need none of them until `Supax.toml`,
-`Supax.lock` or `supax-release` changes: `build/packages/packages.stamp` holds the hash of the three.
+the lock file. The graph of the library it writes itself, from `library/Supax.lock`, and it fetches the library's
+packages from outside at the commits there into `build/packages/library/`. This needs the network, `curl`, `tar` and `git`. Later builds need none of them until a manifest,
+a lock file or `supax-release` changes: `build/packages/packages.stamp` holds the hash of the five.
 `./build.sh packages` (`./build-bootstrap --packages-only`) only fetches.
 
 `SUPAX=<path>` uses that Supax and downloads none. A host with no released Supax needs it, or a copy of

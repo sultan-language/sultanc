@@ -76,8 +76,8 @@
 ## Linux وAndroid وFreeBSD: نداءات نواة خام بلا libc
 
 تستدعي المكتبة القياسية النواة مباشرة عبر `بدائي_نداء_نواة_خام`. يستعمل Linux وAndroid
-`library/std/os/platform/unix/linux/**`، مع جداول نداءات نظام مولَّدة من ترويسات UAPI لكل معمارية.
-ويستعمل FreeBSD `platform/unix/freebsd`، الذي يتشارك معه مزوّد النواة المباشر. ولا يستورد أيٌّ منهما شيئًا
+`library/std/src/sys/pal/unix/linux/**`، مع جداول نداءات نظام مولَّدة من ترويسات UAPI لكل معمارية.
+ويستعمل FreeBSD `sys/pal/unix/freebsd`، الذي يتشارك معه مزوّد النواة المباشر. ولا يستورد أيٌّ منهما شيئًا
 ولا يربط أي libc، لأن كلتا النواتين تضمن واجهة ثنائية (ABI) مستقرة لنداءات النظام.
 
 وعمليات النواة التي تتجاوز النداءات الأساسية للملفات والعمليات موجودة في `syscalls/operations.sn`، مع
@@ -98,19 +98,19 @@
 | `قفل_ملف` | `flock` | `flock` | `os/file_lock.sn` (`std.fs.lock`) |
 | `حجب_إشارات` | `rt_sigprocmask` | `sigprocmask` | `linux/child_stdio.sn`: حجب SIGPIPE طوال الكتابة إلى دخل عملية فرعية |
 | `انتظر_إشارة` | `rt_sigtimedwait` (`rt_sigtimedwait_time64` على i386 وARM) | `sigtimedwait` | الكتابة نفسها: تلتقط إشارة SIGPIPE التي بقيت معلّقة بعد كتابة أعادت EPIPE |
-| `مستقبل` | `futex` (WAIT وWAKE، `_PRIVATE`) | `_umtx_op` (`UMTX_OP_WAIT_UINT_PRIVATE` و`UMTX_OP_WAKE_PRIVATE`) | `linux/wait_address.sn`، `freebsd/wait_address.sn` (`std.os.wait_address`)؛ وانتظار انتهاء الخيط في Linux؛ أما انتظار انتهاء الخيط في FreeBSD فينتظر بـ `UMTX_OP_WAIT` على كلمة الحالة الخاصة بـ `thr_exit` |
+| `مستقبل` | `futex` (WAIT وWAKE، `_PRIVATE`) | `_umtx_op` (`UMTX_OP_WAIT_UINT_PRIVATE` و`UMTX_OP_WAKE_PRIVATE`) | `linux/wait_address.sn`، `freebsd/wait_address.sn` (`std.sys.sync`)؛ وانتظار انتهاء الخيط في Linux؛ أما انتظار انتهاء الخيط في FreeBSD فينتظر بـ `UMTX_OP_WAIT` على كلمة الحالة الخاصة بـ `thr_exit` |
 | `مستقبل_بمهلة` | `futex` بمهلة نسبية (`futex_time64` على i386 وARM) | لا شيء | `linux/wait_address.sn` |
 | `مستقبل_بمهلة_بي_إس_دي` | لا شيء | `_umtx_op` مع `struct timespec` نسبي في `uaddr2` | `freebsd/wait_address.sn` |
 | `نسخ_عملية` (صيغة الخيط) | `clone(VM\|FS\|FILES\|SIGHAND\|THREAD\|SYSVSEM\|PARENT_SETTID\|CHILD_CLEARTID)`، يصدره `بدائي_استنسخ_خيط_نواة` | لا شيء | `linux/threads.sn` (`std.thread`) |
 | `إنشاء_خيط` | لا شيء | `thr_new` | `freebsd/threads.sn` |
 | `إنهاء_خيط` | `exit` (آخر ما ينفذه الابن الناتج عن clone) | `thr_exit` | آخر نداء يجريه الخيط |
-| `تنازل_جدولة` | `sched_yield` | `sched_yield` | `std.thread.تنازل` |
-| `معرف_الخيط` | `gettid` | `thr_self` | `std.thread.معرف_الخيط_الحالي` |
-| `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`، ثم `sysctl hw.ncpu` | `std.thread.عدد_المعالجات_المتاحة` |
+| `تنازل_جدولة` | `sched_yield` | `sched_yield` | `المكتبة.خيوط.دوال.تنازل` |
+| `معرف_الخيط` | `gettid` | `thr_self` | `المكتبة.خيوط.حالي.معرف_الخيط_الحالي` |
+| `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`، ثم `sysctl hw.ncpu` | `المكتبة.خيوط.دوال.عدد_المعالجات_المتاحة` |
 | `مالك_مسار_عند` | `fchownat` (مع `AT_SYMLINK_NOFOLLOW` لتغيير مالك الوصلة نفسها) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes`: اضبط_المالك، اضبط_مالك_الوصلة) |
 | `مالك_واصف` | `fchown` (`fchown32` على i386 وARM) | `fchown` | `linux/file_attributes.sn` (اضبط_مالك_المقبض) |
 | `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | النداءات نفسها | `linux/signals.sn`؛ والعملية الفرعية في `شغل_طفلا_لينكس_بإعداد` (مجموعة عمليات الأمر) |
-| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (أزواج مقابس `std.net.unix`) |
+| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (أزواج مقابس `std.os.unix.net`) |
 | `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (مع `MSG_CMSG_CLOEXEC`) | النداءات نفسها | `linux/sockets.sn` (نقل الواصفات بـ SCM_RIGHTS)؛ بلا توقيع في المفسّر لأن `struct msghdr` يحمل مؤشرات |
 
 لـ `flock` توقيع في المفسّر من عددين صحيحين، وتُرتَّب وسائط نداءي الإشارات للمفسّر (marshalling) كما في `clone` و`waitid`.
@@ -138,7 +138,7 @@
 
 رُوجعت التوقيعات على ترويسات SDK في macOS. في كلتا واجهتي Darwin الثنائيتين، `mode_t` هو u16، و`off_t`
 و`ssize_t` هما i64، و`size_t` هو u64، و`socklen_t` هو u32. وكل الوحدات أدناه داخل
-`library/std/os/platform/unix/apple/darwin/`.
+`library/std/src/sys/`.
 
 | الوحدة | الدوال وتصريحات C |
 |---|---|
@@ -154,7 +154,7 @@
 | `file_attributes.sn` | `int symlink(const char *, const char *)`؛ `ssize_t readlink(const char *, char *, size_t)`؛ `int link(const char *, const char *)`؛ `int chmod(const char *, mode_t)`؛ `int ftruncate(int, off_t)`؛ `int utimensat(int, const char *, const struct timespec[2], int)` (قيمة `AT_FDCWD` هي -2)؛ `int chdir(const char *)`. يتجنب الإنشاء الحصري وسيط الوضع المتغير في `open`: يُنشأ بـ `creat` ملف مجاور باسم فريد، ثم يُربط بالمسار المطلوب بـ `link` (والفشل بـ EEXIST ذرّي)، ثم يُحذف الملف المجاور بـ `unlink`، ثم يُفتح الملف بـ `open(O_RDWR\|O_CLOEXEC)`. |
 | `child_stdio.sn` | `int pipe(int[2])`؛ `int poll(struct pollfd *, nfds_t, int)` (`nfds_t` هو u32)؛ `int pthread_sigmask(int, const sigset_t *, sigset_t *)`، `int sigpending(sigset_t *)`، `int sigwait(const sigset_t *, int *)` (`sigset_t` هو u32). توفّر هذه الكتابة الآمنة من SIGPIPE إلى دخل عملية فرعية، وهو مسار libpq على Darwin؛ أما `F_SETNOSIGPIPE` فيحتاج إلى الوسيط المتغير في fcntl. |
 | `file_locks.sn` | `int flock(int, int)` (`<sys/file.h>`) |
-| `wait_address.sn` | `int __ulock_wait2(uint32_t op, void *addr, uint64_t value, uint64_t timeout_ns, uint64_t value2)` (macOS 11 فما بعد) و`int __ulock_wake(uint32_t op, void *addr, uint64_t wake_value)`، من libsystem_kernel عبر libSystem. وهما طبقة futex تحت `std.os.wait_address` و`std.sync`؛ أما الدالة العامة `os_sync_wait_on_address` فتحتاج إلى macOS 14.4. |
+| `wait_address.sn` | `int __ulock_wait2(uint32_t op, void *addr, uint64_t value, uint64_t timeout_ns, uint64_t value2)` (macOS 11 فما بعد) و`int __ulock_wake(uint32_t op, void *addr, uint64_t wake_value)`، من libsystem_kernel عبر libSystem. وهما طبقة futex تحت `std.sys.sync` و`std.sync`؛ أما الدالة العامة `os_sync_wait_on_address` فتحتاج إلى macOS 14.4. |
 | `threads.sn` | `int pthread_create(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *)`؛ `int pthread_join(pthread_t, void **)`؛ `pthread_attr_init`، `pthread_attr_setstacksize(pthread_attr_t *, size_t)`، `pthread_attr_destroy` (`pthread_attr_t` حجمه 64 بايتًا)؛ `int pthread_threadid_np(pthread_t, uint64_t *)`؛ `void pthread_yield_np(void)`؛ `int sysctlbyname(const char *, void *, size_t *, void *, size_t)` (`hw.logicalcpu`). دالة البدء هي مدخل C لدالة مغلقة (closure) (`بدائي_مدخل_سي_لدالة`). |
 
 ### تفاصيل واجهة Darwin الثنائية
@@ -180,7 +180,7 @@
 رُوجعت التوقيعات على تصريحات MSDN. `BOOL` و`int` من نوع i32؛ و`DWORD` و`UINT` و`ULONG` (وكذلك
 `u_long`، لأن `long` في Windows بعرض 32 بت) من نوع u32؛ و`HANDLE` و`SOCKET` و`SIZE_T` وأنواع المؤشرات
 بعرض 64 بت؛ و`LARGE_INTEGER` من نوع i64 يُمرَّر بالقيمة أو بمؤشر. والوحدات داخل
-`library/std/os/platform/windows/`.
+`library/std/src/sys/`.
 
 ### kernel32.dll
 
@@ -195,15 +195,15 @@
 | الوقت (`clocks.sn`) | `GetSystemTimePreciseAsFileTime`، `QueryPerformanceCounter`، `QueryPerformanceFrequency`، `GetTickCount64`، `Sleep`، `CreateWaitableTimerW`، `SetWaitableTimer` |
 | البيئة (`environment.sn`، `environment_block.sn`) | `GetEnvironmentVariableW`، `SetEnvironmentVariableW`، `GetCurrentDirectoryW`، `GetTempPathW`، `SetCurrentDirectoryW`، `GetEnvironmentStringsW`، `FreeEnvironmentStringsW` |
 | الأخطاء (`error.sn`) | `GetLastError`، `SetLastError` |
-| مخبأ الخيط في المخصص (`os/allocation.sn`) | `TlsAlloc`، و`TlsGetValue` (بين حفظ الخطأ الأخير واسترجاعه لأنها تمحوه)، و`TlsSetValue` |
+| مخبأ الخيط في المخصص (`sys/alloc`) | `TlsAlloc`، و`TlsGetValue` (بين حفظ الخطأ الأخير واسترجاعه لأنها تمحوه)، و`TlsSetValue` |
 | الخيوط (`threads.sn`) | `CreateThread` (2 MiB مع `STACK_SIZE_PARAM_IS_A_RESERVATION`؛ ودالة البدء هي مدخل C لدالة مغلقة)، `WaitForSingleObject`، `GetExitCodeThread`، `CloseHandle`، `SwitchToThread`، `GetCurrentThreadId`، `GetSystemInfo` (`dwNumberOfProcessors`) |
 
 ### مكتبات DLL أخرى
 
 | DLL | الدوال (الوحدة داخل `win32/` أو `winsock/`) |
 |---|---|
-| `ws2_32.dll` | `winsock/sockets.sn`: `socket` (تعيد `SOCKET` من نوع u64؛ و`AF_UNIX` قيمته 1 من أجل `std.net.unix`، وهي مقابس تدفق على Windows 10 1803 فما بعد)، `closesocket`، `connect`، `bind`، `listen`، `send` و`recv` (بأطوال من نوع `int`)، `accept`، `shutdown`، `ioctlsocket(SOCKET, long, u_long *)`، `setsockopt`، `getsockopt`، `getsockname`، `getpeername`، `sendto`، `recvfrom`، `WSAStartup`، `WSACleanup`، `WSAGetLastError`. و`winsock/name_resolution.sn`: `GetAddrInfoW`، `FreeAddrInfoW`. هذه دوال Winsock أصلية، لا `getaddrinfo` الخاصة بـ CRT. وفي `ADDRINFOW` يأتي `ai_canonname` قبل `ai_addr`. |
-| `api-ms-win-core-synch-l1-2-0.dll` | `wait_address.sn`: `BOOL WaitOnAddress(volatile VOID *, PVOID, SIZE_T, DWORD)`، `VOID WakeByAddressSingle(PVOID)`، `VOID WakeByAddressAll(PVOID)` (Windows 8 فما بعد). هذه مجموعة واجهات التزامن التي تقوم عليها طبقة futex، ويستعملها `std.os.wait_address` وكل ما في `std.sync`. |
+| `ws2_32.dll` | `winsock/sockets.sn`: `socket` (تعيد `SOCKET` من نوع u64؛ و`AF_UNIX` قيمته 1 من أجل `std.os.unix.net`، وهي مقابس تدفق على Windows 10 1803 فما بعد)، `closesocket`، `connect`، `bind`، `listen`، `send` و`recv` (بأطوال من نوع `int`)، `accept`، `shutdown`، `ioctlsocket(SOCKET, long, u_long *)`، `setsockopt`، `getsockopt`، `getsockname`، `getpeername`، `sendto`، `recvfrom`، `WSAStartup`، `WSACleanup`، `WSAGetLastError`. و`winsock/name_resolution.sn`: `GetAddrInfoW`، `FreeAddrInfoW`. هذه دوال Winsock أصلية، لا `getaddrinfo` الخاصة بـ CRT. وفي `ADDRINFOW` يأتي `ai_canonname` قبل `ai_addr`. |
+| `api-ms-win-core-synch-l1-2-0.dll` | `wait_address.sn`: `BOOL WaitOnAddress(volatile VOID *, PVOID, SIZE_T, DWORD)`، `VOID WakeByAddressSingle(PVOID)`، `VOID WakeByAddressAll(PVOID)` (Windows 8 فما بعد). هذه مجموعة واجهات التزامن التي تقوم عليها طبقة futex، ويستعملها `std.sys.sync` وكل ما في `std.sync`. |
 | `shell32.dll` | `CommandLineToArgvW(LPCWSTR, int *)` توفّر التقسيم القياسي للوسائط في Windows، وتحرر المكتبة القياسية تخصيصها الوحيد بـ `LocalFree`. ويمكن الاستغناء عن هذا الاستيراد بتحليل `GetCommandLineW` بشيفرة السلطان. |
 | `bcryptprimitives.dll` | `BOOL ProcessPrng(PBYTE, SIZE_T)`، مولّد الأعداد العشوائية الآمن تشفيريًا (CSPRNG) في النظام |
 | `crypt32.dll` | `certificates.sn`: `CertOpenSystemStoreW(HCRYPTPROV_LEGACY, LPCWSTR)`، و`PCCERT_CONTEXT CertEnumCertificatesInStore(HCERTSTORE, PCCERT_CONTEXT)` و`CertCloseStore(HCERTSTORE, DWORD)`. تقرأ هذه مخزن الثقة ROOT الذي يستعمله التحقق في TLS. ويُصرَّح بـ `CERT_CONTEXT` سجلًّا، وتُقرأ بايتات DER الخاصة به عبر مؤشره داخل `خطر`. |
@@ -214,7 +214,7 @@ WASI preview 1 هي واجهة النظام لوحدة `wasm32-wasi`. تُستو
 وتتبع
 التوقيعات تعريفات witx: المقابض والأحجام والمؤشرات من نوع u32 على wasm32، والرايات من نوع u16 أو u8،
 والإزاحات والصلاحيات من نوع u64، وكل دالة تعيد `errno` من نوع i32. والوحدات داخل
-`library/std/os/platform/wasi/preview1/`.
+`library/std/src/sys/`.
 
 | الوحدة | الدوال |
 |---|---|
@@ -234,11 +234,11 @@ WASI preview 1 هي واجهة النظام لوحدة `wasm32-wasi`. تُستو
 
 | القدرة | الموضع |
 |---|---|
-| تخصيص ذاكرة الكومة | `os/allocation.sn`. يحصل المخصِّص على الصفحات من `mmap` أو `VirtualAlloc` أو `memory.grow` في wasm، ولا يستدعي `malloc` أبدًا. |
+| تخصيص ذاكرة الكومة | `sys/alloc`. يحصل المخصِّص على الصفحات من `mmap` أو `VirtualAlloc` أو `memory.grow` في wasm، ولا يستدعي `malloc` أبدًا. |
 | نسخ الذاكرة وملؤها | الشيفرة المترجمة. يُصدر مزوّد LLVM الدالة المدمجة `llvm.memcpy.inline` حتى لا يظهر أي استدعاء لـ `memcpy` من libc ([MSIR وتوليد الشيفرة](../internals/msir-and-codegen.md)). |
-| تنسيق النصوص وتحليلها (الأعداد، الأساس العددي، UTF-8) | `std/text/**`، `std/unicode` |
+| تنسيق النصوص وتحليلها (الأعداد، الأساس العددي، UTF-8) | `alloc/src/str`، `alloc/src/string`، `core/src/unicode` |
 | رياضيات الأعداد العائمة والصحيحة (`sqrt`، `hypot`، …) | `std/math/**` |
-| DNS على Linux | ينفّذ `os/platform/unix/linux/name_resolution.sn` بروتوكول DNS عبر UDP وTCP إلى خادم الأسماء المضبوط. ولا يستعمل محلّل الأسماء في libc. |
+| DNS على Linux | ينفّذ `sys/net/connection/socket/unix/linux/name_resolution.sn` بروتوكول DNS عبر UDP وTCP إلى خادم الأسماء المضبوط. ولا يستعمل محلّل الأسماء في libc. |
 | بدء العملية على Unix | تأتي `_start` ومتجها الوسائط والبيئة من الخلفية (رموز البيانات `sultanc.bootstrap.*`)، بلا crt1.o |
 
 يؤكد بحث بـ grep أنه لا تُستورد أي دالة من دوال دعم اللغة في libc أو CRT. فمن بين الدوال الخارجية المصرّح بها داخل

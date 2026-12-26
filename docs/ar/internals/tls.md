@@ -18,7 +18,7 @@
 
 | المهمة | الملف المسؤول |
 |---|---|
-| العشوائية من نظام التشغيل (getrandom، getentropy، random_get، ProcessPrng) | `library/std/os/entropy.sn` ومزوِّدات المنصات التي يستوردها |
+| العشوائية من نظام التشغيل (getrandom، getentropy، random_get، ProcessPrng) | `library/std/src/sys/random/random.sn` ومزوِّدات المنصات التي يستوردها |
 | حساب الكلمات، والمساواة ثابتة الزمن | `crypto/src/words.sn`؛ وكلمات 64 بتا لـ SHA-512 في `crypto/src/words64.sn` |
 | SHA-1، SHA-256، SHA-384/512 | `crypto/src/sha1.sn`، `crypto/src/sha256.sn`، `crypto/src/sha512.sn` |
 | HMAC وHKDF وPBKDF2 لكل دوال التلخيص | `crypto/src/digest.sn` |

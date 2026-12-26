@@ -7,7 +7,7 @@ variables, the reference would point at memory that no longer exists once the fu
 closure sent to another thread may not capture a reference:
 
 ```sultan fail
-import std.thread.thread;
+import std.thread.functions;
 
 def show(v: &vector int): int {
     return length(*v);

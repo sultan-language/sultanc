@@ -26,6 +26,7 @@ bin/sultanc            المترجم
 bin/supax              مدير الحزم
 bin/sultanc-analyzer   خادم اللغة (LSP)
 library/               المكتبة القياسية، ويجدها المترجم بجوار bin/
+library/vendor/        الحزم التي تأخذها من السجل
 LICENSE  README.md  INSTALL.txt
 ```
 

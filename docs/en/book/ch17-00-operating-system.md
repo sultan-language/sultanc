@@ -12,7 +12,7 @@ system SultanC supports:
 | `std.fs.mutation` | `rename`, `remove_file`, `create_directory`, `remove_directory`, `create_dir_all`, `remove_tree` |
 | `std.fs.directory` | `list_directory`, `try_exists`, `try_is_file`, `try_is_directory` |
 | `std.env.environment` | `get_environment_variable`, `current_directory`, `temporary_directory` |
-| `std.process.arguments` | `arguments`: the command line as a vector |
+| `std.env.arguments` | `arguments`: the command line as a vector |
 | `std.process.command` | running other programs |
 | `std.time.time` | the clock, and sleeping |
 

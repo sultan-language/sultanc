@@ -22,6 +22,7 @@ bin/sultanc            the compiler
 bin/supax              the package manager
 bin/sultanc-analyzer   the language server (LSP)
 library/               the standard library, found by the compiler next to bin/
+library/vendor/        the packages it takes from the registry
 LICENSE  README.md  INSTALL.txt
 ```
 

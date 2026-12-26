@@ -55,7 +55,7 @@ another.
 
 ```sultan
 import arabic.text;
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let query: string = "مدرسه";

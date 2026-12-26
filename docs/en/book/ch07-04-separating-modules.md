@@ -36,8 +36,8 @@ file name under `src`. The main program imports it by that name:
 <sub>Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import shop.prices.tax;
 
 def main(): int {
@@ -96,7 +96,7 @@ module tax { ar: الضريبة };
 ```
 
 With these, `import shop.الأسعار.الضريبة;` imports the same module as `import shop.prices.tax;`. The
-standard library's own root file, `library/std/std.sn`, declares the Arabic names of its modules this
+standard library's own root file, `library/std/src/std.sn`, declares the Arabic names of its modules this
 way.
 
 ## Summary

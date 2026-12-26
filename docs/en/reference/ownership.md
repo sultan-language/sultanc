@@ -31,8 +31,8 @@ evaluated: a later operand of the same statement cannot use the moved value
 can (`length(x) + consume(x)`).
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Account { owner: string, balance: int }
 
@@ -424,7 +424,7 @@ Compiler and std sources are first compiled by the Stage0 seed, which has no cop
 [Constraints on compiler sources](#constraints-on-compiler-sources)). They make independent copies with ordinary
 per-type functions, deep and identical in every stage:
 
-- `انسخ_بايتات`, `انسخ_نص`, `انسخ_اختيار_نص` and `انسخ_اختيار_بايتات` (`library/std/text/from_bytes.sn`) for bytes
+- `انسخ_بايتات`, `انسخ_نص`, `انسخ_اختيار_نص` and `انسخ_اختيار_بايتات` (`library/alloc/src/string/from_bytes.sn`) for bytes
   and text;
 - one `انسخ_مملوكا_<Type>` function per named owning type, placed beside the type, for example
   `انسخ_مملوكا_نوع_مقنن` in `compiler/sultanc_middle/src/types/type_model.sn`;
@@ -528,7 +528,7 @@ for compiler contributors in [Ownership Analysis](../internals/ownership-analysi
    body. Boxes drop the payload and then release the box cell. All release calls go through the canonical allocator
    provider (`مزودات_تخصيص_الذاكرة.التحرير`), which adapts a reference argument (a vector or text buffer's first
    element) the way it adapts a box payload.
-4. **The allocator** (`library/std/os/allocation.sn`) reuses what destruction frees. Small blocks, up to 4 KiB, are
+4. **The allocator** (`library/std/src/sys/alloc/alloc.sn`) reuses what destruction frees. Small blocks, up to 4 KiB, are
    reused per size. Large blocks are split to fit a request and merged with free large neighbors when released, and a
    released block that reaches the top of the heap lowers it. On native targets the interior pages of free large
    blocks, and the committed pages well above the top, are returned to the operating system. A block at the top grows
@@ -639,7 +639,7 @@ truncate), so `comptime` code can build, pop and truncate vectors. Observable ef
 host environment, stay prohibited.
 
 The C Stage0 lowers the same primitives on its vector header (`bootstrap/src/llvm/llvm_builtins.c`), so the compiler
-and the std modules it imports may use them. `std.text.number` pops its digits, and `std.collections.vector` builds
+and the std modules it imports may use them. `std.num` pops its digits, and `std.vec` builds
 its retain, deduplication, remove, swap-remove, insert and clear operations on them.
 
 ### Capacity
@@ -657,7 +657,7 @@ has capacity 4 in every backend.
   to a call of the exact growth function (`docs/en/internals/msir-and-codegen.md`, "Runtime primitives before
   selection"), and wasm32 and LLVM use the same guarded realloc. It writes its first argument, a mutable place, as
   append does, and the ownership analysis checks it as a write.
-- `std.collections.vector` builds on them: `with_capacity`,
+- `std.vec` builds on them: `with_capacity`,
   `reserve` (when it grows, it doubles the capacity, from 1 when there is none, until the elements fit: the
   capacities appends reach, so repeated reserves stay amortized and a vector reserved up front gets the buffer its
   appends would have grown to, in one reallocation) and `shrink_to_fit` (the elements move in order into a buffer of
@@ -666,7 +666,7 @@ has capacity 4 in every backend.
 The interpreter keeps the same capacity in each buffer (`مخزن_مفسر.السعة`): the growth policy's capacity when a
 buffer is made from elements, grown by append, raised by reserve and kept by truncate. `capacity` therefore answers
 as it does in an executable. Element 0 of an emptied buffer names the buffer's start, which drop glue releases.
-`tests/*/stdlib/behavior/vector_capacity.sn` compares native and interpreter results, and
+`library/alloctests/tests/*/vec/capacity.sn` compares native and interpreter results, and
 `vector_capacity_rss_flat.sn` checks that 10^5 rounds of `with_capacity`, `reserve`, `truncate(0)` and reuse, and of
 pop to empty and `shrink_to_fit`, leave the allocator's live bytes unchanged.
 
@@ -858,7 +858,7 @@ again frees the buffer at once. Lowering registers the owner with its synthetic 
 (`سجل_مالكا_مؤقتا_لعبارة_خفض`, `compiler/sultanc_msir_build/src/scope/cleanup.sn`), records the slice's borrow of it with the
 statement's events, and destroys it after them (`أسقط_مؤقتات_عبارة_خفض`), so the ownership analysis checks it
 as it checks a named owner. `tests/{ar,en}/diagnostics/safety/slice_assigned_literal_read_after.sn`,
-`slice_assigned_call_read_after.sn` and `tests/{ar,en}/stdlib/behavior/slice_assignment_frees.sn` cover it.
+`slice_assigned_call_read_after.sn` and `library/alloctests/tests/{ar,en}/slice/assignment_frees.sn` cover it.
 
 ## Implicit dereference and borrow
 
@@ -961,7 +961,7 @@ their static data keeps capacity 0); `break`, `continue` and `for`; any expressi
 after `box`; literal, range and alternative patterns at any depth; float literals, float arithmetic and the float
 casts (`llvm.fpto[su]i.sat`); the wrapping intrinsics; `capacity`, `reserve_exact`, `pop`, `truncate`; `release`; members,
 elements and calls of call results and calls through function-valued fields; keyword segments in import paths
-(`std.math.float`); `>>>`; the std package's Arabic names (`المكتبة.أخطاء.failure`); and Unicode separators.
+(`std.num.f64`); `>>>`; the std package's Arabic names (`المكتبة.أخطاء.فشل`); and Unicode separators.
 Unreachable match arms are accepted, and the self-hosted compiler warns about them.
 
 ## Limitations

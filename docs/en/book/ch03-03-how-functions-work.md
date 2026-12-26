@@ -8,7 +8,7 @@ have written one already: `main`, where every program starts. This section shows
 ## Defining and calling a function
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     println("Hello from main");
@@ -39,9 +39,9 @@ A function can take values from its caller, called *parameters*. Each parameter 
 and the type is always written:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 def print_measurement(value: int, unit_value: &string): unit {
     println(concat(&int_to_text(value), unit_value));
@@ -92,8 +92,8 @@ error[SULTANC-CALL-ARGUMENT-COUNT-MISMATCH]: call argument count does not match 
 A function that gives back a value names its type after the colon, and gives the value with `return`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def square(x: int): int {
     return x * x;
@@ -118,7 +118,7 @@ inside another call or another expression.
 first and returning early keeps the rest of the function simple:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def describe(age: int): string {
     if (age < 0) {
@@ -185,8 +185,8 @@ A parameter is a variable like any other, and immutable unless its type says `mu
 `mutable` parameter changes the function's own copy only; the caller's value stays as it was:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def countdown(n: mutable int): unit {
     while (n > 0) {
@@ -217,8 +217,8 @@ parameter's type is `&mutable T`, the call writes `&mutable name`, and the funct
 the variable through `*`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_bonus(score: &mutable int, bonus: int): unit {
     *score := *score + bonus;
@@ -245,8 +245,8 @@ A function returns one value, but that value can be a tuple. Write the parts in 
 `return`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): (int, int) {
     return (a / b, a % b);
@@ -273,8 +273,8 @@ A function may call itself. This is *recursion*, and it suits problems defined i
 version of themselves:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def factorial(n: int): int {
     if (n <= 1) {

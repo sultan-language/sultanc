@@ -18,7 +18,7 @@ query. Add it to `src/search.sn`, with a `search` that returns nothing yet:
 <sub>Listing 12-6: a test, and a `search` that does not work yet. Filename: src/search.sn</sub>
 
 ```sultan ignore
-import std.debug.assert;
+import std.panicking;
 
 public def search(query: &string, contents: &string): vector string {
     let found: vector string = [];
@@ -52,15 +52,15 @@ It fails at line 12, the check that exactly one line was found. That is the fail
 ## Making the test pass
 
 `search` goes through the lines of `contents`, and keeps those that contain `query`. `lines`, from
-`std.text.transform`, splits a text into its lines, and `contains`, from `std.text.search`, says whether
+`std.str.transform`, splits a text into its lines, and `contains`, from `std.str`, says whether
 one text contains another:
 
 <sub>Listing 12-7: a working `search`. Filename: src/search.sn</sub>
 
 ```sultan test
-import std.debug.assert;
-import std.text.search;
-import std.text.transform;
+import std.panicking;
+import std.str;
+import std.str.transform;
 
 public struct Config { query: string, file_path: string }
 

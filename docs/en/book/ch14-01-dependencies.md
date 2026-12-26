@@ -13,7 +13,7 @@ small library package, `greeting`, with one module:
 <sub>Filename: ../greeting/src/words.sn</sub>
 
 ```sultan ignore
-import std.text.transform;
+import std.slice.join;
 
 public def hello(name: &string): string {
     return concat3(&"Hello, ", name, &"!");
@@ -40,7 +40,7 @@ greeting = { path = "../greeting" }
 <sub>Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
+import std.io.stdio.println;
 import greeting.words;
 
 def main(): int {

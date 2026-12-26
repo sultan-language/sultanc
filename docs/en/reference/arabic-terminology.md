@@ -109,8 +109,8 @@ with a later phase): no type, struct or enum may be declared with one of them
 | `FnMut` | `قابل_للاستدعاء_بتغيير` |
 | `FnOnce` | `قابل_للاستدعاء_مرة` |
 
-So the std modules once spelled with two of these words took other names: `std.debug` is
-`المكتبة.تدقيق` (was `المكتبة.تصحيح`) and `std.sync` is `المكتبة.مزامنة` (was `المكتبة.تزامن`).
+So the std modules once spelled with two of these words took other names: `std.panic` is
+`المكتبة.انهيار` (was `المكتبة.تصحيح`) and `std.sync` is `المكتبة.مزامنة` (was `المكتبة.تزامن`).
 The format kinds `صيغة_تنسيق.عرض` and `صيغة_تنسيق.تصحيح` are constructors, not type names, and stay.
 
 ### Propagation and runtime failures
@@ -126,14 +126,14 @@ declares.
 | --- | --- | --- |
 | `?` | `؟` (U+061F) | Propagation operator: the last postfix of a statement's right-hand side (token `استفهام`, `QUESTION_OPERATOR`) |
 | `,` | `،` (U+060C) | The comma, in every list (token `فاصلة`, `COMMA_OPERATOR`); `sultanc fmt` writes `،` in Arabic sources and `,` in English ones |
-| `panic` | `إنهيار` | Stop primitive: print a message and end the program (`std.process.panic`) |
+| `panic` | `إنهيار` | Stop primitive: print a message and end the program (`std.panic.panic_info`) |
 | `SULTANC-RUNTIME-PROGRAM-ERROR` | `انتهى_البرنامج_بخطأ` | Runtime failure identity: `main` returned an error ("the program ended with an error" / «انتهى البرنامج بخطأ») |
 | `SULTANC-RUNTIME-PROGRAM-STOPPED` | `توقف_البرنامج` | Runtime failure identity: the program stopped ("the program stopped" / «توقف البرنامج») |
 | `runtime.assertion-failed` | `سبب_تشغيل_فشل_تأكيد` | Reason of a stop by a failed assertion ("An assertion failed" / «فشل تأكيد») |
-| — | `اطبع_فشل_تشغيل` | The one runtime-failure printing path (`std.process.failure`) |
+| — | `اطبع_فشل_تشغيل` | The one runtime-failure printing path (`std.panicking.failure`) |
 | — | `البرنامج_بالإنجليزية` | Whether the program speaks English: the primary language of `لغة_من_البيئة()` is not `ar` |
 | — | `أبلغ_عن_خطأ_نقطة_الدخول` | Report the error `main` returned |
-| — | `إطار_فشل_تشغيل` | iSpeak frame of a runtime failure (`std.process.failure_text`, written by the compiler) |
+| — | `إطار_فشل_تشغيل` | iSpeak frame of a runtime failure (`std.panicking.messages`, written by the compiler) |
 
 ### Renamed spellings
 
@@ -167,7 +167,7 @@ local named `اختيار` or `مدى` is an ordinary name. The former declarati
 | `some` / `Some` | `بعض` (`اختيار.بعض`) | `موجود` (`اختياري.موجود`) | `موجود` says "a value is present". Arabic `بعض` is partitive ("some of", "part of"), while the constructor means "there is a value x". |
 | `uint` | `غير_موقع` | `طبيعي` | `طبيعي` is a natural number. **It includes 0** («طبيعي: عدد صحيح ≥ 0، يشمل الصفر»), although many Arabic sources start the natural numbers at 1. `غير_موقع` was a calque: `موقَّع` means "signed" as in a signed document. |
 | `u8`, `u16`, `u32`, `u64` | `غ8`, `غ16`, `غ32`, `غ64` | `ط8`, `ط16`, `ط32`, `ط64` | The fixed-width natural types take the initial of `طبيعي`, as `ص8` takes that of `صحيح`. |
-| `std.debug` | `المكتبة.تصحيح` | `المكتبة.تدقيق` | `تصحيح` is the core trait Debug's name. |
+| `std.panic` | `المكتبة.تصحيح` | `المكتبة.انهيار` | `تصحيح` is the core trait Debug's name. |
 | `std.sync` | `المكتبة.تزامن` | `المكتبة.مزامنة` | `تزامن` is the core trait Sync's name. |
 
 The renamed keyword spellings are rows of `tools/generate/registry/token_registry.def`
@@ -238,7 +238,7 @@ Names built on the unsigned types follow them (`--segments`): the segment `غي�
 | quote (`quote { ... }`) | `اقتبس`; the quoted value `مقتبس` |
 | generator (`@@generator`) | `مولد` |
 | generator kinds: derive, attribute, function | `اشتقاق`, `وسم`, `نداء` |
-| syntax API (`std.meta.syntax`) | `انعكاس.نحو` |
+| syntax API (`proc_macro`) | `انعكاس.نحو` |
 | token, tokens | `رمز`, `رموز` |
 | ident (a name with its place) | `معرف` |
 | item (a declaration) | `تصريح` |
@@ -306,7 +306,7 @@ send and receive, `أسقط` drops an end, `استنسخ` clones and `نسق` fo
 | `error_from_fs_error` | `فشل_من_خطأ_ملف` | From a std.fs status |
 | `error_from_io_error` | `فشل_من_خطأ_دخل_خرج` | From a std.io status |
 | `error_from_process_error` | `فشل_من_خطأ_عملية` | From a std.process status |
-| `error_from_integer_parse_error` | `فشل_من_خطأ_تحليل_عدد` | From a std.text.number parse error |
+| `error_from_integer_parse_error` | `فشل_من_خطأ_تحليل_عدد` | From a std.num parse error |
 | `error_from_ip_parse_error` | `فشل_من_خطأ_تحليل_آيبي` | From a std.net IP parse error |
 | `error_from_socket_address_parse_error` | `فشل_من_خطأ_تحليل_عنوان_مقبس` | From a std.net socket-address parse error |
 | `with_context` | `مع_سياق` | On an error, wrap it as the cause of a new one (`std.error.context`) |
@@ -321,7 +321,7 @@ send and receive, `أسقط` drops an end, `استنسخ` clones and `نسق` fo
 | --- | --- | --- |
 | language version | `نسخة لغة` | The message of an error in another language, under a BCP 47 tag |
 | language tag | `وسم لغة` | A BCP 47 tag such as `ar-SA` |
-| locale | `لغة` | A language priority list passed as a value (`std.text.language`) |
+| locale | `لغة` | A language priority list passed as a value (`std.env.language`) |
 | `Locale` | `لغة` | The locale type |
 | `error_add_language_version` | `أضف_نسخة_لغة` | Add the message in a language |
 | `error_text_in` | `نص_فشل_بلغة` | An error's message for a locale (RFC 4647 lookup) |
@@ -330,7 +330,7 @@ send and receive, `أسقط` drops an end, `استنسخ` clones and `نسق` fo
 | `note: ` / `caused by: ` | `ملاحظة: ` / `بسبب: ` | Connector words of `صف_فشل_بلغة`: Arabic for an Arabic locale or none, English otherwise |
 | `locale_from_tag` | `لغة_من_وسم` | A locale of one tag |
 | `locale_from_accept_language` | `لغة_من_قبول_اللغة` | A locale from an HTTP Accept-Language header |
-| `locale_from_environment` | `لغة_من_البيئة` | The program's locale (`std.text.system_language`) |
+| `locale_from_environment` | `لغة_من_البيئة` | The program's locale (`std.env.system_language`) |
 | `locale_tags` | `وسوم_لغة` | A locale's tags |
 | `locale_tag` | `وسم_لغة` | A locale's most preferred tag |
 | `locale_language` | `اللغة_الأساسية` | The primary language of that tag |
@@ -340,11 +340,11 @@ send and receive, `أسقط` drops an end, `استنسخ` clones and `نسق` fo
 | `language_tag_base` | `اللغة_الأساسية_لوسم` | A tag's primary language subtag |
 | `truncate_language_tag` | `اختصر_وسم_لغة` | One RFC 4647 lookup fallback step |
 
-### Text direction (std.text.bidi)
+### Text direction (std.error.bidi)
 
 | English | Arabic | Meaning |
 | --- | --- | --- |
-| `text_direction` | `اتجاه_نص` | A text direction (`std.text.bidi`) |
+| `text_direction` | `اتجاه_نص` | A text direction (`std.error.bidi`) |
 | `text_direction.neutral` | `اتجاه_نص.محايد` | Neutral |
 | `text_direction.left_to_right` | `اتجاه_نص.من_اليسار_إلى_اليمين` | Left to right |
 | `text_direction.right_to_left` | `اتجاه_نص.من_اليمين_إلى_اليسار` | Right to left |
@@ -390,8 +390,8 @@ continues the module above it.
 | | `set_current_directory` | `غير_دليل_العمل` | change the working directory |
 | std.env.variables | `set_environment_variable` | `اضبط_متغير_بيئة` | set a variable of this process |
 | | `remove_environment_variable` | `أزل_متغير_بيئة` | remove a variable of this process |
-| std.env.system | — | `متغير_بيئة_النظام`, `دليل_العمل_للنظام`, `الدليل_المؤقت_للنظام` | the environment as the system holds it (what the compiler reads) |
-| std.env.table | — | `جدول البيئة` | the environment table std owns |
+| std.sys.env | — | `متغير_بيئة_النظام`, `دليل_العمل_للنظام`, `الدليل_المؤقت_للنظام` | the environment as the system holds it (what the compiler reads) |
+| std.sys.env.common | — | `جدول البيئة` | the environment table std owns |
 
 ### Processes (std.process)
 
@@ -435,19 +435,19 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.io.print | `standard_stream (stdout, stderr)` / `stdout` / `stderr` | `وجهة_تيار_قياسي (خرج، خطأ)` / `الخرج_القياسي` / `الخطأ_القياسي` | standard output and error as writers |
-| std.io.read_line | `standard_input` / `stdin` / `stdin_read` | `دخل_قياسي` / `الدخل_القياسي` / `اقرأ_من_الدخل_القياسي` | standard input as a reader |
-| std.io.buffered_reader | `BufRead` | `قراءة_مخزنة` | a reader with a buffer of its own |
+| std.io.stdio.print | `standard_stream (stdout, stderr)` / `stdout` / `stderr` | `وجهة_تيار_قياسي (خرج، خطأ)` / `الخرج_القياسي` / `الخطأ_القياسي` | standard output and error as writers |
+| std.io.stdio.read_line | `standard_input` / `stdin` / `stdin_read` | `دخل_قياسي` / `الدخل_القياسي` / `اقرأ_من_الدخل_القياسي` | standard input as a reader |
+| std.io.buffered.bufreader | `BufRead` | `قراءة_مخزنة` | a reader with a buffer of its own |
 | | `fill_buf / buffer / consume` | `املأ_المخزن / المخزن_المتاح / استهلك` | fill, show and use the buffer |
 | | `read_until / skip_until / read_line / has_data_left` | `اقرأ_حتى_فاصل / تخط_حتى_فاصل / اقرأ_سطرا / هل_بقي_مدخل` | delimited reads |
 | | `lines / split / bytes` | `سطور / قسم / بايتات` | the iterators `line_iterator`, `split_iterator`, `byte_iterator` (`مكرر_أسطر`، `مكرر_أجزاء`، `مكرر_بايتات`) |
 | | `buffered_reader` | `قارئ_مخزن` | a buffer in front of any reader |
-| std.io.buffered_writer | `buffered_writer / line_writer` | `كاتب_مخزن / كاتب_أسطر` | a buffer in front of any writer; one that passes lines on |
+| std.io.buffered.bufwriter | `buffered_writer / line_writer` | `كاتب_مخزن / كاتب_أسطر` | a buffer in front of any writer; one that passes lines on |
 | | `buffered_write_all / flush / buffered_writer_into_parts` | `اكتب_الكل_مخزنا / أفرغ_الكاتب_المخزن / أجزاء_الكاتب_المخزن` | write, flush, take apart |
 | std.io.cursor | `cursor_read / cursor_write / cursor_seek` | `اقرأ_من_مؤشر / اكتب_في_مؤشر / حرك_مؤشر` | streams over bytes in memory |
-| std.io.adapters | `empty / repeat / sink` | `أنشئ_مصدرا_فارغا / كرر_بايتا / أنشئ_مصبا` | the empty source, the repeating source, the sink |
-| std.encoding | `utf8_decoder` | `مفكك_يوتيف8` | an incremental decoder |
-| std.io.writer | `copy` | `انسخ_المحتوى` | copy a whole reader into a writer |
+| std.io.util | `empty / repeat / sink` | `أنشئ_مصدرا_فارغا / كرر_بايتا / أنشئ_مصبا` | the empty source, the repeating source, the sink |
+| std.string | `utf8_decoder` | `مفكك_يوتيف8` | an incremental decoder |
+| std.io.write | `copy` | `انسخ_المحتوى` | copy a whole reader into a writer |
 
 ### Networking (std.net)
 
@@ -460,7 +460,7 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `tcp_local_addr / tcp_peer_addr / tcp_listener_local_addr` | `العنوان_المحلي_تي_سي_بي / عنوان_نظير_تي_سي_بي / العنوان_المحلي_لمستمع_تي_سي_بي` | socket names |
 | std.net.tcp | `tcp_connect_timeout` | `اتصل_تي_سي_بي_بمهلة` | connect within a duration |
 | std.net | `…_set_nonblocking / …_raw_descriptor / …_take_error` | `اضبط_…_غير_حاصر / واصف_… / اسحب_خطأ_…` | non-blocking mode, the OS descriptor, the pending error (`سحب` takes it and clears it) |
-| std.net.ip | `ipv6_from_segments / ipv6_segment / ipv4_to_bits / ipv4_from_bits` | `عنوان_آيبي6_من_مقاطع / مقطع_عنوان_آيبي6 / بتات_عنوان_آيبي4 / عنوان_آيبي4_من_بتات` | an address from its parts and back |
+| std.net.ip_addr | `ipv6_from_segments / ipv6_segment / ipv4_to_bits / ipv4_from_bits` | `عنوان_آيبي6_من_مقاطع / مقطع_عنوان_آيبي6 / بتات_عنوان_آيبي4 / عنوان_آيبي4_من_بتات` | an address from its parts and back |
 | | `ipv4_is_private / …_is_link_local / …_is_multicast / …_is_broadcast / …_is_documentation` | `هل_عنوان_آيبي4_خاص / …_محلي_للوصلة / …_متعدد_البث / …_بث_عام / …_للتوثيق` | kinds of address |
 | | `ipv4_to_ipv6_mapped / ipv6_to_ipv4_mapped / ip_to_canonical` | `عنوان_آيبي4_إلى_آيبي6_مطابق / عنوان_آيبي6_إلى_آيبي4_مطابق / عنوان_آيبي_قياسي` | an IPv4 address inside an IPv6 one |
 
@@ -468,13 +468,13 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.os.poll | `poll_interest (read, write, both)` | `اهتمام_مستطلع (قراءة، كتابة، كلاهما)` | the directions a source is watched for |
+| poll.poller | `poll_interest (read, write, both)` | `اهتمام_مستطلع (قراءة، كتابة، كلاهما)` | the directions a source is watched for |
 
 `يونكس` names the socket family, as `تي_سي_بي` names TCP.
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.net.unix | `unix_socket_addr (unnamed, pathname, abstract_name)` | `عنوان_يونكس (بلا_اسم، مسار، مجرد)` | a Unix socket address: unnamed, a path or an abstract name |
+| std.os.unix.net.stream | `unix_socket_addr (unnamed, pathname, abstract_name)` | `عنوان_يونكس (بلا_اسم، مسار، مجرد)` | a Unix socket address: unnamed, a path or an abstract name |
 | | `unix_listener / unix_stream / unix_datagram` | `مستمع_يونكس / تدفق_يونكس / مقبس_رسائل_يونكس` | `UnixListener` / `UnixStream` / `UnixDatagram` |
 | | `unix_listener_bind / unix_accept / unix_connect` | `اربط_مستمع_يونكس / اقبل_يونكس / اتصل_يونكس` | (also `…_بعنوان` / `…_addr`) |
 | | `unix_read / unix_write / unix_shutdown` | `اقرأ_يونكس / اكتب_يونكس / أوقف_يونكس` | stream I/O |
@@ -497,24 +497,24 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 
 ### Numbers and math
 
-`ملتف` ("wrapped around") names modular arithmetic, `متحقق` ("checked") an operation that answers `اختياري.لا_شيء` on overflow and `مشبع` ("saturated") one that clamps at the type's bounds, as `std.math.integer` names its checked and saturating functions (`جمع_طبيعي_متحقق`, `جمع_طبيعي_مشبع`). The type comes between the operation and the kind: `جمع_ط32_ملتف`. A shift is feminine (`إزاحة`), so its adjective is `ملتفة`.
+`ملتف` ("wrapped around") names modular arithmetic, `متحقق` ("checked") an operation that answers `اختياري.لا_شيء` on overflow and `مشبع` ("saturated") one that clamps at the type's bounds, as `std.num.uint_macros` names its checked and saturating functions (`جمع_طبيعي_متحقق`, `جمع_طبيعي_مشبع`). The type comes between the operation and the kind: `جمع_ط32_ملتف`. A shift is feminine (`إزاحة`), so its adjective is `ملتفة`.
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.math.trigonometry | `sin_f64 / cos_f64 / tan_f64` | `جيب64 / جيب_تمام64 / ظل64` | sine, cosine, tangent (also …32) |
+| std.num.f64 | `sin_f64 / cos_f64 / tan_f64` | `جيب64 / جيب_تمام64 / ظل64` | sine, cosine, tangent (also …32) |
 | language | `x as f64`, `y as i32` | `س مثل ع64`, `ص مثل ص32` | float/integer conversion (see [Type system](type-system.md), "Numeric casts") |
-| std.math.float | `f64_to_bits / f64_from_bits` | `بتات_ع64 / ع64_من_بتات` | IEEE 754 bit patterns (also `…ع32`) |
-| std.math.wrapping | `wrapping_add_T / wrapping_sub_T / wrapping_mul_T` | `جمع_T_ملتف / طرح_T_ملتف / ضرب_T_ملتف` | modulo 2^N |
+| std.num.f64 | `f64_to_bits / f64_from_bits` | `بتات_ع64 / ع64_من_بتات` | IEEE 754 bit patterns (also `…ع32`) |
+| std.num.int_macros | `wrapping_add_T / wrapping_sub_T / wrapping_mul_T` | `جمع_T_ملتف / طرح_T_ملتف / ضرب_T_ملتف` | modulo 2^N |
 | | `wrapping_shl_T / wrapping_shr_T` | `إزاحة_يسرى_T_ملتفة / إزاحة_يمنى_T_ملتفة` | shift by the amount modulo the width |
 | | `checked_add_T / checked_sub_T / checked_mul_T` | `جمع_T_متحقق / طرح_T_متحقق / ضرب_T_متحقق` | none on overflow |
 | | `saturating_add_T / saturating_sub_T / saturating_mul_T` | `جمع_T_مشبع / طرح_T_مشبع / ضرب_T_مشبع` | clamped |
-| std.math.carrying | `carrying_add_T / borrowing_sub_T / carrying_mul_T / carrying_mul_add_T` | `جمع_T_بحمل / طرح_T_باستلاف / ضرب_T_بحمل / ضرب_وجمع_T_بحمل` | one digit of a longer number, with the carry (`حمل`) or the borrow (`استلاف`) |
-| std.math.complex | `complex<T> (new, re, im, conjugate)` | `عدد_مركب<ق> (جديد، الجزء_الحقيقي، الجزء_التخيلي، المرافق)` | complex numbers |
+| std.num.int_macros | `carrying_add_T / borrowing_sub_T / carrying_mul_T / carrying_mul_add_T` | `جمع_T_بحمل / طرح_T_باستلاف / ضرب_T_بحمل / ضرب_وجمع_T_بحمل` | one digit of a longer number, with the carry (`حمل`) or the borrow (`استلاف`) |
+| std.num.complex | `complex<T> (new, re, im, conjugate)` | `عدد_مركب<ق> (جديد، الجزء_الحقيقي، الجزء_التخيلي، المرافق)` | complex numbers |
 | std.random.distribution | `Rng (fill_bytes) / Distribution (sample)` | `مصدر_عشوائية (املأ_بايتات) / توزيع (اسحب)` | a source of random bytes, and what draws values from one |
 | std.random.system | `random / system_rng` | `عشوائي / عشوائية_النظام` | a value, and the source, from the operating system |
 | compiler intrinsics | — | `بدائي_جمع_ملتف`, `بدائي_طرح_ملتف`, `بدائي_ضرب_ملتف`, `بدائي_إزاحة_يسرى_ملتفة`, `بدائي_إزاحة_يمنى_ملتفة` | reached through private aliases, as `بدائي_بتات_ع64` |
-| std.math.float | `copysign_f64 / round_ties_even_f64 / mul_add_f64` (and f32) | `نسخ_إشارة64 / تقريب_زوجي64 / ضرب_جمع_مدمج64` (and …32) | IEEE copysign, roundToIntegralTiesToEven, fused multiply-add (see [Type system](type-system.md), "Float operations") |
-| compiler intrinsics | — | `بدائي_جذر_تربيعي_عائم`, `بدائي_قيمة_مطلقة_عائمة`, `بدائي_أرضية_عائمة`, `بدائي_سقف_عائم`, `بدائي_بتر_عائم`, `بدائي_تقريب_زوجي_عائم`, `بدائي_أدنى_عائم`, `بدائي_أقصى_عائم`, `بدائي_نسخ_إشارة_عائمة`, `بدائي_ضرب_جمع_مدمج_عائم` | the float primitives behind std.math.float; `أدنى`/`أقصى` are IEEE minimum/maximum |
+| std.num.f64 | `copysign_f64 / round_ties_even_f64 / mul_add_f64` (and f32) | `نسخ_إشارة64 / تقريب_زوجي64 / ضرب_جمع_مدمج64` (and …32) | IEEE copysign, roundToIntegralTiesToEven, fused multiply-add (see [Type system](type-system.md), "Float operations") |
+| compiler intrinsics | — | `بدائي_جذر_تربيعي_عائم`, `بدائي_قيمة_مطلقة_عائمة`, `بدائي_أرضية_عائمة`, `بدائي_سقف_عائم`, `بدائي_بتر_عائم`, `بدائي_تقريب_زوجي_عائم`, `بدائي_أدنى_عائم`, `بدائي_أقصى_عائم`, `بدائي_نسخ_إشارة_عائمة`, `بدائي_ضرب_جمع_مدمج_عائم` | the float primitives behind std.num.f64; `أدنى`/`أقصى` are IEEE minimum/maximum |
 | std.intrinsics | `count_leading_zeros_T / count_trailing_zeros_T / count_ones_T` | `عد_الأصفار_البادئة_T / عد_الأصفار_التابعة_T / عد_الآحاد_T` | bit counts, a u32 ([Intrinsics](intrinsics.md)) |
 | | `byte_swap_T / rotate_left_T / rotate_right_T` | `قلب_البايتات_T / تدوير_لليسار_T / تدوير_لليمين_T` | byte swap; rotation by a u32 amount modulo the width |
 | | `spin_hint / fence_acquire / fence_release / fence_sequential` | `تلميح_الانتظار / سور_الاكتساب / سور_الإطلاق / سور_تسلسلي` | the spin-wait hint and memory fences |
@@ -527,27 +527,27 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.collections.vector | `reverse_vector / rotate_left` | `اعكس_المتجه / دور_المتجه_يسارا` | reorder in place |
+| std.vec | `reverse_vector / rotate_left` | `اعكس_المتجه / دور_المتجه_يسارا` | reorder in place |
 | | `index_of_by / contains_by` | `ابحث_في_المتجه / هل_يحتوي_المتجه` | search with an equality |
 | | `position_min_by / position_max_by` | `موضع_الأصغر_في_المتجه / موضع_الأكبر_في_المتجه` | extremes with an ordering |
 | language | `pop(v)` | `أزل_الأخير(م)` | remove the last element and return it as `اختياري` (see [Ownership](ownership.md), "Pop and truncate") |
 | | `truncate(v, n)` | `اقتطع(م, ن)` | drop the elements past `n` (`ن: طبيعي`); the verb of `اقتطع_الملف` |
-| std.collections.vector | `retain / dedup_by` | `احتفظ_في_المتجه / أزل_المتكرر_المتتالي` | keep the elements a predicate accepts / drop consecutive duplicates |
+| std.vec | `retain / dedup_by` | `احتفظ_في_المتجه / أزل_المتكرر_المتتالي` | keep the elements a predicate accepts / drop consecutive duplicates |
 | | `remove_at / swap_remove / insert_at` | `أزل_عند / أزل_بالتبديل / أدرج_عند` | remove at an index (shifting) / remove by swapping in the last / insert at an index |
 | | `clear_vector` | `امسح_المتجه` | remove every element (keeps the buffer) |
 | language | `capacity(v)` | `سعة(م)` | elements the buffer holds before an append reallocates |
 | | `reserve_exact(v, n)` | `احجز_سعة(م, ن)` | room for `ن` more elements, exactly (`ن: طبيعي`) |
-| std.collections.vector | `with_capacity / reserve / shrink_to_fit` | `متجه_بسعة / احجز_في_المتجه / قلص_المتجه` | a new vector with room for n / reserve room (amortized) / release unused room |
+| std.vec | `with_capacity / reserve / shrink_to_fit` | `متجه_بسعة / احجز_في_المتجه / قلص_المتجه` | a new vector with room for n / reserve room (amortized) / release unused room |
 
-### Text and floats (std.text)
+### Text and floats (std.str)
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.text.transform | `split_whitespace / splitn / replacen` | `قسم_بالفراغات / قسم_النص_بحد / استبدل_في_النص_بحد` | splitting and replacing |
+| std.str.transform | `split_whitespace / splitn / replacen` | `قسم_بالفراغات / قسم_النص_بحد / استبدل_في_النص_بحد` | splitting and replacing |
 | | `strip_prefix / strip_suffix` | `أزل_البادئة / أزل_اللاحقة` | remove a prefix/suffix |
 | | `to_ascii_lowercase / to_ascii_uppercase` | `حول_النص_إلى_صغير_أسكي / حول_النص_إلى_كبير_أسكي` | ASCII case |
-| std.text.search | `count_matches / char_count / eq_ignore_ascii_case` | `عد_تكرارات_النص / عدد_محارف_النص / نصان_متساويان_بلا_حالة_أسكي` | counting and comparing |
-| std.text.float | `f64_to_string / f32_to_string` | `ع64_إلى_نص / ع32_إلى_نص` | shortest round-trip text |
+| std.str.count | `count_matches / char_count / eq_ignore_ascii_case` | `عد_تكرارات_النص / عدد_محارف_النص / نصان_متساويان_بلا_حالة_أسكي` | counting and comparing |
+| std.num.imp.flt2dec | `f64_to_string / f32_to_string` | `ع64_إلى_نص / ع32_إلى_نص` | shortest round-trip text |
 | | `parse_f64 / parse_f32`, `float_parse_error (empty, invalid_format)` | `حلل_ع64 / حلل_ع32`, `خطأ_تحليل_عائم (فارغ، صيغة_غير_صالحة)` | exact parsing |
 
 ### Formatting (std.fmt)
@@ -574,10 +574,10 @@ The verb is `نسق` ("arrange, format"): `نسق` formats, `نسق_في` format
 | | `formatter_alternate` / `formatter_sign_plus` / `formatter_sign_aware_zero_pad` / `formatter_kind` / `formatter_debug` | `المنسق_بديل` / `المنسق_بإشارة` / `المنسق_بأصفار` / `صيغة_المنسق` / `المنسق_للتصحيح` | `#`, `+`, `0`, the type, whether it is Debug |
 | | `ToString` (`to_string`) | `نص_القيمة` (`إلى_نص`) | the text of a value by its `Display` |
 | std.error.from_fmt | `error_from_fmt_error` | `فشل_من_خطأ_تنسيق` | `خطأ_تنسيق` as `فشل` |
-| std.text.float | `float_digits` / `f64_digits` (and f32) | `أرقام_عائم` / `أرقام_ع64` (and ع32) | a float's decimal digits for formatters |
+| std.num.imp.flt2dec | `float_digits` / `f64_digits` (and f32) | `أرقام_عائم` / `أرقام_ع64` (and ع32) | a float's decimal digits for formatters |
 | | `digits_mode` | `نمط_الأرقام` | the shortest digits, the exact ones, or rounded half to even to N places after the point / N significant digits |
 
-### Threads and synchronization (std.sync, std.os.wait_address)
+### Threads and synchronization (std.sync, std.sys.sync)
 
 The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex), `قفل_قراءة_كتابة` (rwlock), `شرط_انتظار` ("wait condition": condvar), `مرة` ("once"), `خلية_مرة` ("once cell": once_lock), `خلية_كسولة` ("lazy cell": lazy_lock), `قناة` ("channel"), `مرسل` / `مستلم` ("sender" / "receiver"; `مستقبل` already names the futex in the system-call tables). The verbs are the dictionary's: `أنشئ`, `استنسخ` (clone), `اقرأ` (read through), `نفذ` (run something), `حاول` (try), `انتظر` / `أيقظ` / `نبه` (wait / wake / notify), `أرسل` / `استقبل`, `أسقط` (drop an end), `اضبط` (set).
 
@@ -585,24 +585,24 @@ The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex)
 | --- | --- | --- | --- |
 | std.sync.arc | `arc`, `arc_new`, `arc_clone`, `arc_get` | `مشترك`, `أنشئ_مشترك`, `استنسخ_مشترك`, `اقرأ_مشترك` | the shared handle; create, clone a handle, read the value |
 | | `arc_strong_count`, `arc_ptr_eq`, `arc_as_ptr` | `عدد_مراجع_مشترك`, `هل_المشترك_نفسه`, `مؤشر_مشترك` | `Arc::strong_count`, `Arc::ptr_eq`, `Arc::as_ptr` |
-| std.sync.mutex | `mutex`, `mutex_new`, `with_lock`, `try_lock`, `mutex_is_locked` | `قفل`, `أنشئ_قفل`, `نفذ_مع_القفل`, `حاول_القفل`, `هل_القفل_مأخوذ` | a mutex; the lock is held for one closure |
+| std.sync.nonpoison.mutex | `mutex`, `mutex_new`, `with_lock`, `try_lock`, `mutex_is_locked` | `قفل`, `أنشئ_قفل`, `نفذ_مع_القفل`, `حاول_القفل`, `هل_القفل_مأخوذ` | a mutex; the lock is held for one closure |
 | | `mutex_get_mut` | `قيمة_القفل_المتغيرة` | the value through a mutable borrow of the mutex, without locking |
-| std.sync.rwlock | `rwlock`, `rwlock_new`, `with_read`, `with_write` | `قفل_قراءة_كتابة`, `أنشئ_قفل_قراءة_كتابة`, `نفذ_مع_قراءة`, `نفذ_مع_كتابة` | a reader-writer lock; run a closure with shared / exclusive access |
+| std.sync.nonpoison.rwlock | `rwlock`, `rwlock_new`, `with_read`, `with_write` | `قفل_قراءة_كتابة`, `أنشئ_قفل_قراءة_كتابة`, `نفذ_مع_قراءة`, `نفذ_مع_كتابة` | a reader-writer lock; run a closure with shared / exclusive access |
 | | `try_read`, `try_write`, `rwlock_get_mut` | `حاول_القراءة`, `حاول_الكتابة`, `قيمة_قفل_القراءة_الكتابة_المتغيرة` | read or write only if the lock is free now; the value through a mutable borrow of the lock |
-| std.sync.condvar | `condvar`, `condvar_new`, `condvar_wait`, `condvar_wait_timeout`, `condvar_wait_while` | `شرط_انتظار`, `أنشئ_شرط_انتظار`, `انتظر_الشرط`, `انتظر_الشرط_بمهلة`, `انتظر_طالما` | a condition variable; wait, wait with a timeout, wait while a predicate holds |
+| std.sync.nonpoison.condvar | `condvar`, `condvar_new`, `condvar_wait`, `condvar_wait_timeout`, `condvar_wait_while` | `شرط_انتظار`, `أنشئ_شرط_انتظار`, `انتظر_الشرط`, `انتظر_الشرط_بمهلة`, `انتظر_طالما` | a condition variable; wait, wait with a timeout, wait while a predicate holds |
 | | `condvar_notify_one`, `condvar_notify_all` | `نبه_واحدا`, `نبه_الكل` | `notify_one`, `notify_all` |
 | | `condvar_wait_timeout_while` | `انتظر_طالما_بمهلة` | wait while a predicate holds, for at most a duration in all |
 | std.sync.once | `once`, `once_new`, `call_once`, `once_is_completed` | `مرة`, `أنشئ_مرة`, `نفذ_مرة`, `هل_اكتملت_المرة` | run an initializer exactly once |
 | | `once_lock`, `once_lock_new`, `once_lock_get`, `once_lock_get_or_init`, `once_lock_set` | `خلية_مرة`, `أنشئ_خلية_مرة`, `اقرأ_خلية_مرة`, `اقرأ_أو_هيئ_خلية_مرة`, `اضبط_خلية_مرة` | a cell written at most once |
 | | `once_lock_get_mut`, `once_lock_take`, `once_lock_into_inner` | `قيمة_خلية_مرة_المتغيرة`, `خذ_من_خلية_مرة`, `فك_خلية_مرة` | through a mutable borrow: lend the value, take it out; consume the cell |
 | | `lazy_lock`, `lazy_lock_new`, `lazy_lock_force`, `lazy_lock_get` | `خلية_كسولة`, `أنشئ_خلية_كسولة`, `اقرأ_خلية_كسولة`, `اقرأ_خلية_كسولة_إن_صنعت` | a value made on first use ("lazy cell"); read it, making it if needed; read it only if made |
-| std.sync.channel | `channel`, `sync_channel`, `channel_ends` | `قناة`, `قناة_متزامنة`, `طرفا_قناة` (`المرسل`, `المستلم`) | an unbounded and a bounded channel, and the pair of ends they return |
+| std.sync.mpmc.list | `channel`, `sync_channel`, `channel_ends` | `قناة`, `قناة_متزامنة`, `طرفا_قناة` (`المرسل`, `المستلم`) | an unbounded and a bounded channel, and the pair of ends they return |
 | | `sender`, `receiver`, `sender_clone`, `sender_for`, `channel_receiver`, `sync_channel_receiver` | `مرسل`, `مستلم`, `استنسخ_مرسل`, `مرسل_لمستلم`, `مستلم_قناة`, `مستلم_قناة_متزامنة` | the ends; a receiver alone and a sender made for it |
 | | `send`, `try_send`, `recv`, `try_recv`, `recv_timeout` | `أرسل`, `حاول_الإرسال`, `استقبل`, `حاول_الاستقبال`, `استقبل_بمهلة` | send, send without waiting, receive, receive without waiting, receive with a timeout |
 | | `drop_sender`, `drop_receiver` | `أسقط_مرسل`, `أسقط_مستلم` | drop one end, disconnecting the channel from that side |
 | | `try_recv_error (empty, disconnected)`, `recv_timeout_error (timeout, disconnected)`, `recv_error (disconnected)`, `try_send_error (full, disconnected)` | `خطأ_محاولة_استقبال (فارغة، منقطعة)`, `خطأ_استقبال_بمهلة (انتهت_المهلة، منقطعة)`, `خطأ_استقبال (منقطعة)`, `خطأ_محاولة_إرسال (ممتلئة، منقطعة)` | why a receive or send did not deliver a value |
 | std.sync.atomic | `memory_ordering.relaxed / release / acquire / acq_rel / seq_cst` | `ترتيب_ذاكرة.مسترخ / إطلاق / اكتساب / اكتساب_وإطلاق / تسلسلي` | the memory orderings of atomic operations |
-| std.os.wait_address | `wait_on_address`, `wake_by_address_single`, `wake_by_address_all`, `wait_on_address_supported` | `انتظر_عند_العنوان`, `أيقظ_واحدا_عند_العنوان`, `أيقظ_الكل_عند_العنوان`, `هل_الانتظار_عند_العنوان_مدعوم` | futex wait / wake (Windows `WaitOnAddress` names) |
+| std.sys.sync | `wait_on_address`, `wake_by_address_single`, `wake_by_address_all`, `wait_on_address_supported` | `انتظر_عند_العنوان`, `أيقظ_واحدا_عند_العنوان`, `أيقظ_الكل_عند_العنوان`, `هل_الانتظار_عند_العنوان_مدعوم` | futex wait / wake (Windows `WaitOnAddress` names) |
 | | `wait_on_cell`, `wake_one_on_cell` | `انتظر_عند_الخلية`, `أيقظ_واحدا_عند_الخلية` | the same on a bare 32-bit cell |
 | diagnostics | thread capture | `التقاط_خيط_مؤشر_خام`, `التقاط_خيط_مرجع`, `التقاط_خيط_مشترك_غير_ذري` | `SULTANC-THREAD-CAPTURE-RAW-POINTER`, `…-REFERENCE`, `…-NON-ATOMIC-SHARED` |
 
@@ -610,10 +610,10 @@ The type names are nouns: `مشترك` ("shared": arc), `قفل` ("lock": mutex)
 
 | Module | English | Arabic | Meaning |
 | --- | --- | --- | --- |
-| std.future.future | `Future (Output, poll) / IntoFuture (into_future)` | `قيمة_مستقبلية (الناتج، استطلع) / قابل_للاستقبال (إلى_مستقبل)` | a value that comes later, and what one is made from |
+| std.future.into_future | `Future (Output, poll) / IntoFuture (into_future)` | `قيمة_مستقبلية (الناتج، استطلع) / قابل_للاستقبال (إلى_مستقبل)` | a value that comes later, and what one is made from |
 | std.future | `ready / pending / poll_fn` | `جاهز / معلق / استطلع_بدالة` | the simplest futures |
 | std.task.poll | `poll (ready, pending)` | `نتيجة_استطلاع (جاهزة، معلقة)` | what a poll answers |
-| std.task.waker | `waker (wake, wake_by_ref, will_wake) / context` | `موقظ (أيقظ، أيقظ_بمرجع، يوقظ_المهمة_نفسها) / سياق_مهمة` | a handle that wakes a task, and what a poll is given |
+| std.task.wake | `waker (wake, wake_by_ref, will_wake) / context` | `موقظ (أيقظ، أيقظ_بمرجع، يوقظ_المهمة_نفسها) / سياق_مهمة` | a handle that wakes a task, and what a poll is given |
 | std.task.wake | `Wake / waker_from_arc / waker_fn` | `إيقاظ / موقظ_من_مشترك / موقظ_من_دالة` | wakers of ordinary values |
 
 ### Error converters

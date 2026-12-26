@@ -40,9 +40,10 @@ The first part of the game asks for a guess, reads it, and prints it back. Repla
 <sub>Listing 2-1: reading a guess from the user and printing it. Filename: src/main.sn</sub>
 
 ```sultan stdin=42\n
-import std.io.println;
-import std.io.read_line;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.str.transform;
+import std.slice.join;
 
 def main(): int {
     println("Guess the number!");
@@ -79,13 +80,13 @@ Much is happening in these lines. Let's go through them.
 ### Imports
 
 ```sultan ignore
-import std.io.println;
-import std.io.read_line;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.str.transform;
 ```
 
 The program uses three standard library modules: `println` to print, `read_line` to read a line that
-the user types, and `std.text.transform` for `trim` and `concat`, two functions that work on text.
+the user types, and `std.str.transform` for `trim` and `concat`, two functions that work on text.
 
 ### Storing a value: `let`
 
@@ -183,12 +184,13 @@ Listing 2-2 uses the generator, with the time as its seed.
 <sub>Listing 2-2: generating a secret number. Filename: src/main.sn</sub>
 
 ```sultan stdin=50\n
-import std.io.println;
-import std.io.read_line;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
 import prng;
-import std.time.time;
+import std.time;
 
 def main(): int {
     println("Guess the number!");
@@ -293,12 +295,13 @@ comparison after printing the guess. It does not compile yet.
 <sub>Listing 2-3: comparing the guess with the secret number. Filename: src/main.sn</sub>
 
 ```sultan fail
-import std.io.println;
-import std.io.read_line;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
 import prng;
-import std.time.time;
+import std.time;
 
 def main(): int {
     println("Guess the number!");
@@ -356,12 +359,14 @@ Listing 2-4 does that, then compares.
 <sub>Listing 2-4: turning the guess into a number and comparing it. Filename: src/main.sn</sub>
 
 ```sultan stdin=50\n
-import std.io.println;
-import std.io.read_line;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.num;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
 import prng;
-import std.time.time;
+import std.time;
 
 def main(): int {
     println("Guess the number!");
@@ -419,7 +424,7 @@ def main(): int {
     };
 ```
 
-`parse_uint`, from `std.text.number`, reads a `uint` from text. The user can type anything, and
+`parse_uint`, from `std.num`, reads a `uint` from text. The user can type anything, and
 `"hello"` is not a number, so `parse_uint` returns a `result` as well: `result.ok(n)` with the number, or
 `result.err(…)` if the text is not one.
 
@@ -474,12 +479,14 @@ everything from the question to the comparison inside one.
 <sub>Listing 2-5: repeating the question in a loop. Filename: src/main.sn</sub>
 
 ```sultan stdin=50\nquit\n
-import std.io.println;
-import std.io.read_line;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.num;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
 import prng;
-import std.time.time;
+import std.time;
 
 def main(): int {
     println("Guess the number!");
@@ -570,13 +577,15 @@ Listing 2-6 fixes both, and removes the line that prints the secret number.
 <sub>Listing 2-6: the complete game. Filename: src/main.sn</sub>
 
 ```sultan stdin=foo\n50\n
-import std.io.println;
-import std.io.read_line;
-import std.text.number;
-import std.text.search;
-import std.text.transform;
+import std.io.stdio.println;
+import std.io.stdio.read_line;
+import std.num;
+import std.string.number;
+import std.str;
+import std.str.transform;
+import std.slice.join;
 import prng;
-import std.time.time;
+import std.time;
 
 def main(): int {
     println("Guess the number!");
@@ -636,7 +645,7 @@ Three changes:
 - At the end of the input, `read_line` returns an empty string: not even a new line. That happens when
   the input comes from a file that has been read to the end, or when the user presses Ctrl-D in
   a Linux or macOS terminal. Without a check, the program would keep asking and reading nothing, forever.
-  `is_empty` tells whether a string has no characters; it comes from `std.text.search`, the new import.
+  `is_empty` tells whether a string has no characters; it comes from `std.str`, the new import.
 
 If you forget that import, the compiler finds the module for you:
 
@@ -651,7 +660,7 @@ error[SULTANC-NAME-UNKNOWN]: unknown name: `is_empty` — The required name was 
  30 |         if (is_empty(&line)) {
     |             ^^^^^^^^
     |
-  = help: this name is declared `public` in a standard library module that this module does not import; import that module — The affected path is `std.text.search`.
+  = help: this name is declared `public` in a standard library module that this module does not import; import that module — The affected path is `std.str`.
 ```
 
 Play the game:

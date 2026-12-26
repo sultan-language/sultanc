@@ -10,8 +10,8 @@ Each listing here is a complete program.
 ## Declaring a variable
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let year: int = 2026;
@@ -33,7 +33,7 @@ never have to trace where a value came from to know what it is. One `let` can al
 a tuple, `let (quotient, remainder): (int, int) = divide(17, 5);`, again with the type written; the
 next section shows it ([Taking a tuple apart](ch03-02-data-types.md#taking-a-tuple-apart)).
 
-`println` prints text, not numbers, so `int_to_text` (from `std.text.number`) turns the number into
+`println` prints text, not numbers, so `int_to_text` (from `std.num`) turns the number into
 text first.
 
 ## Variables are immutable by default
@@ -41,8 +41,8 @@ text first.
 Once a variable has a value, the value does not change. Try to change it:
 
 ```sultan fail
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let count: int = 5;
@@ -77,8 +77,8 @@ But changing values is often exactly what you need: a counter, a running total, 
 it, write `mutable` before the type:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let count: mutable int = 5;
@@ -103,8 +103,8 @@ in an assignment, where an existing variable gets a new value. Seeing `:=` alway
 There are no combined operators such as `+=`; write the whole expression:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let total: mutable int = 0;
@@ -125,7 +125,7 @@ A variable can be declared without a value, and given one later. Chapter 2 did t
 value came from a `match`. It is useful whenever the value depends on a decision:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let temperature: int = 31;
@@ -148,7 +148,7 @@ drink water
 checks two things. First, every path gives the variable a value before it is used:
 
 ```sultan fail
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let temperature: int = 31;
@@ -187,8 +187,8 @@ the same immutability error as before.
 A `let` outside every function declares a *constant*:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 let seconds_per_minute: int = 60;
 let seconds_per_hour: int = seconds_per_minute * 60;
@@ -217,8 +217,8 @@ between `{` and `}`: the body of a function, a branch of an `if`, the body of a 
 variable's *scope*.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let outer: int = 60;
@@ -239,8 +239,8 @@ def main(): int {
 `inner` exists only inside the `if`. After its closing `}`, the name is gone:
 
 ```sultan fail
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let outer: int = 60;

@@ -17,9 +17,9 @@ $ cd rectangles
 <sub>Listing 5-1: the area from a separate width and height. Filename: src/main.sn</sub>
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 def area(width: int, height: int): int {
     return width * height;
@@ -46,9 +46,9 @@ because both are `int`.
 <sub>Listing 5-2: the width and height in one tuple. Filename: src/main.sn</sub>
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 def area(dimensions: (int, int)): int {
     match dimensions with
@@ -75,9 +75,9 @@ guess.
 <sub>Listing 5-3: a `Rectangle` record. Filename: src/main.sn</sub>
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 struct Rectangle { width: int, height: int }
 
@@ -103,7 +103,7 @@ nobody passes them separately.
 `area` takes `&Rectangle`: it only reads the rectangle, so it borrows it, and `main` keeps it. Inside,
 `rectangle.width` reaches the field through the reference; the next section explains how.
 
-`concat3`, from `std.text.transform`, joins three strings, as `concat` joins two.
+`concat3`, from `std.str.transform`, joins three strings, as `concat` joins two.
 
 ## Printing a rectangle
 
@@ -113,9 +113,9 @@ that builds its text:
 <sub>Listing 5-4: a function that describes a `Rectangle`. Filename: src/main.sn</sub>
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 struct Rectangle { width: int, height: int }
 

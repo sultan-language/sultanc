@@ -10,10 +10,10 @@ value from the key. A *set* stores keys alone, each once.
 
 | Collection | Module | What it is for |
 | --- | --- | --- |
-| `btree_map<K, V>` | `std.collections.btree_map` | any keys, kept in sorted order |
-| `map<K, V>` | `std.collections.map` | any keys, by hash: the fastest lookup |
-| `set<T>` | `std.collections.set` | distinct values of any type, by hash |
-| `deque<T>` | `std.collections.deque` | a queue to add to and take from at both ends |
+| `btree_map<K, V>` | `std.collections.btree.map` | any keys, kept in sorted order |
+| `map<K, V>` | `std.collections.hash.map` | any keys, by hash: the fastest lookup |
+| `set<T>` | `std.collections.hash.set` | distinct values of any type, by hash |
+| `deque<T>` | `std.collections.vec_deque` | a queue to add to and take from at both ends |
 
 The functions of each are named after it: `map_get`, `set_insert`, `deque_pop_front`.
 
@@ -23,14 +23,14 @@ examples here end the program with status 1 in that case.
 
 ## Counting words
 
-A `map<string, uint>` maps text to a count. `new_hashed_map`, from `std.collections.hashed`, makes one
+A `map<string, uint>` maps text to a count. `new_hashed_map`, from `std.collections.hash.map`, makes one
 that hashes its keys with their own `Hash` and compares them with their own `Eq`; `string` has both:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-from std.collections import map, new_hashed_map, map_get, map_insert, map_length;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
+from std.collections.hash.map import map, new_hashed_map, map_get, map_insert, map_length;
 
 def main(): int {
     let text: string = "the cat saw the dog and the bird";
@@ -68,11 +68,12 @@ A map keeps each key once, in no useful order. To print the counts in alphabetic
 also keeps each word the first time it meets it, and sorts those words with `sort_texts`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-from std.collections import map, new_hashed_map, map_get, map_insert;
-import std.collections.sort;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
+import std.slice.join;
+from std.collections.hash.map import map, new_hashed_map, map_get, map_insert;
+import std.slice;
 
 def main(): int {
     let text: string = "the cat saw the dog and the bird saw the cat";
@@ -115,10 +116,10 @@ function that returns a negative number, zero or a positive number, as `compare_
 does. [Chapter 10](ch10-02-functions-as-values.md) explains passing functions as values.
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.collections.btree_map;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.collections.btree.map;
 
 def compare_ints(left: &int, right: &int): int {
     return *left - *right;
@@ -159,9 +160,9 @@ its *hash*, so it needs two functions: one that computes the hash, and one that 
 are equal:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.collections.set;
+import std.io.stdio.println;
+import std.string.number;
+import std.collections.hash.set;
 
 def hash_int(value: &int): uint {
     return ((*value) as uint) * 2654435761;
@@ -192,7 +193,7 @@ def main(): int {
 has 15
 ```
 
-`map<K, V>`, in `std.collections.map`, works the same way, with a hash and an equality function for its
+`map<K, V>`, in `std.collections.hash.map`, works the same way, with a hash and an equality function for its
 keys.
 
 ## Queues
@@ -201,9 +202,9 @@ A `deque`, a double-ended queue, adds and removes values at both ends. Taking fr
 added at the back makes a queue: first in, first out.
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.collections.deque;
+import std.io.stdio.println;
+import std.string.number;
+import std.collections.vec_deque;
 
 def main(): int {
     let waiting: mutable deque<int> = new_deque();

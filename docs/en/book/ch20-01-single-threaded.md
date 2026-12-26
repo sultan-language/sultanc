@@ -61,7 +61,7 @@ Put two pages beside `Supax.toml`: one to serve, and one for pages that do not e
 
 ## The server
 
-`std.net.socket_address` turns text such as `"127.0.0.1:7878"` into an address, `parse_socket_addr`.
+`std.net.socket_addr` turns text such as `"127.0.0.1:7878"` into an address, `parse_socket_addr`.
 `std.net.tcp` has the rest: `tcp_bind` starts listening on an address, `tcp_accept` waits for the next
 connection and returns it as a `tcp_stream`, `tcp_read` and `tcp_write` move bytes, and
 `tcp_stream_close` ends the connection.
@@ -69,11 +69,13 @@ connection and returns it as a `tcp_stream`, `tcp_read` and `tcp_write` move byt
 <sub>Listing 20-1: a server that answers one connection at a time. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.text.number;
-from std.text import concat, concat3, lines, trim;
-import std.text.from_bytes;
-import std.net.socket_address;
+import std.io.stdio.println;
+import std.string.number;
+from std.slice.join import concat, concat3;
+from std.str.transform import lines, trim;
+import std.string.from_bytes;
+import std.net.socket_addr;
+import std.net.parser;
 import std.net.tcp;
 import std.fs.read_file;
 
@@ -154,9 +156,9 @@ Read it from `main` up:
 - It turns the response into bytes, writes them, and closes the connection. Since `handle_connection`
   owns the stream, closing it is the last use; nothing can use the closed stream afterwards.
 
-The text functions come from one line, `from std.text import concat, concat3, lines, trim;`, which
-imports just these names from the modules of `std.text`. That is not only shorter: the next section
-imports `std.thread.thread`, whose `join` would clash with the `join` of `std.text.transform`.
+The text functions come from one line, `from std.str import concat, concat3, lines, trim;`, which
+imports just these names from the modules of `std.str`. That is not only shorter: the next section
+imports `std.thread.join_handle`, whose `join` would clash with the `join` of `std.str.transform`.
 
 ## Trying it
 

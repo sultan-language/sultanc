@@ -22,10 +22,10 @@ system's error code, an `int`.
 <sub>Listing 12-3: reading the file. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.process.argument;
+import std.io.stdio.println;
+import std.env.argument;
 import std.fs.read_file;
-import std.text.transform;
+import std.slice.join;
 
 def main(): int {
     let query: string;

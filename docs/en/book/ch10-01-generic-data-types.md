@@ -7,8 +7,8 @@
 A type parameter is declared in angle brackets after a function's name, and then used like any type:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def first_or<T>(values: &vector T, fallback: T): T {
     if (length(*values) == 0) {
@@ -50,8 +50,8 @@ A function may have several type parameters, separated by commas: `def swap<A, B
 Types take type parameters too. Here is a stack that works for any element type:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Stack<T> { items: vector T }
 
@@ -110,8 +110,8 @@ An enum can take type parameters as well. `option` is built in, but the same sha
 directly:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Maybe<T> { Nothing, Just of T }
 

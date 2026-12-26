@@ -11,8 +11,8 @@ while you go on using the other. `clone` makes them.
 strings is copied all the way down. Changing the copy never changes the original:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let original: vector int = [1, 2, 3];
@@ -41,8 +41,8 @@ Plain values do not need `clone`: assigning or passing them always copies, becau
 as the original. A record whose fields are all plain is plain too:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Point { x: int, y: int }
 

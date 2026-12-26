@@ -8,9 +8,10 @@
 handle)` waits for the thread to finish, and gives back what `f` returned:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def main(): int {
     match spawn_value(fn(): int -> 20 * 2) with
@@ -41,9 +42,11 @@ A thread gets data to work on by capturing it. A captured owning value moves int
 thread is its only owner, and nothing else can touch it while the thread runs:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread;
+import std.thread.join_handle;
+import std.thread.functions;
 
 def sum_range(values: &vector int, start: int, stop: int): int {
     let total: mutable int = 0;

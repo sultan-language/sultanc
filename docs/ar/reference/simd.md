@@ -85,7 +85,7 @@ def main(): int {
 
 ## كيف تترجم
 
-كل شكل سجل من مساراته الع في `library/core/simd.sn`، تولده `tools/generate/generate_simd.py`، وسمات
+كل شكل سجل من مساراته الع في `library/portable-simd/crates/core_simd/src/core_simd.sn`، وسمات
 العوامل منفذة له مسارا مسارا. ويسمي المترجم السجل للنوع المكتوب: يقرأ المحلل `حزمة<ن، ع>` اسما من الصنف
 `صنف_اسم_تركيبي.حزمة` (`compiler/sultanc_parse/src/parser/types.sn`)، ويربطه طور الأسماء بالسجل الذي يسميه شكله،
 وتسجله الواجهة عنصرا لغويا (`شكل_حزمة_مكتوب`، `compiler/sultanc_middle/src/types/language_traits.sn`).
@@ -93,7 +93,7 @@ def main(): int {
 `compiler/sultanc_abi/src/layout/layout_resolution.sn`)، فتعطي `محاذاة_النوع` القيمة 16 وتحشى البنية قبل حقل حزمة.
 وتترجم خلفية LLVM عمليات المسارات إلى تعليمات متجهات (`paddd` و`mulps` على x86-64، وNEON على AArch64) عند `-O2`
 وتشغلها الخلفيات الأصلية والمفسر عمليات عددية على مسارات السجل بالنتائج نفسها. ويعيد المخصص
-كتلا محاذاة إلى 16 بايتا (`محاذاة_المخصص`، `library/core/memory/allocator.sn`)، فكل عنصر من متجه حزم محاذى كذلك
+كتلا محاذاة إلى 16 بايتا (`محاذاة_المخصص`، `library/core/src/alloc/layout.sn`)، فكل عنصر من متجه حزم محاذى كذلك
 (`tests/ar/language/simd/heap_alignment.sn`).
 
 ## انظر أيضًا

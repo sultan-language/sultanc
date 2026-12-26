@@ -38,7 +38,7 @@ The target sets most options (`target_os`, `target_arch`, `target_pointer_width`
 and a match arm:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 struct stats {
     count: int,
@@ -60,7 +60,7 @@ When both versions should type-check, `cfg!(...)` gives the predicate's value as
 removing code:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     if (cfg!(debug_assertions)) { println("debug build"); };

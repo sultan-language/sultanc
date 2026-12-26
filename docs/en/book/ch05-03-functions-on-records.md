@@ -34,8 +34,8 @@ the ones from chapter 4, as if the `*` were written:
 ## A function that changes a record
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Account { owner: string, balance: int }
 
@@ -72,8 +72,8 @@ Here the two fields of a `Temperature` must always agree, and `from_celsius` is 
 computes them:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Temperature { celsius: int, fahrenheit: int }
 
@@ -101,8 +101,8 @@ the type, or a name that says where the value comes from, like `from_celsius`.
 Here is the rectangle program from the last section, with three functions on `Rectangle`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Rectangle { width: int, height: int }
 
@@ -152,8 +152,8 @@ The functions of a type can be declared in an `impl` of the type. One whose firs
 `self` is a method, and is called on a value with a dot:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Rectangle { width: int, height: int }
 

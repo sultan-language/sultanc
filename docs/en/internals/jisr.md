@@ -36,7 +36,7 @@ backends and the interpreter) sees no C.
 | Concern | File |
 |---|---|
 | Spelling interner, tokens, hide sets, the diagnostic record handed to `compiler/sultanc_errors/src/foreign_c.sn`, the quoted-include directory rule | `compiler/sultanc_jisr/src/core.sn` |
-| Translation phases 1-3: UTF-8 source (std.encoding.utf8), C23 identifiers (XID_Start/XID_Continue through std.unicode), universal character names, pp-numbers, digraphs, splices, comments | `compiler/sultanc_jisr/src/parser/lexer.sn` |
+| Translation phases 1-3: UTF-8 source (std.string.utf8), C23 identifiers (XID_Start/XID_Continue through the `unicode_ident` package), universal character names, pp-numbers, digraphs, splices, comments | `compiler/sultanc_jisr/src/parser/lexer.sn` |
 | Integer, floating, character and string literals (C17 6.4.4, 6.4.5), escapes, u/U/L/u8 encodings | `compiler/sultanc_jisr/src/parser/literals.sn` |
 | The C data model of a registered target (pointer width, LLP64/LP64/ILP32, 16-bit int, char and wchar_t signedness, long double, va_list kind) | `compiler/sultanc_jisr/src/units/target.sn` |
 | The predefined macros of a target: Clang's | `compiler/sultanc_jisr/src/units/predefined_macros.sn` |
@@ -69,8 +69,8 @@ backends and the interpreter) sees no C.
 | Driver: data model, include search, the module for one file | `compiler/sultanc_jisr/src/jisr.sn` |
 | Entry from module loading, file lookup, external preprocessor or compiler on request | `compiler/sultanc_jisr/src/translate/translate.sn` |
 
-Generic text, ASCII, UTF-8, Unicode and path work comes from std (std.text, std.chars.ascii, std.encoding.utf8,
-std.unicode, std.fs.path). Only C's own rules stay in Jisr: what an identifier may contain, escape sequences, integer
+Generic text, ASCII, UTF-8, Unicode and path work comes from std (std.str, std.num.ascii, std.string.utf8,
+std.path) or, for Unicode identifiers, the `unicode_ident` package. Only C's own rules stay in Jisr: what an identifier may contain, escape sequences, integer
 suffixes, the quoted-include search.
 
 ## Preprocessing and include search

@@ -3,7 +3,7 @@
 # Concurrency
 
 SultanC provides OS threads, atomics, shared ownership, locks and channels in `std.thread`,
-`std.sync` and `std.os`, over a thin OS layer (thread start and an address-based wait and wake).
+`std.sync` and `std.thread`, over a thin OS layer (thread start and an address-based wait and wake).
 The design follows SultanC's ownership system and its auto traits (`Send`, `Sync`, `Detached`), and runs no user destructors.
 This page describes each primitive, the OS layer
 underneath, the compile-time check on what a thread may capture, and the current limits. It is
@@ -14,15 +14,15 @@ written for programmers who share data between threads and for those who work on
 | Module | Contents |
 |---|---|
 | `std.sync.atomic` | atomic integers and memory orderings |
-| `std.thread.thread` | `spawn`, `join`, values from threads, sleep, yield |
-| `std.os.wait_address` | sleep while a 32-bit cell holds a value; wake one or all |
+| `std.thread.functions` | `spawn`, `join`, values from threads, sleep, yield |
+| `std.sys.sync` | sleep while a 32-bit cell holds a value; wake one or all |
 | `std.sync.arc` | shared ownership with an atomic count |
-| `std.sync.mutex` | three-state futex mutex, closure-scoped |
-| `std.sync.rwlock` | readers or one writer |
-| `std.sync.condvar` | wait and notify on a sequence word |
-| `std.sync.once` | one-time initialization |
-| `std.sync.channel` | unbounded and bounded channels |
-| `std.os.poll` | one-shot readiness polling of many non-blocking descriptors |
+| `std.sync.nonpoison.mutex` | three-state futex mutex, closure-scoped |
+| `std.sync.nonpoison.rwlock` | readers or one writer |
+| `std.sync.nonpoison.condvar` | wait and notify on a sequence word |
+| `std.sync.once_lock` | one-time initialization |
+| `std.sync.mpmc.list` | unbounded and bounded channels |
+| `poll.poller` (package `poll`) | one-shot readiness polling of many non-blocking descriptors |
 
 ## A first program
 
@@ -30,10 +30,12 @@ A counter behind a mutex, shared through an `Arc`, incremented by four threads. 
 a clone of the `Arc`; the lock is held only inside the closure given to `with_lock`.
 
 ```sultan
-import std.sync.arc;
-import std.sync.mutex;
-import std.thread.thread;
-import std.fmt.fmt;
+import std.sync;
+import std.sync.nonpoison.mutex;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.fmt.rt;
+import std.fmt;
 
 def bump(v: &mutable i64): unit { *v := *v + 1; }
 def read(v: &mutable i64): i64 { return *v; }
@@ -133,7 +135,7 @@ Each backend emits what the ordering needs, as LLVM's code generators do:
 | LLVM | `load atomic`, `store atomic`, `atomicrmw`, `cmpxchg` (with its success and failure orderings) and `fence`, each with the requested ordering |
 | interpreter | the host's atomic operations, sequentially consistent, which is the strongest ordering and so correct for every requested one (`compiler/sultanc_interpreter/src/memory/host.sn`) |
 
-Tests: `tests/{en,ar}/stdlib/behavior/atomic_orderings.sn` (every operation at every allowed ordering),
+Tests: `library/coretests/tests/{en,ar}/sync/atomic_orderings.sn` (every operation at every allowed ordering),
 `atomic_release_acquire_threads.sn` (message passing between threads with a release store and an
 acquire load) and `atomic_release_load_panics.sn`.
 
@@ -166,7 +168,7 @@ joined to reclaim its stack.
 
 ### Platform support
 
-`std.os.threads` has one guarded branch per OS. Each OS starts a thread with the mechanism its own
+`std.sys.thread` has one guarded branch per OS. Each OS starts a thread with the mechanism its own
 runtime uses.
 
 | OS | Start | Join |
@@ -180,7 +182,7 @@ runtime uses.
 
 ### The Linux thread layer
 
-The Linux layer (`library/std/os/platform/unix/linux/threads.sn`) starts a thread the way musl's
+The Linux layer (`library/std/src/sys/thread/unix/linux.sn`) starts a thread the way musl's
 thread start does. A thread gets a 2 MiB `mmap`'d stack with a `PROT_NONE` guard page, and a
 `clone` with `CLONE_VM|FS|FILES|SIGHAND|THREAD|SYSVSEM|PARENT_SETTID|CHILD_CLEARTID`. The clone is
 the compiler intrinsic `بدائي_استنسخ_خيط_نواة`: its child runs the closure on the new stack and
@@ -201,7 +203,7 @@ C code keeps state for each thread: `errno`, the locale of the number conversion
 libraries. The C library makes that state for the threads it starts itself, and `clone` alone does not. So where a
 program (or a shared library) is linked with the C library on Linux and Android, because it imports a `.c` file, names
 `link "c"` or is built with `-l c`, `std.thread` starts its threads with `pthread_create`
-(`library/std/os/platform/unix/linux/c_library.sn`). The stack is the one std maps, so the thread keeps its allocation
+(`library/std/src/sys/thread/unix/c_library.sn`). The stack is the one std maps, so the thread keeps its allocation
 cache. std names no C symbol: the compiler turns five of its functions into calls of the C library's
 (`compiler/sultanc_msir_transform/src/lowering/c_threads.sn`). An interpreted program's threads are the interpreter's.
 
@@ -227,7 +229,7 @@ a value back through shared state. A `panic` in any thread ends the whole proces
 
 ## Waiting and waking
 
-`std.os.wait_address` is the one blocking primitive that every `std.sync` type is built on.
+`std.sys.sync` is the one blocking primitive that every `std.sync` type is built on.
 
 | Call | Meaning |
 |---|---|
@@ -428,7 +430,7 @@ caller-supplied stack and `بدائي_دالة_من_عنوان` rebuilds a closu
 ## Scoped threads
 
 ```sultan
-import std.thread.thread;
+import std.thread.scoped;
 
 def sum(v: [] int): int { ... }
 
@@ -464,13 +466,13 @@ The threads end before `scope` returns, so
 neither the scope handle nor a scoped handle may be its result (`SULTANC-THREAD-SCOPE-ESCAPE`). A
 spawned closure that captures a value that is not `Send` is `SULTANC-THREAD-NOT-SEND`. On a target
 without threads (WASI) `spawn` runs its closure at once, with the same result.
-`std.thread.thread` marks its spawn `@@scoped_spawn`, which tells the ownership analysis to hold the
+`std.thread.functions` marks its spawn `@@scoped_spawn`, which tells the ownership analysis to hold the
 borrows its closure parameters capture.
 
 The std.sync values are `Sync`, so scoped threads share them by reference, with no `Arc`: a barrier, a
 mutex and an rwlock that live in the caller's frame can coordinate the scope's threads, and once
 `scope` has returned the caller reaches the values without locking, through `mutex_get_mut` and
-`rwlock_get_mut` (`tests/en/stdlib/thread/scoped_sync.sn`).
+`rwlock_get_mut` (`library/std/tests/en/thread/scoped_sync.sn`).
 
 ## Thread-local values
 
@@ -539,26 +541,26 @@ The targets are those of keys.
 [Thread-local storage](../internals/thread-local-storage.md) describes the storage layout on each
 target.
 
-The tests are in `tests/{ar,en}/stdlib/thread_local/`.
+The tests are in `library/std/tests/{ar,en}/thread_local/`.
 
 ## Process-wide state
 
 Two process-wide tables are made safe for threads.
 
-- The allocator (`library/std/os/allocation.sn`) serves every thread. A flag set by the first
+- The allocator (`library/std/src/sys/alloc/alloc.sn`) serves every thread. A flag set by the first
   spawn turns on a lock around allocate, reallocate and free; a program that never spawns pays one
   branch. `هل_بدأت_خيوط` exposes the flag. The lock is the Mutex's three-state futex protocol on a
   32-bit module word: one compare-exchange when free, at most 100 spins when held, then a sleep in
-  the kernel (`os.platform.*.wait_address`, the untimed calls, which allocate nothing), so a
+  the kernel (`sys.sync.futex`, the untimed calls, which allocate nothing), so a
   waiting thread uses no CPU. Every thread still shares the one lock; per-thread caches would
   remove it from most allocations.
-- The environment table (`std.env.table`) takes one
+- The environment table (`std.sys.env.common`) takes one
   process-wide lock for every read and write once a thread exists, using the three-state protocol
   on a scalar module variable (`wait_on_cell`). Before the first thread, no lock is taken.
 
 ## Readiness polling
 
-`std.os.poll` lets one thread serve many non-blocking
+`poll.poller`, a module of the `poll` package (`supax add poll`), lets one thread serve many non-blocking
 sockets: epoll on Linux and Android, kqueue on FreeBSD (system calls) and macOS (libSystem), and
 `WSAPoll` on Windows. The other targets report `poll_supported` false. `WSAPoll` has no kernel
 object to register with, so on Windows the poller keeps its own registration table (the poller is its
@@ -583,7 +585,7 @@ poller arms one direction at a time. Each waiting thread owns its event buffer (
 so a wait does not allocate (on Windows the buffer grows to the number of registrations once).
 `is_would_block` recognizes the would-block error of the target.
 
-The `poll` package (`supax add poll@0.1.2`) is a registry over it for one thread's event loop: `socket_poll_register` watches any
+The package's root module, `poll`, is a registry over it for one thread's event loop: `socket_poll_register` watches any
 socket (or raw descriptor) under the caller's `event_token`, `socket_poll_wait` waits at most an
 optional duration and fills `socket_events`, and each `socket_event` gives the token back with
 readable, writable and hang-up. Readiness there is level-triggered: the registry re-arms every source
@@ -657,7 +659,7 @@ other sockets.
 thread is the program's own `clone`, and on macOS and Windows libpthread or kernel32 start it from the
 program's C entry. Atomics are host atomic operations, so spawning, joining, scoped threads, the
 std.sync types, `arc_strong_count` and channels behave as in native code.
-`tests/*/stdlib/behavior/sync_single_thread.sn` is a differential pair over the single-thread
+`library/std/tests/*/sync/single_thread.sn` is a differential pair over the single-thread
 behavior of mutex, rwlock, condvar (notify), once, once-lock and `Arc` reads.
 
 ## Verification
@@ -667,26 +669,27 @@ behavior of mutex, rwlock, condvar (notify), once, once-lock and `Arc` reads.
 | x86_64 Linux, native backend | every test below, Arabic and English |
 | aarch64, riscv64, s390x Linux (LLVM, qemu-user) | the same tests |
 | i686 and armv7 Linux (LLVM, qemu-user) | spawn, join and a mutex counter across threads |
-| Windows x86_64 (Wine) | `wait_address_single`, `sync_single_thread` (`WaitOnAddress`, including the timed wait), and a spawned mutex counter |
+| Windows x86_64 (Wine) | `sync/wait_address_single`, `sync/single_thread` (`WaitOnAddress`, including the timed wait), and a spawned mutex counter |
 | macOS arm64 and x86_64 | built; `macos_imports_audit.py` reports no missing import (`__ulock_wait2`, `__ulock_wake`) |
 | FreeBSD x86_64, aarch64, riscv64 | built; not run |
 
-The tests are in `tests/{ar,en}/stdlib/behavior/`:
+The tests are in `library/std/tests/{ar,en}/`, but `atomic_register_pressure`, which is in
+`library/coretests/tests/{ar,en}/sync/`:
 
 | Test | What it checks |
 |---|---|
-| `sync_mutex_counter` | 8 threads, 10 000 increments each, exact total |
-| `sync_arc_threads_rss_flat` | 10^4 rounds with the allocator's live bytes flat |
-| `sync_condvar_ping_pong` | 2 000 turns and a timed wait |
-| `sync_once_contention` | 8 threads, one run, `once_lock` |
-| `sync_channel_producers` | 4 producers, exact sum, per-producer order |
-| `sync_channel_bounded` | backpressure and a full `try_send` |
-| `sync_channel_disconnect` | empty, timeout and disconnected both ways, a sender dropped by a finishing thread |
-| `sync_atomic_register_pressure` | atomics reached through closures and three-deep call chains with many live locals on 4 threads, exact totals |
-| `sync_env_threads` | the environment table under threads |
-| `sync_single_thread` | the interpreter differential pair |
-| `wait_address_single` | wait and wake on one thread |
-| `thread_spawn_join`, `thread_join_value`, `thread_current`, `thread_nested`, `thread_many_short`, `thread_slots` | the thread API |
+| `sync/mutex_counter` | 8 threads, 10 000 increments each, exact total |
+| `sync/arc_threads_rss_flat` | 10^4 rounds with the allocator's live bytes flat |
+| `sync/condvar_ping_pong` | 2 000 turns and a timed wait |
+| `sync/once_contention` | 8 threads, one run, `once_lock` |
+| `sync/channel_producers` | 4 producers, exact sum, per-producer order |
+| `sync/channel_bounded` | backpressure and a full `try_send` |
+| `sync/channel_disconnect` | empty, timeout and disconnected both ways, a sender dropped by a finishing thread |
+| `atomic_register_pressure` | atomics reached through closures and three-deep call chains with many live locals on 4 threads, exact totals |
+| `sync/env_threads` | the environment table under threads |
+| `sync/single_thread` | the interpreter differential pair |
+| `sync/wait_address_single` | wait and wake on one thread |
+| `thread/spawn_join`, `thread/join_value`, `thread/current`, `thread/nested`, `thread/many_short`, `thread/slots` | the thread API |
 
 The reject tests are `tests/*/diagnostics/safety/thread_capture_{raw_pointer,reference,global}.sn` and
 `tests/*/language/threads/reject_*.sn`, the accept tests `tests/*/compiler/semantic/thread_capture_allowed.sn`

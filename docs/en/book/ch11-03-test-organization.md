@@ -13,7 +13,7 @@ its private `rate_percent`:
 <sub>Filename: src/prices/tax.sn</sub>
 
 ```sultan ignore
-import std.debug.assert;
+import std.panicking;
 
 public def with_tax(amount: int): int {
     return amount + amount * rate_percent() / 100;
@@ -46,7 +46,7 @@ lives in the folder `tests`, at the top of the package, and imports the library 
 <sub>Filename: tests/prices.sn</sub>
 
 ```sultan ignore
-import std.debug.assert;
+import std.panicking;
 import shop.prices.tax;
 
 @@test

@@ -69,11 +69,11 @@ returns a `result` too, so `main` handles every failure in the same place, at th
 <sub>Listing 12-5: `main` after the refactoring. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.process.argument;
-import std.process.argument_count;
+import std.io.stdio.println;
+import std.env.argument;
+import std.env.argument_count;
 import std.fs.read_file;
-import std.text.transform;
+import std.slice.join;
 import finder.search;
 
 def arguments(): vector string {

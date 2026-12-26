@@ -113,7 +113,8 @@ A pattern macro rewrites tokens by rules. A *generator* is an ordinary function 
 is compiled: it reads a declaration or a call's tokens and returns new tokens, built with `quote`:
 
 ```sn
-from std.meta.syntax import item, tokens, ident, diagnostic;
+from proc_macro import item, tokens, ident;
+from proc_macro.diagnostic import diagnostic;
 
 @@generator(derive, "FieldCount")
 public def derive_field_count(input: &item): result tokens, diagnostic {

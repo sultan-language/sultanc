@@ -13,11 +13,12 @@ Sometimes several threads must work on the same value. Two standard types make t
 Together, an `arc<mutex<int>>` is a counter that many threads can add to:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
-import std.sync.arc;
-import std.sync.mutex;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.sync;
+import std.sync.nonpoison.mutex;
 
 def add_one(v: &mutable int): int {
     *v := *v + 1;

@@ -80,8 +80,8 @@ signature, and std keeps its pointer arguments and results in bounded wrappers.
 ## Linux, Android and FreeBSD: raw kernel calls, no libc
 
 std calls the kernel directly through `raw_kernel_call`. Linux and Android use
-`library/std/os/platform/unix/linux/**`, with syscall tables generated from each architecture's
-UAPI headers. FreeBSD uses `platform/unix/freebsd`, which shares the direct-kernel provider.
+`library/std/src/sys/pal/unix/linux/**`, with syscall tables generated from each architecture's
+UAPI headers. FreeBSD uses `sys/pal/unix/freebsd`, which shares the direct-kernel provider.
 Neither imports anything and neither links a libc, because both kernels guarantee a stable
 system-call ABI.
 
@@ -103,19 +103,19 @@ interpreter signatures. Their numbers are generated for every Linux ABI and for 
 | `قفل_ملف` | `flock` | `flock` | `os/file_lock.sn` (`std.fs.lock`) |
 | `حجب_إشارات` | `rt_sigprocmask` | `sigprocmask` | `linux/child_stdio.sn`: SIGPIPE blocked around a write to a child's input |
 | `انتظر_إشارة` | `rt_sigtimedwait` (`rt_sigtimedwait_time64` on i386 and ARM) | `sigtimedwait` | the same write: takes the SIGPIPE that an EPIPE write left pending |
-| `مستقبل` | `futex` (WAIT and WAKE, `_PRIVATE`) | `_umtx_op` (`UMTX_OP_WAIT_UINT_PRIVATE` and `UMTX_OP_WAKE_PRIVATE`) | `linux/wait_address.sn`, `freebsd/wait_address.sn` (`std.os.wait_address`); the Linux thread join; the FreeBSD thread join waits with `UMTX_OP_WAIT` on `thr_exit`'s state word |
+| `مستقبل` | `futex` (WAIT and WAKE, `_PRIVATE`) | `_umtx_op` (`UMTX_OP_WAIT_UINT_PRIVATE` and `UMTX_OP_WAKE_PRIVATE`) | `linux/wait_address.sn`, `freebsd/wait_address.sn` (`std.sys.sync`); the Linux thread join; the FreeBSD thread join waits with `UMTX_OP_WAIT` on `thr_exit`'s state word |
 | `مستقبل_بمهلة` | `futex` with a relative timeout (`futex_time64` on i386 and ARM) | none | `linux/wait_address.sn` |
 | `مستقبل_بمهلة_بي_إس_دي` | none | `_umtx_op` with a relative `struct timespec` in `uaddr2` | `freebsd/wait_address.sn` |
 | `نسخ_عملية` (thread form) | `clone(VM\|FS\|FILES\|SIGHAND\|THREAD\|SYSVSEM\|PARENT_SETTID\|CHILD_CLEARTID)`, issued by `بدائي_استنسخ_خيط_نواة` | none | `linux/threads.sn` (`std.thread`) |
 | `إنشاء_خيط` | none | `thr_new` | `freebsd/threads.sn` |
 | `إنهاء_خيط` | `exit` (the clone child's tail) | `thr_exit` | the thread's last call |
-| `تنازل_جدولة` | `sched_yield` | `sched_yield` | `std.thread.yield_now` |
-| `معرف_الخيط` | `gettid` | `thr_self` | `std.thread.current_id` |
-| `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`, then `sysctl hw.ncpu` | `std.thread.available_parallelism` |
+| `تنازل_جدولة` | `sched_yield` | `sched_yield` | `std.thread.functions.yield_now` |
+| `معرف_الخيط` | `gettid` | `thr_self` | `std.thread.current.current_id` |
+| `ألفة_المعالج` | `sched_getaffinity` | `cpuset_getaffinity`, then `sysctl hw.ncpu` | `std.thread.functions.available_parallelism` |
 | `مالك_مسار_عند` | `fchownat` (`AT_SYMLINK_NOFOLLOW` for lchown) | `fchownat` | `linux/file_attributes.sn` (`std.fs.attributes` chown, lchown) |
 | `مالك_واصف` | `fchown` (`fchown32` on i386 and ARM) | `fchown` | `linux/file_attributes.sn` (fchown) |
 | `ضبط_مجموعة_عملية` / `مجموعة_عملية` | `setpgid` / `getpgid` | same | `linux/signals.sn`; the child of `شغل_طفلا_لينكس_بإعداد` (a command's process group) |
-| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (`std.net.unix` socket pairs) |
+| `زوج_مقابس` | `socketpair` | `socketpair` | `linux/sockets.sn` (`std.os.unix.net` socket pairs) |
 | `إرسال_رسالة` / `استقبال_رسالة` | `sendmsg` / `recvmsg` (`MSG_CMSG_CLOEXEC`) | same | `linux/sockets.sn` (SCM_RIGHTS descriptor passing); no interpreter signature, since `struct msghdr` holds pointers |
 
 `flock` has an interpreter signature of two integers, and the two signal calls are marshalled like
@@ -145,7 +145,7 @@ libdyld and others) is the stable boundary. std names it on every declaration.
 
 The signatures were checked against the macOS SDK headers. On both Darwin ABIs, `mode_t` is u16,
 `off_t` and `ssize_t` are i64, `size_t` is u64 and `socklen_t` is u32. All modules below are under
-`library/std/os/platform/unix/apple/darwin/`.
+`library/std/src/sys/`.
 
 | Module | Functions and C declarations |
 |---|---|
@@ -161,7 +161,7 @@ The signatures were checked against the macOS SDK headers. On both Darwin ABIs, 
 | `file_attributes.sn` | `int symlink(const char *, const char *)`; `ssize_t readlink(const char *, char *, size_t)`; `int link(const char *, const char *)`; `int chmod(const char *, mode_t)`; `int ftruncate(int, off_t)`; `int utimensat(int, const char *, const struct timespec[2], int)` (`AT_FDCWD` is -2); `int chdir(const char *)`. Exclusive creation avoids `open`'s variadic mode: `creat` a uniquely named sibling, `link` it to the requested path (EEXIST is atomic), `unlink` the sibling, then `open(O_RDWR\|O_CLOEXEC)`. |
 | `child_stdio.sn` | `int pipe(int[2])`; `int poll(struct pollfd *, nfds_t, int)` (`nfds_t` is u32); `int pthread_sigmask(int, const sigset_t *, sigset_t *)`, `int sigpending(sigset_t *)`, `int sigwait(const sigset_t *, int *)` (`sigset_t` is u32). These give the SIGPIPE-safe write to a child's input, libpq's Darwin path; `F_SETNOSIGPIPE` would need fcntl's variadic argument. |
 | `file_locks.sn` | `int flock(int, int)` (`<sys/file.h>`) |
-| `wait_address.sn` | `int __ulock_wait2(uint32_t op, void *addr, uint64_t value, uint64_t timeout_ns, uint64_t value2)` (macOS 11+) and `int __ulock_wake(uint32_t op, void *addr, uint64_t wake_value)`, from libsystem_kernel through libSystem. They are the futex layer under `std.os.wait_address` and `std.sync`; the public `os_sync_wait_on_address` needs macOS 14.4. |
+| `wait_address.sn` | `int __ulock_wait2(uint32_t op, void *addr, uint64_t value, uint64_t timeout_ns, uint64_t value2)` (macOS 11+) and `int __ulock_wake(uint32_t op, void *addr, uint64_t wake_value)`, from libsystem_kernel through libSystem. They are the futex layer under `std.sys.sync` and `std.sync`; the public `os_sync_wait_on_address` needs macOS 14.4. |
 | `threads.sn` | `int pthread_create(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *)`; `int pthread_join(pthread_t, void **)`; `pthread_attr_init`, `pthread_attr_setstacksize(pthread_attr_t *, size_t)`, `pthread_attr_destroy` (`pthread_attr_t` is 64 bytes); `int pthread_threadid_np(pthread_t, uint64_t *)`; `void pthread_yield_np(void)`; `int sysctlbyname(const char *, void *, size_t *, void *, size_t)` (`hw.logicalcpu`). The start routine is a closure's C entry (`بدائي_مدخل_سي_لدالة`). |
 
 ### Darwin ABI details
@@ -189,7 +189,7 @@ private. std links no C runtime: there is no `mainCRTStartup`, and no `memcpy`, 
 Signatures were checked against the MSDN declarations. `BOOL` and `int` are i32; `DWORD`, `UINT` and
 `ULONG` (also `u_long`, since Windows `long` is 32-bit) are u32; `HANDLE`, `SOCKET`, `SIZE_T` and
 the pointer types are 64-bit; and `LARGE_INTEGER` is an i64 passed by value or by pointer. Modules
-are under `library/std/os/platform/windows/`.
+are under `library/std/src/sys/`.
 
 ### kernel32.dll
 
@@ -204,15 +204,15 @@ are under `library/std/os/platform/windows/`.
 | Time (`clocks.sn`) | `GetSystemTimePreciseAsFileTime`, `QueryPerformanceCounter`, `QueryPerformanceFrequency`, `GetTickCount64`, `Sleep`, `CreateWaitableTimerW`, `SetWaitableTimer` |
 | Environment (`environment.sn`, `environment_block.sn`) | `GetEnvironmentVariableW`, `SetEnvironmentVariableW`, `GetCurrentDirectoryW`, `GetTempPathW`, `SetCurrentDirectoryW`, `GetEnvironmentStringsW`, `FreeEnvironmentStringsW` |
 | Errors (`error.sn`) | `GetLastError`, `SetLastError` |
-| Thread cache of the allocator (`os/allocation.sn`) | `TlsAlloc`, `TlsGetValue` (between a saved and restored last error, which it clears), `TlsSetValue` |
+| Thread cache of the allocator (`sys/alloc`) | `TlsAlloc`, `TlsGetValue` (between a saved and restored last error, which it clears), `TlsSetValue` |
 | Threads (`threads.sn`) | `CreateThread` (2 MiB `STACK_SIZE_PARAM_IS_A_RESERVATION`; the start routine is a closure's C entry), `WaitForSingleObject`, `GetExitCodeThread`, `CloseHandle`, `SwitchToThread`, `GetCurrentThreadId`, `GetSystemInfo` (`dwNumberOfProcessors`) |
 
 ### Other DLLs
 
 | DLL | Functions (module under `win32/` or `winsock/`) |
 |---|---|
-| `ws2_32.dll` | `winsock/sockets.sn`: `socket` (returns `SOCKET`, u64; `AF_UNIX` 1 for `std.net.unix`, stream sockets on Windows 10 1803+), `closesocket`, `connect`, `bind`, `listen`, `send` and `recv` (`int` lengths), `accept`, `shutdown`, `ioctlsocket(SOCKET, long, u_long *)`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `sendto`, `recvfrom`, `WSAStartup`, `WSACleanup`, `WSAGetLastError`. `winsock/name_resolution.sn`: `GetAddrInfoW`, `FreeAddrInfoW`. These are native Winsock functions, not the CRT's `getaddrinfo`. `ADDRINFOW` puts `ai_canonname` before `ai_addr`. |
-| `api-ms-win-core-synch-l1-2-0.dll` | `wait_address.sn`: `BOOL WaitOnAddress(volatile VOID *, PVOID, SIZE_T, DWORD)`, `VOID WakeByAddressSingle(PVOID)`, `VOID WakeByAddressAll(PVOID)` (Windows 8+). This is the synchronization API set behind the futex layer, used by `std.os.wait_address` and everything in `std.sync`. |
+| `ws2_32.dll` | `winsock/sockets.sn`: `socket` (returns `SOCKET`, u64; `AF_UNIX` 1 for `std.os.unix.net`, stream sockets on Windows 10 1803+), `closesocket`, `connect`, `bind`, `listen`, `send` and `recv` (`int` lengths), `accept`, `shutdown`, `ioctlsocket(SOCKET, long, u_long *)`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `sendto`, `recvfrom`, `WSAStartup`, `WSACleanup`, `WSAGetLastError`. `winsock/name_resolution.sn`: `GetAddrInfoW`, `FreeAddrInfoW`. These are native Winsock functions, not the CRT's `getaddrinfo`. `ADDRINFOW` puts `ai_canonname` before `ai_addr`. |
+| `api-ms-win-core-synch-l1-2-0.dll` | `wait_address.sn`: `BOOL WaitOnAddress(volatile VOID *, PVOID, SIZE_T, DWORD)`, `VOID WakeByAddressSingle(PVOID)`, `VOID WakeByAddressAll(PVOID)` (Windows 8+). This is the synchronization API set behind the futex layer, used by `std.sys.sync` and everything in `std.sync`. |
 | `shell32.dll` | `CommandLineToArgvW(LPCWSTR, int *)` gives the standard Windows argument splitting, and std frees its single allocation with `LocalFree`. Parsing `GetCommandLineW` in SultanC code would remove this import. |
 | `bcryptprimitives.dll` | `BOOL ProcessPrng(PBYTE, SIZE_T)`, the system CSPRNG |
 | `crypt32.dll` | `certificates.sn`: `CertOpenSystemStoreW(HCRYPTPROV_LEGACY, LPCWSTR)`, `PCCERT_CONTEXT CertEnumCertificatesInStore(HCERTSTORE, PCCERT_CONTEXT)` and `CertCloseStore(HCERTSTORE, DWORD)`. They read the ROOT trust store that TLS verification uses. `CERT_CONTEXT` is declared as a record and its DER bytes are read through its pointer inside `unsafe`. |
@@ -222,7 +222,7 @@ are under `library/std/os/platform/windows/`.
 WASI preview 1 is the system interface of a `wasm32-wasi` module. Every function is imported from
 the module `wasi_snapshot_preview1`. Signatures follow the witx definitions:
 handles, sizes and pointers are u32 on wasm32, flags are u16 or u8, offsets and rights are u64, and
-every function returns `errno` as i32. Modules are under `library/std/os/platform/wasi/preview1/`.
+every function returns `errno` as i32. Modules are under `library/std/src/sys/`.
 
 | Module | Functions |
 |---|---|
@@ -242,11 +242,11 @@ None of these call the platform.
 
 | Capability | Where |
 |---|---|
-| Heap allocation | `os/allocation.sn`. The allocator gets pages from `mmap`, `VirtualAlloc` or wasm `memory.grow` and never calls `malloc`. |
+| Heap allocation | `sys/alloc`. The allocator gets pages from `mmap`, `VirtualAlloc` or wasm `memory.grow` and never calls `malloc`. |
 | Memory copy and fill | Compiled code. The LLVM provider emits `llvm.memcpy.inline` so that no call to libc `memcpy` appears ([MSIR and code generation](../internals/msir-and-codegen.md)). |
-| Text formatting and parsing (numbers, radix, UTF-8) | `std/text/**`, `std/unicode` |
+| Text formatting and parsing (numbers, radix, UTF-8) | `alloc/src/str`, `alloc/src/string`, `core/src/unicode` |
 | Floating-point and integer math (`sqrt`, `hypot`, …) | `std/math/**` |
-| DNS on Linux | `os/platform/unix/linux/name_resolution.sn` implements the DNS protocol over UDP and TCP to the configured nameserver. It does not use the libc resolver. |
+| DNS on Linux | `sys/net/connection/socket/unix/linux/name_resolution.sn` implements the DNS protocol over UDP and TCP to the configured nameserver. It does not use the libc resolver. |
 | Process start-up on Unix | `_start` and the argument and environment vectors come from the backend (`sultanc.bootstrap.*` data symbols), with no crt1.o |
 
 A grep confirms that no libc or CRT language function is imported. Among the externs declared

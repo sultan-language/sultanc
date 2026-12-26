@@ -18,8 +18,8 @@ SultanC has no `null`. A value that may be absent has the type `option T`, an en
 - `option.none`: it is not.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def first_even(values: &vector int): option int {
     for (let i: mutable int = 0; i < length(*values); i := i + 1) {
@@ -82,8 +82,8 @@ check for nothing" cannot happen: the check is required before the value can be 
 - `result.err(error)`: it failed, and here is why.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): result int, string {
     if (b == 0) {

@@ -14,10 +14,10 @@ program that compiles cannot have a data race. This chapter shows how.
 
 | Module | What it has |
 | --- | --- |
-| `std.thread.thread` | `spawn`, `join`, `spawn_value`, `join_value` |
+| `std.thread.join_handle` | `spawn`, `join`, `spawn_value`, `join_value` |
 | `std.sync.arc` | `arc<T>`: one value shared by several owners |
-| `std.sync.mutex` | `mutex<T>`: a value that one thread at a time may change |
-| `std.sync.channel` | channels, which send values from one thread to another |
+| `std.sync.nonpoison.mutex` | `mutex<T>`: a value that one thread at a time may change |
+| `std.sync.mpmc.list` | channels, which send values from one thread to another |
 | `std.sync.atomic`, `rwlock`, `condvar`, `once` | the other standard primitives |
 
 - [Using Threads](ch15-01-threads.md)

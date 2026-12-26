@@ -4,7 +4,7 @@
 
 This page specifies compile-time expressions and blocks (`comptime`), compile-time parameters,
 reflection and validation functions, declaration annotations and decorators, and the always-on assertions of
-`std.debug.assert`. It is for programmers who move work from run time to compile time and for contributors working
+`std.panicking`. It is for programmers who move work from run time to compile time and for contributors working
 on the evaluator.
 
 ## How evaluation works
@@ -26,7 +26,7 @@ there (at most sixteen); there is no run-time fallback for an explicitly compile
 
 Each evaluation has a budget of steps (a statement, an expression and a call are a step each), ten million by
 default. `--comptime-budget=N`, or the environment variable `SULTANC_COMPTIME_BUDGET`, sets it for the compilation,
-and `comptime_budget(n)` (`std.meta`) lets the evaluation it runs in spend `n` more steps
+and `comptime_budget(n)` (`std.mem`) lets the evaluation it runs in spend `n` more steps
 (`tests/{en,ar}/language/comptime/budget_override.sn`). Calls nest at most 128 deep. Either limit reached is
 `SULTANC-COMPTIME-LIMIT-EXCEEDED`, with the limit, and for the budget how to raise it.
 
@@ -122,7 +122,7 @@ and immutable locals made of them. Nothing that needs a call or run-time data de
   analyzed `compile_error` is always rejected, and in specialized code it is never a run-time trap.
 
 ```sultan
-import std.meta.reflect;
+import std.mem.type_info;
 
 def checked(comptime n: int, x: int): int {
     if (n > 10) { compile_error("n must be at most 10"); };
@@ -141,7 +141,7 @@ Tests: `tests/{ar,en}/language/comptime/parameter_in_comptime_expression.sn`, `f
 
 ## Reflection and validation
 
-`std.meta.reflect` provides facts of the type a reference refers to, for the selected target. Compile-time code
+`std.mem.type_info` provides facts of the type a reference refers to, for the selected target. Compile-time code
 gets them from the evaluator; in run-time code the driver folds them into constants before any backend or the
 interpreter sees the program (`compiler/sultanc_interface/src/session/target_folding.sn`).
 
@@ -155,7 +155,8 @@ interpreter sees the program (`compiler/sultanc_interface/src/session/target_fol
 | `comptime_budget(n)` | the evaluation it runs in may spend `n` more steps; nothing at run time |
 
 ```sultan
-import std.meta.reflect;
+import std.mem;
+import std.mem.type_info;
 
 struct Pair { left: i32, right: i32 }
 enum Shape { Circle, Square, Triangle }
@@ -228,7 +229,7 @@ call. Every attribute has an English and an Arabic spelling. Any other `@@name` 
 | English | Arabic | Applies to | Effect |
 | --- | --- | --- | --- |
 | `@@test` | `@@اختبار` | functions | a test function ([Writing tests](../book/ch11-01-writing-tests.md)) |
-| `@@track_caller` | `@@يتتبع_المستدعي` | functions | each call fills the last parameter, a std.debug location, with its own place ([Functions and calls](functions-and-calls.md)) |
+| `@@track_caller` | `@@يتتبع_المستدعي` | functions | each call fills the last parameter, a std.panic location, with its own place ([Functions and calls](functions-and-calls.md)) |
 | `@@panic_handler` | `@@معالج_الانهيار` | functions | the program's panic handler |
 | `@@c_abi` | `@@اصطلاح_سي` | functions | compiled with the platform's standard calling convention, so foreign code can call it at its address |
 | `@@global_alloc`, `@@global_realloc`, `@@global_dealloc` | `@@تخصيص_عام`, `@@إعادة_تخصيص_عام`, `@@تحرير_عام` | functions | the global allocator's entry points |
@@ -405,7 +406,7 @@ def old_area(w: int): int { return w; }   // SULTANC-DEAD-CODE
 def kept(): unit { }
 ```
 
-## std.debug.assert
+## std.panicking
 
 `assert(condition: bool)` is the English alias of the canonical Arabic declaration. `assert_with_message`
 takes a boolean and a borrowed message string. Both are always active, including in
@@ -414,7 +415,7 @@ standard error and terminate the process with exit code 1. They use the existing
 facilities, not a compiler primitive. See [Errors](errors.md#assertions) for the failure frame.
 
 ```sultan
-import std.debug.assert;
+import std.panicking;
 
 def main(): int {
     assert(2 + 2 == 4);

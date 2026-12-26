@@ -78,8 +78,8 @@ in Arabic. It returns an `int`, which becomes the process exit status, or `unit`
 mix them.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     println("Hello from SultanC");
@@ -89,7 +89,7 @@ def main(): int {
 }
 ```
 
-The first two lines import std modules. `std.io.println` provides `println` and `std.text.number`
+The first two lines import std modules. `std.io.stdio.println` provides `println` and `std.num`
 provides `int_to_text`. Statements end with a semicolon, and a block that is used as a statement,
 such as an `if`, ends with one too. The program is in the repository as `examples/en/basics/hello.sn`, and its Arabic version as
 `examples/ar/basics/hello.sn`.

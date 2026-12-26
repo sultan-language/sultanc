@@ -236,7 +236,7 @@ def main(): int {
 - **Reading it.** `*w` of a `&str` is the text it views, a read-only `string` place: `length(*w)` (its bytes),
   `(*w)[i]`, `==` and `!=` against text, literals and other borrowed texts (an operand is read through its
   references, `w == "let"` compares `*w`; see [Comparison operators](#comparison-operators)), a `match *w with` on
-  text literal patterns, printing (`println(w)`) and formatting. `copy_text(w)` (`انسخ_نص`, `std.text.from_bytes`) or
+  text literal patterns, printing (`println(w)`) and formatting. `copy_text(w)` (`انسخ_نص`, `std.string.from_bytes`) or
   `clone(w)` makes an owned `string` of it.
 - **Traits.** `str` implements `Display` and `Debug` as `string` does, and the impls for `&T` take `T: ?Sized`, so
   `&str` and `&&str` format as text. A `&string` becomes a `&dyn Display` as any reference does: the `dyn` value's
@@ -254,7 +254,7 @@ frame slot as a vector slice is (`compiler/sultanc_msir_build/src/expressions/pl
 describes a `&str` as it describes text. The interpreter holds both as the LLVM provider does, by the address of
 their header. Neither is a C type: a C function takes the bytes as `*u8`.
 `tests/{ar,en}/language/surface/text_slices.sn`, `tests/{ar,en}/language/surface/text_str.sn`,
-`tests/{ar,en}/stdlib/behavior/text_slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
+`library/alloctests/tests/{ar,en}/str/slice_tokenizer.sn`, `tests/{ar,en}/runtime/failure/text_slice_*.sn` and
 `tests/{ar,en}/diagnostics/e2e/text_slice_*.sn` cover it.
 
 ### Vector literal expressions
@@ -534,7 +534,7 @@ integer side's signedness. Each backend lowers it as follows:
   (`نص_عشري_دقيق_من_بتات`, `compiler/sultanc_apfloat/src/decimal_float_bits.sn`).
 
 The bit patterns of floats are available as `f64_to_bits`, `f64_from_bits` and the
-`f32` forms in `std.math.float`, over the compiler's bit-reinterpret intrinsics.
+`f32` forms in `std.num.f64`, over the compiler's bit-reinterpret intrinsics.
 
 ## Wrapping arithmetic
 
@@ -544,7 +544,7 @@ every backend. They are reached through the compiler intrinsics `بدائي_جم
 `بدائي_ضرب_ملتف`, `بدائي_إزاحة_يسرى_ملتفة` and `بدائي_إزاحة_يمنى_ملتفة`, whose two operands share one integer
 type. A shift takes its amount modulo the width.
 
-`std.math.wrapping` gives every integer type a wrapping form `wrapping_add_T` (and `sub`, `mul`,
+`std.num.int_macros` gives every integer type a wrapping form `wrapping_add_T` (and `sub`, `mul`,
 `shl`, `shr`), a checked form `checked_add_T` that returns an `option`, and a saturating form
 `saturating_add_T`.
 
@@ -569,9 +569,9 @@ integer and float type by the table above. A module constant is evaluated on 128
   two `i64` parameters and returns it through a hidden result address. A foreign function's 128-bit parameter or
   result is C's `__int128` on the 64-bit targets; the Microsoft x64 convention and the 32-bit targets have no C
   128-bit integer, and such a foreign function has no ABI plan there.
-- `fmt_arg.i128` and `fmt_arg.u128` format them ([Formatting](formatting.md#arguments)); `std.text.number` writes
+- `fmt_arg.i128` and `fmt_arg.u128` format them ([Formatting](formatting.md#arguments)); `std.num` writes
   and reads their decimal text (`i128_to_text`, `u128_to_text`, `parse_i128`, `parse_u128`), and
-  `std.math.wrapping` has their wrapping, checked and saturating forms.
+  `std.num.int_macros` has their wrapping, checked and saturating forms.
 
 The native backends and the interpreter compute them on 64-bit words; the LLVM backend gives LLVM its
 `i128` and computes on words only what would need a compiler runtime library
@@ -583,7 +583,7 @@ Beyond `+ - * /` and the comparisons, the IEEE 754 operations below are compiler
 primitives. Each is one `هوية_بدائي_مترجم.عملية_عائمة` carrying a `عملية_عائمة_بدائية`, and its operands and result
 have the first operand's float type, `f32` or `f64`.
 
-| Operation | Intrinsic | std.math.float | Result |
+| Operation | Intrinsic | std.num.f64 | Result |
 |---|---|---|---|
 | square root | `بدائي_جذر_تربيعي_عائم` | `sqrt_f64` | correctly rounded (IEEE squareRoot); -0 gives -0, a negative operand NaN |
 | absolute value | `بدائي_قيمة_مطلقة_عائمة` | `abs_f64` | clears the sign bit, also of a NaN |
@@ -596,7 +596,7 @@ have the first operand's float type, `f32` or `f64`.
 The `f32` forms exist as well. Every backend produces the same bits: the native backends and LLVM lower each
 operation to the target's instruction (see [MSIR and code generation](../internals/msir-and-codegen.md)), and the
 interpreter computes it exactly on the bits. Where a target's baseline instruction set has no integral rounding
-(baseline x86-64 has no ROUNDSD) or no fused multiply-add, std.math selects an exact bit-level form by architecture
+(baseline x86-64 has no ROUNDSD) or no fused multiply-add, std.num selects an exact bit-level form by architecture
 instead of the primitive, so no libm call is ever needed. The payload and sign of a NaN result
 are not specified; abs and copysign only move the sign bit.
 

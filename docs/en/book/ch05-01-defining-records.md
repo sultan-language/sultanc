@@ -17,8 +17,8 @@ struct User {
 A record value is written the same way, with a value for each field. A field is read with a dot:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct User {
     name: string,
@@ -72,8 +72,8 @@ If the variable is `mutable`, its fields can be changed with `:=`. The whole rec
 not; there are no separately mutable fields:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Counter { label: string, count: int }
 
@@ -97,8 +97,8 @@ visits
 A field can have any type: a number, a string, a vector, or another record:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Point { x: int, y: int }
 struct Line { start: Point, end: Point, labels: vector string }
@@ -139,8 +139,8 @@ own. Reading a plain field, like `user.sign_in_count`, copies it and needs nothi
 the value is for:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 type Celsius = int;
 type Grid = vector vector int;

@@ -14,8 +14,8 @@ returns an `int`.
 A named function becomes a value when you write its name without calling it:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def square(x: int): int {
     return x * x;
@@ -44,14 +44,14 @@ enough to call it twice.
 ## Passing the step that differs
 
 The most common use of a function parameter is to let a general function do the general work, and the
-caller supply the one step that differs. `sort_by`, from `std.collections.sort`, sorts a vector of any
+caller supply the one step that differs. `sort_by`, from `std.slice`, sorts a vector of any
 type, in any order, with a comparison you give it. The comparison returns a negative number when its
 first argument should come first, zero when they are equal, and a positive number otherwise:
 
 ```sultan
-import std.io.println;
-import std.text.transform;
-import std.collections.sort;
+import std.io.stdio.println;
+import std.slice.join;
+import std.slice.sort.unstable.heapsort;
 
 def by_length(a: &string, b: &string): int {
     return length(*a) - length(*b);
@@ -79,8 +79,8 @@ or by name, is for the caller to say. So a generic function that should work for
 caller for the comparison:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct City { name: string, population: int }
 

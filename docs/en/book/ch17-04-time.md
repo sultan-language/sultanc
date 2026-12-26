@@ -14,8 +14,8 @@
 `sleep_ns(n)` pauses the thread for at least `n` nanoseconds. Here the program measures a pause:
 
 ```sultan
-import std.io.println;
-import std.time.time;
+import std.io.stdio.println;
+import std.time;
 
 def now(): int {
     match monotonic_time_ns() with
@@ -50,8 +50,8 @@ add it with `supax add datetime@0.1.2` ([Dependencies](ch14-01-dependencies.md))
 module answers questions about the calendar:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import datetime.calendar;
 
 def main(): int {

@@ -35,7 +35,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | المسؤولية | الملف |
 |---|---|
 | مخزن التهجئات، والرموز، ومجموعات الإخفاء (hide sets)، وسجل التشخيص الذي يسلم إلى `compiler/sultanc_errors/src/foreign_c.sn`، وقاعدة دليل التضمين بين علامتي تنصيص | `compiler/sultanc_jisr/src/core.sn` |
-| مراحل الترجمة 1-3: مصدر UTF-8 (عبر std.encoding.utf8)، ومعرفات C23 (XID_Start/XID_Continue عبر std.unicode)، وأسماء المحارف العالمية، وpp-numbers، والـdigraphs، ووصل الأسطر، والتعليقات | `compiler/sultanc_jisr/src/parser/lexer.sn` |
+| مراحل الترجمة 1-3: مصدر UTF-8 (عبر std.string.utf8)، ومعرفات C23 (XID_Start/XID_Continue عبر حزمة `unicode_ident`)، وأسماء المحارف العالمية، وpp-numbers، والـdigraphs، ووصل الأسطر، والتعليقات | `compiler/sultanc_jisr/src/parser/lexer.sn` |
 | الحرفيات الصحيحة والعشرية والمحرفية والنصية (C17 6.4.4 و6.4.5)، وتسلسلات الهروب، وترميزات u وU وL وu8 | `compiler/sultanc_jisr/src/parser/literals.sn` |
 | نموذج بيانات سي لهدف مسجل (عرض المؤشر، وLLP64 وLP64 وILP32، وint بعرض 16 بتا، وإشارة char وwchar_t، وlong double، ونوع va_list) | `compiler/sultanc_jisr/src/units/target.sn` |
 | ماكروهات الهدف المعرفة مسبقا: ماكروهات Clang | `compiler/sultanc_jisr/src/units/predefined_macros.sn` |
@@ -68,8 +68,8 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | المشغل: نموذج البيانات، ومسارات التضمين، ووحدة الملف الواحد | `compiler/sultanc_jisr/src/jisr.sn` |
 | المدخل من تحميل الوحدات، والبحث عن الملف، والمعالج أو المترجم الخارجي عند طلبه | `compiler/sultanc_jisr/src/translate/translate.sn` |
 
-عمليات النصوص وASCII وUTF-8 ويونيكود والمسارات العامة كلها من المكتبة القياسية (std.text وstd.chars.ascii
-وstd.encoding.utf8 وstd.unicode وstd.fs.path). ولا يبقى في جسر إلا قواعد سي الخاصة: ما يجوز في المعرف، وتسلسلات الهروب،
+عمليات النصوص وASCII وUTF-8 ويونيكود والمسارات العامة كلها من المكتبة القياسية (std.str وstd.num.ascii
+وstd.string.utf8 وstd.path)، إلا معرفات يونيكود فمن حزمة `unicode_ident`. ولا يبقى في جسر إلا قواعد سي الخاصة: ما يجوز في المعرف، وتسلسلات الهروب،
 ولواحق الأعداد الصحيحة، والبحث عن التضمين بين علامتي تنصيص.
 
 ## المعالجة المسبقة ومسارات التضمين

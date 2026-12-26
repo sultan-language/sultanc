@@ -56,7 +56,7 @@ Build for another platform. No toolchain is needed because SultanC links interna
 | `control_flow` | `conditions`, `loops`, `for_loop`, `match_patterns` | `while`, C-style `for` with `break` and `continue`, `match` on integers, ranges, characters, strings |
 | `functions` | `recursion`, `indirect_call`, `closures`, `higher_order` | function values, closures that capture and are returned, transform, filter and fold |
 | `numbers` | `floating_point` | `f64` arithmetic |
-| `math` | `float_math` | square roots, `hypot`, mean and standard deviation, tolerant comparison |
+| `math` | `float_math` | square roots, `hypot`, tolerant comparison |
 | `data` | `records`, `enums`, `shapes`, `tuples`, `type_aliases` | records, enums, ADTs carrying records, tuples, `type` and `alias` |
 | `generics` | `identity`, `maybe`, `stack` | generic ADTs, generic records and functions, several instantiations |
 | `comptime` | `compile_time_values`, `specialization`, `decorators`, `reflection`, `compile_error` | `comptime` expressions and blocks, `comptime` parameters, decorators, type reflection |

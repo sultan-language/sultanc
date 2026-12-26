@@ -545,7 +545,7 @@
 
 ### تغييرات المترجم
 
-`library/core/marker.sn` و`clone.sn` (جديدان)، و`language_traits.sn`، و`memory_classification.sn` و`memory_model.sn`،
+`library/core/src/marker.sn` و`clone.sn` (جديدان)، و`language_traits.sn`، و`memory_classification.sn` و`memory_model.sn`،
 و`place.sn` و`expressions.sn` و`cleanup.sn`، و`ownership_legality.sn`، و`template_legality.sn`، و`ownership_glue.sn`.
 
 ### MSIR والخلفيات
@@ -607,7 +607,7 @@
 ### تغييرات المترجم
 
 `derive.sn` الجديد، و`decorators.sn` و`definition_decorators.sn`، و`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`، و
-`library/alloc/fmt/fmt.sn` (`تصحيح` و`عرض` ووسيطاهما).
+`library/core/src/fmt/fmt.sn` (`تصحيح` و`عرض` ووسيطاهما).
 
 ### MSIR والخلفيات
 
@@ -761,7 +761,7 @@
 
 شجرة النحو والمحلل (`عبارة.لكل_في`، المديات قيمًا)، والأسماء، والأنواع (`حقيقة_لكل_في`)، والتحليل والأنماط،
 والخفض (`statements.sn`، `place.sn`، `functions.sn`، `patterns.sn`، `ownership_glue.sn`، `ownership_markers.sn`،
-`monomorphization.sn`)، والبدائي، و`library/core/ops/range.sn` و`library/core/iter/iterator.sn`.
+`monomorphization.sn`)، والبدائي، و`library/core/src/ops/range.sn` و`library/core/src/iter/traits/iterator.sn`.
 
 ### MSIR والخلفيات
 
@@ -821,7 +821,7 @@ MSIR، فالشيفرة العامة على `عدد` تعليمة آلية وا�
 ### تغييرات المترجم
 
 `semantic_pipeline.sn`، و`language_traits.sn`، و`expression_types.sn` و`implicit_places.sn`، و`monomorphization.sn`،
-و`library/core/ops/arithmetic.sn` و`bits.sn` و`compare.sn` و`index.sn`.
+و`library/core/src/ops/arith.sn` و`bits.sn` و`compare.sn` و`index.sn`.
 
 ### MSIR والخلفيات
 
@@ -960,7 +960,7 @@ MSIR، فالشيفرة العامة على `عدد` تعليمة آلية وا�
 ### تغييرات المترجم
 
 الجديد `auto_traits.sn`، و`trait_solver.sn`، و`compatibility.sn`، و`parser/types.sn`، و`unsafe_operations.sn`،
-وإزالة `thread_capture.sn` ونداؤه، و`library/core/marker.sn`، وتواقيع `library/std/thread` و`std/sync` و`std/os`.
+وإزالة `thread_capture.sn` ونداؤه، و`library/core/src/marker.sn`، وتواقيع `library/std/src/thread` و`std/sync` و`std/os`.
 
 ### MSIR والخلفيات
 
@@ -1098,8 +1098,8 @@ SSE2 وNEON و`<N x T>` وSIMD128 أو حلقات مسارات. الاختبار
 
 حيث يختلف التنفيذ عن هذا التصميم:
 
-- **الحزم (simd).** أنواع `حزمة` سجلات من حاراتها (`library/core/simd.sn`، تولدها
-  `tools/generate/generate_simd.py`)، محاذاة إلى حجمها. وتترجم خلفية LLVM عملياتها إلى
+- **الحزم (simd).** أنواع `حزمة` سجلات من حاراتها (`library/portable-simd/crates/core_simd/src/core_simd.sn`)،
+  محاذاة إلى حجمها. وتترجم خلفية LLVM عملياتها إلى
   تعليمات متجهات، وتشغلها الخلفيات الأصلية والمفسران حارة حارة (بلا شيفرة SSE2 أو NEON خاصة بها). والحرفي المتداخل داخل طرف آخر لعملية حزمة لا
   يأخذ نوع حارتها: اكتب `splat` بنوعه ([الحزم](../reference/simd.md)).
 - **رموز فحص التقاطات الإطلاق** (`SULTANC-THREAD-CAPTURE-RAW-POINTER`، `…-REFERENCE`، `…-NON-ATOMIC-SHARED`)

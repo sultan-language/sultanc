@@ -258,7 +258,7 @@ See [Traits and implementations](../reference/traits.md).
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-TRACK-CALLER-EXPLICIT-LOCATION` | A call of a `@@track_caller` function passes every argument but the last: the compiler passes the place of the call there (inside another marked function, the location that function received). |
-| `SULTANC-TRACK-CALLER-SIGNATURE` | A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.debug.location `source_location` parameter that each call fills with its place. |
+| `SULTANC-TRACK-CALLER-SIGNATURE` | A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.panic.location `source_location` parameter that each call fills with its place. |
 
 ## Memory safety
 
@@ -574,7 +574,7 @@ The line under the headline names the kind and the place: `integer overflow at m
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-PANIC-HANDLER-INVALID` | A program has at most one `@@panic_handler` besides std's. It takes the message (`text`) and never returns: every path ends in `exit`, `panic` or an endless loop. |
+| `SULTANC-PANIC-HANDLER-INVALID` | A program has at most one `@@panic_handler` besides std's. It takes what panicked (`&PanicInfo`) and never returns: every path ends in `exit`, `panic` or an endless loop. |
 
 ## Internal compiler errors
 

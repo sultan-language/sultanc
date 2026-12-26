@@ -12,7 +12,7 @@ A case is named through its type: `Signal.Green`. To make a value of a case, cal
 with empty parentheses:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 enum Signal { Red, Amber, Green }
 
@@ -51,8 +51,8 @@ A `Circle` carries its radius, a `Square` its side, and a `Dot` nothing. The val
 case is made, `Shape.Circle(2)`, and taken out in a `match`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Shape { Circle of int, Square of int, Dot }
 
@@ -93,8 +93,8 @@ pattern that has checked it is a circle.
 Each case carries one value. When it needs several, make that value a record or a tuple:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Size { width: int, height: int }
 enum Shape { Circle of int, Rectangle of Size }
@@ -125,7 +125,7 @@ Enums are the natural way to describe something that moves through states. Each 
 function decides the next one:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 enum Order { Placed, Paid, Shipped, Delivered }
 

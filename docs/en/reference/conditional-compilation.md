@@ -117,7 +117,7 @@ imports are never looked at, and its macro calls are not expanded. A true `@@cfg
 | Place | Example |
 | --- | --- |
 | an item: function, type, struct, enum, trait, impl, module value, macro | `@@cfg(unix) def open(): int { ... }` |
-| an import | `@@cfg(windows) import std.os.windows;` |
+| an import | `@@cfg(unix) import std.os.unix.net;` |
 | a struct's field | `struct s { a: int, @@cfg(test) probe: int }` |
 | an enum's constructor | `enum e { a, @@cfg(feature = "x") b }` |
 | a method or associated type in an impl or trait | `impl t { @@cfg(debug_assertions) def check(self: &Self): unit { ... } }` |

@@ -89,7 +89,7 @@ looked up where that expansion's macro is defined.
 
 ## The syntax API
 
-`std.meta.syntax` (`المكتبة.انعكاس.نحو`) holds the syntax a generator reads and writes:
+`proc_macro` (`المولدات`) holds the syntax a generator reads and writes:
 
 | Type | Arabic | What it is |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ start with `public` when it is public.
 ## Quotes
 
 `quote { ... }` (`اقتبس { ... }`) is an expression whose value is the `tokens` it holds. It needs
-`std.meta.syntax` loaded.
+`proc_macro` loaded.
 
 - `$x` interpolates the value of the local `x`; `$(expression)` interpolates an expression.
 - `$( ... ) sep? *|+|?` repeats its body once per element of the vectors it names (by `$v`), indexing each one,
@@ -131,7 +131,8 @@ program is compiled, in the [compile-time evaluator](comptime.md): it reads synt
 | `function` | `نداء` | `def g(arguments: &tokens)` | `name!(...)` | in place of the call |
 
 ```sn
-from std.meta.syntax import item, tokens, ident, diagnostic;
+from proc_macro import item, tokens, ident;
+from proc_macro.diagnostic import diagnostic;
 
 @@generator(derive, "FieldCount")
 public def derive_field_count(input: &item): result tokens, diagnostic {

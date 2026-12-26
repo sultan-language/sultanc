@@ -31,8 +31,8 @@ And a program beside it that imports it by its file name:
 
 ```sultan
 import "geometry.sn";
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let room: Rectangle = { width: 5, height: 4 };

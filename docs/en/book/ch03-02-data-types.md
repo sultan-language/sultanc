@@ -36,8 +36,8 @@ Integer literals can be written in decimal, in hexadecimal after `0x`, or in bin
 underscore can separate digits, to make long numbers easier to read:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let decimal: int = 255;
@@ -63,8 +63,8 @@ def main(): int {
 What happens when a result does not fit its type? Here `127 + 1` is computed in an `i8`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let big: i8 = 127;
@@ -92,14 +92,15 @@ number. That is a deliberate choice: a wrong value that goes unnoticed spreads t
 program, while a stopped program shows you exactly where the problem is. The same happens when a
 `uint` goes below zero (`0 - 1`), and when dividing by zero, with `division by zero at …` in the message.
 
-When wrapping around is what you want, for example in a hash function, `std.math.wrapping` has a
+When wrapping around is what you want, for example in a hash function, `std.num.int_macros` has a
 function for each operation and type. Its `checked_` functions return an `option` instead, which is
 empty when the result does not fit:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.math.wrapping;
+import std.io.stdio.println;
+import std.string.number;
+import std.num.int_macros;
+import std.num.uint_macros;
 
 def main(): int {
     let top: u8 = 255;
@@ -122,8 +123,8 @@ The operators are `+`, `-`, `*`, `/` and `%` (remainder). Integer division drops
 rounding toward zero, and the remainder has the sign of the left side:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     println(int_to_text(7 / 2));
@@ -171,8 +172,8 @@ error[SULTANC-TYPE-MISMATCH]: expected `int`, found `uint` — The two operands 
 The conversion is written with `as`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let a: int = 1;
@@ -202,8 +203,8 @@ or), `~` (not), `<<` (shift left), and two right shifts: `>>` fills the left wit
 the sign of a negative number:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     println(int_to_text(6 & 3));
@@ -232,8 +233,8 @@ def main(): int {
 tight. A floating-point literal always has a point: `7.0`, not `7`.
 
 ```sultan
-import std.io.println;
-import std.text.float;
+import std.io.stdio.println;
+import std.string.float;
 
 def main(): int {
     let width: f64 = 7.0;
@@ -251,7 +252,7 @@ def main(): int {
 10
 ```
 
-`f64_to_string`, from `std.text.float`, prints the shortest text that reads back as the same number.
+`f64_to_string`, from `std.num.imp.flt2dec`, prints the shortest text that reads back as the same number.
 That is why `0.1 + 0.2` shows `0.30000000000000004`: neither 0.1 nor 0.2 has an exact binary form, so
 their sum is slightly more than 0.3. Every standard binary floating-point number behaves this way. To
 print a fixed number of digits, use formatting, from [chapter 13](ch13-00-formatting.md).
@@ -271,7 +272,7 @@ A `bool` is `true` or `false`. Comparisons produce one:
 needed: in `a && b`, if `a` is false the result is false, and `b` is not evaluated.
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let age: int = 20;
@@ -298,8 +299,8 @@ A `char` is one Unicode character, between single quotes: `'A'`, `'7'`, `'س'`. 
 gives its Unicode number, the *code point*:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let letter: char = 'A';
@@ -324,8 +325,8 @@ A *tuple* groups a fixed number of values, which may have different types. The t
 parentheses, and the value lists the values:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let point: (int, int) = (3, 4);
@@ -358,8 +359,8 @@ naming, a record, from [chapter 5](ch05-00-records.md), is clearer.
 type written for it, for the rest of the block:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): (int, int) {
     return (a / b, a % b);
@@ -399,8 +400,8 @@ A *vector* holds any number of values of one type, one after another. Its type i
 the element type, and a vector value lists its elements in square brackets:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let primes: vector int = [2, 3, 5, 7, 11];

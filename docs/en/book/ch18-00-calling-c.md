@@ -15,8 +15,8 @@ return type, with no body. Here is `labs`, from the C standard library, which re
 of a `long`:
 
 ```sultan ignore
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 extern def labs(value: i64): i64;
 
@@ -84,9 +84,9 @@ And the program that uses it:
 
 ```sultan
 import "geometry.c";
-import std.io.println;
-import std.text.number;
-import std.text.from_bytes;
+import std.io.stdio.println;
+import std.string.number;
+import std.ffi.c_str;
 
 def main(): int {
     println(int_to_text(rectangle_area(6, 7) as int));
@@ -152,7 +152,7 @@ Each C type becomes the SultanC type of the same size: `int` is `i32`, `int64_t`
 structs that are only declared, become *opaque* types, used only through pointers.
 
 A C string is a pointer to bytes ending in a zero byte. `nul_terminated_bytes_from_text`, from
-`std.text.from_bytes`, makes such bytes from a `string`, and `&word[0]` points at the first of them.
+`std.string.from_bytes`, makes such bytes from a `string`, and `&word[0]` points at the first of them.
 
 Some C declarations have no SultanC form: those that use `long double`, and function-like macros other than those
 that only call a C function. They are left out of the module, and the compiler says so with a warning

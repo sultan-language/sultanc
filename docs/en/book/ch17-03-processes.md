@@ -7,9 +7,9 @@ a *command*: the program to run and its arguments. `command_status` runs it, wai
 and returns its *exit status*:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 import std.process.command;
 import std.process.child;
 

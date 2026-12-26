@@ -6,15 +6,16 @@ Instead of sharing a value, threads can send each other values. A *channel* has 
 the sender and come out at the receiver, in order. Each value moves from one thread to the other, so at
 any time exactly one thread owns it.
 
-`channel_receiver<T>()`, from `std.sync.channel`, makes a channel and returns its receiving end;
+`channel_receiver<T>()`, from `std.sync.mpmc.list`, makes a channel and returns its receiving end;
 `sender_for(&receiver)` makes a sender for it. `send(&sender, value)` puts a value in, and
 `recv(&receiver)` waits for the next one:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.thread.thread;
-import std.sync.channel;
+import std.io.stdio.println;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
+import std.sync.mpmc.list;
 
 def produce(out: &sender<int>): unit {
     for (let i: mutable int = 1; i <= 5; i := i + 1) {

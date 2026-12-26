@@ -7,11 +7,11 @@ stop, and say where and why.
 
 ## `panic`
 
-`panic(message)`, from `std.process.panic`, stops the program with a message:
+`panic(message)`, from `std.panic.panic_info`, stops the program with a message:
 
 ```sultan exit=1
-import std.io.println;
-import std.process.panic;
+import std.io.stdio.println;
+import std.panicking;
 
 def main(): int {
     println("starting");
@@ -42,13 +42,13 @@ output to a file still sees it.
 
 ## Assertions
 
-`assert(condition)`, from `std.debug.assert`, stops the program when a condition is false.
+`assert(condition)`, from `std.panicking`, stops the program when a condition is false.
 `assert_with_message(condition, &message)` does the same with your explanation. An assertion states
 something that must be true, and checks it every time the program runs:
 
 ```sultan
-import std.io.println;
-import std.debug.assert;
+import std.io.stdio.println;
+import std.panicking;
 
 def factorial(n: int): int {
     if (n <= 1) {
@@ -73,7 +73,7 @@ all checks passed
 When one fails, the program stops and says where:
 
 ```sultan exit=1
-import std.debug.assert;
+import std.panicking;
 
 def main(): int {
     let balance: int = -5;
@@ -98,8 +98,8 @@ continuing with a wrong number or with memory that is not yours is never right. 
 the way `panic` does, with a message that says what went wrong and where:
 
 ```sultan exit=1
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def average(total: int, count: int): int {
     return total / count;
@@ -126,7 +126,7 @@ A message and a place say what went wrong. When the place is deep inside a helpe
 how the program got there. Run it again with the environment variable `SULTANC_BACKTRACE` set to `1`:
 
 ```sultan exit=1
-import std.process.panic;
+import std.panicking;
 
 def check_port(port: int): int {
     if (port > 65535) {

@@ -341,7 +341,7 @@ impl's `Self` has a size. A `dyn` type is the one type without a size: `T: ?Size
 `dyn Shape` for `T` ([Dynamic dispatch](#dynamic-dispatch)), and passing it for a `T` without `?Sized`
 is `SULTANC-BOUND-NOT-SATISFIED` (`` `dyn Shape` does not implement `Sized` ``).
 
-`Sized` is a marker trait of core, `library/core/marker.sn` (`std.marker`), declared as `محدد_الحجم` with
+`Sized` is a marker trait of core, `library/core/src/marker.sn` (`std.marker`), declared as `محدد_الحجم` with
 the public alias `Sized`. The compiler knows it by that module's canonical key and its declared name
 (`compiler/sultanc_middle/src/types/language_traits.sn`), not by a spelling: core's marker module joins every
 program, and a bound names `Sized` without an import (an import of `std.marker.Sized` names the same
@@ -367,8 +367,8 @@ def main(): int {
 }
 ```
 
-`Clone` / `استنساخ` (`library/core/clone.sn`, `std.clone`) gives a type the method `clone` /
-`استنسخ`, which makes an independent value from a borrowed one. `Copy` / `نسخ` (`library/core/marker.sn`)
+`Clone` / `استنساخ` (`library/core/src/clone.sn`, `std.clone`) gives a type the method `clone` /
+`استنسخ`, which makes an independent value from a borrowed one. `Copy` / `نسخ` (`library/core/src/marker.sn`)
 is a marker trait with `Clone` as its supertrait: a read of a place whose type is `Copy` copies the value
 bit for bit. Both join every program with core's marker module, and a bound, an impl header, a path or a
 dot call names them without an import, as it names `Sized`. Only the standard library may declare a type
@@ -428,7 +428,7 @@ impl Default for counter {
 def fresh<T: Default>(): T { return T.default(); }
 ```
 
-`Default` / `افتراضي` (`library/core/default.sn`, `std.default`) gives a type the static method
+`Default` / `افتراضي` (`library/core/src/default.sn`, `std.default`) gives a type the static method
 `default` / `افتراضي`, its default value. It is implemented for the integers and floats (0), `bool`
 (`false`), `char` (the character 0), `string` (empty), `vector T` (empty) and `option T` (none). A struct
 or an enum implements it with an impl of its own, or derives it, `@@derive(Default)`: a struct's default
@@ -443,7 +443,7 @@ from where its value goes: `let n: int = Default.default();`, or a struct field'
 ## Hash and Hasher
 
 ```sultan
-from std.hash.hasher import hash_one;
+from std.hash import hash_one;
 
 @@derive(PartialEq, Eq, Hash)
 struct key { name: string, id: u32 }
@@ -453,7 +453,7 @@ def same_hash(a: &key, b: &key): bool {
 }
 ```
 
-`Hash` / `تجزئة` and `Hasher` / `مجزئ` (`library/core/hash/hasher.sn`, `std.hash`) split hashing in two.
+`Hash` / `تجزئة` and `Hasher` / `مجزئ` (`library/core/src/hash/hash.sn`, `std.hash`) split hashing in two.
 A value that implements `Hash` writes its parts, in a fixed order, to a hasher with
 `hash<H: Hasher>(self: &Self, state: &mutable H)` (`جزئ`); the hasher folds the bytes it is given into one
 64-bit value, `write(self: &mutable Self, bytes: [] u8)` (`اكتب`) and `finish(self: &Self): u64`
@@ -465,7 +465,7 @@ A type that implements both `PartialEq` and `Hash` must keep `a == b` implying e
 write both from the same members. `Hash` is implemented for the integers, `bool`, `char`, `void`, `string`
 (its bytes, then the byte 0xFF, so that no text is a prefix of another), `vector T` (its length, then its
 elements), `option T`, `result T, E` and `box T`. A module names both traits through an import of `std.hash`
-(`import std.hash.hasher;`), as Rust's prelude has neither (`library/core/prelude/v1.rs`): another module's
+(`import std.hash;`), as Rust's prelude has neither (`library/core/prelude/v1.rs`): another module's
 import does not bring them in, and `T: Hash` or `H: Hasher` without one is `SULTANC-BOUND-UNKNOWN-TRAIT`.
 `@@derive(Hash)` needs no import: the derived impl names `Hash` and `Hasher` by their place in std.hash, as
 rustc's derive writes `$crate::hash::Hash` and `$crate::hash::Hasher`. Tests:
@@ -475,7 +475,7 @@ rustc's derive writes `$crate::hash::Hash` and `$crate::hash::Hasher`. Tests:
 `DefaultHasher` / `المجزئ_الافتراضي` is the standard hasher: SipHash-1-3 (`std.hash.sip`, `SipHasher13` /
 `مجزئ_سيب13`), a keyed hash with a 128-bit key. `DefaultHasher.new()` (`جديد`) keys it with (0, 0), so its
 hashes are the same on every run and target; `DefaultHasher.new_with_keys(k0, k1)` (`بمفتاحين`) takes a key.
-`hash_one(value: &T): usize` (`جزئ_قيمة`, in `std.hash.hasher`) hashes one value with `DefaultHasher.new()`.
+`hash_one(value: &T): usize` (`جزئ_قيمة`, in `std.hash`) hashes one value with `DefaultHasher.new()`.
 
 `BuildHasher` / `باني_مجزئ` makes hashers: its associated type `Hasher` (`المجزئ`) and
 `build_hasher(self: &Self): Self.Hasher` (`ابن_مجزئا`). A hashed map keeps one builder and makes a fresh
@@ -484,16 +484,16 @@ builders are:
 
 | English | Arabic | Hashers it makes |
 |---|---|---|
-| `RandomState` (`std.hash.random_state`) | `الحالة_العشوائية` | `DefaultHasher` with a random key |
-| `BuildDefaultHasher` (`std.hash.hasher`) | `باني_المجزئ_الافتراضي` | `DefaultHasher.new()`, deterministic |
+| `RandomState` (`std.hash.random`) | `الحالة_العشوائية` | `DefaultHasher` with a random key |
+| `BuildDefaultHasher` (`std.hash`) | `باني_المجزئ_الافتراضي` | `DefaultHasher.new()`, deterministic |
 
 `RandomState.new()` (`جديد`) takes the process's key, which the process draws once from the operating system's
-random source (`std.os.entropy`), and adds a counter to its first word, so every builder hashes differently.
+random source (`std.sys.random`), and adds a counter to its first word, so every builder hashes differently.
 Without the key, keys chosen to collide in a map cannot be prepared in advance (hash flooding). On a target
 with no random source a program that makes one does not compile.
 
-`std.collections.new_hashed_map()` / `new_hashed_map_with_capacity(n)` and `new_hashed_set()`
-(`أنشئ_خريطة_مجزأة`, `أنشئ_خريطة_مجزأة_بسعة`, `أنشئ_مجموعة_مجزأة`, in `std.collections.hashed`) make a map or a
+`std.collections.hash.map.new_hashed_map()` / `new_hashed_map_with_capacity(n)` and `new_hashed_set()`
+(`أنشئ_خريطة_مجزأة`, `أنشئ_خريطة_مجزأة_بسعة`, `أنشئ_مجموعة_مجزأة`, in `std.collections.hash.map`) make a map or a
 set whose keys hash through a new `RandomState` and compare with `==`, for any key type that implements `Hash`
 and `Eq`. `new_map_with_hasher(builder)`, `new_map_with_capacity_and_hasher(n, builder)` and
 `new_set_with_hasher(builder)` (`أنشئ_خريطة_بباني`, `أنشئ_خريطة_بباني_وسعة`, `أنشئ_مجموعة_بباني`) take another
@@ -541,7 +541,7 @@ unit before names are bound (`compiler/sultanc_expand/src/builtin/derive.sn`), a
 impls are: a diagnostic about one is at the trait's name in the derive list. A derived `Clone` reads its
 members through `&Self` and never moves out of it; it calls each member's `clone`.
 
-`Display` and `Debug` are declared by std.fmt (`library/alloc/fmt/fmt.sn`), which joins a program only
+`Display` and `Debug` are declared by std.fmt (`library/core/src/fmt/fmt.sn`), which joins a program only
 through an import, or when one of its modules derives `Debug`: the derived impl calls the impls std.fmt
 holds for the built-in types, as Rust's derive writes `::core::fmt` paths. Unlike `Copy` or `Eq`, they are
 not names of every module: a module that names `Display` or `Debug` imports `std.fmt.fmt` itself, as a
@@ -568,7 +568,7 @@ implement them: every one `PartialEq`, all but the floats `Eq`, the numbers, `bo
 `PartialOrd`, and those but the floats `Ord`. A float is only `PartialOrd`, because a NaN is unordered, so
 a bound asking for `Ord` does not hold for it (`SULTANC-TYPE-ORDER-PARTIAL`). These traits are named
 without an import (core's `ops/compare.sn`), as they are in Rust's prelude; `ordering` / `ترتيب_نسبي` is not,
-as Rust's prelude has no `Ordering`: a module names it through `import std.ops.compare;`, and without one it
+as Rust's prelude has no `Ordering`: a module names it through `import std.cmp;`, and without one it
 is `SULTANC-NAME-UNKNOWN`. A derived `PartialOrd` or `Ord` names it by its place in the library, as rustc's
 derives write `$crate::cmp::Ordering`, so `@@derive(PartialOrd, Ord)` needs no import. Tests:
 `tests/{ar,en}/language/derive/derive_hash_ord_without_import.sn` and
@@ -577,7 +577,7 @@ derives write `$crate::cmp::Ordering`, so `@@derive(PartialOrd, Ord)` needs no i
 ## Operator traits
 
 ```sultan
-import std.ops.arithmetic;
+import std.ops.arith;
 
 struct point { x: int, y: int }
 
@@ -591,10 +591,10 @@ def twice<T: Add<Output = T> + Copy>(value: T): T { return value + value; }
 
 | Operator | Trait (method) | Module |
 |---|---|---|
-| `+ - * / %` | `Add` (`add`), `Sub` (`sub`), `Mul` (`mul`), `Div` (`div`), `Rem` (`rem`) | `std.ops.arithmetic` |
-| unary `-` | `Neg` (`neg`) | `std.ops.arithmetic` |
-| `& \| ^ << >>` | `BitAnd` (`bitand`), `BitOr` (`bitor`), `BitXor` (`bitxor`), `Shl` (`shl`), `Shr` (`shr`) | `std.ops.bits` |
-| `!`, `~` | `Not` (`not`) | `std.ops.bits` |
+| `+ - * / %` | `Add` (`add`), `Sub` (`sub`), `Mul` (`mul`), `Div` (`div`), `Rem` (`rem`) | `std.ops.arith` |
+| unary `-` | `Neg` (`neg`) | `std.ops.arith` |
+| `& \| ^ << >>` | `BitAnd` (`bitand`), `BitOr` (`bitor`), `BitXor` (`bitxor`), `Shl` (`shl`), `Shr` (`shr`) | `std.ops.bit` |
+| `!`, `~` | `Not` (`not`) | `std.ops.bit` |
 
 Each binary trait takes the right operand's type, `Rhs`, which defaults to `Self`, and gives the result
 type `Output`. `a + b` on operands that are not both built-in is `Add.add(&a, &b)`; `-a` is `Neg.neg(&a)`.
@@ -797,7 +797,7 @@ supertrait for the same type ([MSIR and code generation](../internals/msir-and-c
 ## Send, Sync and Detached
 
 ```sultan
-import std.thread.thread;
+import std.thread.join_handle;
 
 struct raw_buffer { data: *mutable u8, size: uint }
 unsafe impl Send for raw_buffer { }   // the author vouches for what `data` reaches
@@ -812,7 +812,7 @@ def run_later(job: fn(): unit + Send + Detached): unit { }
 عرف شغل_لاحقا(العمل: دالة(): فراغ + إرسال + مستقل): فراغ { }
 ```
 
-Three auto traits of core (`library/core/marker.sn`) say what a value may do across threads, and every
+Three auto traits of core (`library/core/src/marker.sn`) say what a value may do across threads, and every
 module names them without an import:
 
 | English | Arabic | A value of the type |
@@ -874,7 +874,7 @@ def apply(f: fn(int): int + FnOnce, x: int): int { return f(x); }
 عرف طبق(د1: دالة(عدد): عدد + قابل_للاستدعاء_مرة, س: عدد): عدد { أرجع د1(س); }
 ```
 
-Three traits of core (`library/core/ops/function.sn`) say how a function value may be called, and every
+Three traits of core (`library/core/src/ops/function.sn`) say how a function value may be called, and every
 module names them without an import:
 
 | English | Arabic | A value of it |

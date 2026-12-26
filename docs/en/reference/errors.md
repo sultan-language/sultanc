@@ -14,17 +14,17 @@ failure path.
 |---|---|---|
 | Carry | `نتيجة T, E` / `result T, E` and `اختياري T` / `option T` | compiler (`tools/generate/registry/type_registry.def`) |
 | Pass up | the propagation operator `؟` / `?` | compiler, frontend expansion (`compiler/sultanc_expand/src/desugar/propagation.sn`) |
-| Stop | the stop primitive `إنهيار` / `panic`: print a message and end the program | `library/std/process/panic.sn`; the compiler knows it never returns |
-| Contract | the `فشل` / `Error` value, its constructors and accessors | `library/std/error/` |
-| Helpers | notes, wrapping, chain search, developer rendering, converters from typed std errors, context helpers for `؟` | `library/std/error/` |
-| Language versions | optional per-language texts of one error, locale values, BCP 47 tags, direction isolation | `library/std/error/failure.sn`, `library/std/text/` (`language.sn`, `system_language.sn`, `bidi.sn`) |
+| Stop | the stop primitive `إنهيار` / `panic`: print a message and end the program | `library/core/src/panicking.sn`; the compiler knows it never returns |
+| Contract | the `فشل` / `Error` value, its constructors and accessors | `library/std/src/error/` |
+| Helpers | notes, wrapping, chain search, developer rendering, converters from typed std errors, context helpers for `؟` | `library/std/src/error/` |
+| Language versions | optional per-language texts of one error, locale values, BCP 47 tags, direction isolation | `library/std/src/error/failure.sn`, `library/alloc/src/string/` (`language.sn`, `system_language.sn`, `bidi.sn`) |
 
 Only the first layers live in the compiler: the carrying types, the `؟` expansion, and the knowledge that the stop
 primitive never returns. Compiler diagnostics are a separate system. iSpeak and `compiler/sultanc_errors/**` own every compiler, runtime-trap and
 interpreter message, and the frames a program prints when it ends on an error or stops (see
 [Runtime failures of a program](#runtime-failures-of-a-program)). `std.error` imports nothing from the compiler and
 defines no `SULTANC-` code, diagnostic record, severity or message registry. The runner's architecture suite
-(`tests/runner/suites/architecture.sn`) fails if a file under `library/std/error/` imports a compiler package
+(`tests/runner/suites/architecture.sn`) fails if a file under `library/std/src/error/` imports a compiler package
 (`sultanc_…`) or mentions `compiler/` or `SULTANC-`.
 
 ## Design rules
@@ -46,8 +46,8 @@ defines no `SULTANC-` code, diagnostic record, severity or message registry. The
 passes the error or the absence up.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def divide(a: int, b: int): result int, string {
     if (b == 0) { return result.err("division by zero"); };
@@ -155,25 +155,24 @@ a hidden temporary of inferred type, then the match. The compiler uses `؟`, for
 
 | Module | Arabic import | Contents |
 |---|---|---|
-| `std.error.failure` | `المكتبة.أخطاء.failure` | the `فشل` value and its whole API |
-| `std.error.from_os` | `المكتبة.أخطاء.from_os` | converters for std.fs, std.io and std.process |
-| `std.error.from_number` | `المكتبة.أخطاء.from_number` | converter for std.text.number |
-| `std.error.from_net` | `المكتبة.أخطاء.from_net` | converters for std.net |
-| `std.error.from_command` | `المكتبة.أخطاء.from_command` | converter for std.process.command's `خطأ_أمر` (domain `std.process`, kind `تشغيل`, `دخل_خرج` or `انتظار`, cause = the classified system error) |
-| `std.error.from_fmt` | `المكتبة.أخطاء.from_fmt` | converter for std.fmt's `خطأ_تنسيق` (domain `std.fmt`, kind = the variant name, the byte offset, argument index or writer status as a note) |
-| `std.error.context` | `المكتبة.أخطاء.context` | the context helpers for `؟` |
+| `std.error.failure` | `المكتبة.أخطاء.فشل` | the `فشل` value and its whole API |
+| `std.error.from_os` | `المكتبة.أخطاء.من_نظام` | converters for std.fs, std.io and std.process |
+| `std.error.from_number` | `المكتبة.أخطاء.من_عدد` | converter for std.num |
+| `std.error.from_net` | `المكتبة.أخطاء.من_شبكة` | converters for std.net |
+| `std.error.from_command` | `المكتبة.أخطاء.من_أمر` | converter for std.process.command's `خطأ_أمر` (domain `std.process`, kind `تشغيل`, `دخل_خرج` or `انتظار`, cause = the classified system error) |
+| `std.error.from_fmt` | `المكتبة.أخطاء.من_تنسيق` | converter for std.fmt's `خطأ_تنسيق` (domain `std.fmt`, kind = the variant name, the byte offset, argument index or writer status as a note) |
+| `std.error.context` | `المكتبة.أخطاء.سياق` | the context helpers for `؟` |
 | `std.error.compile_time` | `المكتبة.أخطاء.وقت_الترجمة` | `compile_error_from` (`فشل_وقت_الترجمة_بخطأ`): an error value as a compile-time failure |
-| `std.text.language` | `المكتبة.نصوص.language` | the locale value `لغة` / `Locale`, BCP 47 tags, Accept-Language |
-| `std.text.system_language` | `المكتبة.نصوص.system_language` | the locale of the program's environment |
-| `std.text.bidi` | `المكتبة.نصوص.bidi` | direction isolation |
+| `std.env.language` | `المكتبة.بيئة.لغة` | the locale value `لغة` / `Locale`, BCP 47 tags, Accept-Language |
+| `std.env.system_language` | `المكتبة.بيئة.لغة_النظام` | the locale of the program's environment |
+| `std.error.bidi` | `المكتبة.أخطاء.اتجاه` | direction isolation |
 
-`أخطاء` is the Arabic spelling of the `error` package (`library/Supax.toml`; see
-[Modules and imports](modules-and-imports.md#roots)). The C Stage0 resolves the Arabic package names from the same
-manifest (`bootstrap/src/support/path/source_import_path.c`).
+`أخطاء` is the Arabic spelling of the folder `error` (`library/std/src/std.sn`; see
+[Modules and imports](modules-and-imports.md#roots)).
 
 ### The value
 
-A `فشل` (`library/std/error/failure.sn`) holds:
+A `فشل` (`library/std/src/error/failure.sn`) holds:
 
 - an **identity** `(النطاق, النوع)`, domain and kind. The domain names the owner, a module path such as `std.fs` or
   a package such as `payments`. The kind is a stable machine name inside that domain, such as `غير_موجود`. An empty
@@ -215,7 +214,7 @@ ad-hoc error has no identity to match.
 
 ```sultan
 import std.error.failure;
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let root: Error = error_with_kind("std.fs", "not_found", "file not found");
@@ -247,7 +246,7 @@ connectors. `صف_فشل_بلغة` chooses the connectors by locale.
 
 ### compile_error with an error value
 
-`compile_error` (`فشل_وقت_الترجمة`, std.meta.reflect) takes text. `compile_error_from(error)` (`فشل_وقت_الترجمة_بخطأ`,
+`compile_error` (`فشل_وقت_الترجمة`, std.mem.type_info) takes text. `compile_error_from(error)` (`فشل_وقت_الترجمة_بخطأ`,
 `std.error.compile_time`) takes a `فشل` and fails compile-time evaluation with its developer rendering (`صف_فشل`: the
 message, its notes and its causes), reported as `SULTANC-COMPTIME-FAILED` like `compile_error`. It works wherever
 `compile_error` does: in a `comptime` block, in a function evaluated through `comptime`, in a decorator, and on a
@@ -283,7 +282,7 @@ sentence. Details that vary are notes: the numeric status, the byte offset, the 
 | `فشل_من_خطأ_ملف` | `error_from_fs_error` | `&عدد`, a std.fs status | `std.fs` | as above | `رمز الحالة: N` |
 | `فشل_من_خطأ_دخل_خرج` | `error_from_io_error` | `&عدد`, a std.io status | `std.io` | as above | `رمز الحالة: N` |
 | `فشل_من_خطأ_عملية` | `error_from_process_error` | `&عدد`, a std.process status | `std.process` | as above | `رمز الحالة: N` |
-| `فشل_من_خطأ_تحليل_عدد` | `error_from_integer_parse_error` | `&خطأ_تحليل_عدد` | `std.text.number` | `نص_فارغ`, `إشارة_بلا_أرقام`, `رقم_غير_صالح`, `تجاوز`, `سالب_لطبيعي` | `موضع البايت: N` for `رقم_غير_صالح` |
+| `فشل_من_خطأ_تحليل_عدد` | `error_from_integer_parse_error` | `&خطأ_تحليل_عدد` | `std.num` | `نص_فارغ`, `إشارة_بلا_أرقام`, `رقم_غير_صالح`, `تجاوز`, `سالب_لطبيعي` | `موضع البايت: N` for `رقم_غير_صالح` |
 | `فشل_من_خطأ_تحليل_آيبي` | `error_from_ip_parse_error` | `&خطأ_تحليل_آيبي` | `std.net` | `صيغة_غير_صالحة`, `جزء_خارج_المدى` | none |
 | `فشل_من_خطأ_تحليل_عنوان_مقبس` | `error_from_socket_address_parse_error` | `&خطأ_تحليل_عنوان_مقبس` | `std.net` | `صيغة_غير_صالحة`, `عنوان_غير_صالح`, `منفذ_غير_صالح` | none |
 | `فشل_من_خطأ_تنسيق` | `error_from_fmt_error` | `&خطأ_تنسيق` | `std.fmt` | the 11 variants of `خطأ_تنسيق` | `موضع البايت: N`, `رقم الوسيط: N` or `رمز الحالة: N` |
@@ -316,7 +315,7 @@ bound.
 import std.error.failure;
 import std.error.context;
 import std.error.from_number;
-import std.text.number;
+import std.num;
 
 def read_port(text: string): result int, Error {
     let port: int = to_error(parse_int(&text), error_from_integer_parse_error)?;
@@ -333,9 +332,9 @@ def main(): result int, Error {
 
 `std.error.failure`, `std.error.from_os`, `std.error.from_number` and `std.error.context` stay within what the C
 Stage0 compiles: no copy primitive (hence `انسخ_فشل`), no reference returns, no references in records or mutable
-locals, no calls in vector literals and no top-level constants. `tests/{ar,en}/stdlib/error/stage0_contract.sn`
+locals, no calls in vector literals and no top-level constants. `library/std/tests/{ar,en}/error/stage0_contract.sn`
 checks this when the runner is given a Stage0 binary in `SULTANC_STAGE0_BIN`. `std.error.from_net`
-cannot meet it, because `std.net.socket_address` already uses forms Stage0 rejects. The compiler does not import `std.error`.
+cannot meet it, because `std.net.socket_addr` already uses forms Stage0 rejects. The compiler does not import `std.error`.
 
 ## Language versions
 
@@ -347,8 +346,8 @@ answers each request in its own language.
 
 ```sultan
 import std.error.failure;
-import std.text.language;
-import std.io.println;
+import std.env.language;
+import std.io.stdio.println;
 
 def main(): int {
     let failure: mutable Error = error_with_kind("settings", "empty", "الملف فارغ");
@@ -394,13 +393,13 @@ subtags, the order is exact tag, base language, author's message, first version.
   and `note: ` and `caused by: ` for any other language. They are fixed std text, not iSpeak and not a translation
   table.
 - A message or note after a connector whose direction differs from the connectors' (a Latin message after `بسبب: `,
-  an Arabic one after `caused by: `) is wrapped in U+2068 … U+2069 (`std.text.bidi`). The first line, which has no
+  an Arabic one after `caused by: `) is wrapped in U+2068 … U+2069 (`std.error.bidi`). The first line, which has no
   connector, is left as it is.
 
 Notes have no versions: they are details (a path, a status) in the author's text. With an Arabic locale and no
 Arabic version, `صف_فشل_بلغة` gives exactly `صف_فشل` for Arabic text.
 
-### Locales: `std.text.language`
+### Locales: `std.env.language`
 
 | Arabic | English | Signature | Meaning |
 |---|---|---|---|
@@ -423,18 +422,18 @@ BCP 47 tags (RFC 5646) are implemented once in std for any user:
 | `اللغة_الأساسية_لوسم` | `language_tag_base` | `(&نص): نص` | the primary language subtag in lower case |
 | `اختصر_وسم_لغة` | `truncate_language_tag` | `(&نص): نص` | one RFC 4647 lookup fallback step (`zh-Hant-CN` gives `zh-Hant`; `ar` gives empty) |
 
-### The environment's locale: `std.text.system_language`
+### The environment's locale: `std.env.system_language`
 
 | Arabic | English | Signature | Meaning |
 |---|---|---|---|
-| `لغة_من_البيئة` | `locale_from_environment` | `(): لغة` | the program's locale: `SULTANC_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`, then the language the program was compiled with (`--lang`, written by the compiler into `std.process.failure_text`), then Arabic. Always one tag |
+| `لغة_من_البيئة` | `locale_from_environment` | `(): لغة` | the program's locale: `SULTANC_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`, then the language the program was compiled with (`--lang`, written by the compiler into `std.panicking.messages`), then Arabic. Always one tag |
 
 A value is read as described under [Runtime failures of a program](#runtime-failures-of-a-program): a tag or a
 POSIX locale, with `C`, `POSIX`, empty and ill-formed values skipped. The runtime-failure path uses this same
 function for the language of its frames, so std has one reading of these variables. It reads the environment on
 every call; the result is a value, not a cache.
 
-### Direction isolation: `std.text.bidi`
+### Direction isolation: `std.error.bidi`
 
 | Arabic | English | Signature | Meaning |
 |---|---|---|---|
@@ -457,8 +456,8 @@ iSpeak and holds none of its tables.
 Every converter in `std.error.from_os`, `from_number` and `from_net` adds an English version (`en`) of
 its Arabic message. The message, identity and notes are unchanged, and notes stay as written (`رمز الحالة: -2`).
 
-`std.text.language`, `std.text.bidi`, `std.text.system_language` and the language functions of
-`std.error.failure` are within the C Stage0's language, and `tests/{ar,en}/stdlib/error/stage0_contract.sn`
+`std.env.language`, `std.error.bidi`, `std.env.system_language` and the language functions of
+`std.error.failure` are within the C Stage0's language, and `library/std/tests/{ar,en}/error/stage0_contract.sn`
 calls each of them.
 
 ## Stopping a program
@@ -466,7 +465,7 @@ calls each of them.
 ### `panic`
 
 ```sultan
-import std.process.panic;
+import std.panicking;
 
 def divide(a: int, b: int): int {
     if (b != 0) { return a / b; };
@@ -474,7 +473,7 @@ def divide(a: int, b: int): int {
 }
 ```
 
-`إنهيار(الرسالة: نص)` (`std.process.panic`) prints the frame "the program stopped" and the message, then ends the
+`إنهيار(الرسالة: نص)` (`std.panic.panic_info`) prints the frame "the program stopped" and the message, then ends the
 process with status 1 through the std process exit, as `اخرج` / `exit` does. It is a std function, not a compiler
 primitive. `انهيار` without a hamza names the same identifier.
 
@@ -483,14 +482,14 @@ primitive. `انهيار` without a hamza names the same identifier.
   copy. It hands the symbol to MSIR lowering. A call statement to it ends its block in a trap, as a compile-time
   failure does, so a function returning a value needs no return after the call. The C Stage0 does the same
   (`bootstrap/src/semantic/never_return.c`): it identifies `إنهيار` by the canonical path of
-  `library/std/process/panic.sn` under the project root, ends the path in its flow check and emits `unreachable`
+  `library/core/src/panicking.sn` under the project root, ends the path in its flow check and emits `unreachable`
   after the call.
 - **Abort semantics.** The process ends at once. Owned values that are still alive are not dropped, and the operating
   system reclaims the memory.
 
 ### Assertions
 
-`تأكد` / `assert` and `تأكد_برسالة` / `assert_with_message` (`std.debug.assert`) stop the program through the same
+`تأكد` / `assert` and `تأكد_برسالة` / `assert_with_message` (`std.panicking`) stop the program through the same
 path: the frame "the program stopped" with the reason "an assertion failed", the optional message under it, and
 status 1. [Compile-time evaluation](comptime.md#stddebugassert) specifies them.
 
@@ -519,11 +518,11 @@ b, that is not the text's length and whose byte continues a UTF-8 character read
 character at …` (`إزاحة البايت 1 داخل حرف عند …`, `إزاحة_داخل_حرف`, kind 9), with that offset
 ([Type system](type-system.md#text-slices-and-str)). The words are iSpeak's runtime-failure identities (`compiler/sultanc_runtime/src/failure_identity.sn`,
 `تجاوز_عدد_صحيح`, `فهرس_خارج_المدى`, `قسمة_على_صفر`, `إزاحة_خارج_المدى`), which the compiler writes into
-`std.process.failure_text` (`نص_فحص_تشغيل`) with the frames below; `{0}`, `{1}` and `{2}` in them stand for the
+`std.panicking.messages` (`نص_فحص_تشغيل`) with the frames below; `{0}`, `{1}` and `{2}` in them stand for the
 index, the length and the place (for a shift, its amount, the width and the place).
 
 MSIR's checked integer operations and lowering's bounds checks trap. Before the optimization pipeline, the pass `compiler/sultanc_msir_transform/src/lowering/runtime_checks.sn` gives each check a branch to one cold block of
-its own, which calls `فشل_فحص_تشغيل` (`std.process.runtime_check`) with the kind, the file (one text global per
+its own, which calls `فشل_فحص_تشغيل` (`std.panicking.runtime_check`) with the kind, the file (one text global per
 file), the line and the column, and for an index the index and the length; nothing is formatted at the check. That
 function writes the words in the program's language and panics with them. Every consumer of MSIR (x86_64, arm64,
 wasm32, LLVM and the interpreter) therefore reports the same failure. The place is the start of the expression the
@@ -545,7 +544,7 @@ These checks report:
   and a slice of text with a bound inside a character.
 
 These still trap: conversions that do not fit, a check in the module initializer, in std's task switch or in the report itself, and every check of
-a program without std (bare metal), which has no report to call. The compiler loads `std.process.runtime_check` for
+a program without std (bare metal), which has no report to call. The compiler loads `std.panicking.runtime_check` for
 every program on a target std serves (`compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`); a cold block is not counted in the
 size the inliner limits (`compiler/sultanc_msir_transform/src/interprocedural/inliner.sn`).
 
@@ -558,13 +557,13 @@ error[SULTANC-RUNTIME-PROGRAM-STOPPED]: the program stopped
 stack overflow: the call stack ran out of space
 ```
 
-An executable's entry first calls `ثبت_تقرير_فيض_المكدس` (`library/std/os/stack_overflow.sn`, which the compiler
+An executable's entry first calls `ثبت_تقرير_فيض_المكدس` (`library/std/src/sys/pal/unix/stack_overflow/stack_overflow.sn`, which the compiler
 loads for every program on a target std serves; the call is added by `ثبت_تقرير_فيض_المكدس_مسير` in
 `compiler/sultanc_msir_transform/src/lowering/runtime_checks.sn`). It writes the message once, in the program's language, into a page of its own,
-maps an alternate signal stack for the main thread (`std.os.signal_stack`; `std.thread` maps one on each thread it
+maps an alternate signal stack for the main thread (`std.sys.pal.unix.stack_overflow.signal_stack`; `std.thread` maps one on each thread it
 starts) and installs a SIGSEGV handler on it. The handler is async-signal-safe: it allocates nothing and runs no
 runtime check. When the kernel reports a fault in the guard of a std thread stack, or below the main thread's stack
-top by no more than the stack limit (`RLIMIT_STACK`, as `std.os.stack_limit` may have raised it) and the kernel's
+top by no more than the stack limit (`RLIMIT_STACK`, as `std.sys.pal.unix.stack_overflow.stack_limit` may have raised it) and the kernel's
 1 MiB guard gap, it writes the message with `write(2)` and ends the process with `exit_group(1)`. Any other fault
 takes the signal's default action, as before. Every frame of a page or more probes its stack in its prologue
 ([Stack probes](targets.md)), so an overflow faults at the guard and never past it. The interpreter stops when a
@@ -581,7 +580,7 @@ use), an async package task's stack, and a thread std.thread did not start.
 ### Backtraces
 
 Under the report of a panic, an assertion or a runtime check, a program prints where it was, or how to make it
-say (`std.backtrace`, `library/std/backtrace/`). The environment variable `SULTANC_BACKTRACE` chooses:
+say (`std.backtrace`, `library/std/src/backtrace/`). The environment variable `SULTANC_BACKTRACE` chooses:
 
 | Value | Output |
 |---|---|
@@ -603,7 +602,7 @@ stack backtrace:
 
 Each frame shows its number, its function and, on the next line, its file, line and column: for the innermost
 frame the statement that stopped, for the others the statement of the call that is running. The words follow the program's language
-(`أثر المكدس:` and `عند …` in Arabic) and come from `std.process.failure_text` (kinds 10, 11 and 12). The short form
+(`أثر المكدس:` and `عند …` in Arabic) and come from `std.panicking.messages` (kinds 10, 11 and 12). The short form
 leaves out the frames of the report itself, before the frame that stopped (`std.backtrace`, the panic handler,
 `فشل_فحص_تشغيل`, the assertions, `إنهيار`), and every frame after `main` (`الرئيسية`); `full` keeps them, with the
 process entry as `<unknown>`.
@@ -623,7 +622,7 @@ process entry as `<unknown>`.
 
 ## Runtime failures of a program
 
-A program prints why it ends through one path, `std.process.failure` (`library/std/process/failure.sn`), for native
+A program prints why it ends through one path, `std.panicking.failure` (`library/std/src/panicking/failure.sn`), for native
 executables (x86_64, arm64), wasm32, the LLVM backend and the interpreter alike. The output is the frame of a
 runtime-failure identity, then the payload on the lines under it, on standard error.
 
@@ -637,12 +636,12 @@ The frames are iSpeak's. The two identities and the reason are registered like e
 (`compiler/sultanc_error_codes/src/identity.sn`, `reason.sn`, `registry.sn`, both locales), and a frame is the headline a
 diagnostic of that identity has on a terminal. A program cannot run iSpeak, so the compiler renders the frames in
 both languages (`compiler/sultanc_interface/src/session/program_failure_text.sn`) and writes them, at every compilation, as the text of the
-std module `std.process.failure_text` (a source overlay on `library/std/process/failure_text.sn`), together with the
+std module `std.panicking.messages` (a source overlay on `library/std/src/panicking/messages.sn`), together with the
 language the program is compiled with. The file's own text is the Arabic rendering, which the C Stage0 and tools
 read; `tests/{ar,en}/ispeak/check_program_failure_text.sn` checks it against the compiler's rendering. std holds no
 table of its own.
 
-The program's language is that of `لغة_من_البيئة()` (`std.text.system_language`), the one place std reads these
+The program's language is that of `لغة_من_البيئة()` (`std.env.system_language`), the one place std reads these
 variables. It is the first of:
 
 1. `SULTANC_LANG`;
@@ -668,7 +667,7 @@ backend's process entry receives an integer status, as for `main(): int`.
 import std.error.failure;
 import std.error.context;
 import std.error.from_number;
-import std.text.number;
+import std.num;
 
 def read_port(text: string): result int, Error {
     let port: int = to_error(parse_int(&text), error_from_integer_parse_error)?;
@@ -695,7 +694,7 @@ while starting the server
 (`الرئيسية` / `main`) without parameters whose result is written `نتيجة T, E` keeps its body under a hidden name
 (`نقطة_دخول__…`), and the entry becomes an ordinary function returning `T`. It matches the hidden function's result,
 returns the value, or calls `أبلغ_عن_خطأ_نقطة_الدخول` and returns 1. The generated text imports
-`std.process.failure`. Every backend's entry adapter (`sultanc_abi/src/queries/executable_entry_query_context.sn`, the LLVM
+`std.panicking.failure`. Every backend's entry adapter (`sultanc_abi/src/queries/executable_entry_query_context.sn`, the LLVM
 `entry.sn`) and the interpreter thus see an entry with an exit status, and the entry check
 (`SULTANC-ENTRYPOINT-INVALID-SIGNATURE`) applies to `T`: a `T` that is not an exit status is reported at the written
 result type. An `E` that is not `فشل` / `Error` is reported at `E` itself, with the reason "the error type of `main`
@@ -738,7 +737,7 @@ The tests come in Arabic and English pairs, and the English one spells `?`.
   returning no result, and on an option in a result function.
 - `tests/{ar,en}/diagnostics/e2e/propagation_error_type.*` checks a different error type, reported at the `؟` with
   both types, in exact Arabic and English output.
-- `tests/{ar,en}/stdlib/error/` covers constructors and accessors, a three-level chain searched at each level, notes
+- `library/std/tests/{ar,en}/error/` covers constructors and accessors, a three-level chain searched at each level, notes
   order, the exact `صف_فشل` text, `استنسخ` and `انسخ_فشل` round trips, every variant of every converted enum,
   the context helpers, the language lookup, Accept-Language parsing, the chain in several languages, bidirectional
   isolation, the Stage0 contract, and flat memory (`rss_flat.sn` and `language_rss_flat.sn` run 10^5 chains and check

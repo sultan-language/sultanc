@@ -51,7 +51,7 @@ Environment variables:
 | `SULTANC_TEST_TIMEOUT` | time limit of each command the runner starts, in seconds (default 300; 0: none). A command past it is killed, its check fails, and `TIMEOUT` with its name is printed at once; the convergence self-builds get six times the limit. Windows waits without a limit |
 | `SULTANC_CACHE` | the compilation cache of the runner's builds ([The compilation cache](../internals/compile-cache.md)); `off` runs every build uncached. The fixpoint, the RSS measurements and the determinism check pass `--no-cache` themselves |
 | `SULTANC_TEST_JOBS` | workers for the discovered tests (default: the available processors) |
-| `SULTANC_TEST_PATHS` | test paths under `tests/en/` and `tests/ar/`, separated by spaces (`*` at the end: every directory starting so), and `runner` for the runner's own suites: run only those ([Modules](#modules)) |
+| `SULTANC_TEST_PATHS` | test paths, separated by spaces: a folder under `tests/en/` and `tests/ar/`, or `library/std/fs` for `library/std/tests/<lang>/fs` (`*` at the end: every directory starting so), and `runner` for the runner's own suites: run only those ([Modules](#modules)) |
 | `SULTANC_TEST_MODE` | `compiled` or `interp`: run the tests only built as executables, or only their run and differential tests under `sultanc run` ([Modules](#modules)); unset or empty runs both. Another value is an error |
 | `SULTANC_TEST_PART` | `1`, `2` or `3`: run one part of the suite, split by area ([Modules](#modules)); unset or empty runs all of it. Another value is an error |
 | `SULTANC_TEST_ISPEAK` | `skip` leaves the iSpeak suite out (`tools/tests/ci_run.sh`; a pull request whose changes reach no iSpeak area); unset or empty runs it. Another value is an error |
@@ -87,10 +87,12 @@ directories `ar`, `en` and `runner`; the runner fails on anything else.
 
 ## Test layout
 
-Test cases are discovered recursively from `tests/ar/**` and `tests/en/**`. The directories
+Test cases are discovered recursively from `tests/ar/**` and `tests/en/**`, and from the same two folders
+of the library's test packages: `library/coretests/tests/`, `library/alloctests/tests/` and `library/std/tests/`
+(what a test checks decides the package: `core`, `alloc` or `std`). The directories
 `tests/ar/ispeak` and `tests/en/ispeak` belong to `tools/tests/ispeak_test.sh`, because their benchmark
 loops are too long for the interpreter path; a directory named `ispeak` anywhere else is an ordinary
-test directory. Categories sit below each language root (`language`, `stdlib`, `runtime`, `frontend`,
+test directory. Categories sit below each language root (`language`, `runtime`, `frontend`,
 `codegen`, `diagnostics`, `programs`, `torture` and others). Each `.sn` file describes itself in header
 comments.
 
@@ -182,7 +184,7 @@ Arabic counterpart is `tests/ar/programs/sum.sn`:
 // خروج: 7
 // خرج-قياسي: sum=7
 // نظير: tests/ar/programs/sum.sn
-import std.io.println;
+import std.io.stdio.println;
 
 def add(a: int, b: int): int {
     return a + b;
@@ -247,9 +249,10 @@ into two roots, each of which first checks one program, then splits into the tes
 - **Interpreter** (`SULTANC_TEST_MODE=interp`): the run and differential tests under `sultanc run`, with the status
   and outputs each expects.
 
-The modules are the folders of `tests/` (`.github/ci/plan.py`, `TEST_MODULES`): `codegen` (with `tests/ar/abi`),
+The modules are the folders of `tests/` (`.github/ci/plan.py`, `TEST_MODULES`), `library` (the library's test
+packages) and `runner` (compiled only): `codegen` (with `tests/ar/abi`),
 `compiler`, `debugger`, `diagnostics`, `format`, `frontend`, `generated`, `ispeak`, `language`, `msir`,
-`object`, `programs`, `runtime`, `stdlib`, `stress`, `target`, `torture`, and `runner` (compiled only). The
+`object`, `programs`, `runtime`, `stress`, `target` and `torture`. The
 same folder in English and Arabic is one module, the same modules on every host and root; each module's
 paths reach the runner through `SULTANC_TEST_PATHS`. A module is one CI job, with two exceptions: the
 `compiler` module runs in shards of about equal time (`SHARDS`, measured per test in a nightly run), and on
@@ -266,7 +269,7 @@ A pull request and a push to `main` run only what their changes reach; the full 
 the same pipelines and jobs, all of them. The pipelines: those of the components a changed path belongs to
 (`COMPONENTS`: macOS, Windows, arm64, the LLVM provider, the build), and native linux-x86_64 for any other path.
 The tests: the modules the paths reach, in the roots they reach (`TEST_TRIGGERS`): for example
-`compiler/sultanc_const_eval/` reaches language, stdlib, compiler and diagnostics in both roots,
+`compiler/sultanc_const_eval/` reaches language, library, compiler and diagnostics in both roots,
 `compiler/sultanc_interpreter/` every module in the Interpreter root only, `compiler/sultanc_codegen_native/` the
 code-generation modules in the Compiler root only, and a test file its own module. An unknown change list, a
 path no rule names, or shared infrastructure (the runner, the build driver, `bootstrap-wasm/`, MSIR lowering,
@@ -279,13 +282,13 @@ linux-x86_64 where the compiler contains the LLVM backend, also builds tests thr
 (`SULTANC_TEST_BACKEND=llvm`), in its Compiler root, one job each: in the nightly and full tiers the
 `language` module (`LLVM_TESTS`, the job `language-llvm`), and in a pull request or push to `main` that runs
 that pipeline (an LLVM provider or build change) a smoke set of the features the provider lowers
-(`LLVM_SMOKE`: `language/optimization`, `language/layout` and `stdlib/thread_local`, the job
+(`LLVM_SMOKE`: `language/optimization`, `language/layout` and `library/std/thread_local`, the job
 `llvm-smoke`). The other hosts and modules run no tests through LLVM; the iSpeak suite's LLVM columns and
 a few runner suites build through LLVM wherever the compiler contains it, and the fixpoint builds the
 compiler through it.
 
 To run one module locally, give its paths and the branch:
-`SULTANC_TEST_MODE=interp SULTANC_TEST_MODULE=stdlib SULTANC_TEST_PATHS=stdlib SULTANC_TEST_ISPEAK=skip bash tools/tests/ci_run.sh`.
+`SULTANC_TEST_MODE=interp SULTANC_TEST_MODULE=library SULTANC_TEST_PATHS=library SULTANC_TEST_ISPEAK=skip bash tools/tests/ci_run.sh`.
 Without `SULTANC_TEST_MODE` a test runs in both ways at once, as before. The module is in
 `build/tests-result.json` (`module`), and the backend there as `backend`. `SULTANC_TEST_PART` (1, 2 or 3) still runs one of the three older parts
 of the suite, split by area (`جزء_المسار`, `tests/runner/discovery.sn`); without it or test paths everything
@@ -305,7 +308,7 @@ the time it adds to the run; the serial ones add theirs.
 
 As it runs, the runner prints a progress line when each test starts and when it finishes: the time since
 the run started, the count out of every test, the test, then its outcome and wall time
-(`0:12:40 [558/923] tests/en/stdlib/fmt/format.sn passed in 19.2 s`). `tools/tests/ci_run.sh` shows these
+(`0:12:40 [558/923] library/coretests/tests/en/fmt/arabic.sn passed in 19.2 s`). `tools/tests/ci_run.sh` shows these
 lines on the console as they come, so a long CI step shows which test is running; the whole output stays in
 `build/tests-ci/runner.log`.
 
@@ -328,7 +331,7 @@ These are skipped unless the environment variable is set to `1`.
 | `tools/tests/ispeak_test.sh` | the iSpeak suite on one target; reads the same headers as the runner |
 | `tools/tests/interp_sweep.sh` | builds and runs every example and run test natively and interpreted and compares them |
 | `tools/tests/interp_ffi_check.sh` | the interpreter's dynamic C function bridge, natively, under wine and by import audit |
-| `tools/tests/mac_interp_check.sh` | stdlib tests that meet host memory, natively and interpreted, on macOS |
+| `tools/tests/mac_interp_check.sh` | library tests that meet host memory, natively and interpreted, on macOS |
 | `tools/tests/freebsd_examples.sh` | the x86_64 examples through a ptrace system-call translator on Linux |
 | `tools/tests/wine_windows.sh` | cross-builds the Windows x86_64 compiler and runs it under Wine on Linux (`smoke`: `run`, the machine engine, runtime-check reports, `test` and `test --interpret`, iSpeak output; `tests`: the whole test runner, as the Windows CI runs it) |
 

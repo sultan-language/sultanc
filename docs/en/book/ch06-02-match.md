@@ -32,7 +32,7 @@ Patterns nest: anything inside a case, a tuple or a record is itself a pattern. 
 tuple of a number and an `option`, and inside the `option` at a range:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def describe(pair: (int, option int)): string {
     match pair with
@@ -85,8 +85,8 @@ and a function named `some` is called as written. In a pattern the bare forms ar
 another pattern:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Shape { Circle of int, Square of int, Dot }
 
@@ -132,7 +132,7 @@ pattern matches and the condition is true; otherwise matching goes on with the n
 pattern's names, and a guard applies to all the alternatives of the arm's pattern:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def classify(value: int): string {
     match value with
@@ -173,8 +173,8 @@ is `SULTANC-PARSE-SYNTAX` at the `?`. Compute the value in a statement first, or
 `(Shape.Circle(_) as c, n)`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Shape { Circle of int, Square of int }
 
@@ -213,8 +213,8 @@ name spelled as the field: `{ width, height }` is `{ width: width, height: heigh
 `{ width, height: 0 }`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct Size { width: int, height: int, depth: int }
 
@@ -255,8 +255,8 @@ A named rest is the slice the slicing expression gives for the same elements: in
 `rest`, and a variable may be called `rest`. A second `rest` in one pattern is `SULTANC-PARSE-PATTERN`.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def sum(values: [] int): int {
     match values with
@@ -371,9 +371,9 @@ To match the value a reference points at, match `*reference`. This is the usual 
 you borrowed:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
 
 enum Shape { Circle of int, Square of int }
 
@@ -408,8 +408,8 @@ as an argument, as an operand, in a condition, in the body of a closure. Its val
 that matches, and a branch is then `| pattern -> value`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 enum Light { Red, Amber, Green }
 
@@ -437,8 +437,8 @@ A branch that needs statements first writes them in braces. The expression at th
 no `;` after it, is the branch's value:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def score(word: string): int {
     return match length(word) with
@@ -462,8 +462,8 @@ def main(): int {
 A branch that does not finish needs no value: its block returns, leaves or continues a loop, or panics.
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def doubled_or_zero(value: option int): int {
     let found: int = match value with

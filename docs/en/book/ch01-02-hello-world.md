@@ -14,7 +14,7 @@ Create a file named `main.sn`. SultanC source files end in `.sn`. Put this progr
 <sub>Filename: main.sn</sub>
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     println("Hello, world!");
@@ -69,11 +69,11 @@ every statement ends with one.
 `return` ends the function and gives back a value, here 0: the program succeeded.
 
 ```sultan ignore
-import std.io.println;
+import std.io.stdio.println;
 ```
 
 `println` is not built into the language. It is part of the standard library, `std`, the collection of
-modules that comes with the compiler. `std.io.println` is the module that provides it: `io` holds input
+modules that comes with the compiler. `std.io.stdio.println` is the module that provides it: `io` holds input
 and output. An `import` line makes a module's public names usable in your file. Each program in this
 book starts with the imports it needs.
 
@@ -84,7 +84,7 @@ what is wrong, where, and often how to fix it. Remove the semicolon after `print
 again:
 
 ```sultan fail
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     println("Hello, world!")

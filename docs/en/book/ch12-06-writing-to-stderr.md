@@ -16,18 +16,18 @@ could not read missing.txt
 ```
 
 The message went into the file, where the user expected search results, and nothing appeared on the
-screen. The fix is `eprintln`, from `std.io.println` like `println`, which prints a line to standard
+screen. The fix is `eprintln`, from `std.io.stdio.println` like `println`, which prints a line to standard
 error. Here is the final `main.sn`:
 
 <sub>Listing 12-10: the final program. Filename: src/main.sn</sub>
 
 ```sultan ignore
-import std.io.println;
-import std.process.argument;
-import std.process.argument_count;
+import std.io.stdio.println;
+import std.env.argument;
+import std.env.argument_count;
 import std.fs.read_file;
 import std.env.environment;
-import std.text.transform;
+import std.slice.join;
 import finder.search;
 
 def arguments(): vector string {

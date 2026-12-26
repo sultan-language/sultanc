@@ -6,17 +6,17 @@ A `string` holds text of any length, in any script. Text looks simple, and is no
 what a character is, how it is stored, and how many bytes it takes. This section shows how SultanC
 answers those questions, and the everyday functions for working with text.
 
-The functions come from modules under `std.text`:
+The functions come from modules under `std.str`:
 
 | Module | What it has |
 | --- | --- |
-| `std.text.transform` | `concat`, `concat3`, `join`, `split`, `trim`, `replace`, `lines` |
-| `std.text.number` | `int_to_text`, `uint_to_text`, `parse_int`, `parse_uint` |
-| `std.text.float` | `f64_to_string`, `parse_f64` |
-| `std.text.search` | `contains`, `starts_with`, `ends_with`, `find`, `is_empty`, `char_count` |
-| `std.text.compare` | `texts_equal`, `compare_texts_lexicographically` |
-| `std.text.substring` | `substring` |
-| `std.text.builder` | `text_builder`, for building long text piece by piece |
+| `std.str.transform` | `concat`, `concat3`, `join`, `split`, `trim`, `replace`, `lines` |
+| `std.num` | `int_to_text`, `uint_to_text`, `parse_int`, `parse_uint` |
+| `std.num.imp.flt2dec` | `f64_to_string`, `parse_f64` |
+| `std.str` | `contains`, `starts_with`, `ends_with`, `find`, `is_empty`, `char_count` |
+| `std.str.traits` | `texts_equal`, `compare_texts_lexicographically` |
+| `std.str.substring` | `substring` |
+| `std.string.builder` | `text_builder`, for building long text piece by piece |
 
 ## Writing text
 
@@ -34,7 +34,7 @@ Text can also be written between `«` and `»`. Nothing inside these is an escap
 which suits text full of quotes or backslashes:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     println("first line\nsecond line");
@@ -64,8 +64,8 @@ call, so `println(greeting)` leaves `greeting` usable.
 vector of pieces with a separator between them:
 
 ```sultan
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.slice.join;
 
 def main(): int {
     let first: string = "Layla";
@@ -94,8 +94,9 @@ number. In the other direction, `parse_int` reads a number from text. Not every 
 returns a `result`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.num;
+import std.string.number;
 
 def main(): int {
     match parse_int(&"-42") with
@@ -117,12 +118,12 @@ not a number
 
 `==` and `!=` compare two strings by their contents: they are equal when they hold the same characters.
 Neither side is moved, so a string stays usable after a comparison. For their dictionary order,
-`compare_texts_lexicographically`, from `std.text.compare`, gives a negative number if the first comes
+`compare_texts_lexicographically`, from `std.str.traits`, gives a negative number if the first comes
 first, zero if they are equal, a positive number otherwise. `<` and `>` are not defined for text:
 
 ```sultan
-import std.io.println;
-import std.text.compare;
+import std.io.stdio.println;
+import std.str.traits;
 
 def main(): int {
     let answer: string = "yes";
@@ -141,7 +142,7 @@ confirmed
 apple comes first
 ```
 
-`std.text.compare` also has `texts_equal(&a, &b)`, the same test as `==` written as a function, for
+`std.str.traits` also has `texts_equal(&a, &b)`, the same test as `==` written as a function, for
 code that needs the comparison as a function value.
 
 A `match` on a string, as in chapter 3, also compares texts.
@@ -155,9 +156,9 @@ one byte, an Arabic letter two, and some characters, like many emoji, four. `len
 storage the text takes. `char_count` counts characters:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.search;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.count;
 
 def main(): int {
     let english: string = "Sultan";
@@ -179,8 +180,8 @@ Positions in a string are byte positions too. `text[0]` is the first byte, of ty
 character:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let arabic: string = "سلطان";
@@ -207,8 +208,8 @@ of byte positions: `&s[a..b]` is the bytes of `s` from a up to b, b excluded (`&
 same as `&s`, which borrows the whole text, so a slice goes wherever a `&string` goes:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def first_word(text: &string): &string {
     let end: mutable int = 0;
@@ -246,15 +247,15 @@ while a slice is alive its string cannot be moved or changed (chapter 4's borrow
 The positions are byte positions, so they must fall between characters. `&arabic[0..1]` is the first letter of
 `"سلطان"`, two bytes; `&arabic[0..0]` would cut it in half, and the program stops with `byte offset 1 is inside
 a character`. A slice is read-only for the same reason: writing into it could break a character, so
-`&mutable s[a..b]` is an error. When you need text of your own, `copy_text(word)` from `std.text.from_bytes`, or
+`&mutable s[a..b]` is an error. When you need text of your own, `copy_text(word)` from `std.string.from_bytes`, or
 `clone(word)`, makes an owned `string` from a slice.
 
 ## Searching
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.search;
+import std.io.stdio.println;
+import std.string.number;
+import std.str;
 
 def main(): int {
     let sentence: string = "the quick brown fox";
@@ -285,10 +286,10 @@ every occurrence of one text for another. `substring` takes the part that starts
 has a byte length, and returns an `option`, which is empty when the range goes past the end:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.text.substring;
+import std.io.stdio.println;
+import std.string.number;
+import std.str.transform;
+import std.str.substring;
 
 def main(): int {
     let line: string = "  red, green, blue  ";
@@ -317,9 +318,9 @@ Joining pieces one by one with `concat` copies everything gathered so far at eac
 from many pieces, use a *text builder*, which collects the pieces and makes one string at the end:
 
 ```sultan
-import std.io.println;
-import std.text.builder;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.builder;
+import std.string.number;
 
 def main(): int {
     let builder: mutable text_builder = new_text_builder();

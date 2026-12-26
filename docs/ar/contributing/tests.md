@@ -58,7 +58,7 @@ bash tools/tests/ci_run.sh              # المشغّل ومجموعة iSpeak،
 | `SULTANC_STAGE0_BIN` | ملف تنفيذي لـ Stage0 المكتوب بلغة C؛ يفعّل المقارنة `// مرحلة0: نعم` |
 | `SULTANC_TEST_BACKEND` | `native` أو `llvm`: يبني الاختبارات المكتشفة بتلك الخلفية (`--backend=` في كل بناء لها وكل بناء لكائناتها)؛ وغيابه أو فراغه يترك اختيار المترجم للهدف، أي الخلفية الأصلية حيث وُجدت ([الوحدات](#الوحدات)). وأي قيمة أخرى خطأ |
 | `SULTANC_TEST_STAGE2_BACKEND` | الخلفية التي ولّدت المترجم المختبَر (`native` أو `llvm`)؛ يبني بها فحص النقطة الثابتة النسخة S3 (بـ`-O2` دائمًا، ككل بناء للمترجم) |
-| `SULTANC_TEST_PATHS` | مسارات اختبارات تحت `tests/en/` و`tests/ar/` تفصلها مسافات (و`*` في آخرها: كل مجلد يبدأ بها)، و`runner` لمجموعات المشغّل الخاصة: لا يُشغَّل غيرها ([الوحدات](#الوحدات)) |
+| `SULTANC_TEST_PATHS` | مسارات اختبارات تفصلها مسافات: مجلد تحت `tests/en/` و`tests/ar/`، أو `library/std/fs` للمجلد `library/std/tests/<lang>/fs` (و`*` في آخرها: كل مجلد يبدأ بها)، و`runner` لمجموعات المشغّل الخاصة: لا يُشغَّل غيرها ([الوحدات](#الوحدات)) |
 | `SULTANC_TEST_MODE` | `compiled` أو `interp`: يشغّل الاختبارات مبنية تنفيذيات وحدها، أو اختبارات التشغيل والتفاضل تحت `sultanc run` وحدها ([الوحدات](#الوحدات))؛ ودونه أو فارغًا يُشغَّل الاثنان. وأي قيمة أخرى خطأ |
 | `SULTANC_TEST_PART` | `1` أو `2` أو `3`: يشغّل جزءًا واحدًا من المجموعة، مقسومًا بالمجال ([الوحدات](#الوحدات))؛ ودونه أو فارغًا تُشغَّل كلها. وأي قيمة أخرى خطأ |
 | `SULTANC_TEST_ISPEAK` | ‏`skip` يترك مجموعة iSpeak (`tools/tests/ci_run.sh`؛ لطلب سحب لا تبلغ تغييراته مجال iSpeak)؛ ودونه أو فارغًا تُشغَّل. وأي قيمة أخرى خطأ |
@@ -89,9 +89,10 @@ bash tools/tests/ispeak_test.sh [path-filter]       # SC= وTARGET= لتغيير
 
 ## بنية الاختبارات
 
-تُكتشف حالات الاختبار تعاوديًا من `tests/ar/**` و`tests/en/**`. المجلدان `tests/ar/ispeak` و`tests/en/ispeak`
+تُكتشف حالات الاختبار تعاوديًا من `tests/ar/**` و`tests/en/**`، ومن المجلدين نفسيهما في حزم اختبارات المكتبة:
+`library/coretests/tests/` و`library/alloctests/tests/` و`library/std/tests/` (وما يفحصه الاختبار يحدد الحزمة: `core` أو `alloc` أو `std`). المجلدان `tests/ar/ispeak` و`tests/en/ispeak`
 تابعان لـ `tools/tests/ispeak_test.sh`، لأن حلقات القياس فيهما أطول من أن يحتملها مسار المفسّر؛ أما المجلد
-المسمى `ispeak` في أي مكان آخر فهو مجلد اختبارات عادي. تقع الفئات تحت جذر كل لغة (`language` و`stdlib`
+المسمى `ispeak` في أي مكان آخر فهو مجلد اختبارات عادي. تقع الفئات تحت جذر كل لغة (`language`
 و`runtime` و`frontend` و`codegen` و`diagnostics` و`programs` و`torture` وغيرها). ويصف كل ملف `.sn` نفسه في
 تعليقات الترويسة.
 
@@ -174,7 +175,7 @@ bash tools/tests/ispeak_test.sh [path-filter]       # SC= وTARGET= لتغيير
 // خروج: 7
 // خرج-قياسي: sum=7
 // نظير: tests/en/programs/sum.sn
-استورد المكتبة.دخ.println;
+استورد المكتبة.دخ.دخ_قياسي.اطبع_سطر;
 
 عرف جمع(أ: عدد, ب: عدد): عدد {
     أرجع أ + ب;
@@ -233,9 +234,9 @@ bash tools/tests/ispeak_test.sh [path-filter]       # SC= وTARGET= لتغيير
 - **Interpreter** ‏(`SULTANC_TEST_MODE=interp`): اختبارات التشغيل والتفاضل تحت `sultanc run`، بالحالة والمخرجات التي
   يتوقعها كل منها.
 
-والوحدات هي مجلدات `tests/` ‏(`.github/ci/plan.py`، `TEST_MODULES`): `codegen` (ومعه `tests/ar/abi`) و`compiler`
+والوحدات هي مجلدات `tests/` ‏(`.github/ci/plan.py`، `TEST_MODULES`)، و`library` (حزم اختبارات المكتبة)، و`runner` (في compiled وحده): `codegen` (ومعه `tests/ar/abi`) و`compiler`
 و`debugger` و`diagnostics` و`format` و`frontend` و`generated` و`ispeak` و`language` و`msir` و`object` و`programs`
-و`runtime` و`stdlib` و`stress` و`target` و`torture`، و`runner` (في compiled وحده). والمجلد نفسه بالإنجليزية
+و`runtime` و`stress` و`target` و`torture`. والمجلد نفسه بالإنجليزية
 والعربية وحدة واحدة، والوحدات نفسها على كل مضيف وجذر؛ وتبلغ مسارات كل وحدة المشغّلَ عبر `SULTANC_TEST_PATHS`. وكل وحدة
 مهمة واحدة في CI، إلا في حالتين: وحدة `compiler` تُشغَّل أقسامًا متقاربة الزمن (`SHARDS`، بقياس كل اختبار في تشغيل ليلي)،
 والوحدات الصغيرة على macOS تُشغَّل بضعًا في المهمة الواحدة (`MACOS_GROUPS`)، لأن GitHub لا يشغّل أكثر من خمس مهام macOS
@@ -249,7 +250,7 @@ bash tools/tests/ispeak_test.sh [path-filter]       # SC= وTARGET= لتغيير
 ولا يشغّل طلب السحب والدفع إلى `main` إلا ما تبلغه تغييراتهما؛ وتشغّل الطبقة الكاملة (ليلًا، وعند الترقية) المسارات
 والمهام نفسها كلها. فالمسارات: مسارات المكونات التي ينتمي إليها المسار المتغيّر (`COMPONENTS`: macOS، وWindows،
 وarm64، ومزود LLVM، والبناء)، ومسار native على linux-x86_64 لأي مسار آخر. والاختبارات: الوحدات التي تبلغها المسارات،
-في الجذور التي تبلغها (`TEST_TRIGGERS`): مثلا `compiler/sultanc_const_eval/` تبلغ language وstdlib
+في الجذور التي تبلغها (`TEST_TRIGGERS`): مثلا `compiler/sultanc_const_eval/` تبلغ language وlibrary
 وcompiler وdiagnostics في الجذرين، و`compiler/sultanc_interpreter/` كل الوحدات في جذر Interpreter وحده،
 و`compiler/sultanc_codegen_native/` وحدات توليد الشفرة في جذر Compiler وحده، وملف الاختبار وحدته. وقائمة تغييرات
 مجهولة، أو مسار لا تسميه قاعدة، أو البنية المشتركة (المشغّل، ومشغّل البناء، و`bootstrap-wasm/`، وخفض MSIR،
@@ -260,12 +261,12 @@ bash tools/tests/ispeak_test.sh [path-filter]       # SC= وTARGET= لتغيير
 المترجم المختبَر. لذلك يبني مسار جذر llvm نفسه، على linux-x86_64 حيث يحوي المترجم خلفية LLVM، اختبارات عبر LLVM أيضًا
 (`SULTANC_TEST_BACKEND=llvm`) في جذر المترجم، كلٌّ في مهمة: في الطبقتين الليلية والكاملة وحدة `language` ‏(`LLVM_TESTS`،
 المهمة `language-llvm`)، وفي طلب سحب أو دفع إلى `main` يُشغّل ذلك المسار (تغيير في مزود LLVM أو في البناء) مجموعة دخانية من
-الميزات التي يخفضها المزود (`LLVM_SMOKE`: ‏`language/optimization` و`language/layout` و`stdlib/thread_local`، المهمة
+الميزات التي يخفضها المزود (`LLVM_SMOKE`: ‏`language/optimization` و`language/layout` و`library/std/thread_local`، المهمة
 `llvm-smoke`). ولا تشغّل المضيفات والوحدات الأخرى اختبارات عبر LLVM؛ وتبني أعمدة LLVM في مجموعة iSpeak وبعض أجنحة المشغّل عبر
 LLVM حيث يحويها المترجم، وتبني النقطة الثابتة المترجم عبرها.
 
 ولتشغيل وحدة واحدة محليًا أعطِ مساراتها والفرع:
-`SULTANC_TEST_MODE=interp SULTANC_TEST_MODULE=stdlib SULTANC_TEST_PATHS=stdlib SULTANC_TEST_ISPEAK=skip bash tools/tests/ci_run.sh`.
+`SULTANC_TEST_MODE=interp SULTANC_TEST_MODULE=library SULTANC_TEST_PATHS=library SULTANC_TEST_ISPEAK=skip bash tools/tests/ci_run.sh`.
 ودون `SULTANC_TEST_MODE` يُشغَّل الاختبار بالطريقتين معًا كما كان. والوحدة مذكورة في `build/tests-result.json`
 (`module`)، والخلفية فيه باسم `backend`. وما زال `SULTANC_TEST_PART` ‏(1 أو 2 أو 3) يشغّل أحد الأجزاء الثلاثة الأقدم من المجموعة، مقسومة بالمجال
 (`جزء_المسار`، `tests/runner/discovery.sn`)؛ ودونه أو دون مسارات اختبار يُشغَّل كل شيء.
@@ -281,7 +282,7 @@ LLVM حيث يحويها المترجم، وتبني النقطة الثابتة
 غيره، فزمنه زمنه هو لا ما يضيفه إلى التشغيل؛ أما المتتالية فتضيف زمنها.
 
 وفي أثناء التشغيل يطبع المشغّل سطر تقدم حين يبدأ كل اختبار وحين ينتهي: الزمن منذ بدء التشغيل، ورقمه من بين كل
-الاختبارات، والاختبار، ثم نتيجته وزمنه الفعلي (`0:12:40 [558/923] tests/en/stdlib/fmt/format.sn passed in 19.2 s`).
+الاختبارات، والاختبار، ثم نتيجته وزمنه الفعلي (`0:12:40 [558/923] library/coretests/tests/en/fmt/arabic.sn passed in 19.2 s`).
 ويعرض `tools/tests/ci_run.sh` هذه الأسطر على الطرفية أولًا بأول، فتظهر في خطوة CI الطويلة الاختباراتُ الجارية؛ ويبقى
 الخرج كله في `build/tests-ci/runner.log`.
 

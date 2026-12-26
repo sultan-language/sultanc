@@ -12,8 +12,8 @@ A *reference* points at a value that someone else owns. Its type is written `&T`
 variable is made with `&name`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def count(values: &vector int): int {
     return length(*values);
@@ -51,8 +51,8 @@ with `&mutable`. The type is `&mutable T`, the call writes `&mutable name`, and 
 `mutable`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def add_item(cart: &mutable vector string, item: &string): unit {
     append(*cart, clone(item));
@@ -177,7 +177,7 @@ Returning `(*names)[0]` would move the first string out of the caller's vector, 
 Return a copy instead:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def first(names: &vector string): string {
     return clone(&(*names)[0]);
@@ -205,7 +205,7 @@ them. And because text is passed to be read so often, SultanC lends it for you: 
 a function expects `&string` is borrowed for the call, as if you had written the `&`:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let greeting: string = "hello";

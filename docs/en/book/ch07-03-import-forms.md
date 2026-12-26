@@ -3,20 +3,20 @@
 # The Three Import Forms
 
 An import makes another module's public names usable. Modules of the standard library, and of packages,
-are named by a *path* with dots between its parts: `std.text.number` is the module `number` in the
+are named by a *path* with dots between its parts: `std.num` is the module `number` in the
 folder `text` of the package `std`.
 
 There are three forms of import. They differ in how you write the imported names afterwards:
 
 | Import | Then write |
 | --- | --- |
-| `import std.text.number;` | `int_to_text(x)`: every public name of the module, directly |
-| `import std.text.number as numbers;` | `numbers.int_to_text(x)`: the names after a prefix you choose |
-| `from std.text import trim, concat;` | `trim(…)`: only the names listed, from any module of the folder `std.text` |
+| `import std.string.number;` | `int_to_text(x)`: every public name of the module, directly |
+| `import std.string.number as numbers;` | `numbers.int_to_text(x)`: the names after a prefix you choose |
+| `from std.str import trim, concat;` | `trim(…)`: only the names listed, from any module of the folder `std.str` |
 
 ```sultan
-import std.text.number as numbers;
-from std.io import println;
+import std.string.number as numbers;
+from std.io.stdio.println import println;
 
 def main(): int {
     println(numbers.int_to_text(2026));
@@ -54,7 +54,7 @@ Every module of the standard library has an Arabic name too, and an import can u
 name of `std` is `المكتبة`, so these two lines import the same module:
 
 ```sultan ignore
-import std.text.number;
+import std.string.number;
 استورد المكتبة.نصوص.أعداد;
 ```
 

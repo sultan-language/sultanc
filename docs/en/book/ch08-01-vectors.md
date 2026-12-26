@@ -11,8 +11,8 @@ A vector is written as its values in square brackets; an empty one is `[]`. `v[i
 position `i`, starting from 0, and `length(v)` gives the number of values:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let primes: vector int = [2, 3, 5, 7, 11];
@@ -33,8 +33,8 @@ The last value is at `length(v) - 1`. What about a position that does not exist?
 written in the code, the compiler sees the problem:
 
 ```sultan fail
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let primes: vector int = [2, 3, 5];
@@ -56,8 +56,8 @@ Usually the position is computed while the program runs, and the compiler cannot
 program checks it when it reads, and stops if it is past the end, as it does on an overflow:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def value_at(values: &vector int, position: int): int {
     return (*values)[position];
@@ -90,8 +90,8 @@ A vector that changes must be `mutable`. `append` adds a value at the end, and `
 the value at a position:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let scores: mutable vector int = [];
@@ -117,8 +117,8 @@ def main(): int {
 A `for` loop over the positions visits every value in order:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let prices: vector int = [120, 45, 300, 15];
@@ -147,8 +147,8 @@ A vector owns its values, so the ownership rules apply. A function that reads a 
 `&vector T`, and reads it through `*`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def average(values: &vector int): int {
     let total: mutable int = 0;
@@ -174,8 +174,8 @@ def main(): int {
 A function that changes a vector takes `&mutable vector T`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def double_all(values: &mutable vector int): unit {
     for (let i: mutable int = 0; i < length(*values); i := i + 1) {
@@ -203,8 +203,8 @@ Either end may be left open: `values[2..]` runs to the last value, `values[..2]`
 `values[..]` is all of it. `values[a..a]` is the empty slice. A function that only reads takes `[] T`, and a vector or any slice of one can be passed to it:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def total(values: [] int): int {
     let sum: mutable int = 0;
@@ -234,8 +234,8 @@ through a borrow: `&mutable values[2..]` is a writable view, of type `mutable []
 writable view of the whole vector where a `mutable [] T` is expected:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def fill(part: mutable [] int, value: int): unit {
     for (let i: mutable int = 0; i < length(part); i := i + 1) {
@@ -288,7 +288,7 @@ would move it out and leave a hole. Printing one does not take it, because `prin
 text:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let names: mutable vector string = ["Huda", "Adam"];
@@ -311,7 +311,7 @@ To keep a string of your own, or to pass one to a function that keeps it, copy i
 
 ## Sorting, removing and inserting
 
-`std.collections.sort` sorts vectors and searches sorted ones; `std.collections.vector` has the other
+`std.slice` sorts vectors and searches sorted ones; `std.vec` has the other
 everyday operations:
 
 | Function | What it does |
@@ -324,11 +324,11 @@ everyday operations:
 | `clear_vector(&mutable v)` | removes every value |
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
-import std.collections.sort;
-import std.collections.vector;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.slice;
+import std.vec;
 
 def main(): int {
     let numbers: mutable vector int = [42, 7, 19, 3];
@@ -352,7 +352,7 @@ def main(): int {
 Amman, Cairo, Riyadh
 ```
 
-`remove_at` returns an `option`, because the position may not exist. `join`, from `std.text.transform`,
+`remove_at` returns an `option`, because the position may not exist. `join`, from `std.str.transform`,
 joins a vector of strings with a separator between them.
 
 ## Vectors of vectors
@@ -360,8 +360,8 @@ joins a vector of strings with a separator between them.
 The values of a vector can be vectors themselves, which makes a table: `grid[row][column]`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let grid: vector vector int = [[1, 2, 3], [4, 5, 6]];

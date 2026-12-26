@@ -10,8 +10,8 @@ of digits, columns that line up, numbers in hexadecimal.
 ## A first format string
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     let name: string = "Sultan";
@@ -37,7 +37,7 @@ one says what kind of value it is:
 | `fmt_arg.ints(&v)`, `fmt_arg.texts(&v)` | a `vector int`, a `vector string` |
 
 `println_fmt` prints the result and a new line; `print_fmt` prints without the new line. Both come from
-`std.io.print_formatted`; the argument types come from `std.fmt.fmt`.
+`std.io.stdio.print_formatted`; the argument types come from `std.fmt.fmt`.
 
 ## The compiler checks the format string
 
@@ -45,8 +45,8 @@ When the format string is written in the code, the compiler checks it against th
 placeholder with no argument does not compile:
 
 ```sultan fail
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     println_fmt("{} {}", [fmt_arg.int(1)]);
@@ -69,8 +69,8 @@ After a `:` inside the braces comes a specification. A number is the minimum wid
 align left, centre and right; a character before the alignment fills the space:
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     let name: string = "Sultan";
@@ -93,8 +93,8 @@ This is how to print tables whose columns line up. The width counts characters, 
 text lines up as well as Latin text:
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 struct Item { name: string, price: int }
 
@@ -130,8 +130,8 @@ Coffee     30
 For floats, `.N` sets the number of digits after the point, and `e` uses the exponent form:
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     println_fmt("{:.2}", [fmt_arg.f64(3.14159)]);
@@ -155,8 +155,8 @@ def main(): int {
 literal braces:
 
 ```sultan
-import std.fmt.fmt;
-import std.io.print_formatted;
+import std.fmt.rt;
+import std.io.stdio.print_formatted;
 
 def main(): int {
     let name: string = "Noor";
@@ -175,8 +175,9 @@ Noor and Noor again; {braces}
 program runs can only be checked then, and a mistake in it is an error value, not a crash.
 
 ```sultan
-import std.fmt.fmt;
-import std.io.println;
+import std.fmt.rt;
+import std.fmt;
+import std.io.stdio.println;
 
 def main(): int {
     match format("{:>6}|", [fmt_arg.int(42)]) with

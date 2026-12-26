@@ -48,7 +48,7 @@ root: a path that climbs out of the root (`../x.sn`) is rejected, and so is an a
 ### Named import
 
 ```sultan
-import std.text.number;
+import std.string.number;
 import util.shapes.area;
 ```
 
@@ -71,8 +71,9 @@ is harmless. If two imported modules declare the same public name and the progra
 ### Selective import
 
 ```sultan
-from std.text import int_to_text, contains;
-from std.io import println;
+from std.string.number import int_to_text;
+from std.str import contains;
+from std.io.stdio.println import println;
 ```
 
 A selective import names a directory and lists the declarations to bring in; only the listed names enter scope.
@@ -82,14 +83,15 @@ exist or is not public is `SULTANC-NAME-UNKNOWN`, and a name declared in more th
 name exists, is public or is ambiguous belongs to name resolution. The same form works on directories of the
 project as on those of the library.
 
-The path may also name one module file (`from std.sync.mutex import mutex;`): the names are then that module's.
+The path may also name one module file (`from std.sync.nonpoison.mutex import mutex;`): the names are then that module's.
 It is read as `import` reads a path, re-exports included, so `from std.sync.atomic import atomic_u32;` reaches the
 module std re-exports from core.
 
 An entry may rename what it brings in with `as` (`مثل`):
 
 ```sultan
-from std.io import print, println as say;
+from std.io.stdio.print import print;
+from std.io.stdio.println import println as say;
 from std.error.failure import Error as Problem, error_new as problem;
 ```
 
@@ -106,8 +108,8 @@ resolution matches an occurrence against the local name and looks up the selecte
 ### Aliased import
 
 ```sultan
-import std.text.number as numbers;
-import std.io.println;
+import std.string.number as numbers;
+import std.io.stdio.println;
 
 def main(): int {
     println(numbers.int_to_text(42));
@@ -199,28 +201,29 @@ The nearest `jisr.h` applies, and the paths of `#pragma jisr include` are relati
 
 ## Roots
 
-A root is a tree of modules with a set of spellings that select it. Several spellings can select one root, and
-they all produce the same module keys.
+A root is a package: a tree of modules under one name. The first component of an import path names it.
 
-The standard library is one root with the spellings `std` and `المكتبة`. Its subdirectories carry per-language
-spellings as well, so `std.io.println`, `المكتبة.دخ.println` and `std.entree_sortie.println` name one module. The
-mapping comes from the `[imports-alias]` table of `library/Supax.toml`:
+| Root | Arabic | What it is |
+|---|---|---|
+| `std` | `المكتبة` | the standard library |
+| `alloc` | `التخصيص` | the part of it that needs a heap and no operating system |
+| `core` | `الأساس` | the part of it that needs neither |
+| `proc_macro` | `المولدات` | the syntax interface of generators |
+| `test` | `الاختبار` | the test harness |
 
-| Directory | Arabic | Directory | Arabic |
-|---|---|---|---|
-| `io` | `دخ` | `net` | `شبكة` |
-| `fs` | `ملفات` | `http` | `ويب` |
-| `text` | `نصوص` | `debug` | `تدقيق` |
-| `chars` | `حروف` | `meta` | `انعكاس` |
-| `bytes` | `بايتات` | `error` | `أخطاء` |
-| `encoding` | `ترميز` | `fmt` | `تنسيق` |
-| `memory` | `ذاكرة` | | |
+`std` passes on what `alloc` and `core` declare, at the same path, so most programs import only `std`
+([The layers of the standard library](std-layers.md)).
 
-The table also lists French and Spanish spellings for some directories. The file names inside a directory
-(`println`, `number`) are not translated; they stay as written in both languages. Directories without an entry,
-such as `std.collections`, have a single spelling.
+Every module of a package has its path below the package's `src` folder: `library/std/src/fs/metadata.sn` is
+`std.fs.metadata`. A folder's own module is the file of its name inside it: `std.fs` is
+`library/std/src/fs/fs.sn`. That file names the folder's modules, each with its spellings in other languages:
 
-The compiler finds the standard library through `library/Supax.toml`, relative to the working directory.
+```sultan ignore
+module metadata { ar: بيانات_وصفية };
+```
+
+`std.fs.metadata` and `المكتبة.ملفات.بيانات_وصفية` are then one module. Any package gives its modules spellings the
+same way.
 
 A package contributes its own roots: its `name`, every spelling in its `[package.names]` table, and, for a
 dependency, the key under which the importer lists it. The project can therefore import itself by name
@@ -257,7 +260,7 @@ path = "src"
 |---|---|
 | `[package]` | `name` is required. `version`, `authors`, `description`, `homepage`, `repository`, `readme`, `keywords` and `license` are optional descriptive fields, and `metadata` is kept as data. `edition`, `sultanc-version` and `build` are recognized but unsupported. |
 | `[package.names]` | Maps a language tag to a spelling of the package's root name, so one package is importable under several names. A spelling must be a valid root name. |
-| `[imports-alias]` | Maps a directory of the package to per-language spellings, as `library/Supax.toml` does for std. Each key is a canonical path and each value a table from language tag to spelling. |
+| `[imports-alias]` | Maps a directory of the package to per-language spellings. Each key is a canonical path and each value a table from language tag to spelling. |
 | `[dependencies]` | Each entry has the form `name = { path = "relative/dir" }`. The path is relative to the manifest and names a directory with its own `Supax.toml`. No other field is accepted. |
 | `[dev-dependencies]` | Must be empty. |
 | `[lib]` | `path` locates the package's source root, relative to the manifest. When it names a directory, modules resolve beneath it. When it names a file, that file is the package's root module, and each of the package's root spellings names it. Without `[lib]`, the manifest directory is the root. |

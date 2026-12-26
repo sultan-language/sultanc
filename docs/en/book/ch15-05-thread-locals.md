@@ -10,9 +10,10 @@ own copy of.
 Mark a module-level `let` with `@@thread_local`:
 
 ```sultan
-import std.io.print;
-import std.text.number;
-import std.thread.thread;
+import std.io.stdio.print;
+import std.string.number;
+import std.thread.join_handle;
+import std.thread.functions;
 import std.thread.local;
 
 @@thread_local

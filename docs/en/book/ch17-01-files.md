@@ -5,12 +5,13 @@
 ## Writing and reading a file
 
 `write_file(&path, &text)` creates a file, or replaces it, with the given text. `read_file(&path)` reads a
-whole file as text. `lines`, from `std.text.transform`, splits the text into its lines:
+whole file as text. `lines`, from `std.str.transform`, splits the text into its lines:
 
 ```sultan
-import std.io.println;
-import std.text.number;
-import std.text.transform;
+import std.io.stdio.println;
+import std.string.number;
+import std.slice.join;
+import std.str.transform;
 import std.fs.write_file;
 import std.fs.read_file;
 import std.fs.mutation;
@@ -55,8 +56,8 @@ whether a path exists, `rename` moves or renames a file or folder, and `remove_t
 everything inside it:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 import std.fs.directory;
 import std.fs.write_file;
 import std.fs.mutation;

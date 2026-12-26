@@ -47,7 +47,7 @@ none yet.
 <sub>Filename: src/main.sn</sub>
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     println("Hello from SultanC");

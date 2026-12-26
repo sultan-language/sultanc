@@ -108,7 +108,7 @@ not grow with the program's calls. A frame's registers and local memory are one 
 on top of its caller's, in one contiguous stack per thread. A region is reserved, not committed; a call past its end is the program's stack overflow,
 reported as an executable reports it (status 1).
 
-Allocation, growth and release call the program's own allocation providers (std `os/allocation.sn`) as
+Allocation, growth and release call the program's own allocation providers (std `sys/alloc`) as
 ordinary calls of the program, where the provider emits them: std's allocator and its counters run as
 they do compiled. A trap ends the run with a failure at the instruction's site.
 
@@ -130,7 +130,7 @@ around the loop: what the threads share is the program's own memory, which they 
 compiled program does. A thread's frames keep their local memory on its own host stack, which is
 the stack the program gave it (std's thread-stack slot), as compiled frames do: the address of a
 local names the running thread as in an executable, which std's per-thread allocation caches rely
-on (`os/allocation.sn`, `مخبأ_من_عنوان_مكدس_مخصص`). The state is made before the host thread starts
+on (`sys/alloc`, `مخبأ_من_عنوان_مكدس_مخصص`). The state is made before the host thread starts
 and the host thread's entry binds it and runs the loop:
 
 - on Linux and Android, the host thread is the program's own `clone` (its flags, its stack and its tid
@@ -194,7 +194,7 @@ own arguments.
 
 The program's current executable (`std.env.executable`) is the
 interpreter's own path when interpreted. A program that starts a copy of itself
-(`tests/*/stdlib/behavior/fs_lock.sn`) therefore runs that path with `interpret`, its source and `--`
+(`library/std/tests/*/fs/lock.sn`) therefore runs that path with `interpret`, its source and `--`
 before its own arguments, on every host.
 
 ## Host bridges
@@ -237,7 +237,7 @@ an extern for macOS, Windows or WASI that the interpreter cannot call:
 - a parameter or result that is neither an integer nor a pointer (a float, a record by value);
 - a pointer result or a pointer-bearing record argument that the generator's list of contract-bounded
   externs (`SHIMS`) does not name;
-- an extern outside `library/std/os/platform/`, where it would escape the audit.
+- an extern outside `library/std/src/sys/pal/`, where it would escape the audit.
 
 `generate_host_externs.py --check` also fails when the generated table is out of date.
 
@@ -330,7 +330,7 @@ and `sqrtf`; libc's `strlen` and `snprintf`) natively and interpreted on Linux. 
 under wine (`MODE=wine`, msvcrt) and checks their macOS imports (`MODE=macos`). In CI, whose compiler
 is static, the test pair is an accept test.
 
-`tools/tests/mac_interp_check.sh` runs the stdlib tests that meet host memory natively and
+`tools/tests/mac_interp_check.sh` runs the library tests that meet host memory natively and
 interpreted with `./build/sultanc` and prints a table of matches and differences, with the
 interpreted stderr of each difference. It is plain POSIX sh for macOS's bash 3.2 and zsh, and writes
 only under `build/tmp/`.
@@ -359,8 +359,8 @@ match natively are only those over the time limit: the slow allocator-counter lo
 files that are not programs, such as the modules of multi-file examples and the C extern example.
 
 The Windows interpreter (`--target=x86_64-windows-msvc`, run under wine) agrees with the native Windows
-executable on the `examples/en` programs except `signatures.sn` (time). On `tests/{ar,en}/stdlib`,
-with the slow `*rss_flat.sn` loops left out, it agrees except `process_kill.sn`, which uses Unix-only
+executable on the `examples/en` programs except `signatures.sn` (time). On the library's tests,
+with the slow `*rss_flat.sn` loops left out, it agrees except `process/kill.sn`, which uses Unix-only
 std names and does not build for Windows.
 
 ## Limitations

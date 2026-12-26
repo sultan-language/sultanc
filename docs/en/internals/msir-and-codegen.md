@@ -146,7 +146,7 @@ not use. `check` of a library, which has no entry and no output, keeps everythin
 - **Types** are MSIR's own (`compiler/sultanc_middle/src/msir/type.sn`), each held once in
   the module's type context (`برنامج_مسير.الأنواع`, filled by
   `compiler/sultanc_abi/src/layout/code_generation_types.sn`): `iN` (signless), `float`, `double`, `ptr`, a
-  record as an identified structure `%t17 = type { i64, ptr }` (a record of core.simd as a vector
+  record as an identified structure `%t17 = type { i64, ptr }` (a record of std.simd as a vector
   `<4 x float>`), a tuple as a literal structure `{ i64, i1 }`, text, a vector, a slice and
   `&string` as their header `{ ptr, i64, i64 }`, a `dyn` reference as `{ ptr, ptr }`, and an enum,
   an option or a result as its bytes, an array of integers as wide as its alignment (`[2 x i64]`).
@@ -168,7 +168,7 @@ not use. `check` of a library, which has no entry and no output, keeps everythin
   the compiler on x86_64-linux, arm64-darwin, aarch64-linux-gnu and wasm32-wasi (23,117 Types on
   x86-64, 9,255 constructor layouts): 0 differences. The LLVM provider builds its LLVM types from
   the MSIR types: `%tN` identified structures for records, literal structures for tuples and
-  headers, `[N x iA]` for enums, `<N x T>` for records of core.simd, keeping the layout's bytes
+  headers, `[N x iA]` for enums, `<N x T>` for records of std.simd, keeping the layout's bytes
   should LLVM ever lay one out otherwise. `compiler/sultanc_abi/src/layout` stays for the ABI classifiers,
   object and debug output and compile-time evaluation.
 - **Signedness lives in operations**, never in types: `icmp slt`/`icmp ult` (the predicates are
@@ -268,8 +268,8 @@ LLVM IR:
 | an element a raw pointer addresses | `getelementptr E, ptr %p, i64 %i` |
 | an element of a header value | `extractvalue` of its data pointer, the element's `getelementptr`, `load` |
 | a record or a tuple from its members | `insertvalue %T poison, ...`, then `insertvalue %T %agg, ...` per member |
-| a record of core.simd from its lanes | `insertelement <4 x float> poison, ...`, then one per lane |
-| a lane of a record of core.simd | `extractelement <4 x float> %v, i32 K`; its place `getelementptr float, ptr %v, i64 K` |
+| a record of std.simd from its lanes | `insertelement <4 x float> poison, ...`, then one per lane |
+| a lane of a record of std.simd | `extractelement <4 x float> %v, i32 K`; its place `getelementptr float, ptr %v, i64 K` |
 | an enum value | an `alloca` slot of the enum, its tag stored at offset 0 (`store i8 2, ptr %e`), each payload at its offset (`getelementptr i8, ptr %e, i64 8`), then `load` |
 | an enum's tag (a u32) | `load iN` at offset 0 (N from the constructor count: 8, 16, 32 or 64), then `zext`/`trunc` to `i32` |
 | an enum's payload | `load` at the payload's offset |
@@ -370,7 +370,7 @@ Reading a file and writing it again gives the same text (the CLI suite checks it
 source name comes back from its debug metadata into the debug data. The text is the LLVM form only:
 the reader marks the module so, and reads each `getelementptr`'s source element type into the
 module's types once they are read (`حل_أنواع_العناوين`). `alloca T` writes what the slot holds;
-a lane of a record of core.simd is written `extractelement`/`insertelement`. The structured
+a lane of a record of std.simd is written `extractelement`/`insertelement`. The structured
 operations have no text: the writer never sees one, and the reader takes no `@msir.*` call for a
 place, a conversion, an enum or an aggregate.
 
@@ -634,7 +634,7 @@ its V register in place; the other operations take their operands in scratch vec
 (D0..D2, caller-saved), with one FMOV from a V register or from a general one, and move the result
 back the same way. Integral rounding is supported where the baseline instruction set has it (AArch64 and
 WebAssembly), and fused multiply-add on AArch64, RISC-V, POWER, z/Architecture and LoongArch
-(`يدعم_عملية_عائمة_للهدف`, `runtime_primitive_query_context.sn`). On the other targets std.math
+(`يدعم_عملية_عائمة_للهدف`, `runtime_primitive_query_context.sn`). On the other targets std.num
 uses exact bit-level forms, so LLVM never emits a libm call such as `floor` or `fma` that SultanC
 executables do not link. Compile-time evaluation computes every operation on the raw bits
 (`compiler/sultanc_apfloat/src/float_software.sn`): fdlibm's bit-by-bit square root, integral

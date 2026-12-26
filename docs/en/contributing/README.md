@@ -13,7 +13,7 @@ the documentation is written.
 | Path | Contents |
 | --- | --- |
 | `compiler/` | The compiler, written in SultanC (see below) |
-| `library/std/` | The standard library, including the allocator and the OS layers |
+| `library/` | The standard library: a workspace of its own, a package each for `core`, `alloc`, `std` and the rest ([its layers](../reference/std-layers.md)) |
 | `bootstrap/` | The frozen C Stage0 (`FROZEN` pins the commit it compiles; `chain.sh`, `chain.ps1`: the release check) |
 | `bootstrap-wasm/` | The WebAssembly seed, its C translator and WASI host |
 | `build.sh`, `tools/build/` | The build entry point and the build driver, written in SultanC |

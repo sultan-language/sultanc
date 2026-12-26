@@ -11,7 +11,7 @@ repeat.
 `if` runs a block when its condition is true:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let temperature: int = 35;
@@ -59,7 +59,7 @@ Some languages treat any non-zero number as true. SultanC asks you to say what y
 conditions are tested in order, the first one that is true wins, and the rest are not tested:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def grade(score: int): string {
     if (score >= 90) {
@@ -97,7 +97,7 @@ A score of 95 is also above 75 and above 50, but only the first matching branch 
 argument or an operand. Each branch is a value, or a block whose last expression, written without `;`, is the value:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def size(n: int): string {
     return if (n == 0) "none" else if (n < 10) "small" else "big";
@@ -132,7 +132,7 @@ When one value decides between many cases, `match` is clearer than a chain of `e
 value with each *pattern* in turn and runs the branch of the first one that matches:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def day_name(day: int): string {
     match day with
@@ -170,7 +170,7 @@ shows how.
 A *value range* `a..b` matches every value from `a` through `b`, both included:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def describe(n: int): string {
     match n with
@@ -197,7 +197,7 @@ bigger, or negative
 `match` works on characters and on text as well:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def answer(word: string): string {
     match word with
@@ -271,8 +271,8 @@ points at every `match` that does not handle it yet.
 so if it is false at the start, the block never runs:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let total: mutable int = 0;
@@ -299,8 +299,8 @@ A loop that counts has three parts: a variable that starts somewhere, a conditio
 writes them on one line, separated by `;`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     for (let i: mutable int = 1; i <= 5; i := i + 1) {
@@ -324,8 +324,8 @@ after each round. The counter `i` exists only inside the loop.
 To go through a vector, count its positions from 0 to its length:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let prices: vector int = [12, 45, 30];
@@ -348,8 +348,8 @@ def main(): int {
 one; in a `for`, the step still runs:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     for (let i: mutable int = 1; i <= 20; i := i + 1) {
@@ -379,8 +379,8 @@ A loop that runs until something happens inside it is written `while (true)`, wi
 chapter 2's game. This one counts the steps of the Collatz sequence from 27 down to 1:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let n: mutable int = 27;

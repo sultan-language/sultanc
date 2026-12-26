@@ -26,7 +26,7 @@ that package's repository; `library/…` is std.
 
 | Concern | Owner |
 |---|---|
-| OS randomness (getrandom, getentropy, random_get, ProcessPrng) | `library/std/os/entropy.sn` and the platform providers it imports |
+| OS randomness (getrandom, getentropy, random_get, ProcessPrng) | `library/std/src/sys/random/random.sn` and the platform providers it imports |
 | Word arithmetic, constant-time equality | `crypto/src/words.sn`; 64-bit words for SHA-512 in `crypto/src/words64.sn` |
 | SHA-1, SHA-256, SHA-384/512 | `crypto/src/sha1.sn`, `crypto/src/sha256.sn`, `crypto/src/sha512.sn` |
 | HMAC, HKDF, PBKDF2 over every digest | `crypto/src/digest.sn` |

@@ -121,7 +121,7 @@ identifier bytes, as it recognizes `range` / `مدى` in patterns today.
 | `Display`, `Debug` | `عرض`, `تصحيح` | traits | `alloc/fmt/fmt.sn` |
 
 Arabic names not yet approved by the owner are listed in [Names to confirm](#names-to-confirm). std re-exports the new core folders as
-it re-exports the others (`library/std/std.sn`). The compiler finds each trait and type it knows about by
+it re-exports the others (`library/std/src/std.sn`). The compiler finds each trait and type it knows about by
 canonical module key and declaration name, through one table in a new file,
 `compiler/sultanc_middle/src/types/language_traits.sn`; nothing else in the compiler names a std trait.
 
@@ -957,7 +957,7 @@ introduced in three steps, each of which builds and self-hosts:
 
 ### Compiler changes
 
-`library/core/marker.sn`, `library/core/clone.sn` (new); `compiler/sultanc_middle/src/types/language_traits.sn`
+`library/core/src/marker.sn`, `library/core/src/clone.sn` (new); `compiler/sultanc_middle/src/types/language_traits.sn`
 (built-in `Copy` and `Clone`); `compiler/sultanc_trait_selection/src/memory/memory_classification.sn`, `memory_model.sn` (the
 move-only class, the `Copy` query); `compiler/sultanc_msir_build/src/expressions/place.sn`, `expressions.sn`, `cleanup.sn` (copy
 or move decided by `Copy`); `compiler/sultanc_ssf/src/ownership_legality.sn` (moves of move-only values);
@@ -1036,7 +1036,7 @@ Generated impls are ordinary source, analyzed like hand-written ones: they read 
 
 New `compiler/sultanc_expand/src/builtin/derive.sn`; `compiler/sultanc_expand/src/builtin/decorators.sn`,
 `definition_decorators.sn` (the annotation names); `compiler/sultanc_interface/src/analysis/semantic_pipeline.sn` (the expansion
-point); `library/alloc/fmt/fmt.sn` (`Debug`, `Display`, `fmt_arg.debug`,
+point); `library/core/src/fmt/fmt.sn` (`Debug`, `Display`, `fmt_arg.debug`,
 `fmt_arg.display`); tooling maps generated items back to the annotation's span.
 
 ### MSIR and backends
@@ -1359,7 +1359,7 @@ statement.
 | Desugar, patterns | `compiler/sultanc_typeck/src/expressions/implicit_places.sn`, `propagation.sn`, `compiler/sultanc_typeck/src/match_checking.sn` | walks of the statement; the pattern checked irrefutable |
 | Lowering | `compiler/sultanc_msir_build/src/statements/statement.sn`, `place.sn`, `functions.sn`, `patterns.sn`, `ownership_glue.sn`, `ownership_markers.sn`, `monomorphization.sn` | the generic and direct forms; slices from range values; the reversal glue |
 | Primitive | `compiler/sultanc_middle/src/names/primitive_registry.sn`, `compiler/sultanc_interpreter/src/code/assembler.sn` | the character decoder |
-| std | new `library/core/ops/range.sn`, `library/core/iter/iterator.sn`; impls in alloc and std | the types, traits, adapters and impls |
+| std | new `library/core/src/ops/range.sn`, `library/core/src/iter/traits/iterator.sn`; impls in alloc and std | the types, traits, adapters and impls |
 
 Most statement walks match `عبارة` exhaustively, so the compiler's own exhaustiveness check lists every walk
 the new statement must reach.
@@ -1463,7 +1463,7 @@ overlap. A user `Index` is safe code: a wrong index can trap, never produce a ba
 `compiler/sultanc_typeck/src/semantic_pipeline.sn` (resolution order, literal typing),
 `compiler/sultanc_middle/src/types/language_traits.sn`, `compiler/sultanc_middle/src/types/expression_types.sn` and
 `compiler/sultanc_typeck/src/expressions/implicit_places.sn` (the operator-call kind), `compiler/sultanc_msir_build/src/functions/monomorphization.sn`
-(built-in instances to operations), new `library/core/ops/arithmetic.sn`, `bits.sn`, `compare.sn`,
+(built-in instances to operations), new `library/core/src/ops/arith.sn`, `bits.sn`, `compare.sn`,
 `index.sn`.
 
 ### MSIR and backends
@@ -1631,7 +1631,7 @@ conversion, with the captured name and its type in the message.
 **Writable module variables.** A read or write of a writable module variable (`let x: mutable T` at
 module level) is an unsafe operation everywhere (`SULTANC-SAFETY-UNSAFE-OPERATION`, reason
 `unsafe.mutable-global`), since any thread may reach it through any call; an immutable module value must
-have a `Sync` type. The repository's 79 writable module variables (in `library/std/os`, `std/async`,
+have a `Sync` type. The repository's 79 writable module variables (in `library/std/src/sys`, `std/async`,
 `compiler/driver` and others) are migrated: each use is wrapped in an
 `unsafe` block with a comment that says why it is single-threaded, or the variable becomes an atomic.
 
@@ -1669,7 +1669,7 @@ New `compiler/sultanc_trait_selection/src/solver/auto_traits.sn` (the structural
 conversions with auto traits); `compiler/sultanc_parse/src/parser/types.sn` (`fn(…): R + Send`);
 `compiler/sultanc_lint/src/unsafe_operations.sn` (writable globals, the address intrinsics);
 `compiler/frontend/types/thread_capture.sn` removed, with its call in `compiler/sultanc_interface/src/analysis/semantic_pipeline.sn`;
-`library/core/marker.sn`; `library/std/thread/thread.sn`, `library/std/sync/`, the thread layers under `library/std/os/`
+`library/core/src/marker.sn`; `library/std/src/thread/join_handle.sn`, `library/std/src/sync/`, the thread layers under `library/std/src/sys/`
 (signatures and `unsafe impl`s).
 
 ### MSIR and backends
@@ -1755,14 +1755,14 @@ its instruction and the interpreters compute: `count_leading_zeros`, `count_trai
 `fence_release`, `fence_sequential`; `cycle_counter` (an error result where the target has none). Files:
 `compiler/sultanc_middle/src/names/primitive_registry.sn`, `compiler/sultanc_runtime/src/primitives/primitive_identity.sn`,
 `compiler/sultanc_trait_selection/src/intrinsics/primitive_call.sn`, the selectors, `compiler/sultanc_codegen_llvm/src/lowering/lowering.sn`,
-`compiler/sultanc_interpreter/src/code/assembler.sn`, `compiler/sultanc_const_eval/src/primitives.sn`. Tests: `tests/{ar,en}/stdlib/intrinsics/bit_operations.sn`
+`compiler/sultanc_interpreter/src/code/assembler.sn`, `compiler/sultanc_const_eval/src/primitives.sn`. Tests: `library/coretests/tests/{ar,en}/intrinsics/bit_operations.sn`
 (every type and boundary, differential), `spin_and_fences.sn`, and the existing `asm_module.sn` moved to
 `tests/{ar,en}/diagnostics/syntax/reject_asm.sn`.
 
 ### 13.4 Scoped threads
 
 ```sultan
-import std.thread.thread;
+import std.thread.scoped;
 
 def halves(s: &mutable thread_scope, low: [] int, high: [] int): int {
     let a: mutable scoped_handle<int> = s.spawn(fn(): int -> sum(low));
@@ -1780,7 +1780,7 @@ def main(): int {
 ```
 
 ```sultan
-استورد المكتبة.خيوط.خيط;
+استورد المكتبة.خيوط.محدود_النطاق;
 
 عرف النصفان(ن: &متغير نطاق_خيوط، الأدنى: [] عدد، الأعلى: [] عدد): عدد {
     ليكن أ: متغير مقبض_محدود<عدد> = ن.أطلق(دالة(): عدد -> مجموع(الأدنى));
@@ -1800,7 +1800,7 @@ capturing one writable view, or writing `data` while a thread reads it, are `SUL
 `thread_scope` or `scoped_handle` cannot leave the `scope` call (`SULTANC-THREAD-SCOPE-ESCAPE`:
 `` the scope handle `s` cannot leave the `scope` call `` / `` لا يخرج مقبض النطاق `ن` من نداء `نطاق_خيوط` ``).
 Without threads (WASI) `spawn` runs the closure at once. Tests:
-`tests/{ar,en}/stdlib/thread/scoped_threads.sn`, `scoped_threads_unjoined.sn`,
+`library/std/tests/{ar,en}/thread/scoped_threads.sn`, `scoped_threads_unjoined.sn`,
 `reject_scoped_thread_mutable_twice.sn`, `reject_scoped_thread_write_while_shared.sn`,
 `reject_scoped_thread_handle_escape.sn`, `reject_scoped_thread_not_send.sn`.
 
@@ -1819,7 +1819,7 @@ let p: result string, fmt_error = format("{v:?}");     // v: version, which deri
 ليكن ن: نتيجة نص، خطأ_تنسيق = نسق(«{الاسم} لديه {العدد:>4} عناصر»);
 ```
 
-- **Named arguments.** The grammar's `argument` becomes `integer | identifier` (`library/alloc/fmt/fmt.sn`),
+- **Named arguments.** The grammar's `argument` becomes `integer | identifier` (`library/core/src/fmt/fmt.sn`),
   with SultanC's identifier rules (Arabic included, normalized as identifiers are); `fmt_arg.named(name,
   arg)` (`قيمة_تنسيق.مسمى`) gives an argument a name, and width and precision may name one (`{:w$}`).
 - **Captured arguments.** In a call of a std format function whose template is a literal, a placeholder
@@ -1839,8 +1839,8 @@ let p: result string, fmt_error = format("{v:?}");     // v: version, which deri
 - **Files.** `compiler/sultanc_resolve/src/semantic_pipeline.sn` (placeholder names),
   `compiler/sultanc_typeck/src/semantic_pipeline.sn` and `compiler/sultanc_typeck/src/expressions/implicit_places.sn` (the
   format-capture kind), `compiler/sultanc_msir_build/src/expressions/expression.sn` (`أصدر_تحقق_تنسيق_خفض`, unchanged in role),
-  `library/alloc/fmt/fmt.sn`.
-- **Tests.** `tests/{ar,en}/stdlib/fmt/named_arguments.sn`, `captured_arguments.sn` (locals, parameters,
+  `library/alloc/src/fmt/fmt.sn`.
+- **Tests.** `library/coretests/tests/{ar,en}/fmt/named_arguments.sn`, `captured_arguments.sn` (locals, parameters,
   constants, Arabic names, `Display` and `Debug` types), `reject_format_unknown_name.sn`,
   `reject_format_duplicate_name.sn`, `reject_format_capture_not_display.sn`,
   `reject_format_capture_needs_literal_arguments.sn`.
@@ -1937,8 +1937,8 @@ folder must not take that spelling.
 
 Where the implementation differs from this design:
 
-- **SIMD.** The `simd` types are records of their lanes (`library/core/simd.sn`, generated by
-  `tools/generate/generate_simd.py`), aligned to their size. The LLVM backend
+- **SIMD.** The `simd` types are records of their lanes (`library/portable-simd/crates/core_simd/src/core_simd.sn`),
+  aligned to their size. The LLVM backend
   compiles their operations to vector instructions; the native backends and the interpreters run them lane
   by lane (no SSE2 or NEON code of their own). A literal operand nested inside another operand of a vector operation is
   not given the vector's lane type: write the `splat` with its type ([SIMD](../reference/simd.md)).

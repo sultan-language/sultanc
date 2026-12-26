@@ -28,7 +28,7 @@ You saw scope in chapter 3: a variable lives from its declaration to the end of 
 that is also where its memory goes back:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let greeting: string = "hello";
@@ -49,7 +49,7 @@ right there. Nothing in your code says so, and nothing needs to.
 Rule 2, one owner at a time, decides what happens when you assign an owning value to another variable:
 
 ```sultan fail
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let s: string = "hi";
@@ -90,8 +90,8 @@ Moving is also fast: only the small description moves, never the contents, howev
 Plain values do not move; they are copied, and both copies stay usable:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 def main(): int {
     let a: int = 5;
@@ -108,7 +108,7 @@ def main(): int {
 A moved-from variable can get a new value, if it is `mutable`. It then owns the new value:
 
 ```sultan
-import std.io.println;
+import std.io.stdio.println;
 
 def main(): int {
     let s: mutable string = "first";
@@ -173,8 +173,8 @@ A function gives a value back by moving it to the caller. A function that builds
 is the normal way to create owning values:
 
 ```sultan
-import std.io.println;
-import std.text.transform;
+import std.io.stdio.println;
+import std.slice.join;
 
 def make_greeting(name: &string): string {
     let greeting: string = concat3(&"Hello, ", name, &"!");
@@ -203,8 +203,8 @@ such a value goes away, more than its memory has to be given back. A struct or a
 happens then by implementing `Drop`, a trait with one method, `drop`:
 
 ```sultan
-import std.io.println;
-import std.text.number;
+import std.io.stdio.println;
+import std.string.number;
 
 struct ticket { number: int }
 

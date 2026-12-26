@@ -23,7 +23,7 @@ before names are bound, into:
   storage methods answer the addresses of the two variables and run `INIT`.
 
 Everything else (lazy initialization, borrow tracking, destruction) is ordinary SultanC in
-`library/std/thread/local.sn`. A program calls the key's methods after `import std.thread.local;`.
+`library/std/src/thread/local.sn`. A program calls the key's methods after `import std.thread.local;`.
 
 Both variables start as zero on every thread: the state word 0 (no value) and an empty vector (all of
 its words zero). A key's storage is therefore zero bytes in the template.
@@ -190,7 +190,7 @@ same sequence.
 ### New threads
 
 In a program linked with the C library, `pthread_create` makes the block. In any other,
-`ابدأ_خيط_لينكس` (`library/std/os/platform/unix/linux/threads.sn`) reads `PT_TLS` from the program
+`ابدأ_خيط_لينكس` (`library/std/src/sys/thread/unix/linux.sn`) reads `PT_TLS` from the program
 headers through the auxiliary vector (`AT_PHDR`, `AT_PHENT`, `AT_PHNUM`), in the target's word size and
 byte order. If there is a template, it carves the thread's block from the top of the new thread's
 stack, zeroes it, copies the template's `p_filesz` initial bytes from `p_vaddr` into the copy, lays it
@@ -198,7 +198,7 @@ out as the linker lays out the main block, and passes the thread pointer to `clo
 `CLONE_SETTLS`. The kernel takes that word as the fifth argument on x86-64, s390x and LoongArch, and as
 the fourth elsewhere; on i386 the word is the address of a `user_desc` for a new descriptor.
 
-FreeBSD's thread start (`library/std/os/platform/unix/freebsd/threads.sn`) makes the block the same way
+FreeBSD's thread start (`library/std/src/sys/thread/unix/freebsd.sn`) makes the block the same way
 and passes it to `thr_new` as `tls_base`; the kernel sets the thread pointer from it (on RISC-V it adds
 16, so std passes the thread pointer minus 16).
 

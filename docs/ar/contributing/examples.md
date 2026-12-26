@@ -72,7 +72,7 @@ wasmtime run --dir=. build/hello.wasm
 | `control_flow` | `conditions`, `loops`, `for_loop`, `match_patterns` | `طالما`، و`لكل` بأسلوب C مع `اخرج` و`استمر`، و`طابق` على الأعداد الصحيحة والمديات والحروف والنصوص |
 | `functions` | `recursion`, `indirect_call`, `closures`, `higher_order` | الدوال بوصفها قيمًا، والدوال المغلقة التي تلتقط متغيرات وتُرجَع، والتحويل والترشيح والطي |
 | `numbers` | `floating_point` | العمليات الحسابية على `ع64` |
-| `math` | `float_math` | الجذور التربيعية، والوتر (`وتر64`)، والمتوسط والانحراف المعياري، والمقارنة بهامش تسامح |
+| `math` | `float_math` | الجذور التربيعية، والوتر (`وتر64`)، والمقارنة بهامش تسامح |
 | `data` | `records`, `enums`, `shapes`, `tuples`, `type_aliases` | السجلات، والتعدادات، وأنواع البيانات الجبرية (ADTs) التي تحمل سجلات، والصفوف، و`نوع` و`مرادف` |
 | `generics` | `identity`, `maybe`, `stack` | أنواع البيانات الجبرية العامة، والسجلات والدوال العامة، وعدة تجسيدات |
 | `comptime` | `compile_time_values`, `specialization`, `decorators`, `reflection`, `compile_error` | تعابير وكتل `ترجمة`، ومعاملات `ترجمة`، والمزخرفات (decorators)، والانعكاس على الأنواع |
