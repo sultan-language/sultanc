@@ -1,0 +1,67 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/optimization/field_of_wider_store.sn
+// A struct passed in one register gives one of its fields to another struct, whose
+// other field is written on its own: the two are joined from the field's bytes only,
+// not from all the register holds (compiler/sultanc_codegen_ssa/src/selection/slot_scalar_replacement.sn).
+@@derive(Copy, Clone)
+struct owner { id: u32 }
+
+@@derive(Copy, Clone)
+struct key { owner: owner, value: u32 }
+
+@@derive(Copy, Clone)
+struct small { low: u16, high: u16 }
+
+@@derive(Copy, Clone)
+struct parts { first: small, second: small }
+
+struct table { first: int, sources: vector uint }
+
+struct facts { pad: int, inner: table }
+
+def make(owner: owner, value: uint): key {
+    return { owner: owner, value: value as u32 };
+}
+
+@@inline(never)
+def source(f: &facts, k: key): key {
+    let s: mutable uint = 0;
+    if ((k.value as uint) < (length((*f).inner.sources) as uint)) {
+        s := (*f).inner.sources[k.value];
+    };
+    return make(k.owner, s);
+}
+
+// The upper field moved down, the lower one written.
+@@inline(never)
+def turned(p: parts, low: u16): parts {
+    let second: small = { low: low, high: p.first.high };
+    return { first: p.second, second: second };
+}
+
+// The same through a reference: the parts are stored one by one.
+@@inline(never)
+def stored(out: &mutable key, k: key, value: u32): unit {
+    let next: key = { owner: k.owner, value: value };
+    *out := next;
+}
+
+def main(): int {
+    let f: facts = { pad: 0, inner: { first: 1, sources: [10, 20, 33, 40] } };
+    let r: key = source(&f, { owner: { id: 5 }, value: 2 });
+    if (r.owner.id != 5) { return 1; };
+    if (r.value != 33) { return 2; };
+    let t: parts = turned({ first: { low: 0x1111, high: 0x2222 }, second: { low: 0x3333, high: 0x4444 } }, 0x0808);
+    if (t.first.low != 0x3333) { return 3; };
+    if (t.first.high != 0x4444) { return 4; };
+    if (t.second.low != 0x0808) { return 5; };
+    if (t.second.high != 0x2222) { return 6; };
+    let o: mutable key = { owner: { id: 1 }, value: 1 };
+    stored(&mutable o, { owner: { id: 6 }, value: 7 }, 8);
+    if (o.owner.id != 6) { return 7; };
+    if (o.value != 8) { return 8; };
+    return 42;
+}
