@@ -1,0 +1,21 @@
+// The English half of tests/runner/fixtures/c_program: the object a C program
+// is linked with (tests/runner/suites/objects.sn).
+import std.env.argument_count;
+import "part_en.c";
+
+let squares: mutable vector i32 = [1, 4, 9];
+
+@@export_name("add_square_en")
+@@c_abi
+def add_square(value: i32): i32 {
+    unsafe {
+        append(squares, value * value);
+        let total: mutable i32 = 0;
+        for square in &squares { total := total + *square; }
+        return total;
+    }
+}
+
+@@export_name("arguments_en")
+@@c_abi
+def arguments(): i32 { return argument_count() as i32; }

@@ -494,6 +494,30 @@ binds the extern a call uses to the definition (`اربط_خارجيات_سي_ل
 the program may also declare SYMBOL as a function or data. So a comparator one `.c` import defines and another
 passes to `qsort` is called by the C library at the function's one address.
 
+### SultanC functions called from C
+
+An object (`-c`) or a shared library has the functions C calls under their C names: those with `@@export_name`, and the
+functions of a `.c` file with external linkage. C code of any compiler declares one and is linked with the output as with
+any other:
+
+```sh
+sultanc -c shapes.sn -o shapes.o
+cc main.c shapes.o -o program
+```
+
+Everything else in the output is local to it: the program's other functions, its data and what it uses of std. So several
+objects of SultanC can be in one program. In a shared library the C names are the exports. An executable keeps no C name
+but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال`).
+
+Such an output has no entry. The loader, or the C library's start for an object, runs its module initializer, which
+(`ابن_بدء_المكتبة_مسير`):
+
+1. fills the objects of the `.c` files whose values are addresses;
+2. keeps `argc`, `argv` and `envp`, which the loaders of Linux, FreeBSD, Android and Apple systems give every initializer,
+   for std's arguments and environment;
+3. turns on the lock of std's allocator, for C code can call the output from any thread;
+4. builds the module-level values that need code, and runs the constructors of the `.c` files.
+
 ### Records by value
 
 A call of C code compiled elsewhere, or by it, passes a record by the target's C ABI. A record written with C's own
@@ -656,16 +680,13 @@ Different from a C compiler:
 
 - Each import that includes a header has its own type for a `struct` the header completes. C code passes such a pointer
   from one file to another; SultanC code that has two of them converts one (`p as *mutable s`, in `unsafe`).
-- An object file (`-c`) or a shared library has no entry: the addresses in a `.c` file's objects are filled when one of
-  its functions is first called, and std's allocator takes no lock, so the first call and what allocates belong to one
-  thread.
 
 Of the targets:
 
 - On WebAssembly: a variadic function defined in an object another compiler made, a vector or a `_BitInt` of more than 128
   bits by value in a call of such an object, and the attribute `export_name`.
-- An object SultanC writes does not have a compiled C function under its C name, on any target: C code another compiler
-  made gets its address from SultanC, as a callback.
+- An object SultanC writes does not have the global variables of a `.c` file under their C names: C code another compiler
+  made reaches one through a function.
 - In a section the loader reads: the address of an object, of a function with variadic arguments, and of a function of
   another file or library that has parameters; on WebAssembly every address. Thread-local objects in a section.
 - On Apple systems an image has the segments `__TEXT` and `__DATA` only: a section of another segment is in `__DATA`
@@ -712,6 +733,7 @@ calls; `c_import_section_bounds`: the bounds of an empty list. `c_import_program
 package an error names. `c_export_name`: a SultanC function C calls by its name. `c_import_named_structure`: a
 structure one header names and another defines. `c_import_packed`: packed and over-aligned records and
 `aligned(1)` types. `c_import_overloads`: `overloadable` functions and constant `_Generic`.
+`tests/runner/fixtures/c_program`: a C program the system's compiler links with objects of SultanC.
 `tests/{en,ar}/compiler/c_import_settings`: the macros and include folder of a `jisr.h`, and that they stay in its folder.
 `tests/{en,ar}/compiler/c_import_objects_between_imports`: an array, a record, a 128-bit integer, a scalar and a
 thread-local object one `.c` import defines and another reads, writes and addresses. `tests/{en,ar}/compiler/c_import*`: headers and system headers, layout, macros, calls and variadics, compiled bodies, header inline functions,
