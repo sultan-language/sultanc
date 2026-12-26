@@ -509,7 +509,10 @@ Everything else in the output is local to it: the program's other functions, its
 objects of SultanC can be in one program. In a shared library the C names are the exports. An executable keeps no C name
 but `main`, since nothing is linked to it (`برنامج_مسير.أسماء_ربط_الدوال`).
 
-Such an output has no entry. The loader, or the C library's start for an object, runs its module initializer, which
+A program's object defines `main` too, as C code does: the system's C compiler links it with its own start file
+(`عرف_رئيسية_سي_مسير`). It and every other object end the process and start threads through the C library.
+
+A library has no entry. The loader, or the C library's start for an object, runs its module initializer, which
 (`ابن_بدء_المكتبة_مسير`):
 
 1. fills the objects of the `.c` files whose values are addresses;

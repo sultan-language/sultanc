@@ -1,0 +1,15 @@
+// A program compiled to an object, which the system's C compiler links
+// (tests/runner/suites/objects.sn). Run with one argument.
+import std.env.argument_count;
+import std.io.stdio;
+import "part_en.c";
+
+let squares: mutable vector i32 = [1, 4, 9];
+
+def main(): int {
+    if (argument_count() != 2) { return 1; };
+    if (started_en() != 5) { return 2; };
+    unsafe { append(squares, 16); if (length(squares) != 4) { return 3; }; }
+    print("ran");
+    return 42;
+}

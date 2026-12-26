@@ -125,6 +125,10 @@ compiler reports `SULTANC-LINK-OUTPUT-UNSUPPORTED` when they cannot.
 `--target` and `--backend`, in the syntax of the target's assembler (AT&T for x86-64). `-o -` writes it to
 standard output.
 
+An object of a program defines C's `main`, not the process start, on Linux, FreeBSD, Android, Windows and macOS: link it
+with the system's C compiler (`cc main.o -o main`), which adds the start file. Functions C calls by name are in
+[Jisr](../internals/jisr.md#sultanc-functions-called-from-c).
+
 To link a C library, pass `-l name` for `libname` and `-L dir` to add a directory to the search before the
 standard locations. Object files and archives named after the source (`sultanc main.sn block.o -o main`) are
 linked with the program, which is how a routine written in a separate assembly file reaches it
