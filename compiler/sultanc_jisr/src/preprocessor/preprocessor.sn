@@ -1754,7 +1754,8 @@
 }
 
 // #pragma: once, pack, push_macro / pop_macro, STDC FP_CONTRACT, clang fp
-// contract, those of sections (section_pragmas.sn), and in a settings file
+// contract, GCC visibility and those of sections (section_pragmas.sn), and in
+// a settings file
 // jisr include; others are ignored.
 عرف نفذ_براغما_جسر(ع: &متغير معالج_جسر, الرموز: &متجه رمز_جسر, البداية: طبيعي, النهاية: طبيعي, الموقع: &رمز_جسر): فراغ {
     إذا (البداية >= النهاية) { أرجع; };
@@ -1816,6 +1817,7 @@
         إذا (!نص_فارغ(&الاسم)) { ألحق((*ع).مكتبات, الاسم); };
         أرجع;
     };
+    إذا (نفذ_براغما_ظهور_جسر(ع, الرموز, البداية, الموقع)) { أرجع; };
     إذا (نفذ_براغما_قسم_جسر(ع, الرموز, البداية, النهاية, الموقع)) { أرجع; };
     إذا ((*ع).في_الإعداد && الأول.المعرف == ك.ك_jisr) {
         نفذ_إعداد_جسر(ع, الرموز, البداية, النهاية);

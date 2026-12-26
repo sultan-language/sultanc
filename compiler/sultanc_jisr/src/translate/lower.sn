@@ -1298,9 +1298,16 @@
 // `~` before the link name of a symbol declared weak and not defined in this
 // file: a reference to it may stay undefined, with the address 0
 // (sultanc_middle/src/msir/weak_symbol.sn).
+// After it, on ELF, the mark of the visibility the file gives the symbol: the
+// linker keeps the most constraining one of all files (gABI, "Symbol
+// Visibility"), as with GCC's `.hidden` of a symbol it only refers to
+// (gcc-14.2.0, gcc/varasm.cc:6620, default_assemble_visibility).
 عرف علامة_ضعف_جسر(م: &محلل_جسر, الكيان: طبيعي): نص {
-    إذا (سمة_ربط_كيان_جسر(م, الكيان, 2) != 0) { أرجع «~»; };
-    أرجع «»;
+    ليكن الناتج: متغير متجه ط8 = [];
+    إذا (سمة_ربط_كيان_جسر(م, الكيان, 2) != 0) { ألحق(الناتج, 0x7E); };
+    ليكن الظهور: ط8 = ظهور_كيان_جسر(م, الكيان);
+    إذا (الظهور != 0 && صيغة_إلف_جسر(م)) { ألحق(الناتج, 0x10 + الظهور); };
+    أرجع من_بايتات(&الناتج);
 }
 
 // The name of the getter of the object with external linkage and C name
@@ -4976,6 +4983,7 @@
 // of its address extern, which MSIR binds to this entry).
 عرف اكتب_مدخل_سي_جسر(ل: &متغير خافض_جسر, م: &متغير محلل_جسر, ش: &شجرة_جسر, الكيان: طبيعي, الاسم: نص, علني: منطقي): فراغ {
     ليكن النوع_د: طبيعي = (*م).الكيانات[الكيان].النوع;
+    إذا (علني) { ألحق_بايتات_نص(&متغير (*ل).الوحدة, سطر_ظهور_مدخل_جسر(م, &الاسم, الكيان)); };
     إذا (عارية_ل_جسر(م, الكيان)) {
         إذا (نموذج_بصيغة_سي_جسر(ل, م, النوع_د)) { اكتب_مدخل_عارية_جسر(ل, م, ش, الكيان, الاسم, علني); };
         أرجع;

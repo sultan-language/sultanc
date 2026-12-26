@@ -8,6 +8,7 @@
 استورد sultanc_abi.queries.target_abi_resolution;
 استورد sultanc_target.layout.layout_model;
 
+استورد sultanc_codegen_ssa.object.object_reference_model;
 استورد sultanc_middle.msir.constants;
 استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.function;
@@ -707,6 +708,9 @@
                 );
                 // LLVMExternalWeakLinkage.
                 إذا (رمز_مرجع_ضعيف(&الاسم_المعلم)) { LLVMSetLinkage(العام, 12); };
+                إذا (ظهور_رمز_ربط(&الاسم_المعلم) != 0) {
+                    LLVMSetVisibility(العام, ظهور_إل_إل_في_إم(ظهور_رمز_ربط(&الاسم_المعلم)));
+                };
             } وإلا إذا (المسماة == الفارغ && !رمز_مرجع_ضعيف(&الاسم_المعلم)) { LLVMSetLinkage(العام, 0); };
             // Do not let LLVM silently turn an imported linker name into
             // name.1 when it collides with a previously emitted symbol.

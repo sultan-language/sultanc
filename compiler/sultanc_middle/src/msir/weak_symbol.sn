@@ -7,8 +7,9 @@
 // weakly: when no input of the link defines it, the reference stays
 // undefined and its address is 0 (ELF gABI, "Symbol Binding": "undefined
 // weak symbols have a zero value"). C code tests such an address before it
-// uses the function. The mark is part of the name until an object is
-// written: the object writers write the name without it, and the symbol
+// uses the function. A definition other files name may also say how far its
+// name reaches (ظهور_رمز_ربط). The marks are part of the name until an object is
+// written: the object writers write the name without them, and the symbol
 // with its format's weak binding (STB_WEAK; N_WEAK_REF, which on Darwin
 // still needs a library that names the symbol, as ld64 requires; a weak
 // external of COFF; WASM_SYMBOL_BINDING_WEAK; LLVM's extern_weak linkage).
@@ -18,14 +19,31 @@
     أرجع (الطول(*الاسم) مثل طبيعي) > 1 && (*الاسم)[0] == 0x7E;
 }
 
-// Where the symbol starts in the link name الاسم: after the mark.
+// Where the symbol starts in the link name الاسم: after the marks.
 عام عرف بداية_رمز_الربط(الاسم: &متجه ط8): طبيعي {
+    ليكن ف: طبيعي = موضع_علامة_الظهور(الاسم);
+    إذا (ظهور_رمز_ربط(الاسم) != 0) { أرجع ف + 1; };
+    أرجع ف;
+}
+
+عرف موضع_علامة_الظهور(الاسم: &متجه ط8): طبيعي {
     إذا (رمز_مرجع_ضعيف(الاسم)) { أرجع 1; };
     أرجع 0;
 }
 
+// The visibility of a definition with the link name الاسم, in ELF's numbers
+// (gABI, "Symbol Visibility"): 0 default, 1 internal, 2 hidden, 3 protected.
+// Another than 0 is the byte 0x10 and it before the symbol, after `~`.
+عام عرف ظهور_رمز_ربط(الاسم: &متجه ط8): ط8 {
+    ليكن ف: طبيعي = موضع_علامة_الظهور(الاسم);
+    إذا ((الطول(*الاسم) مثل طبيعي) <= ف + 1 || (*الاسم)[ف] < 0x11 || (*الاسم)[ف] > 0x13) { أرجع 0; };
+    أرجع (*الاسم)[ف] - 0x10;
+}
+
+عام عرف علامة_ظهور_رمز_ربط(الظهور: ط8): ط8 { أرجع 0x10 + الظهور; }
+
 // Whether the name is the symbol itself, which a format that puts a prefix
-// before C names must not change: the byte 1 stands before it, after the mark
+// before C names must not change: the byte 1 stands before it, after the marks
 // (LLVM's Mangler.cpp getNameWithPrefixImpl; clang/lib/AST/Mangle.cpp:169
 // writes it for an asm label).
 عام عرف رمز_ربط_حرفي(الاسم: &متجه ط8): منطقي {

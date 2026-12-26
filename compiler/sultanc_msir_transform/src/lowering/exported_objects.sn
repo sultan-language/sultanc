@@ -1,16 +1,17 @@
+استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.instruction_builder;
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.module;
 استورد sultanc_middle.msir.weak_symbol;
-استورد sultanc_codegen_ssa.object.object_reference_model;
 
 // The code of an ELF shared library reaches each object it exports
 // (برنامج_مسير.أسماء_ربط_العوام) by the object's name, as an external one: a
 // program that names it holds a copy, which the library must use too
 // (clang/lib/CodeGen/CodeGenModule.cpp:1505, shouldAssumeDSOLocal: a
 // definition that another image may replace is not dso_local). A thread-local
-// object has no copy.
+// object has no copy, and one with another visibility than the default is
+// bound in the library.
 عام عرف اقرأ_العوام_المصدرة_باسمها(البرنامج: &متغير برنامج_مسير): فراغ {
     ليكن المقابلات: متغير متجه طبيعي = [];
     ليكن العدد: طبيعي = الطول((*البرنامج).العوام) مثل طبيعي;
@@ -18,7 +19,7 @@
     طالما (ف < العدد) {
         ليكن المقابل: متغير طبيعي = ف;
         إذا (ف < (الطول((*البرنامج).أسماء_ربط_العوام) مثل طبيعي) && (الطول((*البرنامج).أسماء_ربط_العوام[ف]) مثل طبيعي) > 0
-            && !(*البرنامج).العوام[ف].محلي_الخيط) {
+            && !(*البرنامج).العوام[ف].محلي_الخيط && ظهور_رمز_ربط(&(*البرنامج).أسماء_ربط_العوام[ف]) == 0) {
             ليكن الاسم: متجه ط8 = رمز_بلا_ضعف(&(*البرنامج).أسماء_ربط_العوام[ف]);
             ليكن النوع: معرف_نوع = (*البرنامج).العوام[ف].النوع;
             ليكن قابل_للكتابة: منطقي = (*البرنامج).العوام[ف].قابل_للكتابة;

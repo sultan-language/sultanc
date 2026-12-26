@@ -1,4 +1,4 @@
-// The pragmas that name a section: a marker token for the parser
+// The pragmas that name a section or a visibility: a marker token for the parser
 // (parser/sections.sn, طبق_براغما_قسم_جسر). Clang 20.1.2 reads `#pragma clang
 // section` everywhere and Microsoft C's own with its extensions, which a
 // Windows target with Microsoft's environment has (clang/lib/Parse/
@@ -10,6 +10,7 @@
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.parser.literals;
 استورد sultanc_jisr.parser.sections;
+استورد sultanc_jisr.parser.parser;
 استورد sultanc_jisr.preprocessor.preprocessor;
 
 بنية قارئ_براغما_جسر { الرموز: متجه رمز_جسر, الموضع: طبيعي }
@@ -54,6 +55,20 @@
     العلامة.المخفية := العملية;
     العلامة.الطول := الآخر;
     ألحق((*ع).الناتج, العلامة);
+}
+
+// `GCC visibility push(KIND)` and `GCC visibility pop` (gcc-14.2.0,
+// gcc/c-family/c-pragma.cc:724, handle_pragma_visibility): a marker token.
+عام عرف نفذ_براغما_ظهور_جسر(ع: &متغير معالج_جسر, الرموز: &متجه رمز_جسر, البداية: طبيعي, الموقع: &رمز_جسر): منطقي {
+    ليكن ق: متغير قارئ_براغما_جسر = { الرموز: (*الرموز).استنسخ(), الموضع: البداية };
+    إذا (!خذ_رمز_براغما_جسر(ع, &متغير ق, «GCC») || !خذ_رمز_براغما_جسر(ع, &متغير ق, «visibility»)) { أرجع خطأ; };
+    إذا (خذ_رمز_براغما_جسر(ع, &متغير ق, «pop»)) { ألحق_علامة_قسم_جسر(ع, 5, 0, 0, الموقع); أرجع صواب; };
+    إذا (!خذ_رمز_براغما_جسر(ع, &متغير ق, «push») || !خذ_رمز_براغما_جسر(ع, &متغير ق, «(»)) { أرجع صواب; };
+    ليكن الظهور: طبيعي = رقم_ظهور_جسر(&نص_رمز_براغما_جسر(ع, &ق));
+    // Another word pushes the visibility in force again (push_visibility).
+    إذا (الظهور == 0) { ألحق_علامة_قسم_جسر(ع, 4, 0xFF, 0, الموقع); }
+    وإلا { ألحق_علامة_قسم_جسر(ع, 4, الظهور - 1, 0, الموقع); };
+    أرجع صواب;
 }
 
 // Whether the pragma whose name is at token البداية is one of them, which is
