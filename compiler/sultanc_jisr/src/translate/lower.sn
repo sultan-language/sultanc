@@ -1207,7 +1207,7 @@
     ليكن الاسم_ج: نص = اسم_م_جسر(م, الكيان_ر.الاسم);
     // The type of the external data: the one of the object's public
     // declaration (emit.sn, اكتب_كائنا_جسر), so one symbol has one type;
-    // `unit`, of no size, for an object without one: only its address is
+    // `unit` for an object without one: only its address is
     // taken, and two arrays of unknown length can have one address (Clang
     // gives them an array of 0 elements, clang/lib/CodeGen/CodeGenTypes.cpp:624).
     ليكن التمثيل: متغير نص = تهجئة_ل_جسر(ل, م, الكيان_ر.النوع, 4);

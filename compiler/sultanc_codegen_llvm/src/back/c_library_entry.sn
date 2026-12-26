@@ -19,7 +19,7 @@
     }
 }
 
-// A bound of the constructor table, of the type an external object of no size
+// A bound of the constructor table, of the type an external `unit` object
 // has (lowering/module.sn), or the program's own declaration of that type;
 // null when the program declares the symbol as something else. The two bounds
 // are one address in a program without constructors, and LLVM takes two
