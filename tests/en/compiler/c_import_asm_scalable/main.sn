@@ -1,0 +1,25 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_scalable/main.sn
+// The SVE and SME instructions of `asm` statements in an imported C file.
+// Every C function returns 0, or the number of the instruction that failed.
+import "scalable.c";
+
+def main(): int {
+    if (sve() != 0) { return 1; };
+    if (sve2() != 0) { return 2; };
+    if (sve2p1() != 0) { return 3; };
+    if (sme2p1() != 0) { return 4; };
+    if (sme() != 0) { return 5; };
+    if (sme_f64() != 0) { return 6; };
+    if (sme_f64f64() != 0) { return 7; };
+    if (sme_i16i64() != 0) { return 8; };
+    if (sme_i64() != 0) { return 9; };
+    if (sme2() != 0) { return 10; };
+    if (sme2_sme_f64f64() != 0) { return 11; };
+    if (sme2_sme_i16i64() != 0) { return 12; };
+    if (index_registers() != 0) { return 13; };
+    if (low_vector_registers() != 0) { return 14; };
+    return 42;
+}

@@ -13,6 +13,7 @@
 استورد sultanc_codegen_native.inline_assembly_macros;
 استورد sultanc_codegen_native.inline_assembly_registers;
 استورد sultanc_codegen_native.arm64.instruction_matcher;
+استورد sultanc_codegen_native.arm64.scalable_matcher;
 
 بنية مجمع_ذراع {
     البايتات: متجه ط8,
@@ -376,7 +377,11 @@
         };
     };
     طابق رمز_تعليمة_ذراع(النص, &(*م).الميزات) مع
-    | اختياري.لا_شيء -> { أرجع خطأ; }
+    | اختياري.لا_شيء -> {
+        طابق رمز_تعليمة_متدرجة(النص, &(*م).الميزات) مع
+        | اختياري.لا_شيء -> { أرجع خطأ; }
+        | اختياري.موجود(الكلمة) -> { أرجع أصدر_ذراع(م, الكلمة); };
+    }
     | اختياري.موجود(التعليمة) -> {
         إذا ((الطول(التعليمة.الوسم) مثل طبيعي) == 0) { أرجع أصدر_ذراع(م, التعليمة.الكلمة); };
         // A function an `s` operand stands for.

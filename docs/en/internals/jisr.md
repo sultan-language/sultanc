@@ -279,10 +279,12 @@ each constraint. `lower.sn` writes the statement as a call of an external functi
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
 (`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64), byte for byte as the GNU assembler does. The
 instructions are its own tables (`instruction_templates.sn`, and `vector_templates.sn` for AVX, AVX-512 and the others
-with a VEX or EVEX prefix); its data and alignment directives and the numbers in them are in
+with a VEX or EVEX prefix; on AArch64 `scalable_templates.sn` and `scalable_matcher.sn` for SVE and SME); its data and alignment directives and the numbers in them are in
 `inline_assembly_text.sn` and `inline_assembly_float.sn`, its macros, repetitions, conditions and symbols with a value
 (`.macro`, `.irp`, `.rept`, `.if`, `.set`) in `inline_assembly_macros.sn`. On AArch64, `ldr x0, =value` takes its value
-from a literal pool, at `.ltorg` or after the code of the function. The LLVM backend writes an inline asm call. A
+from a literal pool, at `.ltorg` or after the code of the function, and `.arch`, `.cpu` and `.arch_extension` say which
+instructions the text may have: SVE and SME ones need `.arch armv8-a+sve` or its like, and work on the registers the text
+itself names. The LLVM backend writes an inline asm call. A
 program with an `asm` statement is not interpreted: `sultanc run` builds it and runs it. A statement without text, a
 compiler barrier, works on every target. An instruction the assembler does not know is `SULTANC-C-UNSUPPORTED` at the
 statement's line.
@@ -561,8 +563,8 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, a constant that is the
   address of an object (`"i"(&x)`), in `asm` outside functions sections of their own and symbols of a library (data its
   code reads is read), `.symver`, and a statement with text on a target
-  other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on AArch64
-  the SVE and SME instructions; on both `.pushsection`.
+  other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions and a jump or call to a number; on both
+  `.pushsection`.
 
 Different from a C compiler:
 

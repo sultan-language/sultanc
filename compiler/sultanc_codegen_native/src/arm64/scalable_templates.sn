@@ -1,0 +1,2009 @@
+// The templates of the SVE and SME instructions an `asm` statement may hold:
+// those rows of the GNU assembler's table (binutils 2.42,
+// opcodes/aarch64-tbl.h, aarch64_opcode_table) that name an SVE or SME
+// operand or feature. The others are in instruction_templates.sn, whose
+// columns, qualifiers and flags they share; two things are of their own:
+//   z m  a predicate that zeroes or merges
+//   the last column is the operand that must be the first again, 0: none
+// The rows of a name are together, in the order they are tried: the table's
+// first, then the others from the last back (gas/config/tc-aarch64.c:9790).
+استورد المكتبة.شرائح_نصية.سمات;
+استورد المكتبة.أعداد.أسكي;
+استورد sultanc_codegen_native.inline_assembly_text;
+استورد sultanc_codegen_native.arm64.instruction_templates;
+
+عام عرف قوالب_متدرجة_جدول(): نص {
+    أرجع «smstart d503477f ffffffff sme_start - SVE2+SME - - 50000000 0
+smstart d503417f fffff1ff sme_start - SVE2+SME SME_SM_ZA - 50000000 0
+smstop d503467f ffffffff sme_stop - SVE2+SME - - 50000000 0
+smstop d503407f fffff1ff sme_stop - SVE2+SME SME_SM_ZA - 50000000 0
+fmov 05104000 ff30ffe0 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_16,FPIMM0 hm-,sm-,dm- 10200001 0
+fmov 2538c000 ff3fffe0 sve_size_hsd - SVE SVE_Zd,FPIMM0 h-,s-,d- 10200001 0
+fmov 0510c000 ff30e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_16,SVE_FPIMM8 hm-,sm-,dm- 10000001 0
+fmov 2539c000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_FPIMM8 h-,s-,d- 10000001 0
+mov c0040400 ff3f1c78 sme_size_22 - SVE2+SME+SME2 SME_ZA_HV_idx_destxN,SME_Znx4 bb,hh,ss,dd,qq 14000000 0
+mov c0040000 ff3f1c38 sme_size_22 - SVE2+SME+SME2 SME_ZA_HV_idx_destxN,SME_Znx2 bb,hh,ss,dd,qq 12000000 0
+mov c0040c00 ffff9c78 sme2_mov - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 bb,hh,ss,dd 14000000 0
+mov c0040800 ffff9c38 sme2_mov - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 bb,hh,ss,dd 12000000 0
+mov c0060400 ff3f1f03 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_ZA_HV_idx_srcxN bb,hh,ss,dd,qq 14000000 0
+mov c0060000 ff3f1f01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_ZA_HV_idx_srcxN bb,hh,ss,dd,qq 12000000 0
+mov c0060c00 ffff9f03 sme2_mov - SVE2+SME+SME2 SME_Zdnx4,SME_ZA_array_off3_5 bb,hh,ss,dd 14000000 0
+mov c0060800 ffff9f01 sme2_mov - SVE2+SME+SME2 SME_Zdnx2,SME_ZA_array_off3_5 bb,hh,ss,dd 12000000 0
+mov c0000000 ff3e0010 sme_mov - SVE2+SME SME_ZA_HV_idx_dest,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd,qmq 10000000 0
+mov c0020000 ff3e0200 sme_mov - SVE2+SME SVE_Zd,SVE_Pg3,SME_ZA_HV_idx_src bmb,hmh,sms,dmd,qmq 10000000 0
+mov 05100000 ff308000 sve_cpy - SVE SVE_Zd,SVE_Pg4_16,SVE_ASIMM bz-,bm-,hz-,hm-,sz-,sm-,dz-,dm- 10000001 0
+mov 25004210 fff0c210 sve_misc MOVM_P_P_P SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bmb 10400001 0
+mov 25004000 fff0c210 sve_misc MOVZ_P_P_P SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10400001 0
+mov 0528a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,Rn_SP bmW,hmW,smW,dmX 10000001 0
+mov 0520c000 ff20c000 sve_size_bhsd MOV_Z_P_Z SVE SVE_Zd,SVE_Pg4_10,SVE_Zn bmb,hmh,sms,dmd 10400001 0
+mov 05208000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Vn bmb,hmh,sms,dmd 10000001 0
+mov 2538c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_ASIMM b-,h-,s-,d- 10000001 0
+mov 05c00000 fffc0000 sve_limm - SVE SVE_Zd,SVE_LIMM_MOV b-,h-,s-,d- 10000001 0
+mov 05202000 ff20fc00 sve_index MOV_Z_Zi SVE SVE_Zd,SVE_Zn_INDEX bb,hh,ss,dd,qq 10400001 0
+mov 25804000 fff0c210 sve_misc MOV_PN_PN SVE SVE_PNd,SVE_PNn bb 10400001 0
+mov 25804000 fff0c210 sve_misc MOV_P_P SVE SVE_Pd,SVE_Pn bb 10400001 0
+mov 05203800 ff3ffc00 sve_size_bhsd - SVE SVE_Zd,Rn_SP bW,hW,sW,dX 10000001 0
+mov 05202000 ff20fc00 sve_index MOV_Z_V SVE SVE_Zd,SVE_VZn bb,hh,ss,dd,qq 10400001 0
+mov 04603000 ffe0fc00 sve_misc MOV_Z_Z SVE SVE_Zd,SVE_Zn dd 10400001 0
+movs 25c04000 fff0c210 sve_misc MOVS_P_P SVE SVE_Pd,SVE_Pn bb 10400001 0
+movs 25404000 fff0c210 sve_misc MOVZS_P_P_P SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10400001 0
+not 041ea000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+not 25004200 fff0c210 sve_misc NOT_P_P_P_Z SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10400001 0
+nots 25404200 fff0c210 sve_misc NOTS_P_P_P_Z SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10400001 0
+abs 0416a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+add c120ab00 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+add c120a300 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+add c1a11810 ffa39c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sss,ddd 14000000 0
+add c1a01810 ffa19c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sss,ddd 12000000 0
+add c1301810 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 14000000 0
+add c1201810 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 12000000 0
+add c1a11c10 ffbf9c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 ss,dd 14000000 0
+add c1a01c10 ffbf9c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 ss,dd 12000000 0
+add 04000000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+add 2520c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+add 04200000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+addpl 04605000 ffe0f800 sve_misc - SVE Rd_SP,SVE_Rn_SP,SVE_SIMM6 XX- 10000000 0
+addvl 04205000 ffe0f800 sve_misc - SVE Rd_SP,SVE_Rn_SP,SVE_SIMM6 XX- 10000000 0
+adr 04a0a000 ffa0f000 sve_size_sd - SVE SVE_Zd,SVE_ADDR_ZZ_LSL ss,dd 10000000 0
+adr 0460a000 ffe0f000 sve_misc - SVE SVE_Zd,SVE_ADDR_ZZ_UXTW dd 10000000 0
+adr 0420a000 ffe0f000 sve_misc - SVE SVE_Zd,SVE_ADDR_ZZ_SXTW dd 10000000 0
+and 25004000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+and 041a0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+and 05800000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_LIMM bb-,hh-,ss-,dd- 10000002 1
+and 04203000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 10000000 0
+ands 25404000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+andv 041a2000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+asr 04008000 ff3fe000 sve_shift_pred - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHRIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+asr 04188000 ff3fe000 sve_size_bhs - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbd,hmhd,smsd 10000000 2
+asr 04108000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+asr 04209000 ff20fc00 sve_shift_unpred - SVE SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+asr 04208000 ff20fc00 sve_size_bhs - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbd,hhd,ssd 10000000 0
+asrd 04048000 ff3fe000 sve_shift_pred - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHRIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+asrr 04148000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+bic 05800000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_INV_LIMM bb-,hh-,ss-,dd- 10200001 1
+bic 25004010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+bic 041b0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+bic 04e03000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 10000000 0
+bics 25404010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+brka 25104000 ffffc200 sve_pred_zm - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb,bmb 10000000 0
+brkas 25504000 ffffc210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10000000 0
+brkb 25904000 ffffc200 sve_pred_zm - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb,bmb 10000000 0
+brkbs 25d04000 ffffc210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn bzb 10000000 0
+brkn 25184000 ffffc210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pd bzbb 10000000 3
+brkns 25584000 ffffc210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pd bzbb 10000000 3
+brkpa 2500c000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+brkpas 2540c000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+brkpb 2500c010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+brkpbs 2540c010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+clasta 05288000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 b-bb,h-hh,s-ss,d-dd 10000000 2
+clasta 0530a000 ff3fe000 sve_size_bhsd - SVE Rd,SVE_Pg3,Rd,SVE_Zm_5 W-Wb,W-Wh,W-Ws,X-Xd 10000000 2
+clasta 052a8000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Vd,SVE_Zm_5 b-bb,h-hh,s-ss,d-dd 10000000 2
+clastb 05298000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 b-bb,h-hh,s-ss,d-dd 10000000 2
+clastb 0531a000 ff3fe000 sve_size_bhsd - SVE Rd,SVE_Pg3,Rd,SVE_Zm_5 W-Wb,W-Wh,W-Ws,X-Xd 10000000 2
+clastb 052b8000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Vd,SVE_Zm_5 b-bb,h-hh,s-ss,d-dd 10000000 2
+cls 0418a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+clz 0419a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+cmpeq 24002000 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmpeq 25008000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpeq 2400a000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000000 0
+cmpge 24004000 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmpge 25000000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpge 24008000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000002 0
+cmpgt 24004010 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmpgt 25000010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpgt 24008010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000002 0
+cmphi 24000010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000002 0
+cmphi 24200010 ff202010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_UIMM7 bzb-,hzh-,szs-,dzd- 10000000 0
+cmphi 2400c010 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmphs 24000000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000002 0
+cmphs 24200000 ff202010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_UIMM7 bzb-,hzh-,szs-,dzd- 10000000 0
+cmphs 2400c000 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmple 24006010 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmple 24008000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn bzbb,hzhh,szss,dzdd 10200001 0
+cmple 25002010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmplo 2400e000 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmplo 24000010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn bzbb,hzhh,szss,dzdd 10200001 0
+cmplo 24202000 ff202010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_UIMM7 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpls 2400e010 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmpls 24000000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn bzbb,hzhh,szss,dzdd 10200001 0
+cmpls 24202010 ff202010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_UIMM7 bzb-,hzh-,szs-,dzd- 10000000 0
+cmplt 24006000 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmplt 24008010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn bzbb,hzhh,szss,dzdd 10200001 0
+cmplt 25002000 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpne 24002010 ff20e010 sve_size_bhs - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbd,hzhd,szsd 10000000 0
+cmpne 25008010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SIMM5 bzb-,hzh-,szs-,dzd- 10000000 0
+cmpne 2400a010 ff20e010 sve_size_bhsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh,szss,dzdd 10000000 0
+cnot 041ba000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+cnt 041aa000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+cntb 0420e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+cntd 04e0e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+cnth 0460e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+cntp 25208000 ff3fc200 sve_size_bhsd - SVE Rd,SVE_Pg4_10,SVE_Pn X-b,X-h,X-s,X-d 10000000 0
+cntp 25208200 ff3ffa00 sme_size_22 - SVE2+SME+SME2 Rd,SME_PNn,SME_VLxN_10 Xb-,Xh-,Xs-,Xd- 10000000 0
+cntw 04a0e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+compact 05a18000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zn s-s,d-d 10000000 0
+cpy 05208000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Vn bmb,hmh,sms,dmd 10000002 0
+cpy 05100000 ff308000 sve_cpy - SVE SVE_Zd,SVE_Pg4_16,SVE_ASIMM bz-,bm-,hz-,hm-,sz-,sm-,dz-,dm- 10000002 0
+cpy 0528a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,Rn_SP bmW,hmW,smW,dmX 10000002 0
+ctermeq 25a02000 ffa0fc1f sve_size_sd - SVE Rn,Rm WW,XX 10000000 0
+ctermne 25a02010 ffa0fc1f sve_size_sd - SVE Rn,Rm WW,XX 10000000 0
+decb 0430e400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+decd 04f0c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+decd 04f0e400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+dech 0470c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+dech 0470e400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+decp 252d8000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+decp 252d8800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+decw 04b0c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+decw 04b0e400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+dup 2538c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_ASIMM b-,h-,s-,d- 10000002 0
+dup 05202000 ff20fc00 sve_index - SVE SVE_Zd,SVE_Zn_INDEX bb,hh,ss,dd,qq 10000002 0
+dup 05203800 ff3ffc00 sve_size_bhsd - SVE SVE_Zd,Rn_SP bW,hW,sW,dX 10000002 0
+dupm 05c00000 fffc0000 sve_limm - SVE SVE_Zd,SVE_LIMM b-,h-,s-,d- 10000002 0
+eor 25004200 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+eor 04190000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+eor 05400000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_LIMM bb-,hh-,ss-,dd- 10000002 1
+eor 04a03000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 10000000 0
+eors 25404200 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+eorv 04192000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+ext 05600000 ffe0e000 sve_misc - SVE2 SVE_Zd,SVE_ZnxN,SVE_UIMM8_53 bb- 12000000 0
+ext 05200000 ffe0e000 sve_misc - SVE SVE_Zd,SVE_Zd,SVE_Zm_5,SVE_UIMM8_53 bbb- 10000000 1
+fabd 65088000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fabs 041ca000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+facge 6500c010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000002 0
+facgt 6500e010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000002 0
+fadd c1a11c00 ffbf9c78 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 ss,dd 14000000 0
+fadd c1a01c00 ffbf9c38 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 ss,dd 12000000 0
+fadd 65188000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_HALF_ONE hmh-,sms-,dmd- 10000000 2
+fadd 65008000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fadd 65000000 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fadda 65182000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Vd,SVE_Zm_5 h-hh,s-ss,d-dd 10000000 2
+faddv 65002000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn h-h,s-s,d-d 10000000 0
+fcadd 64008000 ff3ee000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5,SVE_IMM_ROT1 hmhh-,smss-,dmdd- 10000000 2
+fcmla 64e01000 ffe0f000 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX,SVE_IMM_ROT2 sss- 10000000 0
+fcmla 64a01000 ffe0f000 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX,SVE_IMM_ROT2 hhh- 10000000 0
+fcmla 64000000 ff208000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16,IMM_ROT2 hmhh-,smss-,dmdd- 10000000 0
+fcmeq 65006000 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000000 0
+fcmeq 65122000 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmge 65004000 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000002 0
+fcmge 65102000 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmgt 65004010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000002 0
+fcmgt 65102010 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmle 65004000 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn hzhh,szss,dzdd 10200001 0
+fcmle 65112010 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmlt 65004010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn hzhh,szss,dzdd 10200001 0
+fcmlt 65112000 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmne 65132000 ff3fe010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,FPIMM0 hzh-,szs-,dzd- 10000000 0
+fcmne 65006010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000000 0
+fcmuo 6500c000 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hzhh,szss,dzdd 10000000 0
+fcpy 0510c000 ff30e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_16,SVE_FPIMM8 hm-,sm-,dm- 10000002 0
+fcvt c120e000 fffffc20 sve_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+fcvt 65cba000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+fcvt 65caa000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+fcvt 65c9a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmh 10000000 0
+fcvt 65c8a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmd 10000000 0
+fcvt 6589a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smh 10000000 0
+fcvt 6588a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+fcvtzs c131e000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+fcvtzs c121e000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+fcvtzs 65dea000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+fcvtzs 65dca000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+fcvtzs 65d8a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+fcvtzs 659ca000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+fcvtzs 655ea000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmh 10000000 0
+fcvtzs 655ca000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smh 10000000 0
+fcvtzs 655aa000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh 10000000 0
+fcvtzu c131e020 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+fcvtzu c121e020 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+fcvtzu 65dfa000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+fcvtzu 65dda000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+fcvtzu 65d9a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+fcvtzu 659da000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+fcvtzu 655fa000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmh 10000000 0
+fcvtzu 655da000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smh 10000000 0
+fcvtzu 655ba000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh 10000000 0
+fdiv 650d8000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fdivr 650c8000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fdup 2539c000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_FPIMM8 h-,s-,d- 10000002 0
+fexpa 0420b800 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hh,ss,dd 10000000 0
+fmad 65208000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_5,SVE_Za_16 hmhh,smss,dmdd 10000000 0
+fmax c120b900 ff23ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 hhh,sss,ddd 10000000 1
+fmax c120b100 ff21ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 hhh,sss,ddd 10000000 1
+fmax c120a900 ff30ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm hhh,sss,ddd 10000000 1
+fmax c120a100 ff30ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm hhh,sss,ddd 10000000 1
+fmax 651e8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_ZERO_ONE hmh-,sms-,dmd- 10000000 2
+fmax 65068000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fmaxnm c120b920 ff23ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 hhh,sss,ddd 10000000 1
+fmaxnm c120b120 ff21ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 hhh,sss,ddd 10000000 1
+fmaxnm c120a920 ff30ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm hhh,sss,ddd 10000000 1
+fmaxnm c120a120 ff30ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm hhh,sss,ddd 10000000 1
+fmaxnm 651c8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_ZERO_ONE hmh-,sms-,dmd- 10000000 2
+fmaxnm 65048000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fmaxnmv 65042000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn h-h,s-s,d-d 10000000 0
+fmaxv 65062000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn h-h,s-s,d-d 10000000 0
+fmin c120b901 ff23ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 hhh,sss,ddd 10000000 1
+fmin c120b101 ff21ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 hhh,sss,ddd 10000000 1
+fmin c120a901 ff30ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm hhh,sss,ddd 10000000 1
+fmin c120a101 ff30ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm hhh,sss,ddd 10000000 1
+fmin 651f8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_ZERO_ONE hmh-,sms-,dmd- 10000000 2
+fmin 65078000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fminnm c120b921 ff23ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 hhh,sss,ddd 10000000 1
+fminnm c120b121 ff21ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 hhh,sss,ddd 10000000 1
+fminnm c120a921 ff30ffe3 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm hhh,sss,ddd 10000000 1
+fminnm c120a121 ff30ffe1 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm hhh,sss,ddd 10000000 1
+fminnm 651d8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_ZERO_ONE hmh-,sms-,dmd- 10000000 2
+fminnm 65058000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fminnmv 65052000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn h-h,s-s,d-d 10000000 0
+fminv 65072000 ff3fe000 sve_size_hsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn h-h,s-s,d-d 10000000 0
+fmla c1d08000 fff09878 sme_misc - SME2+SME_F64F64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 ddd 14000000 0
+fmla c1d00000 fff09838 sme_misc - SME2+SME_F64F64 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX1 ddd 12000000 0
+fmla c1a11800 ffa39c78 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sss,ddd 14000000 0
+fmla c1a01800 ffa19c38 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sss,ddd 12000000 0
+fmla c1301800 ffb09c18 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 14000000 0
+fmla c1201800 ffb09c18 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 12000000 0
+fmla c1508000 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sss 14000000 0
+fmla c1500000 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sss 12000000 0
+fmla 64e00000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+fmla 64a00000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+fmla 64200000 ffa0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+fmla 65200000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh,smss,dmdd 10000000 0
+fmls c1d08010 fff09878 sme_misc - SME2+SME_F64F64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 ddd 14000000 0
+fmls c1d00010 fff09838 sme_misc - SME2+SME_F64F64 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX1 ddd 12000000 0
+fmls c1a11808 ffa39c78 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sss,ddd 14000000 0
+fmls c1a01808 ffa19c38 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sss,ddd 12000000 0
+fmls c1301808 ffb09c18 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 14000000 0
+fmls c1201808 ffb09c18 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 12000000 0
+fmls c1508010 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sss 14000000 0
+fmls c1500010 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sss 12000000 0
+fmls 64e00400 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+fmls 64a00400 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+fmls 64200400 ffa0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+fmls 65202000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh,smss,dmdd 10000000 0
+fmsb 6520a000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_5,SVE_Za_16 hmhh,smss,dmdd 10000000 0
+fmul 64e02000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+fmul 64a02000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+fmul 64202000 ffa0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+fmul 651a8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_HALF_TWO hmh-,sms-,dmd- 10000000 2
+fmul 65028000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fmul 65000800 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fmulx 650a8000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fneg 041da000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+fnmad 6520c000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_5,SVE_Za_16 hmhh,smss,dmdd 10000000 0
+fnmla 65204000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh,smss,dmdd 10000000 0
+fnmls 65206000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh,smss,dmdd 10000000 0
+fnmsb 6520e000 ff20e000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_5,SVE_Za_16 hmhh,smss,dmdd 10000000 0
+frecpe 650e3000 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hh,ss,dd 10000000 0
+frecps 65001800 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+frecpx 650ca000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frinta c1bce000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+frinta c1ace000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+frinta 6504a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frinti 6507a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frintm c1bae000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+frintm c1aae000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+frintm 6502a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frintn c1b8e000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+frintn c1a8e000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+frintn 6500a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frintp c1b9e000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+frintp c1a9e000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+frintp 6501a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frintx 6506a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frintz 6503a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+frsqrte 650f3000 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hh,ss,dd 10000000 0
+frsqrts 65001c00 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fscale 65098000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fsqrt 650da000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+fsub c1a11c08 ffbf9c78 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 ss,dd 14000000 0
+fsub c1a01c08 ffbf9c38 sme_fp_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 ss,dd 12000000 0
+fsub 65198000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_HALF_ONE hmh-,sms-,dmd- 10000000 2
+fsub 65018000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fsub 65000400 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fsubr 65038000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh,smss,dmdd 10000000 2
+fsubr 651b8000 ff3fe3c0 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_I1_HALF_ONE hmh-,sms-,dmd- 10000000 2
+ftmad 65108000 ff38fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zd,SVE_Zm_5,SVE_UIMM3 hhh-,sss-,ddd- 10000000 1
+ftsmul 65000c00 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+ftssel 0420b000 ff20fc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+incb 0430e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+incd 04f0c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+incd 04f0e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+inch 0470c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+inch 0470e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+incp 252c8000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+incp 252c8800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+incw 04b0c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+incw 04b0e000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+index 04204c00 ff20fc00 sve_size_bhsd - SVE SVE_Zd,Rn,Rm bWW,hWW,sWW,dXX 10000000 0
+index 04204800 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_SIMM5,Rm b-W,h-W,s-W,d-X 10000000 0
+index 04204400 ff20fc00 sve_size_bhsd - SVE SVE_Zd,Rn,SIMM5 bW-,hW-,sW-,dX- 10000000 0
+index 04204000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_SIMM5,SVE_SIMM5B b--,h--,s--,d-- 10000000 0
+insr 05243800 ff3ffc00 sve_size_bhsd - SVE SVE_Zd,SVE_Rm bW,hW,sW,dX 10000000 0
+insr 05343800 ff3ffc00 sve_size_bhsd - SVE SVE_Zd,SVE_Vm bb,hh,ss,dd 10000000 0
+lasta 0520a000 ff3fe000 sve_size_bhsd - SVE Rd,SVE_Pg3,SVE_Zn W-b,W-h,W-s,X-d 10000000 0
+lasta 05228000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+lastb 0521a000 ff3fe000 sve_size_bhsd - SVE Rd,SVE_Pg3,SVE_Zn W-b,W-h,W-s,X-d 10000000 0
+lastb 05238000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+ld1b 84004000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ld1b a1008000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ld1b a1000000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ld1b a0008000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ld1b a0000000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ld1b a1408000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL bz- 10000000 0
+ld1b a1400000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL bz- 10000000 0
+ld1b a0408000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL bz- 10000000 0
+ld1b a0400000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL bz- 10000000 0
+ld1b e0000000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R bz- 10000000 0
+ld1b e0000000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR bz- 10000000 0
+ld1b c420c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 dzd 11000000 0
+ld1b a460a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1b a440a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ld1b a420a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ld1b a400a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL bz- 11000000 0
+ld1b 8420c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 szs 11000000 0
+ld1b c440c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1b c4004000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1b a4604000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX dz- 11000000 0
+ld1b a4404000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX sz- 11000000 0
+ld1b a4204000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX hz- 11000000 0
+ld1b a4004000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 11000000 0
+ld1d a5e04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 11000000 0
+ld1d a100e000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ld1d a1006000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ld1d a000e000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ld1d a0006000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ld1d a140e000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL dz- 10000000 0
+ld1d a1406000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL dz- 10000000 0
+ld1d a040e000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL dz- 10000000 0
+ld1d a0406000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL dz- 10000000 0
+ld1d e0c00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R dz- 10000000 0
+ld1d e0c00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ld1d c5a0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x8 dzd 11000000 0
+ld1d a5e0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1d c5e0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL3 dzd 11000000 0
+ld1d c5c0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1d c5a04000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW3_22 dzd 11000000 0
+ld1d c5804000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1h 84804000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ld1h a100a000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ld1h a1002000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ld1h a000a000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ld1h a0002000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ld1h a140a000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL hz- 10000000 0
+ld1h a1402000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL hz- 10000000 0
+ld1h a040a000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL hz- 10000000 0
+ld1h a0402000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL hz- 10000000 0
+ld1h e0400000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R hz- 10000000 0
+ld1h e0400000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ld1h c4a0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 dzd 11000000 0
+ld1h a4e0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1h a4c0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ld1h a4a0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ld1h 84a0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 szs 11000000 0
+ld1h c4e0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL1 dzd 11000000 0
+ld1h c4c0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1h c4a04000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 dzd 11000000 0
+ld1h c4804000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1h a4e04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 dz- 11000000 0
+ld1h a4c04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 sz- 11000000 0
+ld1h a4a04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 11000000 0
+ld1h 84a04000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 szs 11000000 0
+ld1rb 84408000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 bz- 11000000 0
+ld1rb 8440e000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 dz- 11000000 0
+ld1rb 8440c000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 sz- 11000000 0
+ld1rb 8440a000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 hz- 11000000 0
+ld1rd 85c0e000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x8 dz- 11000000 0
+ld1rh 84c0a000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x2 hz- 11000000 0
+ld1rh 84c0e000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x2 dz- 11000000 0
+ld1rh 84c0c000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x2 sz- 11000000 0
+ld1rqb a4002000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x16 bz- 11000000 0
+ld1rqb a4000000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 11000000 0
+ld1rqd a5802000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x16 dz- 11000000 0
+ld1rqd a5800000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 11000000 0
+ld1rqh a4802000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x16 hz- 11000000 0
+ld1rqh a4800000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 11000000 0
+ld1rqw a5002000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x16 sz- 11000000 0
+ld1rqw a5000000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 11000000 0
+ld1rsb 85c08000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 dz- 11000000 0
+ld1rsb 85c0c000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 hz- 11000000 0
+ld1rsb 85c0a000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6 sz- 11000000 0
+ld1rsh 85408000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x2 dz- 11000000 0
+ld1rsh 8540a000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x2 sz- 11000000 0
+ld1rsw 84c08000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x4 dz- 11000000 0
+ld1rw 8540c000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x4 sz- 11000000 0
+ld1rw 8540e000 ffc0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_U6x4 dz- 11000000 0
+ld1sb 84000000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ld1sb c4208000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 dzd 11000000 0
+ld1sb a5c0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ld1sb a5a0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ld1sb a580a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1sb 84208000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 szs 11000000 0
+ld1sb c4408000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1sb c4000000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1sb a5c04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX hz- 11000000 0
+ld1sb a5a04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX sz- 11000000 0
+ld1sb a5804000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX dz- 11000000 0
+ld1sh 84800000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ld1sh c4a08000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 dzd 11000000 0
+ld1sh a520a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ld1sh a500a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1sh 84a08000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 szs 11000000 0
+ld1sh c4e08000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL1 dzd 11000000 0
+ld1sh c4c08000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1sh c4a00000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 dzd 11000000 0
+ld1sh c4800000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1sh a5204000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 sz- 11000000 0
+ld1sh a5004000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 dz- 11000000 0
+ld1sh 84a00000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 szs 11000000 0
+ld1sw a4804000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 dz- 11000000 0
+ld1sw c5208000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 dzd 11000000 0
+ld1sw a480a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1sw c5608000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL2 dzd 11000000 0
+ld1sw c5408000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1sw c5200000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 dzd 11000000 0
+ld1sw c5000000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1w 85004000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ld1w a100c000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ld1w a1004000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ld1w a000c000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ld1w a0004000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ld1w a140c000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL sz- 10000000 0
+ld1w a1404000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL sz- 10000000 0
+ld1w a040c000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL sz- 10000000 0
+ld1w a0404000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL sz- 10000000 0
+ld1w e0800000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R sz- 10000000 0
+ld1w e0800000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ld1w c520c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 dzd 11000000 0
+ld1w a560a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ld1w a540a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ld1w 8520c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 szs 11000000 0
+ld1w c560c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL2 dzd 11000000 0
+ld1w c540c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ld1w c5204000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 dzd 11000000 0
+ld1w c5004000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ld1w a5604000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 dz- 11000000 0
+ld1w a5404000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 11000000 0
+ld1w 85204000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 szs 11000000 0
+ld2b a420c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 12000000 0
+ld2b a420e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL bz- 12000000 0
+ld2d a5a0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 12000000 0
+ld2d a5a0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL dz- 12000000 0
+ld2h a4a0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 12000000 0
+ld2h a4a0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL hz- 12000000 0
+ld2w a520c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 12000000 0
+ld2w a520e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL sz- 12000000 0
+ld3b a440c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 13000000 0
+ld3b a440e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL bz- 13000000 0
+ld3d a5c0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 13000000 0
+ld3d a5c0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL dz- 13000000 0
+ld3h a4c0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 13000000 0
+ld3h a4c0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL hz- 13000000 0
+ld3w a540c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 13000000 0
+ld3w a540e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL sz- 13000000 0
+ld4b a460c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 14000000 0
+ld4b a460e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL bz- 14000000 0
+ld4d a5e0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 14000000 0
+ld4d a5e0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL dz- 14000000 0
+ld4h a4e0c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 14000000 0
+ld4h a4e0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL hz- 14000000 0
+ld4w a560c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 14000000 0
+ld4w a560e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL sz- 14000000 0
+ldff1b 84006000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ldff1b c420e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 dzd 11000000 0
+ldff1b 8420e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 szs 11000000 0
+ldff1b c440e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1b c4006000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1b a4606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1b a4606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR dz- 11000000 0
+ldff1b a4406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R sz- 11000000 0
+ldff1b a4406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR sz- 11000000 0
+ldff1b a4206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R hz- 11000000 0
+ldff1b a4206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR hz- 11000000 0
+ldff1b a4006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R bz- 11000000 0
+ldff1b a4006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR bz- 11000000 0
+ldff1d a5e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL3 dz- 11000000 0
+ldff1d c5a0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x8 dzd 11000000 0
+ldff1d c5e0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL3 dzd 11000000 0
+ldff1d c5c0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1d c5a06000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW3_22 dzd 11000000 0
+ldff1d c5806000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1d a5e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1h 84806000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ldff1h c4a0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 dzd 11000000 0
+ldff1h 84a0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 szs 11000000 0
+ldff1h c4e0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL1 dzd 11000000 0
+ldff1h c4c0e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1h c4a06000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 dzd 11000000 0
+ldff1h c4806000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1h a4e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1h a4e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL1 dz- 11000000 0
+ldff1h a4c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R sz- 11000000 0
+ldff1h a4c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL1 sz- 11000000 0
+ldff1h a4a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R hz- 11000000 0
+ldff1h a4a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL1 hz- 11000000 0
+ldff1h 84a06000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 szs 11000000 0
+ldff1sb 84002000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ldff1sb c420a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 dzd 11000000 0
+ldff1sb 8420a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 szs 11000000 0
+ldff1sb c440a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1sb c4002000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1sb a5c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R hz- 11000000 0
+ldff1sb a5c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR hz- 11000000 0
+ldff1sb a5a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R sz- 11000000 0
+ldff1sb a5a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR sz- 11000000 0
+ldff1sb a5806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1sb a5806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR dz- 11000000 0
+ldff1sh 84802000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ldff1sh c4a0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 dzd 11000000 0
+ldff1sh 84a0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 szs 11000000 0
+ldff1sh c4e0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL1 dzd 11000000 0
+ldff1sh c4c0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1sh c4a02000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 dzd 11000000 0
+ldff1sh c4802000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1sh a5206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R sz- 11000000 0
+ldff1sh a5206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL1 sz- 11000000 0
+ldff1sh a5006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1sh a5006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL1 dz- 11000000 0
+ldff1sh 84a02000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 szs 11000000 0
+ldff1sw a4806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL2 dz- 11000000 0
+ldff1sw c520a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 dzd 11000000 0
+ldff1sw c560a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL2 dzd 11000000 0
+ldff1sw c540a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1sw c5202000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 dzd 11000000 0
+ldff1sw c5002000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1sw a4806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1w 85006000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 szs 11000000 0
+ldff1w c520e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 dzd 11000000 0
+ldff1w 8520e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 szs 11000000 0
+ldff1w c560e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL2 dzd 11000000 0
+ldff1w c540e000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ dzd 11000000 0
+ldff1w c5206000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 dzd 11000000 0
+ldff1w c5006000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_22 dzd 11000000 0
+ldff1w a5606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R dz- 11000000 0
+ldff1w a5606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL2 dz- 11000000 0
+ldff1w a5406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_R sz- 11000000 0
+ldff1w a5406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RR_LSL2 sz- 11000000 0
+ldff1w 85206000 ffa0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 szs 11000000 0
+ldnf1b a410a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL bz- 11000000 0
+ldnf1b a470a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1b a450a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldnf1b a430a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ldnf1d a5f0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1h a4b0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ldnf1h a4f0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1h a4d0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldnf1sb a590a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1sb a5d0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ldnf1sb a5b0a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldnf1sh a510a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1sh a530a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldnf1sw a490a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnf1w a550a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldnf1w a570a000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnt1b a400c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 11000000 0
+ldnt1b a1008008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ldnt1b a1000008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ldnt1b a0008001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ldnt1b a0000001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR bz- 10000000 0
+ldnt1b a1408008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL bz- 10000000 0
+ldnt1b a1400008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL bz- 10000000 0
+ldnt1b a0408001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL bz- 10000000 0
+ldnt1b a0400001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL bz- 10000000 0
+ldnt1b c400c000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX dzd 11000000 0
+ldnt1b 8400a000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX szs 11000000 0
+ldnt1b a400e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL bz- 11000000 0
+ldnt1d a580c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 11000000 0
+ldnt1d a100e008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ldnt1d a1006008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ldnt1d a000e001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ldnt1d a0006001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL3 dz- 10000000 0
+ldnt1d a140e008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL dz- 10000000 0
+ldnt1d a1406008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL dz- 10000000 0
+ldnt1d a040e001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL dz- 10000000 0
+ldnt1d a0406001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL dz- 10000000 0
+ldnt1d c580c000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX dzd 11000000 0
+ldnt1d a580e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL dz- 11000000 0
+ldnt1h a480c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 11000000 0
+ldnt1h a100a008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ldnt1h a1002008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ldnt1h a000a001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ldnt1h a0002001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL1 hz- 10000000 0
+ldnt1h a140a008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL hz- 10000000 0
+ldnt1h a1402008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL hz- 10000000 0
+ldnt1h a040a001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL hz- 10000000 0
+ldnt1h a0402001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL hz- 10000000 0
+ldnt1h c480c000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX dzd 11000000 0
+ldnt1h 8480a000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX szs 11000000 0
+ldnt1h a480e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL hz- 11000000 0
+ldnt1w a500c000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 11000000 0
+ldnt1w a100c008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ldnt1w a1004008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ldnt1w a000c001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ldnt1w a0004001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL2 sz- 10000000 0
+ldnt1w a140c008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL sz- 10000000 0
+ldnt1w a1404008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL sz- 10000000 0
+ldnt1w a040c001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL sz- 10000000 0
+ldnt1w a0404001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL sz- 10000000 0
+ldnt1w c500c000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX dzd 11000000 0
+ldnt1w 8500a000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX szs 11000000 0
+ldnt1w a500e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL sz- 11000000 0
+ldr e11f8000 fffffc1f sme_misc - SVE2+SME+SME2 SME_ZT0,SIMD_ADDR_SIMPLE -- 10000000 0
+ldr e1000000 ffff9c10 sme_ldr - SVE2+SME SME_ZA_array_off4,SME_ADDR_RI_U4xVL -- 10000000 1
+ldr 85804000 ffc0e000 sve_misc - SVE SVE_Zt,SVE_ADDR_RI_S9xVL -- 10000000 0
+ldr 85800000 ffc0e010 sve_misc - SVE SVE_PNt,SVE_ADDR_RI_S9xVL -- 10000000 0
+ldr 85800000 ffc0e010 sve_misc - SVE SVE_Pt,SVE_ADDR_RI_S9xVL -- 10000000 0
+lsl 04038000 ff3fe000 sve_shift_pred - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHLIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+lsl 041b8000 ff3fe000 sve_size_bhs - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbd,hmhd,smsd 10000000 2
+lsl 04138000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+lsl 04209c00 ff20fc00 sve_shift_unpred - SVE SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+lsl 04208c00 ff20fc00 sve_size_bhs - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbd,hhd,ssd 10000000 0
+lslr 04178000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+lsr 04018000 ff3fe000 sve_shift_pred - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHRIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+lsr 04198000 ff3fe000 sve_size_bhs - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbd,hmhd,smsd 10000000 2
+lsr 04118000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+lsr 04209400 ff20fc00 sve_shift_unpred - SVE SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+lsr 04208400 ff20fc00 sve_size_bhs - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbd,hhd,ssd 10000000 0
+lsrr 04158000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+mad 0400c000 ff20e000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_16,SVE_Za_5 bmbb,hmhh,smss,dmdd 10000000 0
+mla 44e00800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+mla 44a00800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+mla 44200800 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+mla 04004000 ff20e000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bmbb,hmhh,smss,dmdd 10000000 0
+mls 44e00c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+mls 44a00c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+mls 44200c00 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+mls 04006000 ff20e000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bmbb,hmhh,smss,dmdd 10000000 0
+movprfx 0420bc00 fffffc00 sve_misc - SVE SVE_Zd,SVE_Zn -- 90000000 0
+movprfx 04102000 ff3ee000 sve_movprfx - SVE SVE_Zd,SVE_Pg3,SVE_Zn bzb,bmb,hzh,hmh,szs,sms,dzd,dmd 90000000 0
+msb 0400e000 ff20e000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zm_16,SVE_Za_5 bmbb,hmhh,smss,dmdd 10000000 0
+mul 04206000 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+mul 44e0f800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+mul 44a0f800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+mul 4420f800 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+mul 04100000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+mul 2530c000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_SIMM8 bb-,hh-,ss-,dd- 10000000 1
+nand 25804210 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+nands 25c04210 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+neg 0417a000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+nor 25804200 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+nors 25c04200 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+orn 05000000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_INV_LIMM bb-,hh-,ss-,dd- 10200001 1
+orn 25804010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+orns 25c04010 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000000 0
+orr 25804000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+orr 04180000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+orr 05000000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_LIMM bb-,hh-,ss-,dd- 10000002 1
+orr 04603000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 10000002 0
+orrs 25c04000 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm bzbb 10000002 0
+orv 04182000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+pfalse 2518e400 fffffff0 sve_misc - SVE SVE_Pd b 10000000 0
+pfalse 2518e400 fffffff0 sve_misc - SVE SVE_PNd b 10000000 0
+pfirst 2558c000 fffffe10 sve_misc - SVE SVE_Pd,SVE_Pg4_5,SVE_Pd b-b 10000000 2
+pnext 2519c400 ff3ffe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pg4_5,SVE_Pd b-b,h-h,s-s,d-d 10000000 2
+prfb 8400c000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RX --- 10000000 0
+prfb c400e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5 --d 10000000 0
+prfb 85c00000 ffc0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RI_S6xVL --- 10000000 0
+prfb 8400e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5 --s 10000000 0
+prfb c4608000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ --d 10000000 0
+prfb c4200000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW_22 --d 10000000 0
+prfb 84200000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW_22 --s 10000000 0
+prfd 84206000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW3_22 --s 10000000 0
+prfd c580e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x8 --d 10000000 0
+prfd 85c06000 ffc0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RI_S6xVL --- 10000000 0
+prfd 8580e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x8 --s 10000000 0
+prfd c460e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_LSL3 --d 10000000 0
+prfd c4206000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW3_22 --d 10000000 0
+prfd 8580c000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RX_LSL3 --- 10000000 0
+prfh 84202000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 --s 10000000 0
+prfh c480e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x2 --d 10000000 0
+prfh 85c02000 ffc0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RI_S6xVL --- 10000000 0
+prfh 8480e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x2 --s 10000000 0
+prfh c460a000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_LSL1 --d 10000000 0
+prfh c4202000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW1_22 --d 10000000 0
+prfh 8480c000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RX_LSL1 --- 10000000 0
+prfw 84204000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 --s 10000000 0
+prfw c500e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x4 --d 10000000 0
+prfw 85c04000 ffc0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RI_S6xVL --- 10000000 0
+prfw 8500e000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_ZI_U5x4 --s 10000000 0
+prfw c460c000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_LSL2 --d 10000000 0
+prfw c4204000 ffa0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RZ_XTW2_22 --d 10000000 0
+prfw 8500c000 ffe0e010 sve_misc - SVE SVE_PRFOP,SVE_Pg3,SVE_ADDR_RX_LSL2 --- 10000000 0
+ptest 2550c000 ffffc21f sve_misc - SVE SVE_Pg4_10,SVE_Pn -b 10000000 0
+ptrue 2518e000 ff3ffc10 sve_size_bhsd - SVE SVE_Pd,SVE_PATTERN b-,h-,s-,d- 100fa000 0
+ptrue 25207810 ff3ffff8 sme_size_22 - SVE2+SME+SME2 SME_PNd3 b,h,s,d 10000000 0
+ptrues 2519e000 ff3ffc10 sve_size_bhsd - SVE SVE_Pd,SVE_PATTERN b-,h-,s-,d- 100fa000 0
+punpkhi 05314000 fffffe10 sve_misc - SVE SVE_Pd,SVE_Pn hb 10000000 0
+punpklo 05304000 fffffe10 sve_misc - SVE SVE_Pd,SVE_Pn hb 10000000 0
+rbit 05278000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+rdffr 2519f000 fffffff0 sve_misc - SVE SVE_Pd b 10000000 0
+rdffr 2518f000 fffffe10 sve_misc - SVE SVE_Pd,SVE_Pg4_5 bz 10000000 0
+rdffrs 2558f000 fffffe10 sve_misc - SVE SVE_Pd,SVE_Pg4_5 bz 10000000 0
+rdvl 04bf5000 fffff800 sve_misc - SVE Rd,SVE_SIMM6 X- 10000000 0
+rev 05383800 ff3ffc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn bb,hh,ss,dd 10000000 0
+rev 05344000 ff3ffe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn bb,hh,ss,dd 10000000 0
+revb 05248000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+revh 05a58000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms,dmd 10000000 0
+revw 05e68000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+sabd 040c0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+saddv 04002000 ff3fe000 sve_size_bhs - SVE SVE_Vd,SVE_Pg3,SVE_Zn d-b,d-h,d-s 10000000 0
+scvtf c132e000 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+scvtf c122e000 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+scvtf 65d6a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+scvtf 65d4a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+scvtf 6556a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmd 10000000 0
+scvtf 65d0a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+scvtf 6594a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+scvtf 6554a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+scvtf 6552a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh 10000000 0
+sdiv 04940000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 smss,dmdd 10000000 2
+sdivr 04960000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 smss,dmdd 10000000 2
+sdot 44800000 ffa0fc00 sve_size_sd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb,dhh 10000000 0
+sdot c1d08008 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 dhh 14000000 0
+sdot c1d00008 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX1 dhh 12000000 0
+sdot c1a11400 ffa39c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+sdot c1a01400 ffa19c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+sdot c1301400 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+sdot c1201400 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+sdot c1509020 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+sdot c1501020 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sbb 12000000 0
+sdot c1e11408 ffe39c78 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 shh 14000000 0
+sdot c1e01408 ffe19c38 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 shh 12000000 0
+sdot c1701408 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 14000000 0
+sdot c1601408 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 12000000 0
+sdot c1509000 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 shh 14000000 0
+sdot c1501000 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+sdot 4400c800 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+sdot 4480c800 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm3_19_INDEX shh 10000000 0
+sdot 44e00000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX dhh 10000000 0
+sdot 44a00000 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sbb 10000000 0
+sel 0520c000 ff20c000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg4_10,SVE_Zn,SVE_Zm_16 b-bb,h-hh,s-ss,d-dd 10000002 0
+sel c1218000 ff23e063 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SME_Znx4,SME_Zmx4 b-bb,h-hh,s-ss,d-dd 10000000 0
+sel c1208000 ff21e021 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SME_Znx2,SME_Zmx2 b-bb,h-hh,s-ss,d-dd 10000000 0
+sel 25004210 fff0c210 sve_misc - SVE SVE_Pd,SVE_Pg4_10,SVE_Pn,SVE_Pm b-bb 10000002 0
+setffr 252c9000 ffffffff sve_misc - SVE - - 10000000 0
+smax c120b800 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+smax c120b000 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+smax c120a800 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+smax c120a000 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+smax 04080000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+smax 2528c000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_SIMM8 bb-,hh-,ss-,dd- 10000000 1
+smaxv 04082000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+smin c120b820 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+smin c120b020 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+smin c120a820 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+smin c120a020 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+smin 040a0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+smin 252ac000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_SIMM8 bb-,hh-,ss-,dd- 10000000 1
+sminv 040a2000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+smulh 04206800 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+smulh 04120000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+splice 052c8000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 b-bb,h-hh,s-ss,d-dd 10000000 2
+splice 052d8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_ZnxN b-b,h-h,s-s,d-d 12000000 0
+sqadd 44188000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqadd 2524c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+sqadd 04201000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sqdecb 0430f800 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqdecb 0420f800 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqdecd 04e0c800 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+sqdecd 04e0f800 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqdecd 04f0f800 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqdech 0460c800 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+sqdech 0460f800 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqdech 0470f800 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqdecp 252a8000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+sqdecp 252a8800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5,Rd XbW,XhW,XsW,XdW 10000000 2
+sqdecp 252a8c00 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+sqdecw 04a0c800 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+sqdecw 04a0f800 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqdecw 04b0f800 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqincb 0430f000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqincb 0420f000 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqincd 04e0c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+sqincd 04e0f000 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqincd 04f0f000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqinch 0460c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+sqinch 0460f000 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqinch 0470f000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqincp 25288000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+sqincp 25288800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5,Rd XbW,XhW,XsW,XdW 10000000 2
+sqincp 25288c00 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+sqincw 04a0c000 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+sqincw 04a0f000 fff0fc00 sve_misc - SVE Rd,Rd,SVE_PATTERN_SCALED XW- 100fb000 1
+sqincw 04b0f000 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+sqsub 441a8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqsub 2526c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+sqsub 04201800 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+st1b e4004000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX b-- 11000000 0
+st1b a1208000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+st1b a1200000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+st1b a0208000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+st1b a0200000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+st1b a1608000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL b-- 10000000 0
+st1b a1600000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL b-- 10000000 0
+st1b a0608000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL b-- 10000000 0
+st1b a0600000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL b-- 10000000 0
+st1b e0200000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R b-- 10000000 0
+st1b e0200000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR b-- 10000000 0
+st1b e460e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL d-- 11000000 0
+st1b e460a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 s-s 11000000 0
+st1b e440e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL s-- 11000000 0
+st1b e440a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5 d-d 11000000 0
+st1b e420e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL h-- 11000000 0
+st1b e400e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL b-- 11000000 0
+st1b e4604000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX d-- 11000000 0
+st1b e4408000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 s-s 11000000 0
+st1b e4404000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX s-- 11000000 0
+st1b e4204000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX h-- 11000000 0
+st1b e400a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ d-d 11000000 0
+st1b e4008000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 d-d 11000000 0
+st1d e5808000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 d-d 11000000 0
+st1d a120e000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+st1d a1206000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+st1d a020e000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+st1d a0206000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+st1d a160e000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL d-- 10000000 0
+st1d a1606000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL d-- 10000000 0
+st1d a060e000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL d-- 10000000 0
+st1d a0606000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL d-- 10000000 0
+st1d e0e00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R d-- 10000000 0
+st1d e0e00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+st1d e5e0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL d-- 11000000 0
+st1d e5c0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x8 d-d 11000000 0
+st1d e5e04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 d-- 11000000 0
+st1d e5a0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL3 d-d 11000000 0
+st1d e5a08000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW3_14 d-d 11000000 0
+st1d e580a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ d-d 11000000 0
+st1h e4808000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 d-d 11000000 0
+st1h a120a000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+st1h a1202000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+st1h a020a000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+st1h a0202000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+st1h a160a000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL h-- 10000000 0
+st1h a1602000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL h-- 10000000 0
+st1h a060a000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL h-- 10000000 0
+st1h a0602000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL h-- 10000000 0
+st1h e0600000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R h-- 10000000 0
+st1h e0600000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+st1h e4e0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL d-- 11000000 0
+st1h e4e0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 s-s 11000000 0
+st1h e4c0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL s-- 11000000 0
+st1h e4c0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x2 d-d 11000000 0
+st1h e4a0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL h-- 11000000 0
+st1h e4e08000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_14 s-s 11000000 0
+st1h e4e04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 d-- 11000000 0
+st1h e4c08000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 s-s 11000000 0
+st1h e4c04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 s-- 11000000 0
+st1h e4a0a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL1 d-d 11000000 0
+st1h e4a08000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW1_14 d-d 11000000 0
+st1h e4a04000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 h-- 11000000 0
+st1h e480a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ d-d 11000000 0
+st1w e5008000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 d-d 11000000 0
+st1w a120c000 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+st1w a1204000 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+st1w a020c000 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+st1w a0204000 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+st1w a160c000 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL s-- 10000000 0
+st1w a1604000 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL s-- 10000000 0
+st1w a060c000 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL s-- 10000000 0
+st1w a0604000 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL s-- 10000000 0
+st1w e0a00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R s-- 10000000 0
+st1w e0a00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+st1w e560e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL d-- 11000000 0
+st1w e560a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 s-s 11000000 0
+st1w e540e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL s-- 11000000 0
+st1w e540a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZI_U5x4 d-d 11000000 0
+st1w e5608000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_14 s-s 11000000 0
+st1w e5604000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 d-- 11000000 0
+st1w e5408000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW_14 s-s 11000000 0
+st1w e5404000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 s-- 11000000 0
+st1w e520a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_LSL2 d-d 11000000 0
+st1w e5208000 ffe0a000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ_XTW2_14 d-d 11000000 0
+st1w e500a000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RZ d-d 11000000 0
+st2b e4206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX b-- 12000000 0
+st2b e430e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL b-- 12000000 0
+st2d e5a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 d-- 12000000 0
+st2d e5b0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL d-- 12000000 0
+st2h e4a06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 h-- 12000000 0
+st2h e4b0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL h-- 12000000 0
+st2w e5206000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 s-- 12000000 0
+st2w e530e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x2xVL s-- 12000000 0
+st3b e4406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX b-- 13000000 0
+st3b e450e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL b-- 13000000 0
+st3d e5c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 d-- 13000000 0
+st3d e5d0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL d-- 13000000 0
+st3h e4c06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 h-- 13000000 0
+st3h e4d0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL h-- 13000000 0
+st3w e5406000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 s-- 13000000 0
+st3w e550e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x3xVL s-- 13000000 0
+st4b e4606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX b-- 14000000 0
+st4b e470e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL b-- 14000000 0
+st4d e5e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 d-- 14000000 0
+st4d e5f0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL d-- 14000000 0
+st4h e4e06000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 h-- 14000000 0
+st4h e4f0e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL h-- 14000000 0
+st4w e5606000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 s-- 14000000 0
+st4w e570e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x4xVL s-- 14000000 0
+stnt1b e4006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX b-- 11000000 0
+stnt1b a1208008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+stnt1b a1200008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+stnt1b a0208001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+stnt1b a0200001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR b-- 10000000 0
+stnt1b a1608008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL b-- 10000000 0
+stnt1b a1600008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL b-- 10000000 0
+stnt1b a0608001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL b-- 10000000 0
+stnt1b a0600001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL b-- 10000000 0
+stnt1b e4002000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX d-d 11000000 0
+stnt1b e4402000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX s-s 11000000 0
+stnt1b e410e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL b-- 11000000 0
+stnt1d e5806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 d-- 11000000 0
+stnt1d a120e008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+stnt1d a1206008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+stnt1d a020e001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+stnt1d a0206001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL3 d-- 10000000 0
+stnt1d a160e008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL d-- 10000000 0
+stnt1d a1606008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL d-- 10000000 0
+stnt1d a060e001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL d-- 10000000 0
+stnt1d a0606001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL d-- 10000000 0
+stnt1d e5802000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX d-d 11000000 0
+stnt1d e590e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL d-- 11000000 0
+stnt1h e4806000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 h-- 11000000 0
+stnt1h a120a008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+stnt1h a1202008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+stnt1h a020a001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+stnt1h a0202001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL1 h-- 10000000 0
+stnt1h a160a008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL h-- 10000000 0
+stnt1h a1602008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL h-- 10000000 0
+stnt1h a060a001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL h-- 10000000 0
+stnt1h a0602001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL h-- 10000000 0
+stnt1h e4802000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX d-d 11000000 0
+stnt1h e4c02000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX s-s 11000000 0
+stnt1h e490e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL h-- 11000000 0
+stnt1w e5006000 ffe0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 s-- 11000000 0
+stnt1w a120c008 ffe0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+stnt1w a1204008 ffe0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+stnt1w a020c001 ffe0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+stnt1w a0204001 ffe0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RR_LSL2 s-- 10000000 0
+stnt1w a160c008 fff0e00c sve_misc - SVE2+SME+SME2 SME_Ztx4_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x4xVL s-- 10000000 0
+stnt1w a1604008 fff0e008 sve_misc - SVE2+SME+SME2 SME_Ztx2_STRIDED,SME_PNg3,SVE_ADDR_RI_S4x2xVL s-- 10000000 0
+stnt1w a060c001 fff0e003 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_PNg3,SVE_ADDR_RI_S4x4xVL s-- 10000000 0
+stnt1w a0604001 fff0e001 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_PNg3,SVE_ADDR_RI_S4x2xVL s-- 10000000 0
+stnt1w e5002000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX d-d 11000000 0
+stnt1w e5402000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX s-s 11000000 0
+stnt1w e510e000 fff0e000 sve_misc - SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4xVL s-- 11000000 0
+str e13f8000 fffffc1f sme_misc - SVE2+SME+SME2 SME_ZT0,SIMD_ADDR_SIMPLE -- 10000000 0
+str e1200000 ffff9c10 sme_str - SVE2+SME SME_ZA_array_off4,SME_ADDR_RI_U4xVL -- 10000000 1
+str e5804000 ffc0e000 sve_misc - SVE SVE_Zt,SVE_ADDR_RI_S9xVL -- 10000000 0
+str e5800000 ffc0e010 sve_misc - SVE SVE_PNt,SVE_ADDR_RI_S9xVL -- 10000000 0
+str e5800000 ffc0e010 sve_misc - SVE SVE_Pt,SVE_ADDR_RI_S9xVL -- 10000000 0
+sub c1a11818 ffa39c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sss,ddd 14000000 0
+sub c1a01818 ffa19c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sss,ddd 12000000 0
+sub c1301818 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 14000000 0
+sub c1201818 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sss,ddd 12000000 0
+sub c1a11c18 ffbf9c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 ss,dd 14000000 0
+sub c1a01c18 ffbf9c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 ss,dd 12000000 0
+sub 04010000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+sub 2521c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+sub 04200400 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+subr 2523c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+subr 04030000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+sunpkhi 05313800 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hb,sh,ds 10000000 0
+sunpklo 05303800 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hb,sh,ds 10000000 0
+sxtb 0410a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+sxth 0492a000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms,dmd 10000000 0
+sxtw 04d4a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+tbl 05202800 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_ZnxN,SVE_Zm_16 bbb,hhh,sss,ddd 12000000 0
+tbl 05203000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_ZnxN,SVE_Zm_16 bbb,hhh,sss,ddd 11000000 0
+trn1 05a01800 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+trn1 05207000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+trn1 05205000 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+trn2 05a01c00 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+trn2 05207400 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+trn2 05205400 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+uabd 040d0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+uaddv 04012000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn d-b,d-h,d-s,d-d 10000000 0
+ucvtf c132e020 fffffc63 sve_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 ss 10000000 0
+ucvtf c122e020 fffffc21 sve_misc - SVE2+SME+SME2 SME_Zdnx2,SME_Znx2 ss 10000000 0
+ucvtf 65d7a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+ucvtf 65d5a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+ucvtf 6557a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmd 10000000 0
+ucvtf 65d1a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+ucvtf 6595a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+ucvtf 6555a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+ucvtf 6553a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh 10000000 0
+udiv 04950000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 smss,dmdd 10000000 2
+udivr 04970000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 smss,dmdd 10000000 2
+udot 44800400 ffa0fc00 sve_size_sd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb,dhh 10000000 0
+udot c1d08018 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 dhh 14000000 0
+udot c1d00018 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX1 dhh 12000000 0
+udot c1a11410 ffa39c78 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+udot c1a01410 ffa19c38 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+udot c1301410 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+udot c1201410 ffb09c18 sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+udot c1509030 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+udot c1501030 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sbb 12000000 0
+udot c1e11418 ffe39c78 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 shh 14000000 0
+udot c1e01418 ffe19c38 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 shh 12000000 0
+udot c1701418 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 14000000 0
+udot c1601418 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 12000000 0
+udot c1509010 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 shh 14000000 0
+udot c1501010 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+udot 4400cc00 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+udot 4480cc00 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm3_19_INDEX shh 10000000 0
+udot 44e00400 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm4_INDEX dhh 10000000 0
+udot 44a00400 ffe0fc00 sve_misc - SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sbb 10000000 0
+umax c120b801 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+umax c120b001 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+umax c120a801 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+umax c120a001 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+umax 04090000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+umax 2529c000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_UIMM8 bb-,hh-,ss-,dd- 10000000 1
+umaxv 04092000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+umin c120b821 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+umin c120b021 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+umin c120a821 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+umin c120a021 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+umin 040b0000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+umin 252bc000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_UIMM8 bb-,hh-,ss-,dd- 10000000 1
+uminv 040b2000 ff3fe000 sve_size_bhsd - SVE SVE_Vd,SVE_Pg3,SVE_Zn b-b,h-h,s-s,d-d 10000000 0
+umulh 04206c00 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+umulh 04130000 ff3fe000 sve_size_bhsd - SVE SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 bmbb,hmhh,smss,dmdd 10000000 2
+uqadd 44198000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqadd 2525c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+uqadd 04201400 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uqdecb 0420fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqdecb 0430fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqdecd 04e0cc00 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+uqdecd 04f0fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqdecd 04e0fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqdech 0460cc00 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+uqdech 0470fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqdech 0460fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqdecp 252b8000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+uqdecp 252b8c00 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+uqdecp 252b8800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Wb,Wh,Ws,Wd 10000000 0
+uqdecw 04a0cc00 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+uqdecw 04b0fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqdecw 04a0fc00 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqincb 0420f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqincb 0430f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqincd 04e0c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED d- 100fa000 0
+uqincd 04f0f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqincd 04e0f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqinch 0460c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED h- 100fa000 0
+uqinch 0470f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqinch 0460f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqincp 25298000 ff3ffe00 sve_size_hsd - SVE SVE_Zd,SVE_Pg4_5 hh,ss,dd,h-,s-,d- 10000000 0
+uqincp 25298c00 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Xb,Xh,Xs,Xd 10000000 0
+uqincp 25298800 ff3ffe00 sve_size_bhsd - SVE Rd,SVE_Pg4_5 Wb,Wh,Ws,Wd 10000000 0
+uqincw 04a0c400 fff0fc00 sve_misc - SVE SVE_Zd,SVE_PATTERN_SCALED s- 100fa000 0
+uqincw 04b0f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED X- 100fa000 0
+uqincw 04a0f400 fff0fc00 sve_misc - SVE Rd,SVE_PATTERN_SCALED W- 100fa000 0
+uqsub 441b8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqsub 2527c000 ff3fc000 sve_size_bhsd - SVE SVE_Zd,SVE_Zd,SVE_AIMM bb-,hh-,ss-,dd- 10000000 1
+uqsub 04201c00 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uunpkhi 05333800 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hb,sh,ds 10000000 0
+uunpklo 05323800 ff3ffc00 sve_size_hsd - SVE SVE_Zd,SVE_Zn hb,sh,ds 10000000 0
+uxtb 0411a000 ff3fe000 sve_size_hsd - SVE SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+uxth 0493a000 ffbfe000 sve_size_sd - SVE SVE_Zd,SVE_Pg3,SVE_Zn sms,dmd 10000000 0
+uxtw 04d5a000 ffffe000 sve_misc - SVE SVE_Zd,SVE_Pg3,SVE_Zn dmd 10000000 0
+uzp1 05a00800 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+uzp1 05206800 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uzp1 05204800 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+uzp2 05a00c00 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+uzp2 05206c00 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uzp2 05204c00 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+whilele 25200410 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilele 25204418 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilele 25205411 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilele 25201410 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilelo 25200c00 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilelo 25204c10 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilelo 25205c10 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilelo 25201c00 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilels 25200c10 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilels 25204c18 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilels 25205c11 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilels 25201c10 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilelt 25200400 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilelt 25204410 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilelt 25205410 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilelt 25201400 ff20fc10 sve_size_bhsd - SVE SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+wrffr 25289000 fffffe1f sve_misc - SVE SVE_Pn b 10000000 0
+zip1 05a00000 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+zip1 05206000 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+zip1 05204000 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+zip2 05a00400 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 qqq 0 0
+zip2 05206400 ff20fc00 sve_size_bhsd - SVE SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+zip2 05204400 ff30fe10 sve_size_bhsd - SVE SVE_Pd,SVE_Pn,SVE_Pm bbb,hhh,sss,ddd 10000000 0
+eon 05400000 fffc0000 sve_limm - SVE SVE_Zd,SVE_Zd,SVE_INV_LIMM bb-,hh-,ss-,dd- 10200001 1
+facle 6500c010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn hzhh,szss,dzdd 10200001 0
+faclt 6500e010 ff20e010 sve_size_hsd - SVE SVE_Pd,SVE_Pg3,SVE_Zm_16,SVE_Zn hzhh,szss,dzdd 10200001 0
+adclb 4500d000 ffa0fc00 sve_size_sd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 sss,ddd 10000000 0
+adclt 4500d400 ffa0fc00 sve_size_sd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 sss,ddd 10000000 0
+addhnb 45206000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+addhnt 45206400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+addp 4411a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+bcax 04603800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+bsl 04203c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+bsl1n 04603c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+bsl2n 04a03c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+cadd 4500d800 ff3ff800 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zd,SVE_Zn,SVE_IMM_ROT3 bbb-,hhh-,sss-,ddd- 10000000 1
+cdot 44801000 ffa0f000 sve_size_sd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16,SVE_IMM_ROT2 sbb-,dhh- 10000000 0
+cdot 44a04000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX,SVE_IMM_ROT2 sbb- 10000000 0
+cdot 44e04000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX,SVE_IMM_ROT2 dhh- 10000000 0
+cmla 44002000 ff20f000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16,SVE_IMM_ROT2 bbb-,hhh-,sss-,ddd- 10000000 0
+cmla 44e06000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX,SVE_IMM_ROT2 sss- 10000000 0
+cmla 44a06000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX,SVE_IMM_ROT2 hhh- 10000000 0
+eor3 04203800 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+eorbt 45009000 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+eortb 45009400 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+faddp 64108000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn hmhh,smss,dmdd 10000000 2
+fcvtlt 6489a000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn smh 10000000 0
+fcvtlt 64cba000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn dms 10000000 0
+fcvtnt 6488a000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+fcvtnt 64caa000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+fcvtx 650aa000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+fcvtxnt 640aa000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn smd 10000000 0
+flogb 6518a000 fff9e000 sve_size_hsd2 - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn hmh,sms,dmd 10000000 0
+fmaxnmp 64148000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn hmhh,smss,dmdd 10000000 2
+fmaxp 64168000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn hmhh,smss,dmdd 10000000 2
+fminnmp 64158000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn hmhh,smss,dmdd 10000000 2
+fminp 64178000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn hmhh,smss,dmdd 10000000 2
+fmlalb 64a04000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+fmlalb 64a08000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+fmlalt 64a04400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+fmlalt 64a08400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+fmlslb 64a06000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+fmlslb 64a0a000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+fmlslt 64a06400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+fmlslt 64a0a400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+histcnt 45a0c000 ffa0e000 sve_size_sd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 szss,dzdd 10000000 0
+histseg 4520a000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb 10000000 0
+ldnt1sb 84008000 bfe0e000 sve_size_sd2 - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX szs,dzd 11000000 0
+ldnt1sh 84808000 bfe0e000 sve_size_sd2 - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX szs,dzd 11000000 0
+ldnt1sw c5008000 ffe0e000 sve_misc - SVE2 SVE_ZtxN,SVE_Pg3,SVE_ADDR_ZX dzd 11000000 0
+match 45208000 ffa0e010 sve_size_bh - SVE2 SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh 10000000 0
+nbsl 04e03c00 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zd,SVE_Zm_16,SVE_Zn dddd 10000000 1
+nmatch 45208010 ffa0e010 sve_size_bh - SVE2 SVE_Pd,SVE_Pg3,SVE_Zn,SVE_Zm_16 bzbb,hzhh 10000000 0
+pmul 04206400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb 10000000 0
+pmullb 45406800 ff60fc00 sve_size_13 - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,dss 10000000 0
+pmullb 45006800 ffe0fc00 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zn,SVE_Zm_16 qdd 10000000 0
+pmullt 45406c00 ff60fc00 sve_size_13 - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,dss 10000000 0
+pmullt 45006c00 ffe0fc00 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zn,SVE_Zm_16 qdd 10000000 0
+raddhnb 45206800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+raddhnt 45206c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+rshrnb 45201800 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+rshrnt 45201c00 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+rsubhnb 45207800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+rsubhnt 45207c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+saba 4500f800 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sabalb 4500c000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sabalt 4500c400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sabdlb 45003000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sabdlt 45003400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sadalp 4404a000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn hmb,smh,dms 10000000 0
+saddlb 45000000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+saddlbt 45008000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+saddlt 45000400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+saddwb 45004000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+saddwt 45004400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+sbclb 4580d000 ffa0fc00 sve_size_sd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 sss,ddd 10000000 0
+sbclt 4580d400 ffa0fc00 sve_size_sd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 sss,ddd 10000000 0
+shadd 44108000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+shrnb 45201000 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+shrnt 45201400 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+shsub 44128000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+shsubr 44168000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sli 4500f400 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+smaxp 4414a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sminp 4416a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+smlalb 44a08000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smlalb 44004000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smlalb 44e08000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+smlalt 44a08400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smlalt 44004400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smlalt 44e08400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+smlslb 44a0a000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smlslb 44005000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smlslb 44e0a000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+smlslt 44a0a400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smlslt 44005400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smlslt 44e0a400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+smullb 44a0c000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smullb 45007000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smullb 44e0c000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+smullt 44a0c400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+smullt 45007400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+smullt 44e0c400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqabs 4408a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+sqcadd 4501d800 ff3ff800 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zd,SVE_Zn,SVE_IMM_ROT3 bbb-,hhh-,sss-,ddd- 10000000 1
+sqdmlalb 44a02000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmlalb 44006000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlalb 44e02000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqdmlalbt 44000800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlalt 44a02400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmlalt 44006400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlalt 44e02400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqdmlslb 44a03000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmlslb 44006800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlslb 44e03000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqdmlslbt 44000c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlslt 44a03400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmlslt 44006c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmlslt 44e03400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqdmulh c120bc00 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+sqdmulh c120b400 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+sqdmulh c120ac00 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+sqdmulh c120a400 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+sqdmulh 04207000 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sqdmulh 44e0f000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+sqdmulh 44a0f000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+sqdmulh 4420f000 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+sqdmullb 44a0e000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmullb 45006000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmullb 44e0e000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqdmullt 44a0e400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+sqdmullt 45006400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+sqdmullt 44e0e400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+sqneg 4409a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd 10000000 0
+sqrdcmlah 44a07000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX,SVE_IMM_ROT2 hhh- 10000000 0
+sqrdcmlah 44003000 ff20f000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16,SVE_IMM_ROT2 bbb-,hhh-,sss-,ddd- 10000000 0
+sqrdcmlah 44e07000 ffe0f000 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX,SVE_IMM_ROT2 sss- 10000000 0
+sqrdmlah 44007000 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sqrdmlah 44e01000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+sqrdmlah 44a01000 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+sqrdmlah 44201000 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+sqrdmlsh 44007400 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sqrdmlsh 44e01400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+sqrdmlsh 44a01400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+sqrdmlsh 44201400 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+sqrdmulh 04207400 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sqrdmulh 44e0f400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_INDEX ddd 10000000 0
+sqrdmulh 44a0f400 ffe0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sss 10000000 0
+sqrdmulh 4420f400 ffa0fc00 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_22_INDEX hhh 10000000 0
+sqrshl 440a8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqrshlr 440e8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqrshrnb 45202800 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqrshrnt 45202c00 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqrshrunb 45200800 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqrshrunt 45200c00 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqshl 44088000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqshl 04068000 ff3fe000 sve_shift_pred - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHLIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+sqshlr 440c8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqshlu 040f8000 ff3fe000 sve_shift_pred - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHLIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+sqshrnb 45202000 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqshrnt 45202400 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqshrunb 45200000 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqshrunt 45200400 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+sqsubr 441e8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sqxtnb 45204000 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+sqxtnt 45204400 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+sqxtunb 45205000 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+sqxtunt 45205400 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+srhadd 44148000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+sri 4500f000 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+srshl c120ba20 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+srshl c120b220 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+srshl c120aa20 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+srshl c120a220 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+srshl 44028000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+srshlr 44068000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+srshr 040c8000 ff3fe000 sve_shift_pred - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHRIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+srsra 4500e800 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+sshllb 4500a000 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED_22 hb-,sh-,ds- 10000000 0
+sshllt 4500a400 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED_22 hb-,sh-,ds- 10000000 0
+ssra 4500e000 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+ssublb 45001000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+ssublbt 45008800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+ssublt 45001400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+ssubltb 45008c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+ssubwb 45005000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+ssubwt 45005400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+subhnb 45207000 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+subhnt 45207400 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bhh,hss,sdd 10000000 0
+suqadd 441c8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+tbx 05202c00 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uaba 4500fc00 ff20fc00 sve_size_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uabalb 4500c800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uabalt 4500cc00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uabdlb 45003800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uabdlt 45003c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uadalp 4405a000 ff3fe000 sve_size_hsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn hmb,smh,dms 10000000 0
+uaddlb 45000800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uaddlt 45000c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+uaddwb 45004800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+uaddwt 45004c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+uhadd 44118000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uhsub 44138000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uhsubr 44178000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+umaxp 4415a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uminp 4417a000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+umlalb 44a09000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umlalb 44004800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umlalb 44e09000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+umlalt 44a09400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umlalt 44004c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umlalt 44e09400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+umlslb 44a0b000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umlslb 44005800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umlslb 44e0b000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+umlslt 44a0b400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umlslt 44005c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umlslt 44e0b400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+umullb 44a0d000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umullb 45007800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umullb 44e0d000 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+umullt 44a0d400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+umullt 45007c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+umullt 44e0d400 ffe0f400 sve_misc - SVE2 SVE_Zd,SVE_Zn,SVE_Zm4_11_INDEX dss 10000000 0
+uqrshl 440b8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqrshlr 440f8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqrshrnb 45203800 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+uqrshrnt 45203c00 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+uqshl 44098000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqshl 04078000 ff3fe000 sve_shift_pred - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHLIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+uqshlr 440d8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqshrnb 45203000 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+uqshrnt 45203400 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED_22 bh-,hs-,sd- 10000000 0
+uqsubr 441f8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+uqxtnb 45204800 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+uqxtnt 45204c00 ffa7fc00 sve_size_tsz_bhs - SVE2 SVE_Zd,SVE_Zn bh,hs,sd 10000000 0
+urecpe 4480a000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+urhadd 44158000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+urshl c120ba21 ff23ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zmx4 bbb,hhh,sss,ddd 10000000 1
+urshl c120b221 ff21ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zmx2 bbb,hhh,sss,ddd 10000000 1
+urshl c120aa21 ff30ffe3 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Zdnx4,SME_Zm bbb,hhh,sss,ddd 10000000 1
+urshl c120a221 ff30ffe1 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_Zdnx2,SME_Zm bbb,hhh,sss,ddd 10000000 1
+urshl 44038000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+urshlr 44078000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+urshr 040d8000 ff3fe000 sve_shift_pred - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_SHRIMM_PRED bmb-,hmh-,sms-,dmd- 10000000 2
+ursqrte 4481a000 ffffe000 sve_misc - SVE2 SVE_Zd,SVE_Pg3,SVE_Zn sms 10000000 0
+ursra 4500ec00 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+ushllb 4500a800 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED_22 hb-,sh-,ds- 10000000 0
+ushllt 4500ac00 ffa0fc00 sve_shift_tsz_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHLIMM_UNPRED_22 hb-,sh-,ds- 10000000 0
+usqadd 441d8000 ff3fe000 sve_size_bhsd - SVE2 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zn bmbb,hmhh,smss,dmdd 10000000 2
+usra 4500e400 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bb-,hh-,ss-,dd- 10000000 0
+usublb 45001800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+usublt 45001c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hbb,shh,dss 10000000 0
+usubwb 45005800 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+usubwt 45005c00 ff20fc00 sve_size_hsd - SVE2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhb,ssh,dds 10000000 0
+whilege 25200000 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilege 25204010 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilege 25205010 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilege 25201000 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilegt 25200010 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilegt 25204018 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilegt 25205011 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilegt 25201010 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilehi 25200810 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilehi 25204818 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilehi 25205811 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilehi 25201810 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilehs 25200800 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bWW,hWW,sWW,dWW 10000000 0
+whilehs 25204810 ff20dc18 sme_size_22 - SVE2+SME+SME2 SME_PNd3,Rn,Rm,SME_VLxN_13 bXX-,hXX-,sXX-,dXX- 10000000 0
+whilehs 25205810 ff20fc11 sme_size_22 - SVE2+SME+SME2 SME_Pdx2,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilehs 25201800 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilerw 25203010 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+whilewr 25203000 ff20fc10 sve_size_bhsd - SVE2 SVE_Pd,Rn,Rm bXX,hXX,sXX,dXX 10000000 0
+xar 04203400 ff20fc00 sve_shift_tsz_bhsd - SVE2 SVE_Zd,SVE_Zd,SVE_Zn,SVE_SHRIMM_UNPRED bbb-,hhh-,sss-,ddd- 10000000 1
+sm4e 4523e000 fffffc00 sve_misc - SVE2+SVE2_SM4 SVE_Zd,SVE_Zd,SVE_Zn sss 10000000 1
+sm4ekey 4520f000 ffe0fc00 sve_misc - SVE2+SVE2_SM4 SVE_Zd,SVE_Zn,SVE_Zm_16 sss 10000000 0
+aesd 4522e400 fffffc00 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zd,SVE_Zn bbb 10000000 1
+aese 4522e000 fffffc00 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zd,SVE_Zn bbb 10000000 1
+aesimc 4520e400 ffffffe0 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zd bb 10000000 1
+aesmc 4520e000 ffffffe0 sve_misc - SVE2+SVE2_AES SVE_Zd,SVE_Zd bb 10000000 1
+rax1 4520f400 ffe0fc00 sve_misc - SVE2+SVE2_SHA3 SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 10000000 0
+bdep 4500b400 ff20fc00 sve_size_bhsd - SVE2+SVE2_BITPERM SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+bext 4500b000 ff20fc00 sve_size_bhsd - SVE2+SVE2_BITPERM SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+bgrp 4500b800 ff20fc00 sve_size_bhsd - SVE2+SVE2_BITPERM SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+addha c0900000 ffff001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn smms 10000000 0
+addha c0d00000 ffff0018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn dmmd 10000000 0
+addspl 04605800 ffe0f800 sme_misc - SVE2+SME Rd_SP,SVE_Rn_SP,SVE_SIMM6 XX- 10000000 0
+addsvl 04205800 ffe0f800 sme_misc - SVE2+SME Rd_SP,SVE_Rn_SP,SVE_SIMM6 XX- 10000000 0
+addva c0910000 ffff001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn smms 10000000 0
+addva c0d10000 ffff0018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn dmmd 10000000 0
+bfmopa 81800000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+bfmops 81800010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+fmopa 80800000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmss 10000000 0
+fmopa 81a00000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+fmopa 80c00000 ffe00018 sme_misc - SVE2+SME+SME_F64F64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmdd 10000000 0
+fmops 80800010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmss 10000000 0
+fmops 81a00010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+fmops 80c00010 ffe00018 sme_misc - SVE2+SME+SME_F64F64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmdd 10000000 0
+rdsvl 04bf5800 fffff800 sme_misc - SVE2+SME Rd,SVE_SIMM6 X- 10000000 0
+smopa a0800000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+smopa a0800008 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+smopa a0c00000 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+smops a0800010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+smops a0800018 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+smops a0c00010 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+sumopa a0a00000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+sumopa a0e00000 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+sumops a0a00010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+sumops a0e00010 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+umopa a1a00000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+umopa a1800008 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+umopa a1e00000 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+umops a1a00010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+umops a1800018 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmhh 10000000 0
+umops a1e00010 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+usmopa a1800000 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+usmopa a1c00000 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+usmops a1800010 ffe0001c sme_misc - SVE2+SME SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmbb 10000000 0
+usmops a1c00010 ffe00018 sme_misc - SVE2+SME+SME_I16I64 SME_ZAda_3b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 dmmhh 10000000 0
+mova c0020000 ff3e0200 sme_mov - SVE2+SME SVE_Zd,SVE_Pg3,SME_ZA_HV_idx_src bmb,hmh,sms,dmd,qmq 10000000 0
+mova c0040400 ff3f1c78 sme_size_22 - SVE2+SME+SME2 SME_ZA_HV_idx_destxN,SME_Znx4 bb,hh,ss,dd,qq 14000000 0
+mova c0040000 ff3f1c38 sme_size_22 - SVE2+SME+SME2 SME_ZA_HV_idx_destxN,SME_Znx2 bb,hh,ss,dd,qq 12000000 0
+mova c0040c00 ffff9c78 sme2_mov - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4 bb,hh,ss,dd 14000000 0
+mova c0040800 ffff9c38 sme2_mov - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2 bb,hh,ss,dd 12000000 0
+mova c0060400 ff3f1f03 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_ZA_HV_idx_srcxN bb,hh,ss,dd,qq 14000000 0
+mova c0060000 ff3f1f01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SME_ZA_HV_idx_srcxN bb,hh,ss,dd,qq 12000000 0
+mova c0060c00 ffff9f03 sme2_mov - SVE2+SME+SME2 SME_Zdnx4,SME_ZA_array_off3_5 bb,hh,ss,dd 14000000 0
+mova c0060800 ffff9f01 sme2_mov - SVE2+SME+SME2 SME_Zdnx2,SME_ZA_array_off3_5 bb,hh,ss,dd 12000000 0
+mova c0000000 ff3e0010 sme_mov - SVE2+SME SME_ZA_HV_idx_dest,SVE_Pg3,SVE_Zn bmb,hmh,sms,dmd,qmq 10000000 0
+zero c0080000 ffffff00 sme_misc - SVE2+SME SME_list_of_64bit_tiles - 10000000 0
+zero c0480001 ffffffff sme_misc - SVE2+SME+SME2 SME_ZT0_LIST - 10000000 0
+ld1q e1c00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL4 qz- 10000000 0
+ld1q c400a000 ffe0e000 sve_misc - SVE2p1 SVE_Zt,SVE_Pg3,SVE_ADDR_ZX qzd 10000000 0
+ld1q e1c00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R qz- 10000000 0
+st1q e1e00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_RR_LSL4 q-- 10000000 0
+st1q e4202000 ffe0e000 sve_misc - SVE2p1 SVE_Zt,SVE_Pg3,SVE_ADDR_ZX q-d 10000000 0
+st1q e1e00000 ffe00010 sve_misc - SVE2+SME SME_ZA_HV_idx_ldstr,SVE_Pg3,SVE_ADDR_R q-- 10000000 0
+revd 052e8000 ffffe000 sme_misc - SVE2+SME SVE_Zd,SVE_Pg3,SVE_Zn qmq 10000000 0
+sclamp 4400c000 ff20fc00 sve_size_bhsd - SVE2+SME SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sclamp c120cc00 ff20fc03 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+sclamp c120c400 ff20fc01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uclamp 4400c400 ff20fc00 sve_size_bhsd - SVE2+SME SVE_Zd,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uclamp c120cc01 ff20fc03 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uclamp c120c401 ff20fc01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+psel 25204000 ff20c210 sme_psel - SVE2+SME SVE_Pd,SVE_Pg4_10,SME_PnT_Wm_imm --b,--h,--s,--d 10000000 0
+psel 25204000 ff20c210 sme_psel - SVE2+SME SVE_PNd,SVE_PNg4_10,SME_PnT_Wm_imm --b,--h,--s,--d 10000000 0
+bfmlslb 64e06000 ffe0f400 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+bfmlslb 64e0a000 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+bfmlslt 64e06400 ffe0f400 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+bfmlslt 64e0a400 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+fdot 64204000 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm3_19_INDEX shh 10000000 0
+fdot c1a11000 ffe39c78 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 shh 14000000 0
+fdot c1a01000 ffe19c38 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 shh 12000000 0
+fdot c1301000 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 14000000 0
+fdot c1201000 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 12000000 0
+fdot c1509008 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 shh 14000000 0
+fdot c1501008 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+fdot 64208000 ffe0fc00 sve_misc - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+fclamp 64202400 ff20fc00 sme_size_22_hsd - SVE2+SME+SME2 SVE_Zd,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fclamp c120c800 ff20fc03 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+fclamp c120c000 ff20fc01 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 hhh,sss,ddd 10000000 0
+sqcvtn 45314000 fffffc20 sve_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+sqcvtn c133e040 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+sqcvtun 45315000 fffffc20 sve_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+sqcvtun c173e040 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+sqrshrn c120dc00 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+sqrshrn 45b02800 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+sqrshrun c120dc40 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+sqrshrun 45b00800 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+uqcvtn 45314800 fffffc20 sve_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+uqcvtn c133e060 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+uqrshrn c120dc20 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+uqrshrn 45b03800 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+bfcvt c160e000 fffffc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+bfcvt 658aa000 ffffe000 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+bfcvtn c160e020 fffffc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+bfdot c1501018 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+bfdot 64604000 ffe0fc00 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX shh 10000000 0
+bfdot 64608000 ffe0fc00 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+bfdot c1a11010 ffe39c78 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 shh 14000000 0
+bfdot c1a01010 ffe19c38 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 shh 12000000 0
+bfdot c1301010 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 14000000 0
+bfdot c1201010 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm shh 12000000 0
+bfdot c1509018 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 shh 14000000 0
+bfmlal c1801010 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+bfmlal c1a10810 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+bfmlal c1a00810 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+bfmlal c1300810 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+bfmlal c1200810 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+bfmlal c1200c10 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+bfmlal c1909010 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+bfmlal c1901010 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+bfmlsl c1801018 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+bfmlsl c1a10818 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+bfmlsl c1a00818 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+bfmlsl c1300818 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+bfmlsl c1200818 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+bfmlsl c1200c18 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+bfmlsl c1909018 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+bfmlsl c1901018 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+bfvdot c1500018 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+bmopa 80800008 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmss 10000000 0
+bmops 80800018 ffe0001c sme_misc - SVE2+SME+SME2 SME_ZAda_2b,SVE_Pg3,SME_Pm,SVE_Zn,SVE_Zm_16 smmss 10000000 0
+fcvtn c120e020 fffffc20 sve_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+fmlal c1801000 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+fmlal c1a10800 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+fmlal c1a00800 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+fmlal c1300800 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+fmlal c1200800 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+fmlal c1200c00 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+fmlal c1909000 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+fmlal c1901000 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+fmlsl c1801008 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+fmlsl c1a10808 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+fmlsl c1a00808 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+fmlsl c1300808 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+fmlsl c1200808 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+fmlsl c1200c08 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+fmlsl c1909008 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+fmlsl c1901008 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+fvdot c1500008 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+luti2 c0cc0000 fffc0c00 sme_size_12_bhs - SVE2+SME+SME2 SVE_Zd,SME_ZT0,SME_Zn_INDEX4_14 b--,h--,s-- 10000000 0
+luti2 c08c8000 fffccc03 sme_size_12_bhs - SVE2+SME+SME2 SME_Zdnx4,SME_ZT0,SME_Zn_INDEX2_16 b--,h--,s-- 10000000 0
+luti2 c08c4000 fffc4c01 sme_size_12_bhs - SVE2+SME+SME2 SME_Zdnx2,SME_ZT0,SME_Zn_INDEX3_15 b--,h--,s-- 10000000 0
+luti4 c0ca0000 fffe0c00 sme_size_12_bhs - SVE2+SME+SME2 SVE_Zd,SME_ZT0,SME_Zn_INDEX3_14 b--,h--,s-- 10000000 0
+luti4 c08a8000 fffecc03 sme_size_12_hs - SVE2+SME+SME2 SME_Zdnx4,SME_ZT0,SME_Zn_INDEX1_16 h--,s-- 10000000 0
+luti4 c08a4000 fffe4c01 sme_size_12_bhs - SVE2+SME+SME2 SME_Zdnx2,SME_ZT0,SME_Zn_INDEX2_15 b--,h--,s-- 10000000 0
+movt c04e03e0 ffff8fe0 sme_misc - SVE2+SME+SME2 SME_ZT0_INDEX,Rt -X 10000000 0
+movt c04c03e0 ffff8fe0 sme_misc - SVE2+SME+SME2 Rt,SME_ZT0_INDEX X- 10000000 0
+pext 25207010 ff3ffc10 sme_size_22 - SVE2+SME+SME2 SVE_Pd,SME_PNn3_INDEX2 b-,h-,s-,d- 10000000 0
+pext 25207410 ff3ffe10 sme_size_22 - SVE2+SME+SME2 SME_PdxN,SME_PNn3_INDEX1 b-,h-,s-,d- 12000000 0
+smlal c1e10800 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+smlal c1e00800 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+smlal c1700800 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+smlal c1600800 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+smlal c1600c00 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+smlal c1d09000 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+smlal c1d01000 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+smlal c1c01000 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+smlall c1000000 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+smlall c1908000 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX3_1 dhh 14000000 0
+smlall c1900000 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX3_1 dhh 12000000 0
+smlall c1800000 fff0101c sme_misc - SME2+SME_I16I64 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX3_10 dhh 10000000 0
+smlall c1a10000 ffa39c7e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+smlall c1a00000 ffa19c3e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+smlall c1300000 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+smlall c1200000 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+smlall c1200400 ffb09c1c sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm sbb,dhh 10000000 0
+smlall c1108000 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+smlall c1100000 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+smlsl c1e10808 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+smlsl c1e00808 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+smlsl c1700808 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+smlsl c1600808 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+smlsl c1600c08 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+smlsl c1d09008 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+smlsl c1d01008 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+smlsl c1c01008 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+smlsll c1000008 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+smlsll c1908008 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX3_1 dhh 14000000 0
+smlsll c1900008 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX3_1 dhh 12000000 0
+smlsll c1800008 fff0101c sme_misc - SME2+SME_I16I64 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX3_10 dhh 10000000 0
+smlsll c1a10008 ffa39c7e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+smlsll c1a00008 ffa19c3e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+smlsll c1300008 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+smlsll c1200008 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+smlsll c1200408 ffb09c1c sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm sbb,dhh 10000000 0
+smlsll c1108008 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+smlsll c1100008 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+sqcvt c123e000 fffffc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+sqcvt c133e000 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+sqcvtu c163e000 fffffc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+sqcvtu c173e000 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+sqrshr c1e0d400 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+sqrshr c120d800 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+sqrshru c1f0d400 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+sqrshru c120d840 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+sudot c1501038 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sbb 12000000 0
+sudot 44a01c00 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sbb 0 0
+sudot c1301418 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb 14000000 0
+sudot c1201418 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb 12000000 0
+sudot c1509038 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+sumlall c1000014 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+sumlall c1300014 fff09c1e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb 14000000 0
+sumlall c1200014 fff09c1e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb 12000000 0
+sumlall c1108030 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+sumlall c1100030 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+sunpk c125e000 ff3ffc01 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn hb,sh,ds 10000000 0
+sunpk c135e000 ff3ffc23 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Znx2 hb,sh,ds 10000000 0
+suvdot c1508038 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+svdot c1500020 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+svdot c1d08808 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 dhh 14000000 0
+svdot c1508020 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+umlal c1e10810 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+umlal c1e00810 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+umlal c1700810 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+umlal c1600810 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+umlal c1600c10 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+umlal c1d09010 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+umlal c1d01010 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+umlal c1c01010 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+umlall c1000010 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+umlall c1908010 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX3_1 dhh 14000000 0
+umlall c1900010 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX3_1 dhh 12000000 0
+umlall c1800010 fff0101c sme_misc - SME2+SME_I16I64 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX3_10 dhh 10000000 0
+umlall c1a10010 ffa39c7e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+umlall c1a00010 ffa19c3e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+umlall c1300010 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+umlall c1200010 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+umlall c1200410 ffb09c1c sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm sbb,dhh 10000000 0
+umlall c1108010 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+umlall c1100010 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+umlsl c1e10818 ffe39c7c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zmx4 shh 14000000 0
+umlsl c1e00818 ffe19c3c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zmx2 shh 12000000 0
+umlsl c1700818 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 14000000 0
+umlsl c1600818 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SVE_ZnxN,SME_Zm shh 12000000 0
+umlsl c1600c18 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm shh 10000000 0
+umlsl c1d09018 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx4,SME_Zm_INDEX3_2 shh 14000000 0
+umlsl c1d01018 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x2,SME_Znx2,SME_Zm_INDEX3_2 shh 12000000 0
+umlsl c1c01018 fff01018 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3x2,SVE_Zn,SME_Zm_INDEX3_10 shh 10000000 0
+umlsll c1000018 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+umlsll c1908018 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX3_1 dhh 14000000 0
+umlsll c1900018 fff09838 sme_misc - SME2+SME_I16I64 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX3_1 dhh 12000000 0
+umlsll c1800018 fff0101c sme_misc - SME2+SME_I16I64 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX3_10 dhh 10000000 0
+umlsll c1a10018 ffa39c7e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zmx4 sbb,dhh 14000000 0
+umlsll c1a00018 ffa19c3e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zmx2 sbb,dhh 12000000 0
+umlsll c1300018 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+umlsll c1200018 ffb09c1e sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+umlsll c1200418 ffb09c1c sme_int_sd - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm sbb,dhh 10000000 0
+umlsll c1108018 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+umlsll c1100018 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+uqcvt c123e020 fffffc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2 hs 10000000 0
+uqcvt c133e020 ff7ffc60 sme_sz_23 - SVE2+SME+SME2 SVE_Zd,SME_Znx4 bs,hd 10000000 0
+uqrshr c1e0d420 fff0fc20 sme_misc - SVE2+SME+SME2 SVE_Zd,SME_Znx2,SME_SHRIMM4 hs- 10000000 0
+uqrshr c120d820 ff20fc60 sme_shift - SVE2+SME+SME2 SVE_Zd,SME_Znx4,SME_SHRIMM5 bs-,hd- 10000000 0
+usdot c1501028 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 sbb 12000000 0
+usdot 44a01800 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm3_INDEX sbb 0 0
+usdot 44807800 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb 0 0
+usdot c1a11408 ffe39c78 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zmx4 sbb 14000000 0
+usdot c1a01408 ffe19c38 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zmx2 sbb 12000000 0
+usdot c1301408 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb 14000000 0
+usdot c1201408 fff09c18 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SVE_ZnxN,SME_Zm sbb 12000000 0
+usdot c1509028 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+usmlall c1000004 fff0001c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm_INDEX4_10 sbb 10000000 0
+usmlall c1a10004 ffe39c7e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zmx4 sbb 14000000 0
+usmlall c1a00004 ffe19c3e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zmx2 sbb 12000000 0
+usmlall c1300004 fff09c1e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 14000000 0
+usmlall c1200004 fff09c1e sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SVE_ZnxN,SME_Zm sbb,dhh 12000000 0
+usmlall c1200404 fff09c1c sme_misc - SVE2+SME+SME2 SME_ZA_array_off2x4,SVE_Zn,SME_Zm sbb,dhh 10000000 0
+usmlall c1108020 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx4,SME_Zm_INDEX4_1 sbb 14000000 0
+usmlall c1100020 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off1x4,SME_Znx2,SME_Zm_INDEX4_1 sbb 12000000 0
+usvdot c1508028 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+uunpk c125e001 ff3ffc01 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn hb,sh,ds 10000000 0
+uunpk c135e001 ff3ffc23 sme_size_22_hsd - SVE2+SME+SME2 SME_Zdnx4,SME_Znx2 hb,sh,ds 10000000 0
+uvdot c1500030 fff09038 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx2,SME_Zm_INDEX2 shh 12000000 0
+uvdot c1d08818 fff09878 sme_misc - SME2+SME_I16I64 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX1 dhh 14000000 0
+uvdot c1508030 fff09078 sme_misc - SVE2+SME+SME2 SME_ZA_array_off3_0,SME_Znx4,SME_Zm_INDEX2 sbb 14000000 0
+uzp c120d001 ff20fc01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+uzp c137e002 fffffc63 sme_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 qq 10000000 0
+uzp c136e002 ff3ffc63 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 bb,hh,ss,dd 10000000 0
+uzp c120d401 ffe0fc01 sme_misc - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 qqq 10000000 0
+zip c120d000 ff20fc01 sme_size_22 - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 bbb,hhh,sss,ddd 10000000 0
+zip c137e000 fffffc63 sme_misc - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 qq 10000000 0
+zip c136e000 ff3ffc63 sme_size_22 - SVE2+SME+SME2 SME_Zdnx4,SME_Znx4 bb,hh,ss,dd 10000000 0
+zip c120d400 ffe0fc01 sme_misc - SVE2+SME+SME2 SME_Zdnx2,SVE_Zn,SVE_Zm_16 qqq 10000000 0
+smmla 45009800 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb 0 0
+ummla 45c09800 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb 0 0
+usmmla 45809800 ffe0fc00 sve_misc - I8MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sbb 0 0
+fmmla 64a0e400 ffe0fc00 sve_misc - F32MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 sss 0 0
+fmmla 64e0e400 ffe0fc00 sve_misc - F64MM+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 ddd 0 0
+ld1rob a4200000 ffe0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX bz- 1000000 0
+ld1rob a4202000 fff0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x32 bz- 1000000 0
+ld1roh a4a00000 ffe0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL1 hz- 1000000 0
+ld1roh a4a02000 fff0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x32 hz- 1000000 0
+ld1row a5200000 ffe0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL2 sz- 1000000 0
+ld1row a5202000 fff0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x32 sz- 1000000 0
+ld1rod a5a00000 ffe0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RX_LSL3 dz- 1000000 0
+ld1rod a5a02000 fff0e000 sve_misc - F64MM+SVE SVE_ZtxN,SVE_Pg3,SVE_ADDR_RI_S4x32 dz- 1000000 0
+bfmmla 6460e400 ffe0fc00 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+bfcvtnt 648aa000 ffffe000 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Pg3,SVE_Zn hms 10000000 0
+bfmlalt 64e08400 ffe0fc00 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+bfmlalt 64e04400 ffe0f400 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+bfmlalb 64e08000 ffe0fc00 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm_16 shh 10000000 0
+bfmlalb 64e04000 ffe0f400 sve_misc - BFLOAT16+SVE SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX shh 10000000 0
+bfadd 65008000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfadd 65000000 ffe0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm_16 hhh 10000000 0
+bfmax 65068000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfmaxnm 65048000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfmin 65078000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfminnm 65058000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfmla 65200000 ffe0e000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh 10000000 0
+bfmla 64200800 ffa0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX hhh 10000000 0
+bfmls 65202000 ffe0e000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zn,SVE_Zm_16 hmhh 10000000 0
+bfmls 64200c00 ffa0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX hhh 10000000 0
+bfclamp 64202400 ffe0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm_16 hhh 10000000 0
+bfmul 65028000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfmul 64202800 ffa0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm3_11_INDEX hhh 10000000 0
+bfmul 65000800 ffe0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm_16 hhh 10000000 0
+bfsub 65018000 ffffe000 sve_misc - B16B16 SVE_Zd,SVE_Pg3,SVE_Zd,SVE_Zm_5 hmhh 10000000 0
+bfsub 65000400 ffe0fc00 sve_misc - B16B16 SVE_Zd,SVE_Zn,SVE_Zm_16 hhh 10000000 0
+movaz c0060600 ffff1f83 sme2_movaz - SME2p1 SME_Zdnx4,SME_ZA_array_vrsb_2 bb 10000000 0
+movaz c0c60200 ffff1f01 sme2_movaz - SME2p1 SME_Zdnx2,SME_ZA_array_vrsd_1 dd 10000000 0
+movaz c0860200 ffff1f01 sme2_movaz - SME2p1 SME_Zdnx2,SME_ZA_array_vrss_1 ss 10000000 0
+movaz c0460200 ffff1f01 sme2_movaz - SME2p1 SME_Zdnx2,SME_ZA_array_vrsh_1 hh 10000000 0
+movaz c0060200 ffff1f01 sme2_movaz - SME2p1 SME_Zdnx2,SME_ZA_array_vrsb_1 bb 10000000 0
+movaz c0c60600 ffff1f03 sme2_movaz - SME2p1 SME_Zdnx4,SME_ZA_array_vrsd_2 dd 10000000 0
+movaz c0860600 ffff1f83 sme2_movaz - SME2p1 SME_Zdnx4,SME_ZA_array_vrss_2 ss 10000000 0
+movaz c0460600 ffff1f83 sme2_movaz - SME2p1 SME_Zdnx4,SME_ZA_array_vrsh_2 hh 10000000 0
+addqv 04052000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+andqv 041e2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+smaxqv 040c2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+sminqv 040e2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+umaxqv 040d2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+uminqv 040f2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+eorqv 041d2000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn B-b,E-h,G-s,I-d 410000000 0
+faddqv 6410a000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn E-h,G-s,I-d 410000000 0
+fmaxnmqv 6414a000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn E-h,G-s,I-d 410000000 0
+fmaxqv 6416a000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn E-h,G-s,I-d 410000000 0
+fminnmqv 6415a000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn E-h,G-s,I-d 410000000 0
+fminqv 6417a000 ff3fe000 sve2_urqvs - SVE2p1 Vd,SVE_Pg3,SVE_Zn E-h,G-s,I-d 410000000 0
+dupq 05202400 ffe0fc00 sve_index1 - SVE2p1 SVE_Zd,SVE_Zn_5_INDEX bb,hh,ss,dd 10000000 0
+extq 05602400 fff0fc00 sve_misc - SVE2p1 SVE_Zd,SVE_Zd,SVE_Zm_imm4 bbb 10000000 0
+ld2q a490e000 fff0e000 sve_misc - SVE2p1 SME_Zt2,SVE_Pg3,SVE_ADDR_RI_S4x2xVL qz- 10000000 0
+ld2q a4a0e000 ffe0e000 sve_misc - SVE2p1 SME_Zt2,SVE_Pg3,SVE_ADDR_RR_LSL4 qz- 10000000 0
+ld3q a510e000 fff0e000 sve_misc - SVE2p1 SME_Zt3,SVE_Pg3,SVE_ADDR_RI_S4x2xVL qz- 10000000 0
+ld3q a5208000 ffe0e000 sve_misc - SVE2p1 SME_Zt3,SVE_Pg3,SVE_ADDR_RR_LSL4 qz- 10000000 0
+ld4q a590e000 fff0e000 sve_misc - SVE2p1 SME_Zt4,SVE_Pg3,SVE_ADDR_RI_S4x2xVL qz- 10000000 0
+ld4q a5a08000 ffe0e000 sve_misc - SVE2p1 SME_Zt4,SVE_Pg3,SVE_ADDR_RR_LSL4 qz- 10000000 0
+st2q e4400000 fff0e000 sve_misc - SVE2p1 SME_Zt2,SVE_Pg3,SVE_ADDR_RI_S4x2xVL q-- 10000000 0
+st2q e4600000 ffe0e000 sve_misc - SVE2p1 SME_Zt2,SVE_Pg3,SVE_ADDR_RR_LSL4 q-- 10000000 0
+st3q e4800000 fff0e000 sve_misc - SVE2p1 SME_Zt3,SVE_Pg3,SVE_ADDR_RI_S4x2xVL q-- 10000000 0
+st3q e4a00000 ffe0e000 sve_misc - SVE2p1 SME_Zt3,SVE_Pg3,SVE_ADDR_RR_LSL4 q-- 10000000 0
+st4q e4c00000 fff0e000 sve_misc - SVE2p1 SME_Zt4,SVE_Pg3,SVE_ADDR_RI_S4x2xVL q-- 10000000 0
+st4q e4e00000 ffe0e000 sve_misc - SVE2p1 SME_Zt4,SVE_Pg3,SVE_ADDR_RR_LSL4 q-- 10000000 0
+»;
+}
+
+// The operands of those rows, `NAME=READER/CHECK/INSERTER/VALUE/FIELDS`.
+//
+// READER is how the text is read (gas/config/tc-aarch64.c:6476,
+// parse_operands), CHECK what it may be, with its bounds
+// (opcodes/aarch64-opc.c:1712, operand_general_constraint_met_p), INSERTER
+// the function of opcodes/aarch64-asm.c that puts it in the word, VALUE the
+// operand's own number (get_operand_specific_data) and FIELDS its fields,
+// `BIT:WIDTH`, with those the inserter names itself at the end
+// (opcodes/aarch64-tbl.h, AARCH64_OPERANDS; opcodes/aarch64-opc.c:232, fields).
+عام عرف معاملات_متدرجة_جدول(): نص {
+    أرجع «FPIMM0=zero/-/-/0/-
+IMM_ROT2=number/one_of:0:90:180:270/imm_rotate2/0/13:2
+Rd=general/-/regno/0/0:5
+Rd_SP=general_sp/-/regno/0/0:5
+Rm=general/-/regno/0/16:5
+Rn=general/-/regno/0/5:5
+Rn_SP=general_sp/-/regno/0/5:5
+Rt=general/-/regno/0/0:5
+SIMD_ADDR_SIMPLE=address/-/addr_simple/0/5:5
+SIMM5=number/signed:5/imm/0/16:5
+SME_ADDR_RI_U4xVL=x_number/number:0:15/sme_addr_ri_u4xvl/0/5:5,0:4
+SME_PNd3=pn/register:8:15/regno/8/0:3
+SME_PNg3=pn/register:8:15/regno/8/10:3
+SME_PNn=pn/-/regno/0/5:4
+SME_PNn3_INDEX1=pn_index/lane:8:15:1/simple_index/8/5:3,8:1
+SME_PNn3_INDEX2=pn_index/lane:8:15:3/simple_index/8/5:3,8:2
+SME_Pdx2=p_list/aligned/sve_aligned_reglist/2/1:3
+SME_PdxN=p_list/count/sve_reglist/0/0:4
+SME_Pm=p/register:0:7/regno/0/13:3
+SME_PnT_Wm_imm=p_slice/slice_size:0/sme_pred_reg_with_index/0/16:2,5:4,23:1,22:1,18:3
+SME_SHRIMM4=number/right_of:16/plain_shrimm/0/16:4
+SME_SHRIMM5=number/right/sve_shrimm/1/22:2,16:5
+SME_SM_ZA=mode/-/sme_sm_za/0/8:4
+SME_VLxN_10=vlx/-/imm/0/10:1
+SME_VLxN_13=vlx/-/imm/0/13:1
+SME_ZA_HV_idx_dest=slice/slice_size:1/sme_za_hv_tiles/0/22:2,16:1,15:1,13:2,0:4
+SME_ZA_HV_idx_destxN=slice/slice_range/sme_za_hv_tiles_range/0/15:1,13:2,0:3
+SME_ZA_HV_idx_ldstr=slice_list/slice_size:1/sme_za_hv_tiles/0/22:2,24:1,15:1,13:2,0:4
+SME_ZA_HV_idx_src=slice/slice_size:1/sme_za_hv_tiles/0/22:2,16:1,15:1,13:2,5:4
+SME_ZA_HV_idx_srcxN=slice/slice_range/sme_za_hv_tiles_range/0/15:1,13:2,5:3
+SME_ZA_array_off1x4=array_slice/slice:8:1:4/sme_za_array/4/13:2,0:1
+SME_ZA_array_off2x2=array_slice/slice:8:3:2/sme_za_array/2/13:2,0:2
+SME_ZA_array_off2x4=array_slice/slice:8:3:4/sme_za_array/4/13:2,0:2
+SME_ZA_array_off3_0=array_slice/slice:8:7:1/sme_za_array/0/13:2,0:3
+SME_ZA_array_off3_5=array_slice/slice:8:7:1/sme_za_array/0/13:2,5:3
+SME_ZA_array_off3x2=array_slice/slice:8:7:2/sme_za_array/2/13:2,0:3
+SME_ZA_array_off4=array_slice/slice:12:15:1/sme_za_array/0/13:2,0:4
+SME_ZA_array_vrsb_1=slice/slice:12:7:2/sme_za_vrs1/0/15:1,13:2,5:3
+SME_ZA_array_vrsb_2=slice/slice:12:3:4/sme_za_vrs2/0/15:1,13:2,5:2
+SME_ZA_array_vrsd_1=slice/slice:12:0:2/sme_za_vrs1/0/15:1,13:2,5:3
+SME_ZA_array_vrsd_2=slice/slice:12:0:4/sme_za_vrs2/0/15:1,13:2,5:3
+SME_ZA_array_vrsh_1=slice/slice:12:3:2/sme_za_vrs1/0/15:1,13:2,7:1,5:2
+SME_ZA_array_vrsh_2=slice/slice:12:1:4/sme_za_vrs2/0/15:1,13:2,6:1,5:1
+SME_ZA_array_vrss_1=slice/slice:12:1:2/sme_za_vrs1/0/15:1,13:2,6:2,5:1
+SME_ZA_array_vrss_2=slice/slice:12:0:4/sme_za_vrs2/0/15:1,13:2,5:2
+SME_ZAda_2b=tile/-/regno/0/0:2
+SME_ZAda_3b=tile/-/regno/0/0:3
+SME_ZT0=table/-/-/0/-
+SME_ZT0_INDEX=table_index/table_index/imm_by_8/0/12:3
+SME_ZT0_LIST=table_list/-/-/0/-
+SME_Zdnx2=z_list/aligned/sve_aligned_reglist/2/1:4
+SME_Zdnx4=z_list/aligned/sve_aligned_reglist/4/2:3
+SME_Zm=z/register:0:15/regno/0/16:4
+SME_Zm_INDEX1=z_index/lane:0:15:1/simple_index/0/16:4,10:1
+SME_Zm_INDEX2=z_index/lane:0:15:3/simple_index/0/16:4,10:2
+SME_Zm_INDEX3_1=z_index/lane:0:15:7/simple_index/0/16:4,10:1,1:2
+SME_Zm_INDEX3_10=z_index/lane:0:15:7/simple_index/0/16:4,15:1,10:2
+SME_Zm_INDEX3_2=z_index/lane:0:15:7/simple_index/0/16:4,10:2,2:1
+SME_Zm_INDEX4_1=z_index/lane:0:15:15/simple_index/0/16:4,10:2,1:2
+SME_Zm_INDEX4_10=z_index/lane:0:15:15/simple_index/0/16:4,15:1,10:3
+SME_Zmx2=z_list/aligned/sve_aligned_reglist/2/17:4
+SME_Zmx4=z_list/aligned/sve_aligned_reglist/4/18:3
+SME_Zn_INDEX1_16=z_index/lane:0:31:1/simple_index/0/5:5,16:1
+SME_Zn_INDEX2_15=z_index/lane:0:31:3/simple_index/0/5:5,15:2
+SME_Zn_INDEX2_16=z_index/lane:0:31:3/simple_index/0/5:5,16:2
+SME_Zn_INDEX3_14=z_index/lane:0:31:7/simple_index/0/5:5,14:3
+SME_Zn_INDEX3_15=z_index/lane:0:31:7/simple_index/0/5:5,15:3
+SME_Zn_INDEX4_14=z_index/lane:0:31:15/simple_index/0/5:5,14:4
+SME_Znx2=z_list/aligned/sve_aligned_reglist/2/6:4
+SME_Znx4=z_list/aligned/sve_aligned_reglist/4/7:3
+SME_Zt2=z_list/aligned/sve_reglist/2/0:5
+SME_Zt3=z_list/aligned/sve_reglist/3/0:5
+SME_Zt4=z_list/aligned/sve_reglist/4/0:5
+SME_Ztx2_STRIDED=z_list/strided/sve_strided_reglist/2/4:1,0:3
+SME_Ztx4_STRIDED=z_list/strided/sve_strided_reglist/4/4:1,0:2
+SME_list_of_64bit_tiles=tiles/-/imm/0/0:8
+SVE_ADDR_R=x_or_none/shifted/sve_addr_rr_lsl/0/5:5,16:5
+SVE_ADDR_RI_S4x16=x_number/offset:-8:7/sve_addr_ri_s4/4/5:5,16:4
+SVE_ADDR_RI_S4x2xVL=x_number/vectors:-8:7/sve_addr_ri_s4xvl/1/5:5,16:4
+SVE_ADDR_RI_S4x32=x_number/offset:-8:7/sve_addr_ri_s4/5/5:5,16:4
+SVE_ADDR_RI_S4x3xVL=x_number/vectors:-8:7/sve_addr_ri_s4xvl/2/5:5,16:4
+SVE_ADDR_RI_S4x4xVL=x_number/vectors:-8:7/sve_addr_ri_s4xvl/3/5:5,16:4
+SVE_ADDR_RI_S4xVL=x_number/vectors:-8:7/sve_addr_ri_s4xvl/0/5:5,16:4
+SVE_ADDR_RI_S6xVL=x_number/vectors:-32:31/sve_addr_ri_s6xvl/0/5:5,16:6
+SVE_ADDR_RI_S9xVL=x_number/vectors:-256:255/sve_addr_ri_s9xvl/0/5:5,16:6,10:3
+SVE_ADDR_RI_U6=x_number/offset:0:63/sve_addr_ri_u6/0/5:5,16:6
+SVE_ADDR_RI_U6x2=x_number/offset:0:63/sve_addr_ri_u6/1/5:5,16:6
+SVE_ADDR_RI_U6x4=x_number/offset:0:63/sve_addr_ri_u6/2/5:5,16:6
+SVE_ADDR_RI_U6x8=x_number/offset:0:63/sve_addr_ri_u6/3/5:5,16:6
+SVE_ADDR_RR=x_x/shifted/sve_addr_rr_lsl/0/5:5,16:5
+SVE_ADDR_RR_LSL1=x_x/shifted/sve_addr_rr_lsl/1/5:5,16:5
+SVE_ADDR_RR_LSL2=x_x/shifted/sve_addr_rr_lsl/2/5:5,16:5
+SVE_ADDR_RR_LSL3=x_x/shifted/sve_addr_rr_lsl/3/5:5,16:5
+SVE_ADDR_RR_LSL4=x_x/shifted/sve_addr_rr_lsl/4/5:5,16:5
+SVE_ADDR_RX=x_x/shifted_x/sve_addr_rr_lsl/0/5:5,16:5
+SVE_ADDR_RX_LSL1=x_x/shifted_x/sve_addr_rr_lsl/1/5:5,16:5
+SVE_ADDR_RX_LSL2=x_x/shifted_x/sve_addr_rr_lsl/2/5:5,16:5
+SVE_ADDR_RX_LSL3=x_x/shifted_x/sve_addr_rr_lsl/3/5:5,16:5
+SVE_ADDR_RZ=x_z/shifted/sve_addr_rr_lsl/0/5:5,16:5
+SVE_ADDR_RZ_LSL1=x_z/shifted/sve_addr_rr_lsl/1/5:5,16:5
+SVE_ADDR_RZ_LSL2=x_z/shifted/sve_addr_rr_lsl/2/5:5,16:5
+SVE_ADDR_RZ_LSL3=x_z/shifted/sve_addr_rr_lsl/3/5:5,16:5
+SVE_ADDR_RZ_XTW1_14=x_z/extended/sve_addr_rz_xtw/1/5:5,16:5,14:1
+SVE_ADDR_RZ_XTW1_22=x_z/extended/sve_addr_rz_xtw/1/5:5,16:5,22:1
+SVE_ADDR_RZ_XTW2_14=x_z/extended/sve_addr_rz_xtw/2/5:5,16:5,14:1
+SVE_ADDR_RZ_XTW2_22=x_z/extended/sve_addr_rz_xtw/2/5:5,16:5,22:1
+SVE_ADDR_RZ_XTW3_14=x_z/extended/sve_addr_rz_xtw/3/5:5,16:5,14:1
+SVE_ADDR_RZ_XTW3_22=x_z/extended/sve_addr_rz_xtw/3/5:5,16:5,22:1
+SVE_ADDR_RZ_XTW_14=x_z/extended/sve_addr_rz_xtw/0/5:5,16:5,14:1
+SVE_ADDR_RZ_XTW_22=x_z/extended/sve_addr_rz_xtw/0/5:5,16:5,22:1
+SVE_ADDR_ZI_U5=z_number/offset:0:31/sve_addr_zi_u5/0/5:5,16:5
+SVE_ADDR_ZI_U5x2=z_number/offset:0:31/sve_addr_zi_u5/1/5:5,16:5
+SVE_ADDR_ZI_U5x4=z_number/offset:0:31/sve_addr_zi_u5/2/5:5,16:5
+SVE_ADDR_ZI_U5x8=z_number/offset:0:31/sve_addr_zi_u5/3/5:5,16:5
+SVE_ADDR_ZX=z_x/-/sve_addr_rr_lsl/0/5:5,16:5
+SVE_ADDR_ZZ_LSL=z_z/scaled:1/sve_addr_zz_lsl/0/5:5,16:5,10:2
+SVE_ADDR_ZZ_SXTW=z_z/scaled:12/sve_addr_zz_sxtw/0/5:5,16:5,10:2
+SVE_ADDR_ZZ_UXTW=z_z/scaled:8/sve_addr_zz_uxtw/0/5:5,16:5,10:2
+SVE_AIMM=number_lsl/arithmetic:0/sve_aimm/0/5:9
+SVE_ASIMM=number_lsl/arithmetic:-128/sve_asimm/0/5:9
+SVE_FPIMM8=float8/-/fpimm/0/5:8
+SVE_I1_HALF_ONE=float/one_of:0x3f000000:0x3f800000/sve_float_half_one/0/5:1
+SVE_I1_HALF_TWO=float/one_of:0x3f000000:0x40000000/sve_float_half_two/0/5:1
+SVE_I1_ZERO_ONE=float/one_of:0:0x3f800000/sve_float_zero_one/0/5:1
+SVE_IMM_ROT1=number/one_of:90:270/imm_rotate1/0/16:1
+SVE_IMM_ROT2=number/one_of:0:90:180:270/imm_rotate2/0/10:2
+SVE_IMM_ROT3=number/one_of:90:270/imm_rotate1/0/10:1
+SVE_INV_LIMM=number/inverse_mask/inv_limm/0/17:1,11:6,5:6
+SVE_LIMM=number/mask/limm/0/17:1,11:6,5:6
+SVE_LIMM_MOV=number/move_mask/sve_limm_mov/0/17:1,11:6,5:6
+SVE_PATTERN=pattern/-/imm/0/5:5
+SVE_PATTERN_SCALED=pattern_mul/multiple/sve_scale/0/5:5,16:4
+SVE_PNd=pn/-/regno/0/0:4
+SVE_PNg4_10=pn/-/regno/0/10:4
+SVE_PNn=pn/-/regno/0/5:4
+SVE_PNt=pn/-/regno/0/0:4
+SVE_PRFOP=prefetch/-/imm/0/0:4
+SVE_Pd=p/-/regno/0/0:4
+SVE_Pg3=p/register:0:7/regno/0/10:3
+SVE_Pg4_10=p/-/regno/0/10:4
+SVE_Pg4_16=p/-/regno/0/16:4
+SVE_Pg4_5=p/-/regno/0/5:4
+SVE_Pm=p/-/regno/0/16:4
+SVE_Pn=p/-/regno/0/5:4
+SVE_Pt=p/-/regno/0/0:4
+SVE_Rm=general/-/regno/0/5:5
+SVE_Rn_SP=general_sp/-/regno/0/16:5
+SVE_SHLIMM_PRED=number/left/sve_shlimm/0/22:2,5:5
+SVE_SHLIMM_UNPRED=number/left/sve_shlimm/0/22:2,16:5
+SVE_SHLIMM_UNPRED_22=number/left/sve_shlimm/0/22:1,19:2,16:3
+SVE_SHRIMM_PRED=number/right/sve_shrimm/1/22:2,5:5
+SVE_SHRIMM_UNPRED=number/right/sve_shrimm/1/22:2,16:5
+SVE_SHRIMM_UNPRED_22=number/right/sve_shrimm/2/22:1,19:2,16:3
+SVE_SIMM5=number/signed:5/imm/0/5:5
+SVE_SIMM5B=number/signed:5/imm/0/16:5
+SVE_SIMM6=number/signed:6/imm/0/5:6
+SVE_SIMM8=number/signed:8/imm/0/5:8
+SVE_UIMM3=number/unsigned:3/imm/0/16:3
+SVE_UIMM7=number/unsigned:7/imm/0/14:7
+SVE_UIMM8=number/unsigned:8/imm/0/5:8
+SVE_UIMM8_53=number/unsigned:8/imm/0/16:5,10:3
+SVE_VZn=scalar/-/regno/0/5:5
+SVE_Vd=scalar/-/regno/0/0:5
+SVE_Vm=scalar/-/regno/0/5:5
+SVE_Vn=scalar/-/regno/0/5:5
+SVE_Za_16=z/-/regno/0/16:5
+SVE_Za_5=z/-/regno/0/5:5
+SVE_Zd=z/-/regno/0/0:5
+SVE_Zm3_11_INDEX=z_index/lane:0:7:7/sve_quad_index/3/19:2,11:1,16:3
+SVE_Zm3_19_INDEX=z_index/lane:0:7:3/sve_quad_index/3/19:2,16:3
+SVE_Zm3_22_INDEX=z_index/lane:0:7:7/sve_quad_index/3/22:1,16:5
+SVE_Zm3_INDEX=z_index/lane:0:7:3/sve_quad_index/3/16:5
+SVE_Zm4_11_INDEX=z_index/lane:0:15:3/sve_quad_index/4/20:1,11:1,16:4
+SVE_Zm4_INDEX=z_index/lane:0:15:1/sve_quad_index/4/16:5
+SVE_Zm_16=z/-/regno/0/16:5
+SVE_Zm_5=z/-/regno/0/5:5
+SVE_Zm_imm4=z_index/lane:0:31:15/sve_quad_index/5/5:5,16:4
+SVE_Zn=z/-/regno/0/5:5
+SVE_Zn_5_INDEX=z_index/lane_size:16/sve_index_imm/0/5:5,20:1,16:4
+SVE_Zn_INDEX=z_index/lane_size:64/sve_index/0/5:5,22:2,16:5
+SVE_ZnxN=z_list/count/sve_reglist/0/5:5
+SVE_Zt=z/-/regno/0/0:5
+SVE_ZtxN=z_list/count/sve_reglist/0/0:5
+Vd=vector/-/regno/0/0:5
+»;
+}
+
+// The fields the qualifiers of an instruction of a class are put in,
+// `CLASS=FIRST/FIELDS`: the number of the list they are, plus FIRST, its low
+// bits in the first field (opcodes/aarch64-asm.c, aarch64_encode_variant_using_iclass).
+عام عرف أصناف_متدرجة_جدول(): نص {
+    أرجع «sme_size_12_bhs=0/12:2
+sme_size_22=0/22:2
+sme_size_22_hsd=1/22:2
+sme_size_12_hs=1/12:2
+sme_sz_23=0/23:1
+sve_cpy=0/14:1,22:2
+sve_movprfx=0/16:1,22:2
+sve_pred_zm=0/4:1
+sve_size_bhs=0/22:2
+sve_size_bhsd=0/22:2
+sve_size_hsd=1/22:2
+sme_fp_sd=0/22:1
+sme_int_sd=0/22:1
+sve_size_bh=0/22:1
+sve_size_sd=0/22:1
+sve_size_sd2=0/30:1
+sve_size_hsd2=1/17:2
+sve_size_tsz_bhs=0/19:2,22:1
+sve_size_13=1/22:2
+»;
+}
+
+// The templates of الاسم in the order they are tried.
+عام عرف قوالب_متدرجة_باسم(الاسم: &نص): متجه قالب_ذراع {
+    ليكن الناتج: متغير متجه قالب_ذراع = [];
+    ليكن الجدول: نص = قوالب_متدرجة_جدول();
+    ليكن ن: طبيعي = الطول(الجدول) مثل طبيعي;
+    ليكن طول_الاسم: طبيعي = الطول(*الاسم) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < ن && طول_الاسم > 0) {
+        ليكن ط: متغير طبيعي = 0;
+        طالما (ط < طول_الاسم && ف + ط < ن && الجدول[ف + ط] == (*الاسم)[ط]) { ط := ط + 1; }
+        إذا (ط == طول_الاسم && ف + ط < ن && الجدول[ف + ط] == 0x20) { ألحق(الناتج, قالب_من_سطر_ذراع(&الجدول, ف)); }
+        وإلا إذا ((الطول(الناتج) مثل طبيعي) > 0) { أرجع الناتج; };
+        ف := سطر_تال_ذراع(&الجدول, ف);
+    }
+    أرجع الناتج;
+}
