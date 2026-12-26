@@ -1202,7 +1202,8 @@ import std.string.number;
 // program with one, and with both, the same with shared libraries, then two
 // whole programs. Each has C names, a constructor, a module value built at
 // start, std's arguments and allocations, thread-local variables, and C
-// variables and functions the program names, a weak and a hidden one among them.
+// variables and functions the program names: a weak and a hidden one, and one in
+// a section of its own, among them.
 عرف تحقق_كائنات_في_برنامج_سي(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن أصلية: نص = «--backend=native»;
     تحقق_كائنات_خلفية_في_برنامج_سي(الملخص, &أصلية, صواب);

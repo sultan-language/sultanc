@@ -1162,8 +1162,8 @@
 // (Or an object with a section: its global's number + 1 in العام.)
 عام بنية قسم_دالة_سي_للخفض { الدالة: متجه ط8, القسم: قسم_مسير, العام: طبيعي }
 
-// Records what the marker `extern def ج_قسم_F` of a .c file says of the
-// function or the variable F, which follows it (sultanc_middle/src/msir/section_attribute.sn);
+// Records what the marker `extern def ج_قسم_F` or `extern def ج_ربط_F` of a
+// .c file says of the function or the variable F, which follows it (sultanc_middle/src/msir/section_attribute.sn);
 // صواب for a marker, which declares no function itself.
 عام عرف سجل_قسم_دالة_سي_للخفض(
     المصدر: &مصدر, الدالة: &تصريح_دالة, الأقسام: &متغير متجه قسم_دالة_سي_للخفض
@@ -1177,7 +1177,9 @@
         | اختياري.موجود(العلامة) -> {
             ليكن الاسم: متجه ط8 = انسخ_اسم_للخفض(المصدر, &(*الدالة).الاسم);
             ليكن المسماة: متغير متجه ط8 = [];
-            ليكن ف: متغير طبيعي = الطول(بايتات_من_نص(«ج_قسم_»)) مثل طبيعي;
+            ليكن البادئة: متغير نص = «ج_قسم_»;
+            إذا ((العلامة.القسم.الأعلام & علم_اسم_ربط()) != 0) { البادئة := «ج_ربط_»; };
+            ليكن ف: متغير طبيعي = الطول(بايتات_من_نص(البادئة)) مثل طبيعي;
             طالما (ف < (الطول(الاسم) مثل طبيعي)) { ألحق(المسماة, الاسم[ف]); ف := ف + 1; }
             ليكن المدخل: قسم_دالة_سي_للخفض = { الدالة: المسماة, القسم: العلامة.القسم.استنسخ(), العام: 0 };
             ألحق(*الأقسام, المدخل);

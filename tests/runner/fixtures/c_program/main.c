@@ -21,6 +21,7 @@
     extern const char *title_##PART;                     \
     extern __thread int turn_##PART;                     \
     extern __attribute__((weak)) int inner_##PART;       \
+    extern __attribute__((weak)) int __start_levels_##PART; \
     extern int sum_##PART(void);                         \
     int option_##PART(void) { return 8; }                \
     static void *in_thread_##PART(void *result) {        \
@@ -45,6 +46,7 @@
         if (sum_##PART() != 37 || table_##PART[2] != 3) return 9; \
         if (strcmp(title_##PART, "title")) return 1;     \
         if ((&inner_##PART != 0) != EXPORTED) return 2;  \
+        if (EXPORTED && &__start_levels_##PART != &level_##PART) return 3; \
         return 0;                                        \
     }
 

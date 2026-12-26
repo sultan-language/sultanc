@@ -9,7 +9,7 @@ int started_en(void) { return started; }
 int next_seen_en(void) { return ++seen; }
 
 /* What the C program names directly. */
-int level_en = 6;
+__attribute__((section("levels_en"))) int level_en = 6;
 const int table_en[3] = {1, 2, 3};
 const char *title_en = "title";
 __thread int turn_en = 3;

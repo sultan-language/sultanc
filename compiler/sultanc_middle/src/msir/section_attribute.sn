@@ -81,9 +81,10 @@
 // `extern let` with one is a definition: the object in section NAME whose bytes
 // IMAGE gives. An `extern def ج_قسم_F` with one names the section of the
 // function or the variable F, which follows it; with FLAGS 16 the function F
-// is the address at byte ALIGNMENT of the object NAME, and with FLAGS 32 NAME
-// is the link name of the object F (برنامج_مسير.أسماء_ربط_العوام), or that of
-// the C entry F with its visibility.
+// is the address at byte ALIGNMENT of the object NAME, and an
+// `extern def ج_ربط_F` with FLAGS 32 gives NAME as the link name of the object
+// F (برنامج_مسير.أسماء_ربط_العوام), or of the C entry F with its visibility.
+// The two have names of their own since F can have both.
 عام بنية علامة_قسم_مسير { القسم: قسم_مسير, الصورة: متجه ط8 }
 
 عرف خانة_ست_عشرية_قسم(ب: ط8): اختياري ط8 {
