@@ -258,8 +258,8 @@ CodeGen/CodeGenFunction.cpp، checkTargetFeatures). ولا تغير الخيار
 
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). ولا يربط رمز كهذا: تضع كل خلفية العبارة مكان النداء. فتخصص
 الخلفيتان الأصليتان سجلات المعاملات، وتحفظان ما تغيره العبارة، وتجمعان النص (`inline_assembler.sn` في كل معمارية، وبصيغة
-AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فالتعليمات جداوله هو (`instruction_templates.sn`، و`vector_templates.sn`
-لما له بادئة VEX أو EVEX مثل AVX وAVX-512، وعلى AArch64 `scalable_templates.sn` و`scalable_matcher.sn` لـSVE وSME)، وتوجيهات البيانات والمحاذاة وما فيها من أعداد في
+AT&T على x86-64) بايتا ببايت كما يجمعه مجمع GNU. فالتعليمات جداوله هو (`instruction_templates.sn`، و`apx_templates.sn` لما
+يزيده APX، و`vector_templates.sn` لما له بادئة VEX أو EVEX مثل AVX وAVX-512، وعلى AArch64 `scalable_templates.sn` و`scalable_matcher.sn` لـSVE وSME)، وتوجيهات البيانات والمحاذاة وما فيها من أعداد في
 `inline_assembly_text.sn` و`inline_assembly_float.sn`، والماكروهات والتكرار والشروط والرموز ذات القيم (`.macro` و`.irp`
 و`.rept` و`.if` و`.set`) في `inline_assembly_macros.sn`. وتأخذ `ldr x0, =value` على AArch64 قيمتها من مجمع حروف، عند
 `.ltorg` أو بعد شيفرة الدالة، وتقول `.arch` و`.cpu` و`.arch_extension` أي تعليمات تجوز في النص: فتعليمات SVE وSME تحتاج
@@ -515,7 +515,8 @@ r := خ_7_عنوان((bn as u64), b);
   (من GCC وحده، ويرفضهما Clang)؛ و`_Decimal32` وأمثاله؛ و`__builtin_apply` و`__builtin_va_arg_pack`.
 - `scalar_storage_order` بترتيب البايتات الآخر؛ وكائنات `_Atomic` الأكبر من 8 بايتات وسجلات `_Atomic`.
 - في `asm`: المعاملات في سجلات MMX، وصيغة Intel (`.intel_syntax`)، والقيد `f`، و`.symver`، والعبارة ذات النص على هدف غير
-  x86-64 وAArch64. وعلى x86-64 كذلك تعليمات APX وMPX والقفز أو النداء إلى عدد، و`$name` و`name(,%rax,8)`
+  x86-64 وAArch64. وعلى x86-64 كذلك تعليمات MPX و3DNow!، وما جاء من APX بعد binutils 2.42 (`{nf}` و`ccmp` و`ctest`
+  و`cfcmov`)، والقفز أو النداء إلى عدد، و`$name` و`name(,%rax,8)`
   و`name@GOTPCREL`؛ وعلى AArch64 `:got:` و`:abs_g0:` و`name@GOTPAGE` وصيغ المحلي للخيط.
 - في أقسام `asm`: المجموعات (`comdat` و`G`)، و`unique`، وترتيب الربط (`o`)، و`ifunc` و`common` و`gnu_unique` في `.type`،
   و`.previous` و`.subsection` على ويندوز، والعناوين من بايت وبايتين على أنظمة آبل. والنص الذي فيه `.pushsection` وتقع
@@ -565,7 +566,7 @@ r := خ_7_عنوان((bn as u64), b);
 ووسومها وشروطها على x86-64 وAArch64. `tests/{en,ar}/compiler/c_import_sse_control`: سجل التحكم في SSE.
 `c_import_asm_flow`: `asm goto` ومعاملات x87 والرموز و`asm` خارج الدوال. `c_import_asm_sections`: أقسام عبارات `asm`
 ولافتاتها وعناوينها. `c_import_asm_forms`: تعليمات وتوجيهات من أنواع
-كثيرة تقارن بايتاتها. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
+كثيرة تقارن بايتاتها. `c_import_asm_scalable` و`c_import_asm_apx`: مثله من SVE وSME، ومن APX. `c_import_wide_vectors`: متجهات أعرض من 16 بايتا، وسمات الهدف، وسجلات محاذاتها زائدة بالقيمة،
 والسجلات العريضة وسجلات الأقنعة، وقيم حدية لترويسات المعالج. `c_import_vectors` و`c_import_complex`
 و`c_import_wide_integers` و`c_import_processor_headers` و`c_import_atomics` و`c_import_variable_arrays` و`c_import_program_ends`
 و`c_import_c89` و`c_import_inline_rules` و`c_import_own_names` و`c_import_type_names` و`c_import_details` (حقول البتات والمصممات والمصفوفات المرنة): الفقرات أعلاه.

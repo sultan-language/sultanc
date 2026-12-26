@@ -3,8 +3,9 @@
 // operands against. They are the GNU assembler's (binutils 2.42,
 // opcodes/i386-opc.tbl), every name's in that table's order, since the first
 // that matches is the encoding (gas/config/tc-i386.c:8425, match_template).
-// The rows for processors without a 64-bit mode, and those of the MPX
-// encodings, are left out; those of VEX and EVEX are in vector_templates.sn.
+// The rows for processors without a 64-bit mode, and those of MPX
+// and 3DNow!, are left out; those of VEX and EVEX are in vector_templates.sn,
+// and those of the EVEX encodings of APX in apx_templates.sn.
 //
 // A group is `SUFFIXES FLAGS OPERANDS | NAME=OPCODE[/EXTENSION] ...`; `-`
 // stands for nothing.
@@ -36,6 +37,11 @@
 //   T  NOTRACK may precede it (NoTrackPrefixOk)
 //   Q  its one register is both operands (RegKludge)
 //   A  the first operand's width is the address size (AddrPrefixOpReg)
+//   U  has no registers R16 to R31, as those have not whose opcode says it
+//      (NoEgpr; بلا_موسعات_قالب_إكس)
+//   5  the last register is in EVEX.vvvv (DstVVVV, VexVVVV)
+//   7  REX.W always (VexW1)
+//   9  a REX2 prefix always (Rex2)
 //   Z  the extension is a last byte (ImmExt)
 //   0 1 3  a string instruction; 1 and 3: its first or second operand is in
 //      ES (IsString, IsStringEsOp0, IsStringEsOp1)
@@ -54,6 +60,7 @@
 //   j  a label
 استورد المكتبة.أعداد.أسكي;
 استورد sultanc_codegen_native.inline_assembly_text;
+استورد sultanc_codegen_native.x86_64.apx_templates;
 
 عرف مجموعات_قوالب_إكس(): متجه نص {
     أرجع [
@@ -175,7 +182,7 @@
         «- M rt | fld=d9/0 fst=dd/2 fstp=dd/3 fxch=d9/1 fcom=d8/2 fcomp=d8/3 fucom=dd/4 fucomp=dd/5 fsub=d8/4 fsubr=d8/5 fdiv=d8/6 fdivr=d8/7 ffree=dd/0 ffreep=df/0»,
         «ls MF m | fld=d9/0 fild=df/0 fst=d9/2 fist=df/2 fstp=d9/3 fistp=df/3 ficom=de/2 ficomp=de/3 fiadd=de/0 fisub=de/4 fisubr=de/5 fimul=de/1 fidiv=de/6 fidivr=de/7 fisttp=df/1»,
         «l IM rt | fld=d9/0 fst=dd/2 fstp=dd/3»,
-        «- M m | fld=db/5 fildll=df/5 fldt=db/5 fbld=df/4 fstp=db/7 fistpll=df/7 fstpt=db/7 fbstp=df/6 ldmxcsr=0fae/2 stmxcsr=0fae/3 fisttpll=dd/1 vmclear=660fc7/6 vmptrld=0fc7/6 vmptrst=0fc7/7 vmxon=f30fc7/6 xrstors=0fc7/3 xsaves=0fc7/5 xsavec=0fc7/4 rstorssp=f30f01/5 clrssbsy=f30fae/6 aesencwide128kl=f30f38d8/0 aesdecwide128kl=f30f38d8/1 aesencwide256kl=f30f38d8/2 aesdecwide256kl=f30f38d8/3»,
+        «- M m | fld=db/5 fildll=df/5 fldt=db/5 fbld=df/4 fstp=db/7 fistpll=df/7 fstpt=db/7 fbstp=df/6 ldmxcsr=0fae/2 stmxcsr=0fae/3 fisttpll=dd/1 vmclear=660fc7/6 vmptrld=0fc7/6 vmptrst=0fc7/7 vmxon=f30fc7/6 rstorssp=f30f01/5 clrssbsy=f30fae/6 aesencwide128kl=f30f38d8/0 aesdecwide128kl=f30f38d8/1 aesencwide256kl=f30f38d8/2 aesdecwide256kl=f30f38d8/3»,
         «q NM m | fild=df/5 fistp=df/7 fisttp=dd/1»,
         «- - - | fxch=d9c9 fcom=d8d1 fcomp=d8d9 fucom=dde1 fucomp=dde9»,
         «ls MF m | fcom=d8/2 fcomp=d8/3»,
@@ -208,8 +215,12 @@
         «- IM m | invlpg=0f01/7 clflush=0fae/7 prefetchnta=0f18/0 prefetcht0=0f18/1 prefetcht1=0f18/2 prefetcht2=0f18/3 prefetch=0f0d/0 prefetchw=0f0d/1 prefetchwt1=0f0d/2 clflushopt=660fae/7 clwb=660fae/6 cldemote=0f1c/0 prefetchit0=0f18/7 prefetchit1=0f18/6»,
         «q NML m | cmpxchg8b=0fc7/1»,
         «lq - - | sysexit=0f35 sysret=0f07»,
-        «q M m | fxsave=0fae/0 fxrstor=0fae/1 xsave=0fae/4 xrstor=0fae/5 xsaveopt=0fae/6»,
-        «- M8 m | fxsave64=0fae/0 fxrstor64=0fae/1 xsave64=0fae/4 xrstor64=0fae/5 xsaveopt64=0fae/6 xrstors64=0fc7/3 xsaves64=0fc7/5 xsavec64=0fc7/4»,
+        «q M m | fxsave=0fae/0 fxrstor=0fae/1»,
+        «- M8 m | fxsave64=0fae/0 fxrstor64=0fae/1»,
+        «q UM m | xsave=0fae/4 xrstor=0fae/5 xsaveopt=0fae/6»,
+        «- UM m | xrstors=0fc7/3 xsaves=0fc7/5 xsavec=0fc7/4»,
+        «- UM8 m | xsave64=0fae/4 xrstor64=0fae/5 xsaveopt64=0fae/6 xrstors64=0fc7/3 xsaves64=0fc7/5 xsavec64=0fc7/4»,
+        «q 9 rq | pushp=50 popp=58»,
         «- M rt,At | fcmovb=da/0 fcmovnae=da/0 fcmove=da/1 fcmovbe=da/2 fcmovna=da/2 fcmovu=da/3 fcmovae=db/0 fcmovnb=db/0 fcmovne=db/1 fcmova=db/2 fcmovnbe=db/2 fcmovnu=db/3 fcomi=db/6 fucomi=db/5 fcomip=df/6 fcompi=df/6 fucomip=df/5 fucompi=df/5»,
         «- - - | fcomi=dbf1 fucomi=dbe9 fcomip=dff1 fcompi=dff1 fucomip=dfe9 fucompi=dfe9»,
         «- M rt | fcomi=db/6 fucomi=db/5 fcomip=df/6 fcompi=df/6 fucomip=df/5 fucompi=df/5»,
@@ -320,7 +331,7 @@
     // The mandatory prefix 66, F2 or F3; 0: none.
     البادئة: ط8,
     // The opcode map: 0 the one-byte opcodes, 1 those after 0F, 2 after
-    // 0F 38, 3 after 0F 3A.
+    // 0F 38, 3 after 0F 3A, 4 the one of EVEX for APX.
     الخريطة: طبيعي,
     الرمز: متجه ط8,
     // ModRM's opcode extension; 256: none.
@@ -443,5 +454,28 @@
         | اختياري.لا_شيء -> { };
         ج := ج + 1;
     }
+    ليكن الموسعة: متجه نص = مجموعات_قوالب_موسعة_إكس();
+    ج := 0;
+    طالما (ج < (الطول(الموسعة) مثل طبيعي)) {
+        طابق موضع_اسم_قالب_إكس(&الموسعة[ج], الاسم) مع
+        | اختياري.موجود(ف) -> {
+            ليكن القالب: متغير قالب_إكس = قالب_من_مجموعة_إكس(&الموسعة[ج], ف);
+            القالب.الخريطة := 4;
+            ألحق(الناتج, القالب);
+        }
+        | اختياري.لا_شيء -> { };
+        ج := ج + 1;
+    }
     أرجع الناتج;
+}
+
+// Whether template ق takes neither the registers R16 to R31 nor a REX2
+// prefix: maps 2 and 3, and the opcodes REX2 gives another meaning
+// (opcodes/i386-gen.c:1090, rex2_disallowed; 1254).
+عام عرف بلا_موسعات_قالب_إكس(ق: &قالب_إكس): منطقي {
+    إذا (((*ق).الأعلام & علم_قالب_إكس(0x55)) != 0 || (*ق).الخريطة == 2 || (*ق).الخريطة == 3) { أرجع صواب; };
+    إذا ((*ق).الخريطة == 4 || (الطول((*ق).الرمز) مثل طبيعي) == 0) { أرجع خطأ; };
+    ليكن الأعلى: ط8 = (*ق).الرمز[0] >> 4;
+    إذا ((*ق).الخريطة == 1) { أرجع الأعلى == 3 || الأعلى == 8; };
+    أرجع الأعلى == 4 || الأعلى == 7 || الأعلى == 10 || الأعلى == 14;
 }

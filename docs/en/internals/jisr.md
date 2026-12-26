@@ -279,8 +279,8 @@ each constraint. `lower.sn` writes the statement as a call of an external functi
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). No such symbol is linked: each backend puts the statement where
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
 (`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64), byte for byte as the GNU assembler does. The
-instructions are its own tables (`instruction_templates.sn`, and `vector_templates.sn` for AVX, AVX-512 and the others
-with a VEX or EVEX prefix; on AArch64 `scalable_templates.sn` and `scalable_matcher.sn` for SVE and SME); its data and alignment directives and the numbers in them are in
+instructions are its own tables (`instruction_templates.sn`, `apx_templates.sn` for what APX adds, and `vector_templates.sn` for AVX,
+AVX-512 and the others with a VEX or EVEX prefix; on AArch64 `scalable_templates.sn` and `scalable_matcher.sn` for SVE and SME); its data and alignment directives and the numbers in them are in
 `inline_assembly_text.sn` and `inline_assembly_float.sn`, its macros, repetitions, conditions and symbols with a value
 (`.macro`, `.irp`, `.rept`, `.if`, `.set`) in `inline_assembly_macros.sn`. On AArch64, `ldr x0, =value` takes its value
 from a literal pool, at `.ltorg` or after the code of the function, and `.arch`, `.cpu` and `.arch_extension` say which
@@ -578,9 +578,9 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
 - In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, `.symver`, and a statement
-  with text on a target other than x86-64 and AArch64. On x86-64 also the APX and MPX instructions, a jump or call to a
-  number, `$name`, `name(,%rax,8)` and `name@GOTPCREL`; on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the
-  thread-local forms.
+  with text on a target other than x86-64 and AArch64. On x86-64 also the MPX and 3DNow! instructions, those
+  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`), a jump or call to a number, `$name`,
+  `name(,%rax,8)` and `name@GOTPCREL`; on AArch64 `:got:`, `:abs_g0:`, `name@GOTPAGE` and the thread-local forms.
 - In the sections of `asm`: groups (`comdat`, `G`), `unique`, link order (`o`), `ifunc`, `common` and `gnu_unique` in
   `.type`, `.previous` and `.subsection` on Windows, and on Apple systems addresses of 1 and 2 bytes. A text with
   `.pushsection` whose `.popsection` is in another statement. One section with different attributes in two `.c` files. An
@@ -637,7 +637,8 @@ through function pointers, unions, bit-fields, packed and aligned records includ
 AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of SSE.
 `c_import_asm_flow`: `asm goto`, x87 operands, symbols and `asm` outside functions. `c_import_asm_sections`: the
 sections, labels and addresses of `asm` statements. `c_import_asm_forms`: instructions
-and directives of many kinds, their bytes compared. `c_import_wide_vectors`: vectors wider than 16 bytes, target
+and directives of many kinds, their bytes compared. `c_import_asm_scalable` and `c_import_asm_apx`: the same of SVE and
+SME, and of APX. `c_import_wide_vectors`: vectors wider than 16 bytes, target
 attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
 `c_import_vectors`,
 `c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,

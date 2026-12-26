@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_apx/main.sn
+// The APX instructions of `asm` statements in an imported C file. Every C
+// function returns 0, or the number of the first byte that is another.
+import "apx.c";
+
+def main(): int {
+    if (legacy() != 0) { return 1; };
+    if (promoted() != 0) { return 2; };
+    if (new_destination() != 0) { return 3; };
+    if (vector_and_stack() != 0) { return 4; };
+    return 42;
+}

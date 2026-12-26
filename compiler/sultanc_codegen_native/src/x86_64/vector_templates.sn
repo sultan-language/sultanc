@@ -3,8 +3,9 @@
 // (inline_assembler.sn). They are the GNU assembler's (binutils 2.42,
 // opcodes/i386-opc.tbl), one row for each size of the operands, every name's
 // in that table's order: the first that takes the operands is the encoding
-// (gas/config/tc-i386.c:8425, match_template). Those of APX and of the
-// processors without a 64-bit mode are left out.
+// (gas/config/tc-i386.c:8425, match_template). Those of the processors without
+// a 64-bit mode are left out; those APX adds in opcode map 4 are in
+// apx_templates.sn.
 //
 // A group is `OPERANDS PLACES ENCODING OPCODES FLAGS | NAME=OPCODE ...`; `-`
 // stands for nothing.
@@ -19,7 +20,8 @@
 //   n      memory, one element repeated (`{1to8}`)
 //   X Y Z  memory indexed by an XMM, YMM or ZMM register
 //   i b j u 4 3  a constant of 8 bits, of 8 bits or their negative, of 32
-//          sign-extended bits, of 32 bits, of 4 and of 3 bits
+//          sign-extended bits, of 32 bits, of 4 bits, and of 4 bits or, when
+//          EVEX is asked for, 3
 //
 // PLACES, where each operand goes (tc-i386.c:10183, build_modrm_byte):
 //   m ModRM.rm, r ModRM.reg, v VEX.vvvv, s the high half of a last byte,

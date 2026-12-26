@@ -1,0 +1,60 @@
+// The templates of the x86-64 instructions APX gives an EVEX encoding in
+// opcode map 4: those of the legacy maps with registers R16 to R31 and with a
+// destination of their own, PUSH2 and POP2. They are the GNU assembler's
+// (binutils 2.42, opcodes/i386-opc.tbl, its rows with EVexMap4), in that
+// table's order, and are tried after the ones of the same name in
+// instruction_templates.sn, whose format they have: none of theirs with the
+// same number of operands takes what a later one of those does.
+//
+// The opcode begins with the prefix 66, F2 or F3 the EVEX prefix stands for.
+عام عرف مجموعات_قوالب_موسعة_إكس(): متجه نص {
+    أرجع [
+        «wlq DMK rwlqm,rwlq | movbe=60»,
+        «bwlq DCWKM5 rbwlq,rbwlqm,rbwlq | add=00 and=20 or=08 xor=30 adc=10»,
+        «wlq MK5 s,rwlqm,rwlq | add=83/0 and=83/4 or=83/1 xor=83/6 adc=83/2»,
+        «bwlq WMK5 ihuS,rbwlqm,rbwlq | add=80/0 and=80/4 or=80/1 xor=80/6 adc=80/2»,
+        «bwlq WMK5 rbwlqm,rbwlq | inc=fe/0 dec=fe/1 neg=f6/3 not=f6/2»,
+        «bwlq DWKM5 rbwlq,rbwlqm,rbwlq | sub=28 sbb=18»,
+        «wlq M5 s,rwlqm,rwlq | sub=83/5»,
+        «bwlq WMK5 ihuS,rbwlqm,rbwlq | sub=80/5»,
+        «wlq MK5 s,rwlqm,rwlq | sbb=83/3»,
+        «bwlq WMK5 ihuS,rbwlqm,rbwlq | sbb=80/3»,
+        «bwlq WM ihuS,rbwlqm | sbb=80/3»,
+        «wlq CMK5 rwlqm,rwlq,rwlq | imul=af»,
+        «bwlq WMK5 1,rbwlqm,rbwlq | rol=d0/0 ror=d0/1 rcl=d0/2 rcr=d0/3 sal=d0/4 shl=d0/4 shr=d0/5 sar=d0/7»,
+        «bwlq WMK5 is,rbwlqm,rbwlq | rol=c0/0 ror=c0/1»,
+        «bwlq WMK5 Cb,rbwlqm,rbwlq | rol=d2/0 ror=d2/1»,
+        «bwlq WM 1,rbwlqm | rcl=d0/2 rcr=d0/3»,
+        «bwlq WMK5 i,rbwlqm,rbwlq | rcl=c0/2 rcr=c0/3 sal=c0/4 shl=c0/4 shr=c0/5 sar=c0/7»,
+        «bwlq WM i,rbwlqm | rcl=c0/2 rcr=c0/3»,
+        «bwlq WMK5 Cb,rbwlqm,rbwlq | rcl=d2/2 rcr=d2/3 sal=d2/4 shl=d2/4 shr=d2/5 sar=d2/7»,
+        «bwlq WM Cb,rbwlqm | rcl=d2/2 rcr=d2/3»,
+        «bwlq WM rbwlqm | rcl=d0/2 rcr=d0/3»,
+        «wlq MK5 i,rwlq,rwlqm,rwlq | shld=24 shrd=2c»,
+        «wlq MK5 Cb,rwlq,rwlqm,rwlq | shld=a5 shrd=ad»,
+        «wlq MK5 rwlq,rwlqm,rwlq | shld=a5 shrd=ad»,
+        «wlq MK5 rwlqm,rwlq,rwlq | cmovo=40 cmovno=41 cmovb=42 cmovc=42 cmovnae=42 cmovnb=43 cmovnc=43 cmovae=43 cmove=44 cmovz=44 cmovne=45 cmovnz=45 cmovbe=46 cmovna=46 cmovnbe=47 cmova=47 cmovs=48 cmovns=49 cmovp=4a cmovpe=4a cmovnp=4b cmovpo=4b cmovl=4c cmovnge=4c cmovnl=4d cmovge=4d cmovle=4e cmovng=4e cmovnle=4f cmovg=4f»,
+        «- M m,rq | invept=f3f0 invvpid=f3f1 invpcid=f3f2»,
+        «bwl WM rbwlm,rl | crc32=f0»,
+        «bq WM rbqm,rq | crc32=f0»,
+        «lq CMKI5 rlqm,rlq,rlq | adcx=6666 adox=f366»,
+        «lq MKI rlqm,rlq | adcx=6666 adox=f366»,
+        «- M is,xom,xo | sha1rnds4=d4»,
+        «- M xom,xo | sha1nexte=d8 sha1msg1=d9 sha1msg2=da sha256msg1=dc sha256msg2=dd»,
+        «- M Ao,xom,xo | sha256rnds2=db»,
+        «- M xom,xo | sha256rnds2=db»,
+        «- MI rl,m | wrssd=66 wrussd=6665»,
+        «- M8 rq,m | wrssq=66»,
+        «- M rq,m | wrussq=6665»,
+        «lq MKI rlq,m | movdiri=f9»,
+        «- MA m,rlq | movdir64b=66f8 enqcmd=f2f8 enqcmds=f3f8»,
+        «- M rl,rl | encodekey128=f3da encodekey256=f3db»,
+        «- M m,xo | aesenc128kl=f3dc aesdec128kl=f3dd aesenc256kl=f3de aesdec256kl=f3df»,
+        «- M m | aesencwide128kl=f3d8/0 aesdecwide128kl=f3d8/1 aesencwide256kl=f3d8/2 aesdecwide256kl=f3d8/3»,
+        «- MIK rlq,m | aadd=fc aand=66fc aor=f2fc axor=f3fc»,
+        «- MGN rq,rq | urdmsr=f2f8»,
+        «- MN rq,rq | uwrmsr=f3f8»,
+        «q MN5 rq,rq | push2=ff/6 pop2=8f/0»,
+        «q M75 rq,rq | push2p=ff/6 pop2p=8f/0»
+    ];
+}
