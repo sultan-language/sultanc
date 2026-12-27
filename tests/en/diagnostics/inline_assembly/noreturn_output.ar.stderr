@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا مخارج لتجميع لا يعود.
+  --> tests/en/diagnostics/inline_assembly/noreturn_output.sn:10:26..10:36
+    |
+ 10 |         asm!("/* {} */", out(reg) r, options(noreturn));
+    |                          ^^^^^^^^^^
+    |

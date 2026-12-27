@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا يكون مؤشر التعليمة معاملا.
+  --> tests/en/diagnostics/inline_assembly/instruction_pointer.sn:11:24..11:29
+    |
+ 11 |         asm!("nop", in("rip") a);
+    |                        ^^^^^
+    |

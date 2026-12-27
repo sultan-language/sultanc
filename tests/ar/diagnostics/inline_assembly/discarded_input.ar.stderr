@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — ⁨`_`⁩ يهمل مخرجا، والمدخل يلزمه قيمة.
+  --> tests/ar/diagnostics/inline_assembly/discarded_input.sn:9:38..9:39
+   |
+ 9 |         تجميع!(«/* {} */», مدخل(سجل) _);
+   |                                      ^
+   |

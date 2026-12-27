@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-COMPTIME-UNSUPPORTED-OPERATION
+// نظير: tests/ar/diagnostics/inline_assembly/comptime.sn
+// No machine instruction runs at compile time.
+def pause(): int {
+    unsafe { asm!("nop"); };
+    return 1;
+}
+
+def main(): int {
+    let value: int = comptime pause();
+    return value;
+}

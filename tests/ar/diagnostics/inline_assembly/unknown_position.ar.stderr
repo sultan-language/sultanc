@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا معامل في هذا الموضع.
+  --> tests/ar/diagnostics/inline_assembly/unknown_position.sn:10:20..10:23
+    |
+ 10 |         تجميع!(«/* {1} */», مدخل(سجل) أ);
+    |                    ^^^
+    |

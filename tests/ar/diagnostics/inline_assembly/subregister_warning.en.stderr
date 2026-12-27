@@ -1,0 +1,6 @@
+warning[SULTANC-ASM-SUBREGISTER]: the text names the whole register, and the value fills only a part of it
+  --> tests/ar/diagnostics/inline_assembly/subregister_warning.sn:10:20..10:22
+    |
+ 10 |         تجميع!(«/* {} */», مدخل(سجل) ج);
+    |                    ^^
+    |

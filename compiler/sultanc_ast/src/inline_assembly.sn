@@ -1,0 +1,119 @@
+// Inline assembly, `asm!("text", x = in(reg) v, …)` / `تجميع!(…)`
+// (docs/en/reference/inline-assembly.md): the parts that hold no expression.
+// The statement itself, تجميع_مضمن, is in statements.sn. The parser
+// (sultanc_parse/src/parser/inline_assembly.sn) builds it whole: words in
+// their English spelling, placeholders as operand numbers, every rule that
+// needs neither the target nor a Type checked. The Type pass and
+// sultanc_middle/src/types/inline_assembly_checks.sn check the rest.
+استورد sultanc_span.span;
+
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد اتجاه_تجميع {
+    // `in`, `out`, `inout`; `lateout` and `inlateout` are متأخر.
+    مدخل,
+    مخرج,
+    مدخل_ومخرج,
+    // `const EXPR`: its number is written into the text.
+    ثابت,
+    // `sym PATH`: the symbol of a function or a module variable.
+    رمز,
+}
+
+@@اشتق(استنساخ)
+عام بنية معامل_مكتوب_تجميع {
+    النطاق: نطاق,
+    // `x = …`: the name's identity; empty without one.
+    الاسم: متجه ط8,
+    الاتجاه: اتجاه_تجميع,
+    متأخر: منطقي,
+    // The class (`reg`), or with بالاسم the register (`"rax"`); empty for
+    // `const` and `sym`.
+    السجل: متجه ط8,
+    بالاسم: منطقي,
+    نطاق_السجل: نطاق,
+    // Its value in المدخلات (in الرموز for `sym`) and its place in
+    // المخرجات; an output `_` has no place. `inout(reg) x` is in both.
+    المدخل: اختياري طبيعي,
+    المخرج: اختياري طبيعي
+}
+
+// A piece of the text: literal bytes, or a placeholder: the operand, its
+// modifier letter (0 without one) and where it is written.
+@@اشتق(استنساخ)
+عام تعداد قطعة_مكتوبة_تجميع {
+    حرفية بنوع متجه ط8,
+    معامل بنوع (طبيعي, ط8, نطاق),
+}
+
+// `clobber_abi("C")`
+@@اشتق(استنساخ)
+عام بنية اصطلاح_مكتوب_تجميع {
+    الاسم: متجه ط8,
+    النطاق: نطاق
+}
+
+@@اشتق(نسخ، استنساخ)
+عام بنية خيارات_تجميع {
+    نقي: منطقي,
+    بلا_ذاكرة: منطقي,
+    قراءة_فقط: منطقي,
+    يحفظ_الأعلام: منطقي,
+    لا_يعود: منطقي,
+    بلا_مكدس: منطقي,
+    خام: منطقي
+}
+
+// What is wrong with an `asm!`, by the phase that finds it.
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد خطأ_تجميع_مضمن {
+    // The parser.
+    بلا_قالب,
+    معامل_غير_مفهوم,
+    مدخل_متجاهل,
+    رمز_بلا_مسار,
+    قالب_بعد_معامل,
+    اصطلاح_غير_مفهوم,
+    سجل_صريح_باسم,
+    اسم_مكرر,
+    موضعي_بعد_مسمى,
+    خيار_مجهول,
+    خيار_مكرر,
+    ذاكرة_متعارضة,
+    نقي_لا_يعود,
+    نقي_بلا_ذاكرة,
+    نقي_بلا_مخرج,
+    لا_يعود_بمخرج,
+    اصطلاح_بمخرج_صنف,
+    موضع_غير_مغلق,
+    معامل_مجهول,
+    رقم_مجهول,
+    رقم_لسجل_صريح,
+    معدل_طويل,
+    معامل_غير_مستعمل,
+    في_تعبير,
+    خارج_دالة,
+    // The Type pass.
+    نوع_غير_صالح,
+    ثابت_غير_صحيح,
+    رمز_غير_صالح,
+    نوعان_مختلفان,
+    // With the target.
+    هدف_بلا_تجميع,
+    صنف_مجهول,
+    سجل_مجهول,
+    مؤشر_المكدس,
+    مؤشر_الإطار,
+    مؤشر_التعليمة,
+    سجل_الصفر,
+    سجل_محجوز,
+    بايت_عال,
+    معدل_غير_صالح,
+    معدل_لثابت,
+    صنف_إفساد_فقط,
+    تعارض_سجلين,
+    اصطلاح_مجهول,
+    اصطلاح_مكرر,
+    نوع_لا_يناسب_الصنف,
+    نوع_يناسب_البايت,
+    صنف_بلا_ميزة,
+}

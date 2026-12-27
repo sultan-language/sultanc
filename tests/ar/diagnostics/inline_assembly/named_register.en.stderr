@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — An operand given its register by name takes no name: the text writes the register.
+  --> tests/ar/diagnostics/inline_assembly/named_register.sn:10:23..10:40
+    |
+ 10 |         تجميع!(«nop», س = مدخل(«rax») أ);
+    |                       ^^^^^^^^^^^^^^^^^
+    |

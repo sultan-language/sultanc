@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/high_byte.sn
+// خرج-تشخيص-عربي: high_byte.ar.stderr
+// خرج-تشخيص-إنجليزي: high_byte.en.stderr
+// AH is the second byte of RAX.
+def main(): int {
+    let b: u8 = 1;
+    unsafe {
+        asm!("nop", in("ah") b);
+    };
+    return 0;
+}

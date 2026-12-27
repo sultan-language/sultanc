@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/aarch64_clobber_only.sn
+// خرج-تشخيص-عربي: aarch64_clobber_only.ar.stderr
+// خرج-تشخيص-إنجليزي: aarch64_clobber_only.en.stderr
+// A predicate register gives no value.
+def main(): int {
+    let a: u64 = 1;
+    let r: mutable u64 = 2;
+    unsafe {
+        asm!("nop", in("x1") a, out("p0") r);
+    };
+    return 0;
+}

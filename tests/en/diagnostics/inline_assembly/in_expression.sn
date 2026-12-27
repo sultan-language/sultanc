@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/in_expression.sn
+// خرج-تشخيص-عربي: in_expression.ar.stderr
+// خرج-تشخيص-إنجليزي: in_expression.en.stderr
+// An `asm!` gives no value.
+def main(): int {
+    unsafe {
+        let value: int = asm!("nop");
+    };
+    return 0;
+}

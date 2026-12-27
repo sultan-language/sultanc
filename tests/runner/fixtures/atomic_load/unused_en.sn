@@ -1,0 +1,15 @@
+// The word is at offset 24 of the record, and nothing reads the value loaded.
+struct counted { first: u64, second: u64, third: u64, word: u64 }
+
+alias load_word = بدائي_ذري_حمل;
+
+@@inline(never)
+def touch(record: *mutable counted): unit {
+    unsafe { let _value: u64 = load_word(&mutable (*record).word, 0 as u32); }
+}
+
+def main(): int {
+    let record: mutable counted = { first: 1, second: 2, third: 3, word: 7 };
+    unsafe { touch(&mutable record); }
+    return 0;
+}

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/operand_word.sn
+// خرج-تشخيص-عربي: operand_word.ar.stderr
+// خرج-تشخيص-إنجليزي: operand_word.en.stderr
+// An operand starts with the word of its direction.
+def main(): int {
+    unsafe {
+        asm!("nop", 8);
+    };
+    return 0;
+}

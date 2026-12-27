@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — المعدل حرف واحد.
+  --> tests/ar/diagnostics/inline_assembly/modifier_length.sn:10:20..10:26
+    |
+ 10 |         تجميع!(«/* {0:ex} */», مدخل(سجل) أ);
+    |                    ^^^^^^
+    |

@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — أعطي اصطلاح النداء مرتين.
+  --> tests/en/diagnostics/inline_assembly/duplicate_abi.sn:9:38..9:41
+   |
+ 9 |         asm!("nop", clobber_abi("C", "C"));
+   |                                      ^^^
+   |

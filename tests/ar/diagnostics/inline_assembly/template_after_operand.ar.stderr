@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — تأتي النصوص قبل المعاملات.
+  --> tests/ar/diagnostics/inline_assembly/template_after_operand.sn:10:41..10:46
+    |
+ 10 |         تجميع!(«/* {} */», مدخل(سجل) أ, «nop»);
+    |                                         ^^^^^
+    |

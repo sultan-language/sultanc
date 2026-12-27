@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/ar/diagnostics/inline_assembly/type_record.sn
+// خرج-تشخيص-عربي: type_record.ar.stderr
+// خرج-تشخيص-إنجليزي: type_record.en.stderr
+// A record goes in by its address.
+@@derive(Copy, Clone)
+struct Pair { first: i32, second: i32 }
+
+def main(): int {
+    let pair: Pair = { first: 1, second: 2 };
+    unsafe {
+        asm!("/* {} */", in(reg) pair);
+    };
+    return pair.first as int + pair.second as int;
+}

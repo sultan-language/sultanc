@@ -4,6 +4,7 @@
 استورد sultanc_span.names.identifiers;
 استورد sultanc_span.span;
 استورد sultanc_ast.operators;
+استورد sultanc_ast.statements;
 
 استورد sultanc_middle.types.type_context;
 استورد sultanc_middle.types.type_semantic_shape_queries;
@@ -243,7 +244,18 @@
     // `box dyn Tr`. Lowering finds them in the registry, so an instance of a
     // generic function makes its own (sultanc_msir_build/src/functions/
     // monomorphization.sn).
-    صناديق_ديناميكية: متجه معرف_نوع
+    صناديق_ديناميكية: متجه معرف_نوع,
+    // The `asm!` statements, which the target checks
+    // (inline_assembly_checks.sn, أول_تجميع_مرفوض).
+    تجميعات: متجه حقيقة_تجميع
+}
+
+@@اشتق(استنساخ)
+عام بنية حقيقة_تجميع {
+    النطاق: نطاق,
+    التجميع: تجميع_مضمن,
+    أنواع_المدخلات: متجه معرف_نوع,
+    أنواع_المخرجات: متجه معرف_نوع
 }
 
 عرف امزج_هاش_نطاق_تعبير(الهاش: طبيعي, القيمة: طبيعي): طبيعي {
@@ -530,7 +542,8 @@
         مواضع_ضمنية: مواضع_ضمنية,
         الحقول_المهملة: الحقول_المهملة,
         مستدعيات_تغيير: مستدعيات_تغيير,
-        صناديق_ديناميكية: صناديق_ديناميكية
+        صناديق_ديناميكية: صناديق_ديناميكية,
+        تجميعات: []
     };
     أرجع السياق;
 }

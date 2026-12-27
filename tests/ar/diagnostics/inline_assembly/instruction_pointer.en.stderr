@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The instruction pointer cannot be an operand.
+  --> tests/ar/diagnostics/inline_assembly/instruction_pointer.sn:11:28..11:33
+    |
+ 11 |         تجميع!(«nop», مدخل(«rip») أ);
+    |                            ^^^^^
+    |

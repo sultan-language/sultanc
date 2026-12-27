@@ -2,25 +2,25 @@
 
 # Intrinsics
 
-SultanC has no inline assembly. The machine operations a program would otherwise write in assembly are
+The machine operations a program would otherwise write in assembly are
 offered as `std.intrinsics` (Arabic `المكتبة.مضمنات`): counts of zero and one bits, byte swaps, rotations, a
 spin-wait hint, memory fences and the hardware cycle counter. Each one is a compiler primitive that every
 backend lowers to the target's own instruction, with a fixed fallback sequence where the target has none, and
-that the interpreter and compile-time evaluation compute, so a program behaves the same on every target. For machine code these
-functions do not cover, write a separate assembly file and link its object. This page is for programmers who
+that the interpreter and compile-time evaluation compute, so a program behaves the same on every target. For an instruction these
+functions do not cover, there is [inline assembly](inline-assembly.md), or a separate assembly file whose object is linked. This page is for programmers who
 need those operations and for contributors who lower them in a backend.
 
-## `asm` is not part of SultanC
+## `asm` without `!`
 
-`asm` (Arabic `تجميع`) is a reserved word and is always rejected. The parser reports it at its keyword, at
-module level or in a body, `unsafe` blocks included, with `SULTANC-ASM-UNSUPPORTED`:
+Inline assembly is `asm!(...)` (Arabic `تجميع!(...)`). `asm` alone is a reserved word that means nothing: the
+parser reports it at its keyword, at module level or in a body, `unsafe` blocks included, with
+`SULTANC-ASM-UNSUPPORTED`:
 
 ```text
-error[SULTANC-ASM-UNSUPPORTED]: `asm` is reserved and not part of SultanC: use `std.intrinsics`, or link a separately assembled object
+error[SULTANC-ASM-UNSUPPORTED]: machine instructions are written in `asm!("...")`: `asm` alone is reserved and means nothing
 ```
 
-The word cannot be an identifier either. `sultanc --explain SULTANC-ASM-UNSUPPORTED` names the two
-alternatives below. `tests/{ar,en}/diagnostics/syntax/reject_asm.sn` and `reject_asm_statement.sn` cover the
+The word cannot be an identifier either. `tests/{ar,en}/diagnostics/syntax/reject_asm.sn` and `reject_asm_statement.sn` cover the
 rejection.
 
 ## Importing
@@ -120,7 +120,7 @@ with `SULTANC-COMPTIME-PROHIBITED-EFFECT` ([Compile-time evaluation](comptime.md
 
 ## Machine code in a separate assembly file
 
-For an instruction these functions do not cover, write the routine in an assembly file, assemble it with the
+For a whole routine in assembly, or a target that [inline assembly](inline-assembly.md) does not know, write it in an assembly file, assemble it with the
 platform's assembler into an object, declare it with `extern`, and pass the object to `sultanc` after the
 source; it is linked into the executable with the program:
 
@@ -152,6 +152,7 @@ independently; `bit_operations_comptime.sn`, `spin_and_fences.sn`, `cycle_counte
 
 ## See also
 
+- [Inline assembly](inline-assembly.md)
 - [Concurrency](concurrency.md)
 - [Compile-time evaluation](comptime.md)
 - [Type system](type-system.md)

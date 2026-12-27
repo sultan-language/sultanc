@@ -1,0 +1,13 @@
+// اختبار: قبول
+// تشخيص: SULTANC-ASM-SUBREGISTER
+// نظير: tests/en/diagnostics/inline_assembly/subregister_warning.sn
+// خرج-تشخيص-عربي: subregister_warning.ar.stderr
+// خرج-تشخيص-إنجليزي: subregister_warning.en.stderr
+// تحذير: يسمي النص السجل كله لقيمة من 32 بتا.
+عرف الرئيسية(): عدد {
+    ليكن ج: ط32 = 1;
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل) ج);
+    };
+    أرجع 0;
+}

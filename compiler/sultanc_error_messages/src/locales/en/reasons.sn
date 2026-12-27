@@ -438,6 +438,54 @@
     | سبب_تشخيص.سبب_محلل_نحوي_تعبير -> { أرجع «The parser could not recognize the expression syntax»; }
     | سبب_تشخيص.سبب_محلل_نحوي_داخلي -> { أرجع «An internal parser consistency failure occurred»; }
     | سبب_تشخيص.سبب_محلل_نحوي_داخلي_بلا_نتيجة -> { أرجع «The parser produced no syntax tree result»; }
+    | سبب_تشخيص.سبب_تجميع_بلا_قالب -> { أرجع «It starts with a text: `asm!("...")`»; }
+    | سبب_تشخيص.سبب_تجميع_معامل_غير_مفهوم -> { أرجع «Expected a text or an operand: `in`, `out`, `inout`, `lateout`, `inlateout`, `const`, `sym`, `clobber_abi` or `options`, each as `in(reg) value`»; }
+    | سبب_تشخيص.سبب_تجميع_مدخل_متجاهل -> { أرجع «`_` discards an output; an input needs a value»; }
+    | سبب_تشخيص.سبب_تجميع_رمز_بلا_مسار -> { أرجع «`sym` takes the name of a function or of a value of a module»; }
+    | سبب_تشخيص.سبب_تجميع_قالب_بعد_معامل -> { أرجع «The texts come before the operands»; }
+    | سبب_تشخيص.سبب_تجميع_اصطلاح_غير_مفهوم -> { أرجع «`clobber_abi` takes one or more texts: `clobber_abi("C")`»; }
+    | سبب_تشخيص.سبب_تجميع_سجل_صريح_باسم -> { أرجع «An operand given its register by name takes no name: the text writes the register»; }
+    | سبب_تشخيص.سبب_تجميع_اسم_مكرر -> { أرجع «Another operand has this name»; }
+    | سبب_تشخيص.سبب_تجميع_موضعي_بعد_مسمى -> { أرجع «An operand without a name comes before those with names and those given their registers»; }
+    | سبب_تشخيص.سبب_تجميع_خيار_مجهول -> { أرجع «The options are `pure`, `nomem`, `readonly`, `preserves_flags`, `noreturn`, `nostack` and `raw`»; }
+    | سبب_تشخيص.سبب_تجميع_خيار_مكرر -> { أرجع «The option is given twice»; }
+    | سبب_تشخيص.سبب_تجميع_ذاكرة_متعارضة -> { أرجع «`nomem` and `readonly` exclude each other»; }
+    | سبب_تشخيص.سبب_تجميع_نقي_لا_يعود -> { أرجع «`pure` and `noreturn` exclude each other»; }
+    | سبب_تشخيص.سبب_تجميع_نقي_بلا_ذاكرة -> { أرجع «`pure` needs `nomem` or `readonly` with it»; }
+    | سبب_تشخيص.سبب_تجميع_نقي_بلا_مخرج -> { أرجع «`pure` needs an output that is not `_`»; }
+    | سبب_تشخيص.سبب_تجميع_لا_يعود_بمخرج -> { أرجع «An `asm!` that does not return has no outputs»; }
+    | سبب_تشخيص.سبب_تجميع_اصطلاح_بمخرج_صنف -> { أرجع «With `clobber_abi`, each output names its register»; }
+    | سبب_تشخيص.سبب_تجميع_موضع_غير_مغلق -> { أرجع «A brace of the text opens a placeholder `{name}`; a brace itself is written `{{` or `}}`»; }
+    | سبب_تشخيص.سبب_تجميع_معامل_مجهول -> { أرجع «No operand has this name»; }
+    | سبب_تشخيص.سبب_تجميع_رقم_مجهول -> { أرجع «There is no operand at this place»; }
+    | سبب_تشخيص.سبب_تجميع_رقم_لسجل_صريح -> { أرجع «The operand at this place was given its register by name: write the register in the text»; }
+    | سبب_تشخيص.سبب_تجميع_معدل_طويل -> { أرجع «A modifier is one letter»; }
+    | سبب_تشخيص.سبب_تجميع_معامل_غير_مستعمل -> { أرجع «The text does not use this operand; if that is meant, name it in a comment of the text: `/* {x} */`»; }
+    | سبب_تشخيص.سبب_تجميع_في_تعبير -> { أرجع «It is a statement, not a value: its results leave through outputs»; }
+    | سبب_تشخيص.سبب_تجميع_خارج_دالة -> { أرجع «It is written in a function, in an `unsafe` block»; }
+    | سبب_تشخيص.سبب_تجميع_نوع_غير_صالح -> { أرجع «An operand is an integer, a float, a raw pointer or a vector of `std.simd`»; }
+    | سبب_تشخيص.سبب_تجميع_ثابت_غير_صحيح -> { أرجع «`const` takes an integer of at most 64 bits»; }
+    | سبب_تشخيص.سبب_تجميع_رمز_غير_صالح -> { أرجع «`sym` takes a function with `@@c_abi`, an external function, or a value of a module that is stored in memory»; }
+    | سبب_تشخيص.سبب_تجميع_نوعان_مختلفان -> { أرجع «What goes in and what comes out have one type, or are pointers and integers of one size»; }
+    | سبب_تشخيص.سبب_تجميع_صنف_مجهول -> { أرجع «The target has no register class of this name»; }
+    | سبب_تشخيص.سبب_تجميع_سجل_مجهول -> { أرجع «The target has no register of this name»; }
+    | سبب_تشخيص.سبب_تجميع_مؤشر_المكدس -> { أرجع «The stack pointer cannot be an operand»; }
+    | سبب_تشخيص.سبب_تجميع_مؤشر_الإطار -> { أرجع «The frame pointer cannot be an operand»; }
+    | سبب_تشخيص.سبب_تجميع_مؤشر_التعليمة -> { أرجع «The instruction pointer cannot be an operand»; }
+    | سبب_تشخيص.سبب_تجميع_سجل_الصفر -> { أرجع «The zero register cannot be an operand»; }
+    | سبب_تشخيص.سبب_تجميع_سجل_محجوز -> { أرجع «The code generator or the platform keeps this register for itself: save it and restore it in the text»; }
+    | سبب_تشخيص.سبب_تجميع_بايت_عال -> { أرجع «AH, BH, CH and DH cannot be operands: use the class `reg_abcd` and the modifier `h`»; }
+    | سبب_تشخيص.سبب_تجميع_معدل_غير_صالح -> { أرجع «The register class has no such modifier»; }
+    | سبب_تشخيص.سبب_تجميع_معدل_لثابت -> { أرجع «`const` and `sym` take no modifier»; }
+    | سبب_تشخيص.سبب_تجميع_صنف_إفساد_فقط -> { أرجع «Registers of this class only name what the text changes: `out("...") _`»; }
+    | سبب_تشخيص.سبب_تجميع_تعارض_سجلين -> { أرجع «Another operand has this register at the same time»; }
+    | سبب_تشخيص.سبب_تجميع_اصطلاح_مجهول -> { أرجع «The target has no calling convention of this name: `C`, `system`, `efiapi`, and on x86-64 `win64` and `sysv64`»; }
+    | سبب_تشخيص.سبب_تجميع_اصطلاح_مكرر -> { أرجع «The calling convention is given twice»; }
+    | سبب_تشخيص.سبب_تجميع_نوع_لا_يناسب_الصنف -> { أرجع «Registers of this class do not carry a value of this type»; }
+    | سبب_تشخيص.سبب_تجميع_نوع_يناسب_البايت -> { أرجع «A value of one byte goes in the class `reg_byte`»; }
+    | سبب_تشخيص.سبب_تجميع_صنف_بلا_ميزة -> { أرجع «The registers of this class, or values of this size in them, need a feature of the processor the program is not compiled for: `-mavx`, `-mavx512f`, `-mavx512bw` or a `-march=` that has it»; }
+    | سبب_تشخيص.سبب_تجميع_تعليمة -> { أرجع «The assembler does not know it for this target, or not with these operands»; }
+    | سبب_تشخيص.سبب_تجميع_سجلات_لا_تكفي -> { أرجع «The operands need more registers than there are»; }
     | سبب_تشخيص.سبب_محلل_نحوي_عنصر -> { أرجع «The parser could not recognize a declaration or item»; }
     | سبب_تشخيص.سبب_محلل_نحوي_كلمة_محجوزة_خطأ_إملائي -> { أرجع «The parser encountered an unknown keyword spelling»; }
     | سبب_تشخيص.سبب_محلل_نحوي_في_موضع_خاطئ_فاصلة_منقوطة -> { أرجع «A semicolon appears where the grammar does not allow it»; }

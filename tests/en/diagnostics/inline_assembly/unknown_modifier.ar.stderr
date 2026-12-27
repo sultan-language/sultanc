@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — ليس لصنف السجل هذا المعدل.
+  --> tests/en/diagnostics/inline_assembly/unknown_modifier.sn:10:18..10:23
+    |
+ 10 |         asm!("/* {0:q} */", in(reg) a);
+    |                  ^^^^^
+    |

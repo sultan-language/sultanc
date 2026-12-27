@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/symbol_of_a_value.sn
+// `sym` of a value of a module: the text reads and writes it in memory by its
+// symbol.
+let counter: mutable i64 = 40;
+def step(): unit {
+    unsafe { asm!("addq $1, {n}(%rip)", n = sym counter); };
+}
+def main(): int {
+    step();
+    step();
+    unsafe { return counter as int; }
+}

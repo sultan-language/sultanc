@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It is a statement, not a value: its results leave through outputs.
+  --> tests/en/diagnostics/inline_assembly/in_expression.sn:9:26..9:29
+   |
+ 9 |         let value: int = asm!("nop");
+   |                          ^^^
+   |

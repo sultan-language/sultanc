@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `pure` and `noreturn` exclude each other.
+  --> tests/en/diagnostics/inline_assembly/pure_noreturn.sn:9:21..9:51
+   |
+ 9 |         asm!("nop", options(pure, nomem, noreturn));
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |

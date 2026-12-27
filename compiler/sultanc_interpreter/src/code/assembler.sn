@@ -34,6 +34,7 @@
 استورد sultanc_interpreter.memory.host;
 استورد sultanc_interpreter.runtime_failures;
 استورد sultanc_interpreter.execution.host_dynamic;
+استورد sultanc_interpreter.execution.load_libraries;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.weak_symbol;
 استورد sultanc_middle.msir.constants;
@@ -683,15 +684,16 @@
         | اختياري.موجود(الاسم_المعلم) -> {
             ليكن الاسم: متجه ط8 = رمز_بلا_ضعف(&الاسم_المعلم);
             // The startup globals belong to the executable (entry.sn); any
-            // other external storage is the host's, found by its loader.
+            // other external storage is a library's, found as a function is
+            // (CPython v3.14.0, Modules/_ctypes/_ctypes.c, CDataType_in_dll_impl).
             ليكن اسم_العدد: متجه ط8 = اسم_عدد_وسائط_إقلاع_مضيف();
             ليكن اسم_الوسائط: متجه ط8 = اسم_مؤشر_وسائط_إقلاع_مضيف();
             ليكن اسم_البيئة: متجه ط8 = اسم_مؤشر_بيئة_إقلاع_مضيف();
             ليكن إقلاع: منطقي = اسما_عام_خارجي_متساويان_لمسير(&الاسم, &اسم_العدد)
                 || اسما_عام_خارجي_متساويان_لمسير(&الاسم, &اسم_الوسائط)
                 || اسما_عام_خارجي_متساويان_لمسير(&الاسم, &اسم_البيئة);
-            إذا (!إقلاع && هيئ_محمل_ديناميكي_مضيف(المحمل)) {
-                العنوان := رمز_عام_مضيف(المحمل, &الاسم);
+            إذا (!إقلاع) {
+                العنوان := رمز_خارجي_مفسر(المحمل, &(*ب).مقابض_المكتبات, &(*العام).المكتبة, &الاسم);
             };
             // A weak reference no library defines stays 0.
             إذا (العنوان == 0 && !رمز_مرجع_ضعيف(&الاسم_المعلم)) {

@@ -1,0 +1,26 @@
+// Sixteen values are more than x86-64 has registers for: building the program
+// for it is SULTANC-ASM-OPERAND.
+def main(): int {
+    unsafe {
+        asm!(
+            "/* {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} */",
+            in(reg) 1,
+            in(reg) 2,
+            in(reg) 3,
+            in(reg) 4,
+            in(reg) 5,
+            in(reg) 6,
+            in(reg) 7,
+            in(reg) 8,
+            in(reg) 9,
+            in(reg) 10,
+            in(reg) 11,
+            in(reg) 12,
+            in(reg) 13,
+            in(reg) 14,
+            in(reg) 15,
+            in(reg) 16
+        );
+    };
+    return 0;
+}

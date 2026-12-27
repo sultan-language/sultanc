@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/unknown_abi.sn
+// خرج-تشخيص-عربي: unknown_abi.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_abi.en.stderr
+// A convention the target does not have.
+def main(): int {
+    unsafe {
+        asm!("nop", clobber_abi("fastcall"));
+    };
+    return 0;
+}

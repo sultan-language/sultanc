@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا معامل بهذا الاسم.
+  --> tests/en/diagnostics/inline_assembly/unknown_operand.sn:9:18..9:21
+   |
+ 9 |         asm!("/* {y} */");
+   |                  ^^^
+   |

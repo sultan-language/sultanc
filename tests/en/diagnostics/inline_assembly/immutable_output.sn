@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/diagnostics/inline_assembly/immutable_output.sn
+// An output is an assignment: a local with a value has to be mutable.
+def main(): int {
+    let a: u64 = 1;
+    unsafe { asm!("/* {} */", out(reg) a); };
+    return a as int;
+}

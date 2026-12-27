@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — AH, BH, CH and DH cannot be operands: use the class `reg_abcd` and the modifier `h`.
+  --> tests/en/diagnostics/inline_assembly/high_byte.sn:11:24..11:28
+    |
+ 11 |         asm!("nop", in("ah") b);
+    |                        ^^^^
+    |

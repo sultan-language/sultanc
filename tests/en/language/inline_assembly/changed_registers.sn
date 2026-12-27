@@ -1,0 +1,206 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/changed_registers.sn
+// Values that live across a text that changes every vector register.
+@@cfg(target_arch = "x86_64")
+def check_values(start: f64): int {
+    let value_0: f64 = start + 0.0;
+    let value_1: f64 = start + 1.0;
+    let value_2: f64 = start + 2.0;
+    let value_3: f64 = start + 3.0;
+    let value_4: f64 = start + 4.0;
+    let value_5: f64 = start + 5.0;
+    let value_6: f64 = start + 6.0;
+    let value_7: f64 = start + 7.0;
+    let value_8: f64 = start + 8.0;
+    let value_9: f64 = start + 9.0;
+    let value_10: f64 = start + 10.0;
+    let value_11: f64 = start + 11.0;
+    let value_12: f64 = start + 12.0;
+    let value_13: f64 = start + 13.0;
+    unsafe {
+        asm!(
+            "pxor %xmm0, %xmm0",
+            "pxor %xmm1, %xmm1",
+            "pxor %xmm2, %xmm2",
+            "pxor %xmm3, %xmm3",
+            "pxor %xmm4, %xmm4",
+            "pxor %xmm5, %xmm5",
+            "pxor %xmm6, %xmm6",
+            "pxor %xmm7, %xmm7",
+            "pxor %xmm8, %xmm8",
+            "pxor %xmm9, %xmm9",
+            "pxor %xmm10, %xmm10",
+            "pxor %xmm11, %xmm11",
+            "pxor %xmm12, %xmm12",
+            "pxor %xmm13, %xmm13",
+            "pxor %xmm14, %xmm14",
+            "pxor %xmm15, %xmm15",
+            out("xmm0") _,
+            out("xmm1") _,
+            out("xmm2") _,
+            out("xmm3") _,
+            out("xmm4") _,
+            out("xmm5") _,
+            out("xmm6") _,
+            out("xmm7") _,
+            out("xmm8") _,
+            out("xmm9") _,
+            out("xmm10") _,
+            out("xmm11") _,
+            out("xmm12") _,
+            out("xmm13") _,
+            out("xmm14") _,
+            out("xmm15") _
+        );
+    };
+    if (value_0 != start + 0.0) { return 1; };
+    if (value_1 != start + 1.0) { return 2; };
+    if (value_2 != start + 2.0) { return 3; };
+    if (value_3 != start + 3.0) { return 4; };
+    if (value_4 != start + 4.0) { return 5; };
+    if (value_5 != start + 5.0) { return 6; };
+    if (value_6 != start + 6.0) { return 7; };
+    if (value_7 != start + 7.0) { return 8; };
+    if (value_8 != start + 8.0) { return 9; };
+    if (value_9 != start + 9.0) { return 10; };
+    if (value_10 != start + 10.0) { return 11; };
+    if (value_11 != start + 11.0) { return 12; };
+    if (value_12 != start + 12.0) { return 13; };
+    if (value_13 != start + 13.0) { return 14; };
+    return 42;
+}
+@@cfg(target_arch = "aarch64")
+def check_values(start: f64): int {
+    let value_0: f64 = start + 0.0;
+    let value_1: f64 = start + 1.0;
+    let value_2: f64 = start + 2.0;
+    let value_3: f64 = start + 3.0;
+    let value_4: f64 = start + 4.0;
+    let value_5: f64 = start + 5.0;
+    let value_6: f64 = start + 6.0;
+    let value_7: f64 = start + 7.0;
+    let value_8: f64 = start + 8.0;
+    let value_9: f64 = start + 9.0;
+    let value_10: f64 = start + 10.0;
+    let value_11: f64 = start + 11.0;
+    let value_12: f64 = start + 12.0;
+    let value_13: f64 = start + 13.0;
+    let value_14: f64 = start + 14.0;
+    let value_15: f64 = start + 15.0;
+    let value_16: f64 = start + 16.0;
+    let value_17: f64 = start + 17.0;
+    let value_18: f64 = start + 18.0;
+    let value_19: f64 = start + 19.0;
+    let value_20: f64 = start + 20.0;
+    let value_21: f64 = start + 21.0;
+    let value_22: f64 = start + 22.0;
+    let value_23: f64 = start + 23.0;
+    let value_24: f64 = start + 24.0;
+    let value_25: f64 = start + 25.0;
+    let value_26: f64 = start + 26.0;
+    let value_27: f64 = start + 27.0;
+    let value_28: f64 = start + 28.0;
+    let value_29: f64 = start + 29.0;
+    unsafe {
+        asm!(
+            "movi v0.2d, #0",
+            "movi v1.2d, #0",
+            "movi v2.2d, #0",
+            "movi v3.2d, #0",
+            "movi v4.2d, #0",
+            "movi v5.2d, #0",
+            "movi v6.2d, #0",
+            "movi v7.2d, #0",
+            "movi v8.2d, #0",
+            "movi v9.2d, #0",
+            "movi v10.2d, #0",
+            "movi v11.2d, #0",
+            "movi v12.2d, #0",
+            "movi v13.2d, #0",
+            "movi v14.2d, #0",
+            "movi v15.2d, #0",
+            "movi v16.2d, #0",
+            "movi v17.2d, #0",
+            "movi v18.2d, #0",
+            "movi v19.2d, #0",
+            "movi v20.2d, #0",
+            "movi v21.2d, #0",
+            "movi v22.2d, #0",
+            "movi v23.2d, #0",
+            "movi v24.2d, #0",
+            "movi v25.2d, #0",
+            "movi v26.2d, #0",
+            "movi v27.2d, #0",
+            "movi v28.2d, #0",
+            "movi v29.2d, #0",
+            "movi v30.2d, #0",
+            "movi v31.2d, #0",
+            out("v0") _,
+            out("v1") _,
+            out("v2") _,
+            out("v3") _,
+            out("v4") _,
+            out("v5") _,
+            out("v6") _,
+            out("v7") _,
+            out("v8") _,
+            out("v9") _,
+            out("v10") _,
+            out("v11") _,
+            out("v12") _,
+            out("v13") _,
+            out("v14") _,
+            out("v15") _,
+            out("v16") _,
+            out("v17") _,
+            out("v18") _,
+            out("v19") _,
+            out("v20") _,
+            out("v21") _,
+            out("v22") _,
+            out("v23") _,
+            out("v24") _,
+            out("v25") _,
+            out("v26") _,
+            out("v27") _,
+            out("v28") _,
+            out("v29") _,
+            out("v30") _,
+            out("v31") _
+        );
+    };
+    if (value_0 != start + 0.0) { return 1; };
+    if (value_1 != start + 1.0) { return 2; };
+    if (value_2 != start + 2.0) { return 3; };
+    if (value_3 != start + 3.0) { return 4; };
+    if (value_4 != start + 4.0) { return 5; };
+    if (value_5 != start + 5.0) { return 6; };
+    if (value_6 != start + 6.0) { return 7; };
+    if (value_7 != start + 7.0) { return 8; };
+    if (value_8 != start + 8.0) { return 9; };
+    if (value_9 != start + 9.0) { return 10; };
+    if (value_10 != start + 10.0) { return 11; };
+    if (value_11 != start + 11.0) { return 12; };
+    if (value_12 != start + 12.0) { return 13; };
+    if (value_13 != start + 13.0) { return 14; };
+    if (value_14 != start + 14.0) { return 15; };
+    if (value_15 != start + 15.0) { return 16; };
+    if (value_16 != start + 16.0) { return 17; };
+    if (value_17 != start + 17.0) { return 18; };
+    if (value_18 != start + 18.0) { return 19; };
+    if (value_19 != start + 19.0) { return 20; };
+    if (value_20 != start + 20.0) { return 21; };
+    if (value_21 != start + 21.0) { return 22; };
+    if (value_22 != start + 22.0) { return 23; };
+    if (value_23 != start + 23.0) { return 24; };
+    if (value_24 != start + 24.0) { return 25; };
+    if (value_25 != start + 25.0) { return 26; };
+    if (value_26 != start + 26.0) { return 27; };
+    if (value_27 != start + 27.0) { return 28; };
+    if (value_28 != start + 28.0) { return 29; };
+    if (value_29 != start + 29.0) { return 30; };
+    return 42;
+}
+def main(): int { return check_values(0.5); }

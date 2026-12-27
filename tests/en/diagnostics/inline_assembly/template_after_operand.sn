@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/template_after_operand.sn
+// خرج-تشخيص-عربي: template_after_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: template_after_operand.en.stderr
+// Every text comes before the first operand.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {} */", in(reg) a, "nop");
+    };
+    return 0;
+}

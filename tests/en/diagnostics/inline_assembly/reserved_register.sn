@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/reserved_register.sn
+// خرج-تشخيص-عربي: reserved_register.ar.stderr
+// خرج-تشخيص-إنجليزي: reserved_register.en.stderr
+// The code generator may keep a value of its own in RBX.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("rbx") a);
+    };
+    return 0;
+}

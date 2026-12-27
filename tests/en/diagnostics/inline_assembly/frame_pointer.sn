@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/frame_pointer.sn
+// خرج-تشخيص-عربي: frame_pointer.ar.stderr
+// خرج-تشخيص-إنجليزي: frame_pointer.en.stderr
+// The frame pointer.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("rbp") a);
+    };
+    return 0;
+}

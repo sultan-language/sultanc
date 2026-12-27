@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/ar/diagnostics/inline_assembly/inout_types.sn
+// خرج-تشخيص-عربي: inout_types.ar.stderr
+// خرج-تشخيص-إنجليزي: inout_types.en.stderr
+// One register holds the value and the result: they have one size.
+def main(): int {
+    let a: u64 = 1;
+    let w: mutable u32 = 2;
+    unsafe {
+        asm!("/* {} */", inout(reg) a -> w);
+    };
+    return 0;
+}

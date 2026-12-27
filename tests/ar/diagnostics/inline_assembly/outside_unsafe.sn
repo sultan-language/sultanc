@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
+// نظير: tests/en/diagnostics/inline_assembly/outside_unsafe.sn
+// تعليمات `تجميع!` لا تفحص، فيلزمها نطاق غير آمن.
+عرف الرئيسية(): عدد {
+    تجميع!(«nop»);
+    أرجع 0;
+}

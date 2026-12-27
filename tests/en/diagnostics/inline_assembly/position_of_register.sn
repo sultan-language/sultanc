@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/position_of_register.sn
+// خرج-تشخيص-عربي: position_of_register.ar.stderr
+// خرج-تشخيص-إنجليزي: position_of_register.en.stderr
+// The text writes the register, not the place of its operand.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {0} */", in("rax") a);
+    };
+    return 0;
+}

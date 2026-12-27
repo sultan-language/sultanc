@@ -24,6 +24,9 @@ set -u
 SC=${SC:-./build/sultanc}
 OUT=${OUT:-build/target-tests}
 rm -rf "$OUT"; mkdir -p "$OUT"
+# C for other systems than the host's (ci_run.sh does the same).
+SULTANC_C_PACKAGES=${SULTANC_C_PACKAGES:-$(sh tools/tests/c_packages.sh)} || exit 2
+export SULTANC_C_PACKAGES
 only=" $* "
 
 wasi_runner() {
@@ -106,7 +109,7 @@ for src in $(find tests/en/target tests/ar/target -name '*.sn' | sort); do
     run=""
     [ "$kind" = exe ] && run=$(runner_for "$t")
     # The FreeBSD translator has no thr_new: threaded programs are built only.
-    if [ "$t" = x86_64-freebsd ] && grep -q '^import std.thread\|^استورد std.thread' "$src"; then run=""; fi
+    if [ "$t" = x86_64-freebsd ] && grep -q '^import std.thread\|^استورد المكتبة.خيوط' "$src"; then run=""; fi
     if [ -z "$run" ]; then
       pass=$((pass + 1)); built=$((built + 1)); echo "ok   $kind $name"; continue
     fi

@@ -1,0 +1,62 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/outputs.sn
+// Outputs are assignments: to a local without a value yet, a field and an
+// element, from left to right after the text, and in the body of a loop.
+struct Pair { first: u64, second: u64 }
+@@cfg(target_arch = "x86_64")
+def split(value: u64): Pair {
+    let pair: mutable Pair = { first: 0, second: 0 };
+    unsafe {
+        asm!("movl {value:e}, {low:e}", "movq {value}, {high}", "shrq $32, {high}", value = in(reg) value, low = out(reg) pair.first, high = out(reg) pair.second);
+    };
+    return pair;
+}
+@@cfg(target_arch = "x86_64")
+def step(value: u64): u64 {
+    let result: u64;
+    unsafe { asm!("leaq 1({value}), {result}", value = in(reg) value, result = lateout(reg) result); };
+    return result;
+}
+@@cfg(target_arch = "x86_64")
+def order(value: u64): u64 {
+    let result: mutable u64 = 0;
+    unsafe { asm!("leaq 1({x}), {a}", "leaq 2({x}), {b}", x = in(reg) value, a = out(reg) result, b = out(reg) result); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def split(value: u64): Pair {
+    let pair: mutable Pair = { first: 0, second: 0 };
+    unsafe {
+        asm!("mov {low:w}, {value:w}", "lsr {high}, {value}, #32", value = in(reg) value, low = out(reg) pair.first, high = out(reg) pair.second);
+    };
+    return pair;
+}
+@@cfg(target_arch = "aarch64")
+def step(value: u64): u64 {
+    let result: u64;
+    unsafe { asm!("add {result}, {value}, #1", value = in(reg) value, result = lateout(reg) result); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def order(value: u64): u64 {
+    let result: mutable u64 = 0;
+    unsafe { asm!("add {a}, {x}, #1", "add {b}, {x}, #2", x = in(reg) value, a = out(reg) result, b = out(reg) result); };
+    return result;
+}
+def main(): int {
+    let pair: Pair = split(0x0000000700000005);
+    if (pair.first != 5 || pair.second != 7) { return 1; };
+    if (order(10) != 12) { return 2; };
+    let cells: mutable vector u64 = [0, 0, 0];
+    let index: mutable uint = 0;
+    let total: mutable u64 = 0;
+    while (index < 3) {
+        cells[index] := step(index as u64 * 10);
+        total := total + cells[index];
+        index := index + 1;
+    }
+    if (total != 33) { return 3; };
+    return (total + 9) as int;
+}

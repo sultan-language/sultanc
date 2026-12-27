@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — There is no operand at this place.
+  --> tests/ar/diagnostics/inline_assembly/unknown_position.sn:10:20..10:23
+    |
+ 10 |         تجميع!(«/* {1} */», مدخل(سجل) أ);
+    |                    ^^^
+    |

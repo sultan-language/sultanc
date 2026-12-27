@@ -1,3 +1,4 @@
+استورد sultanc_ast.inline_assembly;
 استورد sultanc_span.span;
 استورد sultanc_span.names.identifiers;
 استورد sultanc_middle.types.type_identity;
@@ -29,6 +30,8 @@
     // A `@@c_abi` function used as a function value, or an argument of
     // c_function_address that names no `@@c_abi` function (its span).
     استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
+    // An `asm!` operand found wrong only here: what `sym` names has no symbol.
+    تجميع_غير_صالح بنوع (نطاق, خطأ_تجميع_مضمن),
     دالة_دلالية_مفقودة بنوع معرف_رمز,
     سعة_خريطة_غير_قابلة_للتمثيل,
     فهرس_مصدر_مكرر,

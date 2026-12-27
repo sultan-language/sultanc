@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The text does not use this operand; if that is meant, name it in a comment of the text: `/* {x} */`.
+  --> tests/ar/diagnostics/inline_assembly/unused_operand.sn:10:23..10:34
+    |
+ 10 |         تجميع!(«nop», مدخل(سجل) أ);
+    |                       ^^^^^^^^^^^
+    |

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The register class has no such modifier.
+  --> tests/ar/diagnostics/inline_assembly/unknown_modifier.sn:10:20..10:25
+    |
+ 10 |         تجميع!(«/* {0:q} */», مدخل(سجل) أ);
+    |                    ^^^^^
+    |

@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا يكون سجل الصفر معاملا.
+  --> tests/ar/diagnostics/inline_assembly/aarch64_zero_register.sn:11:28..11:33
+    |
+ 11 |         تجميع!(«nop», مدخل(«xzr») أ);
+    |                            ^^^^^
+    |

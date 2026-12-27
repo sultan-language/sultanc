@@ -1,3 +1,4 @@
+استورد sultanc_ast.inline_assembly;
 استورد sultanc_middle.types.builtins_generated;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_model;
@@ -129,6 +130,9 @@
     ربط_اسم_مفقود بنوع نطاق,
     هوية_اسم_مفقودة بنوع نطاق,
     نوع_غير_محلول بنوع نطاق,
+    // An `asm!` operand its class, its register or `asm!` itself does not
+    // take, with its Type when that is why.
+    تجميع_غير_صالح بنوع (نطاق, خطأ_تجميع_مضمن, اختياري معرف_نوع),
     تعريف_نوع_غير_صالح بنوع نطاق,
     نوع_رمز_مفقود بنوع (معرف_رمز, نطاق),
     // A built-in (append, length, ...) read as a value: it has no value

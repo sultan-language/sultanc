@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `_` discards an output; an input needs a value.
+  --> tests/ar/diagnostics/inline_assembly/discarded_input.sn:9:38..9:39
+   |
+ 9 |         تجميع!(«/* {} */», مدخل(سجل) _);
+   |                                      ^
+   |

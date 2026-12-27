@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/en/diagnostics/inline_assembly/const_type.sn
+// خرج-تشخيص-عربي: const_type.ar.stderr
+// خرج-تشخيص-إنجليزي: const_type.en.stderr
+// الثابت في النص عدد صحيح.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {} */», ثابت صواب);
+    };
+    أرجع 0;
+}

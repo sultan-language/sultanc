@@ -1,0 +1,72 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/integers.sn
+// Integers in registers: a class or a register by name, `in`, `out`, `inout`,
+// `lateout`, `inlateout`, two places with `->`, `_`, constants, modifiers,
+// operands by name, by number and in order, and a loop in the text.
+@@cfg(target_arch = "x86_64")
+def check_registers(): int {
+    let a: u64 = 40;
+    let b: u64 = 2;
+    let result: mutable u64 = a;
+    unsafe { asm!("addq {b}, {result}", result = inout(reg) result, b = in(reg) b); };
+    if (result != 42) { return 1; };
+    unsafe { asm!("movq {0}, {1}", "imulq {2}, {1}", in(reg) a, out(reg) result, in(reg) b); };
+    if (result != 80) { return 2; };
+    unsafe { asm!("movq {}, {}", in(reg) b, lateout(reg) result); };
+    if (result != 2) { return 3; };
+    unsafe { asm!("addq ${n}, {x}", x = inlateout(reg) a -> result, n = const 3 + 4); };
+    if (result != 47) { return 4; };
+    let low: mutable u32 = 0;
+    let high: mutable u32 = 0;
+    let factor: u32 = 6;
+    unsafe { asm!("mull {factor:e}", factor = in(reg) factor, inout("eax") 0x80000000 as u32 -> low, out("edx") high); };
+    if (low != 0 || high != 3) { return 5; };
+    unsafe { asm!("movq %r10, %r11", "incq %r11", in("r10") a, out("r11") result); };
+    if (result != 41) { return 6; };
+    return 0;
+}
+@@cfg(target_arch = "x86_64")
+def check_loop(count: u64): u64 {
+    let total: mutable u64 = 0;
+    unsafe {
+        asm!("1:", "addq {n}, {total}", "decq {n}", "jnz 1b", n = inout(reg) count -> _, total = inout(reg) total);
+    };
+    return total;
+}
+@@cfg(target_arch = "aarch64")
+def check_registers(): int {
+    let a: u64 = 40;
+    let b: u64 = 2;
+    let result: mutable u64 = a;
+    unsafe { asm!("add {result}, {result}, {b}", result = inout(reg) result, b = in(reg) b); };
+    if (result != 42) { return 1; };
+    unsafe { asm!("mul {1}, {0}, {2}", in(reg) a, out(reg) result, in(reg) b); };
+    if (result != 80) { return 2; };
+    unsafe { asm!("mov {1}, {0}", in(reg) b, lateout(reg) result); };
+    if (result != 2) { return 3; };
+    unsafe { asm!("add {x}, {x}, #{n}", x = inlateout(reg) a -> result, n = const 3 + 4); };
+    if (result != 47) { return 4; };
+    let low: mutable u32 = 5;
+    let factor: u32 = 6;
+    unsafe { asm!("mul {low:w}, {low:w}, {factor:w}", low = inout(reg) low, factor = in(reg) factor); };
+    if (low != 30) { return 5; };
+    unsafe { asm!("add x11, x10, #1", in("x10") a, out("x11") result); };
+    if (result != 41) { return 6; };
+    return 0;
+}
+@@cfg(target_arch = "aarch64")
+def check_loop(count: u64): u64 {
+    let total: mutable u64 = 0;
+    unsafe {
+        asm!("1:", "add {total}, {total}, {n}", "subs {n}, {n}, #1", "b.ne 1b", n = inout(reg) count -> _, total = inout(reg) total);
+    };
+    return total;
+}
+def main(): int {
+    let result: int = check_registers();
+    if (result != 0) { return result; };
+    if (check_loop(6) != 21) { return 10; };
+    return 42;
+}

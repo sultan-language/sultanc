@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/clobber_only.sn
+// خرج-تشخيص-عربي: clobber_only.ar.stderr
+// خرج-تشخيص-إنجليزي: clobber_only.en.stderr
+// An x87 register takes no value.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("st(0)") a);
+    };
+    return 0;
+}

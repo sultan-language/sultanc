@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/aarch64_zero_register.sn
+// خرج-تشخيص-عربي: aarch64_zero_register.ar.stderr
+// خرج-تشخيص-إنجليزي: aarch64_zero_register.en.stderr
+// لا يأخذ سجل الصفر قيمة.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«xzr») أ);
+    };
+    أرجع 0;
+}

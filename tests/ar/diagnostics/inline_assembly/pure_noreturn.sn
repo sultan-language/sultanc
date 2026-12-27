@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/pure_noreturn.sn
+// خرج-تشخيص-عربي: pure_noreturn.ar.stderr
+// خرج-تشخيص-إنجليزي: pure_noreturn.en.stderr
+// النص الذي لا أثر له يلزمه أن يعود.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», خيارات(نقي, بلا_ذاكرة, لا_يعود));
+    };
+    أرجع 0;
+}

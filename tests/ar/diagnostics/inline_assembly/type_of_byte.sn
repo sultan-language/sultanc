@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/en/diagnostics/inline_assembly/type_of_byte.sn
+// خرج-تشخيص-عربي: type_of_byte.ar.stderr
+// خرج-تشخيص-إنجليزي: type_of_byte.en.stderr
+// للقيمة من بايت واحد صنفها على x86-64.
+عرف الرئيسية(): عدد {
+    ليكن ب: ط8 = 1;
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل) ب);
+    };
+    أرجع 0;
+}

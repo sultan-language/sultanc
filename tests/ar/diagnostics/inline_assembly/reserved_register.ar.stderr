@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — يحجز مولد الشفرة أو المنصة هذا السجل: احفظه واسترجعه في النص.
+  --> tests/ar/diagnostics/inline_assembly/reserved_register.sn:11:28..11:33
+    |
+ 11 |         تجميع!(«nop», مدخل(«rbx») أ);
+    |                            ^^^^^
+    |

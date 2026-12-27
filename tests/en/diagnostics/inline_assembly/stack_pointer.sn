@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/stack_pointer.sn
+// خرج-تشخيص-عربي: stack_pointer.ar.stderr
+// خرج-تشخيص-إنجليزي: stack_pointer.en.stderr
+// `sp` is the stack pointer on x86-64 and on AArch64.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("sp") a);
+    };
+    return 0;
+}

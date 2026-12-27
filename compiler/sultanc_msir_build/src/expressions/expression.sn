@@ -2576,7 +2576,7 @@
 // the C entry of a compiled C function (code_generation_function.sn). Any
 // other argument is rejected, so no address of an internal-convention
 // function ever reaches C.
-عرف اخفض_عنوان_دالة_سي_مسير(
+عام عرف اخفض_عنوان_دالة_سي_مسير(
     البرنامج: &متغير برنامج_مسير,
     الحالة: &متغير حالة_خفض_دالة,
     النطاق: نطاق,
@@ -2650,7 +2650,7 @@
 // taken as a reference, read as a raw pointer and then as its address.
 // Lookup is read-only: the frontend has interned `u8`, `&u8` and `*u8`
 // (every compiled C import spells them); without them there is no value.
-عرف اخفض_عنوان_رمز_خارجي_مسير(
+عام عرف اخفض_عنوان_رمز_خارجي_مسير(
     البرنامج: &متغير برنامج_مسير,
     الحالة: &متغير حالة_خفض_دالة,
     الرمز: &رمز_عنوان_خفض,

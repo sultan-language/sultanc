@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — A brace of the text opens a placeholder `{name}`; a brace itself is written `{{` or `}}`.
+  --> tests/ar/diagnostics/inline_assembly/placeholder_open.sn:10:21..10:22
+    |
+ 10 |         تجميع!(«nop {س», س = مدخل(سجل) أ);
+    |                     ^
+    |

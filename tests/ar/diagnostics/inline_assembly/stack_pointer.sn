@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/stack_pointer.sn
+// خرج-تشخيص-عربي: stack_pointer.ar.stderr
+// خرج-تشخيص-إنجليزي: stack_pointer.en.stderr
+// `sp` مؤشر المكدس على x86-64 وعلى AArch64.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«sp») أ);
+    };
+    أرجع 0;
+}

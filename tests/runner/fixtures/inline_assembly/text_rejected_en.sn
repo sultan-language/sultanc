@@ -1,0 +1,11 @@
+// `check` reads no instruction. Building the program is SULTANC-ASM-TEXT at
+// line 7.
+def main(): int {
+    unsafe {
+        asm!(
+            "nop",
+            "frobnicate"
+        );
+    };
+    return 0;
+}

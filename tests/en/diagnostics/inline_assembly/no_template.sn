@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/no_template.sn
+// خرج-تشخيص-عربي: no_template.ar.stderr
+// خرج-تشخيص-إنجليزي: no_template.en.stderr
+// An `asm!` starts with its text.
+def main(): int {
+    unsafe {
+        asm!(options(nostack));
+    };
+    return 0;
+}

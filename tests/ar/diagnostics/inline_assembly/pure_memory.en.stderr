@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `pure` needs `nomem` or `readonly` with it.
+  --> tests/ar/diagnostics/inline_assembly/pure_memory.sn:10:41..10:52
+    |
+ 10 |         تجميع!(«/* {} */», مخرج(سجل) ن, خيارات(نقي));
+    |                                         ^^^^^^^^^^^
+    |

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/unknown_register.sn
+// خرج-تشخيص-عربي: unknown_register.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_register.en.stderr
+// سجل ليس على الهدف.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«r99») أ);
+    };
+    أرجع 0;
+}

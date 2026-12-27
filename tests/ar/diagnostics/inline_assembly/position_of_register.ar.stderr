@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — المعامل في هذا الموضع سمي سجله: اكتب السجل في النص.
+  --> tests/ar/diagnostics/inline_assembly/position_of_register.sn:10:20..10:23
+    |
+ 10 |         تجميع!(«/* {0} */», مدخل(«rax») أ);
+    |                    ^^^
+    |

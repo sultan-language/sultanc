@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/contextual_words.sn
+// The words of `asm!` are words inside its parentheses only: as names they are
+// ordinary, and an operand may have such a name.
+def reg(options: int, sym: int): int { return options + sym; }
+def main(): int {
+    let out: int = 20;
+    let inout: int = 22;
+    let nomem: int = reg(out, inout);
+    unsafe { asm!("/* {out} {reg} */", out = in(reg) out, reg = in(reg) inout); };
+    return nomem;
+}

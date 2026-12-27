@@ -1,0 +1,29 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/register_parts.sn
+// The parts of a register on x86-64: a class of one byte, AH by the modifier
+// `h`, the modifiers of each width, and signed values that keep their sign.
+def main(): int {
+    let small: mutable u8 = 250;
+    let other: u8 = 7;
+    unsafe { asm!("addb {other}, {small}", small = inout(reg_byte) small, other = in(reg_byte) other); };
+    if (small != 1) { return 1; };
+    let value: u64 = 0x1234;
+    let high: mutable u64 = 0;
+    unsafe { asm!("movzbl {value:h}, {high:e}", value = in(reg_abcd) value, high = out(reg_abcd) high); };
+    if (high != 0x12) { return 2; };
+    let half: mutable u16 = 0x1234;
+    unsafe { asm!("rolw $8, {half:x}", half = inout(reg) half); };
+    if (half != 0x3412) { return 3; };
+    let n: mutable i8 = 5;
+    unsafe { asm!("negb {n}", n = inout(reg_byte) n); };
+    if (n != -5) { return 4; };
+    let total: mutable i32 = 40;
+    unsafe { asm!("negl {total:e}", total = inout(reg) total); };
+    if (total != -40) { return 5; };
+    let byte: mutable u8 = 0;
+    unsafe { asm!("movb %cl, %al", in("rcx") value, out("al") byte); };
+    if (byte != 0x34) { return 6; };
+    return 42;
+}

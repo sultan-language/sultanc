@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/frame_pointer.sn
+// خرج-تشخيص-عربي: frame_pointer.ar.stderr
+// خرج-تشخيص-إنجليزي: frame_pointer.en.stderr
+// مؤشر الإطار.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«rbp») أ);
+    };
+    أرجع 0;
+}

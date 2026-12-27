@@ -32,7 +32,7 @@ is the compiler's own (`tools/generate/registry/token_registry.def`).
 | `uint` | `طبيعي` | built-in type: 64-bit unsigned integer |
 | `float` | `عائم` | built-in type: floating-point number |
 | `unit` | `فراغ` | built-in type: no value |
-| `asm` | `تجميع` | reserved and always rejected: SultanC has no inline assembly ([intrinsics](../reference/intrinsics.md)) |
+| `asm` | `تجميع` | `asm!(...)`: machine instructions inside a function ([inline assembly](../reference/inline-assembly.md)); without `!` it is rejected |
 | `unsafe` | `خطر` | a block where raw memory operations are allowed |
 | `while` | `طالما` | repeats a block while a condition is true |
 | `for` | `لكل` | a counting loop |

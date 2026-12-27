@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/ar/diagnostics/inline_assembly/output_not_a_place.sn
+// An output is a place.
+def main(): int {
+    unsafe { asm!("/* {} */", out(reg) 5); };
+    return 0;
+}

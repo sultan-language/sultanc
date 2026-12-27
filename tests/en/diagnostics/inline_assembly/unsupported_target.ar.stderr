@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-TARGET]: ⁨`تجميع!`⁩ لهدفي x86-64 وAArch64، والهدف غيرهما
+  --> tests/en/diagnostics/inline_assembly/unsupported_target.sn:9:14..9:25
+   |
+ 9 |     unsafe { asm!("nop"); };
+   |              ^^^^^^^^^^^
+   |

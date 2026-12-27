@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/clobber_abi_class_output.sn
+// خرج-تشخيص-عربي: clobber_abi_class_output.ar.stderr
+// خرج-تشخيص-إنجليزي: clobber_abi_class_output.en.stderr
+// قد يقع مخرج الصنف في سجل يغيره الاصطلاح.
+عرف الرئيسية(): عدد {
+    ليكن ن: متغير ط64 = 2;
+    خطر {
+        تجميع!(«/* {} */», مخرج(سجل) ن, يفسد_اصطلاح(«C»));
+    };
+    أرجع 0;
+}

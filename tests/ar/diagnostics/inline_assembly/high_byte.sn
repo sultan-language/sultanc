@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/high_byte.sn
+// خرج-تشخيص-عربي: high_byte.ar.stderr
+// خرج-تشخيص-إنجليزي: high_byte.en.stderr
+// AH هو البايت الثاني من RAX.
+عرف الرئيسية(): عدد {
+    ليكن ب: ط8 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«ah») ب);
+    };
+    أرجع 0;
+}

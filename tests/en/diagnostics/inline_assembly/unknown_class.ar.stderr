@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا صنف سجلات بهذا الاسم على الهدف.
+  --> tests/en/diagnostics/inline_assembly/unknown_class.sn:10:29..10:32
+    |
+ 10 |         asm!("/* {} */", in(gpr) a);
+    |                             ^^^
+    |

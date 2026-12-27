@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — With `clobber_abi`, each output names its register.
+  --> tests/ar/diagnostics/inline_assembly/clobber_abi_class_output.sn:10:28..10:39
+    |
+ 10 |         تجميع!(«/* {} */», مخرج(سجل) ن, يفسد_اصطلاح(«C»));
+    |                            ^^^^^^^^^^^
+    |

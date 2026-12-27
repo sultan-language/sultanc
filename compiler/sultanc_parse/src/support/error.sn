@@ -1,5 +1,6 @@
 استورد sultanc_span.span;
 استورد sultanc_lexer.tokens.token;
+استورد sultanc_ast.inline_assembly;
 
 @@اشتق(تساوي، نسخ، استنساخ)
 عام تعداد فئة_خطأ_نحوي {
@@ -25,9 +26,10 @@
     // A tuple `let` whose pattern is not a tuple of names, `_` and nested
     // tuples, or one outside a block's statements.
     ربط_صف_غير_صالح,
-    // `asm` / `تجميع`: reserved, never part of the language (no inline
-    // assembly); SULTANC-ASM-UNSUPPORTED at the keyword.
+    // `asm` / `تجميع` without `!` (SULTANC-ASM-UNSUPPORTED), at the keyword.
     تجميع_مرفوض,
+    // An `asm!(…)` that breaks a rule of its own (SULTANC-ASM-SYNTAX).
+    تجميع_غير_صالح بنوع خطأ_تجميع_مضمن,
     داخلي,
     // A `for … in` pattern that is not a name, `_` or a tuple of them
     // (SULTANC-PARSE-FOR-PATTERN), at the part that tests a value.

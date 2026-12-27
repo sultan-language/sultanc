@@ -1,6 +1,7 @@
 // اختبار: رفض
 // أهداف: x86_64-linux
 // تشخيص: SULTANC-C-TARGET-FEATURE
+// تكوين: --target=x86_64-linux
 // نظير: tests/en/compiler/c_import_errors/target_feature.sn
 // دالة ترويسة تحتاج AVX2 تناديها دالة سي بلا هذه الميزة خطأ SULTANC-C-TARGET-FEATURE يسمي الميزة،
 // ويفشل الاستيراد عند التصريف.

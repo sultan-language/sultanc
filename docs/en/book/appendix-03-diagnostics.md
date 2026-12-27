@@ -43,7 +43,13 @@ Value used after move. Find the move in the related spans.
 
 | Identity | Explanation |
 | --- | --- |
-| `SULTANC-ASM-UNSUPPORTED` | SultanC has no inline assembly. `std.intrinsics` counts bits, swaps bytes, rotates, hints a spin, fences and reads the cycle counter; other machine code goes in a `.s` file whose object is linked in. |
+| `SULTANC-ASM-UNSUPPORTED` | Inline assembly is the statement `asm!(...)` in an `unsafe` block, with the exclamation mark. Prefer `std.intrinsics` where it has what is needed (bit counts, byte swaps, rotates, a spin hint, fences, the cycle counter); longer code goes in a `.s` file whose object is linked in. See docs/en/reference/inline-assembly.md. |
+| `SULTANC-ASM-SYNTAX` | An `asm!` is a statement: one or more texts, then operands (`name = in(reg) value`), `clobber_abi("C")` and `options(...)`, separated by commas. Every operand is used in the text as `{name}` or `{0}`, except one given a register by name. See docs/en/reference/inline-assembly.md. |
+| `SULTANC-ASM-OPERAND` | The register, the class or the modifier of the operand is not one the target gives to `asm!`. The tables of docs/en/reference/inline-assembly.md list those of x86-64 and AArch64. |
+| `SULTANC-ASM-TYPE` | An operand holds an integer, a float, a raw pointer or a vector of `std.simd` that its register class can carry. A `bool` or a `char` is converted to an integer first, a function is given by `c_function_address`, and other data by its address. |
+| `SULTANC-ASM-TARGET` | Inline assembly is the text of one processor, and SultanC reads that of x86-64 and AArch64. Put the statement in a function that `@@cfg(target_arch = "...")` keeps for its processor, and write the others in SultanC. |
+| `SULTANC-ASM-TEXT` | The line is not an instruction or a directive the assembler knows for this target, or not with these operands. The text is that of the GNU assembler: AT&T syntax on x86-64 (`movq %rax, %rbx` writes RBX), the usual one on AArch64. |
+| `SULTANC-ASM-SUBREGISTER` | A placeholder without a modifier names the whole register: `{x}` is `%rax` even for a value of 32 bits, whose upper half is not defined. Write the part with a modifier (`{x:e}` for 32 bits on x86-64, `{x:w}` on AArch64), or the whole one explicitly (`{x:r}`, `{x:x}`). |
 | `SULTANC-SYNTAX-RENAMED-SPELLING` | This spelling was renamed and is no longer accepted. Write the new spelling the message names; the fix writes it for you. |
 | `SULTANC-PARSE-FORMER-DECLARATION` | A record type is declared `struct Name { field: T, ... }` and an enum `enum Name { A of T, B, ... }`, with no `=` and no `;`. `type` declares an alias only (`type Name = T;`, `type Name = opaque;`). The fix rewrites the declaration. |
 

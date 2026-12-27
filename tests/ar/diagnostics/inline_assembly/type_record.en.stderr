@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `زوج` cannot be this operand of `asm!` — An operand is an integer, a float, a raw pointer or a vector of `std.simd`.
+  --> tests/ar/diagnostics/inline_assembly/type_record.sn:13:28..13:43
+    |
+ 13 |         تجميع!(«/* {} */», مدخل(سجل) الزوج);
+    |                            ^^^^^^^^^^^^^^^
+    |

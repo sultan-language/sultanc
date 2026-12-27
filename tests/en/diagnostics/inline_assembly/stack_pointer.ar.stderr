@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا يكون مؤشر المكدس معاملا.
+  --> tests/en/diagnostics/inline_assembly/stack_pointer.sn:10:24..10:28
+    |
+ 10 |         asm!("nop", in("sp") a);
+    |                        ^^^^
+    |

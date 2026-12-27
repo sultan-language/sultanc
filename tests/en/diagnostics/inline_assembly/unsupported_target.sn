@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تكوين: --target=wasm32-wasi
+// تشخيص: SULTANC-ASM-TARGET
+// نظير: tests/ar/diagnostics/inline_assembly/unsupported_target.sn
+// خرج-تشخيص-عربي: unsupported_target.ar.stderr
+// خرج-تشخيص-إنجليزي: unsupported_target.en.stderr
+// Only x86-64 and AArch64 have an assembler for the text.
+def main(): int {
+    unsafe { asm!("nop"); };
+    return 0;
+}

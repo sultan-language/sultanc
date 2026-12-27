@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يأتي المعامل بلا اسم قبل المسمى وقبل ما سمي سجله.
+  --> tests/en/diagnostics/inline_assembly/positional_after_named.sn:10:45..10:54
+    |
+ 10 |         asm!("/* {x} {} */", x = in(reg) a, in(reg) a);
+    |                                             ^^^^^^^^^
+    |

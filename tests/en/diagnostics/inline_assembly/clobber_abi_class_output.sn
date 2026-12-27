@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/clobber_abi_class_output.sn
+// خرج-تشخيص-عربي: clobber_abi_class_output.ar.stderr
+// خرج-تشخيص-إنجليزي: clobber_abi_class_output.en.stderr
+// An output from a class could get a register the convention changes.
+def main(): int {
+    let r: mutable u64 = 2;
+    unsafe {
+        asm!("/* {} */", out(reg) r, clobber_abi("C"));
+    };
+    return 0;
+}

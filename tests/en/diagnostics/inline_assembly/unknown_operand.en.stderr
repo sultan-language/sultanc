@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — No operand has this name.
+  --> tests/en/diagnostics/inline_assembly/unknown_operand.sn:9:18..9:21
+   |
+ 9 |         asm!("/* {y} */");
+   |                  ^^^
+   |

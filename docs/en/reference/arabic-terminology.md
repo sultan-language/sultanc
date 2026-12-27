@@ -39,6 +39,7 @@ alef forms آ, أ and إ to ا and ignores tatweel
 | `module` | `وحدة_نمطية` | Module spellings in a folder's root file |
 | `as` | `مثل` | Conversion/cast syntax; after a pattern, names the whole matched value |
 | `unsafe` | `خطر` | Unsafe context ("danger") |
+| `asm!` | `تجميع!` | Machine instructions inside a function; the words of its operands are in [Inline assembly](inline-assembly.md) |
 | `comptime` | `ترجمة` | Compile-time code ("translation", the compiler's work) |
 | `undefined` | `مجهول` | An uninitialized value ("unknown") |
 

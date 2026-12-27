@@ -1,0 +1,18 @@
+// اختبار: تنسيق
+// تنسيق-متوقع: inline_assembly.formatted
+// نظير: tests/ar/format/cases/inline_assembly.sn
+// `asm!(…)` is laid out like a macro call: closed up before its parenthesis, one
+// space after each comma and around `=` and `->`, its lines indented.
+def main(): int {
+    let a: u64=1;
+    let r: mutable u64 = 2;
+    unsafe {
+        asm ! ( "addq {a}, {r}" ,"nop", a=in (reg)a, r = inout( reg ) r->_, options( nostack ,preserves_flags ) ) ;
+        asm!(
+        "movq ({p}), {r}",
+          p = in(reg) &r as *u64 , r = lateout(reg) r,
+        out("rcx")_,
+        );
+    };
+    return r as int;
+}

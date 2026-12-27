@@ -1,0 +1,21 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/ar/language/inline_assembly/closure_called_twice.sn
+// A closure that calls another one, called twice in one block at -O2: its own
+// call changes the register of the environment, so the second call sets it
+// again. No assembly: the same fact of a call that `closure_environment.sn`
+// needs.
+def inner(base: int): fn(int): int {
+    return fn(a: int): int -> a + base;
+}
+def make(f: fn(int): int, more: int): fn(int): int {
+    return move fn(a: int): int -> f(a) + more;
+}
+def main(): int {
+    let f: fn(int): int = make(inner(10), 5);
+    let one: int = f(1);
+    let both: int = f(2);
+    return one + both + 9;
+}

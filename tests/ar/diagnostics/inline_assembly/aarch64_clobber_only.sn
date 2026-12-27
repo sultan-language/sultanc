@@ -1,0 +1,15 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/aarch64_clobber_only.sn
+// خرج-تشخيص-عربي: aarch64_clobber_only.ar.stderr
+// خرج-تشخيص-إنجليزي: aarch64_clobber_only.en.stderr
+// لا يعطي سجل المسند قيمة.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    ليكن ن: متغير ط64 = 2;
+    خطر {
+        تجميع!(«nop», مدخل(«x1») أ, مخرج(«p0») ن);
+    };
+    أرجع 0;
+}

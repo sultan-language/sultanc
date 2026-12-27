@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — سجلات هذا الصنف، أو القيم بهذا الحجم فيها، تحتاج ميزة في المعالج لا يترجم البرنامج لها: ⁨`-mavx`⁩ أو ⁨`-mavx512f`⁩ أو ⁨`-mavx512bw`⁩ أو ⁨`-march=`⁩ فيه الميزة.
+  --> tests/en/diagnostics/inline_assembly/missing_feature.sn:11:29..11:36
+    |
+ 11 |         asm!("/* {} */", in(ymm_reg) a);
+    |                             ^^^^^^^
+    |

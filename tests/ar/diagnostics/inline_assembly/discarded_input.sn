@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/discarded_input.sn
+// خرج-تشخيص-عربي: discarded_input.ar.stderr
+// خرج-تشخيص-إنجليزي: discarded_input.en.stderr
+// لا يهمل بـ`_` إلا المخرج.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل) _);
+    };
+    أرجع 0;
+}

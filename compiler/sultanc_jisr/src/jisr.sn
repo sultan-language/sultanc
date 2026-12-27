@@ -36,6 +36,7 @@
 استورد sultanc_jisr.preprocessor.preprocessor;
 استورد sultanc_jisr.units.system_headers;
 استورد sultanc_span.source_map.c_packages;
+استورد sultanc_span.source_map.source_file;
 استورد sultanc_jisr.parser.parser;
 استورد sultanc_jisr.translate.body;
 استورد sultanc_jisr.translate.compound_values;
@@ -55,7 +56,7 @@
         ليكن الأدلة: متغير متجه نص = [];
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول(الأجزاء) مثل طبيعي)) {
-            إذا (!نص_فارغ(&الأجزاء[ف])) { ألحق(الأدلة, انسخ_نص(&الأجزاء[ف])); };
+            إذا (!نص_فارغ(&الأجزاء[ف])) { ألحق(الأدلة, مسار_بشرطة_أمامية(&الأجزاء[ف])); };
             ف := ف + 1;
         }
         أرجع الأدلة;

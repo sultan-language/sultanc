@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/en/diagnostics/inline_assembly/type_of_class.sn
+// خرج-تشخيص-عربي: type_of_class.ar.stderr
+// خرج-تشخيص-إنجليزي: type_of_class.en.stderr
+// قيمة من 64 بتا في سجل من بايت واحد.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل_بايت) أ);
+    };
+    أرجع 0;
+}

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The calling convention is given twice.
+  --> tests/ar/diagnostics/inline_assembly/duplicate_abi.sn:9:40..9:43
+   |
+ 9 |         تجميع!(«nop», يفسد_اصطلاح(«C», «C»));
+   |                                        ^^^
+   |

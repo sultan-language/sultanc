@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/unknown_operand.sn
+// خرج-تشخيص-عربي: unknown_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_operand.en.stderr
+// A placeholder that names no operand.
+def main(): int {
+    unsafe {
+        asm!("/* {y} */");
+    };
+    return 0;
+}

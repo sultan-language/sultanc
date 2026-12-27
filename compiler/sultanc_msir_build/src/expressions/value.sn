@@ -2,6 +2,7 @@
 استورد sultanc_span.source_map.provenance;
 استورد sultanc_ast.declarations;
 استورد sultanc_span.names.identifiers;
+استورد sultanc_target.spec.assembly_registers;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_model;
 استورد sultanc_middle.patterns.pattern_model;
@@ -452,6 +453,8 @@
     قوالب_وقت_الترجمة: متجه قالب_وقت_ترجمة_خفض,
     // The symbols of the `&SYMBOL` externs (هدف_دالة_خفض.عنوان_رمز).
     رموز_العناوين: متجه رمز_عنوان_خفض,
+    // What `asm!` operands may be on the target (statements/inline_assembly.sn).
+    هدف_التجميع: اختياري هدف_تجميع,
     // The external functions imported C files declare.
     خارجيات_سي: متجه معرف_دالة_خارجية_مسير
 }

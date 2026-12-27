@@ -1,0 +1,49 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/ar/language/inline_assembly/memory.sn
+// Memory through a pointer: without an option the compiler takes every value
+// whose address has left the function as changed, so a value it knew is read
+// again after the text, at -O2 too.
+@@cfg(target_arch = "x86_64")
+def add(place: *mutable u64, value: u64): unit {
+    unsafe { asm!("addq {value}, ({place})", place = in(reg) place, value = in(reg) value); };
+}
+@@cfg(target_arch = "x86_64")
+def last(place: *u64, count: u64): u64 {
+    let result: u64;
+    unsafe {
+        asm!("movq -8({place}, {count}, 8), {result}", place = in(reg) place, count = in(reg) count, result = lateout(reg) result, options(pure, readonly, nostack, preserves_flags));
+    };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def add(place: *mutable u64, value: u64): unit {
+    unsafe {
+        asm!("ldr {t}, [{place}]", "add {t}, {t}, {value}", "str {t}, [{place}]", place = in(reg) place, value = in(reg) value, t = out(reg) _);
+    };
+}
+@@cfg(target_arch = "aarch64")
+def last(place: *u64, count: u64): u64 {
+    let result: u64;
+    unsafe {
+        asm!("add {result}, {place}, {count}, lsl #3", "ldr {result}, [{result}, #-8]", place = in(reg) place, count = in(reg) count, result = out(reg) result, options(pure, readonly, nostack, preserves_flags));
+    };
+    return result;
+}
+def main(): int {
+    let value: mutable u64 = 30;
+    let place: *mutable u64 = &mutable value;
+    add(place, 10);
+    if (value != 40) { return 1; };
+    add(place, 2);
+    if (value != 42) { return 2; };
+    let cells: mutable vector u64 = [1, 2, 3, 4];
+    let first: *mutable u64 = &mutable cells[0];
+    add(first, 9);
+    if (cells[0] != 10) { return 3; };
+    let words: *u64 = &cells[0];
+    if (last(words, 4) != 4) { return 4; };
+    return value as int;
+}

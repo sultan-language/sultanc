@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
+// نظير: tests/ar/diagnostics/inline_assembly/outside_unsafe.sn
+// The instructions of an `asm!` are not checked: it needs an unsafe scope.
+def main(): int {
+    asm!("nop");
+    return 0;
+}

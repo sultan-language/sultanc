@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/clobber_abi_text.sn
+// خرج-تشخيص-عربي: clobber_abi_text.ar.stderr
+// خرج-تشخيص-إنجليزي: clobber_abi_text.en.stderr
+// اصطلاح `يفسد_اصطلاح` نص.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», يفسد_اصطلاح(C));
+    };
+    أرجع 0;
+}

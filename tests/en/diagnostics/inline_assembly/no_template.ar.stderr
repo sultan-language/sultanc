@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يبدأ بنص: ⁨`تجميع!("...")`⁩.
+  --> tests/en/diagnostics/inline_assembly/no_template.sn:9:14..9:21
+   |
+ 9 |         asm!(options(nostack));
+   |              ^^^^^^^
+   |

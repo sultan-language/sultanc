@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The target has no register class of this name.
+  --> tests/en/diagnostics/inline_assembly/unknown_class.sn:10:29..10:32
+    |
+ 10 |         asm!("/* {} */", in(gpr) a);
+    |                             ^^^
+    |

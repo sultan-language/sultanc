@@ -311,7 +311,8 @@ instructions the text may have: SVE and SME ones need `.arch armv8-a+sve` or its
 itself names. The LLVM backend writes an inline asm call. A
 program with an `asm` statement is not interpreted: `sultanc run` builds it and runs it. A statement without text, a
 compiler barrier, works on every target. An instruction the assembler does not know is `SULTANC-C-UNSUPPORTED` at the
-statement's line.
+statement's line. SultanC's own [`asm!(...)`](../reference/inline-assembly.md) lowers to the same call, so everything after
+MSIR is one implementation.
 
 An `asm goto` answers the number of the label it left by, and the block dispatcher goes there. An operand in an x87
 register is loaded before the text and stored after it. `asm` outside functions defines functions: each becomes a function

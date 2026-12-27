@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا معدل لـ⁨`ثابت`⁩ و⁨`رمز`⁩.
+  --> tests/ar/diagnostics/inline_assembly/modifier_of_constant.sn:9:20..9:25
+   |
+ 9 |         تجميع!(«/* {0:e} */», ثابت 1);
+   |                    ^^^^^
+   |

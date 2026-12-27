@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/empty.sn
+// خرج-تشخيص-عربي: empty.ar.stderr
+// خرج-تشخيص-إنجليزي: empty.en.stderr
+// `تجميع!` بلا نص.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!();
+    };
+    أرجع 0;
+}

@@ -1,5 +1,6 @@
 استورد sultanc_lexer.tokens.token_registry;
 استورد sultanc_lexer.tokens.token;
+استورد sultanc_ast.inline_assembly;
 استورد sultanc_ast.name;
 استورد sultanc_ast.types;
 استورد sultanc_ast.statements;
@@ -1734,11 +1735,16 @@
     أرجع اختياري.لا_شيء();
 }
 
-// `asm` / `تجميع` is a reserved word that is never part of SultanC: there is
-// no inline assembly. It is rejected at its keyword, wherever an item may
-// start (SULTANC-ASM-UNSUPPORTED names std.intrinsics and an assembled object
-// linked in as the alternatives).
+// Assembly is written inside a function, with `asm!` / `تجميع!`
+// (inline_assembly.sn): the word is rejected wherever an item may start.
 عرف ارفض_تجميعا_عاما(الرموز: &متجه رمز_مصدر, المؤشر: &متغير مؤشر): اختياري عنصر_وحدة {
+    إذا (نوع_التالي(الرموز, المؤشر) == رمز.نفي()) {
+        ارفض_نطاقا(
+            المؤشر, نطاق_الحالي(الرموز, المؤشر),
+            فئة_خطأ_نحوي.تجميع_غير_صالح(خطأ_تجميع_مضمن.خارج_دالة())
+        );
+        أرجع اختياري.لا_شيء();
+    };
     ارفض_نطاقا(المؤشر, نطاق_الحالي(الرموز, المؤشر), فئة_خطأ_نحوي.تجميع_مرفوض());
     أرجع اختياري.لا_شيء();
 }

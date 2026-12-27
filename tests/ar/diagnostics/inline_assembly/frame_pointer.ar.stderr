@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا يكون مؤشر الإطار معاملا.
+  --> tests/ar/diagnostics/inline_assembly/frame_pointer.sn:11:28..11:33
+    |
+ 11 |         تجميع!(«nop», مدخل(«rbp») أ);
+    |                            ^^^^^
+    |

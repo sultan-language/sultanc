@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/duplicate_abi.sn
+// خرج-تشخيص-عربي: duplicate_abi.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_abi.en.stderr
+// One convention twice.
+def main(): int {
+    unsafe {
+        asm!("nop", clobber_abi("C", "C"));
+    };
+    return 0;
+}

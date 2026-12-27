@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/duplicate_name.sn
+// خرج-تشخيص-عربي: duplicate_name.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_name.en.stderr
+// معاملان باسم واحد.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {س} */», س = مدخل(سجل) أ, س = مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

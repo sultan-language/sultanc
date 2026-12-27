@@ -1,0 +1,41 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/options.sn
+// `raw` keeps every brace of the text; a function that ends in a text with
+// `noreturn` needs no value to return; the other options change nothing a
+// program can see.
+@@cfg(target_arch = "x86_64")
+def halt(): int {
+    unsafe { asm!("ud2", options(noreturn)); };
+}
+@@cfg(target_arch = "x86_64")
+def flags(value: u64): u64 {
+    let result: u64;
+    unsafe {
+        asm!("leaq 2({x}), {r}", x = in(reg) value, r = lateout(reg) result, options(pure, nomem, nostack, preserves_flags));
+    };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def halt(): int {
+    unsafe { asm!("brk #1", options(noreturn)); };
+}
+@@cfg(target_arch = "aarch64")
+def flags(value: u64): u64 {
+    let result: u64;
+    unsafe {
+        asm!("add {r}, {x}, #2", x = in(reg) value, r = lateout(reg) result, options(pure, nomem, nostack, preserves_flags));
+    };
+    return result;
+}
+def braces(): unit {
+    unsafe { asm!("/* {a} { */", options(raw)); };
+    unsafe { asm!("/* {{ }} */"); };
+}
+def main(): int {
+    let value: u64 = flags(40);
+    if (value != 42) { return halt(); };
+    braces();
+    return value as int;
+}

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/unknown_modifier.sn
+// خرج-تشخيص-عربي: unknown_modifier.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_modifier.en.stderr
+// A modifier of another class.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {0:q} */", in(reg) a);
+    };
+    return 0;
+}

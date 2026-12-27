@@ -3,6 +3,7 @@
 استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.مسار;
 استورد sultanc_span.source_map.read_files;
+استورد sultanc_span.source_map.source_file;
 
 // The C library of a system other than the host's, and the headers of the
 // processors' vector instructions, are packages like any other: a project
@@ -19,6 +20,8 @@
     أرجع [«c_linux», «c_windows», «c_macos», «c_freebsd», «c_wasi», «c_vectors»];
 }
 
+// A package's folder has `/` between its parts on every host, as the names of
+// the sources in it (مسار_بشرطة_أمامية): the two are compared.
 @@اشتق(استنساخ)
 عام بنية حزمة_سي { الاسم: نص, الدليل: نص }
 
@@ -43,7 +46,7 @@
 // The package الاسم is in الدليل. Any other name is no C library's.
 عام عرف سجل_حزمة_سي(الاسم: &نص, الدليل: &نص): فراغ {
     إذا (!اسم_حزمة_سي(الاسم)) { أرجع; };
-    ليكن الحزمة: حزمة_سي = { الاسم: انسخ_نص(الاسم), الدليل: انسخ_نص(الدليل) };
+    ليكن الحزمة: حزمة_سي = { الاسم: انسخ_نص(الاسم), الدليل: مسار_بشرطة_أمامية(الدليل) };
     خطر { ألحق(حزم_سي_مسجلة, الحزمة); }
 }
 
@@ -59,7 +62,7 @@
     طابق متغير_بيئة(&«SULTANC_C_PACKAGES») مع
     | نتيجة.نجح(اختياري.موجود(الحزم)) -> {
         إذا ((الطول(الحزم) مثل طبيعي) == 0) { أرجع «»; };
-        ليكن الدليل: نص = صل_المسار(&الحزم, الاسم);
+        ليكن الدليل: نص = مسار_بشرطة_أمامية(&صل_المسار(&الحزم, الاسم));
         إذا (دليل_مستعمل_موجود(&الدليل)) { أرجع الدليل; };
     }
     | _ -> { };

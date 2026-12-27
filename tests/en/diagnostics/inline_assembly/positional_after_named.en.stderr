@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — An operand without a name comes before those with names and those given their registers.
+  --> tests/en/diagnostics/inline_assembly/positional_after_named.sn:10:45..10:54
+    |
+ 10 |         asm!("/* {x} {} */", x = in(reg) a, in(reg) a);
+    |                                             ^^^^^^^^^
+    |

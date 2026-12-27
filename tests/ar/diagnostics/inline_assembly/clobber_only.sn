@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/clobber_only.sn
+// خرج-تشخيص-عربي: clobber_only.ar.stderr
+// خرج-تشخيص-إنجليزي: clobber_only.en.stderr
+// لا يأخذ سجل x87 قيمة.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«st(0)») أ);
+    };
+    أرجع 0;
+}

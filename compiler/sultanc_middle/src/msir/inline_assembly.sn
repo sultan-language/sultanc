@@ -1,14 +1,18 @@
-// An `asm` statement of an imported C file, as MSIR carries it: a call whose
+// An `asm!` statement, or an `asm` statement of an imported C file, as MSIR
+// carries it: a call whose
 // target is the assembly itself, the way LLVM's InlineAsm value is the callee
 // of a call (llvm/IR/InlineAsm.h). The target is an external function with
-// no symbol whose name holds a record Jisr writes
-// (compiler/sultanc_jisr/src/translate/inline_assembly.sn):
+// no symbol whose name holds a record that lowering
+// (compiler/sultanc_msir_build/src/statements/inline_assembly.sn) or Jisr
+// (compiler/sultanc_jisr/src/translate/inline_assembly.sn) writes:
 //
 //     *asm|LOCATION|CONSTRAINTS|TEMPLATE
 //
 // LOCATION is the statement's `file.c:line`, for errors a backend finds in
 // the text (LLVM's !srcloc), and, for one of a header, `>` and the .c file
-// it was compiled in, whose statements see each other's labels. TEMPLATE is
+// it was compiled in, whose statements see each other's labels. One of an
+// `asm!` has the source line of each line of its text, `file.sn:12+13+15`.
+// TEMPLATE is
 // in LLVM's form (LangRef, "Inline Assembler Expressions"): `$N` or
 // `${N:m}` stands for operand N, `$$` for a `$`, `${:uid}` for a number no
 // other text has. CONSTRAINTS has one entry for each parameter, outputs
@@ -18,6 +22,7 @@
 //     ~{REGISTER}
 //     ~{!naked}
 //     ~{!twice}
+//     ~{!stack}
 //
 //   * `r` a general register, `Q` one of A, B, C and D (their high bytes
 //     have names), `x` a floating-point or vector register (`x{...}` that
@@ -36,6 +41,10 @@
 //     but this text (LLVM's `naked` attribute): no frame, no return.
 //   * `~{!twice}` marks a text a later jump may come back to
 //     (returns_twice.sn).
+//   * `~{!stack}` marks a text that may push on the stack or call, so the
+//     stack is aligned where it starts (LLVM's `alignstack`). C's texts are
+//     not marked, as Clang does not mark them.
+استورد المكتبة.نصوص.أعداد;
 استورد المكتبة.نصوص.من_بايتات;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.constants;
@@ -71,7 +80,10 @@
 
 @@اشتق(استنساخ)
 عام بنية نداء_تجميع {
+    // `file:line` of its first line; what a backend finds wrong in another
+    // line is at موقع_سطر_تجميع.
     الموقع: متجه ط8,
+    الأسطر: متجه طبيعي,
     // The .c file it was compiled from, whose statements name each other's
     // labels; written after the place when that is in another file.
     الملف: متجه ط8,
@@ -79,7 +91,8 @@
     المفسدة: متجه نص,
     القالب: متجه ط8,
     عارية: منطقي,
-    مرتين: منطقي
+    مرتين: منطقي,
+    مكدس: منطقي
 }
 
 // A piece of a template: literal text, or operand المعامل with the modifier
@@ -181,31 +194,63 @@
     ليكن المفسدة: متغير متجه نص = [];
     ليكن عارية: متغير منطقي = خطأ;
     ليكن مرتين: متغير منطقي = خطأ;
+    ليكن مكدس: متغير منطقي = خطأ;
     ليكن ف: متغير طبيعي = حد_الموقع + 1;
     طالما (ف < حد_القيود) {
         ليكن النهاية: متغير طبيعي = موضع_بايت(الاسم, ف, 0x2C);
         إذا (النهاية > حد_القيود) { النهاية := حد_القيود; };
         إذا ((*الاسم)[ف] == 0x7E) {
             ليكن السجل: متجه ط8 = بايتات_من_إلى(الاسم, ف + 2, النهاية - 1);
-            إذا ((الطول(السجل) مثل طبيعي) > 0 && السجل[0] == 0x21) { إذا (السجل[1] == 0x6E) { عارية := صواب; } وإلا { مرتين := صواب; }; }
+            إذا ((الطول(السجل) مثل طبيعي) > 0 && السجل[0] == 0x21) {
+                إذا (السجل[1] == 0x6E) { عارية := صواب; }
+                وإلا إذا (السجل[1] == 0x73) { مكدس := صواب; }
+                وإلا { مرتين := صواب; };
+            }
             وإلا { ألحق(المفسدة, من_بايتات(&السجل)); };
         } وإلا { ألحق(المعاملات, معامل_من_قيد(الاسم, ف, النهاية)); };
         ف := النهاية + 1;
     }
     ليكن نهاية_الموقع: متغير طبيعي = موضع_بايت(الاسم, أول, 0x3E);
     ليكن الملف: متغير متجه ط8 = [];
+    ليكن الأسطر: متغير متجه طبيعي = [];
     إذا (نهاية_الموقع < حد_الموقع) { الملف := بايتات_من_إلى(الاسم, نهاية_الموقع + 1, حد_الموقع); }
     وإلا {
         نهاية_الموقع := حد_الموقع;
         ليكن آخر: متغير طبيعي = حد_الموقع;
         طالما (آخر > أول && (*الاسم)[آخر] != 0x3A) { آخر := آخر - 1; }
         الملف := بايتات_من_إلى(الاسم, أول, آخر);
+        // After the last `:`, so a `+` of the path is no part of it.
+        ليكن نهاية_الأول: طبيعي = موضع_بايت(الاسم, آخر, 0x2B);
+        إذا (نهاية_الأول < حد_الموقع) {
+            ليكن س: متغير طبيعي = آخر + 1;
+            طالما (س < حد_الموقع) {
+                ليكن حد_السطر: متغير طبيعي = موضع_بايت(الاسم, س, 0x2B);
+                إذا (حد_السطر > حد_الموقع) { حد_السطر := حد_الموقع; };
+                ألحق(الأسطر, عدد_في(الاسم, س, حد_السطر));
+                س := حد_السطر + 1;
+            }
+            نهاية_الموقع := نهاية_الأول;
+        };
     };
     ليكن الناتج: نداء_تجميع = {
-        الموقع: بايتات_من_إلى(الاسم, أول, نهاية_الموقع), الملف: الملف, المعاملات: المعاملات, المفسدة: المفسدة,
-        القالب: بايتات_من_إلى(الاسم, حد_القيود + 1, الطول(*الاسم) مثل طبيعي), عارية: عارية, مرتين: مرتين
+        الموقع: بايتات_من_إلى(الاسم, أول, نهاية_الموقع), الأسطر: الأسطر, الملف: الملف, المعاملات: المعاملات, المفسدة: المفسدة,
+        القالب: بايتات_من_إلى(الاسم, حد_القيود + 1, الطول(*الاسم) مثل طبيعي), عارية: عارية, مرتين: مرتين,
+        مكدس: مكدس
     };
     أرجع اختياري.موجود(الناتج);
+}
+
+// `file:line` of line السطر (from 0) of the text of النداء.
+عام عرف موقع_سطر_تجميع(النداء: &نداء_تجميع, السطر: طبيعي): متجه ط8 {
+    ليكن العدد: طبيعي = الطول((*النداء).الأسطر) مثل طبيعي;
+    إذا (العدد == 0) { أرجع انسخ_بايتات(&(*النداء).الموقع); };
+    ليكن الموضع: متغير طبيعي = السطر;
+    إذا (الموضع >= العدد) { الموضع := العدد - 1; };
+    ليكن الناتج: متغير متجه ط8 = انسخ_بايتات(&(*النداء).الملف);
+    ألحق(الناتج, 0x3A);
+    ليكن الرقم: متجه ط8 = بايتات_من_نص(طبيعي_إلى_نص((*النداء).الأسطر[الموضع]));
+    ألحق_من(الناتج, &الرقم, 0, الطول(الرقم) مثل طبيعي);
+    أرجع الناتج;
 }
 
 // Whether the parameter of المعامل is the address of its value.

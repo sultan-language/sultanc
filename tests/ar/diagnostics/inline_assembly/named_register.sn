@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/named_register.sn
+// خرج-تشخيص-عربي: named_register.ar.stderr
+// خرج-تشخيص-إنجليزي: named_register.en.stderr
+// المعامل الذي سمي سجله لا اسم له.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», س = مدخل(«rax») أ);
+    };
+    أرجع 0;
+}

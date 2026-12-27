@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/in_expression.sn
+// خرج-تشخيص-عربي: in_expression.ar.stderr
+// خرج-تشخيص-إنجليزي: in_expression.en.stderr
+// لا يعطي `تجميع!` قيمة.
+عرف الرئيسية(): عدد {
+    خطر {
+        ليكن القيمة: عدد = تجميع!(«nop»);
+    };
+    أرجع 0;
+}

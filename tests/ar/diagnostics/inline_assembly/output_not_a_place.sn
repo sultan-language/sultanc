@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-MUTABILITY-WRITE-TO-IMMUTABLE
+// نظير: tests/en/diagnostics/inline_assembly/output_not_a_place.sn
+// المخرج مكان.
+عرف الرئيسية(): عدد {
+    خطر { تجميع!(«/* {} */», مخرج(سجل) 5); };
+    أرجع 0;
+}

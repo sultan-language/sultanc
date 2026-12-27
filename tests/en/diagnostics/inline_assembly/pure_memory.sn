@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/pure_memory.sn
+// خرج-تشخيص-عربي: pure_memory.ar.stderr
+// خرج-تشخيص-إنجليزي: pure_memory.en.stderr
+// `pure` says what the text does with memory.
+def main(): int {
+    let r: mutable u64 = 2;
+    unsafe {
+        asm!("/* {} */", out(reg) r, options(pure));
+    };
+    return 0;
+}

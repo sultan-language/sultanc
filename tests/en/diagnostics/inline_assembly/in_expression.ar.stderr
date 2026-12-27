@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — هو عبارة لا قيمة، ونتائجه تخرج من المخارج.
+  --> tests/en/diagnostics/inline_assembly/in_expression.sn:9:26..9:29
+   |
+ 9 |         let value: int = asm!("nop");
+   |                          ^^^
+   |

@@ -213,6 +213,31 @@ import std.fs.write_file;
     اختبر_خلفية_غير_متاحة_بتهجئة(الملخص);
     اختبر_خيارات_التكوين(الملخص);
     اختبر_كتابة_التوثيق(الملخص);
+    اختبر_التجميع_المضمن(الملخص);
+}
+
+// The errors of `asm!` that only code generation finds.
+عرف اختبر_التجميع_المضمن(الملخص: &متغير ملخص_اختبارات): فراغ {
+    ليكن اللغات: متجه نص = [«en», «ar»];
+    لكل اللغة في &اللغات {
+        // The error of a text is at its line in the template. Only the build finds
+        // it, so its status is 3, that of an error of the backend or the linker.
+        ليكن المبنية: متجه نص = [«text_rejected», «text_rejected», «too_many_registers»];
+        ليكن علامات_البناء: متجه نص = [«SULTANC-ASM-TEXT», «.sn:7:», «SULTANC-ASM-OPERAND»];
+        ليكن ف: متغير طبيعي = 0;
+        طالما (ف < (الطول(المبنية) مثل طبيعي)) {
+            ليكن اسم_بناء: نص = اجمع_نصوص(&[
+                «تجميع مضمن: بناء », انسخ_نص_اختبار(&المبنية[ف]), « », انسخ_نص_اختبار(اللغة), « », انسخ_نص_اختبار(&علامات_البناء[ف])
+            ]);
+            ليكن و_بناء: متجه نص = [
+                «--lang», انسخ_نص_اختبار(اللغة), «--backend=native», «--target=x86_64-linux», «--emit=obj»,
+                «-o», «build/tests-sultanc/inline_assembly.o»,
+                اجمع_نصوص(&[«tests/runner/fixtures/inline_assembly/», انسخ_نص_اختبار(&المبنية[ف]), «_», انسخ_نص_اختبار(اللغة), «.sn»])
+            ];
+            تحقق_أمر(الملخص, &اسم_بناء, &و_بناء, 3, &علامات_البناء[ف], صواب);
+            ف := ف + 1;
+        }
+    }
 }
 
 // `run` and `interpret` take -l and -L with a build's meaning
@@ -1337,7 +1362,6 @@ import std.fs.write_file;
 // not written.
 عرف اختبر_كتابة_التوثيق(الملخص: &متغير ملخص_اختبارات): فراغ {
     ليكن اللغات: متجه نص = [«en», «ar»];
-    ليكن المترجم: نص = مسار_المترجم();
     ليكن الشل: نص = مسار_شل_الاختبار();
     ليكن و_مسح: متجه نص = [«-c», «rm -rf build/tests-sultanc/doc-test && mkdir -p build/tests-sultanc/doc-test»];
     ليكن اسم_مسح: نص = «doc-clear»;

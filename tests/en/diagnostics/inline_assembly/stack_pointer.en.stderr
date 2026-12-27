@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The stack pointer cannot be an operand.
+  --> tests/en/diagnostics/inline_assembly/stack_pointer.sn:10:24..10:28
+    |
+ 10 |         asm!("nop", in("sp") a);
+    |                        ^^^^
+    |

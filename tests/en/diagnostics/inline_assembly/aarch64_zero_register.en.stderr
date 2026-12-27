@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The zero register cannot be an operand.
+  --> tests/en/diagnostics/inline_assembly/aarch64_zero_register.sn:11:24..11:29
+    |
+ 11 |         asm!("nop", in("xzr") a);
+    |                        ^^^^^
+    |

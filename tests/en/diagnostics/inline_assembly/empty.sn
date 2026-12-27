@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/empty.sn
+// خرج-تشخيص-عربي: empty.ar.stderr
+// خرج-تشخيص-إنجليزي: empty.en.stderr
+// An `asm!` without a text.
+def main(): int {
+    unsafe {
+        asm!();
+    };
+    return 0;
+}

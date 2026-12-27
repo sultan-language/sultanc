@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/missing_feature.sn
+// خرج-تشخيص-عربي: missing_feature.ar.stderr
+// خرج-تشخيص-إنجليزي: missing_feature.en.stderr
+// تحتاج سجلات YMM إلى AVX.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل_ymm) أ);
+    };
+    أرجع 0;
+}

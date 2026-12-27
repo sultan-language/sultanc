@@ -69,7 +69,13 @@
 عام عرف نص_شرح_استخدام_قبل_التهيئة(): نص { أرجع «The variable is read before it has a value. Assign it on every path before use.»; }
 عام عرف نص_شرح_استخدام_بعد_النقل(): نص { أرجع «Value used after move. Find the move in the related spans.»; }
 عام عرف نص_شرح_تعارض_ملكية_عند_الدمج(): نص { أرجع «A local holds a value on one path and none, moved, released or borrowed differently on another, and the paths join. Give it the same state on every path before the join.»; }
-عام عرف نص_شرح_تجميع_غير_مدعوم(): نص { أرجع «SultanC has no inline assembly. `std.intrinsics` counts bits, swaps bytes, rotates, hints a spin, fences and reads the cycle counter; other machine code goes in a `.s` file whose object is linked in.»; }
+عام عرف نص_شرح_تجميع_غير_مدعوم(): نص { أرجع «Inline assembly is the statement `asm!(...)` in an `unsafe` block, with the exclamation mark. Prefer `std.intrinsics` where it is enough. See docs/en/reference/inline-assembly.md.»; }
+عام عرف نص_شرح_تجميع_مضمن_غير_صالح(): نص { أرجع «An `asm!` is one or more texts, then operands and options, separated by commas; the text uses every operand not given a register by name. See docs/en/reference/inline-assembly.md.»; }
+عام عرف نص_شرح_معامل_تجميع_غير_صالح(): نص { أرجع «The register, the class or the modifier of the operand is not one the target gives to `asm!`. The tables of docs/en/reference/inline-assembly.md list those of x86-64 and AArch64.»; }
+عام عرف نص_شرح_نوع_معامل_تجميع_غير_صالح(): نص { أرجع «An operand is an integer, a float, a raw pointer or a vector of `std.simd` that its register class can carry. Anything else goes in by its address.»; }
+عام عرف نص_شرح_هدف_بلا_تجميع_مضمن(): نص { أرجع «Inline assembly is the text of one processor, and SultanC reads that of x86-64 and AArch64. Put the statement in a function that `@@cfg(target_arch = "...")` keeps for its processor, and write the others in SultanC.»; }
+عام عرف نص_شرح_نص_تجميع_مرفوض(): نص { أرجع «The assembler does not know this line for this target with these operands. The text is that of the GNU assembler: AT&T syntax on x86-64, the usual one on AArch64.»; }
+عام عرف نص_شرح_معامل_تجميع_جزئي(): نص { أرجع «Without a modifier the whole register is named, and its upper half is not defined. Write the part (`{x:e}` on x86-64, `{x:w}` on AArch64) or the whole one explicitly (`{x:r}`, `{x:x}`).»; }
 عام عرف نص_شرح_بدائي_غير_مستدعى(): نص { أرجع «A built-in function such as `append` or `length` is only called with its arguments, as in `append(v, x)`: it cannot be stored, returned or assigned.»; }
 عام عرف نص_شرح_مطابقة_تعبيرية_بلا_قيمة(): نص { أرجع «A match used as an expression takes its value from the arm that matches, so at least one arm ends with a value: `| p -> value` or `| p -> { statements; value }`.»; }
 عام عرف نص_شرح_ذراع_مطابقة_بلا_قيمة(): نص { أرجع «An arm of a match expression without a final value must not finish: on every path its block returns, leaves or continues a loop, or panics. Give the arm a final expression without `;`, or end it so.»; }
@@ -353,6 +359,12 @@
     | مفتاح_شرح.استخدام_بعد_النقل -> { أرجع نص_شرح_استخدام_بعد_النقل(); }
     | مفتاح_شرح.تعارض_ملكية_عند_الدمج -> { أرجع نص_شرح_تعارض_ملكية_عند_الدمج(); }
     | مفتاح_شرح.تجميع_غير_مدعوم -> { أرجع نص_شرح_تجميع_غير_مدعوم(); }
+    | مفتاح_شرح.تجميع_مضمن_غير_صالح -> { أرجع نص_شرح_تجميع_مضمن_غير_صالح(); }
+    | مفتاح_شرح.معامل_تجميع_غير_صالح -> { أرجع نص_شرح_معامل_تجميع_غير_صالح(); }
+    | مفتاح_شرح.نوع_معامل_تجميع_غير_صالح -> { أرجع نص_شرح_نوع_معامل_تجميع_غير_صالح(); }
+    | مفتاح_شرح.هدف_بلا_تجميع_مضمن -> { أرجع نص_شرح_هدف_بلا_تجميع_مضمن(); }
+    | مفتاح_شرح.نص_تجميع_مرفوض -> { أرجع نص_شرح_نص_تجميع_مرفوض(); }
+    | مفتاح_شرح.معامل_تجميع_جزئي -> { أرجع نص_شرح_معامل_تجميع_جزئي(); }
     | مفتاح_شرح.بدائي_غير_مستدعى -> { أرجع نص_شرح_بدائي_غير_مستدعى(); }
     | مفتاح_شرح.مطابقة_تعبيرية_بلا_قيمة -> { أرجع نص_شرح_مطابقة_تعبيرية_بلا_قيمة(); }
     | مفتاح_شرح.ذراع_مطابقة_بلا_قيمة -> { أرجع نص_شرح_ذراع_مطابقة_بلا_قيمة(); }

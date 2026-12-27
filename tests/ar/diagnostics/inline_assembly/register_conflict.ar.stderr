@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لمعامل آخر هذا السجل في الوقت نفسه.
+  --> tests/ar/diagnostics/inline_assembly/register_conflict.sn:11:38..11:51
+    |
+ 11 |         تجميع!(«nop», مدخل(«rax») أ, مدخل(«eax») أ);
+    |                                      ^^^^^^^^^^^^^
+    |

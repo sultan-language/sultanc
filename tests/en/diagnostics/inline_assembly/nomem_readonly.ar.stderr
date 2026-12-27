@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا يجتمع ⁨`بلا_ذاكرة`⁩ و⁨`قراءة_فقط`⁩.
+  --> tests/en/diagnostics/inline_assembly/nomem_readonly.sn:9:21..9:45
+   |
+ 9 |         asm!("nop", options(nomem, readonly));
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |

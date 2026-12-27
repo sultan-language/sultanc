@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — An `asm!` that does not return has no outputs.
+  --> tests/en/diagnostics/inline_assembly/noreturn_output.sn:10:26..10:36
+    |
+ 10 |         asm!("/* {} */", out(reg) r, options(noreturn));
+    |                          ^^^^^^^^^^
+    |

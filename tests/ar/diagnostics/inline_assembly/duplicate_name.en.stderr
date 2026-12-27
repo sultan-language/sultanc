@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Another operand has this name.
+  --> tests/ar/diagnostics/inline_assembly/duplicate_name.sn:10:46..10:61
+    |
+ 10 |         تجميع!(«/* {س} */», س = مدخل(سجل) أ, س = مدخل(سجل) أ);
+    |                                              ^^^^^^^^^^^^^^^
+    |

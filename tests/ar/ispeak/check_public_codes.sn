@@ -254,6 +254,12 @@
     ألحق(الناتج, «SULTANC-NAME-CONSTRUCTOR-NOT-CALLED»);
     ألحق(الناتج, «SULTANC-OWNERSHIP-MERGE-CONFLICT»);
     ألحق(الناتج, «SULTANC-ASM-UNSUPPORTED»);
+    ألحق(الناتج, «SULTANC-ASM-SYNTAX»);
+    ألحق(الناتج, «SULTANC-ASM-OPERAND»);
+    ألحق(الناتج, «SULTANC-ASM-TYPE»);
+    ألحق(الناتج, «SULTANC-ASM-TARGET»);
+    ألحق(الناتج, «SULTANC-ASM-TEXT»);
+    ألحق(الناتج, «SULTANC-ASM-SUBREGISTER»);
     ألحق(الناتج, «SULTANC-NAME-BUILTIN-NOT-CALLED»);
     ألحق(الناتج, «SULTANC-PATTERN-ALTERNATIVE-BINDINGS»);
     ألحق(الناتج, «SULTANC-PATTERN-ALTERNATIVE-TYPES»);
@@ -619,6 +625,12 @@
     ألحق(الناتج, «constructor-not-called»);
     ألحق(الناتج, «ownership-merge-conflict»);
     ألحق(الناتج, «asm-unsupported»);
+    ألحق(الناتج, «asm-syntax»);
+    ألحق(الناتج, «asm-operand»);
+    ألحق(الناتج, «asm-type»);
+    ألحق(الناتج, «asm-target»);
+    ألحق(الناتج, «asm-text»);
+    ألحق(الناتج, «asm-subregister»);
     ألحق(الناتج, «builtin-not-called»);
     ألحق(الناتج, «or-pattern-binding-mismatch»);
     ألحق(الناتج, «or-pattern-type-mismatch»);

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/unused_operand.sn
+// خرج-تشخيص-عربي: unused_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: unused_operand.en.stderr
+// معامل من صنف لا يذكره النص.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

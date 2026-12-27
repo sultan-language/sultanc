@@ -1,0 +1,13 @@
+// اختبار: قبول
+// تشخيص: SULTANC-ASM-SUBREGISTER
+// نظير: tests/ar/diagnostics/inline_assembly/subregister_warning.sn
+// خرج-تشخيص-عربي: subregister_warning.ar.stderr
+// خرج-تشخيص-إنجليزي: subregister_warning.en.stderr
+// A warning: the text names the whole register of a value of 32 bits.
+def main(): int {
+    let c: u32 = 1;
+    unsafe {
+        asm!("/* {} */", in(reg) c);
+    };
+    return 0;
+}

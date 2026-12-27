@@ -34,10 +34,11 @@
 // current frame) down to الأسفل, for memory placed on the stack below the
 // frames in use. Windows only reserves a thread's stack: it commits the pages
 // one at a time as the guard page under the lowest used one is touched, and an
-// access past the guard page is an access violation. So every page is read in
-// order from the top, as the prologue of a function with a large frame does
-// (compiler-rt/lib/builtins, __chkstk). An atomic read is never removed. The
-// other systems map the whole stack of a thread before it starts.
+// access past the guard page is an access violation. So every page is touched
+// in order from the top, as the prologue of a function with a large frame does
+// (compiler-rt/lib/builtins, __chkstk), by an OR with 0, which no optimizer
+// removes (GCC 15.1 gcc/config/i386/i386.md:27261, probe_stack_1). The other
+// systems map the whole stack of a thread before it starts.
 @@تكوين(نظام_تشغيل_الهدف = «windows»)
 عام عرف ثبت_صفحات_مكدس_مضيف(العنوان: ط64, الأسفل: ط64): فراغ {
     ليكن الصفحة: متغير ط64 = العنوان & ~(4095 مثل ط64);
@@ -45,7 +46,7 @@
         الصفحة := الصفحة - 4096;
         خطر {
             ليكن الكلمة: *متغير ط64 = الصفحة مثل *متغير ط64;
-            ليكن _القيمة: ط64 = حمل_ذري_مضيف(&متغير *الكلمة, 4 مثل ط32);
+            ليكن _القيمة: ط64 = جلب_أو_ذري_مضيف(&متغير *الكلمة, 0 مثل ط64, 0 مثل ط32);
         }
     }
 }

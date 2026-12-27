@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It is a statement, not a value: its results leave through outputs.
+  --> tests/ar/diagnostics/inline_assembly/in_expression.sn:9:28..9:33
+   |
+ 9 |         ليكن القيمة: عدد = تجميع!(«nop»);
+   |                            ^^^^^
+   |

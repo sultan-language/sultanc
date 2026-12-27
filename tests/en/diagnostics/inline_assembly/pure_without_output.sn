@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/pure_without_output.sn
+// خرج-تشخيص-عربي: pure_without_output.ar.stderr
+// خرج-تشخيص-إنجليزي: pure_without_output.en.stderr
+// A text without effects and without an output does nothing.
+def main(): int {
+    unsafe {
+        asm!("nop", options(pure, nomem));
+    };
+    return 0;
+}

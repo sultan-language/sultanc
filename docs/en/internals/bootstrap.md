@@ -139,21 +139,17 @@ The compiler and the build driver import packages as any program does: `json.esc
 | --- | --- |
 | `Supax.toml` | the workspace: the compiler's packages (`compiler/*`), the build driver, the tests and the formatter's corpus check |
 | `compiler/*/Supax.toml` | what each package of the compiler imports, with the versions of the packages from outside |
-| `Supax.lock` | each package, with the ones it depends on, pinned to a commit and a content checksum |
+| `Supax.lock` | each package, with the ones it depends on, its address and its commit |
 | `library/Supax.toml`, `library/Supax.lock` | the same for the standard library, which is a workspace of its own |
-| `bootstrap-wasm/supax-release` | the released Supax that fetches them: its address, and the SHA-256 of each host's archive |
-| `build/packages/` | what was fetched: Supax, the packages, those of the library (`library/`), and one graph per program (`--package-graph`): `package-graph.toml` (the compiler), `build-graph.toml` (the build driver), `tests-graph.toml` (the tests that import the compiler) and `format-graph.toml` (the corpus check) |
+| `build/packages/` | what was fetched: the packages (`sources/`), those of the library (`library/`), and one graph per program (`--package-graph`): `package-graph.toml` (the compiler), `build-graph.toml` (the build driver), `tests-graph.toml` (the tests that import the compiler) and `format-graph.toml` (the corpus check) |
 | `library/package-graph.toml` | the graph of the standard library, which the compiler reads beside its packages; not in the repository |
 
-`bootstrap.c` does it, for `build.sh` too. It downloads the released archive, checks its SHA-256 and takes only
-`supax` from it, then runs `supax metadata --locked` for each program, which checks each package against the checksum in
-the lock file. The graph of the library it writes itself, from `library/Supax.lock`, and it fetches the library's
-packages from outside at the commits there into `build/packages/library/`. This needs the network, `curl`, `tar` and `git`. Later builds need none of them until a manifest,
-a lock file or `supax-release` changes: `build/packages/packages.stamp` holds the hash of the five.
-`./build.sh packages` (`./build-bootstrap --packages-only`) only fetches.
-
-`SUPAX=<path>` uses that Supax and downloads none. A host with no released Supax needs it, or a copy of
-`build/packages/` from another machine with the same sources: its paths are relative.
+`bootstrap.c` does it, for `build.sh` too: it reads the two lock files, fetches each package with `git` at the commit
+there, whose hash `git` checks the sources against, and writes the graphs. No package manager is needed, and nothing
+built is downloaded. This needs the network and `git`. Later builds need neither until a workspace manifest, a lock file
+or `bootstrap.c` changes: `build/packages/packages.stamp` holds their hash. `./build.sh packages`
+(`./build-bootstrap --packages-only`) only fetches. A machine without the network needs a copy of `build/packages/` and
+`library/package-graph.toml` from another with the same sources: their paths are relative.
 
 To take a new version of a package, change it in every `compiler/*/Supax.toml` that names it, run `supax fetch` at the root and commit
 `Supax.lock`. The packages are held to the N-1 rule like the compiler's own sources: the seed's Stage1 must compile

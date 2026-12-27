@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The frame pointer cannot be an operand.
+  --> tests/en/diagnostics/inline_assembly/frame_pointer.sn:11:24..11:29
+    |
+ 11 |         asm!("nop", in("rbp") a);
+    |                        ^^^^^
+    |

@@ -254,6 +254,12 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-NAME-CONSTRUCTOR-NOT-CALLED");
     append(result, "SULTANC-OWNERSHIP-MERGE-CONFLICT");
     append(result, "SULTANC-ASM-UNSUPPORTED");
+    append(result, "SULTANC-ASM-SYNTAX");
+    append(result, "SULTANC-ASM-OPERAND");
+    append(result, "SULTANC-ASM-TYPE");
+    append(result, "SULTANC-ASM-TARGET");
+    append(result, "SULTANC-ASM-TEXT");
+    append(result, "SULTANC-ASM-SUBREGISTER");
     append(result, "SULTANC-NAME-BUILTIN-NOT-CALLED");
     append(result, "SULTANC-PATTERN-ALTERNATIVE-BINDINGS");
     append(result, "SULTANC-PATTERN-ALTERNATIVE-TYPES");
@@ -619,6 +625,12 @@ def pinned_kinds(): vector string {
     append(result, "constructor-not-called");
     append(result, "ownership-merge-conflict");
     append(result, "asm-unsupported");
+    append(result, "asm-syntax");
+    append(result, "asm-operand");
+    append(result, "asm-type");
+    append(result, "asm-target");
+    append(result, "asm-text");
+    append(result, "asm-subregister");
     append(result, "builtin-not-called");
     append(result, "or-pattern-binding-mismatch");
     append(result, "or-pattern-type-mismatch");

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `clobber_abi` takes one or more texts: `clobber_abi("C")`.
+  --> tests/ar/diagnostics/inline_assembly/clobber_abi_text.sn:9:35..9:36
+   |
+ 9 |         تجميع!(«nop», يفسد_اصطلاح(C));
+   |                                   ^
+   |

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `bool` cannot be this operand of `asm!` — `const` takes an integer of at most 64 bits.
+  --> tests/ar/diagnostics/inline_assembly/const_type.sn:9:28..9:37
+   |
+ 9 |         تجميع!(«/* {} */», ثابت صواب);
+   |                            ^^^^^^^^^
+   |

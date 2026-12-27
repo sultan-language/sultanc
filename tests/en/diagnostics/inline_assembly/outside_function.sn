@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/outside_function.sn
+// خرج-تشخيص-عربي: outside_function.ar.stderr
+// خرج-تشخيص-إنجليزي: outside_function.en.stderr
+// An `asm!` at module level.
+asm!("nop");
+
+def main(): int { return 0; }

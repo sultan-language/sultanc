@@ -1,0 +1,6 @@
+تحذير[SULTANC-ASM-SUBREGISTER]: يسمي النص السجل كله، والقيمة لا تملأ إلا جزءا منه
+  --> tests/en/diagnostics/inline_assembly/subregister_warning.sn:10:18..10:20
+    |
+ 10 |         asm!("/* {} */", in(reg) c);
+    |                  ^^
+    |

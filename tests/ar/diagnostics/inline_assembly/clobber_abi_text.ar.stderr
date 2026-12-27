@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يأخذ ⁨`يفسد_اصطلاح`⁩ نصا أو أكثر: ⁨`يفسد_اصطلاح("C")`⁩.
+  --> tests/ar/diagnostics/inline_assembly/clobber_abi_text.sn:9:35..9:36
+   |
+ 9 |         تجميع!(«nop», يفسد_اصطلاح(C));
+   |                                   ^
+   |

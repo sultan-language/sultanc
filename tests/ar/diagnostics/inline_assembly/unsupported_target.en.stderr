@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TARGET]: `asm!` is for x86-64 and AArch64, and the target is neither
+  --> tests/ar/diagnostics/inline_assembly/unsupported_target.sn:9:11..9:24
+   |
+ 9 |     خطر { تجميع!(«nop»); };
+   |           ^^^^^^^^^^^^^
+   |

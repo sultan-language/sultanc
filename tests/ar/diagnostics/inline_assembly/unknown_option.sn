@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/unknown_option.sn
+// خرج-تشخيص-عربي: unknown_option.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_option.en.stderr
+// كلمة ليست خيارا.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», خيارات(سريع));
+    };
+    أرجع 0;
+}

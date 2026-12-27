@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا يجتمع ⁨`نقي`⁩ و⁨`لا_يعود`⁩.
+  --> tests/en/diagnostics/inline_assembly/pure_noreturn.sn:9:21..9:51
+   |
+ 9 |         asm!("nop", options(pure, nomem, noreturn));
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/ar/diagnostics/inline_assembly/type_of_class.sn
+// خرج-تشخيص-عربي: type_of_class.ar.stderr
+// خرج-تشخيص-إنجليزي: type_of_class.en.stderr
+// A value of 64 bits in a register of one byte.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {} */", in(reg_byte) a);
+    };
+    return 0;
+}

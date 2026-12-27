@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — أعطي اصطلاح النداء مرتين.
+  --> tests/ar/diagnostics/inline_assembly/duplicate_abi.sn:9:40..9:43
+   |
+ 9 |         تجميع!(«nop», يفسد_اصطلاح(«C», «C»));
+   |                                        ^^^
+   |

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/named_register.sn
+// خرج-تشخيص-عربي: named_register.ar.stderr
+// خرج-تشخيص-إنجليزي: named_register.en.stderr
+// An operand with a register of its own takes no name.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", x = in("rax") a);
+    };
+    return 0;
+}

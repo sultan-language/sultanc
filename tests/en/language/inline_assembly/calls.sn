@@ -1,0 +1,43 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/calls.sn
+// A text that calls a function: its symbol with `sym`, or its address in a
+// register; `clobber_abi("C")` keeps the values the call may change out of the
+// registers it changes.
+@@c_abi
+def twice(value: u64): u64 {
+    return value + value;
+}
+@@cfg(target_arch = "x86_64")
+def check_symbol(value: u64): u64 {
+    let result: u64;
+    unsafe { asm!("callq {f}", f = sym twice, in("rdi") value, out("rax") result, clobber_abi("C")); };
+    return result;
+}
+@@cfg(target_arch = "x86_64")
+def check_calls(value: u64): u64 {
+    let result: u64;
+    let address: u64 = c_function_address(twice);
+    unsafe { asm!("callq *{f}", f = in(reg) address, in("rdi") value, out("rax") result, clobber_abi("C")); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def check_symbol(value: u64): u64 {
+    let result: u64;
+    unsafe { asm!("bl {f}", f = sym twice, inout("x0") value -> result, clobber_abi("C")); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def check_calls(value: u64): u64 {
+    let result: u64;
+    let address: u64 = c_function_address(twice);
+    unsafe { asm!("blr {f}", f = in(reg) address, inout("x0") value -> result, clobber_abi("C")); };
+    return result;
+}
+def main(): int {
+    let a: u64 = 3;
+    let b: u64 = 11;
+    let total: u64 = check_symbol(a) + check_calls(b);
+    return (total + a + b) as int;
+}

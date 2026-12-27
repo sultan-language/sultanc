@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — `const` and `sym` take no modifier.
+  --> tests/ar/diagnostics/inline_assembly/modifier_of_constant.sn:9:20..9:25
+   |
+ 9 |         تجميع!(«/* {0:e} */», ثابت 1);
+   |                    ^^^^^
+   |

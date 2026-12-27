@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يلزم ⁨`نقي`⁩ مخرج غير ⁨`_`⁩.
+  --> tests/en/diagnostics/inline_assembly/pure_without_output.sn:9:21..9:41
+   |
+ 9 |         asm!("nop", options(pure, nomem));
+   |                     ^^^^^^^^^^^^^^^^^^^^
+   |

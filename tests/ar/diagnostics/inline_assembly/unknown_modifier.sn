@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/unknown_modifier.sn
+// خرج-تشخيص-عربي: unknown_modifier.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_modifier.en.stderr
+// معدل لصنف آخر.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {0:q} */», مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

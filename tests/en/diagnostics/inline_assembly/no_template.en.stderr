@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It starts with a text: `asm!("...")`.
+  --> tests/en/diagnostics/inline_assembly/no_template.sn:9:14..9:21
+   |
+ 9 |         asm!(options(nostack));
+   |              ^^^^^^^
+   |

@@ -30,7 +30,8 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Macros](reference/macros.md) | Pattern macros: rules, captures, repetitions, where calls may stand, hygiene, imports and `sultanc expand` |
 | [Conditional compilation](reference/conditional-compilation.md) | `@@cfg`, `@@cfg_attr`, `cfg!`, the configuration options, `--cfg` and `--check-cfg` |
 | [Modules and imports](reference/modules-and-imports.md) | Import forms, packages and module identity |
-| [Intrinsics](reference/intrinsics.md) | `std.intrinsics`: bit counts, byte swaps, rotations, spin hints, fences and the cycle counter; `asm` is rejected |
+| [Intrinsics](reference/intrinsics.md) | `std.intrinsics`: bit counts, byte swaps, rotations, spin hints, fences and the cycle counter |
+| [Inline assembly](reference/inline-assembly.md) | `asm!(...)` on x86-64 and AArch64: operands, registers, modifiers, options and the rules to keep |
 | [Concurrency](reference/concurrency.md) | Threads, atomics, `Arc`, `Mutex`, `RwLock`, `Condvar`, `Once`, channels and the capture check |
 | [The source formatter](reference/formatter.md) | `sultanc fmt`: the canonical layout, `--check`, what the formatter refuses and its rules |
 | [Documentation comments and `sultanc doc`](reference/documentation.md) | `///` and `//!`, the marks and links in them, the command and the pages it writes |

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/sym_local.sn
+// خرج-تشخيص-عربي: sym_local.ar.stderr
+// خرج-تشخيص-إنجليزي: sym_local.en.stderr
+// A local has no symbol.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {} */", sym a);
+    };
+    return 0;
+}

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `nomem` and `readonly` exclude each other.
+  --> tests/en/diagnostics/inline_assembly/nomem_readonly.sn:9:21..9:45
+   |
+ 9 |         asm!("nop", options(nomem, readonly));
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |

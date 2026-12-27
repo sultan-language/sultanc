@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/template_after_operand.sn
+// خرج-تشخيص-عربي: template_after_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: template_after_operand.en.stderr
+// تأتي النصوص كلها قبل أول معامل.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {} */», مدخل(سجل) أ, «nop»);
+    };
+    أرجع 0;
+}

@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — سجلات هذا الصنف لا تذكر إلا لما يغيره النص: ⁨`مخرج("...") _`⁩.
+  --> tests/en/diagnostics/inline_assembly/clobber_only.sn:11:24..11:31
+    |
+ 11 |         asm!("nop", in("st(0)") a);
+    |                        ^^^^^^^
+    |

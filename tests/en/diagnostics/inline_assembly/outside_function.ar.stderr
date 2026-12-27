@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يكتب في دالة، داخل كتلة ⁨`خطر`⁩.
+  --> tests/en/diagnostics/inline_assembly/outside_function.sn:7:1..7:4
+   |
+ 7 | asm!("nop");
+   | ^^^
+   |

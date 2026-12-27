@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا اصطلاح نداء بهذا الاسم على الهدف: ⁨`C`⁩ و⁨`system`⁩ و⁨`efiapi`⁩، وعلى x86-64 معها ⁨`win64`⁩ و⁨`sysv64`⁩.
+  --> tests/en/diagnostics/inline_assembly/unknown_abi.sn:9:33..9:43
+   |
+ 9 |         asm!("nop", clobber_abi("fastcall"));
+   |                                 ^^^^^^^^^^
+   |

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The calling convention is given twice.
+  --> tests/en/diagnostics/inline_assembly/duplicate_abi.sn:9:38..9:41
+   |
+ 9 |         asm!("nop", clobber_abi("C", "C"));
+   |                                      ^^^
+   |

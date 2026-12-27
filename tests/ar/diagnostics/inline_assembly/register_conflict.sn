@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/register_conflict.sn
+// خرج-تشخيص-عربي: register_conflict.ar.stderr
+// خرج-تشخيص-إنجليزي: register_conflict.en.stderr
+// EAX جزء من RAX.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop», مدخل(«rax») أ, مدخل(«eax») أ);
+    };
+    أرجع 0;
+}

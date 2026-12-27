@@ -91,7 +91,7 @@ Three principles hold throughout:
 | where clause | `where` | `حيث` | contextual: after a signature or an impl header, before its body |
 | unsafe trait and impl | `unsafe trait`, `unsafe impl` | `خطر سمة`, `خطر نفذ` | the existing `unsafe` / `خطر` |
 | auto trait | `auto trait` | `تلقائية سمة` | contextual, before `trait`; accepted in core only |
-| inline assembly | `asm` | `تجميع` | stays a reserved keyword; always rejected |
+| inline assembly | `asm` | `تجميع` | a reserved keyword; `asm!(...)` came later (13.3) |
 
 The keywords are new rows of `tools/generate/registry/token_registry.def` (`SULTANC__TOKEN__` and
 `SULTANC__KEYWORD__`), added by the syntax wave together with `struct` / `بنية` and `enum` / `تعداد`.
@@ -1742,6 +1742,9 @@ interpreters loop over the lanes. Size and alignment 16; passed in a vector regi
 `reject_simd_shape.sn`; differential on every backend, and wasm32 with and without SIMD128.
 
 ### 13.3 Intrinsics instead of inline assembly
+
+Later than this wave, [inline assembly](../reference/inline-assembly.md) was added as `asm!(...)`; `asm` without `!`
+is still rejected.
 
 `asm` / `تجميع` stays reserved and is always rejected. Today it parses into the AST (`عنصر_وحدة.تجميع`,
 `عبارة.تجميع`) and is rejected by lowering; the wave moves the rejection to the parser and removes both

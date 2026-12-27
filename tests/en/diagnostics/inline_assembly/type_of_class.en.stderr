@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `u64` cannot be this operand of `asm!` — Registers of this class do not carry a value of this type.
+  --> tests/en/diagnostics/inline_assembly/type_of_class.sn:11:26..11:40
+    |
+ 11 |         asm!("/* {} */", in(reg_byte) a);
+    |                          ^^^^^^^^^^^^^^
+    |

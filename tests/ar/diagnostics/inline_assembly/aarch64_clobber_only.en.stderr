@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — Registers of this class only name what the text changes: `out("...") _`.
+  --> tests/ar/diagnostics/inline_assembly/aarch64_clobber_only.sn:12:42..12:46
+    |
+ 12 |         تجميع!(«nop», مدخل(«x1») أ, مخرج(«p0») ن);
+    |                                          ^^^^
+    |

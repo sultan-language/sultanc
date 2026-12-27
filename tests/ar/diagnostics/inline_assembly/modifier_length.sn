@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/modifier_length.sn
+// خرج-تشخيص-عربي: modifier_length.ar.stderr
+// خرج-تشخيص-إنجليزي: modifier_length.en.stderr
+// معدل من حرفين.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {0:ex} */», مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

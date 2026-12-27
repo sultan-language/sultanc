@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/duplicate_abi.sn
+// خرج-تشخيص-عربي: duplicate_abi.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_abi.en.stderr
+// اصطلاح واحد مرتين.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», يفسد_اصطلاح(«C», «C»));
+    };
+    أرجع 0;
+}

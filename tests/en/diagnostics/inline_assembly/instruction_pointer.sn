@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/instruction_pointer.sn
+// خرج-تشخيص-عربي: instruction_pointer.ar.stderr
+// خرج-تشخيص-إنجليزي: instruction_pointer.en.stderr
+// The instruction pointer.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("rip") a);
+    };
+    return 0;
+}

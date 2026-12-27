@@ -568,6 +568,12 @@
     ذري_إكس بنوع (عملية_ذرية_إكس, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     // (destination, address, expected, new, bits): the old value.
     ذري_قارن_وبدل_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // (destination, address, size): an atomic load, the MOV of a plain one.
+    // It is kept when nothing reads its value, no other instruction takes
+    // its place or its memory operand, and none passes it (llvmorg-22.1.8
+    // llvm/lib/CodeGen/MachineInstr.cpp:1340 isSafeToMove and :1387
+    // wouldBeTriviallyDead, hasOrderedMemoryRef). Only its address folds.
+    ذري_حمل_إكس بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون, طبيعي),
     // (address, value, bits): a sequentially consistent store (XCHG).
     ذري_خزن_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     سياج_إكس,

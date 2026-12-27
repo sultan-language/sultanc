@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The code generator or the platform keeps this register for itself: save it and restore it in the text.
+  --> tests/en/diagnostics/inline_assembly/aarch64_reserved_register.sn:11:24..11:29
+    |
+ 11 |         asm!("nop", in("x19") a);
+    |                        ^^^^^
+    |

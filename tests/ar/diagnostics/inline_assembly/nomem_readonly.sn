@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/nomem_readonly.sn
+// خرج-تشخيص-عربي: nomem_readonly.ar.stderr
+// خرج-تشخيص-إنجليزي: nomem_readonly.en.stderr
+// لا ذاكرة أصلا، أو ذاكرة تقرأ فقط، لا كلاهما.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», خيارات(بلا_ذاكرة, قراءة_فقط));
+    };
+    أرجع 0;
+}

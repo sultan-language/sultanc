@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It is written in a function, in an `unsafe` block.
+  --> tests/en/diagnostics/inline_assembly/outside_function.sn:7:1..7:4
+   |
+ 7 | asm!("nop");
+   | ^^^
+   |

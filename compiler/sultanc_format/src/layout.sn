@@ -400,9 +400,9 @@
     ليكن الثاني: عنصر_تنسيق = (*العناصر)[ب];
     ليكن يسار: رمز = الأول.النوع;
     ليكن يمين: رمز = الثاني.النوع;
-    // A macro call `name!(…)` and a macro rule's `$name` and `$( … ) sep op`
-    // (docs/en/reference/macros.md) are written closed up.
-    إذا (يسار == رمز.معرف() && يمين == رمز.نفي()) { أرجع 0; };
+    // A macro call `name!(…)`, `asm!(…)`, and a macro rule's `$name` and
+    // `$( … ) sep op` (docs/en/reference/macros.md) are written closed up.
+    إذا ((يسار == رمز.معرف() || يسار == رمز.تجميع()) && يمين == رمز.نفي()) { أرجع 0; };
     إذا (يسار == رمز.علامة_استبدال()) { أرجع 0; };
     // A macro call with braces is spaced like a block: `cfg_select! { … }`.
     إذا (يسار == رمز.نفي() && يمين == رمز.معقوف_يسار()) {

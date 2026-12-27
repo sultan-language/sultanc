@@ -1,6 +1,7 @@
 // اختبار: رفض
 // أهداف: x86_64-linux
 // تشخيص: SULTANC-C-TARGET-FEATURE
+// تكوين: --target=x86_64-linux
 // نظير: tests/ar/compiler/c_import_errors/target_feature.sn
 // A header function that needs AVX2, called by a C function without it, is SULTANC-C-TARGET-FEATURE,
 // which names the feature, and the import fails at compile time.

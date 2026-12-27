@@ -134,8 +134,8 @@ not for operations that merely reach the operating system.
 | std filesystem, networking, process, time and environment APIs | no | std's implementations uphold SultanC's guarantees and hold the unsafe scopes internally (`library/std/src/sys/pal/**`) |
 | Extern (foreign) functions | no | declared platform boundaries, audited in [Platform Dependencies](../reference/platform-dependencies.md) |
 
-There is no inline assembly: `asm` is rejected by the parser in every context
-([Intrinsics](../reference/intrinsics.md)), and the intrinsics need no `unsafe`.
+[Inline assembly](../reference/inline-assembly.md), `asm!(...)`, needs an `unsafe` block: the compiler checks its
+operands but not its instructions. The [intrinsics](../reference/intrinsics.md) need none.
 
 Raw kernel calls and pointer operations are therefore `unsafe`, while std's filesystem and
 networking APIs are safe, and no ordinary module can make a raw kernel call. Inside std each

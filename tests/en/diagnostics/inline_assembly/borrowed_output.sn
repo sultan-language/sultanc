@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/inline_assembly/borrowed_output.sn
+// A text writes a value while a loan of it is still read.
+def main(): int {
+    let value: mutable u64 = 1;
+    let loan: &u64 = &value;
+    unsafe { asm!("/* {} */", inout(reg) value); };
+    return (*loan) as int;
+}

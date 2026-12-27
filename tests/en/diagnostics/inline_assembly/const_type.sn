@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-TYPE
+// نظير: tests/ar/diagnostics/inline_assembly/const_type.sn
+// خرج-تشخيص-عربي: const_type.ar.stderr
+// خرج-تشخيص-إنجليزي: const_type.en.stderr
+// A constant of the text is an integer.
+def main(): int {
+    unsafe {
+        asm!("/* {} */", const true);
+    };
+    return 0;
+}

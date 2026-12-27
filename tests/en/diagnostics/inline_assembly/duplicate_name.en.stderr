@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Another operand has this name.
+  --> tests/en/diagnostics/inline_assembly/duplicate_name.sn:10:42..10:55
+    |
+ 10 |         asm!("/* {x} */", x = in(reg) a, x = in(reg) a);
+    |                                          ^^^^^^^^^^^^^
+    |

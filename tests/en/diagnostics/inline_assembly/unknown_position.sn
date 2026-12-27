@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/unknown_position.sn
+// خرج-تشخيص-عربي: unknown_position.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_position.en.stderr
+// Operands are counted from 0.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {1} */", in(reg) a);
+    };
+    return 0;
+}

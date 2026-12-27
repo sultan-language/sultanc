@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/noreturn_output.sn
+// خرج-تشخيص-عربي: noreturn_output.ar.stderr
+// خرج-تشخيص-إنجليزي: noreturn_output.en.stderr
+// Nothing is written after a text that does not return.
+def main(): int {
+    let r: mutable u64 = 2;
+    unsafe {
+        asm!("/* {} */", out(reg) r, options(noreturn));
+    };
+    return 0;
+}

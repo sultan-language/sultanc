@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/unknown_abi.sn
+// خرج-تشخيص-عربي: unknown_abi.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_abi.en.stderr
+// اصطلاح ليس على الهدف.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», يفسد_اصطلاح(«fastcall»));
+    };
+    أرجع 0;
+}

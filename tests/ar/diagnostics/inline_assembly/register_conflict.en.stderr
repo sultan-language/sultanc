@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — Another operand has this register at the same time.
+  --> tests/ar/diagnostics/inline_assembly/register_conflict.sn:11:38..11:51
+    |
+ 11 |         تجميع!(«nop», مدخل(«rax») أ, مدخل(«eax») أ);
+    |                                      ^^^^^^^^^^^^^
+    |

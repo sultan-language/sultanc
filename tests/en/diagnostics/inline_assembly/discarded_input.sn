@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/discarded_input.sn
+// خرج-تشخيص-عربي: discarded_input.ar.stderr
+// خرج-تشخيص-إنجليزي: discarded_input.en.stderr
+// Only an output is discarded with `_`.
+def main(): int {
+    unsafe {
+        asm!("/* {} */", in(reg) _);
+    };
+    return 0;
+}

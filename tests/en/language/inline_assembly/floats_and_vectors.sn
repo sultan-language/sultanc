@@ -1,0 +1,81 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/floats_and_vectors.sn
+// Floats, 128-bit integers and SIMD vectors in vector registers, and the bits
+// of a float in a general one.
+import std.simd;
+@@cfg(target_arch = "x86_64")
+def check_floats(): int {
+    let x: mutable f64 = 9.0;
+    let root: f64;
+    unsafe { asm!("sqrtsd {x}, {root}", x = in(xmm_reg) x, root = lateout(xmm_reg) root); };
+    if (root != 3.0) { return 1; };
+    unsafe { asm!("addsd {root}, {x}", x = inout(xmm_reg) x, root = in(xmm_reg) root); };
+    if (x != 12.0) { return 2; };
+    let half: mutable f32 = 0.5;
+    unsafe { asm!("addss %xmm3, %xmm3", inout("xmm3") half); };
+    if (half != 1.0) { return 3; };
+    let bits: u64;
+    unsafe { asm!("movq {x}, {bits}", x = in(reg) root, bits = lateout(reg) bits); };
+    if (bits != 0x4008000000000000) { return 4; };
+    return 0;
+}
+@@cfg(target_arch = "x86_64")
+def check_vectors(): int {
+    let x: mutable simd<i32, 4> = splat(10);
+    let y: simd<i32, 4> = splat(3);
+    unsafe { asm!("paddd {y}, {x}", x = inout(xmm_reg) x, y = in(xmm_reg) y); };
+    if (sum(x) != 52) { return 5; };
+    let copy: simd<f64, 2>;
+    let a: simd<f64, 2> = splat(1.5);
+    unsafe { asm!("movaps {a}, {copy}", "addpd {a}, {copy}", a = in(xmm_reg) a, copy = out(xmm_reg) copy); };
+    if (sum(copy) != 6.0) { return 6; };
+    return 0;
+}
+@@cfg(target_arch = "x86_64")
+def check_wide(): int {
+    let value: mutable u128 = 5;
+    unsafe { asm!("pslldq $8, {value}", value = inout(xmm_reg) value); };
+    if ((value >> 64) as u64 != 5 || value as u64 != 0) { return 7; };
+    return 0;
+}
+@@cfg(target_arch = "aarch64")
+def check_floats(): int {
+    let x: mutable f64 = 9.0;
+    let root: f64;
+    unsafe { asm!("fsqrt {root:d}, {x:d}", x = in(vreg) x, root = lateout(vreg) root); };
+    if (root != 3.0) { return 1; };
+    unsafe { asm!("fadd {x:d}, {x:d}, {root:d}", x = inout(vreg) x, root = in(vreg) root); };
+    if (x != 12.0) { return 2; };
+    let half: mutable f32 = 0.5;
+    unsafe { asm!("fadd s3, s3, s3", inout("v3") half); };
+    if (half != 1.0) { return 3; };
+    let bits: u64;
+    unsafe { asm!("mov {bits}, {x}", x = in(reg) root, bits = lateout(reg) bits); };
+    if (bits != 0x4008000000000000) { return 4; };
+    return 0;
+}
+@@cfg(target_arch = "aarch64")
+def check_vectors(): int {
+    let x: mutable simd<i32, 4> = splat(10);
+    let y: simd<i32, 4> = splat(3);
+    unsafe { asm!("add {x:v}.4s, {x:v}.4s, {y:v}.4s", x = inout(vreg) x, y = in(vreg) y); };
+    if (sum(x) != 52) { return 5; };
+    let copy: simd<f64, 2>;
+    let a: simd<f64, 2> = splat(1.5);
+    unsafe { asm!("fadd {copy:v}.2d, {a:v}.2d, {a:v}.2d", a = in(vreg) a, copy = lateout(vreg) copy); };
+    if (sum(copy) != 6.0) { return 6; };
+    return 0;
+}
+@@cfg(target_arch = "aarch64")
+def check_wide(): int { return 0; }
+def main(): int {
+    let result: mutable int = check_floats();
+    if (result != 0) { return result; };
+    result := check_vectors();
+    if (result != 0) { return result; };
+    result := check_wide();
+    if (result != 0) { return result; };
+    return 42;
+}

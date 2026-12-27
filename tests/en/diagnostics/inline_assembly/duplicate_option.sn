@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/duplicate_option.sn
+// خرج-تشخيص-عربي: duplicate_option.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_option.en.stderr
+// One option twice.
+def main(): int {
+    unsafe {
+        asm!("nop", options(nostack, nostack));
+    };
+    return 0;
+}

@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The texts come before the operands.
+  --> tests/en/diagnostics/inline_assembly/template_after_operand.sn:10:37..10:42
+    |
+ 10 |         asm!("/* {} */", in(reg) a, "nop");
+    |                                     ^^^^^
+    |

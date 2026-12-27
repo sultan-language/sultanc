@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/nomem_readonly.sn
+// خرج-تشخيص-عربي: nomem_readonly.ar.stderr
+// خرج-تشخيص-إنجليزي: nomem_readonly.en.stderr
+// No memory at all, or memory that is only read: not both.
+def main(): int {
+    unsafe {
+        asm!("nop", options(nomem, readonly));
+    };
+    return 0;
+}

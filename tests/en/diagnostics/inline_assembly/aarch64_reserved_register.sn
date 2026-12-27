@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/aarch64_reserved_register.sn
+// خرج-تشخيص-عربي: aarch64_reserved_register.ar.stderr
+// خرج-تشخيص-إنجليزي: aarch64_reserved_register.en.stderr
+// The code generator may keep a value of its own in X19.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("x19") a);
+    };
+    return 0;
+}

@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=x86_64-linux
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/register_conflict.sn
+// خرج-تشخيص-عربي: register_conflict.ar.stderr
+// خرج-تشخيص-إنجليزي: register_conflict.en.stderr
+// EAX is a part of RAX.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("rax") a, in("eax") a);
+    };
+    return 0;
+}

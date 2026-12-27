@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/modifier_of_constant.sn
+// خرج-تشخيص-عربي: modifier_of_constant.ar.stderr
+// خرج-تشخيص-إنجليزي: modifier_of_constant.en.stderr
+// لا أجزاء للثابت.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {0:e} */», ثابت 1);
+    };
+    أرجع 0;
+}

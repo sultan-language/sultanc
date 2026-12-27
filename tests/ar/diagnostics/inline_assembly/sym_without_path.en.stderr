@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `sym` takes the name of a function or of a value of a module.
+  --> tests/ar/diagnostics/inline_assembly/sym_without_path.sn:9:32..9:33
+   |
+ 9 |         تجميع!(«/* {} */», رمز 5);
+   |                                ^
+   |

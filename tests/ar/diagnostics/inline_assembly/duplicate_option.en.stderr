@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The option is given twice.
+  --> tests/ar/diagnostics/inline_assembly/duplicate_option.sn:9:40..9:48
+   |
+ 9 |         تجميع!(«nop», خيارات(بلا_مكدس, بلا_مكدس));
+   |                                        ^^^^^^^^
+   |

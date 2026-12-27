@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `u8` cannot be this operand of `asm!` — A value of one byte goes in the class `reg_byte`.
+  --> tests/en/diagnostics/inline_assembly/type_of_byte.sn:11:26..11:35
+    |
+ 11 |         asm!("/* {} */", in(reg) b);
+    |                          ^^^^^^^^^
+    |

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/unknown_operand.sn
+// خرج-تشخيص-عربي: unknown_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: unknown_operand.en.stderr
+// موضع لا يسمي معاملا.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {ص} */»);
+    };
+    أرجع 0;
+}

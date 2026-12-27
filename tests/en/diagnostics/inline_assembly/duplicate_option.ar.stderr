@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — أعطي الخيار مرتين.
+  --> tests/en/diagnostics/inline_assembly/duplicate_option.sn:9:38..9:45
+   |
+ 9 |         asm!("nop", options(nostack, nostack));
+   |                                      ^^^^^^^
+   |

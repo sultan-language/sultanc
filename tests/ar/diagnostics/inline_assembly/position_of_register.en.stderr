@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The operand at this place was given its register by name: write the register in the text.
+  --> tests/ar/diagnostics/inline_assembly/position_of_register.sn:10:20..10:23
+    |
+ 10 |         تجميع!(«/* {0} */», مدخل(«rax») أ);
+    |                    ^^^
+    |

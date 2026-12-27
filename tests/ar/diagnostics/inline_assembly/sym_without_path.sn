@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/sym_without_path.sn
+// خرج-تشخيص-عربي: sym_without_path.ar.stderr
+// خرج-تشخيص-إنجليزي: sym_without_path.en.stderr
+// يأخذ `رمز` اسما لا قيمة.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {} */», رمز 5);
+    };
+    أرجع 0;
+}

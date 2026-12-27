@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — المعامل الذي سمي سجله لا اسم له: يكتب النص السجل نفسه.
+  --> tests/en/diagnostics/inline_assembly/named_register.sn:10:21..10:36
+    |
+ 10 |         asm!("nop", x = in("rax") a);
+    |                     ^^^^^^^^^^^^^^^
+    |

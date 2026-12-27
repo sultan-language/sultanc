@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `u32` cannot be this operand of `asm!` — What goes in and what comes out have one type, or are pointers and integers of one size.
+  --> tests/en/diagnostics/inline_assembly/inout_types.sn:11:26..11:43
+    |
+ 11 |         asm!("/* {} */", inout(reg) a -> w);
+    |                          ^^^^^^^^^^^^^^^^^
+    |

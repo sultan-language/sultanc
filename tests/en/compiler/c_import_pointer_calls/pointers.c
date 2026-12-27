@@ -3,6 +3,8 @@
    the address of a C library function. A pointer to a function compiled here
    is still the address of its marker and is called directly. Records pass
    by value as in a direct call (call shapes at an address, link name `*`). */
+/* RTLD_DEFAULT is one of glibc's own names (dlfcn.h, __USE_GNU). */
+#define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <string.h>

@@ -27,6 +27,7 @@
 استورد المكتبة.ملفات.مسار_قانوني;
 استورد المكتبة.شرائح_نصية.مقطع;
 استورد sultanc_jisr.core;
+استورد sultanc_span.source_map.source_file;
 
 بنية تصريح_مشترك_جسر {
     الهاش: طبيعي,
@@ -100,12 +101,14 @@
 
 // المسار made absolute (against the working directory) and normalized
 // lexically by std.fs (std keeps `..`: a link's `..` need not be its
-// parent); empty when it is empty.
+// parent), with `/` between its parts on every host, as an import path has
+// (llvmorg-22.1.8, llvm/lib/Support/Path.cpp:569, convert_to_slash); empty
+// when it is empty.
 عام عرف مسار_مطلق_جسر(المسار: &نص): نص {
     إذا ((الطول(*المسار) مثل طبيعي) == 0) { أرجع «»; };
     طابق حول_إلى_مسار_مطلق(المسار) مع
-    | نتيجة.نجح(المطلق) -> { أرجع المطلق; }
-    | نتيجة.فشل(_) -> { أرجع طبع_المسار(المسار); };
+    | نتيجة.نجح(المطلق) -> { أرجع مسار_بشرطة_أمامية(&المطلق); }
+    | نتيجة.فشل(_) -> { أرجع مسار_بشرطة_أمامية(&طبع_المسار(المسار)); };
 }
 
 // Whether a normalized path has a `..` component (its place under a root

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/noreturn_output.sn
+// خرج-تشخيص-عربي: noreturn_output.ar.stderr
+// خرج-تشخيص-إنجليزي: noreturn_output.en.stderr
+// لا يكتب شيء بعد نص لا يعود.
+عرف الرئيسية(): عدد {
+    ليكن ن: متغير ط64 = 2;
+    خطر {
+        تجميع!(«/* {} */», مخرج(سجل) ن, خيارات(لا_يعود));
+    };
+    أرجع 0;
+}

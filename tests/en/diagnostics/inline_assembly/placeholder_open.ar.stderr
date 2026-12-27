@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — القوس في النص يفتح موضعا ⁨`{الاسم}`⁩، والقوس نفسه يكتب ⁨`{{`⁩ أو ⁨`}}`⁩.
+  --> tests/en/diagnostics/inline_assembly/placeholder_open.sn:10:19..10:20
+    |
+ 10 |         asm!("nop {x", x = in(reg) a);
+    |                   ^
+    |

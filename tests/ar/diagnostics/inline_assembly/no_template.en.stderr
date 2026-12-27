@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It starts with a text: `asm!("...")`.
+  --> tests/ar/diagnostics/inline_assembly/no_template.sn:9:16..9:22
+   |
+ 9 |         تجميع!(خيارات(بلا_مكدس));
+   |                ^^^^^^
+   |

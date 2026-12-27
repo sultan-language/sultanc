@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/sym_local.sn
+// خرج-تشخيص-عربي: sym_local.ar.stderr
+// خرج-تشخيص-إنجليزي: sym_local.en.stderr
+// لا رمز لمتغير محلي.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {} */», رمز أ);
+    };
+    أرجع 0;
+}

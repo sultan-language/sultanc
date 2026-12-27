@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/positional_after_named.sn
+// خرج-تشخيص-عربي: positional_after_named.ar.stderr
+// خرج-تشخيص-إنجليزي: positional_after_named.en.stderr
+// معامل بلا اسم بعد معامل مسمى.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«/* {س} {} */», س = مدخل(سجل) أ, مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

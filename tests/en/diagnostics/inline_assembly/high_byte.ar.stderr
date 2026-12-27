@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا تكون AH وBH وCH وDH معاملات: استعمل الصنف ⁨`سجل_عالي_البايت`⁩ والمعدل ⁨`h`⁩.
+  --> tests/en/diagnostics/inline_assembly/high_byte.sn:11:24..11:28
+    |
+ 11 |         asm!("nop", in("ah") b);
+    |                        ^^^^
+    |

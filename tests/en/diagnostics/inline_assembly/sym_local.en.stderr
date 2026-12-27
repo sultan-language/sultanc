@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — `sym` takes a function with `@@c_abi`, an external function, or a value of a module that is stored in memory.
+  --> tests/en/diagnostics/inline_assembly/sym_local.sn:10:30..10:31
+    |
+ 10 |         asm!("/* {} */", sym a);
+    |                              ^
+    |

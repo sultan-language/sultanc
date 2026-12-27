@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/aarch64_zero_register.sn
+// خرج-تشخيص-عربي: aarch64_zero_register.ar.stderr
+// خرج-تشخيص-إنجليزي: aarch64_zero_register.en.stderr
+// The zero register takes no value.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("nop", in("xzr") a);
+    };
+    return 0;
+}

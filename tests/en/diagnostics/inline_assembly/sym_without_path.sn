@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/sym_without_path.sn
+// خرج-تشخيص-عربي: sym_without_path.ar.stderr
+// خرج-تشخيص-إنجليزي: sym_without_path.en.stderr
+// `sym` takes a name, not a value.
+def main(): int {
+    unsafe {
+        asm!("/* {} */", sym 5);
+    };
+    return 0;
+}

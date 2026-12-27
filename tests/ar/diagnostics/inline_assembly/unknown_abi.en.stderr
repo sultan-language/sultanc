@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The target has no calling convention of this name: `C`, `system`, `efiapi`, and on x86-64 `win64` and `sysv64`.
+  --> tests/ar/diagnostics/inline_assembly/unknown_abi.sn:9:35..9:45
+   |
+ 9 |         تجميع!(«nop», يفسد_اصطلاح(«fastcall»));
+   |                                   ^^^^^^^^^^
+   |

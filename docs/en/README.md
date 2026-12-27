@@ -51,7 +51,7 @@ package manager `supax`, the language server `sultanc-analyzer` and the standard
 
 ## Building from source
 
-The build requires a C compiler, `git`, `curl` and `tar`. It starts from the WebAssembly seed committed to this
+The build requires a C compiler and `git`. It starts from the WebAssembly seed committed to this
 repository, so no existing SultanC compiler is needed, and the first build downloads the packages the compiler
 imports.
 

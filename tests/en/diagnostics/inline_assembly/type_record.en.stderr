@@ -1,0 +1,6 @@
+error[SULTANC-ASM-TYPE]: a value of type `Pair` cannot be this operand of `asm!` — An operand is an integer, a float, a raw pointer or a vector of `std.simd`.
+  --> tests/en/diagnostics/inline_assembly/type_record.sn:13:26..13:38
+    |
+ 13 |         asm!("/* {} */", in(reg) pair);
+    |                          ^^^^^^^^^^^^
+    |

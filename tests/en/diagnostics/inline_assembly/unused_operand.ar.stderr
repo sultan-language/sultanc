@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — لا يستعمل النص هذا المعامل، فإن كان ذلك مقصودا فاذكره في تعليق داخل النص: ⁨`/* {س} */`⁩.
+  --> tests/en/diagnostics/inline_assembly/unused_operand.sn:10:21..10:30
+    |
+ 10 |         asm!("nop", in(reg) a);
+    |                     ^^^^^^^^^
+    |

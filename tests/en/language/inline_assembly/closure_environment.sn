@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/ar/language/inline_assembly/closure_environment.sn
+// A text that changes callee-saved registers, inlined into a closure that is
+// called twice in one block: the caller sets the register of the environment
+// (R15 on x86-64) again for the second call.
+@@cfg(target_arch = "x86_64")
+def clear(): int {
+    unsafe {
+        asm!("xorl %r15d, %r15d", "xorl %r14d, %r14d", "xorl %r12d, %r12d", out("r15") _, out("r14") _, out("r12") _);
+    };
+    return 0;
+}
+@@cfg(target_arch = "aarch64")
+def clear(): int {
+    unsafe {
+        asm!("mov x14, #0", "mov x15, #0", "mov x20, #0", "mov x28, #0", out("x14") _, out("x15") _, out("x20") _, out("x28") _);
+    };
+    return 0;
+}
+def make(base: int, more: int): fn(int): int {
+    return fn(a: int): int -> clear() + a + base + more;
+}
+def main(): int {
+    let f: fn(int): int = make(20, 10);
+    let one: int = f(1);
+    return f(12) + one - 31;
+}

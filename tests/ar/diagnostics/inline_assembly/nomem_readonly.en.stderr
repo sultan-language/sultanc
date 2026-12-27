@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `nomem` and `readonly` exclude each other.
+  --> tests/ar/diagnostics/inline_assembly/nomem_readonly.sn:9:23..9:51
+   |
+ 9 |         تجميع!(«nop», خيارات(بلا_ذاكرة, قراءة_فقط));
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |

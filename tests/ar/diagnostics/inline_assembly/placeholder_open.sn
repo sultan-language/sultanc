@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/placeholder_open.sn
+// خرج-تشخيص-عربي: placeholder_open.ar.stderr
+// خرج-تشخيص-إنجليزي: placeholder_open.en.stderr
+// قوس لم يغلق.
+عرف الرئيسية(): عدد {
+    ليكن أ: ط64 = 1;
+    خطر {
+        تجميع!(«nop {س», س = مدخل(سجل) أ);
+    };
+    أرجع 0;
+}

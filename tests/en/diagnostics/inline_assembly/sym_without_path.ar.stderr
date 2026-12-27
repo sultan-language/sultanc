@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — يأخذ ⁨`رمز`⁩ اسم دالة أو قيمة على مستوى الوحدة.
+  --> tests/en/diagnostics/inline_assembly/sym_without_path.sn:9:30..9:31
+   |
+ 9 |         asm!("/* {} */", sym 5);
+   |                              ^
+   |

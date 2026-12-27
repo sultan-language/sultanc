@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-FLOW-USE-BEFORE-INITIALIZATION
+// نظير: tests/ar/diagnostics/inline_assembly/uninitialized_input.sn
+// An input is a read: the local has no value yet.
+def main(): int {
+    let a: u64;
+    unsafe { asm!("/* {} */", in(reg) a); };
+    return 0;
+}

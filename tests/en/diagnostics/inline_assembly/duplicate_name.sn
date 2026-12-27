@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/duplicate_name.sn
+// خرج-تشخيص-عربي: duplicate_name.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_name.en.stderr
+// Two operands with one name.
+def main(): int {
+    let a: u64 = 1;
+    unsafe {
+        asm!("/* {x} */", x = in(reg) a, x = in(reg) a);
+    };
+    return 0;
+}

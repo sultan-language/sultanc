@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/duplicate_option.sn
+// خرج-تشخيص-عربي: duplicate_option.ar.stderr
+// خرج-تشخيص-إنجليزي: duplicate_option.en.stderr
+// خيار واحد مرتين.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», خيارات(بلا_مكدس, بلا_مكدس));
+    };
+    أرجع 0;
+}
