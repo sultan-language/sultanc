@@ -357,6 +357,7 @@ See [Traits and implementations](../reference/traits.md).
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-FMT-UNFORMATTED` | `sultanc fmt --check` found a source file whose layout differs from the canonical one. Run `sultanc fmt` on it; formatting changes only whitespace. |
+| `SULTANC-DOC-BROKEN-LINK` | A `///` or `//!` comment links to a name, as in `[Name]`, that is no declaration the module sees and no member of one (`Type.member`). Correct it, import its module, or write `\[` for a plain bracket. |
 
 ## External declarations
 

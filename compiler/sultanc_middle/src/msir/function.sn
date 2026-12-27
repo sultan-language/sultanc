@@ -157,7 +157,7 @@
     // AL, Apple arm64 puts them on the stack, Win64 copies a float in a
     // register slot to that slot's integer register, Windows on Arm passes
     // them all in x registers and then the stack). One symbol may have
-    // several shapes.
+    // several shapes. The address of a shape at an address is not counted.
     المعاملات_الثابتة: اختياري طبيعي,
     // A call shape at an address (link name `*`, or `*...N` for a variadic
     // shape): no symbol. The first parameter is the machine address of a C

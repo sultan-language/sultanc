@@ -30,12 +30,10 @@
  * clang, MinGW, tcc...) or MSVC-style options (cl, clang-cl: chosen by the
  * compiler's name, or with --msvc).
  *
- * The compiler imports packages. Before Stage1 compiles it, Supax fetches the
- * ones Supax.lock pins into build/packages/ (docs/en/internals/bootstrap.md,
- * "Packages"). $SUPAX names the Supax to use; without it the released one that
- * bootstrap-wasm/supax-release pins is downloaded. The library's packages are
- * read here, from library/Supax.lock. The first build therefore
- * needs the network, curl, tar and git; later ones do not, until Supax.lock
+ * The compiler and the library import packages. Before Stage1 compiles them, git
+ * fetches the sources of the ones Supax.lock and library/Supax.lock pin into
+ * build/packages/ (docs/en/internals/bootstrap.md, "Packages"). The first build
+ * therefore needs the network and git; later ones do not, until a lock file
  * changes.
  *
  * Options
@@ -96,7 +94,7 @@
 
 #define SEED "bootstrap-wasm/seed/sultanc.wasm.zst"
 #define SELF "bootstrap-wasm/bootstrap.c"
-/* The packages the compiler imports, as Supax fetches them. The directory is
+/* The packages the compiler imports, and their graphs. The directory is
  * inside the checkout and the graph's paths are relative, so the compiler
  * built does not depend on where the checkout is. */
 #define PACKAGES_DIR "build/packages"
@@ -104,7 +102,6 @@
 #define PACKAGES "--package-graph=" PACKAGES_GRAPH
 /* The library's own: the compiler reads it beside the library's packages. */
 #define LIBRARY_GRAPH "library/package-graph.toml"
-#define SUPAX_RELEASE "bootstrap-wasm/supax-release"
 #define NATIVE_ONLY \
     "--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn"
 /* The translator's sources, and the translated seed's units. */
@@ -641,74 +638,12 @@ static void build_compiler(const char *compiler, const char *output, const char 
 
 /* ---- the packages --------------------------------------------------------------- */
 
-static void set_environment(const char *name, const char *value) {
-#if defined(_WIN32)
-    if (_putenv(fmt("%s=%s", name, value)) != 0) fail("cannot set %s", name);
-#else
-    if (setenv(name, value, 1) != 0) fail("cannot set %s", name);
-#endif
-}
-
-/* The released Supax for this host (bootstrap-wasm/supax-release), downloaded
- * once: its archive's SHA-256 must be the pinned one. */
-static const char *released_supax(void) {
-    static const char supax[] = PACKAGES_DIR "/supax" EXE;
-    const char *stamp = PACKAGES_DIR "/supax.stamp", *host = host_target();
-    char line[1024], url[512] = "", archive[256] = "", sha256[65] = "", have[65], *local, *top, *tar;
-    FILE *f = fopen(SUPAX_RELEASE, "rb");
-    if (!f) fail("cannot read %s", SUPAX_RELEASE);
-    while (fgets(line, sizeof(line), f)) {
-        char key[64], a[512], b[65];
-        int fields = sscanf(line, "%63s %511s %64s", key, a, b);
-        if (fields >= 2 && strcmp(key, "url") == 0) strcpy(url, a);
-        else if (fields == 3 && host && strcmp(key, host) == 0 && strlen(a) < sizeof(archive)) {
-            strcpy(archive, a);
-            strcpy(sha256, b);
-        }
-    }
-    fclose(f);
-    if (!*url || !*archive)
-        fail("%s names no Supax for %s: set SUPAX to one, or copy " PACKAGES_DIR " from another machine's checkout",
-             SUPAX_RELEASE, host ? host : "this host");
-    if (file_exists(supax) && stamp_matches(stamp, sha256)) return supax;
-
-    local = fmt(PACKAGES_DIR "/%s", archive);
-    say("downloading Supax (%s/%s)", url, archive);
-    run(fmt("curl -L -y 30 -Y 10 --connect-timeout 30 --retry 3 -Sf -o %s %s", quote(local),
-            quote(fmt("%s/%s", url, archive))));
-    sha256_file(local, have);
-    if (strcmp(have, sha256) != 0)
-        fail("%s: the SHA-256 is %s, and %s has %s", local, have, SUPAX_RELEASE, sha256);
-    /* The archive's one directory has its name without the suffix. */
-    top = fmt("%s", archive);
-    if (strstr(top, ".tar.gz")) *strstr(top, ".tar.gz") = 0;
-    else if (strstr(top, ".zip")) *strstr(top, ".zip") = 0;
-#if defined(_WIN32)
-    /* The system's tar reads zip; one of another toolset on PATH may not. */
-    tar = quote(fmt("%s\\System32\\tar.exe", getenv("SystemRoot") ? getenv("SystemRoot") : "C:\\Windows"));
-#else
-    tar = fmt("tar");
-#endif
-    run(fmt("%s -xf %s -C " PACKAGES_DIR " %s", tar, quote(local), quote(fmt("%s/bin/supax" EXE, top))));
-    replace_file(fmt(PACKAGES_DIR "/%s/bin/supax" EXE, top), supax);
-    set_executable(supax);
-#if defined(_WIN32)
-    _rmdir(fmt(PACKAGES_DIR "/%s/bin", top));
-    _rmdir(fmt(PACKAGES_DIR "/%s", top));
-#else
-    rmdir(fmt(PACKAGES_DIR "/%s/bin", top));
-    rmdir(fmt(PACKAGES_DIR "/%s", top));
-#endif
-    remove(local);
-    write_stamp(stamp, sha256);
-    return supax;
-}
-
-/* ---- the packages of the library ------------------------------------------------- */
-
 typedef struct {
-    char *name, *arabic, *root, *git, *commit, *needs;
-} library_package;
+    char *name, *arabic, *root, *entry, *git, *commit, *needs;
+    int used;
+} package;
+
+#define MAX_PACKAGES 256
 
 /* What a line `KEY = "..."` of a manifest or a lock file has between its first
  * and last quotes, or NULL for another line. */
@@ -731,28 +666,20 @@ static int has_name(const char *names, const char *name) {
     return 0;
 }
 
-/* The library's folder of a package from outside it. */
-#define LIBRARY_PACKAGES PACKAGES_DIR "/library"
-
-/* Writes the graph of the library, whose packages library/Supax.lock lists:
- * the compiler finds them there. One of them is `std`, which a package manager
- * gives every package it knows; the graph has nothing but what the manifests
- * say. A package from outside is fetched at its commit, and has `alloc` and
- * `core`. */
-static void library_packages(void) {
-    library_package all[64];
-    int count = 0, i, j;
-    char line[2048], *value;
-    FILE *f = fopen("library/Supax.lock", "rb"), *graph;
-    if (!f) fail("cannot read library/Supax.lock");
+/* The packages of a lock file, in its order. */
+static int read_lock(const char *lock, package all[MAX_PACKAGES]) {
+    int count = 0, i;
+    char line[4096], *value;
+    FILE *f = fopen(lock, "rb");
+    if (!f) fail("cannot read %s", lock);
     while (fgets(line, sizeof(line), f)) {
         if (strncmp(line, "[[package]]", 11) == 0) {
-            if (count == (int)(sizeof(all) / sizeof(all[0]))) fail("library/Supax.lock has too many packages");
+            if (count == MAX_PACKAGES) fail("%s has too many packages", lock);
             memset(&all[count], 0, sizeof(all[0]));
             all[count++].needs = "";
         } else if (count > 0) {
-            library_package *p = &all[count - 1];
-            if ((value = quoted_value(line, "name")) != NULL) p->name = p->root = value;
+            package *p = &all[count - 1];
+            if ((value = quoted_value(line, "name")) != NULL) p->name = value;
             else if ((value = quoted_value(line, "path")) != NULL) p->root = value;
             else if ((value = quoted_value(line, "git")) != NULL) p->git = value;
             else if ((value = quoted_value(line, "commit")) != NULL) p->commit = value;
@@ -760,84 +687,134 @@ static void library_packages(void) {
         }
     }
     fclose(f);
+    if (count == 0) fail("%s has no packages", lock);
     for (i = 0; i < count; i++) {
-        library_package *p = &all[i];
-        const char *manifest;
-        if (!p->name) fail("library/Supax.lock has a package without a name");
-        if (p->git) {
-            const char *directory = fmt(LIBRARY_PACKAGES "/%s", p->name);
-            if (!p->commit) fail("library/Supax.lock has no commit for %s", p->name);
-            say("fetching %s (%s)", p->name, p->git);
-            run(fmt("git init -q %s", quote(directory)));
-            run(fmt("git -C %s fetch -q --depth 1 %s %s", quote(directory), quote(p->git), p->commit));
-            run(fmt("git -C %s -c core.autocrlf=false checkout -q -f --detach %s", quote(directory), p->commit));
-            p->root = fmt("../%s", directory);
-            p->needs = *p->needs ? fmt("%s\", \"alloc\", \"core", p->needs) : "alloc\", \"core";
-        }
-        manifest = fmt("library/%s/Supax.toml", p->root);
-        f = fopen(manifest, "rb");
-        if (!f) fail("cannot read %s", manifest);
-        while (fgets(line, sizeof(line), f))
-            if ((value = quoted_value(line, "ar")) != NULL) p->arabic = value;
-        fclose(f);
+        if (!all[i].name) fail("%s has a package without a name", lock);
+        if (all[i].git && !all[i].commit) fail("%s has no commit for %s", lock, all[i].name);
     }
-    graph = fopen(LIBRARY_GRAPH, "wb");
-    if (!graph) fail("cannot write %s", LIBRARY_GRAPH);
-    fprintf(graph, "# The packages of the library (bootstrap-wasm/bootstrap.c).\nversion = 1\nroot = \"sysroot\"\n");
+    return count;
+}
+
+/* The sources of a package from outside, at its commit, whose hash git checks
+ * them against. */
+static void fetch_source(const package *p, const char *directory) {
+    say("fetching %s (%s)", p->name, p->git);
+    run(fmt("git init -q %s", quote(directory)));
+    run(fmt("git -C %s fetch -q --depth 1 %s %s", quote(directory), quote(p->git), p->commit));
+    run(fmt("git -C %s -c core.autocrlf=false checkout -q -f --detach %s", quote(directory), p->commit));
+}
+
+/* What the manifest of a package says of its Arabic name and its sources:
+ * `path` of [lib] is their directory, or the file its name opens. */
+static void read_manifest(package *p, const char *directory) {
+    const char *manifest = fmt("%s/Supax.toml", directory);
+    char line[4096], *value;
+    FILE *f = fopen(manifest, "rb");
+    if (!f) fail("cannot read %s", manifest);
+    while (fgets(line, sizeof(line), f)) {
+        if ((value = quoted_value(line, "ar")) != NULL) p->arabic = value;
+        else if ((value = quoted_value(line, "path")) != NULL) {
+            size_t n = strlen(value);
+            char *slash = strrchr(value, '/');
+            if (n > 3 && strcmp(value + n - 3, ".sn") == 0 && slash) {
+                value[n - 3] = 0;
+                *slash = 0;
+                p->entry = slash + 1;
+            }
+            if (strcmp(value, ".") != 0) p->root = fmt("%s/%s", p->root, value);
+        }
+    }
+    fclose(f);
+}
+
+/* Writes the graph of the packages that `root` reaches. */
+static void write_graph(const char *path, const char *comment, package *all, int count, const char *root) {
+    int i, j, changed = 1, found = 0;
+    FILE *graph = fopen(path, "wb");
+    if (!graph) fail("cannot write %s", path);
+    for (i = 0; i < count; i++) found |= all[i].used = strcmp(all[i].name, root) == 0;
+    if (!found) fail("%s: no package %s", path, root);
+    while (changed) {
+        changed = 0;
+        for (i = 0; i < count; i++)
+            for (j = 0; j < count; j++)
+                if (all[i].used && !all[j].used && has_name(all[i].needs, all[j].name)) all[j].used = changed = 1;
+    }
+    fprintf(graph, "# %s (bootstrap-wasm/bootstrap.c).\nversion = 1\nroot = \"%s\"\n", comment, root);
     for (i = 0; i < count; i++) {
-        int needed = strcmp(all[i].name, "sysroot") == 0;
-        for (j = 0; j < count && !needed; j++) needed = has_name(all[j].needs, all[i].name);
-        /* The packages of the library's own tests have no users. */
-        if (!needed) continue;
-        fprintf(graph, "\n[[package]]\nid = \"%s\"\nsource_root = \"%s/src\"\nname = \"%s\"\n", all[i].name, all[i].root,
+        if (!all[i].used) continue;
+        fprintf(graph, "\n[[package]]\nid = \"%s\"\nsource_root = \"%s\"\nname = \"%s\"\n", all[i].name, all[i].root,
                 all[i].name);
         if (all[i].arabic) fprintf(graph, "spellings = { ar = \"%s\" }\n", all[i].arabic);
         else fprintf(graph, "spellings = {}\n");
-        fprintf(graph, "entry = \"%s\"\n", all[i].name);
+        if (all[i].entry) fprintf(graph, "entry = \"%s\"\n", all[i].entry);
         for (j = 0; j < count; j++)
             if (has_name(all[i].needs, all[j].name))
                 fprintf(graph, "\n[[edge]]\nfrom = \"%s\"\nto = \"%s\"\nname = \"%s\"\n", all[i].name, all[j].name,
                         all[j].name);
     }
-    if (fclose(graph) != 0) fail("cannot write %s", LIBRARY_GRAPH);
+    if (fclose(graph) != 0) fail("cannot write %s", path);
 }
 
-/* Fetches the packages Supax.lock pins and writes their graph, unless the ones
- * there are of the same files. The checkout is a workspace (Supax.toml), and
- * each program built in it has the graph of its own package. The library is a
- * workspace of its own (library_packages). */
+/* The packages of the library, which the compiler finds in its graph. A
+ * package from outside has `alloc` and `core`, which its manifest does not
+ * name. */
+static void library_packages(void) {
+    static package all[MAX_PACKAGES];
+    int count = read_lock("library/Supax.lock", all), i;
+    for (i = 0; i < count; i++) {
+        package *p = &all[i];
+        const char *directory = fmt("library/%s", p->root ? p->root : p->name);
+        if (p->git) {
+            directory = fmt(PACKAGES_DIR "/library/%s", p->name);
+            fetch_source(p, directory);
+            p->root = fmt("../%s", directory);
+            p->needs = *p->needs ? fmt("%s\", \"alloc\", \"core", p->needs) : "alloc\", \"core";
+        } else if (!p->root) p->root = p->name;
+        read_manifest(p, directory);
+    }
+    write_graph(LIBRARY_GRAPH, "The packages of the library", all, count, "sysroot");
+}
+
+/* The packages of the workspace: those of compiler/, and the programs. Each
+ * program has a graph of its own. The place of a package from outside has its
+ * commit, so the stamp of a compiler covers what it was built from. */
+static void workspace_packages(void) {
+    static const char *const programs[4][3] = {{"tests", "tests", PACKAGES_DIR "/tests-graph.toml"},
+                                               {"sultanc_build", "tools/build", PACKAGES_DIR "/build-graph.toml"},
+                                               {"format_corpus", "tools/tests", PACKAGES_DIR "/format-graph.toml"},
+                                               {"sultanc", "compiler/sultanc", PACKAGES_GRAPH}};
+    static package all[MAX_PACKAGES];
+    int count = read_lock("Supax.lock", all), i, j;
+    for (i = 0; i < count; i++) {
+        package *p = &all[i];
+        const char *directory = fmt("compiler/%s", p->name);
+        if (p->git) {
+            p->root = fmt("sources/%s/%s", p->name, p->commit);
+            directory = fmt(PACKAGES_DIR "/%s", p->root);
+            fetch_source(p, directory);
+        } else {
+            for (j = 0; j < 4; j++)
+                if (strcmp(programs[j][0], p->name) == 0) directory = programs[j][1];
+            p->root = fmt("../../%s", directory);
+        }
+        read_manifest(p, directory);
+    }
+    for (i = 0; i < 4; i++) write_graph(programs[i][2], "The packages of a program", all, count, programs[i][0]);
+}
+
+/* Fetches the packages the two lock files pin and writes their graphs, unless
+ * the ones there are of the same files. */
 static void fetch_packages(void) {
-    static const char *const graphs[4][2] = {{"tests", PACKAGES_DIR "/tests-graph.toml"},
-                                             {"sultanc_build", PACKAGES_DIR "/build-graph.toml"},
-                                             {"format_corpus", PACKAGES_DIR "/format-graph.toml"},
-                                             {"sultanc", PACKAGES_GRAPH}};
-    static const char *const inputs[5] = {"Supax.toml", "Supax.lock", "library/Supax.toml", "library/Supax.lock",
-                                          SUPAX_RELEASE};
-    const char *stamp = PACKAGES_DIR "/packages.stamp", *supax = getenv("SUPAX"), *log = command_log, *here;
+    static const char *const inputs[5] = {"Supax.toml", "Supax.lock", "library/Supax.toml", "library/Supax.lock", SELF};
+    const char *stamp = PACKAGES_DIR "/packages.stamp", *log = command_log;
     char hex[65];
-    int i;
-#if !defined(_WIN32)
-    char cwd[4096];
-#endif
     stamp_of(inputs, 5, hex);
     if (file_exists(PACKAGES_GRAPH) && file_exists(LIBRARY_GRAPH) && stamp_matches(stamp, hex)) return;
     make_dir(PACKAGES_DIR);
     command_log = PACKAGES_DIR "/command.log";
     remove(stamp);
-    if (!supax || !*supax) supax = released_supax();
-    say("fetching the packages of Supax.lock");
-    /* Its home is here, not the user's: the graph names the sources by their
-     * place, and the compiler holds those names. */
-#if defined(_WIN32)
-    here = _getcwd(NULL, 0);
-#else
-    here = getcwd(cwd, sizeof(cwd));
-#endif
-    if (!here) fail("cannot read the current directory");
-    set_environment("SUPAX_HOME", fmt("%s/" PACKAGES_DIR "/home", here));
-    for (i = 0; i < 4; i++)
-        run(fmt("%s metadata --locked --relative --lang=en --package=%s --output=%s", quote(supax), graphs[i][0],
-                graphs[i][1]));
+    workspace_packages();
     library_packages();
     write_stamp(stamp, hex);
     command_log = log;

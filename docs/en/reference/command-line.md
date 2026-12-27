@@ -271,6 +271,19 @@ letter. Both commas mean the same everywhere, so a file may be written with eith
 `--check` reports every unformatted file, however many. [The source formatter](formatter.md) gives the rules,
 what the formatter refuses and its exit statuses.
 
+## Writing the documentation of a package
+
+`sultanc doc` writes the documentation of a package as HTML pages, from its declarations and the comments above
+them, into the folder `-o` names (default `doc`):
+
+```sh
+sultanc doc src/
+sultanc doc src/ -o build/doc --package-version=1.2.0
+```
+
+`--document-private-items` includes what is not public. [Documentation comments and `sultanc doc`](documentation.md)
+gives the comments it reads, the pages it writes and its exit statuses.
+
 ## Cross-compiling
 
 `--target` (`-t`) selects the target triple, and the compiler produces an executable for it with no further

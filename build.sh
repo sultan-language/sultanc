@@ -59,7 +59,7 @@ seed_stage1() {
 # build/packages/, when the ones there are not those of the lock files. bootstrap.c fetches them and
 # writes the stamp (stamp_of).
 fetch_packages() {
-    stamp=$(sha256 Supax.toml Supax.lock library/Supax.toml library/Supax.lock bootstrap-wasm/supax-release | digest)
+    stamp=$(sha256 Supax.toml Supax.lock library/Supax.toml library/Supax.lock bootstrap-wasm/bootstrap.c | digest)
     if [ -f build/packages/package-graph.toml ] && [ -f library/package-graph.toml ] \
         && [ "$(cat build/packages/packages.stamp 2>/dev/null)" = "$stamp" ]; then
         return

@@ -31,4 +31,25 @@ line. A comment longer than one line is several lines that each start with `//`:
 A good comment says *why* the code is written as it is: the reason for a choice, the rule it follows,
 the case it guards against. What the code does, the code itself should say, through clear names.
 
+## Documentation comments
+
+A comment that starts with `///` is written for the people who *use* a declaration, not for those who read its
+code. It stands above the declaration, and `//!` at the top of a file does the same for the whole module:
+
+```sultan
+//! Prices in the shop.
+
+/// The price after a discount of `percent`.
+///
+/// `discounted(200, 25)` is 150.
+def discounted(price: int, percent: int): int {
+    return price - price * percent / 100;
+}
+
+def main(): int { return discounted(200, 25) - 150; }
+```
+
+`sultanc doc src/` writes them as pages you read in a browser, one for each declaration. The reference describes
+[the marks they may contain and the command](../reference/documentation.md).
+
 SultanC has only line comments. There is no form that starts and ends inside a line.

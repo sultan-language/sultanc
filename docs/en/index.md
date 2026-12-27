@@ -33,6 +33,7 @@ The [README](README.md) gives a short overview of the project and its build rout
 | [Intrinsics](reference/intrinsics.md) | `std.intrinsics`: bit counts, byte swaps, rotations, spin hints, fences and the cycle counter; `asm` is rejected |
 | [Concurrency](reference/concurrency.md) | Threads, atomics, `Arc`, `Mutex`, `RwLock`, `Condvar`, `Once`, channels and the capture check |
 | [The source formatter](reference/formatter.md) | `sultanc fmt`: the canonical layout, `--check`, what the formatter refuses and its rules |
+| [Documentation comments and `sultanc doc`](reference/documentation.md) | `///` and `//!`, the marks and links in them, the command and the pages it writes |
 | [Formatting](reference/formatting.md) | `std.fmt`: format strings, arguments, custom formatters and the compile-time check |
 | [Standard library coverage](reference/std-coverage.md) | What std provides, module by module |
 | [Arabic text](reference/arabic-text.md) | Removing tashkeel and tatweel, search normalization, Arabic-Indic digits, words |

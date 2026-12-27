@@ -123,7 +123,7 @@ import std.str.transform;
 
 // A directory holding the compiler/ and the library/ of الالتزام (git archive)
 // or, when the commit pins packages, all of it, with the packages: its own
-// bootstrap.c fetches them, with the Supax that fetched this checkout's.
+// bootstrap.c fetches them.
 عرف شجرة_الالتزام(الالتزام: &نص): اختياري نص {
     ليكن الشجرة: نص = صل(&[دليل_السلسلة(), «/tree-», جزء_من(الالتزام, 0, 12)]);
     ليكن المكتبة: نص = صل(&[استنسخ(&الشجرة), «/library»]);
@@ -141,7 +141,7 @@ import std.str.transform;
     ليكن sh: نص = «/bin/sh»;
     ليكن و: متجه نص = [
         «-c»,
-        «set -e; if ! git cat-file -e "$1:Supax.lock" 2>/dev/null; then git archive "$1" compiler library | tar -x -C "$2"; exit 0; fi; git archive "$1" | tar -x -C "$2"; export SUPAX="${SUPAX:-$PWD/build/packages/supax}"; cd "$2"; ${CC:-cc} -O2 -o build-bootstrap bootstrap-wasm/bootstrap.c; ./build-bootstrap --packages-only»,
+        «set -e; if ! git cat-file -e "$1:Supax.lock" 2>/dev/null; then git archive "$1" compiler library | tar -x -C "$2"; exit 0; fi; git archive "$1" | tar -x -C "$2"; cd "$2"; ${CC:-cc} -O2 -o build-bootstrap bootstrap-wasm/bootstrap.c; ./build-bootstrap --packages-only»,
         «sh», استنسخ(الالتزام), استنسخ(&الشجرة)
     ];
     إذا (!نفذ_الأمر(&sh, &و)) { أرجع اختياري.لا_شيء(); };
