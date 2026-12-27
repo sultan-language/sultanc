@@ -228,6 +228,8 @@ jobs:
         if: inputs.script != 'windows'
         run: |
           chmod +x build/sultanc
+          # The compiler comes from another job: its packages are fetched here.
+          ./build.sh packages
           build/sultanc version
           build/sultanc check examples/en/basics/hello.sn
           build/sultanc examples/en/basics/hello.sn -o build/ci-smoke-hello
@@ -237,6 +239,8 @@ jobs:
         shell: pwsh
         run: |
           function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
+          # The compiler comes from another job: its packages are fetched here.
+          ./.github/ci/windows.ps1 packages
           & build\sultanc.exe version; Check version
           & build\sultanc.exe check examples/en/basics/hello.sn; Check check
           & build\sultanc.exe examples/en/basics/hello.sn -o build\ci-smoke-hello.exe; Check build
@@ -272,6 +276,8 @@ jobs:
         if: inputs.script != 'windows'
         run: |
           chmod +x build/sultanc
+          # The compiler comes from another job: its packages are fetched here.
+          ./build.sh packages
           build/sultanc version
           build/sultanc run examples/en/basics/hello.sn
       - name: Run a program under the interpreter (Windows)
@@ -279,6 +285,8 @@ jobs:
         shell: pwsh
         run: |
           function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE" } }
+          # The compiler comes from another job: its packages are fetched here.
+          ./.github/ci/windows.ps1 packages
           & build\sultanc.exe version; Check version
           & build\sultanc.exe run examples/en/basics/hello.sn; Check run
 

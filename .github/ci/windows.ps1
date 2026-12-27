@@ -24,12 +24,14 @@
 #                 builds the current sources once with the Native backend and
 #                 the version the release reports ($env:SULTANC_RELEASE_VERSION)
 #                 -> build\sultanc.exe
+#   packages      the packages the compiler and the library import, for a job that
+#                 takes build\sultanc.exe from another one
 #   test          the test suite on build\sultanc.exe, reported to the job summary
 #
 # LLVM: the upstream Windows archive builds only some targets, so the SDK
 # (LLVM-C.dll + LLVM-C.lib) is built from the pinned source with the pinned
 # archive's clang-cl, once, and cached by the workflow in $env:LLVM_SDK.
-param([Parameter(Mandatory)][ValidateSet('build', 'seed-compiler', 'fixpoint', 'seed', 'llvm-sdk', 'chain', 'release', 'test')][string]$Job)
+param([Parameter(Mandatory)][ValidateSet('build', 'seed-compiler', 'fixpoint', 'seed', 'llvm-sdk', 'chain', 'release', 'packages', 'test')][string]$Job)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -367,5 +369,6 @@ switch ($Job) {
     'llvm-sdk' { Step "LLVM $version SDK" { Invoke-LlvmSdk } }
     'chain' { Step 'C Stage0 chain' { Invoke-Chain } }
     'release' { Step 'Release compiler' { Invoke-Release } }
+    'packages' { Step 'Packages' { Invoke-Packages } }
     'test' { Step 'Tests' { Invoke-Tests } }
 }

@@ -265,6 +265,8 @@ target_programs() {
     for tool in ld.lld llvm-nm node qemu-aarch64 qemu-system-arm; do
         command -v "$tool" > /dev/null || { echo "linux.sh: targets needs $tool" >&2; exit 2; }
     done
+    # The compiler comes from another job: its packages are fetched here.
+    ./build.sh packages
     status=0
     bash tools/tests/target_tests.sh || status=1
     bash tools/tests/cortex_m_tests.sh || status=1

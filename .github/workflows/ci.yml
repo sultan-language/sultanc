@@ -180,9 +180,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
-          # tests/: the plan checks that every test is in one test module.
+          # tests/ and library/, which has the library's tests: the plan checks
+          # that every test is in one test module.
           sparse-checkout: |
             .github
+            library
             tests
       - name: Changed files
         # From the API, so the plan needs no history. Unknown (an error, a
