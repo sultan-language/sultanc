@@ -1,0 +1,347 @@
+// The style sheet and the script of the pages (static.files/). Both are
+// written for them; the pages take nothing from the network.
+
+عام عرف ورقة_الأنماط(): نص {
+    أرجع «/* The pages of sultanc doc. */
+:root {
+  color-scheme: light dark;
+  --back: #ffffff; --text: #1c1f23; --soft: #5b6470; --line: #dfe3e8; --panel: #f5f7f9;
+  --link: #0b5cad; --keyword: #8a2f8f; --string: #1f6f3f; --number: #9a4a00; --comment: #66707c;
+  --warn-back: #fff4dc; --warn-line: #d9a53a; --note-back: #eaf3fc; --note-line: #7fb0df; --mark: #fff0b3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --back: #15181c; --text: #e3e7ec; --soft: #a0aab6; --line: #333a43; --panel: #1e2329;
+    --link: #7cb8f5; --keyword: #d79be0; --string: #8fd1a5; --number: #eab07a; --comment: #97a2ae;
+    --warn-back: #3a2f16; --warn-line: #a47c2a; --note-back: #1b2c3d; --note-line: #45729c; --mark: #54471a;
+  }
+}
+* { box-sizing: border-box; }
+html[lang="ar"] .en, html[lang="en"] .ar { display: none; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 4rem; }
+body {
+  margin: 0; background: var(--back); color: var(--text); line-height: 1.65; overflow-wrap: break-word;
+  font-family: system-ui, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+}
+code, pre {
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Arabic", Tahoma, monospace;
+  font-size: 0.92em;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--link); outline-offset: 2px;
+}
+.skip { position: absolute; inset-block-start: -4rem; inset-inline-start: 1rem; background: var(--back); padding: 0.5rem; z-index: 3; }
+.skip:focus { inset-block-start: 0.5rem; }
+.top {
+  position: sticky; inset-block-start: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem;
+  padding: 0.5rem 1.25rem; background: var(--back); border-block-end: 1px solid var(--line);
+}
+.crumbs { flex: 1 1 14rem; min-width: 0; }
+#search {
+  flex: 0 1 20rem; min-width: 8rem; padding: 0.35rem 0.7rem; font: inherit; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 0.4rem;
+}
+#language {
+  font: inherit; color: inherit; cursor: pointer; padding: 0.35rem 0.8rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 0.4rem;
+}
+.layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); max-width: 78rem; margin: 0 auto; }
+.layout.plain { grid-template-columns: minmax(0, 1fr); }
+main, #results { padding: 1rem 1.5rem 4rem; min-width: 0; }
+#results { max-width: 78rem; margin: 0 auto; }
+.toc { padding: 1.25rem 1.25rem 2rem; border-inline-end: 1px solid var(--line); font-size: 0.92rem; min-width: 0; }
+.toc details { position: sticky; inset-block-start: 4.5rem; max-height: calc(100vh - 6rem); overflow-y: auto; }
+.toc summary { font-weight: 600; cursor: pointer; }
+.toc h3 { margin: 1rem 0 0.2rem; font-size: 0.95rem; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { padding-block: 0.1rem; }
+h1 { margin: 0.5rem 0; font-size: 1.65rem; line-height: 1.35; }
+h1 .kind { color: var(--soft); font-weight: 400; }
+h2 { margin: 2rem 0 0.75rem; padding-block-end: 0.25rem; font-size: 1.25rem; border-block-end: 1px solid var(--line); }
+.spellings, .about { margin: 0.25rem 0 0.75rem; color: var(--soft); }
+.source { font-size: 0.85rem; color: var(--soft); }
+.member > .source, .impl > .source, .impl > summary > .source { position: absolute; inset-inline-end: 0.75rem; inset-block-start: 0.7rem; }
+.member > .decl, .impl > .decl, .impl > summary > .decl { padding-inline-end: 4.5rem; }
+.badge {
+  display: inline-block; margin-inline-start: 0.5rem; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 400;
+  border: 1px solid var(--line); border-radius: 1rem; color: var(--soft); vertical-align: middle;
+}
+.badge.warn { border-color: var(--warn-line); }
+.note { padding: 0.5rem 0.9rem; background: var(--note-back); border-inline-start: 3px solid var(--note-line); }
+.note.warn { background: var(--warn-back); border-color: var(--warn-line); }
+pre { margin: 0.5rem 0; padding: 0.75rem 1rem; background: var(--panel); border-radius: 0.4rem; overflow-x: auto; line-height: 1.6; }
+/* The direction of Arabic code, declarations and sources, is chosen here only:
+   rtl with isolate, or ltr with normal. */
+:root { --arabic-code: rtl; --arabic-names: isolate; }
+.decl.ar, .lines[lang="ar"] { direction: var(--arabic-code); }
+.decl.ar bdi, .lines[lang="ar"] bdi { unicode-bidi: var(--arabic-names); }
+.decl.en, .lines[lang="en"] { direction: ltr; }
+.decl { white-space: pre-wrap; tab-size: 4; }
+.decl .name { font-weight: 700; }
+.k { color: var(--keyword); }
+.s { color: var(--string); }
+.n { color: var(--number); }
+.l { color: var(--number); }
+.c { color: var(--comment); }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { padding: 0.35rem 0; border-block-end: 1px solid var(--line); }
+.items li:last-child { border: 0; }
+.items code { overflow-wrap: anywhere; }
+.summary { color: var(--soft); font-size: 0.95rem; }
+.version { color: var(--soft); }
+.member { position: relative; margin-block: 1rem; }
+.member .text, .impl .member { margin-inline-start: 1.25rem; }
+.member:target > .decl { outline: 2px solid var(--note-line); }
+.anchor { position: absolute; inset-inline-start: -1rem; inset-block-start: 0.75rem; opacity: 0; }
+.member:hover > .anchor, .anchor:focus { opacity: 1; }
+.impl, .impl > summary { position: relative; }
+.impl > .decl, .impl > summary > .decl { margin: 0.25rem 0; background: none; padding-block: 0.25rem; padding-inline-start: 0; }
+.impl > .source, .impl > summary > .source { inset-block-start: 0.35rem; }
+.impl > summary { cursor: pointer; }
+.impl > summary > .decl { display: inline-block; max-width: calc(100% - 2rem); vertical-align: middle; }
+html[lang="ar"] .impl > summary > .decl.en, html[lang="en"] .impl > summary > .decl.ar { display: none; }
+.text code { background: var(--panel); padding: 0.1em 0.3em; border-radius: 0.25rem; }
+.text pre code { background: none; padding: 0; }
+.text blockquote { margin: 0.75rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--line); color: var(--soft); }
+.text table { display: block; overflow-x: auto; border-collapse: collapse; }
+.text th, .text td { padding: 0.3rem 0.7rem; border: 1px solid var(--line); text-align: start; }
+.text th { background: var(--panel); }
+.lines { padding-inline-start: 0; }
+.lines a {
+  display: inline-block; min-width: 3.5rem; padding-inline-end: 1rem; text-align: end; color: var(--soft); user-select: none;
+}
+.lines a:target { background: var(--mark); color: var(--text); }
+#found { margin: 0; padding: 0; list-style: none; }
+#found li { border-block-end: 1px solid var(--line); }
+#found a { display: block; padding: 0.4rem 0.5rem; color: inherit; }
+#found a:hover, #found a:focus { background: var(--panel); text-decoration: none; }
+#found .kind, #found .where, #found .summary { color: var(--soft); font-size: 0.9rem; }
+#found .kind { display: inline-block; min-width: 6.5rem; }
+#found .where { margin-inline-start: 0.75rem; }
+@media (max-width: 52rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { padding: 0.75rem 1rem; border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  .toc details { position: static; max-height: none; }
+  main, #results { padding: 0.75rem 1rem 3rem; }
+  .anchor { display: none; }
+  #search { flex: 1 1 8rem; }
+  .crumbs { flex-basis: 100%; }
+}
+@media print { .top, .toc, .skip { display: none; } .layout { display: block; } }
+»;
+}
+
+عام عرف سكربت_الصفحات(): نص {
+    أرجع «/* The pages of sultanc doc: the language of the page and the search. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var base = root.getAttribute("data-root");
+  var packages = [], kinds = {}, entries = [], modules = [], state = 0;
+
+  function saved() { try { return localStorage.getItem("sultanc-doc-language"); } catch (error) { return null; } }
+
+  function show(language) {
+    root.lang = language;
+    root.dir = language === "ar" ? "rtl" : "ltr";
+  }
+  var first = root.lang;
+  var chosen = saved();
+  if (chosen === "ar" || chosen === "en") { show(chosen); }
+
+  function texts() {
+    var name = "data-" + root.lang;
+    document.title = document.querySelector("title").getAttribute(name);
+    var search = document.getElementById("search");
+    search.placeholder = search.getAttribute(name);
+    search.setAttribute("aria-label", search.getAttribute(name));
+    var button = document.getElementById("language");
+    button.setAttribute("aria-label", button.getAttribute(name));
+  }
+
+  /* The lists of a page are in the order of the language it was written for. */
+  function sort() {
+    var compare = new Intl.Collator(root.lang).compare;
+    document.querySelectorAll("ul.items, .toc ul").forEach(function (list) {
+      var rows = Array.prototype.map.call(list.children, function (row) {
+        var name = row.querySelector("bdi");
+        var own = name && (name.querySelector("." + root.lang) || name);
+        return [own ? own.textContent : "", row];
+      });
+      if (list.closest(".toc") && rows.some(function (row) { return row[1].querySelector("a[href^='#']"); })) { return; }
+      rows.sort(function (left, right) { return compare(left[0], right[0]); });
+      rows.forEach(function (row) { list.appendChild(row[1]); });
+    });
+  }
+
+  /* One form for a name and for what is typed: without case, `_` and the
+     marks of vowels, and with one letter for the forms of alef, for yeh and
+     alef maksura, and for heh and teh marbuta. */
+  function plain(text) {
+    return text.toLowerCase().replace(/[_\s\u0640\u064B-\u0652]/g, "").replace(/[\u0622\u0623\u0625]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647");
+  }
+
+  /* The edit distance of two words, or limit + 1 when it is more. */
+  function distance(left, right, limit) {
+    if (Math.abs(left.length - right.length) > limit) { return limit + 1; }
+    var row = [], i, j;
+    for (j = 0; j <= right.length; j++) { row[j] = j; }
+    for (i = 1; i <= left.length; i++) {
+      var corner = row[0], best = i;
+      row[0] = i;
+      for (j = 1; j <= right.length; j++) {
+        var above = row[j];
+        row[j] = Math.min(above + 1, row[j - 1] + 1, corner + (left[i - 1] === right[j - 1] ? 0 : 1));
+        corner = above;
+        if (row[j] < best) { best = row[j]; }
+      }
+      if (best > limit) { return limit + 1; }
+    }
+    return row[right.length];
+  }
+
+  function load(file, done) {
+    var script = document.createElement("script");
+    script.src = base + file;
+    script.onload = script.onerror = done;
+    document.head.appendChild(script);
+  }
+
+  window.sultancPackages = function (list, words) { packages = list; kinds = words; };
+  window.sultancIndex = function (index) {
+    var offset = modules.length;
+    modules = modules.concat(index.m);
+    index.i.forEach(function (item) {
+      var names = [item[1], item[2]].concat(item[6] || []);
+      entries.push({
+        kind: item[0], ar: item[1], en: item[2], page: item[3], module: modules[offset + item[4]], text: item[5],
+        keys: names.map(plain).concat(names.map(function (name) { return plain(name.slice(name.lastIndexOf(".") + 1)); }))
+      });
+    });
+  };
+
+  /* Lower is better: the whole name, its start, inside it, close to it. */
+  function rank(entry, query, limit) {
+    var best = 1e9;
+    entry.keys.forEach(function (key, at) {
+      var place = key.indexOf(query), value;
+      if (key === query) { value = 0; }
+      else if (place === 0) { value = 100 + key.length; }
+      else if (place > 0) { value = 300 + key.length; }
+      else {
+        var steps = limit ? distance(key, query, limit) : 1;
+        if (steps > limit) { return; }
+        value = 600 + 100 * steps + key.length;
+      }
+      /* A further spelling after the two names of the item. */
+      if (at % (entry.keys.length / 2) > 1) { value += 50; }
+      if (value < best) { best = value; }
+    });
+    return best;
+  }
+
+  function add(parent, tag, name, text) {
+    var element = document.createElement(tag);
+    if (name) { element.className = name; }
+    element.textContent = text;
+    element.dir = "auto";
+    parent.appendChild(element);
+    return element;
+  }
+
+  function find() {
+    var field = document.getElementById("search");
+    var query = plain(field.value);
+    var results = document.getElementById("results");
+    var layout = document.querySelector(".layout");
+    results.hidden = !query;
+    layout.hidden = !!query;
+    if (!query) { return; }
+    var limit = query.length < 4 ? 0 : query.length < 8 ? 1 : 2;
+    var hits = [];
+    entries.forEach(function (entry) {
+      var value = rank(entry, query, limit);
+      if (value < 1e9) { hits.push([value, entry]); }
+    });
+    hits.sort(function (left, right) {
+      return left[0] - right[0] || (left[1].module[1] < right[1].module[1] ? -1 : left[1].module[1] > right[1].module[1] ? 1 : 0);
+    });
+    var list = document.getElementById("found");
+    list.textContent = "";
+    hits.slice(0, 100).forEach(function (hit) {
+      var entry = hit[1], row = document.createElement("li"), link = document.createElement("a");
+      link.href = base + (entry.module[2] + entry.page).split("/").map(function (part) {
+        var at = part.indexOf("#");
+        return at < 0 ? encodeURIComponent(part) : encodeURIComponent(part.slice(0, at)) + "#" + encodeURIComponent(part.slice(at + 1));
+      }).join("/");
+      if (kinds[entry.kind]) { add(link, "span", "kind", kinds[entry.kind][root.lang === "ar" ? 0 : 1]); }
+      add(link, "code", "", root.lang === "ar" ? entry.ar : entry.en);
+      add(link, "span", "where", root.lang === "ar" ? entry.module[0] : entry.module[1]);
+      if (entry.text) { add(link, "div", "summary", entry.text); }
+      row.appendChild(link);
+      list.appendChild(row);
+    });
+    document.getElementById("none").hidden = hits.length > 0 || state < 2;
+  }
+
+  /* The index is read when the search is first used. */
+  function start() {
+    if (state) { return; }
+    state = 1;
+    load("packages.js", function () {
+      var left = packages.length;
+      if (!left) { state = 2; find(); }
+      packages.forEach(function (name) {
+        load(encodeURIComponent(name) + "/search-index.js", function () {
+          left -= 1;
+          if (!left) { state = 2; }
+          find();
+        });
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var search = document.getElementById("search");
+    var button = document.getElementById("language");
+    search.hidden = false;
+    button.hidden = false;
+    if (window.matchMedia("(max-width: 52rem)").matches) {
+      var contents = document.querySelector(".toc details");
+      if (contents) { contents.open = false; }
+    }
+    texts();
+    if (root.lang !== first) { sort(); }
+    button.addEventListener("click", function () {
+      show(root.lang === "ar" ? "en" : "ar");
+      try { localStorage.setItem("sultanc-doc-language", root.lang); } catch (error) { /* not kept */ }
+      texts();
+      sort();
+      find();
+    });
+    search.addEventListener("focus", start);
+    search.addEventListener("input", function () { start(); find(); });
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { search.value = ""; find(); }
+      if (event.key === "Enter") {
+        var hit = document.querySelector("#found a");
+        if (hit && search.value) { location.href = hit.href; search.value = ""; find(); }
+      }
+    });
+    document.getElementById("found").addEventListener("click", function () { search.value = ""; setTimeout(find, 0); });
+    document.addEventListener("keydown", function (event) {
+      var target = event.target;
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey
+          && !(target.closest && target.closest("input, textarea"))) {
+        event.preventDefault();
+        search.focus();
+      }
+    });
+  });
+}());
+»;
+}

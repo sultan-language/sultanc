@@ -7,6 +7,7 @@
 استورد sultanc_error_codes.schema;
 استورد sultanc_interpreter.runtime_failures;
 استورد sultanc_format.command;
+استورد sultanc_doc.command;
 استورد sultanc_target.spec.configuration;
 استورد sultanc_interface.session.compile_request;
 
@@ -207,6 +208,8 @@
     تحقق بنوع (نص, متجه نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية, مستوى_تحسين_مزود_إل_إل_في_إم),
     // `expand`: prints the source with its macros expanded.
     توسيع بنوع (نص, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية),
+    // `doc`: writes the documentation pages (compiler/sultanc_doc/src/command.sn).
+    توثيق بنوع (طلب_توثيق, متجه ربط_مصدر_وحدة_عملية, اختيار_هدف_عملية),
     // The -l library names and -L search directories, as for تجميع, then
     // the -O level: the interpreters run the program the optimization
     // pipeline gives them at that level.
@@ -275,6 +278,8 @@
     تنسيق_مطلوب بنوع مجموعة_تشخيصات,
     // `fmt` could not read, parse or write an input.
     فشل_تنسيق بنوع مجموعة_تشخيصات,
+    // `doc` could not read an input or write a page.
+    فشل_توثيق بنوع مجموعة_تشخيصات,
     // `sultanc test` ran (or listed, or built for a foreign target) and
     // reported; its exit status: 0 every selected test passed, 1 a test
     // failed.

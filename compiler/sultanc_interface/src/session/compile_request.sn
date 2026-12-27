@@ -4,6 +4,7 @@
 استورد sultanc_error_codes.schema;
 استورد sultanc_errors.output.render;
 استورد sultanc_interpreter.runtime_failures;
+استورد sultanc_interface.analysis.semantic_pipeline;
 
 // The settings own the --package-graph path, so a second user of them takes
 // a copy.
@@ -76,6 +77,10 @@
     // `expand`: `check`, then the root source's text as its macro
     // expansion left it (sultanc_expand/src/expansion.sn).
     توسيع بنوع معرف_هدف,
+    // `doc`: the Frontend's facts of the given sources, names included, for
+    // their documentation. The sources that belong to another target are
+    // left out (sources/target_sources.sn).
+    توثيق بنوع معرف_هدف,
     // The -l libraries to load, in command-line order (none without -l),
     // the -L directories the link clauses' libraries are searched in, and
     // how a failure during the run is written.
@@ -124,6 +129,8 @@
     تحقق_مكتمل,
     // `expand`: the root source's text after its macros are expanded.
     توسيع_مكتمل بنوع نص,
+    // `doc`: what the Frontend found.
+    توثيق_مكتمل بنوع نتيجة_واجهة_وحدة,
     نتيجة_تفسير بنوع نتيجة_تفسير_مسير,
     // `run` of a program with imported C translation units: their code
     // exists only as compiled C, so the program runs as an executable.

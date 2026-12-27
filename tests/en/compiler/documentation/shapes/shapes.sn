@@ -1,0 +1,46 @@
+//! Shapes and their areas.
+//!
+//! Start with [Circle] or [the area of a square](square_area).
+
+/// How large a shape may be.
+public let max_side: int = 100;
+
+/// A circle; see [Shape.area], [Missing] and [text](Circle.nothing).
+@@derive(Clone, PartialEq)
+public struct Circle {
+    /// From the centre to the edge.
+    radius: int
+}
+
+// An ordinary comment above.
+public enum Color {
+    /// The first.
+    red,
+    mix of (int, int),
+}
+
+public trait Shape {
+    /// Its area.
+    def area alias مساحة(self: &Self): int;
+    /// Twice [Shape.area].
+    def double(self: &Self): int { return 2 * self.area(); }
+}
+
+impl Shape for Circle {
+    def area(self: &Self): int { return 3 * (*self).radius * (*self).radius; }
+}
+
+impl Circle {
+    /// A circle of `radius`.
+    public def with_radius(radius: int): Circle { let result: Circle = { radius: radius }; return result; }
+    def secret(self: &Self): int { return (*self).radius; }
+}
+
+/// The area of a square of `side`.
+@@deprecated(since: "0.2", note: "use Circle")
+@@must_use("the area is the result")
+public def square_area(side: int): int { return side * side; }
+
+public alias دائرة = Circle;
+
+def helper(): int { return max_side; }

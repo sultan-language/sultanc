@@ -347,6 +347,7 @@
     ألحق(الناتج, «SULTANC-CFG-MALFORMED»);
     ألحق(الناتج, «SULTANC-CFG-REMOVAL»);
     ألحق(الناتج, «SULTANC-CFG-UNEXPECTED»);
+    ألحق(الناتج, «SULTANC-DOC-BROKEN-LINK»);
     ألحق(الناتج, «SULTANC-CFG-SELECT-NONE»);
     ألحق(الناتج, «SULTANC-FOR-PATTERN-THROUGH-REFERENCE»);
     ألحق(الناتج, «SULTANC-TYPE-RANGE-BOUNDS»);
@@ -575,6 +576,7 @@
     ألحق(الناتج, «c-variadic-call»);
     ألحق(الناتج, «c-target-feature»);
     ألحق(الناتج, «c-target-warning»);
+    ألحق(الناتج, «c-section-mismatch»);
     ألحق(الناتج, «c-invalid-utf8»);
     ألحق(الناتج, «c-invalid-identifier-character»);
     ألحق(الناتج, «c-name-conflict-skipped»);
@@ -710,6 +712,7 @@
     ألحق(الناتج, «cfg-malformed»);
     ألحق(الناتج, «cfg-removal»);
     ألحق(الناتج, «cfg-unexpected»);
+    ألحق(الناتج, «doc-broken-link»);
     ألحق(الناتج, «cfg-select-none»);
     ألحق(الناتج, «for-pattern-through-reference»);
     ألحق(الناتج, «range-bounds»);

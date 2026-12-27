@@ -271,6 +271,7 @@
     | معرف_تشخيص.إزالة_تعبير_غير_مدعومة -> { أرجع «a false `cfg` cannot remove an expression in this position»; }
     | معرف_تشخيص.اختيار_تكوين_بلا_ذراع -> { أرجع «no arm of this `cfg_select!` holds»; }
     | معرف_تشخيص.تكوين_غير_متوقع -> { أرجع «unexpected configuration name or value»; }
+    | معرف_تشخيص.رابط_توثيق_مكسور -> { أرجع «documentation link to an unknown name»; }
     | معرف_تشخيص.نمط_لكل_عبر_مرجع -> { أرجع «a tuple pattern takes apart items that are references»; }
     | معرف_تشخيص.حدا_مدى_مختلفان -> { أرجع «the two ends of a range have different types»; }
     | معرف_تشخيص.حرفي_عامل_ملتبس -> { أرجع «a literal operand could be of more than one type here»; }

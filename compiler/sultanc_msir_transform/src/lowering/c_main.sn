@@ -3,6 +3,8 @@
 استورد sultanc_middle.types.type_context;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_registry;
+استورد sultanc_middle.types.compatibility;
+استورد sultanc_middle.types.type_model;
 استورد sultanc_middle.types.builtins_generated;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.instruction_types;
@@ -17,6 +19,21 @@
 استورد sultanc_msir_transform.lowering.runtime_checks;
 استورد المكتبة.نصوص.من_بايتات;
 
+// The conversion of the entry's result to C's `int`.
+عرف تحويل_حالة_رئيسية_سي(
+    الأنواع: &سجل_أنواع, المصدر: معرف_نوع, الهدف: معرف_نوع
+): اختياري عملية_تحويل_صحيح {
+    طابق وصف_تحويل_صحيح_بين(الأنواع, المصدر, الهدف) مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(الوصف) -> {
+        طابق الوصف.تغيير_العرض مع
+        | تغيير_عرض_صحيح_دلالي.حفظ -> { أرجع اختياري.موجود(عملية_تحويل_صحيح.إعادة_تفسير()); }
+        | تغيير_عرض_صحيح_دلالي.توسيع_صفري -> { أرجع اختياري.موجود(عملية_تحويل_صحيح.توسيع_صفري()); }
+        | تغيير_عرض_صحيح_دلالي.توسيع_بإشارة -> { أرجع اختياري.موجود(عملية_تحويل_صحيح.توسيع_بإشارة()); }
+        | تغيير_عرض_صحيح_دلالي.اقتطاع -> { أرجع اختياري.موجود(عملية_تحويل_صحيح.اقتطاع()); };
+    };
+}
+
 // The program's entry as C's `int main(int argc, char **argv, char **envp)`,
 // or `int main(void)` where std asks the system for the arguments (Windows),
 // in an object another linker makes a program of: the C library's start file
@@ -27,7 +44,10 @@
 // - keeps argc, argv and envp for std: not every C library gives them to the
 //   initializers too (library_start.sn);
 // - calls the entry, which reports a stack overflow of the main thread;
-// - answers the low 32 bits of what the entry answers.
+// - answers what the entry answers as C's `int`: its low 32 bits, or a
+//   narrower integer extended by its sign (rustc: base.rs:598 there,
+//   `bx.intcast`; LLVM 22.1.8 lib/IR/Instructions.cpp:3125,
+//   CreateIntegerCast).
 //
 // The program has no entry of its own after that: what is left is a library
 // with a function named `main`.
@@ -78,8 +98,12 @@
     | نتيجة_بناء_قيمة_مسير.مبنية(القيمة) -> { الحالة := القيمة; }
     | _ -> { أرجع خطأ; };
     إذا (نوع_الحالة.القيمة != صحيح_سي.القيمة) {
+        ليكن التحويل: عملية_تحويل_صحيح;
+        طابق تحويل_حالة_رئيسية_سي(الأنواع, نوع_الحالة, صحيح_سي) مع
+        | اختياري.موجود(العملية) -> { التحويل := العملية; }
+        | اختياري.لا_شيء -> { أرجع خطأ; };
         طابق أصدر_تحويل_صحيح_مسير(
-            البرنامج, &البناء, الرئيسية, الكتلة, عملية_تحويل_صحيح.اقتطاع(), الحالة, صحيح_سي
+            البرنامج, &البناء, الرئيسية, الكتلة, التحويل, الحالة, صحيح_سي
         ) مع
         | نتيجة_بناء_قيمة_مسير.مبنية(القيمة) -> { الحالة := القيمة; }
         | _ -> { أرجع خطأ; };

@@ -206,7 +206,8 @@ SHARDS = {
         ["compiler/tooling/partial*", "compiler/tooling/broken_workspace*", "compiler/tooling/cancel_from_thread*"],
         ["compiler/tooling/let_tuple*", "compiler/tooling/compiler_tooling_capabilities*",
          "compiler/tooling/completion*", "compiler/tooling/hierarchy", "compiler/tooling/recovery",
-         "compiler/semantic", "compiler/c_*", "compiler/link", "compiler/repl", "compiler/target"],
+         "compiler/semantic", "compiler/documentation", "compiler/c_*", "compiler/link", "compiler/repl",
+         "compiler/target"],
     ],
 }
 
@@ -248,6 +249,7 @@ TEST_TRIGGERS = [
     (re.compile(r"^compiler/sultanc_interpreter/"), ALL, INTERP),
     (re.compile(r"^compiler/sultanc_const_eval/"), ["language", "library", "compiler", "diagnostics"]),
     (re.compile(r"^compiler/sultanc_ide/"), ["compiler"]),
+    (re.compile(r"^compiler/sultanc_doc/"), ["compiler", "runner"]),
     (re.compile(r"^compiler/sultanc_(lexer|parse|ast)/"),
      ["frontend", "language", "diagnostics", "compiler", "format"]),
     (re.compile(r"^compiler/sultanc_trait_selection/src/memory/"), ["language", "diagnostics"]),

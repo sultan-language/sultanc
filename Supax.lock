@@ -154,10 +154,16 @@ source = "root"
 dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_errors", "sultanc_middle", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
 
 [[package]]
+name = "sultanc_doc"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_lexer", "sultanc_metadata", "sultanc_middle", "sultanc_span"]
+
+[[package]]
 name = "sultanc_driver"
 version = "0.1.2"
 source = "root"
-dependencies = ["sultanc_codegen_llvm", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_middle", "sultanc_target", "tempfile", "unicode_segmentation"]
+dependencies = ["sultanc_codegen_llvm", "sultanc_doc", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_middle", "sultanc_target", "tempfile", "unicode_segmentation"]
 
 [[package]]
 name = "sultanc_error_codes"
@@ -331,7 +337,7 @@ checksum = "sha256:c11db784f750c38524122ddbad33895f647f1cc02afd67b595672b0299df9
 name = "tests"
 version = "0.1.2"
 source = "root"
-dependencies = ["sultanc_abi", "sultanc_codegen_native", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_ide", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_lexer", "sultanc_link", "sultanc_metadata", "sultanc_middle", "sultanc_msir_transform", "sultanc_runtime", "sultanc_span", "sultanc_target"]
+dependencies = ["sultanc_abi", "sultanc_codegen_native", "sultanc_doc", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_ide", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_lexer", "sultanc_link", "sultanc_metadata", "sultanc_middle", "sultanc_msir_transform", "sultanc_runtime", "sultanc_span", "sultanc_target"]
 
 [[package]]
 name = "toml"

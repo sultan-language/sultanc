@@ -5,7 +5,7 @@
 // نظير: tests/ar/runtime/ffi/c_runtime_resolved.sn
 // C functions found while the program runs: dlsym returns their addresses,
 // and call shapes call them there, one with a fixed signature (`*`) and one
-// variadic (`*...4`: the address and three fixed parameters). The
+// variadic (`*...3`: the address and three fixed parameters). The
 // interpreter calls a run-time address as the compiled call does.
 import std.io.stdio.println;
 import std.string.number;
@@ -25,7 +25,7 @@ extern def call_absolute(address: u64, value: i64): i64 = "*";
 extern def call_format(
     address: u64, out: *mutable u8, size: u64, format: *u8,
     a: i64, b: f64, c: *u8, d: f64
-): i32 = "*...4";
+): i32 = "*...3";
 
 
 def main(): int {

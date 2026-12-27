@@ -347,6 +347,7 @@ def pinned_codes(): vector string {
     append(result, "SULTANC-CFG-MALFORMED");
     append(result, "SULTANC-CFG-REMOVAL");
     append(result, "SULTANC-CFG-UNEXPECTED");
+    append(result, "SULTANC-DOC-BROKEN-LINK");
     append(result, "SULTANC-CFG-SELECT-NONE");
     append(result, "SULTANC-FOR-PATTERN-THROUGH-REFERENCE");
     append(result, "SULTANC-TYPE-RANGE-BOUNDS");
@@ -575,6 +576,7 @@ def pinned_kinds(): vector string {
     append(result, "c-variadic-call");
     append(result, "c-target-feature");
     append(result, "c-target-warning");
+    append(result, "c-section-mismatch");
     append(result, "c-invalid-utf8");
     append(result, "c-invalid-identifier-character");
     append(result, "c-name-conflict-skipped");
@@ -710,6 +712,7 @@ def pinned_kinds(): vector string {
     append(result, "cfg-malformed");
     append(result, "cfg-removal");
     append(result, "cfg-unexpected");
+    append(result, "doc-broken-link");
     append(result, "cfg-select-none");
     append(result, "for-pattern-through-reference");
     append(result, "range-bounds");

@@ -1,0 +1,77 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/documentation/markdown.sn
+// The marks of a documentation comment as HTML
+// (compiler/sultanc_doc/src/markdown.sn), the names it asks for with their
+// places in the source, and the summary.
+import std.str.traits;
+import std.string.from_bytes;
+import std.str;
+import std.str.transform;
+import sultanc_lexer.documentation;
+import sultanc_doc.markdown;
+
+// The text as the lines of a comment that starts at byte 0.
+def lines_of(text: string): vector سطر_توثيق {
+    let out: mutable vector سطر_توثيق = [];
+    let at: mutable uint = 0;
+    let parts: vector string = split(&text, &"\n");
+    for part in &parts {
+        let line: سطر_توثيق = { النص: copy_text(part), البداية: at };
+        append(out, line);
+        at := at + (length(*part) as uint) + 1;
+    }
+    return out;
+}
+
+def pages(): vector وجهة_اسم {
+    let circle: وجهة_اسم = { الاسم: "Circle", الوجهة: "struct.Circle.html" };
+    let method: وجهة_اسم = { الاسم: "Circle.area", الوجهة: "struct.Circle.html#method.area" };
+    return [circle, method];
+}
+
+def html(text: string): string {
+    let out: mutable محول_توثيق = محول_توثيق_جديد(1);
+    حول_توثيقا(&mutable out, &pages(), &lines_of(text));
+    return from_bytes(&out.الناتج);
+}
+
+def has(text: string, part: string): bool { return contains(&html(text), &part); }
+
+def main(): int {
+    if (!has("One\ntwo.\n\nThree.", "One\ntwo.</p>")) { return 1; };
+    if (!has("One\n\nThree.", "Three.</p>")) { return 2; };
+    // Marks, and characters HTML gives a meaning.
+    if (!has("**a** *b* `c < d` & <i>", "<strong>a</strong> <em>b</em> <code>c &lt; d</code> &amp; &lt;i&gt;")) { return 3; };
+    if (!has("snake_case_name 2 * 3 * 4", "snake_case_name 2 * 3 * 4")) { return 4; };
+    if (!has("\\*a\\*", ">*a*<")) { return 5; };
+    // A heading stands below the page's own, and has an id used once.
+    if (!has("# Use\n\n# Use", "<h2 dir=\"auto\" id=\"use\">Use</h2>")) { return 6; };
+    if (!has("# Use\n\n# Use", "<h2 dir=\"auto\" id=\"use-1\">Use</h2>")) { return 7; };
+    if (!has("- a\n  - b\n- c", "<ul dir=\"auto\"><li>")) { return 8; };
+    if (!has("3. a\n4. b", "<ol dir=\"auto\" start=\"3\">")) { return 9; };
+    if (!has("> q", "<blockquote dir=\"auto\">")) { return 10; };
+    if (!has("| a | b |\n|---|--:|\n| 1 | 2 |", "<table dir=\"auto\">")) { return 11; };
+    if (!has("```\nlet a: int = 1;\n```", "<span class=\"k\">let</span>")) { return 12; };
+    if (!has("```text\nlet <a>\n```", "let &lt;a&gt;")) { return 13; };
+    // Links: to a name, with a text, from a code span, and to the web. An
+    // address with another scheme is text.
+    if (!has("[Circle]", "<a href=\"struct.Circle.html\">Circle</a>")) { return 14; };
+    if (!has("[its area](Circle.area)", "<a href=\"struct.Circle.html#method.area\">its area</a>")) { return 15; };
+    if (!has("`Circle`", "<a href=\"struct.Circle.html\"><code>Circle</code></a>")) { return 16; };
+    if (!has("[w](https://example.org/?a=1&b=2)", "<a href=\"https://example.org/?a=1&amp;b=2\">w</a>")) { return 17; };
+    if (contains(&html("[w](data:x)"), &"<a")) { return 18; };
+    if (contains(&html("[Other]"), &"<a")) { return 19; };
+    // The names it asks for, where the source writes them.
+    let asked: mutable محول_توثيق = محول_توثيق_جديد(0);
+    let none: vector وجهة_اسم = [];
+    حول_توثيقا(&mutable asked, &none, &lines_of("A\n[t](Circle.area) `x`"));
+    if ((length(asked.المذكورة) as uint) != 2) { return 20; };
+    if (!texts_equal(&asked.المذكورة[0].الاسم, &"Circle.area")) { return 21; };
+    if (asked.المذكورة[0].البداية != 6 || asked.المذكورة[0].النهاية != 17) { return 22; };
+    if (!asked.المذكورة[0].رابط || asked.المذكورة[1].رابط) { return 23; };
+    let short: mutable محول_توثيق = محول_توثيق_جديد(0);
+    حول_ملخصا(&mutable short, &none, &lines_of("First\n`line`.\n\nSecond."));
+    if (!texts_equal(&نص_بلا_وسوم(&short.الناتج), &"First line.")) { return 24; };
+    return 42;
+}

@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/diagnostics/safety/raw_pointer_member_after_reference.sn
+// A raw pointer member borrows its place where it is evaluated: a member
+// before it that keeps a mutable reference to the place conflicts with it.
+struct kept_first<'a> {
+    kept: &'a mutable int,
+    raw: *mutable int
+}
+
+def main(): int {
+    let value: mutable int = 1;
+    let both: kept_first = { kept: &mutable value, raw: &mutable value };
+    *both.kept := 2;
+    return value;
+}

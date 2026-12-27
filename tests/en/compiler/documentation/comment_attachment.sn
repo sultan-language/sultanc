@@ -1,0 +1,88 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/documentation/comment_attachment.sn
+// Which comment documents which declaration
+// (compiler/sultanc_lexer/src/documentation.sn): `///` above it, wherever its
+// annotations stand; ordinary `//` lines only directly above it and only
+// without a `///`; `////` never; a comment after code on its line belongs to
+// that code; `//!` at the top of the file documents the module.
+import std.str.traits;
+import std.string.from_bytes;
+import std.str;
+import std.slice.join;
+import sultanc_span.source_map.source_file;
+import sultanc_lexer.lexer;
+import sultanc_lexer.documentation;
+
+def text(): string {
+    return «//! The module.
+//!   Indented.
+// Not the module.
+import std.num;
+
+/// Doc of first.
+///
+///     code
+def first(): int { return 1; }
+
+// Plain, two
+// lines.
+def second(): int { return 2; } // about second
+
+// Apart from third.
+
+def third(): int { return 3; }
+
+/// Before the annotation.
+@@inline
+/// After it.
+public def fourth(): int { return 4; }
+
+// Ordinary.
+/// Written.
+def fifth(): int { return 5; }
+
+//// A rule.
+def sixth(): int { return 6; }
+
+struct Pair {
+    /// Left.
+    left: int, // after left
+    // Right.
+    right: int
+}
+»;
+}
+
+def lines(comment: &تعليق_توثيق): string {
+    let out: mutable vector string = [];
+    for line in &(*comment).الأسطر { append(out, copy_text(&(*line).النص)); }
+    return join(&out, &"|");
+}
+
+def documented(source: &مصدر, stream: &سلسلة_رموز_بتوافه, name: string, expected: string): bool {
+    match find(&(*source).المحتوى, &name) with
+    | option.none -> { return false; }
+    | option.some(at) -> {
+        let comment: تعليق_توثيق = توثيق_تصريح(source, stream, at);
+        return texts_equal(&lines(&comment), &expected);
+    };
+}
+
+def main(): int {
+    let source: مصدر = مصدر_جديد(0, "attachment.sn", text());
+    match حلل_معجميا_مع_التوافه(&source) with
+    | نتيجة_تحليل_معجمي_بتوافه.مرفوض(_) -> { return 1; }
+    | نتيجة_تحليل_معجمي_بتوافه.سلسلة(stream) -> {
+        if (!texts_equal(&lines(&توثيق_وحدة(&source, &stream)), &"The module.|  Indented.")) { return 2; };
+        if (!documented(&source, &stream, "first()", "Doc of first.||    code")) { return 3; };
+        if (!documented(&source, &stream, "second()", "Plain, two|lines.")) { return 4; };
+        if (!documented(&source, &stream, "third()", "")) { return 5; };
+        if (!documented(&source, &stream, "fourth()", "Before the annotation.|After it.")) { return 6; };
+        if (!documented(&source, &stream, "fifth()", "Written.")) { return 7; };
+        if (!documented(&source, &stream, "sixth()", "")) { return 8; };
+        if (!documented(&source, &stream, "left:", "Left.")) { return 9; };
+        if (!documented(&source, &stream, "right:", "Right.")) { return 10; };
+        return 42;
+    };
+}

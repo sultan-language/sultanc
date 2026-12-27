@@ -176,6 +176,7 @@
 عام عرف نص_شرح_إزالة_تعبير_غير_مدعومة(): نص { أرجع «A false cfg removes a statement, an item, a member, a match arm, or an element of a vector, tuple or call. A parenthesized expression is one value: put the cfg on the statement or element that holds it.»; }
 عام عرف نص_شرح_اختيار_تكوين_بلا_ذراع(): نص { أرجع «A cfg_select! is the body of its first arm whose predicate holds. Add an arm for this configuration, or a last `_ -> { ... }` arm for every other one.»; }
 عام عرف نص_شرح_تكوين_غير_متوقع(): نص { أرجع «The name or value is not one the target, the command line (--cfg) or --check-cfg declares, so the predicate is false. Check its spelling, or declare it with --check-cfg.»; }
+عام عرف نص_شرح_رابط_توثيق_مكسور(): نص { أرجع «A `///` or `//!` comment links to a name, as in `[Name]`, that is no declaration the module sees and no member of one (`Type.member`). Correct it, import its module, or write `\[` for a plain bracket.»; }
 عام عرف نص_شرح_نمط_لكل_عبر_مرجع(): نص { أرجع «A tuple pattern takes apart a tuple, not a reference to one. Bind the item to a name and read its fields through it.»; }
 عام عرف نص_شرح_حدا_مدى_مختلفان(): نص { أرجع «Both ends of a range have one type. Convert one of them with as.»; }
 عام عرف نص_شرح_حرفي_عامل_ملتبس(): نص { أرجع «Impls of the operator's trait take more than one number type here. Give the literal its type: 2.0 as f64.»; }
@@ -215,7 +216,7 @@
 عام عرف نص_شرح_رمز_إل_إل_في_إم_غير_محلول(): نص { أرجع «The selected libLLVM does not provide the required LLVM C API symbol.»; }
 عام عرف نص_شرح_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «Compile-time code rejected its input. Correct the issue described by the diagnostic.»; }
 عام عرف نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.panic.location `source_location` parameter that each call fills with its place.»; }
-عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type or compile-time parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)`, or by the name `@@export_name` gives it; it is no function value.»; }
+عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)` or by its `@@export_name`; it is no function value.»; }
 عام عرف نص_شرح_حجة_موقع_المستدعي_صريحة(): نص { أرجع «A call of a `@@track_caller` function passes every argument but the last: the compiler passes the place of the call there (inside another marked function, the location that function received).»; }
 عام عرف نص_شرح_سمة_تصريح_غير_مدعومة(): نص { أرجع «This declaration attribute is not supported by the current annotation processor.»; }
 عام عرف نص_شرح_محلي_خيط_غير_صالح(): نص { أرجع «`@@thread_local` marks a module-level `let` with a type and an initializer, not external and with no other attribute. Functions, types and locals cannot be thread-local.»; }
@@ -261,7 +262,7 @@
 عام عرف نص_شرح_تشغيل_يلزمه_عملية(): نص { أرجع «Under WASI the compiler cannot start a process, so `run` interprets the program. Imported C files, -l libraries and C calls work only in an executable: use a native sultanc, or build and run it.»; }
 عام عرف نص_شرح_مترجم_سي_لغير_المضيف(): نص { أرجع «With SULTANC_C_COMPILER=cc, imported .c files are compiled by the system C compiler, which builds for the host only. Unset SULTANC_C_COMPILER so Jisr compiles the C for any target, or build for the host.»; }
 عام عرف نص_شرح_فشل_مترجم_سي(): نص { أرجع «With SULTANC_C_COMPILER=cc, the system C compiler compiles imported .c files, and it reported an error for this one (its own messages come first). Fix the C source, or unset SULTANC_C_COMPILER so Jisr compiles it.»; }
-عام عرف نص_شرح_مكتبة_سي_غير_موجودة(): نص { أرجع «A C import links the C library on Linux, FreeBSD and Android. No library directory holds it, so the link goes on without it; C code that needs it then fails as an undefined symbol. Add the package of its C library (c_linux, c_freebsd), or its directory with -L.»; }
+عام عرف نص_شرح_مكتبة_سي_غير_موجودة(): نص { أرجع «No library directory holds the C library that a C import needs, so the link goes on without it. Add the package of that C library (c_linux, c_freebsd), or give its directory with -L.»; }
 عام عرف نص_شرح_قيمة_متغير_بيئة_غير_مقبولة(): نص { أرجع «The compiler reads some settings from environment variables: SULTANC_COMPTIME_BUDGET is a positive decimal count of compile-time instructions, `_` separators allowed. Fix or unset the variable.»; }
 عام عرف نص_شرح_نوع_معتم_بالقيمة(): نص { أرجع «An opaque type has no fields, size or alignment, so no value of it can be stored, passed, returned or held in a container. Only a raw pointer to it holds a value.»; }
 عام عرف نص_شرح_نوع_معتم_حجة_نوع(): نص { أرجع «The instantiated generic uses its type parameter by value (a copy, a dereference, size_of or align_of, a local or a container), and an opaque type has no value, size or alignment.»; }
@@ -437,6 +438,7 @@
     | مفتاح_شرح.إزالة_تعبير_غير_مدعومة -> { أرجع نص_شرح_إزالة_تعبير_غير_مدعومة(); }
     | مفتاح_شرح.اختيار_تكوين_بلا_ذراع -> { أرجع نص_شرح_اختيار_تكوين_بلا_ذراع(); }
     | مفتاح_شرح.تكوين_غير_متوقع -> { أرجع نص_شرح_تكوين_غير_متوقع(); }
+    | مفتاح_شرح.رابط_توثيق_مكسور -> { أرجع نص_شرح_رابط_توثيق_مكسور(); }
     | مفتاح_شرح.نمط_لكل_عبر_مرجع -> { أرجع نص_شرح_نمط_لكل_عبر_مرجع(); }
     | مفتاح_شرح.حدا_مدى_مختلفان -> { أرجع نص_شرح_حدا_مدى_مختلفان(); }
     | مفتاح_شرح.حرفي_عامل_ملتبس -> { أرجع نص_شرح_حرفي_عامل_ملتبس(); }

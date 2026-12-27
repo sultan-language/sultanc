@@ -1,0 +1,129 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/compiler/documentation/pages.sn
+// The pages `sultanc doc` writes for the package beside this test
+// (compiler/sultanc_doc): the modules, the items in both languages, links,
+// the source, the search index, the list of packages, and what
+// --document-private-items adds. A link that leads nowhere is a warning.
+import std.string.from_bytes;
+import std.string.number;
+import std.str;
+import std.path;
+import std.fs.read_file;
+import std.fs.mutation;
+import std.env.environment;
+import std.hash.random;
+import std.hash;
+from std.slice.join import concat;
+import sultanc_error_codes.identity;
+import sultanc_span.cancellation;
+import sultanc_metadata.locator.logical_environment;
+import sultanc_interface.sources.source_inputs;
+import sultanc_interface.analysis.semantic_pipeline;
+import sultanc_doc.command;
+
+// A new directory under the system's temporary directory.
+def tmpdir(prefix: &string): result string, int {
+    let base: string;
+    match temporary_directory() with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(found) -> { base := found; };
+    let keys: RandomState = RandomState.new();
+    let number: uint = (hash_with(&keys, &0) % 4294967296) as uint;
+    let name: string = concat(prefix, &uint_to_text(number));
+    let dir: string = join(&base, &name);
+    match create_directory(&dir) with
+    | result.err(code) -> { return result.err(code); }
+    | result.ok(_) -> { return result.ok(dir); };
+}
+
+// Writes the pages; how many broken links it reports, or none on failure.
+def document(dir: &string, private: bool): option uint {
+    let wanted: طلب_توثيق = {
+        المسارات: ["tests/en/compiler/documentation/shapes"], الدليل: copy_text(dir), يشمل_الخاص: private,
+        الإصدار: "1.2.3"
+    };
+    let inputs: مدخلات_توثيق;
+    match اقرأ_مدخلات_التوثيق(&wanted, &"") with
+    | نتيجة_مدخلات_توثيق.مرفوضة(_) -> { return option.none(); }
+    | نتيجة_مدخلات_توثيق.جاهزة(found) -> { inputs := found; };
+    if ((length(inputs.المصادر) as uint) != 3) { return option.none(); };
+    let others: vector string = [copy_text(&inputs.المصادر[1]), copy_text(&inputs.المصادر[2])];
+    match ابن_إعداد_تجميع_مباشر(&inputs.المصادر[0], &others) with
+    | نتيجة_إعداد_تجميع_مباشر.غير_صالح -> { return option.none(); }
+    | نتيجة_إعداد_تجميع_مباشر.جاهز({ البيئة: env, المفتاح_الجذري: key, المفاتيح_المباشرة: keys }) -> {
+        let request: طلب_واجهة_وحدة = { البيئة: env, المفتاح_الجذري: key, احتفظ_بحقائق_الأدوات: true };
+        // The folder's other sources beside the root.
+        let roots: vector مفتاح_وحدة_مقنن = [clone(&keys[1]), clone(&keys[2])];
+        let cancel: حالة_إلغاء_واجهة = حالة_إلغاء_واجهة_جديدة();
+        match ابن_واجهة_وحدة_بهدف_قابلة_للإلغاء(request, option.none(), &roots, &cancel) with
+        | نتيجة_بناء_واجهة_قابلة_للإلغاء.ملغاة -> { return option.none(); }
+        | نتيجة_بناء_واجهة_قابلة_للإلغاء.مرفوضة(_) -> { return option.none(); }
+        | نتيجة_بناء_واجهة_قابلة_للإلغاء.مكتملة(built) -> {
+            let frontend: mutable نتيجة_واجهة_وحدة = built;
+            let written: نتيجة_كتابة_توثيق = اكتب_توثيقا(&mutable frontend, &wanted, inputs.الحزم, false);
+            if (written.فشلت) { return option.none(); };
+            for found in &written.التشخيصات.التشخيصات {
+                if ((*found).المعرف != معرف_تشخيص.رابط_توثيق_مكسور()) { return option.none(); };
+            }
+            return option.some(length(written.التشخيصات.التشخيصات) as uint);
+        };
+    };
+}
+
+def page_has(dir: &string, page: &string, part: string): bool {
+    match read_file(&join(dir, page)) with
+    | result.err(_) -> { return false; }
+    | result.ok(text) -> { return contains(&text, &part); };
+}
+
+def check_pages(dir: &string): int {
+    match document(dir, false) with
+    | option.none -> { return 2; }
+    | option.some(broken) -> { if (broken != 2) { return 3; }; };
+    let root: string = "shapes/index.html";
+    if (!page_has(dir, &root, "Shapes and their areas.")) { return 4; };
+    if (!page_has(dir, &root, "<a href=\"../shapes/struct.Circle.html\">Circle</a>")) { return 5; };
+    if (!page_has(dir, &root, "1.2.3")) { return 6; };
+    if (!page_has(dir, &"shapes/areas/index.html", "<span class=\"ar\" lang=\"ar\">صغيرة</span><span class=\"en\" lang=\"en\">small</span>")) { return 7; };
+    if (page_has(dir, &root, "helper")) { return 8; };
+    let circle: string = "shapes/struct.Circle.html";
+    if (!page_has(dir, &circle, "<html lang=\"en\" dir=\"ltr\" data-root=\"../\">")) { return 9; };
+    if (!page_has(dir, &circle, "<span class=\"ar\" lang=\"ar\">دائرة</span><span class=\"en\" lang=\"en\">Circle</span>")) { return 10; };
+    if (!page_has(dir, &circle, "id=\"structfield.radius\"")) { return 11; };
+    if (!page_has(dir, &circle, "id=\"method.with_radius\"")) { return 12; };
+    if (page_has(dir, &circle, "secret")) { return 13; };
+    if (!page_has(dir, &circle, "../shapes/trait.Shape.html#method.area")) { return 14; };
+    if (!page_has(dir, &circle, "PartialEq")) { return 15; };
+    if (!page_has(dir, &circle, "../src.files/shapes/shapes.sn.html#L10")) { return 16; };
+    let area: string = "shapes/fn.square_area.html";
+    if (!page_has(dir, &area, "0.2") || !page_has(dir, &area, "the area is the result")) { return 17; };
+    // The Arabic declaration beside the English one.
+    if (!page_has(dir, &area, "<span class=\"k\">عرف</span>") || !page_has(dir, &area, "<span class=\"k\">def</span>")) { return 18; };
+    if (!page_has(dir, &"shapes/enum.Color.html", "An ordinary comment above.")) { return 19; };
+    if (!page_has(dir, &"shapes/enum.Color.html", "id=\"variant.mix\"")) { return 20; };
+    let shape: string = "shapes/trait.Shape.html";
+    if (!page_has(dir, &shape, "id=\"required-methods\"") || !page_has(dir, &shape, "id=\"implementors\"")) { return 21; };
+    if (!page_has(dir, &"shapes/constant.max_side.html", "100")) { return 22; };
+    if (!page_has(dir, &"shapes/areas/small/struct.Area.html", "<code>value &lt; 10</code>")) { return 23; };
+    if (!page_has(dir, &"shapes/all.html", "struct.Area.html")) { return 24; };
+    if (!page_has(dir, &"src.files/shapes/shapes.sn.html", "id=\"L10\"")) { return 25; };
+    if (!page_has(dir, &"shapes/search-index.js", "[\"method\",\"Shape.مساحة\",\"Shape.area\",\"trait.Shape.html#method.area\"")) { return 26; };
+    if (!page_has(dir, &"packages.js", "\"shapes\"") || !page_has(dir, &"index.html", "shapes/index.html")) { return 27; };
+    if (!page_has(dir, &"static.files/doc.js", "sultancIndex") || !page_has(dir, &"static.files/doc.css", ".toc")) { return 28; };
+    match document(dir, true) with
+    | option.none -> { return 29; }
+    | option.some(_) -> { };
+    if (!page_has(dir, &root, "fn.helper.html") || !page_has(dir, &circle, "id=\"method.secret\"")) { return 30; };
+    return 42;
+}
+
+def main(): int {
+    match tmpdir(&"sultanc_doc_") with
+    | result.err(_) -> { return 1; }
+    | result.ok(dir) -> {
+        let status: int = check_pages(&dir);
+        let _removed: result int, int = remove_tree(&dir);
+        return status;
+    };
+}

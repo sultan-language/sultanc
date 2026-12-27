@@ -1,0 +1,54 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/safety/raw_pointer_members.sn
+// A reference written as a raw pointer member of a record, a tuple or a
+// vector borrows its place only where it is evaluated: the same place may be
+// borrowed again, by a later member too, and changed while the value is used.
+struct pair {
+    first: *mutable int,
+    second: *mutable int
+}
+
+struct view<'a> {
+    raw: *mutable int,
+    kept: &'a int
+}
+
+struct last<'a> {
+    raw: *mutable int,
+    kept: &'a mutable int
+}
+
+struct nested<'a> {
+    inner: pair,
+    kept: &'a int
+}
+
+def make(place: &mutable int): pair {
+    return { first: &mutable *place, second: place };
+}
+
+def read(value: pair): int {
+    unsafe { return *value.first + *value.second; }
+    return 0;
+}
+
+def main(): int {
+    let value: mutable int = 1;
+    let other: int = 10;
+    let both: pair = { first: &mutable value, second: &mutable value };
+    let elements: vector *mutable int = [&mutable value, &mutable value];
+    let couple: (*mutable int, *mutable int) = (&mutable value, &mutable value);
+    let beside: view = { raw: &mutable value, kept: &other };
+    let deep: nested = { inner: { first: &mutable value, second: &mutable value }, kept: &other };
+    value := 2;
+    let sum: mutable int = *beside.kept + *deep.kept + read(both) + read(deep.inner);
+    let (left, _right): (*mutable int, *mutable int) = couple;
+    unsafe { sum := sum + *elements[1] + *left; }
+    sum := sum + read(make(&mutable value)) + read({ first: &mutable value, second: &mutable value });
+    let written: last = { raw: &mutable value, kept: &mutable value };
+    *written.kept := 2;
+    unsafe { sum := sum + *written.raw; }
+    return sum;
+}
