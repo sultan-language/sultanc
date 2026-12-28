@@ -1,0 +1,46 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/wide_integers_in_loops.sn
+// A 128-bit value becomes two words
+// (compiler/sultanc_msir_transform/src/scalar/expand_wide_integers.sn)
+// wherever its blocks are laid out: here the block that reads the shifted
+// value comes before the one that shifts it.
+import std.net.parser;
+import std.net.ip_addr;
+
+struct pieces { bits: u128, count: uint }
+
+def piece_at(place: uint): option u16 {
+    if (place % 5 == 4) { return option.none(); };
+    return option.some((place * 7) as u16);
+}
+
+def read_pieces(limit: uint): pieces {
+    let result: mutable pieces = { bits: 0, count: 0 };
+    while (result.count < limit) {
+        match piece_at(result.count) with
+        | option.some(piece) -> {
+            result.bits := (result.bits << 16) | (piece as u128);
+            result.count := result.count + 1;
+        }
+        | option.none -> { return result; };
+    }
+    return result;
+}
+
+def main(): int {
+    let read: pieces = read_pieces(8);
+    if (read.count != 4 || read.bits != ((7 as u128) << 32) + ((14 as u128) << 16) + 21) { return 1; };
+    match parse_ip(&"2001:db8::ff00:42:8329") with
+    | result.ok(ip_addr.v6(address)) -> {
+        if (ipv6_to_bits(&address) != 42540766411282592856904265327123268393) { return 2; };
+    }
+    | _ -> { return 3; };
+    match parse_ip(&"127.0.0.1") with
+    | result.ok(ip_addr.v4(_)) -> { }
+    | _ -> { return 4; };
+    return 42;
+}

@@ -1,0 +1,36 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/loop_entered_by_match.sn
+// Several cases of one `match` that go straight into a loop are one entry of
+// the vectorized loop
+// (compiler/sultanc_msir_transform/src/vectorize/loop_vectorize.sn).
+enum kind { zero, one, two, three, four }
+
+def total(choice: kind, values: [] i32): int {
+    let part: [] i32 = values[0..64];
+    let first: int = part[0] as int;
+    match choice with
+    | kind.zero -> { }
+    | kind.one -> { }
+    | kind.two -> { }
+    | kind.three -> { return first; }
+    | kind.four -> { return 7; };
+    let sum: mutable i64 = 0;
+    let place: mutable uint = 0;
+    while (place < 64) { sum := sum + (part[place] as i64); place := place + 1; }
+    return sum as int;
+}
+
+def main(): int {
+    let values: mutable vector i32 = [];
+    for place in 0..70 { append(values, (place + 1) as i32); }
+    if (total(kind.zero(), values[..]) != 2080) { return 1; };
+    if (total(kind.one(), values[..]) != 2080) { return 2; };
+    if (total(kind.two(), values[..]) != 2080) { return 3; };
+    if (total(kind.three(), values[..]) != 1) { return 4; };
+    if (total(kind.four(), values[..]) != 7) { return 5; };
+    return 42;
+}

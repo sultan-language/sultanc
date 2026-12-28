@@ -1810,8 +1810,14 @@
     // Entered by one jump, the vector loop's first block takes the jump's
     // place and reads what it passed; otherwise it has the header's
     // parameters.
+    // A block that enters by several edges (cases of one switch) enters once,
+    // as in LLVM's getLoopPredecessor (GenericLoopInfoImpl.h:244, 22.1.8);
+    // its edges stand together in the list.
     ليكن الداخلة: متغير متجه طبيعي = [];
-    لكل السلف في &(*الأسلاف)[الرأس] { إذا (!(*الحلقة).الكتل[*السلف]) { ألحق(الداخلة, *السلف); }; }
+    لكل السلف في &(*الأسلاف)[الرأس] {
+        ليكن العدد: طبيعي = الطول(الداخلة) مثل طبيعي;
+        إذا (!(*الحلقة).الكتل[*السلف] && (العدد == 0 || الداخلة[العدد - 1] != *السلف)) { ألحق(الداخلة, *السلف); };
+    }
     إذا ((الطول(الداخلة) مثل طبيعي) == 0) { أرجع خطأ; };
     ليكن البدايات: متغير متجه معرف_قيمة_مسير = [];
     ليكن المعاملات: متغير متجه قيمة_مسير = [];

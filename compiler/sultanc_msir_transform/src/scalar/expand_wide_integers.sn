@@ -4,6 +4,7 @@
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.instruction;
 استورد sultanc_middle.msir.basic_block;
+استورد sultanc_middle.msir.dominators;
 استورد sultanc_middle.msir.function;
 استورد sultanc_middle.msir.module;
 استورد sultanc_middle.msir.value;
@@ -1571,6 +1572,7 @@
         }
     };
 
+    ليكن الترتيب: متجه طبيعي = ترتيب_كتل_من_المدخل_مسير(&(*ب).الدوال[د]);
     // Rebuild: the same blocks, at the same positions, then the ones the
     // expansions add.
     ليكن الجديدة: متغير متجه كتلة_مسير = [];
@@ -1633,8 +1635,10 @@
             ث := ث + 1;
         }
     };
-    ك := 0;
-    طالما (ك < عدد_الكتل) {
+    // The blocks in reverse postorder, whatever their layout: a value's words
+    // are known before anything reads them (LLVM's Scalarizer.cpp:462, 22.1.8).
+    لكل الموضع في &الترتيب {
+        ليكن ك: طبيعي = *الموضع;
         ح.الحالية := ك;
         ح.الموقع := القديمة[ك].موقع_تصحيح_المنهي;
         ح.النطاق := القديمة[ك].نطاق_تصحيح_المنهي;
@@ -1695,7 +1699,6 @@
             أنه_تفكيك(ب, &متغير ح, الجديد);
         }
         | اختياري.لا_شيء -> { };
-        ك := ك + 1;
     }
     *القسمة := ح.القسمة;
     // The values the expansion replaced leave the value table, which stays
