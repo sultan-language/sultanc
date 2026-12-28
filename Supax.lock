@@ -154,6 +154,12 @@ source = "root"
 dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_errors", "sultanc_middle", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
 
 [[package]]
+name = "sultanc_c_header"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_interface", "sultanc_lexer", "sultanc_middle", "sultanc_span"]
+
+[[package]]
 name = "sultanc_doc"
 version = "0.1.2"
 source = "root"
@@ -163,7 +169,7 @@ dependencies = ["sultanc_ast", "sultanc_error_codes", "sultanc_error_messages", 
 name = "sultanc_driver"
 version = "0.1.2"
 source = "root"
-dependencies = ["sultanc_codegen_llvm", "sultanc_doc", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_middle", "sultanc_target", "tempfile", "unicode_segmentation"]
+dependencies = ["sultanc_c_header", "sultanc_codegen_llvm", "sultanc_doc", "sultanc_error_codes", "sultanc_error_messages", "sultanc_errors", "sultanc_format", "sultanc_interface", "sultanc_interpreter", "sultanc_jisr", "sultanc_middle", "sultanc_target", "tempfile", "unicode_segmentation"]
 
 [[package]]
 name = "sultanc_error_codes"
