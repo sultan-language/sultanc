@@ -11,5 +11,6 @@ def main(): int {
     if (forms_code() != 0) { return 1; };
     if (forms_data() != 0) { return 2; };
     if (forms_registers() != 0) { return 3; };
+    if (forms_numbers() != 0) { return 4; };
     return 42;
 }

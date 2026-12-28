@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/naked_body.sn
+// خرج-تشخيص-عربي: naked_body.ar.stderr
+// خرج-تشخيص-إنجليزي: naked_body.en.stderr
+// Only an `asm!` is code of a `@@naked` function.
+@@c_abi
+@@naked
+def same(value: u64): u64 { return value; }
+
+def main(): int { return 0; }

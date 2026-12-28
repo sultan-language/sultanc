@@ -1,0 +1,46 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/naked.sn
+// A `@@naked` function is the text of its `asm!` alone: it reads its arguments from their registers and returns itself.
+// Its operands are `const` and `sym`; C calls it as any other `@@c_abi` function.
+@@cfg(target_arch = "x86_64")
+@@c_abi
+@@naked
+def add_scaled(a: u64, b: u64): u64 {
+    unsafe {
+        asm!(
+            "leaq (%rdi, %rsi, {scale}), %rax",
+            "ret",
+            scale = const 4
+        );
+    };
+}
+@@cfg(target_arch = "aarch64")
+@@c_abi
+@@naked
+def add_scaled(a: u64, b: u64): u64 {
+    unsafe {
+        asm!(
+            "mov x9, #{scale}",
+            "madd x0, x1, x9, x0",
+            "ret",
+            scale = const 4
+        );
+    };
+}
+
+@@c_abi
+def twice(a: u64): u64 { return a * 2; }
+
+// Jumps to another function in place of a call: nothing was pushed that has to be taken back.
+@@cfg(target_arch = "x86_64")
+@@c_abi
+@@naked
+def twice_the_next(a: u64): u64 { unsafe { asm!("incq %rdi", "jmp {f}", f = sym twice); }; }
+@@cfg(target_arch = "aarch64")
+@@c_abi
+@@naked
+def twice_the_next(a: u64): u64 { unsafe { asm!("add x0, x0, #1", "b {f}", f = sym twice); }; }
+
+def main(): int { return (add_scaled(2, 5) + twice_the_next(9)) as int; }

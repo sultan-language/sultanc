@@ -112,6 +112,7 @@
     ك_constructor: طبيعي, ك___constructor__: طبيعي, ك_destructor: طبيعي, ك___destructor__: طبيعي,
     ك_cleanup: طبيعي, ك___cleanup__: طبيعي, ك_overloadable: طبيعي, ك___overloadable__: طبيعي,
     ك_target: طبيعي, ك___target__: طبيعي, ك_always_inline: طبيعي, ك___always_inline__: طبيعي,
+    ك_noinline: طبيعي, ك___noinline__: طبيعي, ك_noipa: طبيعي, ك___noipa__: طبيعي, ك_cold: طبيعي, ك___cold__: طبيعي,
     ك_section: طبيعي, ك___section__: طبيعي, ك_used: طبيعي, ك___used__: طبيعي, ك_retain: طبيعي, ك___retain__: طبيعي,
     ك_allocate: طبيعي, ك_code_seg: طبيعي
 }
@@ -138,6 +139,7 @@
         ك_cleanup: ع_م_جسر(م, «cleanup»), ك___cleanup__: ع_م_جسر(م, «__cleanup__»),
         ك_overloadable: ع_م_جسر(م, «overloadable»), ك___overloadable__: ع_م_جسر(م, «__overloadable__»),
         ك_target: ع_م_جسر(م, «target»), ك___target__: ع_م_جسر(م, «__target__»), ك_always_inline: ع_م_جسر(م, «always_inline»), ك___always_inline__: ع_م_جسر(م, «__always_inline__»),
+        ك_noinline: ع_م_جسر(م, «noinline»), ك___noinline__: ع_م_جسر(م, «__noinline__»), ك_noipa: ع_م_جسر(م, «noipa»), ك___noipa__: ع_م_جسر(م, «__noipa__»), ك_cold: ع_م_جسر(م, «cold»), ك___cold__: ع_م_جسر(م, «__cold__»),
         ك_typedef: ع_م_جسر(م, «typedef»), ك_extern: ع_م_جسر(م, «extern»), ك_static: ع_م_جسر(م, «static»),
         ك_auto: ع_م_جسر(م, «auto»), ك_register: ع_م_جسر(م, «register»), ك_thread_local: ع_م_جسر(م, «thread_local»),
         ك__Thread_local: ع_م_جسر(م, «_Thread_local»), ك___thread: ع_م_جسر(م, «__thread»), ك_constexpr: ع_م_جسر(م, «constexpr»),
@@ -317,8 +319,9 @@
 // An attribute of the symbol of the entity الكيان. الصنف: 1 alias (القيمة:
 // the target's spelling id), 2 weak, 3 ifunc (its resolver's), 4 constructor,
 // 5 destructor (its priority), 8 import_module (the module's), 9 naked, 10
-// visibility (ELF's number). البديل: 1 + the entity by which this file names a
-// weak definition of its own (كيان_مشار_جسر), 0 for none yet.
+// visibility (ELF's number), 11 noinline, 12 cold. البديل: 1 + the entity by
+// which this file names a weak definition of its own (كيان_مشار_جسر), 0 for
+// none yet.
 @@اشتق(نسخ، استنساخ)
 عام بنية سمة_ربط_جسر {
     الكيان: طبيعي,
@@ -721,6 +724,8 @@
     // target("..."): the index in سمات_الأهداف + 1.
     هدف: طبيعي,
     يضمن_دائما: منطقي,
+    لا_يضمن: منطقي,
+    باردة: منطقي,
     عارية: منطقي,
     // section("NAME"), or `__declspec(allocate("NAME"))` or `code_seg`
     // (قسم_ميكروسوفت), and the attributes used and retain (sections.sn).
@@ -735,7 +740,7 @@
 عام عرف سمات_فارغة_جسر(): سمات_جسر {
     ليكن الناتج: سمات_جسر = { المحاذاة: 0, معبأ: خطأ, شفاف: خطأ, الوضع: 0, غير_متاح: خطأ, حجم_المتجه: 0, عدد_الحارات: 0, نوع_الوضع: 0, التسمية: 0,
         بديل: 0, ضعيف: خطأ, مرجع_ضعيف: خطأ, مضمن_جنو: خطأ, محلل_نداء: 0, باني: 0, هادم: 0, منظف: 0, وحدة_الاستيراد: 0, محمل: خطأ,
-        هدف: 0, يضمن_دائما: خطأ, عارية: خطأ, القسم: 0, قسم_ميكروسوفت: خطأ, مستعمل: خطأ, محتفظ: خطأ, الظهور: 0 };
+        هدف: 0, يضمن_دائما: خطأ, لا_يضمن: خطأ, باردة: خطأ, عارية: خطأ, القسم: 0, قسم_ميكروسوفت: خطأ, مستعمل: خطأ, محتفظ: خطأ, الظهور: 0 };
     أرجع الناتج;
 }
 
@@ -758,6 +763,8 @@
     إذا ((*ب).محمل) { (*أ).محمل := صواب; };
     إذا ((*أ).هدف == 0) { (*أ).هدف := (*ب).هدف; };
     إذا ((*ب).يضمن_دائما) { (*أ).يضمن_دائما := صواب; };
+    إذا ((*ب).لا_يضمن) { (*أ).لا_يضمن := صواب; };
+    إذا ((*ب).باردة) { (*أ).باردة := صواب; };
     إذا ((*ب).عارية) { (*أ).عارية := صواب; };
     إذا ((*ب).مضمن_جنو) { (*أ).مضمن_جنو := صواب; };
     إذا ((*ب).مرجع_ضعيف) { (*أ).مرجع_ضعيف := صواب; };
@@ -914,6 +921,10 @@
                 (*السمات).محتفظ := صواب;
             } وإلا إذا (اسم == ك.ك_always_inline || اسم == ك.ك___always_inline__) {
                 (*السمات).يضمن_دائما := صواب;
+            } وإلا إذا (اسم == ك.ك_noinline || اسم == ك.ك___noinline__ || اسم == ك.ك_noipa || اسم == ك.ك___noipa__) {
+                (*السمات).لا_يضمن := صواب;
+            } وإلا إذا (اسم == ك.ك_cold || اسم == ك.ك___cold__) {
+                (*السمات).باردة := صواب;
             } وإلا إذا ((اسم == ك.ك_naked || اسم == ك.ك___naked__) && دوال_عارية_جسر(&(*م).النموذج)) {
                 (*السمات).عارية := صواب;
             } وإلا إذا (اسم == ك.ك_weak || اسم == ك.ك___weak__ || (مايكروسوفت && اسم == ك.ك_selectany)) {
@@ -1058,6 +1069,8 @@
     إذا ((*السمات).هادم != 0) { سجل_سمة_ربط_جسر(م, الكيان, 5, (*السمات).هادم - 1); };
     إذا ((*السمات).وحدة_الاستيراد != 0) { سجل_سمة_ربط_جسر(م, الكيان, 8, (*السمات).وحدة_الاستيراد); };
     إذا ((*السمات).عارية) { سجل_سمة_ربط_جسر(م, الكيان, 9, 0); };
+    إذا ((*السمات).لا_يضمن) { سجل_سمة_ربط_جسر(م, الكيان, 11, 0); };
+    إذا ((*السمات).باردة) { سجل_سمة_ربط_جسر(م, الكيان, 12, 0); };
     // Each declaration has the attribute's visibility, else the pragma's in
     // force; of two the first declaration's stays (gcc-14.2.0,
     // gcc/c/c-decl.cc:2641 and 2891; gcc/c-family/c-pragma.cc:686).

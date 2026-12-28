@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/outside_function_clobber.sn
+// خرج-تشخيص-عربي: outside_function_clobber.ar.stderr
+// خرج-تشخيص-إنجليزي: outside_function_clobber.en.stderr
+// لا سجلات لمناد يغيرها `تجميع!` خارج الدوال.
+تجميع!(«nop», يفسد_اصطلاح("C"));
+
+عرف الرئيسية(): عدد { أرجع 0; }

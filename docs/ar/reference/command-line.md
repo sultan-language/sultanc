@@ -123,6 +123,7 @@ sultanc examples/ar/basics/hello.sn -o hello
 | `obj` | ملف كائن قابل لإعادة التموضع (relocatable object)، وصيغته المختصرة `-c` |
 | `shared` | مكتبة مشتركة: `.so` أو `.dylib` أو `.dll` |
 | `asm` | شيفرة بلغة التجميع (assembly) في `NAME.s` |
+| `header` | ترويسة C للدوال التي تستطيع C أن تناديها، في `NAME.h` |
 | `llvm-ir` | نص LLVM IR بعد التحسين (مع خلفية LLVM فقط) |
 
 ويقبل المترجم أيضًا القيمتين `reloc` و`module`، لكن ليس كل هدف أو خلفية قادرًا على إنتاجها، وعندما

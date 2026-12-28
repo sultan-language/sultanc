@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — A `@@naked` function is one C can call: it needs `@@c_abi` as well.
+  --> tests/ar/diagnostics/inline_assembly/naked_without_c_abi.sn:8:5..8:9
+   |
+ 8 | عرف نفسه(القيمة: ط64): ط64 { خطر { تجميع!(«ret»); }; }
+   |     ^^^^
+   |

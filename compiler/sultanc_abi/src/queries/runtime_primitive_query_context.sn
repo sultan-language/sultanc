@@ -144,6 +144,8 @@
     | هوية_بدائي_مترجم.عملية_حزمة(_) -> { أرجع صواب; }
     | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع صواب; }
     | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع يدعم_عداد_الدورات_للهدف(الهدف); }
+    | هوية_بدائي_مترجم.حمل_متطاير -> { أرجع صواب; }
+    | هوية_بدائي_مترجم.خزن_متطاير -> { أرجع صواب; }
     // Thread support: every backend lowers the atomics and the closure
     // address conversions; the thread entries exist where std starts
     // threads through them (the Linux clone on direct-kernel targets, a C

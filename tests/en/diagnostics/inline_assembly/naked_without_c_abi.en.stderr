@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — A `@@naked` function is one C can call: it needs `@@c_abi` as well.
+  --> tests/en/diagnostics/inline_assembly/naked_without_c_abi.sn:8:5..8:9
+   |
+ 8 | def same(value: u64): u64 { unsafe { asm!("ret"); }; }
+   |     ^^^^
+   |

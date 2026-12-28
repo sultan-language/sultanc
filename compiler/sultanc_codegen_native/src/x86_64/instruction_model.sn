@@ -466,6 +466,9 @@
     حزمة_من_سلم_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     // (scalar, vector, lane, bits)
     حارة_حزمة_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
+    // (scalar, vector, bits): the sign bit of each lane, one bit a lane from
+    // the lowest; of lanes of 16 bits those of their two bytes, two a lane.
+    إشارات_حزمة_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     // (destination, vector, scalar, lane, bits): the vector with one lane
     // the scalar.
     إدخال_حارة_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي, طبيعي),
@@ -576,6 +579,9 @@
     ذري_حمل_إكس بنوع (معرف_سجل_افتراضي, عنوان_ذاكرة_إكس_ستة_وثمانون_أربعة_وستون, طبيعي),
     // (address, value, bits): a sequentially consistent store (XCHG).
     ذري_خزن_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
+    // (address, value, bytes): a volatile store, the MOV of a plain one that
+    // no pass drops, joins with another or moves (ذري_حمل_إكس is its load).
+    خزن_متطاير_إكس بنوع (معرف_سجل_افتراضي, معرف_سجل_افتراضي, طبيعي),
     سياج_إكس,
     // std.intrinsics (encoder.sn ألحق_عملية_بتية_إكس): (operation,
     // destination, value, rotation amount (the value again for the other

@@ -83,7 +83,7 @@ default:
 |---|---|---|
 | `-O0`, none | `بلا` | none; capture-free closures still get their static environment, named locals stay in their frame slots, every call stays a call |
 | `-O1` | `منخفض` | state machines, scalar promotion, control-flow simplification, a second promotion, static environments; no inlining |
-| `-O2` | `افتراضي` | `-O1` plus the inlining of small functions (3 rounds) |
+| `-O2` | `افتراضي` | `-O1` plus the inlining of small functions (3 rounds) and loop vectorization |
 | `-O3` | `عال` | `-O2` with 6 inlining rounds, so deeper chains of small calls are inlined |
 
 LLVM takes the same level for its own `default<On>` pass pipeline and its code generator
@@ -872,6 +872,25 @@ loop first: a block that lies between a loop's first and last block but is not i
 just after it, as LLVM's `buildLoopChains` keeps a loop's blocks together. A loop body then no longer
 jumps over an unrelated block on every iteration.
 
+### Products of a loop's counter
+
+`compiler/sultanc_msir_transform/src/scalar/loop_strength_reduce.sn` runs after loop vectorization (every level
+but -O0), as LLVM's LoopStrengthReduce. A counter that steps by a constant makes its product step by a
+constant too, so `b[k * n + j]` in the loop over `k` keeps `k * n + j` in a variable of its own and adds `n`
+to it at each iteration; the multiplication and the addition of `j` go. It takes innermost loops without a
+call, a 64-bit counter, and a factor that is a constant or that the loop does not change, at most four
+products a loop. A product by a power of two (a shift), or by 3, 5 or 9 with nothing added to it (one
+address computation), stays. The test is `tests/*/language/optimization/loop_products.sn`.
+
+### Vector literals
+
+`compiler/sultanc_msir_transform/src/scalar/expand_vector_literals.sn` runs after inlining (every level but
+-O0). Lowering writes `[a, b, c]` as an empty vector, a reservation and one append for each element; this
+pass makes it the reservation, a store of each element at its place, and one store of the length. The
+length is then a constant that global value numbering carries to the reads after it, so `v[1]`, and a loop
+over `v` that counts to its known length, check nothing. The test is
+`tests/*/language/optimization/vector_literals.sn`.
+
 ### Alias analysis
 
 `compiler/sultanc_msir_dataflow/src/alias_analysis.sn` answers whether an operation may write the memory an
@@ -900,7 +919,8 @@ fact of its own in MSIR; it reads two kinds.
   characters and sequence headers are. A unique reference (`&mutable`) whose address the function
   keeps to itself is reached through no other address. A reference given to a direct call does not
   outlive the call when the call's result can hold no address and no other argument can keep one;
-  given as a shared reference to a frozen Type, the call does not write through it either. An
+  given as a shared reference to a frozen Type, the call does not write through it either, so what
+  `f(&v)` reads is known after the call as before it. An
   argument that is the address of a slot or a global (the LLVM form types every address `*T`) keeps
   an address only if its Type `T` can hold one, as a reference to `T` would.
 
@@ -916,10 +936,12 @@ and field reads of the common-subexpression pass, float operations, element and 
 the length and capacity of a value) are numbered by operation and operands; compares are still
 recomputed, so each feeds its own branch's flags. Memory is numbered by address: a load of an address
 whose contents are known (an earlier load of it, or the value an earlier store put there, of the same
-Type) is that value, which is redundant load elimination and store-to-load forwarding. A store, a call
+Type) is that value, which is redundant load elimination and store-to-load forwarding. The
+length of a vector whose length was stored as a constant is that constant. A store, a call
 or an owned sequence's move ends what it may write (alias analysis, above); what a shared reference to
 a frozen Type refers to stays known everywhere below its load. A block entered by more than one edge
-starts with only that frozen memory known, and at most 256 loads are known at a time, the oldest going
+starts with what its immediate dominator knew and no write on the paths between can change (at most 100
+writes are looked at, as LLVM's MemorySSA walk does), and at most 256 loads are known at a time, the oldest going
 first. A function with a kernel call whose memory ranges are attested keeps its loads as lowering wrote
 them, as range-based check removal keeps a length a call reads: the verifier proves each range from that
 shape (the storage a borrow comes from, the length from that sequence's own length); its pure values are
@@ -974,6 +996,36 @@ row offset `i * n`, with its overflow check, is computed once per row instead of
 iteration: 9% fewer instructions, 0.0128 s to 0.0108 s. The test is
 `tests/*/language/optimization/loop_unswitch.sn`.
 
+### Loop vectorization
+
+At `-O2` and `-O3`, for x86-64 and ARM64, `compiler/sultanc_msir_transform/src/vectorize/loop_vectorize.sn` makes an
+innermost loop over consecutive elements do several iterations at once, as LLVM's LoopVectorize does. It uses the
+128-bit vectors and operations of `std.simd` (SSE2, and what the target's features add; NEON). It runs after the other
+passes, on the bodies in their last form.
+
+The original loop stays, and does what is left. A vector loop goes before it and does only iterations that take no exit:
+
+- **Exits.** A loop is counted when an exit compares an index that grows by one with a value the loop does not change. Any
+  other exit (`return` at the element looked for, the overflow of a checked operation) is a mask: when an element of
+  the vector takes it, the original loop does those iterations again from the first, and takes the exit itself. So an
+  overflow or an index out of range is reported at the same element as without vectors.
+- **Sums.** A checked sum stops at the first partial sum that overflows, which sums by lanes do not see. The vector loop
+  runs in strips too short for any partial sum to overflow. Sums of floats stay one by one, as another order would give
+  another result.
+- **Counters of 32 bits.** `int i` in C and `i32` count in a type narrower than an address. The loop is then one of 64 bits
+  (`compiler/sultanc_msir_transform/src/scalar/widen_induction_variables.sn`), or its vectors stop before the counter
+  could wrap. Where the loop uses the index as a value, the index is a vector of its own.
+- **Narrow values.** C computes a `char` or a `short` as an `int`. Where the loop keeps only the low bits, it is computed in
+  8 or 16 bits (`compiler/sultanc_msir_transform/src/scalar/narrow_truncated_values.sn`), so a vector holds more of them.
+- **Memory.** The vector loop loads before it stores. When a store and another access may be in the same memory, the two
+  ranges are compared before the loop, and one that overlaps leaves all of it to the original loop.
+- **Conditions.** What an `if` in the body computes is computed for every lane, and a mask chooses. A store under a condition
+  is not vectorized.
+
+The loops of an imported C file are treated the same way. A loop too short for its cost, one with a call, one with a
+`short` counter, or one whose elements are not consecutive stays as it is. The tests are
+`tests/*/language/optimization/loop_vectorize.sn` and `tests/*/compiler/c_import_vectorized_loops`.
+
 ### Index checks the dominating branches prove
 
 `compiler/sultanc_msir_transform/src/scalar/prove_index_checks.sn` runs right after range-based check
@@ -982,7 +1034,7 @@ condition its dominating conditions imply. An index check is `index <u length` w
 only to an exit (block placement, above). It holds where a dominating edge (D -> T, T entered only from
 D and dominating the check) established `index <u length` itself, or `index <s length` with the index
 non-negative there (its range, which knows a counter that starts at 0 and steps up) and the length
-non-negative (a length or capacity always is). Values are the same through reinterpretations of one
+non-negative (a length or capacity always is), or where the length is a number and the index's range is below it. Values are the same through reinterpretations of one
 width, so `length as int` is the length. `while (i < (length(*v) as int)) { ... (*v)[i] ... }` and
 `if (i >= 0 && i < (length(*v) as int)) { (*v)[i] }` then check nothing at the read; the check's branch
 becomes a jump, and flow simplification drops its test and report block. It runs before rotation,

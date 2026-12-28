@@ -39,7 +39,9 @@
     | عملية_مسير.مكان_حقل(_) -> { أرجع صواب; }
     | عملية_مسير.مكان_حمولة(_) -> { أرجع صواب; }
     | عملية_مسير.استعلام_وسم(_) -> { أرجع صواب; }
-    // getelementptr computes an address; insertvalue builds a value.
+    // getelementptr computes an address, ptrtoint and inttoptr read one;
+    // insertvalue builds a value.
+    | عملية_مسير.مرجع_إلى_مؤشر(_) -> { أرجع صواب; }
     | عملية_مسير.عنوان_عنصر(_) -> { أرجع صواب; }
     | عملية_مسير.إدراج_قيمة(_) -> { أرجع صواب; }
     | عملية_مسير.اختيار(_) -> { أرجع صواب; }
@@ -52,7 +54,7 @@
     | _ -> { أرجع خطأ; };
 }
 
-// Gives back the uses of an operation عملية_بلا_أثر_تدفق accepts.
+// Gives back the uses of an operation تسقط_بلا_قارئ accepts.
 عام عرف أنقص_استخدامات_بلا_أثر_تدفق(العملية: &عملية_مسير, الاستخدامات: &متغير متجه طبيعي): فراغ {
     طابق *العملية مع
     | عملية_مسير.مقارنة_صحيح(م) -> {
@@ -72,6 +74,8 @@
         عدل_استخدام_تدفق(الاستخدامات, ح.اليمين.القيمة, خطأ);
     }
     | عملية_مسير.تحويل_صحيح(ت_) -> { عدل_استخدام_تدفق(الاستخدامات, ت_.المصدر.القيمة, خطأ); }
+    | عملية_مسير.مرجع_إلى_مؤشر(ت_) -> { عدل_استخدام_تدفق(الاستخدامات, ت_.المرجع.القيمة, خطأ); }
+    | عملية_مسير.تحميل(ح) -> { عدل_استخدام_تدفق(الاستخدامات, ح.المكان.القيمة, خطأ); }
     | عملية_مسير.مكان_حقل(م) -> { عدل_استخدام_تدفق(الاستخدامات, م.الأصل.القيمة, خطأ); }
     | عملية_مسير.مكان_حمولة(م) -> { عدل_استخدام_تدفق(الاستخدامات, م.الأصل.القيمة, خطأ); }
     | عملية_مسير.استعلام_وسم(م) -> { عدل_استخدام_تدفق(الاستخدامات, م.المصدر.القيمة, خطأ); }
@@ -106,6 +110,20 @@
     | _ -> { };
 }
 
+// Whether العملية may go once nothing reads its result: one without effect,
+// or a load. A load is not among the first, which may also be done where the
+// program does not do them: its address may hold nothing there. A volatile
+// load is a call (هوية_بدائي_مترجم.حمل_متطاير), as an atomic one is, and stays
+// (llvmorg-22.1.8, llvm/lib/Transforms/Utils/Local.cpp:421
+// wouldInstructionBeTriviallyDead, llvm/lib/IR/Instruction.cpp:1068
+// mayHaveSideEffects; gcc 15.1, gcc/tree-ssa-dce.cc:463, which keeps only the
+// statements with volatile operands).
+عرف تسقط_بلا_قارئ(العملية: &عملية_مسير): منطقي {
+    طابق *العملية مع
+    | عملية_مسير.تحميل(_) -> { أرجع صواب; }
+    | _ -> { أرجع عملية_بلا_أثر_تدفق(العملية); };
+}
+
 // Drops the instructions without effect whose results nothing reads (and
 // those only they read: the walk goes backwards, until nothing changes).
 // Their debug bindings go with them, as at LLVM's -O2. True when one went.
@@ -128,7 +146,7 @@
                 | اختياري.موجود(ن) -> {
                     ليكن ق: طبيعي = ن.المعرف.القيمة;
                     إذا (ق < (الطول(الاستخدامات) مثل طبيعي) && الاستخدامات[ق] == 0
-                        && عملية_بلا_أثر_تدفق(&(*الدالة).الكتل[ك].التعليمات[ت].العملية)) {
+                        && تسقط_بلا_قارئ(&(*الدالة).الكتل[ك].التعليمات[ت].العملية)) {
                         إذا (!أي_حذف) {
                             ليكن م: متغير طبيعي = 0;
                             طالما (م < عدد_الكتل) {

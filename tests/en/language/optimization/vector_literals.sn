@@ -1,0 +1,81 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/optimization/vector_literals.sn
+// A vector literal is stored to directly and its length is known after it
+// (docs/en/internals/msir-and-codegen.md): elements that own memory, that
+// are computed in order, or that leave the function; a vector that grows or
+// is assigned after its literal; and what a call given `&v` or
+// `&mutable v` leaves known. A module variable that a call writes is read
+// again.
+import std.string.number;
+
+let order: mutable int = 0;
+let shared: mutable int = 1;
+
+@@inline(never)
+def note(x: int): int { unsafe { order := order * 10 + x; } return x; }
+@@inline(never)
+def sum(v: &vector int): int { let s: mutable int = 0; for x in &*v { s := s + *x; } return s; }
+@@inline(never)
+def grow(v: &mutable vector int): unit { append(*v, 100); (*v)[0] := 50; }
+@@inline(never)
+def nested(a: int, b: int): vector vector int { return [[a, b], [b], [note(a), note(b), note(a + 1)]]; }
+@@inline(never)
+def texts(n: int): vector string { return [int_to_text(n), int_to_text(n * 1000), int_to_text(0 - n)]; }
+@@inline(never)
+def bytes(n: u8): int {
+    let f: vector u8 = [n, 2 as u8, 250 as u8];
+    let s: mutable int = 0;
+    for x in &f { s := s + ((*x) as int); }
+    return s;
+}
+@@inline(never)
+def leave(n: int): int {
+    let v: mutable vector int = [n, if (n > 5) { return 77; } else { n * 2 }, 9];
+    append(v, 4);
+    return sum(&v) + length(v);
+}
+@@inline(never)
+def repeated(n: int): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < n) {
+        let v: mutable vector int = [i, i * 2, i * 3];
+        if (i % 2 == 0) { grow(&mutable v); };
+        total := total + sum(&v) + length(v) + v[2];
+        v := [i];
+        total := total + length(v) + v[0];
+        i := i + 1;
+    }
+    return total;
+}
+@@inline(never)
+def write_shared(x: &int): int { unsafe { shared := shared + *x; } return *x; }
+@@inline(never)
+def reads_again(): int {
+    let one: int = 1;
+    let first: mutable int;
+    let second: mutable int;
+    unsafe { first := shared; }
+    let given: int = write_shared(&one);
+    unsafe { second := shared; }
+    return second - first + given + one;
+}
+
+def main(): int {
+    let m: vector vector int = nested(4, 6);
+    if (sum(&m[0]) != 10 || length(m[1]) != 1 || sum(&m[2]) != 15) { return 1; };
+    let noted: mutable int;
+    unsafe { noted := order; }
+    if (noted != 465) { return 2; };
+    let t: vector string = texts(7);
+    if (t[1] != "7000" || length(t[2]) != 2) { return 3; };
+    if (bytes(7 as u8) != 259) { return 4; };
+    if (leave(3) != 26 || leave(6) != 77) { return 5; };
+    // 0 to 4: odd `6 i + 3 + 3 i + 1 + i`, even `5 i + 150 + 4 + 3 i + 1 + i`.
+    if (repeated(5) != 14 + 34 + 155 + 173 + 191) { return 6; };
+    if (reads_again() != 3) { return 7; };
+    return 42;
+}

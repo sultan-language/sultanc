@@ -1,0 +1,27 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/thread_local_text.sn
+// A thread-local word that the text alone defines, in a program that has no
+// other and no C library: the process still starts with its thread pointer.
+@@cfg(target_arch = "x86_64")
+asm!(".pushsection .tdata,\"awT\",@progbits", ".p2align 3", "sultan_word: .quad 41", ".popsection");
+@@cfg(target_arch = "aarch64")
+asm!(".pushsection .tdata,\"awT\",@progbits", ".p2align 3", "sultan_word: .quad 41", ".popsection");
+@@cfg(target_arch = "x86_64")
+def next(): u64 {
+    let r: u64;
+    unsafe { asm!("incq %fs:sultan_word@TPOFF", "movq %fs:sultan_word@TPOFF, {r}", r = lateout(reg) r); };
+    return r;
+}
+@@cfg(target_arch = "aarch64")
+def next(): u64 {
+    let r: u64;
+    unsafe { asm!("mrs {p}, tpidr_el0", "add {p}, {p}, #:tprel_hi12:sultan_word", "ldr {r}, [{p}, #:tprel_lo12_nc:sultan_word]",
+        "add {r}, {r}, #1", "str {r}, [{p}, #:tprel_lo12_nc:sultan_word]", p = out(reg) _, r = out(reg) r); };
+    return r;
+}
+def main(): int {
+    if (next() != 42) { return 1; };
+    return next() as int - 1;
+}

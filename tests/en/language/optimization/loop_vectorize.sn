@@ -1,0 +1,105 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/optimization/loop_vectorize.sn
+// Vectorized loops (docs/en/internals/msir-and-codegen.md) give what one
+// element at a time gives, at every length from 0 to 69: sums, products of
+// two slices, the greatest, counts under a condition, elements replaced and
+// widened, a copy, a loop that leaves early, and two loops in
+// one function.
+def sum(v: [] i64): i64 {
+    let s: mutable i64 = 0;
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { s := s + v[i]; i := i + 1; }
+    return s;
+}
+def dot(a: [] i32, b: [] i32): i32 {
+    let s: mutable i32 = 0;
+    let i: mutable uint = 0;
+    while (i < (length(a) as uint)) { s := s + a[i] * b[i]; i := i + 1; }
+    return s;
+}
+def greatest(v: [] i32): i32 {
+    let m: mutable i32 = -2147483647;
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { if (v[i] > m) { m := v[i]; }; i := i + 1; }
+    return m;
+}
+def odd(v: [] u8): int {
+    let n: mutable int = 0;
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { if (v[i] % 2 == 1) { n := n + 1; }; i := i + 1; }
+    return n;
+}
+def lower(v: mutable [] u8): unit {
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) {
+        if (v[i] >= 65 && v[i] <= 90) { v[i] := v[i] + 32; };
+        i := i + 1;
+    }
+}
+def copy(v: mutable [] i32, w: [] i32): unit {
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { v[i] := w[i]; i := i + 1; }
+}
+def find(v: [] i32, x: i32): uint {
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { if (v[i] == x) { return i; }; i := i + 1; }
+    return i;
+}
+def twice(v: mutable [] i32): i64 {
+    let i: mutable uint = 0;
+    while (i < (length(v) as uint)) { v[i] := v[i] * 2; i := i + 1; }
+    let s: mutable i64 = 0;
+    let k: mutable uint = 0;
+    while (k < (length(v) as uint)) { s := s + (v[k] as i64); k := k + 1; }
+    return s;
+}
+def main(): int {
+    let n: mutable uint = 0;
+    while (n < 70) {
+        let a: mutable vector i64 = [];
+        let b: mutable vector i32 = [];
+        let c: mutable vector u8 = [];
+        let i: mutable uint = 0;
+        while (i < n) {
+            append(a, 1000000000000 - (i as i64) * 7);
+            append(b, ((i * 37) % 101) as i32 - 50);
+            append(c, (60 + i) as u8);
+            i := i + 1;
+        }
+        let s: mutable i64 = 0;
+        let d: mutable i32 = 0;
+        let m: mutable i32 = -2147483647;
+        let o: mutable int = 0;
+        for x in &a { s := s + *x; }
+        for x in &b { d := d + *x * *x; m := if (*x > m) { *x } else { m }; }
+        for x in &c { if (*x % 2 == 1) { o := o + 1; }; }
+        if (sum(a[..]) != s) { return 1; };
+        if (dot(b[..], b[..]) != d) { return 2; };
+        if (greatest(b[..]) != m) { return 3; };
+        if (odd(c[..]) != o) { return 4; };
+        let l: mutable vector u8 = clone(&c);
+        lower(&mutable l[..]);
+        i := 0;
+        while (i < n) {
+            let x: u8 = c[i];
+            let y: u8 = if (x >= 65 && x <= 90) { x + 32 } else { x };
+            if (l[i] != y) { return 5; };
+            if (find(b[..], b[i]) > i || b[find(b[..], b[i])] != b[i]) { return 6; };
+            i := i + 1;
+        }
+        if (find(b[..], 1000) != n) { return 7; };
+        let e: mutable vector i32 = clone(&b);
+        for x in &mutable e { *x := 0; }
+        copy(&mutable e[..], b[..]);
+        i := 0;
+        while (i < n) { if (e[i] != b[i]) { return 8; }; i := i + 1; }
+        let t: mutable i64 = 0;
+        for x in &b { t := t + ((*x) as i64) * 2; }
+        if (twice(&mutable b[..]) != t) { return 9; };
+        n := n + 1;
+    }
+    return 42;
+}

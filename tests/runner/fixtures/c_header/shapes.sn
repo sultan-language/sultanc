@@ -1,0 +1,79 @@
+// The functions tests/runner/fixtures/c_header/use.c calls through the
+// header `--emit=header` writes of them, which is shapes.h here.
+import "stdio.h";
+import "lib.h";
+
+/// A point of the plane.
+struct Point {
+    /// To the right.
+    x: f64,
+    y: f64
+}
+
+struct Node { next: *mutable Node, value: Point, class: i32 }
+
+@@repr(u8)
+enum Color { red, green, blue }
+
+@@repr(C)
+enum Kind { open, closed }
+
+@@repr(packed)
+struct Wire { tag: u8, length: u32 }
+
+@@repr(align(64))
+struct Line { words: (i64, i64, i64, i64), color: *Color }
+
+@@repr(transparent)
+struct Meters { value: f64 }
+
+struct Pair<T> { first: T, second: T }
+
+struct Text { text: string }
+
+/// Adds one to both coordinates.
+///
+/// The end of a comment, */, does no harm in it.
+@@export_name("point_next") @@c_abi
+def next(p: Point): Point { return { x: p.x + 1.0, y: p.y + 1.0 }; }
+
+@@export_name("node_sum") @@c_abi
+def node_sum(first: *Node): f64 {
+    let sum: mutable f64 = 0.0;
+    let node: mutable *Node = first;
+    unsafe {
+        while ((node as u64) != 0) { sum := sum + (*node).value.x; node := (*node).next; }
+    }
+    return sum;
+}
+
+@@export_name("mix") @@c_abi
+def mix(w: Wire, l: *Line, m: Meters, k: *Kind, c: *Color, g: Pair<i32>): (i32, f64) {
+    let color: mutable int = 0;
+    let kind: mutable int = 0;
+    let last: mutable i64 = 0;
+    unsafe {
+        let (_, _, _, w3): (i64, i64, i64, i64) = (*l).words;
+        last := w3;
+        color := match *c with | blue -> 100 | _ -> 0;
+        kind := match *k with | closed -> 1000 | _ -> 0;
+    }
+    return ((w.length as i32) + g.second + (color + kind) as i32, m.value + (last as f64));
+}
+
+@@export_name("area") @@c_abi
+def area(s: size, e: *edge, w: *mutable word, v: visitor, out: *mutable FILE): i32 {
+    return s.width * s.height;
+}
+
+@@export_name("text_length") @@c_abi
+def text_length(t: *Text, register: int): int { return register; }
+
+@@export_name("answer") @@c_abi
+def answer(): int { return 42; }
+
+@@export_name("not a C name") @@c_abi
+def odd(): unit { }
+
+@@c_abi
+def inside(a: i32): i32 { return a; }

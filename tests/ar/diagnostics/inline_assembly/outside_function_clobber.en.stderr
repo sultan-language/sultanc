@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Outside functions the text takes `const` and `sym` operands alone, the options `raw` and `intel_syntax`, and no `clobber_abi`.
+  --> tests/ar/diagnostics/inline_assembly/outside_function_clobber.sn:7:27..7:30
+   |
+ 7 | تجميع!(«nop», يفسد_اصطلاح("C"));
+   |                           ^^^
+   |

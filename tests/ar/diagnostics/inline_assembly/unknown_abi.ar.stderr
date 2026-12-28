@@ -1,4 +1,4 @@
-خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا اصطلاح نداء بهذا الاسم على الهدف: ⁨`C`⁩ و⁨`system`⁩ و⁨`efiapi`⁩، وعلى x86-64 معها ⁨`win64`⁩ و⁨`sysv64`⁩.
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا اصطلاح نداء بهذا الاسم على الهدف: فيه ⁨`C`⁩ و⁨`system`⁩، وغيرهما حسب المعالج في docs/ar/reference/inline-assembly.md.
   --> tests/ar/diagnostics/inline_assembly/unknown_abi.sn:9:35..9:45
    |
  9 |         تجميع!(«nop», يفسد_اصطلاح(«fastcall»));

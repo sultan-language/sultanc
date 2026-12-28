@@ -1,4 +1,4 @@
-error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — `const` and `sym` take no modifier.
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — `const`, `sym` and `label` take no modifier.
   --> tests/en/diagnostics/inline_assembly/modifier_of_constant.sn:9:18..9:23
    |
  9 |         asm!("/* {0:e} */", const 1);

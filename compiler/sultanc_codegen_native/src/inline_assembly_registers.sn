@@ -29,6 +29,8 @@
     التعليمة: طبيعي,
     الدوال: متجه مرجع_رمز_كائن,
     عارية: منطقي,
+    // The registers it changes (متغيرة_تجميع).
+    المتغيرة: متجه طبيعي,
     // The text the bytes were assembled from, for the assembly printer: an
     // `s` operand is the word اسم_معامل_رمز gives it.
     النص: متجه ط8,
@@ -121,15 +123,18 @@
 عام عرف بلا_سجل_تجميع(): طبيعي { أرجع 255; }
 
 // A statement ready for selection. السجلات: each operand's register
-// number; العناوين: for a vector or mask operand, and one fixed in a register
-// the allocator does not give out, the general register its argument comes in
-// (the bytes move the value between the two themselves);
-// المحفوظة: callee-saved general registers the text changes.
+// number; العناوين: for a mask operand or a vector one of a size the code
+// around has no value of, and one fixed in a register the allocator does not
+// give out, the general register its argument comes in (the bytes move the
+// value between the two themselves);
+// المحفوظة: callee-saved general registers the text changes; المتغيرة: every
+// register the bytes change.
 عام بنية تجميع_منتقى {
     النص: نص_مجمع,
     السجلات: متجه طبيعي,
     العناوين: متجه طبيعي,
-    المحفوظة: متجه طبيعي
+    المحفوظة: متجه طبيعي,
+    المتغيرة: متجه طبيعي
 }
 
 // Why a statement is not compiled: العبارة is the instruction that is not
@@ -146,11 +151,37 @@
     أرجع الناتج;
 }
 
+// The error of statement العبارة at line السطر of the text, past the قبله
+// lines that load the operands.
+عام عرف خطأ_سطر_تجميع(النداء: &نداء_تجميع, السطر: طبيعي, قبله: طبيعي, العبارة: نص): خطأ_تجميع_منتقى {
+    ليكن رقمه: متغير طبيعي = 0;
+    إذا (السطر > قبله) { رقمه := السطر - قبله; };
+    ليكن الناتج: خطأ_تجميع_منتقى = {
+        الموقع: من_بايتات(&موقع_سطر_تجميع(النداء, رقمه)), العبارة: العبارة
+    };
+    أرجع الناتج;
+}
+
+// The first العدد lines of القالب.
+عام عرف أسطر_أولى_تجميع(القالب: &متجه ط8, العدد: طبيعي): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن الباقي: متغير طبيعي = العدد;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(*القالب) مثل طبيعي)) {
+        إذا ((*القالب)[ف] == 0x0A) { الباقي := الباقي - 1; };
+        إذا (الباقي == 0) { اخرج; };
+        ألحق(الناتج, (*القالب)[ف]);
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
+
 // The error of statement العبارة of the text القالب, at its line: the first
-// one that holds it, past the قبله lines that load the operands.
+// one that holds it. None when a macro made the statement; its line is then
+// the first one with which the lines up to it have the same error.
 عام عرف خطأ_نص_تجميع(
-    النداء: &نداء_تجميع, القالب: &متجه ط8, قبله: طبيعي, العبارة: نص, تعليق: نص, أول_السطر: ط8
-): خطأ_تجميع_منتقى {
+    النداء: &نداء_تجميع, القالب: &متجه ط8, قبله: طبيعي, العبارة: &نص, تعليق: نص, أول_السطر: ط8
+): اختياري خطأ_تجميع_منتقى {
     ليكن السطر: متغير طبيعي = 0;
     ليكن المقروء: متغير متجه ط8 = [];
     ليكن ف: متغير طبيعي = 0;
@@ -161,13 +192,8 @@
         إذا (ب == 0x0A || آخر) {
             ليكن المقروءة: متجه نص = عبارات_تجميع(&المقروء, انسخ_نص(&تعليق), أول_السطر);
             لكل المعروفة في &المقروءة {
-                إذا (نصان_متساويان(المعروفة, &العبارة)) {
-                    ليكن رقمه: متغير طبيعي = 0;
-                    إذا (السطر > قبله) { رقمه := السطر - قبله; };
-                    ليكن الناتج: خطأ_تجميع_منتقى = {
-                        الموقع: من_بايتات(&موقع_سطر_تجميع(النداء, رقمه)), العبارة: العبارة
-                    };
-                    أرجع الناتج;
+                إذا (نصان_متساويان(المعروفة, العبارة)) {
+                    أرجع اختياري.موجود(خطأ_سطر_تجميع(النداء, السطر, قبله, انسخ_نص(العبارة)));
                 };
             }
             السطر := السطر + 1;
@@ -175,7 +201,7 @@
         إذا (ب == 0x0A && !آخر) { ألحق(المقروء, ب); };
         ف := ف + 1;
     }
-    أرجع خطأ_تجميع(النداء, العبارة);
+    أرجع اختياري.لا_شيء();
 }
 
 عام عرف أسطر_سابقة_تجميع(القالب: &متجه ط8): طبيعي {
@@ -185,6 +211,28 @@
 }
 
 عام بنية سجلات_نداء_تجميع { السجلات: متجه طبيعي, العناوين: متجه طبيعي }
+
+// The registers the bytes of النداء change: those its text says it changes,
+// and those they put a value in, the text or the moves around it. Any other
+// one keeps its value, an operand that is only read included: a clobber is
+// the definition of one register, not of all a call may change (LLVM 22.1.8
+// InstrEmitter.cpp:1386; GCC 15.1 df-scan.cc:2725, doc/extend.texi:11821).
+عام عرف متغيرة_تجميع(
+    النداء: &نداء_تجميع, السجلات: &سجلات_نداء_تجميع, المفسدة: &متجه طبيعي
+): متجه طبيعي {
+    ليكن الناتج: متغير متجه طبيعي = [];
+    لكل الرقم في المفسدة { ألحق(الناتج, *الرقم); }
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول((*النداء).المعاملات) مثل طبيعي)) {
+        ليكن المعامل: &معامل_تجميع = &(*النداء).المعاملات[ف];
+        ليكن مكتوب: منطقي = (*المعامل).يكتب && (*المعامل).الصنف != صنف_معامل_تجميع.ذاكرة();
+        إذا ((*السجلات).السجلات[ف] != بلا_سجل_تجميع() && (مكتوب || (*السجلات).العناوين[ف] != بلا_سجل_تجميع())) {
+            ألحق(الناتج, (*السجلات).السجلات[ف]);
+        };
+        ف := ف + 1;
+    }
+    أرجع الناتج;
+}
 
 عام عرف فيه_رقم_تجميع(الأرقام: &متجه طبيعي, الرقم: طبيعي): منطقي {
     ليكن ف: متغير طبيعي = 0;

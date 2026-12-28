@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The text of a `@@naked` function is all its code: it takes no option but `raw` and `intel_syntax`, and no `clobber_abi`.
+  --> tests/en/diagnostics/inline_assembly/naked_option.sn:9:27..9:71
+   |
+ 9 | def same(value: u64): u64 { unsafe { asm!("ret", options(nomem)); }; }
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |

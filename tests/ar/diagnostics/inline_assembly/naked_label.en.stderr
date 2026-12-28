@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The text of a `@@naked` function reads its arguments from their registers itself: only `const` and `sym` are operands here.
+  --> tests/ar/diagnostics/inline_assembly/naked_label.sn:9:55..9:70
+   |
+ 9 | عرف نفسه(القيمة: ط64): ط64 { خطر { تجميع!(«/* {} */», وسم { أرجع 1; }); }; }
+   |                                                       ^^^^^^^^^^^^^^^
+   |

@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// تكوين: -O2
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_copies/main.sn
+// In an optimized program: `noinline`, `always_inline` and `cold` of an imported C file, functions whose
+// assembly defines a name, and a section that only its bounds name.
+import "copies.c";
+
+def main(): int {
+    if (copies(1) != 23) { return 1; };
+    if (seen_outside(1) + seen_outside(2) != 7) { return 2; };
+    if (marks() != 66) { return 3; };
+    return 42;
+}

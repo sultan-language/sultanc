@@ -1,0 +1,51 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/language/inline_assembly/naked_symbols.sn
+// دالة `@@عارية` لها اسم عند C تبقى في البرنامج وإن لم ينادها أحد، فلنصها أن يعرف
+// ما يربط به باقي البرنامج: دوال عدة، أو بيانات في قسم لها.
+خارجي عرف tripled(القيمة: ط64): ط64;
+خارجي ليكن answer: ط64 = «answer»;
+
+@@تكوين(معمارية_الهدف = «x86_64»)
+@@اصطلاح_سي
+@@عارية
+@@اسم_التصدير(«table_of_code»)
+عرف جدول_شفرة(): فراغ {
+    خطر {
+        تجميع!(
+            «.globl tripled»,
+            «.type tripled, @function»,
+            «tripled:»,
+            «leaq (%rdi, %rdi, 2), %rax»,
+            «ret»,
+            «.section .rodata»,
+            «.balign 8»,
+            «.globl answer»,
+            «answer: .quad 14»,
+            «.text»
+        );
+    };
+}
+@@تكوين(معمارية_الهدف = «aarch64»)
+@@اصطلاح_سي
+@@عارية
+@@اسم_التصدير(«table_of_code»)
+عرف جدول_شفرة(): فراغ {
+    خطر {
+        تجميع!(
+            «.globl tripled»,
+            «.type tripled, %function»,
+            «tripled:»,
+            «add x0, x0, x0, lsl #1»,
+            «ret»,
+            «.section .rodata»,
+            «.balign 8»,
+            «.globl answer»,
+            «answer: .quad 14»,
+            «.text»
+        );
+    };
+}
+
+عرف الرئيسية(): عدد { خطر { أرجع tripled(answer) مثل عدد; }; }

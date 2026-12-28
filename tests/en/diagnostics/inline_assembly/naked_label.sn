@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/naked_label.sn
+// خرج-تشخيص-عربي: naked_label.ar.stderr
+// خرج-تشخيص-إنجليزي: naked_label.en.stderr
+// The function is its text alone: there is no block to jump to.
+@@c_abi
+@@naked
+def same(value: u64): u64 { unsafe { asm!("/* {} */", label { return 1; }); }; }
+
+def main(): int { return 0; }

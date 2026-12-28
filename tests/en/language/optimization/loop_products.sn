@@ -1,0 +1,81 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/optimization/loop_products.sn
+// A product of a loop's counter grows by an addition
+// (docs/en/internals/msir-and-codegen.md): by a constant and by a value the
+// loop does not change, from any start, upwards and downwards, with an
+// addition or a subtraction on either side, read once or many times, in a
+// loop that never runs and in one that leaves early. Each result is that of
+// a loop with a call, which keeps its products.
+@@inline(never)
+def times(a: int, b: int): int { return a * b; }
+
+@@inline(never)
+def up(lo: int, hi: int, k: int, j: int, t: [] int): int {
+    let s: mutable int = 0;
+    let i: mutable int = lo;
+    while (i < hi) {
+        s := s + t[(i * 7 + j) % 16] + (j - i * 24) + i * k;
+        if (s % 1009 == 1008) { return s + i * 7; };
+        i := i + 1;
+    }
+    return s + i;
+}
+@@inline(never)
+def up_called(lo: int, hi: int, k: int, j: int, t: [] int): int {
+    let s: mutable int = 0;
+    let i: mutable int = lo;
+    while (i < hi) {
+        s := s + t[(times(i, 7) + j) % 16] + (j - times(i, 24)) + times(i, k);
+        if (s % 1009 == 1008) { return s + times(i, 7); };
+        i := i + 1;
+    }
+    return s + i;
+}
+@@inline(never)
+def down(lo: int, hi: int, k: int): int {
+    let s: mutable int = 0;
+    let i: mutable int = hi;
+    while (i > lo) { s := (s ^ (i * 100)) + (k * i - lo); i := i - 3; }
+    return s;
+}
+@@inline(never)
+def down_called(lo: int, hi: int, k: int): int {
+    let s: mutable int = 0;
+    let i: mutable int = hi;
+    while (i > lo) { s := (s ^ times(i, 100)) + (times(k, i) - lo); i := i - 3; }
+    return s;
+}
+@@inline(never)
+def matrix(n: int): int {
+    let a: mutable vector int = [];
+    let i: mutable int = 0;
+    while (i < n * n) { append(a, i * 5 % 17); i := i + 1; }
+    let s: mutable int = 0;
+    i := 0;
+    while (i < n) {
+        let k: mutable int = 0;
+        while (k < n) { s := s + a[k * n + i] * a[k * 12 + i] - a[i * n + k]; k := k + 1; }
+        i := i + 1;
+    }
+    return s;
+}
+
+def main(): int {
+    let t: vector int = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3];
+    let lo: mutable int = 0;
+    while (lo < 6) {
+        let hi: mutable int = 0;
+        while (hi < 40) {
+            let k: int = hi - 20;
+            if (up(lo, hi, k, 3, t[..]) != up_called(lo, hi, k, 3, t[..])) { return 1; };
+            if (down(lo - 9, hi, k) != down_called(lo - 9, hi, k)) { return 2; };
+            hi := hi + 1;
+        }
+        lo := lo + 1;
+    }
+    if (matrix(12) != 11418) { return 3; };
+    return 42;
+}

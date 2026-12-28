@@ -3,6 +3,7 @@
 استورد sultanc_ast.unit;
 استورد sultanc_ast.declarations;
 استورد sultanc_span.names.identifiers;
+استورد sultanc_span.names.identifier_identity;
 استورد sultanc_middle.names.name_context;
 استورد sultanc_middle.names.symbols;
 استورد sultanc_middle.names.resolved_bindings;
@@ -131,7 +132,9 @@
 }
 
 // Whether the text at النطاق spells the Symbol's name as first written
-// (a name a desugaring makes has a span that does not).
+// (a name a desugaring makes has a span that does not). `asm` names what
+// says where assembly with labels jumped
+// (sultanc_parse/src/parser/inline_assembly.sn, عبارة_بوسوم).
 عرف نطاق_يكتب_الاسم(المحمل: &خريطة_مصادر, سياق_الأسماء: &سياق_أسماء, الرمز: &رمز_دلالي): منطقي {
     ليكن النطاق: نطاق = (*الرمز).نطاق_الاسم;
     ليكن المصدر: طبيعي = النطاق.البداية.المصدر مثل طبيعي;
@@ -150,7 +153,7 @@
         إذا ((*النص)[البداية + ف] != (*المكتوبة)[ف]) { أرجع خطأ; };
         ف := ف + 1;
     }
-    أرجع صواب;
+    أرجع !تطابق_هوية_بايتات_ونص(المكتوبة, &«asm») && !تطابق_هوية_بايتات_ونص(المكتوبة, &«تجميع»);
 }
 
 // Whether the program wrote the name at النطاق: in one of its own sources,
@@ -272,11 +275,12 @@
                 طابق (*الوحدات)[و].العناصر[ع] مع
                 | عنصر_وحدة.دالة(الدالة) -> {
                     طابق الدالة.الجسم مع
+                    // A naked one's text reads its parameters.
                     | اختياري.موجود(الجسم) -> {
                         ليكن الدالة_بجسم: دالة_بجسم = {
                             النطاق: الدالة.النطاق,
                             الجسم: الجسم.النطاق,
-                            واجهة: الدالة.علني || مالكه_واجهة(&الدالة, &المالكون)
+                            واجهة: الدالة.علني || الدالة.عارية || مالكه_واجهة(&الدالة, &المالكون)
                         };
                         ألحق(الأجسام, الدالة_بجسم);
                     }

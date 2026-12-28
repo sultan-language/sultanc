@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/intel_syntax_target.sn
+// خرج-تشخيص-عربي: intel_syntax_target.ar.stderr
+// خرج-تشخيص-إنجليزي: intel_syntax_target.en.stderr
+// Intel's syntax is one of x86 processors alone.
+def main(): int {
+    unsafe {
+        asm!("nop", options(intel_syntax));
+    };
+    return 0;
+}

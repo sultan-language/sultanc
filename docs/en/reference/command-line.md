@@ -117,6 +117,7 @@ for the host. Other products are selected with `--emit`:
 | `obj` | relocatable object; `-c` is the short form |
 | `shared` | shared library: `.so`, `.dylib` or `.dll` |
 | `asm` | assembly text, in `NAME.s` |
+| `header` | C header of the functions C can call, in `NAME.h` |
 | `llvm-ir` | optimized LLVM IR text (LLVM backend) |
 
 `reloc` and `module` are also accepted. Whether a target and backend can produce a value varies; the

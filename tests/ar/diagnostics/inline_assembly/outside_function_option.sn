@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/outside_function_option.sn
+// خرج-تشخيص-عربي: outside_function_option.ar.stderr
+// خرج-تشخيص-إنجليزي: outside_function_option.en.stderr
+// خيار يعد بشيء عن الشفرة حول `تجميع!` خارج الدوال.
+تجميع!(«nop», خيارات(بلا_ذاكرة));
+
+عرف الرئيسية(): عدد { أرجع 0; }

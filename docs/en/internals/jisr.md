@@ -279,14 +279,17 @@ definition nothing names, and `retain` keeps its section from the linker (`parse
 `preprocessor/section_pragmas.sn`, `translate/section_objects.sn`). The bounds of a section are `__start_NAME` and
 `__stop_NAME` on ELF and WebAssembly, for a NAME that is a C identifier, and `section$start$SEGMENT$NAME` and
 `section$end$SEGMENT$NAME` as `asm` labels on Apple systems; on Windows sections `NAME$a` and `NAME$z` stand before and
-after `NAME$m`. A reference to a bound does not keep the section in an optimized program: `used` and `retain` do. An
+after `NAME$m`. A use of a bound keeps the section in the program. An
 object in a section the loader reads (`.init_array`, `.CRT$XCU`, `__DATA,__mod_init_func`) may hold the addresses of
 functions; in the other sections an object whose value has addresses gets them when the program starts. WebAssembly has
 sections of data only, so a function's is ignored there.
 
 **`_Atomic` and `volatile`.** Every access of an `_Atomic` object is an atomic operation of its width, up to 8 bytes, in
 sequential order unless the call names another; `<stdatomic.h>` is Clang's. A `volatile` access is made where it is
-written, once, in program order.
+written, once, in program order, whether or not its value is used: an object of up to 8 bytes with one load or store of
+its width. A `volatile` bit-field is read, and written after a read, in the word of its declared type when that word
+lies in the structure and holds no member that is not a bit-field, else in a narrower one. An access of a larger
+`volatile` object, or of a whole structure, is not one instruction, and a read of it that nothing uses is dropped.
 
 **`asm` statements.** The compiler assembles them itself, on x86-64 and AArch64. `body.sn` parses the GNU form: outputs,
 inputs, clobbers, named and tied operands, constants, condition outputs (`=@ccz`), operand modifiers, and variables
@@ -301,7 +304,8 @@ compiler's: on x86-64, and on AArch64 for Apple systems and Windows; elsewhere t
 
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). No such symbol is linked: each backend puts the statement where
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
-(`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64), byte for byte as the GNU assembler does. The
+(`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64, and Intel's after `.intel_syntax`, which
+`intel_syntax.sn` reads), byte for byte as the GNU assembler does. The
 instructions are its own tables (`instruction_templates.sn`, `apx_templates.sn` for what APX adds, and `vector_templates.sn` for AVX,
 AVX-512 and the others with a VEX or EVEX prefix; on AArch64 `scalable_templates.sn` and `scalable_matcher.sn` for SVE and SME); its data and alignment directives and the numbers in them are in
 `inline_assembly_text.sn` and `inline_assembly_float.sn`, its macros, repetitions, conditions and symbols with a value
@@ -539,6 +543,35 @@ process loads the DLL, then calls the DLL's own `DllMain`, if it has one. The in
    for std's arguments and environment;
 3. turns on the lock of std's allocator, for C code can call the output from any thread;
 4. builds the module-level values that need code, and runs the constructors of the `.c` files.
+
+### Their C header
+
+`--emit=header` writes `NAME.h`, which C and C++ files include to call those functions (`compiler/sultanc_c_header`):
+
+```sh
+sultanc --emit=header shapes.sn
+sultanc -c shapes.sn -o shapes.o
+cc main.c shapes.o -o program
+```
+
+It declares every function with a body and `@@export_name`, the types those take and return, and the types these lead to. Their
+documentation comments come with them.
+
+| SultanC | C |
+|---|---|
+| `i8` … `i64`, `u8` … `u64` | `int8_t` … `int64_t`, `uint8_t` … `uint64_t` |
+| `int`, `uint` | `int64_t`, `uint64_t` |
+| `i128`, `u128` | `__int128`, `unsigned __int128` |
+| `f32`, `f64`, `bool`, `char` | `float`, `double`, `bool`, `uint32_t` |
+| `*T`, `*mutable T` | `const T *`, `T *` |
+| a record | a `struct` of its name; `Pair<i32>` is `Pair_int32_t` |
+| a tuple | a `struct` with the members `_0`, `_1`, …; as the field of a record, an array when its elements have one type |
+| an enum with `@@repr(C)` or `@@repr(u8)` … and no values in it | an `enum`, or that integer; its constants are `Color_red` |
+| a type of a C header | that type, and an `#include` of the header |
+
+`@@repr(packed)` and `@@repr(align(N))` are written, and a `@@repr(transparent)` record is its one field. A type C has no form
+for (text, a vector, an enum with values) can only be behind a pointer: a named one is declared without its members, and any other is `void`. A name C keeps
+for itself gets a `_` after it. A comment stands for a function that C has no form for.
 
 ### Records by value
 

@@ -1,0 +1,61 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/outside_functions.sn
+// An `asm!` outside functions defines what the program names with `extern`: functions, or data in a section. Several
+// stand in one module, each starts in the section of code, and its operands are `const` and `sym`.
+extern def tripled(value: u64): u64;
+extern def twice_the_next(value: u64): u64;
+extern let answer: u64 = "answer";
+
+@@c_abi
+def twice(value: u64): u64 { return value * 2; }
+
+@@cfg(target_arch = "x86_64")
+asm!(
+    ".globl tripled",
+    ".type tripled, @function",
+    "tripled:",
+    "leaq (%rdi, %rdi, {two}), %rax",
+    "ret",
+    ".section .rodata",
+    ".balign 8",
+    ".globl answer",
+    "answer: .quad 14",
+    two = const 2
+);
+@@cfg(target_arch = "x86_64")
+asm!(
+    ".globl twice_the_next",
+    "twice_the_next:",
+    "inc rdi",
+    "jmp {f}",
+    f = sym twice,
+    options(intel_syntax)
+);
+
+@@cfg(target_arch = "aarch64")
+asm!(
+    ".globl tripled",
+    ".type tripled, @function",
+    "tripled:",
+    "add x0, x0, x0, lsl #{one}",
+    "ret",
+    ".section .rodata",
+    ".balign 8",
+    ".globl answer",
+    "answer: .quad 14",
+    one = const 1
+);
+@@cfg(target_arch = "aarch64")
+asm!(
+    ".globl twice_the_next",
+    "twice_the_next:",
+    "add x0, x0, #1",
+    "b {f}",
+    f = sym twice
+);
+
+def main(): int {
+    unsafe { return (tripled(4) + twice_the_next(7) + answer) as int; };
+}

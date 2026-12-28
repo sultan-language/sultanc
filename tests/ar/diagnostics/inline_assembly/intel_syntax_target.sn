@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تكوين: --target=aarch64-linux-gnu
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/en/diagnostics/inline_assembly/intel_syntax_target.sn
+// خرج-تشخيص-عربي: intel_syntax_target.ar.stderr
+// خرج-تشخيص-إنجليزي: intel_syntax_target.en.stderr
+// صياغة إنتل صياغة معالجات x86 وحدها.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«nop», خيارات(صياغة_إنتل));
+    };
+    أرجع 0;
+}

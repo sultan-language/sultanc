@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — Another operand has this register at the same time.
+  --> tests/en/diagnostics/inline_assembly/register_parts_conflict.sn:11:48..11:60
+    |
+ 11 |     unsafe { asm!("xxlor 1, 1, 1", in("f1") x, out("vs1") y); };
+    |                                                ^^^^^^^^^^^^
+    |

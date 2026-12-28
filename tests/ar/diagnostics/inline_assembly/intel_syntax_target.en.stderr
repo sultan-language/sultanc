@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — `intel_syntax` is for x86 processors only.
+  --> tests/ar/diagnostics/inline_assembly/intel_syntax_target.sn:10:9..10:42
+    |
+ 10 |         تجميع!(«nop», خيارات(صياغة_إنتل));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |

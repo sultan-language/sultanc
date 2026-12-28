@@ -166,3 +166,18 @@ int forms_registers(void) {
 #endif
     return 0;
 }
+
+/* A shift loses the high bits of a number; a product stands beside a symbol. */
+int forms_numbers_of_text[4] = {5, 6, 7, 8};
+int forms_numbers(void) {
+#if defined(__x86_64__)
+    long number;
+    __asm__("movabsq $-9 << 4, %0" : "=r"(number));
+    CHECK(number == -144);
+#if defined(__linux__)
+    __asm__("movslq forms_numbers_of_text + 2*4(%%rip), %0" : "=r"(number) : "m"(forms_numbers_of_text));
+    CHECK(number == 7);
+#endif
+#endif
+    return 0;
+}

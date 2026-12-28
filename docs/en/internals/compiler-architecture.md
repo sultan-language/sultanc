@@ -103,6 +103,7 @@ packages is refused when they are resolved.
 | `sultanc_interface` | Runs the phases in order: the analysis, the compile of a request, packages, inputs, the compilation cache |
 | `sultanc_format` | The source formatter (`sultanc fmt`, and the library the language server calls) |
 | `sultanc_doc` | The documentation pages of a package (`sultanc doc`) |
+| `sultanc_c_header` | The C header of a program's exported functions (`--emit=header`) |
 | `sultanc_ide` | What an editor asks: completion, navigation, renaming, incremental analysis |
 | `sultanc_driver` | The command line, the process, the REPL |
 

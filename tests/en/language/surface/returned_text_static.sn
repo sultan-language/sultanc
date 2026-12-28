@@ -1,0 +1,31 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/returned_text_static.sn
+// A reference to a literal text outlives the function that returns it: two
+// are kept while another call uses the stack they were made on.
+def label(n: int): &'static string {
+    if (n == 1) { return &"alpha"; };
+    return &"beta-two";
+}
+
+def fill(n: int): int {
+    let numbers: vector int = [n, n + 1, n + 2, n + 3, n + 4, n + 5];
+    let i: mutable int = 0;
+    let sum: mutable int = 0;
+    while (i < 6) { sum := sum + numbers[i as uint]; i := i + 1; }
+    if (n > 0) { return sum + fill(n - 1); };
+    return sum;
+}
+
+def main(): int {
+    let one: &'static string = label(1);
+    let two: &'static string = label(2);
+    let sum: int = fill(9);
+    let named: &'static str = match sum with
+    | 0 -> &"none"
+    | _ -> &"some of it";
+    if (length(*one) == 5 && length(*two) == 8 && length(*named) == 10 && sum == 420) { return 42; };
+    return 1;
+}

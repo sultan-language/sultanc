@@ -1,0 +1,61 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/language/inline_assembly/outside_functions.sn
+// يعرف `تجميع!` خارج الدوال ما يسميه البرنامج بـ`خارجي`: دوال، أو بيانات في قسم. ويجتمع منه في الوحدة أكثر من واحد،
+// ويبدأ كل منها في قسم الشفرة، ومعاملاته `ثابت` و`رمز`.
+خارجي عرف tripled(القيمة: ط64): ط64;
+خارجي عرف twice_the_next(القيمة: ط64): ط64;
+خارجي ليكن الجواب: ط64 = «answer»;
+
+@@اصطلاح_سي
+عرف مضاعف(القيمة: ط64): ط64 { أرجع القيمة * 2; }
+
+@@تكوين(معمارية_الهدف = «x86_64»)
+تجميع!(
+    «.globl tripled»,
+    «.type tripled, @function»,
+    «tripled:»,
+    «leaq (%rdi, %rdi, {اثنان}), %rax»,
+    «ret»,
+    «.section .rodata»,
+    «.balign 8»,
+    «.globl answer»,
+    «answer: .quad 14»,
+    اثنان = ثابت 2
+);
+@@تكوين(معمارية_الهدف = «x86_64»)
+تجميع!(
+    «.globl twice_the_next»,
+    «twice_the_next:»,
+    «inc rdi»,
+    «jmp {د}»,
+    د = رمز مضاعف,
+    خيارات(صياغة_إنتل)
+);
+
+@@تكوين(معمارية_الهدف = «aarch64»)
+تجميع!(
+    «.globl tripled»,
+    «.type tripled, @function»,
+    «tripled:»,
+    «add x0, x0, x0, lsl #{واحد}»,
+    «ret»,
+    «.section .rodata»,
+    «.balign 8»,
+    «.globl answer»,
+    «answer: .quad 14»,
+    واحد = ثابت 1
+);
+@@تكوين(معمارية_الهدف = «aarch64»)
+تجميع!(
+    «.globl twice_the_next»,
+    «twice_the_next:»,
+    «add x0, x0, #1»,
+    «b {د}»,
+    د = رمز مضاعف
+);
+
+عرف الرئيسية(): عدد {
+    خطر { أرجع (tripled(4) + twice_the_next(7) + الجواب) مثل عدد; };
+}

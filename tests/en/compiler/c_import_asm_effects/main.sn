@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/compiler/c_import_asm_effects/main.sn
+// An `asm` of a C file changes memory only where it says so: through an `m`
+// operand, or anywhere with the clobber "memory". The C function returns the
+// number of the part that failed.
+import "effects.c";
+
+def main(): int {
+    let failed: int = effects_all() as int;
+    if (failed != 0) { return failed; };
+    return 42;
+}

@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/label_modifier.sn
+// خرج-تشخيص-عربي: label_modifier.ar.stderr
+// خرج-تشخيص-إنجليزي: label_modifier.en.stderr
+// A label is no register: it has no parts.
+def main(): int {
+    unsafe {
+        asm!("/* {0:e} */", label { return 1; });
+    };
+    return 0;
+}

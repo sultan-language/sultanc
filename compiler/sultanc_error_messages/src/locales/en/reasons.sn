@@ -439,7 +439,7 @@
     | سبب_تشخيص.سبب_محلل_نحوي_داخلي -> { أرجع «An internal parser consistency failure occurred»; }
     | سبب_تشخيص.سبب_محلل_نحوي_داخلي_بلا_نتيجة -> { أرجع «The parser produced no syntax tree result»; }
     | سبب_تشخيص.سبب_تجميع_بلا_قالب -> { أرجع «It starts with a text: `asm!("...")`»; }
-    | سبب_تشخيص.سبب_تجميع_معامل_غير_مفهوم -> { أرجع «Expected a text or an operand: `in`, `out`, `inout`, `lateout`, `inlateout`, `const`, `sym`, `clobber_abi` or `options`, each as `in(reg) value`»; }
+    | سبب_تشخيص.سبب_تجميع_معامل_غير_مفهوم -> { أرجع «Expected a text or an operand: `in`, `out`, `inout`, `lateout`, `inlateout`, `const`, `sym`, `label`, `clobber_abi` or `options`, each as `in(reg) value`»; }
     | سبب_تشخيص.سبب_تجميع_مدخل_متجاهل -> { أرجع «`_` discards an output; an input needs a value»; }
     | سبب_تشخيص.سبب_تجميع_رمز_بلا_مسار -> { أرجع «`sym` takes the name of a function or of a value of a module»; }
     | سبب_تشخيص.سبب_تجميع_قالب_بعد_معامل -> { أرجع «The texts come before the operands»; }
@@ -447,13 +447,13 @@
     | سبب_تشخيص.سبب_تجميع_سجل_صريح_باسم -> { أرجع «An operand given its register by name takes no name: the text writes the register»; }
     | سبب_تشخيص.سبب_تجميع_اسم_مكرر -> { أرجع «Another operand has this name»; }
     | سبب_تشخيص.سبب_تجميع_موضعي_بعد_مسمى -> { أرجع «An operand without a name comes before those with names and those given their registers»; }
-    | سبب_تشخيص.سبب_تجميع_خيار_مجهول -> { أرجع «The options are `pure`, `nomem`, `readonly`, `preserves_flags`, `noreturn`, `nostack` and `raw`»; }
+    | سبب_تشخيص.سبب_تجميع_خيار_مجهول -> { أرجع «The options are `pure`, `nomem`, `readonly`, `preserves_flags`, `noreturn`, `nostack`, `raw` and `intel_syntax`»; }
     | سبب_تشخيص.سبب_تجميع_خيار_مكرر -> { أرجع «The option is given twice»; }
     | سبب_تشخيص.سبب_تجميع_ذاكرة_متعارضة -> { أرجع «`nomem` and `readonly` exclude each other»; }
     | سبب_تشخيص.سبب_تجميع_نقي_لا_يعود -> { أرجع «`pure` and `noreturn` exclude each other»; }
     | سبب_تشخيص.سبب_تجميع_نقي_بلا_ذاكرة -> { أرجع «`pure` needs `nomem` or `readonly` with it»; }
     | سبب_تشخيص.سبب_تجميع_نقي_بلا_مخرج -> { أرجع «`pure` needs an output that is not `_`»; }
-    | سبب_تشخيص.سبب_تجميع_لا_يعود_بمخرج -> { أرجع «An `asm!` that does not return has no outputs»; }
+    | سبب_تشخيص.سبب_تجميع_لا_يعود_بمخرج -> { أرجع «An `asm!` that does not return has no outputs, unless it has a `label`»; }
     | سبب_تشخيص.سبب_تجميع_اصطلاح_بمخرج_صنف -> { أرجع «With `clobber_abi`, each output names its register»; }
     | سبب_تشخيص.سبب_تجميع_موضع_غير_مغلق -> { أرجع «A brace of the text opens a placeholder `{name}`; a brace itself is written `{{` or `}}`»; }
     | سبب_تشخيص.سبب_تجميع_معامل_مجهول -> { أرجع «No operand has this name»; }
@@ -462,7 +462,11 @@
     | سبب_تشخيص.سبب_تجميع_معدل_طويل -> { أرجع «A modifier is one letter»; }
     | سبب_تشخيص.سبب_تجميع_معامل_غير_مستعمل -> { أرجع «The text does not use this operand; if that is meant, name it in a comment of the text: `/* {x} */`»; }
     | سبب_تشخيص.سبب_تجميع_في_تعبير -> { أرجع «It is a statement, not a value: its results leave through outputs»; }
-    | سبب_تشخيص.سبب_تجميع_خارج_دالة -> { أرجع «It is written in a function, in an `unsafe` block»; }
+    | سبب_تشخيص.سبب_تجميع_خارج_دالة -> { أرجع «Outside functions the text takes `const` and `sym` operands alone, the options `raw` and `intel_syntax`, and no `clobber_abi`»; }
+    | سبب_تشخيص.سبب_تجميع_عارية_بلا_اصطلاح -> { أرجع «A `@@naked` function is one C can call: it needs `@@c_abi` as well»; }
+    | سبب_تشخيص.سبب_تجميع_عارية_بجسم -> { أرجع «The body of a `@@naked` function is one `asm!`, in an `unsafe` block, and nothing else»; }
+    | سبب_تشخيص.سبب_تجميع_عارية_بمعامل -> { أرجع «The text of a `@@naked` function reads its arguments from their registers itself: only `const` and `sym` are operands here»; }
+    | سبب_تشخيص.سبب_تجميع_عارية_بخيار -> { أرجع «The text of a `@@naked` function is all its code: it takes no option but `raw` and `intel_syntax`, and no `clobber_abi`»; }
     | سبب_تشخيص.سبب_تجميع_نوع_غير_صالح -> { أرجع «An operand is an integer, a float, a raw pointer or a vector of `std.simd`»; }
     | سبب_تشخيص.سبب_تجميع_ثابت_غير_صحيح -> { أرجع «`const` takes an integer of at most 64 bits»; }
     | سبب_تشخيص.سبب_تجميع_رمز_غير_صالح -> { أرجع «`sym` takes a function with `@@c_abi`, an external function, or a value of a module that is stored in memory»; }
@@ -476,14 +480,16 @@
     | سبب_تشخيص.سبب_تجميع_سجل_محجوز -> { أرجع «The code generator or the platform keeps this register for itself: save it and restore it in the text»; }
     | سبب_تشخيص.سبب_تجميع_بايت_عال -> { أرجع «AH, BH, CH and DH cannot be operands: use the class `reg_abcd` and the modifier `h`»; }
     | سبب_تشخيص.سبب_تجميع_معدل_غير_صالح -> { أرجع «The register class has no such modifier»; }
-    | سبب_تشخيص.سبب_تجميع_معدل_لثابت -> { أرجع «`const` and `sym` take no modifier»; }
+    | سبب_تشخيص.سبب_تجميع_معدل_لثابت -> { أرجع «`const`, `sym` and `label` take no modifier»; }
+    | سبب_تشخيص.سبب_تجميع_صياغة_بلا_إكس -> { أرجع «`intel_syntax` is for x86 processors only»; }
+    | سبب_تشخيص.سبب_تجميع_وسم_باسم -> { أرجع «The text may be in the program more than once, so its labels are numbers: `1:`, with `1b` for the one before and `1f` for the one after»; }
     | سبب_تشخيص.سبب_تجميع_صنف_إفساد_فقط -> { أرجع «Registers of this class only name what the text changes: `out("...") _`»; }
     | سبب_تشخيص.سبب_تجميع_تعارض_سجلين -> { أرجع «Another operand has this register at the same time»; }
-    | سبب_تشخيص.سبب_تجميع_اصطلاح_مجهول -> { أرجع «The target has no calling convention of this name: `C`, `system`, `efiapi`, and on x86-64 `win64` and `sysv64`»; }
+    | سبب_تشخيص.سبب_تجميع_اصطلاح_مجهول -> { أرجع «The target has no calling convention of this name: `C` and `system`, and others by processor in docs/en/reference/inline-assembly.md»; }
     | سبب_تشخيص.سبب_تجميع_اصطلاح_مكرر -> { أرجع «The calling convention is given twice»; }
     | سبب_تشخيص.سبب_تجميع_نوع_لا_يناسب_الصنف -> { أرجع «Registers of this class do not carry a value of this type»; }
     | سبب_تشخيص.سبب_تجميع_نوع_يناسب_البايت -> { أرجع «A value of one byte goes in the class `reg_byte`»; }
-    | سبب_تشخيص.سبب_تجميع_صنف_بلا_ميزة -> { أرجع «The registers of this class, or values of this size in them, need a feature of the processor the program is not compiled for: `-mavx`, `-mavx512f`, `-mavx512bw` or a `-march=` that has it»; }
+    | سبب_تشخيص.سبب_تجميع_صنف_بلا_ميزة -> { أرجع «The registers of this class, or values of this size in them, need a feature of the processor the program is not compiled for; on x86-64 `-mavx`, `-mavx512f`, `-mavx512bw` or a `-march=` that has it gives it»; }
     | سبب_تشخيص.سبب_تجميع_تعليمة -> { أرجع «The assembler does not know it for this target, or not with these operands»; }
     | سبب_تشخيص.سبب_تجميع_سجلات_لا_تكفي -> { أرجع «The operands need more registers than there are»; }
     | سبب_تشخيص.سبب_محلل_نحوي_عنصر -> { أرجع «The parser could not recognize a declaration or item»; }

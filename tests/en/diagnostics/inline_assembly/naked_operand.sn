@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/naked_operand.sn
+// خرج-تشخيص-عربي: naked_operand.ar.stderr
+// خرج-تشخيص-إنجليزي: naked_operand.en.stderr
+// No register is chosen for an operand: nothing would fill it before the text.
+@@c_abi
+@@naked
+def same(value: u64): u64 { unsafe { asm!("mov {0}, {0}", in(reg) value); }; }
+
+def main(): int { return 0; }

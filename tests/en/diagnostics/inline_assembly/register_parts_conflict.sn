@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تكوين: --target=powerpc64le-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/register_parts_conflict.sn
+// خرج-تشخيص-عربي: register_parts_conflict.ar.stderr
+// خرج-تشخيص-إنجليزي: register_parts_conflict.en.stderr
+// F1 is a part of VS1: two operands cannot have them at the same time.
+def main(): int {
+    let x: f64 = 1.0;
+    let y: mutable f64 = 0.0;
+    unsafe { asm!("xxlor 1, 1, 1", in("f1") x, out("vs1") y); };
+    return y as int;
+}

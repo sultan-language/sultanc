@@ -1,0 +1,27 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/language/inline_assembly/thread_local_text.sn
+// كلمة محلية للخيط يعرفها النص وحده، في برنامج ليس فيه غيرها ولا مكتبة سي: تبدأ
+// العملية بمؤشر خيطها مع ذلك.
+@@تكوين(معمارية_الهدف = «x86_64»)
+تجميع!(«.pushsection .tdata,"awT",@progbits», «.p2align 3», «sultan_word: .quad 41», «.popsection»);
+@@تكوين(معمارية_الهدف = «aarch64»)
+تجميع!(«.pushsection .tdata,"awT",@progbits», «.p2align 3», «sultan_word: .quad 41», «.popsection»);
+@@تكوين(معمارية_الهدف = «x86_64»)
+عرف التالي(): ط64 {
+    ليكن ن: ط64;
+    خطر { تجميع!(«incq %fs:sultan_word@TPOFF», «movq %fs:sultan_word@TPOFF, {ن}», ن = مخرج_متأخر(سجل) ن); };
+    أرجع ن;
+}
+@@تكوين(معمارية_الهدف = «aarch64»)
+عرف التالي(): ط64 {
+    ليكن ن: ط64;
+    خطر { تجميع!(«mrs {م}, tpidr_el0», «add {م}, {م}, #:tprel_hi12:sultan_word», «ldr {ن}, [{م}, #:tprel_lo12_nc:sultan_word]»,
+        «add {ن}, {ن}, #1», «str {ن}, [{م}, #:tprel_lo12_nc:sultan_word]», م = مخرج(سجل) _, ن = مخرج(سجل) ن); };
+    أرجع ن;
+}
+عرف الرئيسية(): عدد {
+    إذا (التالي() != 42) { أرجع 1; };
+    أرجع التالي() مثل عدد - 1;
+}

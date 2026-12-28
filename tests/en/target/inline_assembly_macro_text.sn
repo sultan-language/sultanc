@@ -1,0 +1,20 @@
+// اختبار: رفض
+// أهداف: x86_64-linux,aarch64-linux-gnu,i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// تشخيص: SULTANC-ASM-TEXT
+// سطر: 16
+// نظير: tests/ar/target/inline_assembly_macro_text.sn
+// A macro makes the statement the assembler refuses: the error is at the line
+// that uses the macro.
+def main(): i32 {
+    unsafe {
+        asm!("nop");
+        asm!(
+            ".macro twice word",
+            "nop",
+            "\\word",
+            ".endm",
+            "twice unknown_instruction",
+            "nop");
+    }
+    return 0;
+}

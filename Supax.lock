@@ -252,7 +252,7 @@ dependencies = ["sultanc_ast", "sultanc_attr_parsing", "sultanc_error_codes", "s
 name = "sultanc_msir_build"
 version = "0.1.2"
 source = "root"
-dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_error_codes", "sultanc_errors", "sultanc_middle", "sultanc_parse", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_trait_selection"]
+dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_error_codes", "sultanc_errors", "sultanc_middle", "sultanc_parse", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
 
 [[package]]
 name = "sultanc_msir_dataflow"

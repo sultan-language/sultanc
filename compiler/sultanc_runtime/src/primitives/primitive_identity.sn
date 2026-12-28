@@ -127,6 +127,18 @@
     // only on targets that have one (std.intrinsics gives an error result on
     // the others); the interpreters count its reads.
     عداد_الدورات,
+    // A volatile access of the integer of 8, 16, 32 or 64 bits a mutable
+    // reference refers to: (reference, alignment) reads it, (reference,
+    // value, alignment) writes it; the alignment is a u32 constant in bytes.
+    // Every backend makes each access as it is written, once and with no
+    // other width, whether or not its value is used, and keeps the accesses
+    // in their order (llvmorg-22.1.8, llvm/docs/LangRef.rst, "Volatile
+    // Memory Accesses"; rustc 1.97.0, rustc_codegen_ssa/src/mir/
+    // intrinsic.rs, volatile_load and unaligned_volatile_load). They stay
+    // calls until instruction selection, so no pass of MSIR takes one for a
+    // plain load or store.
+    حمل_متطاير,
+    خزن_متطاير,
     // Thread support (docs/en/reference/concurrency.md). Atomic operations on the
     // integer a mutable reference refers to (32 or 64 bits); the last
     // argument(s) are memory orderings (0 Relaxed, 1 Release, 2 Acquire,
@@ -230,6 +242,16 @@
 //   else the lane of b;
 // - load(p) for p of Type `*V`, and store(v, p): the lanes at p, which needs
 //   only the alignment of one lane.
+// Only loop vectorization makes these, on integer lanes
+// (sultanc_msir_transform/src/vectorize/loop_vectorize.sn); W has lanes of
+// twice the width of V's, half as many, and their signedness:
+// - widen low and widen high: the lanes of the lower or the upper half of a
+//   V in a W, zero- or sign-extended as V's signedness says;
+// - narrow(a, b) of two W: the low half of each lane of a, then of b: V;
+// - reinterpret: the same bits with the other signedness;
+// - multiply wide low and high: the whole products of the lanes of 32 bits
+//   in the lower or the upper halves of two V: W;
+// - any negative: whether a lane has its sign bit set: a bool.
 @@اشتق(تساوي، نسخ، استنساخ)
 عام تعداد عملية_حزمة_بدائية {
     جمع,
@@ -251,6 +273,24 @@
     اختيار,
     تحميل,
     تخزين,
+    توسيع_أدنى,
+    توسيع_أعلى,
+    تضييق,
+    إعادة_تفسير,
+    ضرب_موسع_أدنى,
+    ضرب_موسع_أعلى,
+    أي_سالب,
+}
+
+// Whether the operation's result has lanes of another width.
+عام عرف عملية_تغير_عرض_الحارات(العملية: عملية_حزمة_بدائية): منطقي {
+    طابق العملية مع
+    | عملية_حزمة_بدائية.توسيع_أدنى -> { أرجع صواب; }
+    | عملية_حزمة_بدائية.توسيع_أعلى -> { أرجع صواب; }
+    | عملية_حزمة_بدائية.تضييق -> { أرجع صواب; }
+    | عملية_حزمة_بدائية.ضرب_موسع_أدنى -> { أرجع صواب; }
+    | عملية_حزمة_بدائية.ضرب_موسع_أعلى -> { أرجع صواب; }
+    | _ -> { أرجع خطأ; };
 }
 
 // The number of operands of a vector operation.
@@ -258,6 +298,10 @@
     طابق العملية مع
     | عملية_حزمة_بدائية.سالب -> { أرجع 1; }
     | عملية_حزمة_بدائية.تحميل -> { أرجع 1; }
+    | عملية_حزمة_بدائية.توسيع_أدنى -> { أرجع 1; }
+    | عملية_حزمة_بدائية.توسيع_أعلى -> { أرجع 1; }
+    | عملية_حزمة_بدائية.إعادة_تفسير -> { أرجع 1; }
+    | عملية_حزمة_بدائية.أي_سالب -> { أرجع 1; }
     | عملية_حزمة_بدائية.اختيار -> { أرجع 3; }
     | _ -> { أرجع 2; };
 }
@@ -292,6 +336,13 @@
     | عملية_حزمة_بدائية.أو_حصري -> { أرجع الصنف != 0; }
     | عملية_حزمة_بدائية.إزاحة_يسرى -> { أرجع الصنف != 0; }
     | عملية_حزمة_بدائية.إزاحة_يمنى -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.توسيع_أدنى -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.توسيع_أعلى -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.تضييق -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.إعادة_تفسير -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.ضرب_موسع_أدنى -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.ضرب_موسع_أعلى -> { أرجع الصنف != 0; }
+    | عملية_حزمة_بدائية.أي_سالب -> { أرجع الصنف != 0; }
     | _ -> { أرجع صواب; };
 }
 
@@ -381,6 +432,8 @@
     | هوية_بدائي_مترجم.عملية_حزمة(العملية) -> { أرجع هوية_بدائي_مترجم.عملية_حزمة(العملية); }
     | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع هوية_بدائي_مترجم.تلميح_انتظار(); }
     | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع هوية_بدائي_مترجم.عداد_الدورات(); }
+    | هوية_بدائي_مترجم.حمل_متطاير -> { أرجع هوية_بدائي_مترجم.حمل_متطاير(); }
+    | هوية_بدائي_مترجم.خزن_متطاير -> { أرجع هوية_بدائي_مترجم.خزن_متطاير(); }
     | هوية_بدائي_مترجم.ذري_حمل -> { أرجع هوية_بدائي_مترجم.ذري_حمل(); }
     | هوية_بدائي_مترجم.ذري_خزن -> { أرجع هوية_بدائي_مترجم.ذري_خزن(); }
     | هوية_بدائي_مترجم.ذري_تبديل -> { أرجع هوية_بدائي_مترجم.ذري_تبديل(); }
@@ -448,6 +501,8 @@
     | هوية_بدائي_مترجم.عملية_حزمة(الأولى) -> { طابق ب مع | هوية_بدائي_مترجم.عملية_حزمة(الثانية) -> { أرجع الأولى == الثانية; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.تلميح_انتظار -> { طابق ب مع | هوية_بدائي_مترجم.تلميح_انتظار -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.عداد_الدورات -> { طابق ب مع | هوية_بدائي_مترجم.عداد_الدورات -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
+    | هوية_بدائي_مترجم.حمل_متطاير -> { طابق ب مع | هوية_بدائي_مترجم.حمل_متطاير -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
+    | هوية_بدائي_مترجم.خزن_متطاير -> { طابق ب مع | هوية_بدائي_مترجم.خزن_متطاير -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_حمل -> { طابق ب مع | هوية_بدائي_مترجم.ذري_حمل -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_خزن -> { طابق ب مع | هوية_بدائي_مترجم.ذري_خزن -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }
     | هوية_بدائي_مترجم.ذري_تبديل -> { طابق ب مع | هوية_بدائي_مترجم.ذري_تبديل -> { أرجع صواب; } | _ -> { أرجع خطأ; }; }

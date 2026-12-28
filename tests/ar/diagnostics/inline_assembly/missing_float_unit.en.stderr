@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — The registers of this class, or values of this size in them, need a feature of the processor the program is not compiled for; on x86-64 `-mavx`, `-mavx512f`, `-mavx512bw` or a `-march=` that has it gives it.
+  --> tests/ar/diagnostics/inline_assembly/missing_float_unit.sn:10:53..10:61
+    |
+ 10 |     خطر { تجميع!(«vneg.f32 {س}, {س}», س = مدخل_مخرج(سجل_مفرد) س); };
+    |                                                     ^^^^^^^^
+    |

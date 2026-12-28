@@ -1,0 +1,9 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/outside_function_clobber.sn
+// خرج-تشخيص-عربي: outside_function_clobber.ar.stderr
+// خرج-تشخيص-إنجليزي: outside_function_clobber.en.stderr
+// An `asm!` outside functions has no registers of a caller to change.
+asm!("nop", clobber_abi("C"));
+
+def main(): int { return 0; }

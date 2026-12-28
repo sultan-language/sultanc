@@ -1,0 +1,128 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/labels.sn
+// A text may leave for the block of a `label` operand: one of two or the end
+// of the text; with outputs, which are written on every way out; with
+// `noreturn`, where every way out is a block; out of a loop and on with it;
+// past a value that owns memory, which ends once; and in a closure and a
+// function that is inlined twice. `label` stays an ordinary name.
+import std.string.number;
+
+@@cfg(target_arch = "x86_64")
+def order(a: i64, b: i64): int {
+    let label: int = 10;
+    unsafe {
+        asm!(
+            "cmpq {b}, {a}", "jl {less}", "jg {}",
+            label { return label + 1; },
+            a = in(reg) a, b = in(reg) b, less = label { return label - 1; }
+        );
+    };
+    return label;
+}
+@@cfg(target_arch = "aarch64")
+def order(a: i64, b: i64): int {
+    let label: int = 10;
+    unsafe {
+        asm!(
+            "cmp {a}, {b}", "b.lt {less}", "b.gt {}",
+            label { return label + 1; },
+            a = in(reg) a, b = in(reg) b, less = label { return label - 1; }
+        );
+    };
+    return label;
+}
+
+// The sum, and whether the sum went past 64 bits.
+@@cfg(target_arch = "x86_64")
+def add_carry(a: u64, b: u64): (u64, bool) {
+    let sum: u64;
+    let carried: mutable bool = false;
+    unsafe { asm!("addq {b}, {a}", "jc {c}", a = inout(reg) a -> sum, b = in(reg) b, c = label { carried := true; }); };
+    return (sum, carried);
+}
+@@cfg(target_arch = "aarch64")
+def add_carry(a: u64, b: u64): (u64, bool) {
+    let sum: u64;
+    let carried: mutable bool = false;
+    unsafe { asm!("adds {a}, {a}, {b}", "b.cs {c}", a = inout(reg) a -> sum, b = in(reg) b, c = label { carried := true; }); };
+    return (sum, carried);
+}
+
+@@cfg(target_arch = "x86_64")
+def zero(x: u64): bool {
+    unsafe {
+        asm!("testq {x}, {x}", "jz {z}", "jmp {n}", x = in(reg) x, z = label { return true; }, n = label { return false; }, options(noreturn));
+    };
+}
+@@cfg(target_arch = "aarch64")
+def zero(x: u64): bool {
+    unsafe {
+        asm!("cbz {x}, {z}", "b {n}", x = in(reg) x, z = label { return true; }, n = label { return false; }, options(noreturn));
+    };
+}
+
+// The odd numbers below 100 up to the first above limit, added.
+def odds(limit: int): int {
+    let total: mutable int = 0;
+    let i: mutable int = 0;
+    while (i < 100) {
+        let now: int = i;
+        i := i + 1;
+        let text: string = int_to_text(now);
+        if (zero((now % 2) as u64)) { continue; };
+        if (order(now as i64, limit as i64) == 11) { break; };
+        total := total + now + length(text) - length(text);
+    }
+    return total;
+}
+
+@@cfg(target_arch = "x86_64")
+def leave(limit: int): int {
+    let i: mutable int = 0;
+    let odd: mutable int = 0;
+    while (true) {
+        let text: string = int_to_text(i);
+        i := i + length(text);
+        unsafe {
+            asm!(
+                "cmpq {m}, {i}", "jge {out}", "testq $1, {i}", "jz {next}",
+                i = in(reg) i, m = in(reg) limit, out = label { break; }, next = label { continue; }
+            );
+        };
+        odd := odd + 1;
+    }
+    return odd;
+}
+@@cfg(target_arch = "aarch64")
+def leave(limit: int): int {
+    let i: mutable int = 0;
+    let odd: mutable int = 0;
+    while (true) {
+        let text: string = int_to_text(i);
+        i := i + length(text);
+        unsafe {
+            asm!(
+                "cmp {i}, {m}", "b.ge {out}", "tbz {i}, #0, {next}",
+                i = in(reg) i, m = in(reg) limit, out = label { break; }, next = label { continue; }
+            );
+        };
+        odd := odd + 1;
+    }
+    return odd;
+}
+
+def main(): int {
+    if (order(1, 2) != 9 || order(2, 2) != 10 || order(3, 2) != 11) { return 1; };
+    let (small, no): (u64, bool) = add_carry(40, 2);
+    let (large, yes): (u64, bool) = add_carry(0xffffffffffffffff, 3);
+    if (small != 42 || no || large != 2 || !yes) { return 2; };
+    if (!zero(0) || zero(7)) { return 3; };
+    if (odds(9) != 25) { return 4; };
+    // 1, 3, 5, 7 and 9 below 10; then two at a time from 10: none.
+    if (leave(20) != 5) { return 5; };
+    let which: fn(i64): int = fn(x: i64): int -> order(x, 5) * 2;
+    if (which(4) != 18 || which(6) != 22) { return 6; };
+    return small as int;
+}

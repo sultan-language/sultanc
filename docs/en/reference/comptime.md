@@ -233,6 +233,7 @@ call. Every attribute has an English and an Arabic spelling. Any other `@@name` 
 | `@@panic_handler` | `@@معالج_الانهيار` | functions | the program's panic handler |
 | `@@c_abi` | `@@اصطلاح_سي` | functions | compiled with the platform's standard calling convention, so foreign code can call it at its address |
 | `@@export_name("NAME")` | `@@اسم_التصدير(«NAME»)` | `@@c_abi` functions | C code calls the function by `NAME`, in the program or linked to its object or shared library ([Callbacks](../internals/jisr.md#callbacks-functions-with-the-c-calling-convention)) |
+| `@@naked` | `@@عارية` | `@@c_abi` functions | the code of the function is the text of its one `asm!`, with nothing before or after ([Inline assembly](inline-assembly.md#functions-made-only-of-assembly)) |
 | `@@global_alloc`, `@@global_realloc`, `@@global_dealloc` | `@@تخصيص_عام`, `@@إعادة_تخصيص_عام`, `@@تحرير_عام` | functions | the global allocator's entry points |
 | `@@scoped_spawn` | `@@إطلاق_محدود` | functions | a scoped thread's spawn: its closures may borrow |
 | `@@derive(...)` | `@@اشتق(...)` | structs, enums | implements the listed traits ([Traits](traits.md#derived-implementations)) |
@@ -342,8 +343,9 @@ enum mode { fast, @@deprecated slow }
 `SULTANC-UNUSED-VARIABLE`, `dead_code` (`شيفرة_ميتة`) for `SULTANC-DEAD-CODE`, `unused_imports`
 (`استيرادات_غير_مستعملة`) for `SULTANC-UNUSED-IMPORT`, `unused_mut` (`قابلية_تغيير_غير_مستعملة`) for
 `SULTANC-UNUSED-MUT`, `unused_assignments` (`إسنادات_غير_مستعملة`) for `SULTANC-UNUSED-ASSIGNMENT`, the group
-`unused` (`غير_مستعمل`) for those six, and `unknown_lints` (`لوائح_مجهولة`) for `SULTANC-UNKNOWN-LINT`. Any other name is the warning `SULTANC-UNKNOWN-LINT`, and the other names in the list
-still apply; a name given twice is the same as once. It covers what it precedes: a declaration, with everything
+`unused` (`غير_مستعمل`) for those six, `asm_sub_register` (`سجل_جزئي_في_تجميع`) for `SULTANC-ASM-SUBREGISTER`, and
+`unknown_lints` (`لوائح_مجهولة`) for `SULTANC-UNKNOWN-LINT`. Any other name is the warning `SULTANC-UNKNOWN-LINT`, and
+the other names in the list still apply; a name given twice is the same as once. It covers what it precedes: a declaration, with everything
 inside it, a trait or `impl` block, a method of either, an import, or a statement or an expression. An expression takes
 attributes where it is an element of a vector or tuple literal, an argument of a call, or the value of a field in
 a struct literal (the attributes go before the field name); a statement takes them before it in a block. A binary

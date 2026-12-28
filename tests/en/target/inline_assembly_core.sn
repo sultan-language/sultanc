@@ -1,0 +1,117 @@
+// اختبار: تشغيل
+// أهداف: riscv32-unknown-elf,thumbv6m-none-eabi,thumbv7m-none-eabi,thumbv7em-none-eabi,thumbv7em-none-eabihf
+// خروج: 42
+// نظير: tests/ar/target/inline_assembly_core.sn
+// `asm!` on processors of 32 bits without a system: integers and addresses, registers by name, a call, labels, a
+// `@@naked` function, and a function outside. The texts keep to what the smallest of the processors has.
+extern def fourfold(v: u32): u32;
+
+@@c_abi
+def doubled(v: u32): u32 { return v + v; }
+
+@@cfg(target_arch = "arm")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("adds {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "riscv32")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("add {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+
+@@cfg(target_arch = "arm")
+def loaded(p: *u64): u32 {
+    let first: u32;
+    let second: u32;
+    unsafe { asm!("ldr r4, [{p}]", "ldr {p}, [{p}, #4]", p = inout(reg) p -> second, out("r4") first, out("r12") _); };
+    return first - second;
+}
+@@cfg(target_arch = "riscv32")
+def loaded(p: *u64): u32 {
+    let first: u32;
+    let second: u32;
+    unsafe { asm!("lw a4, 0({p})", "lw {p}, 4({p})", p = inout(reg) p -> second, out("a4") first, out("f3") _); };
+    return first - second;
+}
+
+@@cfg(target_arch = "arm")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", f = sym doubled, inout("r0") v -> r, clobber_abi("aapcs")); };
+    return r;
+}
+@@cfg(target_arch = "riscv32")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("call {f}", f = sym doubled, inout("a0") v -> r, clobber_abi("C")); };
+    return r;
+}
+
+@@cfg(target_arch = "arm")
+def order(a: i32, b: i32): int {
+    unsafe {
+        asm!(
+            "cmp {a}, {b}", "blt {less}", "bgt {}", label { return 11; }, a = in(reg) a, b = in(reg) b,
+            less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "riscv32")
+def order(a: i32, b: i32): int {
+    unsafe {
+        asm!(
+            "blt {a}, {b}, {less}", "bgt {a}, {b}, {}", label { return 11; }, a = in(reg) a, b = in(reg) b,
+            less = label { return 9; }
+        );
+    };
+    return 10;
+}
+
+@@cfg(target_arch = "arm")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("lsls r1, r0, #{one}", "adds r0, r1, r0", "bx lr", one = const 1); };
+}
+@@cfg(target_arch = "riscv32")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("slli a1, a0, {one}", "add a0, a1, a0", "ret", one = const 1); };
+}
+
+@@cfg(target_arch = "arm")
+asm!(".globl fourfold", ".thumb_func", "fourfold:", "lsls r0, r0, #{two}", "bx lr", two = const 2);
+@@cfg(target_arch = "riscv32")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "slli a0, a0, {two}", "ret", two = const 2);
+
+// The bits of a float without a unit for floats.
+@@cfg(target_arch = "arm")
+def bits(x: f32): u32 {
+    let r: u32;
+    unsafe { asm!("mov {r}, {x}", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "riscv32")
+def bits(x: f32): u32 {
+    let r: u32;
+    unsafe { asm!("mv {r}, {x}", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+
+def main(): int {
+    if (sum(40, 2) != 42) { return 1; };
+    let pair: u64 = 0x0000000200000009;
+    if (loaded((&pair) as *u64) != 7) { return 2; };
+    if (called(21) != 42) { return 3; };
+    if (order(3, 4) != 9 || order(4, 4) != 10 || order(5, 4) != 11 || order(-5, 4) != 9) { return 4; };
+    let fourth: u32;
+    unsafe { fourth := fourfold(tripled(3)); };
+    if (fourth != 36) { return 5; };
+    if (bits(1.5) != 0x3FC00000) { return 6; };
+    return (fourth + 6) as int;
+}

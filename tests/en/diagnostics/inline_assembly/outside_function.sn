@@ -3,7 +3,8 @@
 // نظير: tests/ar/diagnostics/inline_assembly/outside_function.sn
 // خرج-تشخيص-عربي: outside_function.ar.stderr
 // خرج-تشخيص-إنجليزي: outside_function.en.stderr
-// An `asm!` at module level.
-asm!("nop");
+// An `asm!` outside functions with a register: no code runs it that could have a value there.
+let count: u64 = 3;
+asm!("nop {n}", n = in(reg) count);
 
 def main(): int { return 0; }

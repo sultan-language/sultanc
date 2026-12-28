@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_intel/main.sn
+// An `asm` statement of an imported C file may turn to Intel's syntax.
+// Every C function returns 0, or the line that failed.
+import "intel.c";
+
+def main(): int {
+    if (intel_code() != 0) { return 1; };
+    if (intel_values() != 0) { return 2; };
+    return 42;
+}

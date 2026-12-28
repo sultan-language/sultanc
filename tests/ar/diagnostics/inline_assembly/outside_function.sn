@@ -3,7 +3,8 @@
 // نظير: tests/en/diagnostics/inline_assembly/outside_function.sn
 // خرج-تشخيص-عربي: outside_function.ar.stderr
 // خرج-تشخيص-إنجليزي: outside_function.en.stderr
-// `تجميع!` على مستوى الوحدة.
-تجميع!(«nop»);
+// `تجميع!` خارج الدوال بسجل: لا شفرة تنفذه فتكون فيه قيمة.
+ليكن العدد: ط64 = 3;
+تجميع!(«nop {ن}», ن = مدخل(سجل) العدد);
 
 عرف الرئيسية(): عدد { أرجع 0; }

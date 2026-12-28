@@ -11,6 +11,7 @@
 
 استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.module;
+استورد sultanc_middle.msir.inline_assembly;
 استورد المكتبة.نصوص.من_بايتات;
 استورد المكتبة.واجهة_سي.نص_سي;
 
@@ -455,7 +456,7 @@
     // architecture's TLS ABI (target_model.sn), or defines the symbol as 0
     // in an image with a dynamic loader, which has already set the thread
     // pointer; the entry then keeps it.
-    ليكن محليات_الخيط: منطقي = برنامج_فيه_محليات_خيط(المسير);
+    ليكن محليات_الخيط: منطقي = دخول_بمؤشر_خيط(المسير);
     ليكن البداية_الأولى: متغير نص;
     ليكن مؤشر_الخيط: متغير نص;
     ليكن البداية: متغير نص;
@@ -572,7 +573,7 @@
     // The main thread's thread pointer, as on Linux: sysarch
     // (AMD64_SET_FSBASE) reads FS's base from memory; arm64 and RISC-V set
     // their register directly. The argument block register is kept.
-    ليكن محليات_الخيط: منطقي = برنامج_فيه_محليات_خيط(المسير);
+    ليكن محليات_الخيط: منطقي = دخول_بمؤشر_خيط(المسير);
     ليكن البداية_الأولى: متغير نص;
     ليكن مؤشر_الخيط: متغير نص;
     ليكن البداية: متغير نص;

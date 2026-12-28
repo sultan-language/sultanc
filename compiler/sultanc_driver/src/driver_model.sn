@@ -39,6 +39,8 @@
     // The optimized MSIR program as text (--emit=msir, sultanc_middle/src/msir/assembly_writer.sn),
     // written to stdout unless -o names a file.
     نص_مسير,
+    // The C header of the functions C calls (--emit=header, sultanc_c_header).
+    ترويسة_سي,
 }
 
 @@اشتق(نسخ، استنساخ)

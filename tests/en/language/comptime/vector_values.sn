@@ -1,0 +1,56 @@
+// اختبار: تفاضلي
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/comptime/vector_values.sn
+// A vector computed by comptime owns its memory at run time, like the literal
+// of its elements: it grows, moves and is freed, and each pass of a loop gets
+// a new one. Integers, bytes, floats, text and nested vectors.
+def squares(count: int): vector int {
+    let result: mutable vector int = [];
+    let i: mutable int = 1;
+    while (i <= count) { append(result, i * i); i := i + 1; }
+    return result;
+}
+
+def rows(): vector (vector int) { return [squares(2), [], squares(3)]; }
+
+def bytes(): vector u8 { return [104, 105]; }
+
+def words(): vector string { return ["ab", "", "cde"]; }
+
+def halves(): vector f64 { return [0.5, 1.5]; }
+
+def total(values: &vector int): int {
+    let sum: mutable int = 0;
+    for value in values { sum := sum + *value; }
+    return sum;
+}
+
+def made(): vector int { return comptime squares(4); }
+
+def main(): int {
+    let pass: mutable int = 0;
+    while (pass < 3) {
+        let grown: mutable vector int = comptime squares(3);
+        append(grown, pass);
+        if (length(grown) != 4 || total(&grown) != 14 + pass) { return 1; };
+        pass := pass + 1;
+    }
+    let nested: vector (vector int) = comptime rows();
+    if (length(nested) != 3 || total(&nested[0]) != 5 || length(nested[1]) != 0 || nested[2][2] != 9) { return 2; };
+    let text: mutable vector u8 = comptime bytes();
+    append(text, 33);
+    if (length(text) != 3 || text[0] != 104 || text[1] != 105 || text[2] != 33) { return 3; };
+    let names: vector string = comptime words();
+    if (length(names) != 3 || length(names[0]) != 2 || length(names[2]) != 3) { return 4; };
+    let parts: vector f64 = comptime halves();
+    if (parts[0] + parts[1] != 2.0) { return 5; };
+    let block: vector int;
+    block := comptime {
+        let values: mutable vector int = [];
+        append(values, 12);
+        values
+    };
+    let empty: vector int = comptime squares(0);
+    return total(&made()) + block[0] + length(empty);
+}

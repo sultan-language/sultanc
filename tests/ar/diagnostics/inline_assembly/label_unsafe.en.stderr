@@ -1,0 +1,6 @@
+error[SULTANC-SAFETY-UNSAFE-OPERATION]: operation requires an explicit unsafe scope
+  --> tests/ar/diagnostics/inline_assembly/label_unsafe.sn:9:39..9:47
+   |
+ 9 |         تجميع!(«/* {} */», وسم { أرجع *العنوان; });
+   |                                       ^^^^^^^^
+   |

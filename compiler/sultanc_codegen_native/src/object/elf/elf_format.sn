@@ -2422,8 +2422,14 @@ import std.fs.canonical;
 
 // The relocations that keep their symbol: those through the global offset
 // table and those of thread-locals (tc_i386_fix_adjustable,
-// gas/config/tc-i386.c:3598; every one goes on AArch64, tc-aarch64.h:253).
+// gas/config/tc-i386.c:3598). gas lets every one go on AArch64
+// (tc-aarch64.h:253), but a slot of the table is that of a symbol, without
+// what is added to it: `.data+24` is then the slot of `.data`. Those keep
+// their symbol as LLVM's do (llvmorg-22.1.8,
+// AArch64ELFObjectWriter.cpp:486, needsRelocateWithSymbol; ELFObjectWriter.cpp:1288).
 عرف إزاحة_تحتاج_رمزها_إلف(الآلة: طبيعي, النوع: طبيعي): منطقي {
+    // R_AARCH64_GOT_LD_PREL19 to R_AARCH64_GOTPCREL32, and the TLS ones.
+    إذا (الآلة == 183) { أرجع (النوع >= 309 && النوع <= 315) || (النوع >= 512 && النوع <= 573); };
     إذا (الآلة != 62) { أرجع خطأ; };
     أرجع النوع == 3 || النوع == 9 || (النوع >= 17 && النوع <= 23) || النوع == 25 || (النوع >= 27 && النوع <= 36)
         || النوع == 41 || النوع == 42;

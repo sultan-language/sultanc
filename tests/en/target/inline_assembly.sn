@@ -1,0 +1,379 @@
+// اختبار: تشغيل
+// أهداف: i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// خروج: 42
+// نظير: tests/ar/target/inline_assembly.sn
+// `asm!` on the processors that the LLVM backend alone compiles for: integers, bytes and floats in the classes of each
+// processor, registers by name with a value that comes in one the call changes, jumps to labels, a `@@naked`
+// function, and a function in an `asm!` outside.
+extern def fourfold(v: u32): u32;
+
+@@c_abi
+def doubled(v: u32): u32 { return v + v; }
+@@c_abi
+def whole(x: f64): u32 { return x as u32; }
+
+@@cfg(target_arch = "riscv64")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("addw {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("andi {r}, {x}, 15", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("lui {t}, 0x80000", "xor {r}, {x}, {t}", r = lateout(reg) r, x = in(reg) x, t = out(reg) _); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def root(x: f64): f64 {
+    let r: f64;
+    unsafe { asm!("fsqrt.d {r}, {x}", r = lateout(freg) r, x = in(freg) x); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("call {f}", f = sym doubled, inout("a0") v -> r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe { asm!("call {f}", f = sym whole, in("fa0") x, lateout("a0") r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "riscv64")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "blt {a}, {b}, {less}", "bgt {a}, {b}, {}",
+            label { return 11; },
+            a = in(reg) a, b = in(reg) b, less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "riscv64")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("slliw a1, a0, {one}", "addw a0, a1, a0", "ret", one = const 1); };
+}
+@@cfg(target_arch = "riscv64")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "slliw a0, a0, {two}", "ret", two = const 2);
+
+@@cfg(target_arch = "loongarch64")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("add.w {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("andi {r}, {x}, 15", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("lu12i.w {t}, -524288", "xor {r}, {x}, {t}", r = lateout(reg) r, x = in(reg) x, t = out(reg) _); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def root(x: f64): f64 {
+    let r: f64;
+    unsafe { asm!("fsqrt.d {r}, {x}", r = lateout(freg) r, x = in(freg) x); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", f = sym doubled, inout("$a0") v -> r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", f = sym whole, in("$fa0") x, lateout("$a0") r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "loongarch64")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "blt {a}, {b}, {less}", "blt {b}, {a}, {}",
+            label { return 11; },
+            a = in(reg) a, b = in(reg) b, less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "loongarch64")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("slli.w $a1, $a0, {one}", "add.w $a0, $a1, $a0", "ret", one = const 1); };
+}
+@@cfg(target_arch = "loongarch64")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "slli.w $a0, $a0, {two}", "ret", two = const 2);
+
+@@cfg(target_arch = "arm")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("add {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("and {r}, {x}, #15", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("eor {r}, {x}, #0x80000000", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def root(x: f64): f64 {
+    let r: f64;
+    unsafe { asm!("vsqrt.f64 {r}, {x}", r = lateout(dreg_low16) r, x = in(dreg_low16) x); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", f = sym doubled, inout("r0") v -> r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", f = sym whole, in("d0") x, lateout("r0") r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "arm")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "cmp {a}, {b}", "blt {less}", "bgt {}",
+            label { return 11; },
+            a = in(reg) a as i32, b = in(reg) b as i32, less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "arm")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("add r0, r0, r0, lsl #{one}", "bx lr", one = const 1); };
+}
+@@cfg(target_arch = "arm")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "lsl r0, r0, #{two}", "bx lr", two = const 2);
+
+@@cfg(target_arch = "systemz")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("lr {r}, {a}", "ar {r}, {b}", r = out(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("nilf {x}, 15", x = inout(reg) x -> r); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("lcebr {r}, {x}", r = lateout(freg) r, x = in(freg) x); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def root(x: f64): f64 {
+    let r: f64;
+    unsafe { asm!("sqdbr {r}, {x}", r = lateout(freg) r, x = in(freg) x); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("brasl %r14, {f}", f = sym doubled, inout("r2") v -> r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe { asm!("brasl %r14, {f}", f = sym whole, in("f0") x, lateout("r2") r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "systemz")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "cgr {a}, {b}", "jl {less}", "jh {}",
+            label { return 11; },
+            a = in(reg) a, b = in(reg) b, less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "systemz")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("lr %r1, %r2", "sll %r1, {one}", "ar %r2, %r1", "llgfr %r2, %r2", "br %r14", one = const 1); };
+}
+@@cfg(target_arch = "systemz")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "sll %r2, {two}", "llgfr %r2, %r2", "br %r14", two = const 2);
+
+@@cfg(target_arch = "powerpc64")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("add {r}, {a}, {b}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("clrlwi {r}, {x}, 28", r = lateout(reg) r, x = in(reg) x); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("xvnegsp {r}, {x}", r = lateout(vsreg) r, x = in(vsreg) x); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def root(x: f64): f64 {
+    let r: f64;
+    unsafe { asm!("fsqrt {r}, {x}", r = lateout(freg) r, x = in(freg) x); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", "nop", f = sym doubled, inout("r3") v -> r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe { asm!("bl {f}", "nop", f = sym whole, in("f1") x, lateout("r3") r, clobber_abi("C")); };
+    return r;
+}
+@@cfg(target_arch = "powerpc64")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "cmpd {a}, {b}", "blt {less}", "bgt {}",
+            label { return 11; },
+            a = in(reg) a, b = in(reg) b, less = label { return 9; }, out("cr0") _
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "powerpc64")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("slwi 4, 3, {one}", "add 3, 4, 3", "clrldi 3, 3, 32", "blr", one = const 1); };
+}
+@@cfg(target_arch = "powerpc64")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "slwi 3, 3, {two}", "clrldi 3, 3, 32", "blr", two = const 2);
+
+@@cfg(target_arch = "x86")
+def sum(a: u32, b: u32): u32 {
+    let r: u32;
+    unsafe { asm!("leal ({a}, {b}), {r}", r = lateout(reg) r, a = in(reg) a, b = in(reg) b, options(pure, nomem, nostack)); };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def low(x: u8): u8 {
+    let r: u8;
+    unsafe { asm!("andb $15, {x}", x = inout(reg_byte) x -> r); };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def negated(x: f32): f32 {
+    let r: f32;
+    unsafe { asm!("xorl $0x80000000, {x}", x = inout(reg) x -> r); };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def root(x: f64): f64 {
+    let r: mutable f64 = x;
+    unsafe {
+        asm!(
+            "fldl ({x})", "fsqrt", "fstpl ({x})", x = in(reg) (&mutable r) as *mutable f64,
+            out("st(0)") _, out("st(1)") _, out("st(2)") _, out("st(3)") _, out("st(4)") _, out("st(5)") _,
+            out("st(6)") _, out("st(7)") _
+        );
+    };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def called(v: u32): u32 {
+    let r: u32;
+    unsafe {
+        asm!(
+            "pushl {v}", "calll {f}", "addl $4, %esp",
+            v = in(reg) v, f = sym doubled, lateout("eax") r, clobber_abi("C")
+        );
+    };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def whole_of(x: f64): u32 {
+    let r: u32;
+    unsafe {
+        asm!(
+            "pushl 4({x})", "pushl ({x})", "calll {f}", "addl $8, %esp",
+            x = in(reg) (&x) as *f64, f = sym whole, in("ecx") 5 as u32, lateout("eax") r, clobber_abi("cdecl")
+        );
+    };
+    return r;
+}
+@@cfg(target_arch = "x86")
+def order(a: int, b: int): int {
+    unsafe {
+        asm!(
+            "cmpl {b}, {a}", "jl {less}", "jg {}",
+            label { return 11; },
+            a = in(reg) a as i32, b = in(reg) b as i32, less = label { return 9; }
+        );
+    };
+    return 10;
+}
+@@cfg(target_arch = "x86")
+@@c_abi
+@@naked
+def tripled(v: u32): u32 {
+    unsafe { asm!("movl 4(%esp), %eax", "leal (%eax, %eax, {two}), %eax", "ret", two = const 2); };
+}
+@@cfg(target_arch = "x86")
+asm!(".globl fourfold", ".type fourfold, %function", "fourfold:", "movl 4(%esp), %eax", "shll ${two}, %eax", "ret", two = const 2);
+
+def main(): int {
+    if (sum(40, 2) != 42) { return 1; };
+    if (low(0xF7) != 7) { return 2; };
+    if (negated(1.5) != -1.5) { return 3; };
+    if (root(169.0) != 13.0) { return 4; };
+    if (called(21) != 42) { return 5; };
+    if (whole_of(17.5) != 17) { return 6; };
+    if (order(3, 4) != 9 || order(4, 4) != 10 || order(5, 4) != 11 || order(-5, 4) != 9) { return 7; };
+    let fourth: u32;
+    unsafe { fourth := fourfold(tripled(3)); };
+    if (fourth != 36) { return 8; };
+    return (fourth + 6) as int;
+}

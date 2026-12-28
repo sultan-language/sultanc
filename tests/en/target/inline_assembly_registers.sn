@@ -1,0 +1,140 @@
+// اختبار: تشغيل
+// أهداف: i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// خروج: 42
+// نظير: tests/ar/target/inline_assembly_registers.sn
+// The registers of `asm!` on the processors that the LLVM backend alone compiles for: by each of their names, for an
+// address, as vectors, with modifiers, and discarded ones that the text changes.
+import std.simd;
+
+@@cfg(target_arch = "riscv64")
+def check(values: *u64): int {
+    let first: u64;
+    let second: u64;
+    unsafe { asm!("ld a1, 0({p})", "ld t6, 8({p})", p = in(reg) values, out("x11") first, out("t6") second); };
+    if (first != 40 || second != 2) { return 1; };
+    let x: mutable f64 = 1.5;
+    unsafe { asm!("fadd.d fs2, f18, fs2", inout("f18") x, out("v0") _, options(nomem, nostack)); };
+    if (x != 3.0) { return 2; };
+    let bits: u64;
+    unsafe { asm!("mv {b}, {x}", b = lateout(reg) bits, x = in(reg) x); };
+    if (bits != 0x4008000000000000) { return 3; };
+    return 0;
+}
+
+@@cfg(target_arch = "loongarch64")
+def check(values: *u64): int {
+    let first: u64;
+    let second: u64;
+    unsafe { asm!("ld.d $a1, {p}, 0", "ld.d $t8, {p}, 8", p = in(reg) values, out("$r5") first, out("$t8") second); };
+    if (first != 40 || second != 2) { return 1; };
+    let x: mutable f64 = 1.5;
+    unsafe { asm!("fadd.d $fs0, $f24, $fs0", inout("$f24") x, out("$f7") _, options(nomem, nostack)); };
+    if (x != 3.0) { return 2; };
+    let bits: u64;
+    unsafe { asm!("move {b}, {x}", b = lateout(reg) bits, x = in(reg) x); };
+    if (bits != 0x4008000000000000) { return 3; };
+    return 0;
+}
+
+@@cfg(target_arch = "arm")
+def check(values: *u64): int {
+    let first: u32;
+    let second: u32;
+    unsafe { asm!("ldr r4, [{p}]", "ldr ip, [{p}, #8]", p = in(reg) values, out("v1") first, out("r12") second, out("lr") _); };
+    if (first != 40 || second != 2) { return 1; };
+    let x: mutable f64 = 1.5;
+    let y: mutable f32 = 0.5;
+    unsafe { asm!("vadd.f64 d20, d20, d20", "vadd.f32 s7, s7, s7", inout("d20") x, inout("s7") y, options(nomem, nostack)); };
+    if (x != 3.0 || y != 1.0) { return 2; };
+    let a: simd<i32, 4> = splat(10);
+    let sums: simd<i32, 4>;
+    unsafe {
+        asm!("vadd.i32 {r}, {a}, {a}", "vadd.i32 {r:e}, {r:e}, {a:f}", r = lateout(qreg_low8) sums, a = in(qreg) a);
+    };
+    if (sum(sums) != 100) { return 3; };
+    let bits: u32;
+    unsafe { asm!("mov {b}, {x}", b = lateout(reg) bits, x = in(reg) y); };
+    if (bits != 0x3F800000) { return 4; };
+    let single: f32;
+    unsafe { asm!("vcvt.f32.f64 {s}, {d}", s = lateout(sreg) single, d = in(dreg) x); };
+    if (single != 3.0) { return 5; };
+    return 0;
+}
+
+@@cfg(target_arch = "powerpc64")
+def check(values: *u64): int {
+    let first: u64;
+    let second: u64;
+    unsafe {
+        asm!("ld 5, 0({p})", "ld 6, 8({p})", "cmpdi 7, 5, 3", p = in(reg_nonzero) values, out("5") first, out("r6") second, out("cr7") _);
+    };
+    if (first != 40 || second != 2) { return 1; };
+    let x: mutable f64 = 1.5;
+    unsafe { asm!("fadd 20, 20, 20", inout("fr20") x, out("ctr") _, options(nomem, nostack)); };
+    if (x != 3.0) { return 2; };
+    let a: simd<i32, 4> = splat(10);
+    let sums: simd<i32, 4>;
+    unsafe { asm!("vadduwm {r}, {a}, {a}", r = lateout(vreg) sums, a = in(vreg) a); };
+    if (sum(sums) != 80) { return 3; };
+    let copy: simd<i32, 4>;
+    unsafe { asm!("xxlor {r}, {a}, {a}", r = lateout(vsreg) copy, a = in(vsreg) sums); };
+    if (sum(copy) != 80) { return 4; };
+    let half: mutable f64 = 0.5;
+    unsafe { asm!("xsadddp {x}, {x}, 35", x = inout(vsreg) half, in("v3") x, options(pure, nomem)); };
+    if (half != 3.5) { return 5; };
+    return 0;
+}
+
+@@cfg(target_arch = "systemz")
+def check(values: *u64): int {
+    let first: u64;
+    let second: u64;
+    unsafe {
+        asm!("lg %r9, 0({p})", "lg %r12, 8({p})", p = in(reg_addr) values, out("r9") first, out("r12") second, out("a5") _);
+    };
+    if (first != 40 || second != 2) { return 1; };
+    let x: mutable f64 = 1.5;
+    let y: mutable f32 = 0.5;
+    unsafe { asm!("adbr %f9, %f9", "aebr {y}, {y}", inout("f9") x, y = inout(freg) y, out("v17") _); };
+    if (x != 3.0 || y != 1.0) { return 2; };
+    return 0;
+}
+
+@@cfg(target_arch = "x86")
+def check(values: *u64): int {
+    let first: u32;
+    let second: u32;
+    unsafe { asm!("movl ({p}), %ebx", "movl 8({p}), %edi", p = in(reg) values, out("ebx") first, out("edi") second); };
+    if (first != 40 || second != 2) { return 1; };
+    let high: u32;
+    let low: u32;
+    unsafe {
+        asm!(
+            "movzbl {x:h}, {h:e}", "movzbl {x:l}, {l}", "movw {l:x}, {l:x}",
+            x = in(reg_abcd) 0x1234 as u32, h = out(reg_abcd) high, l = out(reg_abcd) low
+        );
+    };
+    if (high != 0x12 || low != 0x34) { return 2; };
+    let sum: u32;
+    unsafe {
+        asm!(
+            "mov {s}, dword ptr [{p}]", "add {s}, dword ptr [{p} + {i}*8]", p = in(reg) values, i = in(reg) 1 as u32,
+            s = out(reg) sum, options(intel_syntax, readonly)
+        );
+    };
+    if (sum != 42) { return 3; };
+    let swapped: u8;
+    unsafe { asm!("movb %ah, %al", in("ah") 7 as u8, lateout("al") swapped); };
+    if (swapped != 7) { return 4; };
+    let bits: u32;
+    unsafe { asm!("movl {x}, {b}", x = in(reg) 1.0 as f32, b = lateout(reg) bits); };
+    if (bits != 0x3F800000) { return 5; };
+    return 0;
+}
+
+def main(): int {
+    let values: vector u64 = [40, 2];
+    let status: int = check((&values[0]) as *u64);
+    if (status != 0) { return status; };
+    return (values[0] + values[1]) as int;
+}

@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — الدالة ذات السمة ⁨`@@عارية`⁩ مما تستدعيه C، فتلزمها ⁨`@@اصطلاح_سي`⁩ أيضا.
+  --> tests/en/diagnostics/inline_assembly/naked_without_c_abi.sn:8:5..8:9
+   |
+ 8 | def same(value: u64): u64 { unsafe { asm!("ret"); }; }
+   |     ^^^^
+   |

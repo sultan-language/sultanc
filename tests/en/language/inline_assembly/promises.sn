@@ -1,0 +1,90 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/language/inline_assembly/promises.sn
+// What a text promises (`pure`, `nomem`, `readonly`) lets the compiler keep
+// what it knows of memory, and never more than that: an output is a store, a
+// text that reads memory sees the last store before it, and one without a
+// promise may change what it is given.
+@@cfg(target_arch = "x86_64")
+def twice(value: u64): u64 {
+    let result: mutable u64 = 7;
+    unsafe { asm!("leaq ({x},{x}), {r}", x = in(reg) value, r = lateout(reg) result, options(pure, nomem, preserves_flags)); };
+    return result;
+}
+@@cfg(target_arch = "x86_64")
+def read(place: *u64): u64 {
+    let result: u64;
+    unsafe { asm!("movq ({p}), {r}", p = in(reg) place, r = out(reg) result, options(pure, readonly, nostack)); };
+    return result;
+}
+@@cfg(target_arch = "x86_64")
+def add_one(place: *mutable u64): unit {
+    unsafe { asm!("incq ({p})", p = in(reg) place); };
+}
+@@cfg(target_arch = "x86_64")
+def add_low(value: u64, more: u32): u64 {
+    let sum: mutable u64 = value;
+    unsafe { asm!("addl {m:e}, {s:e}", m = in(reg) more, s = inout(reg) sum, options(pure, nomem)); };
+    return sum;
+}
+@@cfg(target_arch = "aarch64")
+def twice(value: u64): u64 {
+    let result: mutable u64 = 7;
+    unsafe { asm!("add {r}, {x}, {x}", x = in(reg) value, r = lateout(reg) result, options(pure, nomem, preserves_flags)); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def read(place: *u64): u64 {
+    let result: u64;
+    unsafe { asm!("ldr {r}, [{p}]", p = in(reg) place, r = out(reg) result, options(pure, readonly, nostack)); };
+    return result;
+}
+@@cfg(target_arch = "aarch64")
+def add_one(place: *mutable u64): unit {
+    unsafe { asm!("ldr {t}, [{p}]", "add {t}, {t}, #1", "str {t}, [{p}]", p = in(reg) place, t = out(reg) _); };
+}
+@@cfg(target_arch = "aarch64")
+def add_low(value: u64, more: u32): u64 {
+    let sum: mutable u64 = value;
+    unsafe { asm!("add {s:w}, {s:w}, {m:w}", m = in(reg) more, s = inout(reg) sum, options(pure, nomem)); };
+    return sum;
+}
+
+// The sum of the values and of twice each: a text in a loop that reads memory.
+def sum_of(values: &vector u64): u64 {
+    let sum: mutable u64 = 0;
+    let i: mutable uint = 0;
+    while (i < (length(*values) as uint)) {
+        sum := sum + (*values)[i] + twice((*values)[i]);
+        i := i + 1;
+    }
+    return sum;
+}
+
+def main(): i32 {
+    // The store before each text is the one it reads.
+    let word: mutable u64 = 5;
+    let first: u64 = read((&word) as *u64);
+    word := 9;
+    let second: u64 = read((&word) as *u64);
+    if (first != 5 || second != 9) { return 1; };
+    // A text that promises nothing changes the word it is given.
+    add_one((&mutable word) as *mutable u64);
+    if (word != 10) { return 2; };
+    let kept: u64 = word;
+    let double: u64 = twice(word);
+    if (kept + double != 30 || word != 10) { return 3; };
+    // Nobody reads this output.
+    let _unread: u64 = twice(3);
+    if (add_low(40, 2) != 42) { return 4; };
+    let values: vector u64 = [1, 2, 3, 4];
+    if (sum_of(&values) != 30) { return 5; };
+    // An output through a reference to an element.
+    let places: mutable vector u64 = [1, 2];
+    let before: u64 = places[0];
+    places[0] := twice(places[1]) + before;
+    if (places[0] != 5) { return 6; };
+    return 42;
+}

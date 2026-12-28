@@ -1,6 +1,7 @@
 استورد sultanc_middle.msir.constants;
 استورد sultanc_middle.msir.instruction_types;
 استورد sultanc_middle.msir.instructions;
+استورد sultanc_middle.msir.inline_assembly;
 استورد sultanc_middle.msir.instruction;
 استورد sultanc_middle.msir.basic_block;
 استورد sultanc_middle.msir.function;
@@ -169,6 +170,13 @@
                 إذا (نداء_بحقائق_خاصة(&النداء)) { أرجع 0; };
                 طابق النداء.الهدف مع
                 | هدف_نداء_مسير.دالة_سلطان(_) -> { }
+                // A call that cannot be duplicated (LLVM 22.1.8,
+                // Analysis/InlineCost.cpp:2475, 3038).
+                | هدف_نداء_مسير.دالة_خارجية(الخارجية) -> {
+                    طابق نداء_تجميع_من(&(*البرنامج).الدوال_الخارجية[الخارجية.القيمة]) مع
+                    | اختياري.موجود(التجميع) -> { إذا (تجميع_بوسم_باسم(&التجميع)) { أرجع 0; }; }
+                    | اختياري.لا_شيء -> { };
+                }
                 | هدف_نداء_مسير.بدائي_مترجم(البدائي) -> {
                     إذا (بدائي_مرتبط_بالدالة(البدائي)) { أرجع 0; };
                 }

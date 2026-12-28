@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/label_modifier.sn
+// خرج-تشخيص-عربي: label_modifier.ar.stderr
+// خرج-تشخيص-إنجليزي: label_modifier.en.stderr
+// ليس الوسم سجلا، فلا أجزاء له.
+عرف الرئيسية(): عدد {
+    خطر {
+        تجميع!(«/* {0:e} */», وسم { أرجع 1; });
+    };
+    أرجع 0;
+}

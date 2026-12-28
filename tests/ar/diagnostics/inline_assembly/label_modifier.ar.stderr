@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لا معدل لـ⁨`ثابت`⁩ و⁨`رمز`⁩ و⁨`وسم`⁩.
+  --> tests/ar/diagnostics/inline_assembly/label_modifier.sn:9:20..9:25
+   |
+ 9 |         تجميع!(«/* {0:e} */», وسم { أرجع 1; });
+   |                    ^^^^^
+   |

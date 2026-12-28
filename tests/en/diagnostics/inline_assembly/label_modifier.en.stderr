@@ -1,0 +1,6 @@
+error[SULTANC-ASM-OPERAND]: invalid operand of `asm!` — `const`, `sym` and `label` take no modifier.
+  --> tests/en/diagnostics/inline_assembly/label_modifier.sn:9:18..9:23
+   |
+ 9 |         asm!("/* {0:e} */", label { return 1; });
+   |                  ^^^^^
+   |

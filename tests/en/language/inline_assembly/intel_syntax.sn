@@ -1,0 +1,86 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/intel_syntax.sn
+// With `intel_syntax` the text and its placeholders are in Intel's syntax: of
+// every width, in memory of every form, with constants, symbols and
+// labels; in a function that is nothing but its text; and beside a text of
+// the usual syntax.
+def widths(value: u64): u64 {
+    let result: u64;
+    unsafe {
+        asm!(
+            "movzx {r:e}, {x:l}", "movzx {t:e}, {x:x}", "shl {t}, 8", "add {r}, {t}", "add {r}, {x}",
+            x = in(reg) value, t = out(reg) _, r = out(reg) result, options(intel_syntax)
+        );
+    };
+    return result;
+}
+
+def sum(values: *u64, count: u64): u64 {
+    let total: u64;
+    unsafe {
+        asm!(
+            "xor {total:e}, {total:e}",
+            "2:",
+            "add {total}, qword ptr [{values} + {count}*8 - 8]",
+            "dec {count}",
+            "jnz 2b",
+            values = in(reg) values, count = inout(reg) count -> _, total = out(reg) total,
+            options(intel_syntax, nostack)
+        );
+    };
+    return total;
+}
+
+@@c_abi
+def twice(x: i64): i64 { return x * 2; }
+
+def call_twice(x: i64): i64 {
+    let result: i64;
+    unsafe {
+        asm!("call {f}", f = sym twice, in("rdi") x, lateout("rax") result, clobber_abi("C"), options(intel_syntax));
+    };
+    return result;
+}
+
+def order(a: i64, b: i64): int {
+    unsafe {
+        asm!(
+            "cmp {a}, {b}", "jl {less}", "jg {more}", a = in(reg) a, b = in(reg) b,
+            less = label { return 1; }, more = label { return 3; }, options(intel_syntax)
+        );
+    };
+    return 2;
+}
+
+@@naked
+@@c_abi
+def third(a: i64, b: i64, c: i64): i64 {
+    unsafe { asm!("lea rax, [rdx + {n}]", "ret", n = const 4 + 1, options(intel_syntax)); };
+}
+
+def halves(value: f64): f64 {
+    let result: f64;
+    unsafe {
+        asm!("movapd {r}, {x}", "addsd {r}, {x}", x = in(xmm_reg) value, r = out(xmm_reg) result, options(intel_syntax));
+    };
+    return result;
+}
+
+def main(): int {
+    if (widths(0x0102) != 2 + 0x010200 + 0x0102) { return 1; };
+    let values: vector u64 = [1, 2, 3, 4];
+    if (sum((&values[0]) as *u64, 4) != 10) { return 2; };
+    if (call_twice(21) != 42) { return 3; };
+    if (order(1, 2) != 1 || order(2, 2) != 2 || order(3, 2) != 3) { return 4; };
+    if (third(1, 2, 3) != 8) { return 5; };
+    if (halves(1.5) != 3.0) { return 6; };
+    // The syntax is that of the one text.
+    let x: mutable i64 = 40;
+    unsafe {
+        asm!("add {}, 1", inout(reg) x, options(intel_syntax));
+        asm!("addq $1, {}", inout(reg) x);
+    };
+    return x as int;
+}

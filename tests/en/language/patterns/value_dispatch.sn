@@ -1,0 +1,61 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/patterns/value_dispatch.sn
+// A match of literals on a character or an integer of any width is one switch
+// on the value: the ends of the type, negative values and values far apart
+// select their own arm, and every other value the last one.
+def letter(c: char): int {
+    return match c with
+    | 'A' -> 1 | 'B' -> 2 | '\n' -> 3 | 'ب' -> 4 | 'ت' -> 5 | '\u0000' -> 6 | '😀' -> 7 | '􏿽' -> 8
+    | _ -> 0;
+}
+def back(x: u8): char {
+    return match x with
+    | 0 -> 'ا' | 128 -> 'ب' | 129 -> 'ت' | 130 -> 'ث' | 255 -> 'ج'
+    | _ -> '?';
+}
+// The arms after a letter's own one still see the letter.
+def other(c: char): u32 {
+    return match c with | 'x' -> 1 | 'y' -> 2 | 'z' -> 3 | rest -> rest as u32;
+}
+def small(x: i8): int {
+    return match x with | -128 -> 1 | -1 -> 2 | 0 -> 3 | 1 -> 4 | 127 -> 5 | _ -> 0;
+}
+def middle(x: i16): int {
+    return match x with | -32768 -> 1 | -1 -> 2 | 0 -> 3 | 255 -> 4 | 32767 -> 5 | _ -> 0;
+}
+def port(x: u16): int {
+    return match x with | 80 -> 1 | 443 -> 2 | 0 -> 3 | 65535 -> 4 | _ -> 0;
+}
+def wide(x: int): int {
+    return match x with
+    | -9223372036854775807 -> 1 | -1 -> 2 | 0 -> 3 | 1 -> 4 | 4294967296 -> 5 | 9223372036854775807 -> 6
+    | _ -> 0;
+}
+def natural(x: uint): int {
+    return match x with
+    | 0 -> 1 | 1 -> 2 | 2 -> 3 | 3 -> 4 | 4294967295 -> 5 | 18446744073709551615 -> 6
+    | _ -> 0;
+}
+
+def main(): int {
+    if (letter('A') != 1 || letter('B') != 2 || letter('\n') != 3 || letter('ب') != 4 || letter('ت') != 5) { return 1; };
+    if (letter('\u0000') != 6 || letter('😀') != 7 || letter('􏿽') != 8) { return 2; };
+    if (letter('C') != 0 || letter('ث') != 0 || letter('😁') != 0) { return 3; };
+    if (back(0) != 'ا' || back(128) != 'ب' || back(129) != 'ت' || back(130) != 'ث' || back(255) != 'ج') { return 4; };
+    if (back(1) != '?' || back(127) != '?' || back(131) != '?' || back(254) != '?') { return 5; };
+    if (other('x') != 1 || other('z') != 3 || other('ب') != 0x628) { return 6; };
+    if (small(-128) != 1 || small(-1) != 2 || small(0) != 3 || small(1) != 4 || small(127) != 5) { return 7; };
+    if (small(-127) != 0 || small(126) != 0 || small(2) != 0) { return 8; };
+    if (middle(-32768) != 1 || middle(-1) != 2 || middle(0) != 3 || middle(255) != 4 || middle(32767) != 5) { return 9; };
+    if (middle(-256) != 0 || middle(-2) != 0 || middle(32766) != 0) { return 10; };
+    if (port(80) != 1 || port(443) != 2 || port(0) != 3 || port(65535) != 4 || port(81) != 0) { return 11; };
+    if (wide(-9223372036854775807) != 1 || wide(-1) != 2 || wide(0) != 3 || wide(1) != 4) { return 12; };
+    if (wide(4294967296) != 5 || wide(9223372036854775807) != 6 || wide(4294967295) != 0 || wide(4294967297) != 0) { return 13; };
+    if (natural(0) != 1 || natural(1) != 2 || natural(2) != 3 || natural(3) != 4) { return 14; };
+    if (natural(4294967295) != 5 || natural(18446744073709551615) != 6) { return 15; };
+    if (natural(4294967296) != 0 || natural(4) != 0) { return 16; };
+    return 0;
+}

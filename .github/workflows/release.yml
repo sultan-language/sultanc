@@ -226,16 +226,18 @@ jobs:
           path: build/release/src/sultanc-analyzer
           persist-credentials: false
       - name: Supax
-        # Built by the released Supax that fetched the compiler's packages
-        # (bootstrap-wasm/supax-release), with the release compiler.
+        # Built with the release compiler by a released Supax
+        # (.github/ci/supax-release), whose SHA-256 is checked.
         shell: bash
         timeout-minutes: 60
         env:
           EXE: ${{ matrix.exe }}
+          TARGET: ${{ matrix.target }}
         run: |
           root=$(pwd)
+          released=$("$PY" .github/ci/released_supax.py "$TARGET" build/release/supax)
           cd build/release/src/supax
-          SULTANC="$root/build/sultanc$EXE" env -u SULTANC_STD "$root/build/packages/supax$EXE" build --release --locked
+          SULTANC="$root/build/sultanc$EXE" env -u SULTANC_STD "$root/$released" build --release --locked
       - name: sultanc-analyzer
         # Its build against a local compiler checkout (tools/build.sh): this
         # one, whose compiler/ it links and whose build/sultanc builds it.

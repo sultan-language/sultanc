@@ -6,6 +6,7 @@ version = "0.1.2"
 path = "src"
 
 [dependencies]
+sultanc_c_header = { path = "../sultanc_c_header" }
 sultanc_codegen_llvm = { path = "../sultanc_codegen_llvm" }
 sultanc_doc = { path = "../sultanc_doc" }
 sultanc_error_codes = { path = "../sultanc_error_codes" }

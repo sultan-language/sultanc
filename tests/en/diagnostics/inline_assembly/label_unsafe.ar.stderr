@@ -1,0 +1,6 @@
+خطأ[SULTANC-SAFETY-UNSAFE-OPERATION]: العملية تتطلب نطاق غير آمن صريحا
+  --> tests/en/diagnostics/inline_assembly/label_unsafe.sn:9:41..9:49
+   |
+ 9 |         asm!("/* {} */", label { return *address; });
+   |                                         ^^^^^^^^
+   |

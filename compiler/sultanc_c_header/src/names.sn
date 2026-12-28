@@ -1,0 +1,43 @@
+استورد المكتبة.شرائح_نصية.سمات;
+
+// The words C or C++ keeps for itself, which no name of a header may be: the
+// C++ ones too, as a C++ file includes the header (cbindgen 0.29.4,
+// src/bindgen/reserved.rs), and C's own that C++ does not have (C23 6.4.1).
+عرف كلمات_محجوزة(): متجه نص {
+    أرجع [
+        «alignas», «alignof», «asm», «auto», «bool», «break», «case», «catch», «char», «char16_t», «char32_t», «char8_t»,
+        «class», «concept», «const», «const_cast», «consteval», «constexpr», «constinit», «continue», «co_await»,
+        «co_return», «co_yield», «decltype», «default», «delete», «do», «double», «dynamic_cast», «else», «enum»,
+        «explicit», «export», «extern», «false», «float», «for», «friend», «goto», «if», «inline», «int», «long»,
+        «mutable», «namespace», «new», «noexcept», «nullptr», «operator», «private», «protected», «public», «register»,
+        «reinterpret_cast», «requires», «restrict», «return», «short», «signed», «sizeof», «static», «static_assert»,
+        «static_cast», «struct», «switch», «template», «this», «thread_local», «throw», «true», «try», «typedef»,
+        «typeid», «typename», «typeof», «typeof_unqual», «union», «unsigned», «using», «virtual», «void», «volatile»,
+        «wchar_t», «while», «_Alignas», «_Alignof», «_Atomic», «_BitInt», «_Bool», «_Complex», «_Generic», «_Imaginary»,
+        «_Noreturn», «_Static_assert», «_Thread_local»
+    ];
+}
+
+عام عرف محجوز_في_سي(الاسم: &نص): منطقي {
+    ليكن الكلمات: متجه نص = كلمات_محجوزة();
+    لكل الكلمة في &الكلمات { إذا (نصان_متساويان(الاسم, الكلمة)) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
+// Whether the text is a C identifier (C17 6.4.2.1): ASCII letters, digits and
+// `_`, and, as compilers read them in UTF-8 sources, the letters of others.
+عام عرف معرف_سي(الاسم: &نص): منطقي {
+    ليكن الطول_ن: طبيعي = الطول(*الاسم) مثل طبيعي;
+    إذا (الطول_ن == 0 || ((*الاسم)[0] >= 0x30 && (*الاسم)[0] <= 0x39)) { أرجع خطأ; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < الطول_ن) {
+        إذا (!حرف_معرف_سي((*الاسم)[ف])) { أرجع خطأ; };
+        ف := ف + 1;
+    }
+    أرجع !محجوز_في_سي(الاسم);
+}
+
+عام عرف حرف_معرف_سي(البايت: ط8): منطقي {
+    أرجع البايت == 0x5F || البايت >= 0x80 || (البايت >= 0x30 && البايت <= 0x39)
+        || (البايت >= 0x41 && البايت <= 0x5A) || (البايت >= 0x61 && البايت <= 0x7A);
+}

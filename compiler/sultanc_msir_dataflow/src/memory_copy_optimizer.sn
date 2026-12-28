@@ -2,6 +2,7 @@
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.basic_block;
 استورد sultanc_middle.msir.function;
+استورد sultanc_middle.msir.global_variable;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.control_flow_graph;
 استورد sultanc_middle.msir.dominators;
@@ -80,7 +81,8 @@
 //    the read again first, since the definition dominates the read and the
 //    read the use. A read of a place's or a vector's bytes additionally
 //    needs no store or call between it and each use, as
-//    تحميلات_للطول_فقط_مسير requires.
+//    تحميلات_للطول_فقط_مسير requires, except the bytes of a constant
+//    global, which nothing writes.
 // 2  an aggregate, a tagged value or the result of a call of a function
 //    whose only use is the function's return: it may be built in (or the
 //    callee may return it into) the caller's result storage. A block
@@ -320,6 +322,51 @@
     أرجع خطأ;
 }
 
+// Which values of the function are places inside a constant global: its own
+// place and every element address from it. Nothing writes those bytes while
+// the program runs (LLVM 22.1.8, BasicAliasAnalysis.cpp:790-797), so a call
+// can be given their address in place of a copy (MemCpyOptimizer.cpp:2032,
+// processImmutArgument).
+عرف أماكن_عوام_ثابتة_مسير(الدالة: &دالة_مسير, العوام: &متجه عام_مسير): متجه منطقي {
+    ليكن العدد: طبيعي = (*الدالة).القيمة_التالية;
+    ليكن الناتج: متغير متجه منطقي = [];
+    احجز_سعة(الناتج, العدد);
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) { ألحق(الناتج, خطأ); ف := ف + 1; }
+    ليكن تغير: متغير منطقي = صواب;
+    طالما (تغير) {
+        تغير := خطأ;
+        ف := 0;
+        طالما (ف < (الطول((*الدالة).الكتل) مثل طبيعي)) {
+            ليكن ت: متغير طبيعي = 0;
+            طالما (ت < (الطول((*الدالة).الكتل[ف].التعليمات) مثل طبيعي)) {
+                ليكن ثابت: متغير منطقي = خطأ;
+                طابق (*الدالة).الكتل[ف].التعليمات[ت].العملية مع
+                | عملية_مسير.مكان_عام(م) -> {
+                    ليكن رقم: طبيعي = م.العام.القيمة;
+                    ثابت := رقم < (الطول(*العوام) مثل طبيعي) && !(*العوام)[رقم].قابل_للكتابة;
+                }
+                | عملية_مسير.عنوان_عنصر(ع) -> {
+                    ليكن الأساس: طبيعي = ع.الأساس.القيمة;
+                    ثابت := الأساس < العدد && الناتج[الأساس];
+                }
+                | _ -> { };
+                إذا (ثابت) {
+                    طابق قيمة_ناتج_تعليمة_مسير(الدالة, &(*الدالة).الكتل[ف].التعليمات[ت]) مع
+                    | اختياري.موجود(القيمة) -> {
+                        ليكن ق: طبيعي = القيمة.المعرف.القيمة;
+                        إذا (ق < العدد && !الناتج[ق]) { الناتج[ق] := صواب; تغير := صواب; };
+                    }
+                    | اختياري.لا_شيء -> { };
+                };
+                ت := ت + 1;
+            }
+            ف := ف + 1;
+        }
+    }
+    أرجع الناتج;
+}
+
 // The copy facts of one function (رموز_نسخ_قيم_مسير), indexed by value ID.
 // المصادر: for code 4 the value stored in the place, for code 3 the value
 // whose storage holds this one; الفهارس: for code 3 the member or payload
@@ -328,7 +375,9 @@
     الرموز: متجه طبيعي,
     المصادر: متجه طبيعي,
     الفهارس: متجه طبيعي,
-    المنشئات: متجه طبيعي
+    المنشئات: متجه طبيعي,
+    // أماكن_عوام_ثابتة_مسير, or nothing.
+    أماكن_ثابتة: متجه منطقي
 }
 
 عام عرف حقائق_نسخ_فارغة_مسير(العدد: طبيعي): حقائق_نسخ_قيم_مسير {
@@ -336,6 +385,7 @@
     ليكن المصادر: متغير متجه طبيعي = [];
     ليكن الفهارس: متغير متجه طبيعي = [];
     ليكن المنشئات: متغير متجه طبيعي = [];
+    ليكن أماكن_ثابتة: متجه منطقي = [];
     ليكن ف: متغير طبيعي = 0;
     احجز_سعة(الرموز, العدد);
     احجز_سعة(المصادر, العدد);
@@ -346,7 +396,8 @@
         ف := ف + 1;
     }
     ليكن الحقائق: حقائق_نسخ_قيم_مسير = {
-        الرموز: الرموز, المصادر: المصادر, الفهارس: الفهارس, المنشئات: المنشئات
+        الرموز: الرموز, المصادر: المصادر, الفهارس: الفهارس, المنشئات: المنشئات,
+        أماكن_ثابتة: أماكن_ثابتة
     };
     أرجع الحقائق;
 }
@@ -508,9 +559,10 @@
     أرجع صواب;
 }
 
-عام عرف رموز_نسخ_قيم_مسير(الدالة: &دالة_مسير): حقائق_نسخ_قيم_مسير {
+عام عرف رموز_نسخ_قيم_مسير(الدالة: &دالة_مسير, العوام: &متجه عام_مسير): حقائق_نسخ_قيم_مسير {
     ليكن العدد: طبيعي = (*الدالة).القيمة_التالية;
     ليكن الحقائق: متغير حقائق_نسخ_قيم_مسير = حقائق_نسخ_فارغة_مسير(العدد);
+    الحقائق.أماكن_ثابتة := أماكن_عوام_ثابتة_مسير(الدالة, العوام);
     // 0 unknown, 1 own storage, 2 a place's or vector's bytes, 3 bytes of
     // some value's own storage.
     ليكن الجذور: متغير متجه طبيعي = [];
@@ -714,6 +766,7 @@
                     | عملية_مسير.تحميل(التحميل) -> {
                         قراءة := صواب; المصدر := 2;
                         ليكن م: طبيعي = التحميل.المكان.القيمة;
+                        إذا (م < العدد && الحقائق.أماكن_ثابتة[م]) { المصدر := 3; };
                         إذا (م < العدد && المخزنة[م] != 0) {
                             ليكن ك_ت: طبيعي = كتل_التخزين[م];
                             ليكن قبله: منطقي = ك_ت == ب && مواضع_التخزين[م] < ت;
@@ -956,6 +1009,7 @@
 //        its own (an aggregate, a tagged value, a vector, a constant, the
 //        result of a call of a function, or a load or a field, payload or
 //        element read with copy code 0), or
+//      - an aliased load (code 1) of a constant global, or
 //      - a forwarded load (code 4) of a stored value that qualifies, or
 //      - an aliased field or payload read (code 1) of a value that
 //        qualifies, or
@@ -972,7 +1026,7 @@
 //      a block parameter (whose register may alias a value of an earlier
 //      iteration) never qualifies.
 // Everything else (block parameters, captures, aliased element reads, loads
-// through references, boxes, pointers and globals, the results of compiler
+// through references, boxes, pointers and other globals, the results of compiler
 // primitives) gets false: the caller copies the bytes into storage of the
 // call and passes that address. A copy is a byte copy of the same value:
 // ownership, and so every drop, stays the MSIR value's, as with the copy
@@ -1120,7 +1174,8 @@
                     إذا (الصنف[ف] == 2) {
                         ثابت := م < العدد && الثابتة[م];
                     } وإلا إذا (الصنف[ف] == 3) {
-                        ثابت := م < العدد && الجذور[م] != 0 && !مفلتة[الجذور[م] - 1];
+                        ثابت := م < العدد
+                            && ((*الحقائق).أماكن_ثابتة[م] || (الجذور[م] != 0 && !مفلتة[الجذور[م] - 1]));
                     };
                 };
                 إذا (ثابت) { الثابتة[ف] := صواب; تغير := صواب; };

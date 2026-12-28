@@ -1,4 +1,4 @@
-error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The options are `pure`, `nomem`, `readonly`, `preserves_flags`, `noreturn`, `nostack` and `raw`.
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The options are `pure`, `nomem`, `readonly`, `preserves_flags`, `noreturn`, `nostack`, `raw` and `intel_syntax`.
   --> tests/ar/diagnostics/inline_assembly/unknown_option.sn:9:30..9:34
    |
  9 |         تجميع!(«nop», خيارات(سريع));

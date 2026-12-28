@@ -17,6 +17,10 @@
     ثابت,
     // `sym PATH`: the symbol of a function or a module variable.
     رمز,
+    // `label { … }`: where the text may leave for the block, which the
+    // statement after the text runs (sultanc_parse/src/parser/
+    // inline_assembly.sn, عبارة_بوسوم). المدخل is its number among labels.
+    وسم,
 }
 
 @@اشتق(استنساخ)
@@ -27,7 +31,7 @@
     الاتجاه: اتجاه_تجميع,
     متأخر: منطقي,
     // The class (`reg`), or with بالاسم the register (`"rax"`); empty for
-    // `const` and `sym`.
+    // `const`, `sym` and `label`.
     السجل: متجه ط8,
     بالاسم: منطقي,
     نطاق_السجل: نطاق,
@@ -60,7 +64,13 @@
     يحفظ_الأعلام: منطقي,
     لا_يعود: منطقي,
     بلا_مكدس: منطقي,
-    خام: منطقي
+    خام: منطقي,
+    // x86-64: the text is Intel's syntax.
+    صياغة_إنتل: منطقي,
+    // All the code of a `@@naked` function (اجعل_الجسم_عاريا), not written.
+    عارية: منطقي,
+    // Of no function (حلل_تجميعا_عاما), not written.
+    خارج_دالة: منطقي
 }
 
 // What is wrong with an `asm!`, by the phase that finds it.
@@ -91,7 +101,15 @@
     معدل_طويل,
     معامل_غير_مستعمل,
     في_تعبير,
+    // Outside functions: an operand that needs one, or an option or a
+    // `clobber_abi` that says something of one.
     خارج_دالة,
+    // A `@@naked` function: one the C convention does not have, a body that
+    // is not one `asm!`, an operand or an option of a function with code.
+    عارية_بلا_اصطلاح,
+    عارية_بجسم,
+    عارية_بمعامل,
+    عارية_بخيار,
     // The Type pass.
     نوع_غير_صالح,
     ثابت_غير_صحيح,
@@ -109,6 +127,8 @@
     بايت_عال,
     معدل_غير_صالح,
     معدل_لثابت,
+    صياغة_بلا_إكس,
+    وسم_باسم,
     صنف_إفساد_فقط,
     تعارض_سجلين,
     اصطلاح_مجهول,

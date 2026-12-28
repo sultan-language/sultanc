@@ -13,6 +13,8 @@
 #           tools/tests/freebsd_abi_emulator.c
 #           (x86_64-freebsd, single-threaded programs only). Exit status and
 #           `// خرج-قياسي:` are compared.
+#   refuse  a program with a `// تشخيص:` header is not built: the compiler
+#           gives that code, at the line its `// سطر:` header names.
 # A target the host cannot run is reported as built, not as run.
 #
 #   SC=./build/sultanc bash tools/tests/target_tests.sh [target...]
@@ -103,6 +105,17 @@ for src in $(find tests/en/target tests/ar/target -name '*.sn' | sort); do
       obj) args=(--emit=obj) ;;
       asm) args=(--emit=asm) ;;
     esac
+    refusal=$(header 'تشخيص' "$src")
+    if [ -n "$refusal" ]; then
+      line=$(header 'سطر' "$src")
+      if ! "$SC" --backend=llvm --target="$t" "${args[@]}" "$src" -o "$out" >> "$log" 2>&1 \
+        && grep -qF "[$refusal]" "$log" && grep -qF -- "--> $src:$line:" "$log"; then
+        pass=$((pass + 1)); built=$((built + 1)); echo "ok   refuse $name"
+      else
+        fail=$((fail + 1)); failures+=("$name: refuse"); echo "FAIL refuse $name"
+      fi
+      continue
+    fi
     if ! "$SC" --backend=llvm --target="$t" "${args[@]}" "$src" -o "$out" >> "$log" 2>&1; then
       fail=$((fail + 1)); failures+=("$name: $kind"); echo "FAIL $kind $name"; continue
     fi

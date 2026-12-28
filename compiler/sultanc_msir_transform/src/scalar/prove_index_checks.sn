@@ -27,6 +27,10 @@
 //     that did not wrap: `i + 4 <= length` proves the indexes i to i + 3
 //     (LLVM 20.1.2, lib/Transforms/Scalar/ConstraintElimination.cpp:595
 //     decomposes an add that does not wrap into its operands).
+// It also holds where the index is known to be below a length that is a
+// number (a vector literal's), by its range at the check alone (LLVM 22.1.8,
+// llvm/lib/Transforms/Scalar/CorrelatedValuePropagation.cpp:326,
+// constantFoldCmp).
 // Values are the same through reinterpretations of one width (`length as
 // int`). So `while (i < (length(*v) as int)) { ... (*v)[i] ... }` checks
 // nothing in its body. The proven check's branch becomes a jump into the
@@ -330,6 +334,15 @@
     طول_التسلسل: طبيعي,
     ك: طبيعي
 ): منطقي {
+    ليكن الطول_: طبيعي = جذر_إثبات(الدالة, السياق, طول_التسلسل);
+    إذا (الطول_ < (الطول((*السياق).الثوابت) مثل طبيعي) && (*السياق).الثوابت[الطول_] != 0) {
+        ليكن العدد: مدى_فحص = مدى_ثابت_فحص(الدالة, السياق, (*الدالة).القيم[الطول_].المعرف);
+        إذا (العدد.الأدنى == العدد.الأعلى && العدد.الأدنى <= 0x7fffffffffffffff) {
+            طابق أعلى_إثبات(الدالة, السياق, الأنواع, الفهرس, ك) مع
+            | اختياري.موجود(الأعلى) -> { إذا (الأعلى < العدد.الأدنى) { أرجع صواب; }; }
+            | اختياري.لا_شيء -> { };
+        };
+    };
     ليكن الحالية: متغير طبيعي = ك;
     ليكن الخطوات: متغير طبيعي = 0;
     طالما (الخطوات < 64) {

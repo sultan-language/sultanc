@@ -1,0 +1,13 @@
+// Nothing in line 8 says how many bytes it writes.
+def main(): int {
+    let value: mutable u64 = 0;
+    let place: *mutable u64 = &mutable value;
+    unsafe {
+        asm!(
+            "mov eax, 1",
+            "mov [{p}], 1",
+            p = in(reg) place, out("rax") _, options(intel_syntax)
+        );
+    };
+    return value as int;
+}

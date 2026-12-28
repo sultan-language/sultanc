@@ -70,20 +70,15 @@
     أرجع الأقسام;
 }
 
-// A use of a bound keeps the sections it bounds when nothing is discarded
-// for being unused, and always for the C library's own `__libc_` sections
-// (lld/ELF/MarkLive.cpp:131, 299; Driver.cpp:1529: start-stop-gc is the
-// default).
+// A use of a bound keeps the sections it bounds, as with GNU ld's
+// --gc-sections (binutils 2.42, ld/ld.texi:1595, ld/ldmain.c:364). LLD's
+// default is the other one (LLVM 22.1.8, lld/ELF/Driver.cpp:1659): it drops
+// a section that nothing but its bounds names, and the link then fails.
 عام عرف أضف_أقسام_الحدود_إلى_وصول_إلف(السياق: &متغير سياق_ربط): فراغ {
-    ليكن الكل: متغير منطقي = خطأ;
-    طابق (*السياق).الخطة.سياسة_التجريد مع
-    | سياسة_تجريد_ربط.جرد_غير_المستخدم_مع_أقسام_الحدود -> { الكل := صواب; }
-    | _ -> { };
-    ليكن مكتبة_سي: متجه ط8 = بايتات_من_نص(«__libc_»);
     ليكن ر: متغير طبيعي = 0;
     طالما (ر < (الطول((*السياق).الرموز.الرموز) مثل طبيعي)) {
         ليكن الحد_ر: حد_قسم = قسم_رمز_الحد(&(*السياق).الرموز.الرموز[ر].الاسم);
-        إذا ((الطول(الحد_ر.القسم) مثل طبيعي) > 0 && (الكل || يبدأ_باسم_قسم(&الحد_ر.القسم, &مكتبة_سي))) {
+        إذا ((الطول(الحد_ر.القسم) مثل طبيعي) > 0) {
             ليكن الرمز: معرف_رمز_ربط = (*السياق).الرموز.الرموز[ر].المعرف;
             ليكن ف: متغير طبيعي = 0;
             طالما (ف < (الطول((*السياق).الأقسام) مثل طبيعي)) {

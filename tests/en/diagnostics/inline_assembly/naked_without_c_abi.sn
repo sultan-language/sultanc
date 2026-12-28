@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/naked_without_c_abi.sn
+// خرج-تشخيص-عربي: naked_without_c_abi.ar.stderr
+// خرج-تشخيص-إنجليزي: naked_without_c_abi.en.stderr
+// C calls a `@@naked` function, so it needs `@@c_abi`.
+@@naked
+def same(value: u64): u64 { unsafe { asm!("ret"); }; }
+
+def main(): int { return 0; }

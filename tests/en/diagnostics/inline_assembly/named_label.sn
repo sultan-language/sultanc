@@ -1,0 +1,23 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/named_label.sn
+// خرج-تشخيص-عربي: named_label.ar.stderr
+// خرج-تشخيص-إنجليزي: named_label.en.stderr
+// The function may be inlined at each of its calls, and the name would then be defined twice. A number may be
+// defined any number of times, and what a string holds is no label.
+def spin(count: u32): u32 {
+    let left: mutable u32 = count;
+    unsafe {
+        asm!(
+            "2: again: subl $1, {0:e}",
+            "jnz again",
+            ".pushsection .rodata",
+            ".ascii \"not; one:\"",
+            ".popsection",
+            inout(reg) left,
+        );
+    };
+    return left;
+}
+
+def main(): int { return (spin(3) + spin(4)) as int; }

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-SAFETY-UNSAFE-OPERATION
+// نظير: tests/ar/diagnostics/inline_assembly/label_unsafe.sn
+// خرج-تشخيص-عربي: label_unsafe.ar.stderr
+// خرج-تشخيص-إنجليزي: label_unsafe.en.stderr
+// The `unsafe` of the statement does not reach into the block of a label.
+def read(address: *u8): u8 {
+    unsafe {
+        asm!("/* {} */", label { return *address; });
+    };
+    return 0;
+}
+def main(): int { return 0; }

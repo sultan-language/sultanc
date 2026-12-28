@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-ASM-SYNTAX
+// نظير: tests/ar/diagnostics/inline_assembly/naked_option.sn
+// خرج-تشخيص-عربي: naked_option.ar.stderr
+// خرج-تشخيص-إنجليزي: naked_option.en.stderr
+// What an option says to the code around the text means nothing where there is none.
+@@c_abi
+@@naked
+def same(value: u64): u64 { unsafe { asm!("ret", options(nomem)); }; }
+
+def main(): int { return 0; }

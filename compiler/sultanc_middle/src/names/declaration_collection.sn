@@ -353,8 +353,9 @@
         طابق *مرجع_العنصر مع
         // A method is a member of its trait or impl (sultanc_middle/src/names/impl_table.sn):
         // a trait's members are collected with it, an impl's once every
-        // module's declarations exist (سجل_تنفيذات_وحدة).
-        | عنصر_وحدة.دالة(الدالة) -> { إذا (!دالة_مملوكة(&الدالة)) {
+        // module's declarations exist (سجل_تنفيذات_وحدة). An `asm!` outside
+        // functions has no name to collect (اربط_اسم_دالة_علوية).
+        | عنصر_وحدة.دالة(الدالة) -> { إذا (!دالة_مملوكة(&الدالة) && !دالة_تجميع_عام(&الدالة)) {
             ليكن النتيجة: نتيجة_إضافة = أضف_تصريحا_مصدريا(
                 سياق_الأسماء,
                 الجذر,

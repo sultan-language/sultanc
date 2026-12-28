@@ -857,7 +857,7 @@ a local with a synthetic Symbol (`اخفض_قيمة_إلى_مكان_معنون_�
 other value has its scope end recorded (`أسقط_مؤقتات_عبارة_خفض`, `compiler/sultanc_msir_build/src/scope/cleanup.sn`), so
 the ownership analysis checks it as it checks a named local.
 `tests/{ar,en}/language/surface/literal_address_temporaries.sn`, `temporary_address_arguments.sn`,
-`temporary_borrow_chains.sn`, `constant_address_static.sn`, `reject_temporary_address_escape.sn`,
+`temporary_borrow_chains.sn`, `constant_address_static.sn`, `returned_text_static.sn`, `reject_temporary_address_escape.sn`,
 `reject_temporary_address_stored.sn`, `reject_arm_value_borrows_arm.sn` and `reject_arm_value_borrows_temporary.sn`
 cover it.
 

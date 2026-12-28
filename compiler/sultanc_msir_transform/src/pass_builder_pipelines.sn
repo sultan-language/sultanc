@@ -8,6 +8,9 @@
 استورد sultanc_msir_transform.scalar.tail_call_elimination;
 استورد sultanc_msir_transform.scalar.dead_allocation_elimination;
 استورد sultanc_msir_transform.scalar.block_placement;
+استورد sultanc_msir_transform.scalar.expand_vector_literals;
+استورد sultanc_msir_transform.scalar.loop_strength_reduce;
+استورد sultanc_msir_dataflow.alias_analysis;
 استورد sultanc_msir_transform.scalar.global_value_numbering;
 استورد sultanc_msir_transform.scalar.loop_invariant_code_motion;
 استورد sultanc_msir_transform.scalar.simple_loop_unswitch;
@@ -22,6 +25,8 @@
 استورد sultanc_msir_transform.instruction_combining.match_and_simplify;
 استورد sultanc_msir_transform.scalar.correlated_value_propagation;
 استورد sultanc_msir_transform.scalar.if_conversion;
+استورد sultanc_msir_transform.scalar.expand_vector_operations;
+استورد sultanc_msir_transform.vectorize.loop_vectorize;
 استورد sultanc_middle.msir.debug_information_metadata;
 استورد sultanc_middle.types.type_context;
 
@@ -44,6 +49,9 @@
 // 4. integer strength reduction (sultanc_msir_transform/src/instruction_combining/instruction_combining_multiply_divide_remainder.sn) and range-based overflow
 //    check removal (sultanc_msir_transform/src/scalar/correlated_value_propagation.sn), then flow simplification again of
 //    the functions they changed;
+//    At -O2 and -O3 innermost loops then use vectors
+//    (sultanc_msir_transform/src/vectorize/loop_vectorize.sn), where the
+//    target has them;
 // 5. static environments (static_closure_environments.sn): a closure construction
 //    that captures nothing uses its function's one static environment
 //    instead of allocating. This pass runs at every level, بلا included,
@@ -127,17 +135,19 @@
     التصحيح: &متغير بيانات_تصحيح_مسير,
     المستوى: مستوى_تحسين_مسير
 ): متجه منطقي {
-    أرجع حسن_برنامج_مسير_لهدف(البرنامج, الأنواع, التصحيح, المستوى, خطأ);
+    أرجع حسن_برنامج_مسير_لهدف(البرنامج, الأنواع, التصحيح, المستوى, خطأ, حزم_الهدف_مسير.بلا());
 }
 
 // The same for a target whose fused multiply-add is a feature of the function
-// (inliner.sn, دوال_بضرب_مدمج_للتضمين) when الضرب_المدمج_بميزة.
+// (inliner.sn, دوال_بضرب_مدمج_للتضمين) when الضرب_المدمج_بميزة. Loops use
+// the vectors of حزم_الهدف.
 عام عرف حسن_برنامج_مسير_لهدف(
     البرنامج: &متغير برنامج_مسير,
     الأنواع: &سجل_أنواع,
     التصحيح: &متغير بيانات_تصحيح_مسير,
     المستوى: مستوى_تحسين_مسير,
-    الضرب_المدمج_بميزة: منطقي
+    الضرب_المدمج_بميزة: منطقي,
+    حزم_الهدف: حزم_الهدف_مسير
 ): متجه منطقي {
     // The program is in the LLVM form already (sultanc_msir_transform/src/lowering/llvm_form.sn,
     // run by the driver right before this pipeline): every pass below and
@@ -214,6 +224,10 @@
     }
     ليكن الممررة: متجه منطقي = مرر_بعد_التجزئة_برنامج_مسير(البرنامج, التصحيح, &للتمرير);
     ضع_أنواع_قيم_مسير(البرنامج);
+    // A vector literal's elements are stored in its storage, and its length
+    // once (sultanc_msir_transform/src/scalar/expand_vector_literals.sn).
+    ليكن حرفيات_مفكوكة: متجه منطقي = فك_حرفيات_برنامج_مسير(البرنامج, التصحيح, &المحسنة);
+    ضع_أنواع_قيم_مسير(البرنامج);
     // Equal constants are one value to the numbering that follows (GCC 15.1
     // tree-ssa-sccvn.cc:4341 vn_nary_op_eq compares operands with
     // expressions_equal_p).
@@ -223,7 +237,8 @@
     // load of it or the value stored there, until something that may write
     // it (sultanc_msir_transform/src/scalar/global_value_numbering.sn, LLVM's GVN,
     // with sultanc_msir_dataflow/src/alias_analysis.sn).
-    ليكن المرقمة: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
+    ليكن المدعوات: حقائق_المدعوات_مسير = احسب_حقائق_المدعوات_مسير(&*البرنامج, الأنواع);
+    ليكن المرقمة: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, &المدعوات, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // A call of the function itself whose result it returns becomes a jump
     // back to its start (sultanc_msir_transform/src/scalar/tail_call_elimination.sn,
@@ -271,7 +286,7 @@
     // (sultanc_msir_transform/src/scalar/loop_invariant_code_motion.sn, LLVM's
     // LICM); what moved may repeat what the preheader computes, so the
     // functions it changed are numbered again.
-    ليكن المرفوعة: متجه منطقي = ارفع_الثوابت_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
+    ليكن المرفوعة: متجه منطقي = ارفع_الثوابت_برنامج_مسير(البرنامج, الأنواع, &المدعوات, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // A branch on what a loop does not change that leaves the loop is taken
     // once, in its preheader
@@ -285,12 +300,12 @@
         ألحق(للترقيم_ثانية, المرفوعة[ر_ث] || (ر_ث < (الطول(المفكوكة) مثل طبيعي) && المفكوكة[ر_ث]));
         ر_ث := ر_ث + 1;
     }
-    ليكن المرقمة_ثانية: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, التصحيح, &للترقيم_ثانية);
+    ليكن المرقمة_ثانية: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, &المدعوات, التصحيح, &للترقيم_ثانية);
     ضع_أنواع_قيم_مسير(البرنامج);
     // Stores nothing reads: to a private slot whose loads value numbering
     // forwarded, or overwritten before a read
     // (sultanc_msir_transform/src/scalar/dead_store_elimination.sn, LLVM's DSE).
-    ليكن بلا_مخازن_ميتة: متجه منطقي = احذف_المخازن_الميتة_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
+    ليكن بلا_مخازن_ميتة: متجه منطقي = احذف_المخازن_الميتة_برنامج_مسير(البرنامج, الأنواع, &المدعوات, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // A branch whose ways only compute and meet again becomes selects
     // (sultanc_msir_transform/src/scalar/if_conversion.sn, LLVM's SimplifyCFG
@@ -303,6 +318,17 @@
     // What it left unread goes, and the branches it decided (GCC 15.1
     // tree-ssa-forwprop.cc:4695, :4775; tree-ssa-dce.cc simple_dce_from_worklist).
     ليكن _المنظفة_ثانية: متجه منطقي = بسط_تدفق_برنامج_مسير(البرنامج, التصحيح, &المبسطة_ثانية, &المبسطة_ثانية);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // Innermost loops over consecutive elements do several iterations at once
+    // (sultanc_msir_transform/src/vectorize/loop_vectorize.sn, LLVM's
+    // LoopVectorize): once the passes above have the bodies in their last
+    // form, as selects where that is shorter.
+    ليكن المتجهة: متجه منطقي = وجه_حلقات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة, حزم_الهدف);
+    ضع_أنواع_قيم_مسير(البرنامج);
+    // A counter's product grows by an addition
+    // (sultanc_msir_transform/src/scalar/loop_strength_reduce.sn, LLVM's
+    // LoopStrengthReduce).
+    ليكن المقللة: متجه منطقي = قلل_ضرب_حلقات_برنامج_مسير(البرنامج, الأنواع, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     ليكن الساكنة: متجه منطقي = أعط_الإغلاقات_بيئات_ساكنة_مسير(البرنامج, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
@@ -320,10 +346,10 @@
     ليكن المتغيرة: متغير متجه منطقي = [];
     ليكن د: متغير طبيعي = 0;
     طالما (د < (الطول((*البرنامج).الدوال) مثل طبيعي)) {
-        ألحق(المتغيرة, المبسطة_عملياتها[د] || المبسطة_ثانية[د] || الموجهة[د] || المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
+        ألحق(المتغيرة, المبسطة_عملياتها[د] || المبسطة_ثانية[د] || المتجهة[د] || الموجهة[د] || المرقاة[د] || المضمن_فيها[د] || المبسطة[د] || المجزأة[د] || المرقاة_ثانية[د] || الممررة[د] || الساكنة[د]
             || بالحساب[د] || المنظفة[د] || المدورة[د] || الموحدة[د] || المرتبة[د] || المرقمة[د]
             || المرفوعة[د] || المفكوكة[د] || المرقمة_ثانية[د] || بلا_مخازن_ميتة[د] || بلا_ذيلية[د] || بلا_تخصيص[د] || المحولة[د] || المفردة_ثوابتها[د]
-            || الموحدة_للترقيم[د]);
+            || الموحدة_للترقيم[د] || حرفيات_مفكوكة[د] || المقللة[د]);
         د := د + 1;
     }
     أرجع المتغيرة;

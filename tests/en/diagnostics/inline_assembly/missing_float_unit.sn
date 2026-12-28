@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تكوين: --target=thumbv7m-none-eabi
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/ar/diagnostics/inline_assembly/missing_float_unit.sn
+// خرج-تشخيص-عربي: missing_float_unit.ar.stderr
+// خرج-تشخيص-إنجليزي: missing_float_unit.en.stderr
+// A Cortex-M3 has no registers for floats.
+def main(): int {
+    let x: mutable f32 = 1.0;
+    unsafe { asm!("vneg.f32 {x}, {x}", x = inout(sreg) x); };
+    return 0;
+}

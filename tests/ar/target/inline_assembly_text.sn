@@ -1,0 +1,18 @@
+// اختبار: رفض
+// أهداف: x86_64-linux,aarch64-linux-gnu,i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// تشخيص: SULTANC-ASM-TEXT
+// سطر: 14
+// نظير: tests/en/target/inline_assembly_text.sn
+// يرفض المجمع السطر الثاني من النص: فالخطأ عند سطره في الملف، بعد نص صحيح في
+// الدالة نفسها.
+عرف الرئيسية(): ص32 {
+    ليكن القيمة: متغير ص32 = 1;
+    خطر { تجميع!("/* {0} */", مدخل_مخرج(سجل) القيمة); }
+    خطر {
+        تجميع!(
+            "/* {0} */",
+            "unknown_instruction {0}",
+            مدخل_مخرج(سجل) القيمة);
+    }
+    أرجع القيمة;
+}

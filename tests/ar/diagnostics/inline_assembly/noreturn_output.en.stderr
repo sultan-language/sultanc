@@ -1,4 +1,4 @@
-error[SULTANC-ASM-SYNTAX]: malformed `asm!` — An `asm!` that does not return has no outputs.
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — An `asm!` that does not return has no outputs, unless it has a `label`.
   --> tests/ar/diagnostics/inline_assembly/noreturn_output.sn:10:28..10:39
     |
  10 |         تجميع!(«/* {} */», مخرج(سجل) ن, خيارات(لا_يعود));

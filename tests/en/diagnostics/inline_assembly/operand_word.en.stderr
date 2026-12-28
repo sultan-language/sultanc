@@ -1,4 +1,4 @@
-error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Expected a text or an operand: `in`, `out`, `inout`, `lateout`, `inlateout`, `const`, `sym`, `clobber_abi` or `options`, each as `in(reg) value`.
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Expected a text or an operand: `in`, `out`, `inout`, `lateout`, `inlateout`, `const`, `sym`, `label`, `clobber_abi` or `options`, each as `in(reg) value`.
   --> tests/en/diagnostics/inline_assembly/operand_word.sn:9:21..9:22
    |
  9 |         asm!("nop", 8);

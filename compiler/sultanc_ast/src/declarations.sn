@@ -169,6 +169,9 @@
     // (بدائي_عنوان_دالة_سي), with no trampoline (sultanc_interface/src/msir/module_builder.sn
     // records it in برنامج_مسير.دوال_اتفاقية_سي).
     اتفاقية_سي: منطقي,
+    // `@@naked` (`@@عارية`): its code is the text of the one `asm!` in it, with
+    // nothing before or after.
+    عارية: منطقي,
     // The trait or impl the function is a method of: the span of that
     // declaration (تصريح_سمة.النطاق, تصريح_تنفيذ.النطاق). A method is a
     // member of its owner, not a name of the module (sultanc_middle/src/names/impl_table.sn).
@@ -200,6 +203,11 @@
     // each parameter (sultanc_parse/src/parser/lifetime_elision.sn,
     // لخص_إيداعات_دالة): two masks per parameter, none when no two are linked.
     إيداعات_المعاملات: متجه ط64
+}
+
+// Whether the function is an `asm!` outside functions.
+عام عرف دالة_تجميع_عام(الدالة: &تصريح_دالة): منطقي {
+    أرجع (*الدالة).الاسم.الصنف == صنف_اسم_تركيبي.تجميع_عام();
 }
 
 // What a signature says of lifetimes, with the elision rules applied
@@ -288,8 +296,9 @@
 // (`شيفرة_ميتة`, SULTANC-DEAD-CODE), `unused_imports`
 // (`استيرادات_غير_مستعملة`, SULTANC-UNUSED-IMPORT), `unused_mut`
 // (`قابلية_تغيير_غير_مستعملة`, SULTANC-UNUSED-MUT), `unused_assignments`
-// (`إسنادات_غير_مستعملة`, SULTANC-UNUSED-ASSIGNMENT) and `unknown_lints`
-// (`لوائح_مجهولة`, SULTANC-UNKNOWN-LINT). The group `unused` (`غير_مستعمل`)
+// (`إسنادات_غير_مستعملة`, SULTANC-UNUSED-ASSIGNMENT),
+// `asm_sub_register` (`سجل_جزئي_في_تجميع`, SULTANC-ASM-SUBREGISTER) and
+// `unknown_lints` (`لوائح_مجهولة`, SULTANC-UNKNOWN-LINT). The group `unused` (`غير_مستعمل`)
 // names the unused lints.
 @@اشتق(نسخ، استنساخ)
 عام بنية سماح_موضع {
@@ -301,6 +310,7 @@
     استيرادات: منطقي,
     قابلية: منطقي,
     إسنادات: منطقي,
+    جزئي: منطقي,
     مجهولة: منطقي
 }
 
@@ -502,6 +512,7 @@
         معالج_الانهيار: (*القيمة).معالج_الانهيار,
         دور_المخصص: (*القيمة).دور_المخصص,
         اتفاقية_سي: (*القيمة).اتفاقية_سي,
+        عارية: (*القيمة).عارية,
         المالك: (*القيمة).المالك,
         قالب_ذات: (*القيمة).قالب_ذات,
         قيود_النوع: انسخ_مملوكا_متجه_قيد_نوع_مصدري(&(*القيمة).قيود_النوع),
@@ -537,6 +548,7 @@
         معالج_الانهيار: (*القيمة).معالج_الانهيار,
         دور_المخصص: (*القيمة).دور_المخصص,
         اتفاقية_سي: (*القيمة).اتفاقية_سي,
+        عارية: (*القيمة).عارية,
         المالك: (*القيمة).المالك,
         قالب_ذات: (*القيمة).قالب_ذات,
         قيود_النوع: انسخ_مملوكا_متجه_قيد_نوع_مصدري(&(*القيمة).قيود_النوع),

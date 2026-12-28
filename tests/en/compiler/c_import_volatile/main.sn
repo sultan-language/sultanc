@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/compiler/c_import_volatile/main.sn
+// `volatile` objects of imported C: each access is made though nothing uses
+// its value, and has the value C gives it. Every C function returns 0, or
+// what failed.
+import "volatile.c";
+
+def main(): int {
+    if (volatile_values() != 0) { return 1; };
+    if (volatile_accesses() != 0) { return 2; };
+    return 42;
+}

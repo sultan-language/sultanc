@@ -222,8 +222,8 @@ import std.fs.write_file;
     لكل اللغة في &اللغات {
         // The error of a text is at its line in the template. Only the build finds
         // it, so its status is 3, that of an error of the backend or the linker.
-        ليكن المبنية: متجه نص = [«text_rejected», «text_rejected», «too_many_registers»];
-        ليكن علامات_البناء: متجه نص = [«SULTANC-ASM-TEXT», «.sn:7:», «SULTANC-ASM-OPERAND»];
+        ليكن المبنية: متجه نص = [«text_rejected», «text_rejected», «intel_rejected», «intel_rejected», «too_many_registers»];
+        ليكن علامات_البناء: متجه نص = [«SULTANC-ASM-TEXT», «.sn:7:», «SULTANC-ASM-TEXT», «.sn:8:», «SULTANC-ASM-OPERAND»];
         ليكن ف: متغير طبيعي = 0;
         طالما (ف < (الطول(المبنية) مثل طبيعي)) {
             ليكن اسم_بناء: نص = اجمع_نصوص(&[

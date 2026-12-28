@@ -777,7 +777,7 @@ wasm32 تصدر تعليمة `i32.store`، وفي LLVM تصدر عملية تخ�
 `compiler/sultanc_msir_build/src/expressions/expression.sn`). وحيث تنتهي عبارتها يُتلف المالك، وتُسجَّل لغيره نهاية نطاقه
 (`أسقط_مؤقتات_عبارة_خفض`، `compiler/sultanc_msir_build/src/scope/cleanup.sn`)، فيفحصها تحليل الملكية كما يفحص محليا مسمى.
 وتغطيه الاختبارات `tests/{ar,en}/language/surface/literal_address_temporaries.sn` و`temporary_address_arguments.sn`
-و`temporary_borrow_chains.sn` و`constant_address_static.sn`
+و`temporary_borrow_chains.sn` و`constant_address_static.sn` و`returned_text_static.sn`
 و`reject_temporary_address_escape.sn` و`reject_temporary_address_stored.sn` و`reject_arm_value_borrows_arm.sn`
 و`reject_arm_value_borrows_temporary.sn`.
 

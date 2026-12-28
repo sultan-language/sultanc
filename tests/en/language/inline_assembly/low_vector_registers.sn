@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/low_vector_registers.sn
+// `vreg_low16` gives registers of V0 to V15, which `mul` by an element of 16
+// bits needs, while the text uses the rest of them.
+import std.simd;
+def scaled(x: simd<i16, 8>, by: simd<i16, 8>): simd<i16, 8> {
+    let r: mutable simd<i16, 8> = x;
+    unsafe {
+        asm!("mul {r:v}.8h, {r:v}.8h, {by:v}.h[3]", r = inout(vreg) r, by = in(vreg_low16) by,
+            out("v0") _, out("v1") _, out("v2") _, out("v3") _, out("v4") _, out("v5") _, out("v6") _, out("v7") _,
+            out("v8") _, out("v9") _, out("v10") _, out("v11") _, out("v12") _, out("v13") _, out("v14") _);
+    };
+    return r;
+}
+def smaller(x: f32): f32 {
+    let r: mutable f32 = x;
+    unsafe { asm!("fadd {r:s}, {r:s}, {r:s}", r = inout(vreg_low16) r); };
+    return r;
+}
+def main(): i32 {
+    let three: simd<i16, 8> = splat(3);
+    let two: simd<i16, 8> = splat(2);
+    if (sum(scaled(three, two)) != 48) { return 1; };
+    if (smaller(1.5) != 3.0) { return 2; };
+    return 42;
+}

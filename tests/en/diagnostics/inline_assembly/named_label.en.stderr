@@ -1,0 +1,6 @@
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — The text may be in the program more than once, so its labels are numbers: `1:`, with `1b` for the one before and `1f` for the one after.
+  --> tests/en/diagnostics/inline_assembly/named_label.sn:12:17..12:22
+    |
+ 12 |             "2: again: subl $1, {0:e}",
+    |                 ^^^^^
+    |

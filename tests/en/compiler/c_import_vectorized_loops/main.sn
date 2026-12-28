@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_vectorized_loops/main.sn
+// Loops of a C file that become vectors (docs/en/internals/msir-and-codegen.md) give what one element at a time
+// gives, with every kind of counter, at every length from 0 to 69, and when the two arrays overlap.
+import "loops.c";
+
+def main(): int {
+    let n: mutable i32 = 0;
+    while (n < 70) {
+        let failed: i32 = check_length(n);
+        if (failed != 0) { return failed as int; };
+        n := n + 1;
+    }
+    let distance: mutable i32 = 0;
+    while (distance < 8) {
+        if (check_overlap(distance) != 0) { return 20; };
+        distance := distance + 1;
+    }
+    return 42;
+}

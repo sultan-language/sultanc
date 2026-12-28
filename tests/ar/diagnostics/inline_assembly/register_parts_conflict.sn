@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تكوين: --target=powerpc64le-linux-gnu
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/register_parts_conflict.sn
+// خرج-تشخيص-عربي: register_parts_conflict.ar.stderr
+// خرج-تشخيص-إنجليزي: register_parts_conflict.en.stderr
+// F1 جزء من VS1، فلا يكونان لمعاملين في وقت واحد.
+عرف الرئيسية(): عدد {
+    ليكن س: ع64 = 1.0;
+    ليكن ص: متغير ع64 = 0.0;
+    خطر { تجميع!(«xxlor 1, 1, 1», مدخل(«f1») س, مخرج(«vs1») ص); };
+    أرجع ص مثل عدد;
+}

@@ -136,12 +136,9 @@
     أرجع الناتج;
 }
 
-// A use of a section's bound keeps the sections it bounds when the program is
-// not optimized, where Zig 0.17.0 discards nothing (src/link/MachO.zig:182).
+// A use of a section's bound keeps the sections it bounds, as on ELF
+// (sultanc_link/src/elf/section_bounds.sn).
 عام عرف أضف_أقسام_الحدود_إلى_وصول_ماتشو(السياق: &متغير سياق_ربط): فراغ {
-    طابق (*السياق).الخطة.سياسة_التجريد مع
-    | سياسة_تجريد_ربط.جرد_غير_المستخدم_مع_أقسام_الحدود -> { }
-    | _ -> { أرجع; };
     ليكن ر: متغير طبيعي = 0;
     طالما (ر < (الطول((*السياق).الرموز.الرموز) مثل طبيعي)) {
         ليكن الحد: حد_ماتشو = حد_رمز_ماتشو(&(*السياق).الرموز.الرموز[ر].الاسم);

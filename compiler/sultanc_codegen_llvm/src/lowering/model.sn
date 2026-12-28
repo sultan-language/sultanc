@@ -3,6 +3,7 @@
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.attributes;
+استورد sultanc_middle.msir.inline_assembly;
 استورد sultanc_runtime.primitives.primitive_identity;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_errors.record;
@@ -128,7 +129,10 @@
     نسخ_الذاكرة_تعليمة: منطقي,
     // The program's std allocation-service providers (MSIR program fact), used
     // for storage services where the target has no C allocator (wasm32).
-    مزودات_تخصيص_الذاكرة: اختياري مزودات_تخصيص_ذاكرة_مسير
+    مزودات_تخصيص_الذاكرة: اختياري مزودات_تخصيص_ذاكرة_مسير,
+    // The `asm` statements lowered, in the order of the numbers their errors
+    // name them by (assembly_errors.sn).
+    عبارات_التجميع: متجه نداء_تجميع
 }
 
 عام تعداد فشل_مزود_إل_إل_في_إم {
@@ -154,6 +158,7 @@
     تحسين_إل_إل_في_إم_فشل بنوع متجه ط8,
     إصدار_مخرج_إل_إل_في_إم_فشل بنوع متجه ط8,
     تصحيح_إل_إل_في_إم_فشل,
+    نص_تجميع_مرفوض بنوع نص_تجميع_مرفوض_إل_إل_في_إم,
     // The target's declared machine output is assembly (e.g. NVPTX PTX, XCore),
     // so a binary object cannot be produced for it.
     مخرج_كائن_غير_مدعوم,
@@ -164,6 +169,16 @@
     // environment), when the target has no allocator and the program defines
     // none (runtime.sn, فشل_خدمة_ذاكرة_إل_إل_في_إم); no operation or type.
     بلا_مخصص_ذاكرة بنوع روتين_تشغيل_غير_متاح_إل_إل_في_إم,
+}
+
+// The assembler does not accept a line of an `asm` statement: its
+// `file:line`, the line as it was assembled, and LLVM's words. An empty line:
+// the operands have no registers.
+@@اشتق(استنساخ)
+عام بنية نص_تجميع_مرفوض_إل_إل_في_إم {
+    الموقع: متجه ط8,
+    العبارة: متجه ط8,
+    التفصيل: متجه ط8
 }
 
 // The facts of that failure: the target, the operation (an LLVM opcode or

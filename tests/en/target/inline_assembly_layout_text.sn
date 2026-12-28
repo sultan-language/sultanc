@@ -1,0 +1,21 @@
+// اختبار: رفض
+// أهداف: x86_64-linux,aarch64-linux-gnu,i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// تشخيص: SULTANC-ASM-TEXT
+// سطر: 17
+// نظير: tests/ar/target/inline_assembly_layout_text.sn
+// An error the assembler finds once it knows the size of everything: `.org`
+// cannot go back. The error is at its line.
+@@allow(asm_sub_register)
+def main(): i32 {
+    let value: mutable i32 = 1;
+    unsafe {
+        asm!("nop", "/* {0} */", inout(reg) value);
+        asm!(
+            "/* {0} */",
+            "nop",
+            "2: nop",
+            ".org 2b - 1",
+            inout(reg) value);
+    }
+    return value - 1;
+}

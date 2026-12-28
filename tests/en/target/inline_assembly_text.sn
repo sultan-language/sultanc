@@ -1,0 +1,18 @@
+// اختبار: رفض
+// أهداف: x86_64-linux,aarch64-linux-gnu,i686-linux-gnu,armv7-linux-gnueabihf,riscv64-linux-gnu,loongarch64-linux-gnu,powerpc64le-linux-gnu,s390x-linux-gnu
+// تشخيص: SULTANC-ASM-TEXT
+// سطر: 14
+// نظير: tests/ar/target/inline_assembly_text.sn
+// The assembler refuses the second line of a text: the error is at the line of
+// the file, after a text of the same function that is right.
+def main(): i32 {
+    let value: mutable i32 = 1;
+    unsafe { asm!("/* {0} */", inout(reg) value); }
+    unsafe {
+        asm!(
+            "/* {0} */",
+            "unknown_instruction {0}",
+            inout(reg) value);
+    }
+    return value;
+}

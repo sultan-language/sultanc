@@ -18,11 +18,16 @@
 // other text has. CONSTRAINTS has one entry for each parameter, outputs
 // first, then the registers the text changes, separated by commas:
 //
-//     [= | +] [&] (r | Q | x | x{REGISTER} | k | k{REGISTER} | m | {REGISTER} | s) : BITS
+//     [= | +] [&] [_] (r | Q | x | x{REGISTER} | k | k{REGISTER} | m | {REGISTER} | s) : BITS
 //     ~{REGISTER}
 //     ~{!naked}
 //     ~{!twice}
 //     ~{!stack}
+//     ~{!intel}
+//     ~{!nomem}
+//     ~{!readonly}
+//     ~{!pure}
+//     ~{!flags}
 //
 //   * `r` a general register, `Q` one of A, B, C and D (their high bytes
 //     have names), `x` a floating-point or vector register (`x{...}` that
@@ -30,6 +35,9 @@
 //     general register, `m` memory.
 //   * `[8-11]` after `r` or `x`: only the registers of these numbers will do
 //     (AArch64).
+//   * `(LETTERS)` after `r` or `x`: the registers that LLVM calls so, on a
+//     processor that LLVM alone compiles for.
+//   * `_`: nobody takes the value, and the parameter's address is not used.
 //   * `=` is written by the text, `+` read and written: the parameter is
 //     the address of the value. So it is for every `m` and `x`. Any other
 //     parameter is the value itself, in 64 bits.
@@ -44,14 +52,30 @@
 //   * `~{!stack}` marks a text that may push on the stack or call, so the
 //     stack is aligned where it starts (LLVM's `alignstack`). C's texts are
 //     not marked, as Clang does not mark them.
+//   * `~{!intel}` marks a text of x86-64 in Intel's syntax, whose operands are
+//     written in it too (LLVM's `inteldialect`).
+//   * `~{!nomem}` marks a text that reads and writes no memory of the
+//     program but its `m` operands, `~{!readonly}` one that writes none but
+//     those (rustc_codegen_llvm/src/asm.rs:365-379; of a C file, one without
+//     the clobber "memory", GCC 15.1 tree-ssa-operands.cc:754).
+//   * `~{!pure}` marks a text that does nothing but write its outputs, from
+//     its operands and the memory it reads: LLVM's InlineAsm without
+//     `sideeffect` (of a C file, one with outputs and not `volatile`, Clang
+//     22.1.8 CGStmt.cpp:3253).
+//   * `~{!flags}` marks a text that leaves the condition flags and the
+//     floating-point status as they were. A backend takes them as changed by
+//     any other.
+استورد المكتبة.شرائح_نصية.سمات;
 استورد المكتبة.نصوص.أعداد;
 استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_target.spec.assembly_labels;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.constants;
 استورد sultanc_middle.msir.function;
 استورد sultanc_middle.msir.instruction;
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.basic_block;
+استورد sultanc_middle.msir.module;
 
 @@اشتق(نسخ، استنساخ، تساوي)
 عام تعداد صنف_معامل_تجميع {
@@ -69,6 +93,9 @@
     الصنف: صنف_معامل_تجميع,
     // The register's name, for مسمى and a متجهي or قناع fixed in one.
     السجل: متجه ط8,
+    // LLVM's letters for its registers; empty for those r, Q, x and k say.
+    الحروف: متجه ط8,
+    متروك: منطقي,
     يقرأ: منطقي,
     يكتب: منطقي,
     مبكر: منطقي,
@@ -92,7 +119,12 @@
     القالب: متجه ط8,
     عارية: منطقي,
     مرتين: منطقي,
-    مكدس: منطقي
+    مكدس: منطقي,
+    إنتل: منطقي,
+    بلا_ذاكرة: منطقي,
+    قراءة_فقط: منطقي,
+    نقي: منطقي,
+    يحفظ_الأعلام: منطقي
 }
 
 // A piece of a template: literal text, or operand المعامل with the modifier
@@ -122,6 +154,16 @@
 
 عام عرف خارجية_تجميع(الخارجية: &دالة_خارجية_مسير): منطقي { أرجع اسم_تجميع(&(*الخارجية).الاسم); }
 
+// Whether the process entry installs the main thread's thread pointer: the
+// program has thread-local globals, or an assembly text, which may define
+// one (`.section .tdata`). The linker alone knows the second, and makes the
+// pointer it installs 0 when no input has a thread-local section.
+عام عرف دخول_بمؤشر_خيط(المسير: &سياق_مستهلك_مسير): منطقي {
+    إذا (برنامج_فيه_محليات_خيط(المسير)) { أرجع صواب; };
+    لكل الخارجية في &(*المسير).المسير.الدوال_الخارجية { إذا (خارجية_تجميع(الخارجية)) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
 عرف بايتات_من_إلى(المصدر: &متجه ط8, البداية: طبيعي, النهاية: طبيعي): متجه ط8 {
     ليكن الناتج: متغير متجه ط8 = [];
     ليكن ف: متغير طبيعي = البداية;
@@ -144,9 +186,8 @@
 }
 
 عرف معامل_من_قيد(ق: &متجه ط8, البداية: طبيعي, النهاية: طبيعي): معامل_تجميع {
-    ليكن بلا_سجل: متجه ط8 = [];
     ليكن الناتج: متغير معامل_تجميع = {
-        الصنف: صنف_معامل_تجميع.سجل_عام(), السجل: بلا_سجل, يقرأ: صواب, يكتب: خطأ, مبكر: خطأ, البتات: 64, أول_المدى: 0, آخر_المدى: 0
+        الصنف: صنف_معامل_تجميع.سجل_عام(), السجل: [], الحروف: [], متروك: خطأ, يقرأ: صواب, يكتب: خطأ, مبكر: خطأ, البتات: 64, أول_المدى: 0, آخر_المدى: 0
     };
     ليكن ف: متغير طبيعي = البداية;
     طالما (ف < النهاية) {
@@ -154,6 +195,12 @@
         إذا (ب == 0x3D) { الناتج.يكتب := صواب; الناتج.يقرأ := خطأ; }
         وإلا إذا (ب == 0x2B) { الناتج.يكتب := صواب; }
         وإلا إذا (ب == 0x26) { الناتج.مبكر := صواب; }
+        وإلا إذا (ب == 0x5F) { الناتج.متروك := صواب; }
+        وإلا إذا (ب == 0x28) {
+            ليكن ن: طبيعي = موضع_بايت(ق, ف, 0x29);
+            الناتج.الحروف := بايتات_من_إلى(ق, ف + 1, ن);
+            ف := ن;
+        }
         وإلا إذا (ب == 0x51) { الناتج.الصنف := صنف_معامل_تجميع.عام_ببايت_عال(); }
         وإلا إذا (ب == 0x78) { الناتج.الصنف := صنف_معامل_تجميع.متجهي(); }
         وإلا إذا (ب == 0x6B) { الناتج.الصنف := صنف_معامل_تجميع.قناع(); }
@@ -181,6 +228,11 @@
     أرجع الناتج;
 }
 
+عرف له_علامة(العلامات: &متجه نص, المطلوبة: نص): منطقي {
+    لكل العلامة في &*العلامات { إذا (نصان_متساويان(العلامة, &المطلوبة)) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
 // The `asm` statement الخارجية is the target of; none for any other
 // function.
 عام عرف نداء_تجميع_من(الخارجية: &دالة_خارجية_مسير): اختياري نداء_تجميع {
@@ -192,9 +244,7 @@
     إذا (حد_القيود >= (الطول(*الاسم) مثل طبيعي)) { أرجع اختياري.لا_شيء(); };
     ليكن المعاملات: متغير متجه معامل_تجميع = [];
     ليكن المفسدة: متغير متجه نص = [];
-    ليكن عارية: متغير منطقي = خطأ;
-    ليكن مرتين: متغير منطقي = خطأ;
-    ليكن مكدس: متغير منطقي = خطأ;
+    ليكن العلامات: متغير متجه نص = [];
     ليكن ف: متغير طبيعي = حد_الموقع + 1;
     طالما (ف < حد_القيود) {
         ليكن النهاية: متغير طبيعي = موضع_بايت(الاسم, ف, 0x2C);
@@ -202,9 +252,7 @@
         إذا ((*الاسم)[ف] == 0x7E) {
             ليكن السجل: متجه ط8 = بايتات_من_إلى(الاسم, ف + 2, النهاية - 1);
             إذا ((الطول(السجل) مثل طبيعي) > 0 && السجل[0] == 0x21) {
-                إذا (السجل[1] == 0x6E) { عارية := صواب; }
-                وإلا إذا (السجل[1] == 0x73) { مكدس := صواب; }
-                وإلا { مرتين := صواب; };
+                ألحق(العلامات, من_بايتات(&السجل));
             }
             وإلا { ألحق(المفسدة, من_بايتات(&السجل)); };
         } وإلا { ألحق(المعاملات, معامل_من_قيد(الاسم, ف, النهاية)); };
@@ -234,10 +282,19 @@
     };
     ليكن الناتج: نداء_تجميع = {
         الموقع: بايتات_من_إلى(الاسم, أول, نهاية_الموقع), الأسطر: الأسطر, الملف: الملف, المعاملات: المعاملات, المفسدة: المفسدة,
-        القالب: بايتات_من_إلى(الاسم, حد_القيود + 1, الطول(*الاسم) مثل طبيعي), عارية: عارية, مرتين: مرتين,
-        مكدس: مكدس
+        القالب: بايتات_من_إلى(الاسم, حد_القيود + 1, الطول(*الاسم) مثل طبيعي), عارية: له_علامة(&العلامات, «!naked»), مرتين: له_علامة(&العلامات, «!twice»),
+        مكدس: له_علامة(&العلامات, «!stack»), إنتل: له_علامة(&العلامات, «!intel»), بلا_ذاكرة: له_علامة(&العلامات, «!nomem»),
+        قراءة_فقط: له_علامة(&العلامات, «!readonly»), نقي: له_علامة(&العلامات, «!pure»), يحفظ_الأعلام: له_علامة(&العلامات, «!flags»)
     };
     أرجع اختياري.موجود(الناتج);
+}
+
+// Whether the text of النداء defines a label by a name, so no pass may
+// make a second copy of it.
+عام عرف تجميع_بوسم_باسم(النداء: &نداء_تجميع): منطقي {
+    طابق وسم_باسم_في_نص(&(*النداء).القالب, صواب) مع
+    | اختياري.موجود(_) -> { أرجع صواب; }
+    | اختياري.لا_شيء -> { أرجع خطأ; };
 }
 
 // `file:line` of line السطر (from 0) of the text of النداء.

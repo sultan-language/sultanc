@@ -29,6 +29,9 @@
     // the record std.simd declares for its shape (sultanc_middle/src/types/language_traits.sn,
     // شكل_حزمة_مكتوب), from the text it spans.
     حزمة,
+    // The function an `asm!` outside functions is
+    // (sultanc_parse/src/parser/declarations.sn, حلل_تجميعا_عاما), which nothing names.
+    تجميع_عام,
 }
 
 // اسم كما ظهر في source؛ دلالته تُحسم في طبقة لاحقة.

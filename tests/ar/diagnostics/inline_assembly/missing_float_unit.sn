@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تكوين: --target=thumbv7m-none-eabi
+// تشخيص: SULTANC-ASM-OPERAND
+// نظير: tests/en/diagnostics/inline_assembly/missing_float_unit.sn
+// خرج-تشخيص-عربي: missing_float_unit.ar.stderr
+// خرج-تشخيص-إنجليزي: missing_float_unit.en.stderr
+// ليس في Cortex-M3 سجلات للأعداد العشرية.
+عرف الرئيسية(): عدد {
+    ليكن س: متغير ع32 = 1.0;
+    خطر { تجميع!(«vneg.f32 {س}, {س}», س = مدخل_مخرج(سجل_مفرد) س); };
+    أرجع 0;
+}

@@ -1,0 +1,51 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/naked_symbols.sn
+// A `@@naked` function that C can call by name stays in the program although nothing calls it, so its text may define
+// what the rest of the program links to: several functions, or data in a section of its own.
+extern def tripled(value: u64): u64;
+extern let answer: u64 = "answer";
+
+@@cfg(target_arch = "x86_64")
+@@c_abi
+@@naked
+@@export_name("table_of_code")
+def table_of_code(): unit {
+    unsafe {
+        asm!(
+            ".globl tripled",
+            ".type tripled, @function",
+            "tripled:",
+            "leaq (%rdi, %rdi, 2), %rax",
+            "ret",
+            ".section .rodata",
+            ".balign 8",
+            ".globl answer",
+            "answer: .quad 14",
+            ".text"
+        );
+    };
+}
+@@cfg(target_arch = "aarch64")
+@@c_abi
+@@naked
+@@export_name("table_of_code")
+def table_of_code(): unit {
+    unsafe {
+        asm!(
+            ".globl tripled",
+            ".type tripled, %function",
+            "tripled:",
+            "add x0, x0, x0, lsl #1",
+            "ret",
+            ".section .rodata",
+            ".balign 8",
+            ".globl answer",
+            "answer: .quad 14",
+            ".text"
+        );
+    };
+}
+
+def main(): int { unsafe { return tripled(answer) as int; }; }

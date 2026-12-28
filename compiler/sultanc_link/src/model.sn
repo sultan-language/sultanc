@@ -233,10 +233,8 @@
 @@اشتق(نسخ، استنساخ)
 عام تعداد سياسة_تجريد_ربط {
     احتفظ_بالكل,
+    // A used `__start_NAME` or `__stop_NAME` keeps every section NAME.
     جرد_غير_المستخدم,
-    // The same, and a used `__start_NAME` or `__stop_NAME` keeps every
-    // section NAME (LLD's -z nostart-stop-gc).
-    جرد_غير_المستخدم_مع_أقسام_الحدود,
 }
 
 // A function or datum the program declares as imported from a named platform library

@@ -1,0 +1,72 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/language/inline_assembly/registers_by_size.sn
+// Values smaller than their register: bytes and 16-bit integers in vector
+// registers, beside others that stay as they were, floats and vectors in a
+// register given by name, and the register that holds the return address.
+import std.simd;
+@@cfg(target_arch = "aarch64")
+struct Bytes { before: u8, value: u8, after: u8, last: u8 }
+@@cfg(target_arch = "aarch64")
+struct Halves { before: u16, value: u16, after: u16, last: u16 }
+@@cfg(target_arch = "aarch64")
+def twice_byte(x: u8): u8 {
+    let bytes: mutable Bytes = { before: 1, value: 0, after: 3, last: 4 };
+    unsafe { asm!("add {r:v}.8b, {x:v}.8b, {x:v}.8b", x = in(vreg) x, r = lateout(vreg) bytes.value); };
+    if (bytes.before != 1 || bytes.after != 3 || bytes.last != 4) { return 0; };
+    return bytes.value;
+}
+@@cfg(target_arch = "aarch64")
+def twice_half(x: u16): u16 {
+    let halves: mutable Halves = { before: 1, value: x, after: 3, last: 4 };
+    unsafe { asm!("add v9.4h, v9.4h, v9.4h", inout("v9") halves.value); };
+    if (halves.before != 1 || halves.after != 3 || halves.last != 4) { return 0; };
+    return halves.value;
+}
+@@cfg(target_arch = "aarch64")
+def named_registers(): int {
+    let single: mutable f32 = 0.5;
+    let double: mutable f64 = 1.5;
+    unsafe { asm!("fadd s3, s3, s3", "fadd d4, d4, d4", inout("v3") single, inout("v4") double); };
+    if (single != 1.0 || double != 3.0) { return 1; };
+    let whole: mutable simd<i32, 4> = splat(10);
+    unsafe { asm!("add v5.4s, v5.4s, v5.4s", inout("v5") whole, out("v6") _); };
+    if (sum(whole) != 80) { return 2; };
+    return 0;
+}
+// The call the text makes changes the return address: the function keeps its
+// own.
+@@cfg(target_arch = "aarch64")
+def return_address(x: u64): u64 {
+    let r: mutable u64 = x;
+    unsafe { asm!("bl 2f", "b 3f", "2: add {r}, {r}, #1", "ret", "3:", r = inout(reg) r, out("x30") _); };
+    let link: mutable u64 = r;
+    unsafe { asm!("add x30, x30, #1", inout("x30") link); };
+    return link;
+}
+@@cfg(target_arch = "aarch64")
+def check(): int {
+    if (twice_byte(21) != 42) { return 1; };
+    if (twice_half(2100) != 4200) { return 2; };
+    let named: int = named_registers();
+    if (named != 0) { return 2 + named; };
+    if (return_address(40) != 42) { return 5; };
+    return 0;
+}
+@@cfg(target_arch = "x86_64")
+def check(): int {
+    let single: mutable f32 = 0.5;
+    let double: mutable f64 = 1.5;
+    unsafe { asm!("addss xmm3, xmm3", "addsd xmm4, xmm4", inout("xmm3") single, inout("xmm4") double, options(intel_syntax)); };
+    if (single != 1.0 || double != 3.0) { return 1; };
+    let whole: mutable simd<i32, 4> = splat(10);
+    unsafe { asm!("paddd %xmm5, %xmm5", inout("xmm5") whole, out("xmm6") _); };
+    if (sum(whole) != 80) { return 2; };
+    return 0;
+}
+def main(): int {
+    let result: int = check();
+    if (result != 0) { return result; };
+    return 42;
+}

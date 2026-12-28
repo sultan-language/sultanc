@@ -1,4 +1,4 @@
-error[SULTANC-ASM-TARGET]: `asm!` is for x86-64 and AArch64, and the target is neither
+error[SULTANC-ASM-TARGET]: `asm!` does not know the processor of this target
   --> tests/en/diagnostics/inline_assembly/unsupported_target.sn:9:14..9:25
    |
  9 |     unsafe { asm!("nop"); };

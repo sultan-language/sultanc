@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — لمعامل آخر هذا السجل في الوقت نفسه.
+  --> tests/en/diagnostics/inline_assembly/register_parts_conflict.sn:11:48..11:60
+    |
+ 11 |     unsafe { asm!("xxlor 1, 1, 1", in("f1") x, out("vs1") y); };
+    |                                                ^^^^^^^^^^^^
+    |

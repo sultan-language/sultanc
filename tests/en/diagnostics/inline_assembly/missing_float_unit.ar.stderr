@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-OPERAND]: معامل غير صالح في ⁨`تجميع!`⁩ — سجلات هذا الصنف، أو القيم بهذا الحجم فيها، تحتاج ميزة في المعالج لا يترجم البرنامج لها؛ وتعطيها على x86-64 ⁨`-mavx`⁩ أو ⁨`-mavx512f`⁩ أو ⁨`-mavx512bw`⁩ أو ⁨`-march=`⁩ فيه الميزة.
+  --> tests/en/diagnostics/inline_assembly/missing_float_unit.sn:10:50..10:54
+    |
+ 10 |     unsafe { asm!("vneg.f32 {x}, {x}", x = inout(sreg) x); };
+    |                                                  ^^^^
+    |

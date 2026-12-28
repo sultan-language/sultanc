@@ -1,6 +1,6 @@
-error[SULTANC-ASM-SYNTAX]: malformed `asm!` — It is written in a function, in an `unsafe` block.
-  --> tests/en/diagnostics/inline_assembly/outside_function.sn:7:1..7:4
+error[SULTANC-ASM-SYNTAX]: malformed `asm!` — Outside functions the text takes `const` and `sym` operands alone, the options `raw` and `intel_syntax`, and no `clobber_abi`.
+  --> tests/en/diagnostics/inline_assembly/outside_function.sn:8:17..8:34
    |
- 7 | asm!("nop");
-   | ^^^
+ 8 | asm!("nop {n}", n = in(reg) count);
+   |                 ^^^^^^^^^^^^^^^^^
    |

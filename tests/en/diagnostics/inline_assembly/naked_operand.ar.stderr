@@ -1,0 +1,6 @@
+خطأ[SULTANC-ASM-SYNTAX]: ⁨`تجميع!`⁩ غير صحيح الصياغة — نص الدالة ذات السمة ⁨`@@عارية`⁩ يقرأ الوسائط من سجلاتها بنفسه: لا معامل هنا إلا ⁨`ثابت`⁩ و⁨`رمز`⁩.
+  --> tests/en/diagnostics/inline_assembly/naked_operand.sn:9:59..9:72
+   |
+ 9 | def same(value: u64): u64 { unsafe { asm!("mov {0}, {0}", in(reg) value); }; }
+   |                                                           ^^^^^^^^^^^^^
+   |
