@@ -7,6 +7,23 @@
 `sultanc test` runs every test in a process of its own. A test that crashes, loops forever or ends the
 program early cannot affect the others, and the order in which tests run does not change their results.
 
+## Limiting the time of a test
+
+A test may run for 300 seconds. One that is still running then is ended and fails, what it printed so far
+is shown, and the tests after it run as usual. `--timeout=SECONDS` sets another limit, and `--timeout=0`
+sets none:
+
+```console
+$ sultanc test server.sn --timeout=20
+```
+
+```text
+FAIL waits_for_an_answer: ran longer than 20 seconds
+```
+
+A test that runs for 60 seconds is announced with `SLOW` and its name, so you know which one the run is
+waiting for. In a package, pass the option after `--`: `supax test -- --timeout=20`.
+
 ## Running some of the tests
 
 When you work on one part of a program, you may want to run only its tests. `--filter=TEXT` runs only

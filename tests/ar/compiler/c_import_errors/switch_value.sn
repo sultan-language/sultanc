@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/en/compiler/c_import_errors/switch_value.sn
+// لقيمة `switch` في سي نوع صحيح.
+استورد "switch_value.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

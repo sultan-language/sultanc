@@ -1,0 +1,61 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/range_proven_checks.sn
+// A check the ranges of its operands decide goes
+// (compiler/sultanc_msir_transform/src/scalar/correlated_value_propagation.sn),
+// and a left shift by a constant is tested by one comparison
+// (compiler/sultanc_msir_transform/src/lowering/runtime_checks.sn). The values
+// at the ends of the ranges stay the same, compiled and interpreted.
+
+@@inline(never)
+def shift_i8(x: i8): i8 { return x << 3; }
+
+@@inline(never)
+def shift_u16(x: u16): u16 { return x << 15; }
+
+@@inline(never)
+def shift_i32(x: i32): i32 { return x << 0; }
+
+@@inline(never)
+def shift_int(x: int): int { return x << 62; }
+
+@@inline(never)
+def shift_uint(x: uint): uint { return x << 1; }
+
+// Neither the shift nor the add can overflow.
+@@inline(never)
+def masked(x: u8): u8 { return ((x & 31) << 3) + 7; }
+
+// The remainder is 0 whatever x is.
+@@inline(never)
+def parity_of_one(x: int): int {
+    let rest: int = x % 1;
+    if (rest > 0 || rest < 0) { return 1; };
+    return rest + 2;
+}
+
+// The guard proves the add; the comparisons after it are open at the ends.
+@@inline(never)
+def guarded(x: i8): i8 {
+    if (x > 120) { return 0; };
+    let y: i8 = x + 7;
+    if (y == 127) { return 1; };
+    if (y < -120) { return 2; };
+    if (y > 127) { return 3; };
+    return 4;
+}
+
+def main(): int {
+    if (shift_i8(15) != 120 || shift_i8(-16) != -128) { return 1; };
+    if (shift_u16(1) != 32768 || shift_u16(0) != 0) { return 2; };
+    if (shift_i32(-2147483647) != -2147483647) { return 3; };
+    if (shift_int(1) != 4611686018427387904 || shift_int(-1) != -4611686018427387904) { return 4; };
+    if (shift_uint(9223372036854775807) != 18446744073709551614) { return 5; };
+    if (masked(255) != 255 || masked(32) != 7) { return 6; };
+    if (parity_of_one(-9) != 2 || parity_of_one(9) != 2) { return 7; };
+    if (guarded(120) != 1 || guarded(-128) != 2 || guarded(-127) != 4 || guarded(121) != 0) { return 8; };
+    return 42;
+}

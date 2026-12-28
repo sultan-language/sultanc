@@ -1,6 +1,10 @@
 /* C constructs Jisr compiles beyond C11's core: variable-length arrays,
    computed goto (labels as values), _BitInt wider than 64 bits,
-   thread-local objects, and long double where it is double. */
+   thread-local objects, long double where it is double, and the declarations
+   of functions that take Apple's blocks. */
+
+extern void when_done(int count, void (^_Nullable done)(void));
+typedef int (^const _Nonnull compare_block)(const void *, const void *);
 
 static int fill(int *p, int n) {
     int s = 0;

@@ -11,6 +11,7 @@
 استورد sultanc_msir_transform.scalar.expand_vector_literals;
 استورد sultanc_msir_transform.scalar.loop_strength_reduce;
 استورد sultanc_msir_dataflow.alias_analysis;
+استورد sultanc_msir_dataflow.function_effects;
 استورد sultanc_msir_transform.scalar.global_value_numbering;
 استورد sultanc_msir_transform.scalar.loop_invariant_code_motion;
 استورد sultanc_msir_transform.scalar.simple_loop_unswitch;
@@ -237,7 +238,9 @@
     // load of it or the value stored there, until something that may write
     // it (sultanc_msir_transform/src/scalar/global_value_numbering.sn, LLVM's GVN,
     // with sultanc_msir_dataflow/src/alias_analysis.sn).
-    ليكن المدعوات: حقائق_المدعوات_مسير = احسب_حقائق_المدعوات_مسير(&*البرنامج, الأنواع);
+    ليكن المدعوات: حقائق_المدعوات_مسير = احسب_حقائق_المدعوات_مسير(
+        &*البرنامج, الأنواع, آثار_الدوال_مسير(&*البرنامج)
+    );
     ليكن المرقمة: متجه منطقي = رقم_قيم_برنامج_مسير(البرنامج, الأنواع, &المدعوات, التصحيح, &المحسنة);
     ضع_أنواع_قيم_مسير(البرنامج);
     // A call of the function itself whose result it returns becomes a jump

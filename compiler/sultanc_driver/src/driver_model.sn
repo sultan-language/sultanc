@@ -8,6 +8,7 @@
 استورد sultanc_interpreter.runtime_failures;
 استورد sultanc_format.command;
 استورد sultanc_doc.command;
+استورد sultanc_driver.test_process;
 استورد sultanc_target.spec.configuration;
 استورد sultanc_interface.session.compile_request;
 
@@ -75,6 +76,9 @@
     // CLI): the instruction budget of each compile-time evaluation; 0 when
     // neither is given (then the default).
     ميزانية_وقت_الترجمة: طبيعي,
+    // --timeout=<seconds> of `test`: how long each test may run, 0 for no limit
+    // (test_process.sn).
+    مهلة_الاختبار: طبيعي,
     // --package-graph=<file>: the package graph Supax wrote (package_graph.sn);
     // «» when not given, which compiles the sources standalone.
     رسم_الحزم: نص,
@@ -108,6 +112,7 @@
         الصيغة: الصيغة,
         اللون: اللون,
         ميزانية_وقت_الترجمة: 0,
+        مهلة_الاختبار: مهلة_الاختبار_الافتراضية,
         رسم_الحزم: «»,
         بلا_خزن: خطأ,
         التكوينات: [],
@@ -125,6 +130,7 @@
         الصيغة: (*الإعداد).الصيغة,
         اللون: (*الإعداد).اللون,
         ميزانية_وقت_الترجمة: (*الإعداد).ميزانية_وقت_الترجمة,
+        مهلة_الاختبار: (*الإعداد).مهلة_الاختبار,
         رسم_الحزم: انسخ_نص(&(*الإعداد).رسم_الحزم),
         بلا_خزن: (*الإعداد).بلا_خزن,
         التكوينات: استنسخ(&(*الإعداد).التكوينات),

@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/compiler/c_import_before_pointer/main.sn
+// Imported C that reads and writes what stands before a pointer. Every C
+// function returns 0, or what failed.
+import "before.c";
+
+def main(): int {
+    if (blocks_before() != 0) { return 1; };
+    if (words_before() != 0) { return 2; };
+    return 42;
+}

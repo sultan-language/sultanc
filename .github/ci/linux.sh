@@ -26,8 +26,8 @@
 #   targets       (x86_64) the llvm root's compiler builds tests/{en,ar}/target
 #                 for every target their headers name, through LLVM, and runs
 #                 what an emulator here can (tools/tests/target_tests.sh, and
-#                 cortex_m_tests.sh for the boards); needs ld.lld, qemu-user
-#                 and qemu-system-arm
+#                 cortex_m_tests.sh for the boards); needs ld.lld, qemu-user,
+#                 qemu-system-arm, and the packages target_tests.sh names
 #   chain         (manual only; no workflow runs it) bootstrap/chain.sh: the
 #                 frozen C Stage0 -> the pinned commit's compiler -> the
 #                 current compiler, equal to the seed route's
@@ -262,7 +262,7 @@ target_programs() {
     PATH="$sdk/bin:$PATH"
     export PATH
     [ -x build/sultanc ] || { echo "linux.sh: targets needs the LLVM-enabled build/sultanc" >&2; exit 2; }
-    for tool in ld.lld llvm-nm node qemu-aarch64 qemu-system-arm; do
+    for tool in ld.lld llvm-nm node qemu-aarch64 qemu-system-arm sparc64-linux-gnu-ld; do
         command -v "$tool" > /dev/null || { echo "linux.sh: targets needs $tool" >&2; exit 2; }
     done
     # The compiler comes from another job: its packages are fetched here.

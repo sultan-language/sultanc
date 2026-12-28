@@ -43,6 +43,7 @@ backends and the interpreter) sees no C.
 | The headers of a compiler (`stddef.h`, `stdarg.h`, `stdint.h`, `limits.h`, `float.h`, ...), with the names and types of Clang 20.1.2's. They are C files whose text is built into the compiler, so no program needs them beside it | `compiler/sultanc_jisr/src/headers/`, `compiler/sultanc_jisr/src/units/compiler_headers.sn` |
 | The packages of C files a compilation has ([below](#the-packages-of-c-files)), and their folders | `compiler/sultanc_span/src/source_map/c_packages.sn` |
 | The directories the headers of a target are in, and the C library's own macros | `compiler/sultanc_jisr/src/units/system_headers.sn` |
+| The headers of macOS' frameworks | `compiler/sultanc_jisr/src/units/frameworks.sn` |
 | The Windows SDK and Visual Studio's tools installed on a Windows host | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
 | The parts of a C library that are in each program (glibc's `atexit` and `stat`, what MinGW-w64 adds to the DLLs of Windows, all of WASI's C library), compiled from its sources | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
 | The builtins of Clang's processor headers (`__builtin_ia32_*`, `__builtin_neon_*`) as C over the lanes of their vectors | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
@@ -95,8 +96,10 @@ The search order is the importer's directory, the folders the library's `jisr.h`
    without one, the headers in the package of the target's C library: the architecture's, the C library's, then the
    system's.
 4. For the host's own target, the directories its other libraries keep their headers in.
+5. The frameworks of the installed macOS SDK: `<Name/File.h>` is `Name.framework/Headers/File.h`, then
+   `PrivateHeaders`, and a framework inside another is found from the outer one's headers.
 
-`$SULTANC_C_SYSROOT` names a root whose directories take the place of 3 and 4.
+`$SULTANC_C_SYSROOT` names a root whose directories take the place of 3 to 5.
 Two systems do not let others give their C library: Android's headers come from its kit (name it with
 `$SULTANC_C_SYSROOT`), and those of the `-windows-msvc` targets from an installed Visual Studio. Without them, and on a target
 with no system, only the compiler's headers are available (`SULTANC-C-NO-SYSTEM-HEADERS`).

@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-INVALID-OPERANDS
+// نظير: tests/ar/compiler/c_import_errors/switch_value.sn
+// The value of a C `switch` has an integer type.
+import "switch_value.c";
+
+def main(): int { return 0; }

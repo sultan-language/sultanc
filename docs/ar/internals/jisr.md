@@ -42,6 +42,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | ترويسات المترجم (`stddef.h` و`stdarg.h` و`stdint.h` و`limits.h` و`float.h`، ...) بأسماء ترويسات Clang 20.1.2 وأنواعها. وهي ملفات سي نصها مضمن في المترجم، فلا يحتاجها برنامج بجانبه | `compiler/sultanc_jisr/src/headers/` و`compiler/sultanc_jisr/src/units/compiler_headers.sn` |
 | حزم ملفات سي التي عند الترجمة ([أدناه](#حزم-ملفات-سي)) ومجلداتها | `compiler/sultanc_span/src/source_map/c_packages.sn` |
 | الأدلة التي فيها ترويسات الهدف، وماكروهات مكتبة سي نفسها | `compiler/sultanc_jisr/src/units/system_headers.sn` |
+| ترويسات أطر macOS | `compiler/sultanc_jisr/src/units/frameworks.sn` |
 | حزمة تطوير ويندوز وأدوات Visual Studio المثبتة على مضيف ويندوز | `compiler/sultanc_jisr/src/units/windows_sdk.sn` |
 | أجزاء مكتبة سي التي تكون في كل برنامج (`atexit` و`stat` من glibc، وما يضيفه MinGW-w64 إلى مكتبات DLL في ويندوز، ومكتبة WASI كلها)، مترجمة من مصادرها | `compiler/sultanc_jisr/src/units/c_library_parts.sn` |
 | مدمجات ترويسات المعالجات في Clang (`__builtin_ia32_*` و`__builtin_neon_*`) سي على حارات متجهاتها | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
@@ -93,8 +94,10 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
    SDK الخاص بـmacOS، أو على ويندوز حزمة التطوير وأدوات Visual Studio. ولكل هدف آخر، ولمضيف ليست عنده، الترويسات التي في
    حزمة مكتبة سي للهدف: ترويسات المعمارية، ثم مكتبة سي، ثم النظام.
 4. لهدف المضيف نفسه: الأدلة التي تضع فيها مكتباته الأخرى ترويساتها.
+5. أطر SDK المثبت لـmacOS: فالترويسة `<Name/File.h>` هي `Name.framework/Headers/File.h`، ثم `PrivateHeaders`،
+   والإطار الذي داخل إطار يوجد من ترويسات الإطار الذي يحويه.
 
-ويسمي `$SULTANC_C_SYSROOT` جذرا تحل أدلته محل 3 و4.
+ويسمي `$SULTANC_C_SYSROOT` جذرا تحل أدلته محل 3 إلى 5.
 ونظامان لا يجيزان لغيرهما تقديم مكتبة سي لهما: فترويسات
 أندرويد من حزمته (سمها بـ`$SULTANC_C_SYSROOT`)، وترويسات أهداف `-windows-msvc` من Visual Studio المثبت. وبغيرهما، وعلى هدف بلا
 نظام، لا تتاح إلا ترويسات المترجم (`SULTANC-C-NO-SYSTEM-HEADERS`).

@@ -8,8 +8,9 @@
 //      another target, and for a host without one, the package of its system
 //      (sultanc_target.spec.c_library), when the compilation has it.
 //   3. For the host's own target, where its other libraries keep theirs.
+//   4. On macOS, the frameworks of the installed SDK (frameworks.sn).
 //
-// $SULTANC_C_SYSROOT names a root whose directories take the place of 2 and 3,
+// $SULTANC_C_SYSROOT names a root whose directories take the place of 2 to 4,
 // and whose library directories take the place of the host's.
 // Windows' C library is Visual Studio's and its SDK's for the MSVC
 // environment, which only a Windows host has.
@@ -37,9 +38,11 @@
 // headers declare, whichever of these directories they are in. الماكروهات:
 // what the C library's headers need defined for the target. مرفقة: the C
 // library is a package of the compilation. الحزمة_الناقصة: the package that
-// would be it, when there is no C library.
+// would be it, when there is no C library. الأطر: the directories of
+// frameworks, searched after الأدلة.
 عام بنية أدلة_نظام_جسر {
-    الأدلة: متجه نص, العائلة: متجه نص, الماكروهات: نص, لها_مكتبة_سي: منطقي, مرفقة: منطقي, الحزمة_الناقصة: نص
+    الأدلة: متجه نص, العائلة: متجه نص, الماكروهات: نص, لها_مكتبة_سي: منطقي, مرفقة: منطقي, الحزمة_الناقصة: نص,
+    الأطر: متجه نص
 }
 
 // A variable of the environment that is set and not empty.
@@ -111,16 +114,25 @@
     أرجع الناتج;
 }
 
-// The macOS SDK's headers, "" when no SDK is installed.
-عرف ترويسات_حزمة_ماك_جسر(): نص {
-    ليكن الحزم: متجه نص = [«/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include»,
-        «/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include»];
+// The root of the macOS SDK, "" when no SDK is installed.
+عرف جذر_حزمة_ماك_جسر(): نص {
+    ليكن الحزم: متجه نص = [«/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk»,
+        «/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk»];
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول(الحزم) مثل طبيعي)) {
-        إذا (دليل_مستعمل_موجود(&الحزم[ف])) { أرجع انسخ_نص(&الحزم[ف]); };
+        إذا (دليل_مستعمل_موجود(&صل_نصين(&الحزم[ف], &«/usr/include»))) { أرجع انسخ_نص(&الحزم[ف]); };
         ف := ف + 1;
     }
     أرجع «»;
+}
+
+// The directories of frameworks of the macOS SDK at الجذر, in the order of
+// LLVM 22.1.8, clang/lib/Driver/ToolChains/Darwin.cpp:2712-2719.
+عرف أدلة_أطر_ماك_جسر(الجذر: &نص): متجه نص {
+    ليكن الناتج: متغير متجه نص = [];
+    ليكن المواضع: متجه نص = [«/System/Library/Frameworks», «/System/Library/SubFrameworks», «/Library/Frameworks»];
+    لكل الموضع في &المواضع { ألحق_إن_وجد_جسر(&متغير الناتج, صل_نصين(الجذر, الموضع)); }
+    أرجع الناتج;
 }
 
 // The headers of the C library الحزمة is for the target, in the package's
@@ -189,10 +201,12 @@
     ليكن الماكروهات: متغير نص = «»;
     ليكن مرفقة: متغير منطقي = خطأ;
     ليكن الناقصة: متغير نص = «»;
+    ليكن الأطر: متغير متجه نص = [];
     طابق متغير_بيئة_جسر(«SULTANC_C_SYSROOT») مع
     | اختياري.موجود(الجذر) -> {
         مكتبة_سي := أدلة_مكتبة_مثبتة_جسر(&الجذر, النموذج);
         ألحق_إن_وجد_جسر(&متغير البقية, صل_نصين(&الجذر, &«/usr/local/include»));
+        إذا ((*النموذج).داروين) { الأطر := أدلة_أطر_ماك_جسر(&الجذر); };
     }
     | اختياري.لا_شيء -> {
         ليكن المضيف: منطقي = هدف_المضيف_جسر(الهدف);
@@ -200,7 +214,11 @@
             // The Windows SDK is the MSVC environment's (LibCDirs.zig:46).
             إذا ((*النموذج).إم_إس_في_سي) { مكتبة_سي := أدلة_ويندوز_جسر(النموذج); };
         } وإلا إذا (المضيف && (*النموذج).داروين) {
-            ألحق_إن_وجد_جسر(&متغير مكتبة_سي, ترويسات_حزمة_ماك_جسر());
+            ليكن الجذر: نص = جذر_حزمة_ماك_جسر();
+            إذا (!نص_فارغ(&الجذر)) {
+                ألحق_إن_وجد_جسر(&متغير مكتبة_سي, صل_نصين(&الجذر, &«/usr/include»));
+                الأطر := أدلة_أطر_ماك_جسر(&الجذر);
+            };
         } وإلا إذا (المضيف) {
             ليكن الجذر: نص = «»;
             مكتبة_سي := أدلة_مكتبة_مثبتة_جسر(&الجذر, النموذج);
@@ -234,7 +252,7 @@
     لكل الدليل في &البقية { ألحق_إن_وجد_جسر(&متغير الأدلة, انسخ_نص(الدليل)); }
     ليكن الناتج: أدلة_نظام_جسر = {
         الأدلة: الأدلة, العائلة: العائلة, الماكروهات: الماكروهات, لها_مكتبة_سي: لها_مكتبة, مرفقة: مرفقة,
-        الحزمة_الناقصة: الناقصة
+        الحزمة_الناقصة: الناقصة, الأطر: الأطر
     };
     أرجع الناتج;
 }

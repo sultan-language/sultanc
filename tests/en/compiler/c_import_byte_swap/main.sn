@@ -1,0 +1,10 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/compiler/c_import_byte_swap/main.sn
+// Imported C that turns the bytes of a value in memory. The C function returns 0, or
+// what failed.
+import "swap.c";
+
+def main(): int { return if (swapped_in_place() == 0) { 42 } else { 1 }; }

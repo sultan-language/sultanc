@@ -161,7 +161,7 @@ glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`)، ثم تُنفَّذ `monc`. و
 | المستوى | الأهداف | المعنى |
 |---|---|---|
 | التشغيل الأصلي | `x86_64-linux`؛ و`arm64-darwin` على جهاز Mac بمعالج arm64 | يعمل الملف التنفيذي المبني على المضيف |
-| qemu-user | aarch64 وriscv64 وloongarch64 وpowerpc64le وs390x وmips64el وsparcv9 وi686 وarmv7 على Linux؛ وأهداف Android | تعمل الأمثلة تحت `qemu-<arch>` وتُقارن مخرجاتها بمخرجات x86_64 |
+| qemu-user | aarch64 وriscv64 وloongarch64 وpowerpc64le وs390x وmips64el وsparcv9 وi686 وarmv7 على Linux؛ وأهداف Android | تعمل الأمثلة تحت `qemu-<arch>` وتُقارن مخرجاتها بمخرجات x86_64؛ والبرنامج الذي يستورد سي يستعمل مكتبة سي لهدفه من حزم أوبونتو `libc6-<arch>-cross` |
 | Wine | `x86_64-windows-msvc` و`x86_64-windows-gnu` | يعمل الملف التنفيذي بصيغة PE تحت Wine |
 | آلة FreeBSD الافتراضية | `x86_64-freebsd`؛ و`aarch64-freebsd` و`riscv64-freebsd` تحت محاكاة النظام في qemu | تعمل الأمثلة في نظام FreeBSD ضيف |
 | مشغّل WASI | `wasm32-wasi` | مشغّل متوافق مع wasmtime |

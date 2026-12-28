@@ -44,6 +44,7 @@
 استورد sultanc_jisr.core;
 استورد sultanc_jisr.units.target;
 استورد sultanc_jisr.units.system_headers;
+استورد sultanc_jisr.units.frameworks;
 استورد sultanc_jisr.units.compiler_headers;
 استورد sultanc_jisr.units.c_library_parts;
 استورد sultanc_jisr.jisr;
@@ -82,7 +83,7 @@
 
 // The file an import of المسار reads: المسار itself when it exists, else
 // the longest tail of المسار (`openssl/ssl.h`, then `ssl.h`) found under an
-// include directory.
+// include directory, or in a framework.
 بنية ملف_سي_محدد { الملف: نص, الجذر: نص }
 
 // The file and the root of its family: its directory when المسار names it,
@@ -96,6 +97,7 @@
     };
     ليكن المقاطع: متجه نص = مكونات_المسار(المسار);
     ليكن الأدلة: متجه نص = أدلة_ترويسات_سي(الهدف, الإعداد);
+    ليكن الأطر: متجه نص = أدلة_النظام_جسر(الهدف, &نموذج_سي_من_هدف_جسر(الهدف)).الأطر;
     ليكن البداية: متغير طبيعي = 0;
     طالما (البداية < (الطول(المقاطع) مثل طبيعي)) {
         ليكن الأجزاء: متغير متجه نص = [];
@@ -114,6 +116,14 @@
                 أرجع اختياري.موجود(المحدد);
             };
             د := د + 1;
+        }
+        لكل الدليل في &الأطر {
+            طابق ترويسة_إطار_جسر(الدليل, &الذيل) مع
+            | اختياري.موجود((الملف, الجذر)) -> {
+                ليكن المحدد: ملف_سي_محدد = { الملف: الملف, الجذر: الجذر };
+                أرجع اختياري.موجود(المحدد);
+            }
+            | اختياري.لا_شيء -> { };
         }
         البداية := البداية + 1;
     }

@@ -102,14 +102,16 @@
 }
 
 // Whether the call only reads its operands: the primitives above, and a
-// vector operation, which computes on its operands alone (a vector load
-// reads memory, and is none of these).
+// vector, bit or float operation, which computes on its operands alone (a
+// vector load reads memory, and is none of these).
 عام عرف نداء_قراءة_فقط_مسير(النداء: &نداء_مسير): منطقي {
     إذا (نداء_طول_أو_سعة_مسير(النداء)) { أرجع صواب; };
     طابق (*النداء).الهدف مع
     | هدف_نداء_مسير.بدائي_مترجم(الهوية) -> {
         طابق الهوية مع
         | هوية_بدائي_مترجم.عملية_حزمة(العملية) -> { أرجع عملية_حزمة_نقية(العملية); }
+        | هوية_بدائي_مترجم.عملية_بتية(_) -> { أرجع صواب; }
+        | هوية_بدائي_مترجم.عملية_عائمة(_) -> { أرجع صواب; }
         | _ -> { أرجع خطأ; };
     }
     | _ -> { أرجع خطأ; };

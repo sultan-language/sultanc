@@ -13,6 +13,7 @@
 استورد sultanc_middle.msir.instruction_builder;
 استورد sultanc_msir_transform.validate.verifier;
 استورد sultanc_msir_transform.pass_builder_pipelines;
+استورد sultanc_msir_transform.scalar.expand_vector_operations;
 استورد sultanc_middle.msir.debug_information_metadata;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_context;
@@ -98,7 +99,7 @@
     ليكن البرنامج: متغير برنامج_مسير = برنامج_بنداء(الأنواع, المستدعية_مدمجة);
     ليكن التصحيح: متغير بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
     ليكن المتغيرة: متجه منطقي = حسن_برنامج_مسير_لهدف(
-        &متغير البرنامج, &(*الأنواع), &متغير التصحيح, مستوى_تحسين_مسير.افتراضي(), بميزة
+        &متغير البرنامج, &(*الأنواع), &متغير التصحيح, مستوى_تحسين_مسير.افتراضي(), بميزة, حزم_الهدف_مسير.بلا()
     );
     إذا (الطول(المتغيرة) != الطول(البرنامج.الدوال)) { أرجع 9; };
     طابق تحقق_برنامج_مسير(&البرنامج, &(*الأنواع)) مع

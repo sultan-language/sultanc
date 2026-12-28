@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin
+// خروج: 42
+// بيئة: SULTANC_C_SYSROOT=tests/ar/compiler/c_import_frameworks/sdk
+// نظير: tests/en/compiler/c_import_frameworks/main.sn
+// <Name/File.h> ترويسة من الإطار Name، في ملف سي مستورد وفي استيراد
+// (compiler/sultanc_jisr/src/units/frameworks.sn). وفي حزمة التطوير التي بجانب
+// الاختبار إطار في داخله إطار.
+استورد "tone.c";
+استورد "Tone/ToneBase.h";
+
+عرف الرئيسية(): عدد {
+    ليكن المستوى: ToneLevel = TONE_LOUDEST مثل ToneLevel;
+    أرجع إذا (tone_sum() == 480 && المستوى == 255) { 42 } وإلا { 1 };
+}

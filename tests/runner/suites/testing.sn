@@ -94,12 +94,14 @@ import std.str;
     المرشح: نص,
     علامة_المرشح: نص,
     علامة_غير_مشغل: نص,
-    اسم_في_القائمة: نص
+    اسم_في_القائمة: نص,
+    علامات_المهلة: متجه نص
 ): فراغ {
     ليكن الأساس: نص = ضم(«tests/runner/fixtures/testing/», استنسخ(&ل));
     ليكن الرئيسي: نص = ضم(استنسخ(&الأساس), «/main.sn»);
     ليكن الناجح: نص = ضم(استنسخ(&الأساس), «/passing.sn»);
     ليكن غير_الصالح: نص = ضم(استنسخ(&الأساس), «/invalid.sn»);
+    ليكن العالق: نص = ضم(استنسخ(&الأساس), «/stuck.sn»);
     ليكن الرسم: نص = ضم(«--package-graph=», ضم(استنسخ(&الأساس), «/graph/graph.toml»));
     ليكن مصدر_الرسم: نص = ضم(استنسخ(&الأساس), «/graph/app/src/main.sn»);
 
@@ -125,6 +127,13 @@ import std.str;
     تحقق_اختبار(الملخص, اسم_حالة_اختبار(&ل, «هدف لا يشغله المضيف»),
         [«--lang», استنسخ(&ل), «test», «--target», استنسخ(&الغريب), استنسخ(&الرئيسي)], 0,
         [استنسخ(&علامة_غير_مشغل), استنسخ(&الغريب)]);
+    // A test that never ends fails when its time is over, and the next one runs.
+    تحقق_اختبار(الملخص, اسم_حالة_اختبار(&ل, «--timeout»),
+        [«--lang», استنسخ(&ل), «--color», «never», «test», «--timeout=1», استنسخ(&العالق)], 1,
+        استنسخ(&علامات_المهلة));
+    تحقق_اختبار(الملخص, اسم_حالة_اختبار(&ل, «--timeout مع --interpret»),
+        [«--lang», استنسخ(&ل), «--color», «never», «test», «--interpret», «--timeout=5», استنسخ(&العالق)], 1,
+        [استنسخ(&علامات_المهلة[0]), استنسخ(&علامات_المهلة[3])]);
     // The interpreter runs the tests, each in its own process.
     تحقق_اختبار(الملخص, اسم_حالة_اختبار(&ل, «--interpret»),
         [«--lang», استنسخ(&ل), «test», «--interpret», استنسخ(&الناجح)], 0, [استنسخ(&علامة_النجاح)]);
@@ -327,7 +336,8 @@ import std.str;
         ],
         «test result: ok. passed: 5; failed: 0; filtered out: 0»,
         «double», «passed: 2; failed: 0; filtered out: 4»,
-        «the tests were built, not run», «double_is_even»
+        «the tests were built, not run», «double_is_even»,
+        [«PASS before», «FAIL never_ends: ran longer than 1 seconds», «still waiting», «PASS after», «passed: 2; failed: 1»]
     );
     اختبر_وضع_الاختبار_لغة(الملخص, «ar»,
         [
@@ -340,7 +350,8 @@ import std.str;
         ],
         «نتيجة الاختبارات: ناجحة. نجح: 5؛ فشل: 0؛ استُبعد: 0»,
         «ضاعف», «نجح: 2؛ فشل: 0؛ استُبعد: 4»,
-        «بُنيت الاختبارات ولم تُشغَّل», «المضاعف_زوجي»
+        «بُنيت الاختبارات ولم تُشغَّل», «المضاعف_زوجي»,
+        [«نجح قبله», «فشل لا_ينتهي: تجاوز المهلة 1 ثانية», «ما زلت أنتظر», «نجح بعده», «نجح: 2؛ فشل: 1»]
     );
     اختبر_اختيار_الاختبارات_لغة(الملخص, «en», «doubles», «panics»,
         «passed: 1; failed: 0; filtered out: 5», «passed: 2; failed: 0; filtered out: 0»,

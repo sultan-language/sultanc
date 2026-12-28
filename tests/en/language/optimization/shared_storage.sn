@@ -1,0 +1,145 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/shared_storage.sn
+// A local place and the composite value stored to it are one storage
+// (codes 7 to 9 of رموز_نسخ_قيم_مسير,
+// compiler/sultanc_msir_dataflow/src/memory_copy_optimizer.sn) only when
+// nothing can tell them apart. Each function here gives the same result
+// with the copy as without it, compiled and interpreted: a result assigned
+// to the variable its argument is read from, members that change places, a
+// value of the turn before, a copy that changes while its source does not,
+// and a result built in a variable every return returns.
+import std.panicking;
+
+@@derive(Copy, Clone)
+struct quad { a: uint, b: uint, c: uint, d: uint }
+
+struct owner { name: string, items: vector uint, at: quad }
+
+@@inline(never)
+def make(n: uint): quad {
+    let q: quad = { a: n, b: n + 1, c: n + 2, d: n + 3 };
+    return q;
+}
+
+// The result's variable is written while the argument is still read.
+@@inline(never)
+def turn(q: quad): quad {
+    let r: mutable quad = q;
+    r.a := q.b;
+    r.b := q.c;
+    r.c := q.d;
+    r.d := q.a;
+    return r;
+}
+
+@@inline(never)
+def sum(q: &quad): uint { return (*q).a + 10 * (*q).b + 100 * (*q).c + 1000 * (*q).d; }
+
+@@inline(never)
+def change(q: &mutable quad): unit { (*q).a := 99; }
+
+// x := f(x): the result may not go where the argument is read.
+@@inline(never)
+def turned_in_place(n: uint): uint {
+    let x: mutable quad = make(n);
+    let i: mutable uint = 0;
+    while (i < 3) { x := turn(x); i := i + 1; }
+    return sum(&x);
+}
+
+// The members of x are read while the new x is built.
+@@inline(never)
+def swapped(n: uint): uint {
+    let x: mutable quad = make(n);
+    x := { a: x.d, b: x.c, c: x.b, d: x.a };
+    let y: quad = x;
+    x := { a: y.b, b: y.a, c: y.d, d: y.c };
+    return sum(&x) + 10000 * y.a;
+}
+
+// The value of the turn before stays readable while the next is made.
+@@inline(never)
+def turn_before(n: uint): uint {
+    let before: mutable quad = make(n);
+    let total: mutable uint = 0;
+    let i: mutable uint = 0;
+    while (i < 4) {
+        let now: quad = turn(before);
+        total := total + now.a * before.d + before.a;
+        before := now;
+        i := i + 1;
+    }
+    return total + sum(&before);
+}
+
+// A copy of a parameter changes; the parameter does not.
+@@inline(never)
+def changed_copy(q: quad): uint {
+    let kept: quad = q;
+    let copy: mutable quad = q;
+    change(&mutable copy);
+    copy.b := 7;
+    return sum(&kept) + sum(&q) + copy.a + copy.b + q.a;
+}
+
+// Every return returns r, built by parts on the way.
+@@inline(never)
+def built_in_result(q: quad, early: bool): quad {
+    let r: mutable quad = make(q.d);
+    if (early) { r.b := q.a; return r; };
+    let i: mutable uint = 0;
+    while (i < 3) { r.c := r.c + q.b; change(&mutable r); i := i + 1; }
+    r.a := r.a + q.a;
+    return r;
+}
+
+// A variable written on one path only.
+@@inline(never)
+def one_path(q: quad, first: bool): uint {
+    let x: mutable quad = q;
+    if (first) { x := make(q.d); };
+    let y: quad = x;
+    x.a := 1;
+    return sum(&y) + x.a + q.a;
+}
+
+// A value with owned members, moved from place to place.
+@@inline(never)
+def owned(n: uint): uint {
+    let o: owner = { name: "abc", items: [n, n + 1], at: make(n) };
+    let p: mutable owner = o;
+    append(p.items, 5);
+    p.at := turn(p.at);
+    let q: owner = p;
+    return (length(q.items) as uint) + (length(q.name) as uint) + sum(&q.at) + q.items[2];
+}
+
+@@inline(never)
+def deep(q: quad, n: uint): quad {
+    if (n == 0) { return q; };
+    let r: quad = deep(turn(q), n - 1);
+    return r;
+}
+
+def main(): int {
+    assert(turned_in_place(1) == 3214);
+    assert(swapped(1) == 42143);
+    assert(turn_before(1) == 4353);
+    assert(changed_copy(make(1)) == 8749);
+    let q: quad = make(1);
+    let b: quad = built_in_result(q, false);
+    assert(b.a == 100 && b.b == 5 && b.c == 12 && b.d == 7);
+    let e: quad = built_in_result(b, true);
+    assert(e.a == 7 && e.b == 100 && e.c == 9 && e.d == 10);
+    let z: quad = built_in_result(built_in_result(q, true), true);
+    assert(z.a == 7 && z.b == 4 && z.c == 9 && z.d == 10);
+    assert(one_path(q, true) == 7656 && one_path(q, false) == 4323);
+    assert(owned(1) == 1443);
+    let d: quad = deep(q, 5);
+    assert(d.a == 2 && d.b == 3 && d.c == 4 && d.d == 1);
+    return 42;
+}

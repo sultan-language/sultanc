@@ -1,0 +1,10 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_statement_expressions/main.sn
+// A statement expression `({ ... })` in a function with goto: the operands
+// before it keep their values, it stands in `&&`, `||` and `?:`, and goto,
+// break, continue and return leave it, from inside its loops too.
+import "expr.c";
+
+def main(): int { return statement_expressions() as int; }

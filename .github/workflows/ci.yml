@@ -394,11 +394,13 @@ jobs:
         with:
           name: sultanc-llvm-root
           path: build
-      - name: Linker and emulators
+      - name: Linkers, emulators and the C libraries of the targets
         timeout-minutes: 10
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lld qemu-user qemu-system-arm
+          sudo apt-get install -y --no-install-recommends lld qemu-user qemu-system-arm \
+            libc6-arm64-cross libc6-riscv64-cross libc6-loong64-cross libc6-mips64el-cross \
+            libc6-ppc64el-cross libc6-s390x-cross libc6-sparc64-cross binutils-sparc64-linux-gnu
       - name: Programs of every target
         timeout-minutes: 75
         run: |

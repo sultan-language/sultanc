@@ -36,7 +36,8 @@
 // call's. Each callee variable is bound to the caller value its value
 // became, arguments included.
 
-// Inlines المستدعى (a copy) at instruction الموضع of block الكتلة of
+// Inlines المستدعى (a copy, taken when there were عدد_نطاقاته debug scopes)
+// at instruction الموضع of block الكتلة of
 // الدالة. The copy's blocks, then the block that holds the rest of the split
 // block, are appended to the function (no other block moves, so the cost is
 // the callee's, not the caller's); returns the rest's position. The round
@@ -46,6 +47,7 @@
     الكتلة: طبيعي,
     الموضع: طبيعي,
     المستدعى: &دالة_مسير,
+    عدد_نطاقاته: طبيعي,
     التصحيح: &متغير بيانات_تصحيح_مسير
 ): طبيعي {
     ليكن معرف_الدالة: معرف_دالة_مسير = (*الدالة).المعرف;
@@ -73,7 +75,7 @@
             خريطة_التصحيح := افتح_تضمين_تصحيح(
                 &متغير (*التصحيح).الدلالي, دالة_المستدعي, دالة_المستدعى,
                 نطاق_تصحيح_من_مرجع_مسير(النداء_المأخوذ.نطاق_التصحيح),
-                موقع_تصحيح_من_مرجع_مسير(النداء_المأخوذ.موقع_التصحيح)
+                موقع_تصحيح_من_مرجع_مسير(النداء_المأخوذ.موقع_التصحيح), عدد_نطاقاته
             );
             له_تضمين_تصحيح := صواب;
         }

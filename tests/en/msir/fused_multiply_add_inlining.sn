@@ -13,6 +13,7 @@ import sultanc_middle.msir.value;
 import sultanc_middle.msir.instruction_builder;
 import sultanc_msir_transform.validate.verifier;
 import sultanc_msir_transform.pass_builder_pipelines;
+import sultanc_msir_transform.scalar.expand_vector_operations;
 import sultanc_middle.msir.debug_information_metadata;
 import sultanc_middle.types.type_identity;
 import sultanc_middle.types.type_context;
@@ -99,7 +100,7 @@ def calls_left(types: &mutable سجل_أنواع, caller_fuses: bool, is_feature
     let program: mutable برنامج_مسير = program_with_call(types, caller_fuses);
     let debug: mutable بيانات_تصحيح_مسير = بيانات_تصحيح_مسير_جديدة();
     let changed: vector bool = حسن_برنامج_مسير_لهدف(
-        &mutable program, &(*types), &mutable debug, مستوى_تحسين_مسير.افتراضي(), is_feature
+        &mutable program, &(*types), &mutable debug, مستوى_تحسين_مسير.افتراضي(), is_feature, حزم_الهدف_مسير.بلا()
     );
     if (length(changed) != length(program.الدوال)) { return 9; };
     match تحقق_برنامج_مسير(&program, &(*types)) with

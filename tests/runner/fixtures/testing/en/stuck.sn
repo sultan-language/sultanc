@@ -1,0 +1,20 @@
+// `sultanc test --timeout=1` (tests/runner/suites/testing.sn): a test that
+// never ends fails, what it printed is shown, and the tests after it still
+// run. Expected: PASS before, FAIL never_ends, PASS after; exit 1.
+import std.panicking;
+import std.io.stdio.println;
+import std.thread.functions;
+
+@@test
+def before(): unit { assert(true); }
+
+@@test
+def never_ends(): unit {
+    println("still waiting");
+    while (true) { sleep(1, 0); }
+}
+
+@@test
+def after(): unit { assert(true); }
+
+def main(): int { return 0; }

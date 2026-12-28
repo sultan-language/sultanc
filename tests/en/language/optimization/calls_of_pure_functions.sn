@@ -1,0 +1,78 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// تحسين: -O2
+// نظير: tests/ar/language/optimization/calls_of_pure_functions.sn
+// What a function does to memory (compiler/sultanc_msir_dataflow/src/function_effects.sn).
+// Calls of functions that only compute, only read, or write, and functions copied into themselves:
+// equal calls are one only where nothing between them writes what they read, and every write stays.
+let count: mutable int = 0;
+
+@@inline(never)
+def square(n: int): int { return n * n + 1; }
+
+@@inline(never)
+def sum(v: &vector int): int {
+    let s: mutable int = 0;
+    for x in v { s := s + *x; }
+    return s;
+}
+
+@@inline(never)
+def step(n: int): int { unsafe { count := count + 1; }; return n + 1; }
+
+@@inline(never)
+def current(): int { unsafe { return count; }; }
+
+struct Pair { a: int, b: int }
+
+@@inline(never)
+def first(p: &Pair): int { return p.a; }
+
+@@inline(never)
+def set(p: &mutable Pair, v: int): int { p.a := v; return v; }
+
+def fib(n: int): int {
+    if (n < 2) { return n; };
+    return fib(n - 1) + fib(n - 2);
+}
+
+// Two functions of each other, one of which writes.
+@@inline(never)
+def even(n: int): bool { if (n == 0) { return true; }; return odd(n - 1); }
+@@inline(never)
+def odd(n: int): bool { if (n == 0) { step(0); return false; }; return even(n - 1); }
+
+def gcd(a: int, b: int): int { if (b == 0) { return a; }; return gcd(b, a % b); }
+
+def ackermann(m: int, n: int): int {
+    if (m == 0) { return n + 1; };
+    if (n == 0) { return ackermann(m - 1, 1); };
+    return ackermann(m - 1, ackermann(m, n - 1));
+}
+
+def main(): int {
+    if (square(6) + square(6) != 74) { return 1; };
+    let v: mutable vector int = [1, 2, 3];
+    let before: int = sum(&v);
+    append(v, 4);
+    let after: int = sum(&v);
+    v[0] := 10;
+    if (before != 6 || after != 10 || sum(&v) != 19) { return 2; };
+    let a: int = step(1);
+    let b: int = step(1);
+    if (a != 2 || b != 2 || current() != 2) { return 3; };
+    step(5);
+    if (current() != 3) { return 4; };
+    let p: mutable Pair = { a: 3, b: 4 };
+    let x: int = first(&p);
+    let y: int = square(p.b);
+    set(&mutable p, 7);
+    if (x != 3 || y != 17 || first(&p) != 7 || p.a != 7 || p.b != 4) { return 5; };
+    if (fib(20) != 6765 || fib(1) != 1 || fib(-3) != -3) { return 6; };
+    if (even(9) || even(9) || !even(8)) { return 7; };
+    if (current() != 5) { return 8; };
+    if (gcd(48, 18) != 6 || ackermann(2, 3) != 9) { return 9; };
+    return 42;
+}

@@ -1,0 +1,49 @@
+// macOS keeps a library's headers in its framework: #include <Name/File.h>
+// is Name.framework/Headers/File.h, or PrivateHeaders, of a directory of
+// frameworks (LLVM 22.1.8, clang/lib/Lex/HeaderSearch.cpp:621-700; GCC 15.1,
+// gcc/config/darwin-c.cc:262-324).
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.شرائح_نصية;
+استورد المكتبة.شرائح_نصية.مقطع;
+استورد المكتبة.شرائح.وصل;
+استورد المكتبة.مسار;
+استورد sultanc_span.source_map.source_file;
+استورد sultanc_jisr.core;
+استورد sultanc_jisr.units.compiler_headers;
+
+عرف جزء_مسار_جسر(المسار: &نص, البداية: طبيعي, الطول_ج: طبيعي): نص {
+    طابق مقطع_نص(المسار, البداية, الطول_ج) مع
+    | اختياري.موجود(الجزء) -> { أرجع الجزء; }
+    | اختياري.لا_شيء -> { أرجع «»; };
+}
+
+// The header الاسم (Name/File.h) of a framework in الدليل. The directory it
+// is given with is that of the framework's headers.
+عام عرف ترويسة_إطار_جسر(الدليل: &نص, الاسم: &نص): اختياري (نص, نص) {
+    طابق ابحث_نصا(الاسم, &«/») مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(الشرطة) -> {
+        ليكن الإطار: نص = صل_نصين(&جزء_مسار_جسر(الاسم, 0, الشرطة), &«.framework»);
+        ليكن الملف: نص = جزء_مسار_جسر(الاسم, الشرطة + 1, (الطول(*الاسم) مثل طبيعي) - الشرطة - 1);
+        ليكن الجذر: نص = صل_مسار_جسر(الدليل, &الإطار);
+        ليكن المجلدات: متجه نص = [«Headers», «PrivateHeaders»];
+        لكل المجلد في &المجلدات {
+            ليكن الترويسات: نص = صل_مسار_جسر(&الجذر, المجلد);
+            ليكن المرشح: نص = صل_مسار_جسر(&الترويسات, &الملف);
+            إذا (ملف_سي_موجود_جسر(&المرشح)) { أرجع اختياري.موجود((المرشح, الترويسات)); };
+        }
+        أرجع اختياري.لا_شيء();
+    };
+}
+
+// The directory of the frameworks inside the framework the header المضمن is
+// of: one of them is included by its own name from its parent's headers
+// (HeaderSearch.cpp LookupSubframeworkHeader; darwin-c.cc:337
+// find_subframework_file).
+عام عرف أطر_داخل_إطار_جسر(المضمن: &نص): اختياري نص {
+    طابق ابحث_نصا(المضمن, &«.framework/») مع
+    | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
+    | اختياري.موجود(الموضع) -> {
+        أرجع اختياري.موجود(صل_نصين(&جزء_مسار_جسر(المضمن, 0, الموضع + 11), &«Frameworks»));
+    };
+}

@@ -130,6 +130,12 @@ source = "root"
 dependencies = ["crypto", "data_encoding"]
 
 [[package]]
+name = "sultanc_c_header"
+version = "0.1.2"
+source = "root"
+dependencies = ["sultanc_ast", "sultanc_interface", "sultanc_lexer", "sultanc_middle", "sultanc_span"]
+
+[[package]]
 name = "sultanc_codegen_llvm"
 version = "0.1.2"
 source = "root"
@@ -152,12 +158,6 @@ name = "sultanc_const_eval"
 version = "0.1.2"
 source = "root"
 dependencies = ["sultanc_abi", "sultanc_apfloat", "sultanc_ast", "sultanc_errors", "sultanc_middle", "sultanc_pattern_analysis", "sultanc_runtime", "sultanc_span", "sultanc_target", "sultanc_trait_selection"]
-
-[[package]]
-name = "sultanc_c_header"
-version = "0.1.2"
-source = "root"
-dependencies = ["sultanc_ast", "sultanc_interface", "sultanc_lexer", "sultanc_middle", "sultanc_span"]
 
 [[package]]
 name = "sultanc_doc"

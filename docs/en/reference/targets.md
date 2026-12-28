@@ -169,7 +169,7 @@ Each target is verified at the strongest level its environment allows.
 | Level | Targets | Meaning |
 |---|---|---|
 | Native run | `x86_64-linux`; `arm64-darwin` on an arm64 Mac | the built executable runs on the host |
-| qemu-user | aarch64, riscv64, loongarch64, powerpc64le, s390x, mips64el, sparcv9, i686 and armv7 Linux; the Android targets | examples run under `qemu-<arch>` and their output is compared with x86_64 |
+| qemu-user | aarch64, riscv64, loongarch64, powerpc64le, s390x, mips64el, sparcv9, i686 and armv7 Linux; the Android targets | examples run under `qemu-<arch>` and their output is compared with x86_64; a program that imports C uses the C library of its target, from Ubuntu's `libc6-<arch>-cross` packages |
 | Wine | `x86_64-windows-msvc`, `x86_64-windows-gnu` | the PE executable runs under Wine |
 | FreeBSD VM | `x86_64-freebsd`; `aarch64-freebsd` and `riscv64-freebsd` under qemu system emulation | examples run in a FreeBSD guest |
 | WASI runner | `wasm32-wasi` | a wasmtime-compatible runner |

@@ -83,7 +83,7 @@ default:
 |---|---|---|
 | `-O0`, none | `بلا` | none; capture-free closures still get their static environment, named locals stay in their frame slots, every call stays a call |
 | `-O1` | `منخفض` | state machines, scalar promotion, control-flow simplification, a second promotion, static environments; no inlining |
-| `-O2` | `افتراضي` | `-O1` plus the inlining of small functions (3 rounds) and loop vectorization |
+| `-O2` | `افتراضي` | `-O1` plus the inlining of small functions (3 rounds, and into themselves) and loop vectorization |
 | `-O3` | `عال` | `-O2` with 6 inlining rounds, so deeper chains of small calls are inlined |
 
 LLVM takes the same level for its own `default<On>` pass pipeline and its code generator
@@ -332,10 +332,21 @@ of the pipeline, the text form and every consumer see only this form, the interp
 executes it after the pipeline at the requested level ([Interpreter](interpreter.md)). The x86-64, AArch64 and
 wasm32 selectors and the LLVM provider select `getelementptr` as the base plus the DataLayout's
 offsets and `insertvalue` as the aggregate's bytes plus the member's store, and size an `alloca`
-and a primitive's vector place by what the address holds; on x86-64 an `insertvalue` whose aggregate
-is another `insertvalue` nothing else uses builds in that aggregate's storage (copy code 6,
-`compiler/sultanc_msir_dataflow/src/memory_copy_optimizer.sn`). The 128-bit expansion joins a
-value's words with two `insertvalue`s, and `extractvalue` reads its words.
+and a primitive's vector place by what the address holds. The 128-bit expansion joins a value's
+words with two `insertvalue`s, and `extractvalue` reads its words.
+
+The native backends copy a composite value only when something can tell the copy from the original
+(`compiler/sultanc_msir_dataflow/src/memory_copy_optimizer.sn`). A load that nothing writes over
+before its last use stands for the place itself, and an `insertvalue` whose aggregate is another
+`insertvalue` nothing else uses builds in that aggregate's storage. Above `-O0`, a local place and
+the value stored to it are one storage in three cases, none of which holds for a place whose address
+escapes:
+
+- The place is written by that one store, before every read, and the value does not change either:
+  the place is the value's storage.
+- Nothing reads or writes the place between the instruction that builds the value and the store: the
+  value is built in the place, a call's result included.
+- Every return returns the whole place: it is the caller's result storage.
 
 ### Reading MSIR text
 
@@ -722,6 +733,13 @@ multiply's slow path) and the values only it reads.
   exactly one report block and C. Only `runtime_checks.sn` makes a block that calls the report and
   then traps, and the passes after it keep what such a test computes.
 
+A left shift is tested by shifting the wrapping result back. When its amount is a constant below the
+width, one comparison is the whole test: an unsigned operand loses a bit when it is over the bits
+the shift keeps, a signed one when it plus half of that range is. The operation at the head of C is
+then the wrapping shift. `correlated_value_propagation.sn` removes what the ranges of the operands
+decide: a test, a checked operation that has no branch of its own (it becomes the wrapping one) and
+any branch on a comparison of integers.
+
 Each consumer then lowers the operation once, with its overflow branching to the report block:
 
 | Consumer | Fused form |
@@ -926,6 +944,26 @@ fact of its own in MSIR; it reads two kinds.
 
 The facts cover what a slot or a parameter holds directly (a vector's header); memory behind an
 address read from it (the vector's elements) is memory read from memory.
+
+**What a function does to memory** is found from its body
+(`compiler/sultanc_msir_dataflow/src/function_effects.sn`), as LLVM's FunctionAttrs does: it only
+computes from its arguments, only reads, or does more. A function's effect is the worst of its
+operations' and of the functions it calls; its own frame slots and the constants of the program count
+for nothing, functions that call each other are first taken to have no effect and then raised until
+nothing changes, and a block that ends in a trap is left out, because a call that runs it never comes
+back. A call of a function that only computes or only reads writes nothing, so what was loaded before it
+is still known after it, and two equal calls of a function that only computes are one (value numbering,
+below). A call may not end, so it is never moved, nor dropped because nothing reads its result.
+
+### Copies of a function in itself
+
+The inliner (`compiler/sultanc_msir_transform/src/interprocedural/inliner.sn`) also copies a small function
+into itself in the place of its own calls (-O2 and above), the shallowest first, up to 64 instructions and
+8 deep, as GCC's recursive inlining: fewer calls and returns for the same work, as an unrolled loop has
+fewer tests. Every copy is made from the body the function had before. A call on the way to a trap stays,
+and so does one whose result the function returns, which becomes a jump (tail-call elimination, below).
+`fib(41)` takes 0.41 s instead of 0.82 s. The test is
+`tests/*/language/optimization/calls_of_pure_functions.sn`.
 
 ### Global value numbering
 
@@ -1481,9 +1519,14 @@ value: the x86-64 and AArch64 selectors materialize it right before each block's
 index into each use (`جدول_مواضع_دالة_مسير`). No slot address lives in a register, or in a spill
 slot, from the entry block on.
 
+On x86-64 the slots of the frame, those of local values and those of spilled registers, are laid out
+with the most accesses per byte nearest the stack pointer, because an offset under 128 takes one byte
+of an instruction and any other takes four (`ابن_إطار_انسكاب_إكس`, as LLVM's
+`X86FrameLowering::orderFrameObjects`).
+
 The simplification then folds such an address into the memory operands that read it in the same
 block, as LLVM's instruction selection matches an addressing mode (`X86DAGToDAGISel::matchAddress`,
-AArch64's `SelectAddrModeIndexed`). A load, a store or a LEA whose base holds a slot's address takes
+AArch64's `SelectAddrModeIndexed`). A load, a store, a LEA or a block copy whose base holds a slot's address takes
 the slot itself, the frame index (`%stack.N` in LLVM's machine code), which the x86-64 encoder or the
 AArch64 allocated code (`تحميل_ذراع_موضع`, `تخزين_ذراع_موضع`) makes the stack pointer plus the slot's
 offset once the frame is laid out, as LLVM's `eliminateFrameIndex` does. One whose base holds a LEA's

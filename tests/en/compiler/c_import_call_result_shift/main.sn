@@ -1,0 +1,11 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/ar/compiler/c_import_call_result_shift/main.sn
+// Imported C that shifts by what a call returned, after another call.
+import "count.c";
+
+def main(): int {
+    return if (take_lowest(12) == 8 && take_lowest(0x80000000) == 0 && note_count() == 0) { 42 } else { 1 };
+}

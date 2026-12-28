@@ -106,6 +106,7 @@ or modules of other tests.
 |---|---|
 | `// اختبار: قبول` | accept: `check` must succeed |
 | `// اختبار: رفض` | reject: `check` must fail |
+| `// اختبار: رفض-بناء` | reject the build: `check` must succeed, and the build for each target must fail with the code `تشخيص` names, at the line `سطر` names |
 | `// اختبار: تشغيل` | run: build, run on the host, compare |
 | `// اختبار: تفاضلي` | differential: a run test whose interpreted run must also agree with the native one |
 | `// اختبار: تفاعلي` | interactive: the file is the standard input of an interactive session (`sultanc repl`) |
@@ -117,7 +118,7 @@ or modules of other tests.
 | `// خرج-تشخيص-عربي: <file>`, `// خرج-تشخيص-إنجليزي: <file>` | the exact human output of `check --lang ar\|en --color never`, stored in that file beside the test |
 | `// خرج-قياسي: <text>`, `// خطأ-قياسي: <text>` | expected standard output or error of the run; `<فارغ>` means empty |
 | `// خرج-قياسي-ملف: <file>`, `// خطأ-قياسي-ملف: <file>` | the exact standard output or error of the run, stored in a file beside the test |
-| `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted; several are separated by spaces (`NAME=value OTHER=value`) |
+| `// بيئة: NAME=value` | environment assignments for the test program's runs, native and interpreted, and for the compiler; several are separated by spaces (`NAME=value OTHER=value`) |
 | `// ربط: c,m` | libraries the test's executable and its interpretation link (`-l c -l m`): SultanC links no C library on its own, so a test that calls one through a C import names it |
 | `// تحسين: -O2` | the `-O` level of the test's builds and interpretations; without it they take the compiler's default, which optimizes nothing (`-O0`). A test of what the MSIR optimization pipeline rewrites names the level it needs |
 | `// رسم-الحزم: <file>` | a package graph beside the test (`--package-graph`) given to every compiler command the test runs, so the test can import other packages; the pair step gives the Arabic twin the same file under `tests/ar/`. `tests/*/language/traits/packages` holds an example. A test that imports the compiler's modules (`compiler.…`) and names none has `build/packages/package-graph.toml`, the compiler's |

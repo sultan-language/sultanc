@@ -1,0 +1,10 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// نظير: tests/en/compiler/c_import_statement_expressions/main.sn
+// تعبير العبارات `({ ... })` في دالة فيها goto: تبقى قيم المعاملات التي قبله،
+// ويقع في طرف `&&` و`||` و`?:`، ويغادره goto وbreak وcontinue وreturn، ولو من
+// داخل حلقات فيه.
+استورد "expr.c";
+
+عرف الرئيسية(): عدد { أرجع statement_expressions() مثل عدد; }

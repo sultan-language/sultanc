@@ -1,0 +1,11 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تكوين: -O2
+// نظير: tests/en/compiler/c_import_call_result_shift/main.sn
+// سي مستوردة تزيح بمقدار أرجعه نداء، بعد نداء آخر.
+استورد "count.c";
+
+عرف الرئيسية(): عدد {
+    أرجع إذا (take_lowest(12) == 8 && take_lowest(0x80000000) == 0 && note_count() == 0) { 42 } وإلا { 1 };
+}

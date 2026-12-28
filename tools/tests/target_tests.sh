@@ -21,7 +21,9 @@
 # With target arguments, only those targets run. WASI_RUNNER overrides the
 # WASI command (default: wasmtime; without one, wasm32-wasi programs are built,
 # not run).
-# Run from the repository root on an x86_64 Linux host.
+# Run from the repository root on an x86_64 Linux host. The C libraries of the
+# other Linux targets are Ubuntu's libc6-*-cross packages; SPARC V9 also needs
+# binutils-sparc64-linux-gnu, the linker of its executables.
 set -u
 SC=${SC:-./build/sultanc}
 OUT=${OUT:-build/target-tests}
@@ -50,7 +52,7 @@ fi
 
 # The command that runs an executable of the target on this host, or nothing.
 runner_for() {
-  local q=""
+  local q="" root=$1
   case "$1" in
     x86_64-linux|x86_64-android) echo "env"; return ;;
     aarch64-linux-gnu|aarch64-android) q=qemu-aarch64 ;;
@@ -61,13 +63,17 @@ runner_for() {
     mips64el-linux-gnuabi64) q=qemu-mips64el ;;
     powerpc64le-linux-gnu) q=qemu-ppc64le ;;
     s390x-linux-gnu) q=qemu-s390x ;;
-    sparcv9-linux-gnu) q=qemu-sparc64 ;;
+    sparcv9-linux-gnu) q=qemu-sparc64; root=sparc64-linux-gnu ;;
     wasm32-wasi) wasi_runner; return ;;
     wasm32-browser) command -v node > /dev/null && echo "node $OUT/run-browser.js"; return ;;
     x86_64-freebsd) echo "$emulator"; return ;;
     x86_64-windows-msvc|x86_64-windows-gnu) command -v wine > /dev/null && echo "env WINEDEBUG=-all wine"; return ;;
   esac
-  if [ -n "$q" ] && command -v "$q" > /dev/null; then echo "$q"; fi
+  [ -n "$q" ] && command -v "$q" > /dev/null || return
+  # A program that imports C is linked to the target's C library: qemu-user
+  # finds its loader and libraries under the root Ubuntu's libc6-*-cross
+  # packages install.
+  if [ -d "/usr/$root" ]; then echo "$q -L /usr/$root"; else echo "$q"; fi
 }
 
 # What the compiler produces for the target: exe, obj or asm.

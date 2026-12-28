@@ -1,0 +1,15 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin
+// خروج: 42
+// بيئة: SULTANC_C_SYSROOT=tests/en/compiler/c_import_frameworks/sdk
+// نظير: tests/ar/compiler/c_import_frameworks/main.sn
+// <Name/File.h> is a header of the framework Name, in an imported C file and in an
+// import (compiler/sultanc_jisr/src/units/frameworks.sn). The SDK beside the test has
+// a framework with another inside it.
+import "tone.c";
+import "Tone/ToneBase.h";
+
+def main(): int {
+    let level: ToneLevel = TONE_LOUDEST as ToneLevel;
+    return if (tone_sum() == 480 && level == 255) { 42 } else { 1 };
+}
