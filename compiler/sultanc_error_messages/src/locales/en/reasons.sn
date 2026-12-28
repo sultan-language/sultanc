@@ -192,6 +192,7 @@
     | سبب_تشخيص.سبب_محلل_معجمي_داخلي -> { أرجع «The lexer failed internally»; }
     | سبب_تشخيص.سبب_محلل_معجمي_يوتيف8 -> { أرجع «The source contains a byte sequence that is not valid UTF-8»; }
     | سبب_تشخيص.سبب_محلل_معجمي_تحكم_اتجاه -> { أرجع «The source contains a bidirectional text control character (U+202A–U+202E, U+2066–U+2069), which can make code display in a different order than it compiles»; }
+    | سبب_تشخيص.سبب_محلل_معجمي_هروب_خارج_أسكي -> { أرجع «A `\x` escape names an ASCII character, `\x00` to `\x7F`; write any other character with `\u` and its four hexadecimal digits»; }
     | سبب_تشخيص.سبب_محلل_نحوي_تعشيش_عميق -> { أرجع «The source nests brackets, prefix operators or else-if links more than 256 levels deep; split the expression, the block or the chain (a match, or a table, instead of a long else-if chain)»; }
     | سبب_تشخيص.سبب_محلل_نحوي_ملف_مضمن_غير_مقروء -> { أرجع «The file named by embed_file cannot be read; a relative path is resolved from the source file's directory»; }
     | سبب_تشخيص.سبب_محلل_نحوي_تهيئة_قيمة_عليا_غير_مدعومة -> { أرجع «A top-level value cannot be initialized with a record, tuple or box literal»; }

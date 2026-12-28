@@ -8,7 +8,8 @@
 struct __attribute__((packed)) wire { uint8_t tag; uint32_t length; double weight; uint16_t parts[3]; };
 typedef uint64_t __attribute__((aligned(1))) loose_u64;
 struct __attribute__((aligned(16))) wide_double { double value; };
-#pragma pack(push, 2)
+#define TWO_BYTES 2
+#pragma pack(push, TWO_BYTES)
 struct pair { char kind; int32_t value; };
 #pragma pack(pop)
 

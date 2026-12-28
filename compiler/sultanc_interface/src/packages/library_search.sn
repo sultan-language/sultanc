@@ -45,6 +45,8 @@
         ألحق(الناتج, ضم_ثلاثة_بحث(«lib», الاسم, «.a»));
     }
     | هوية_منصة.ويندوز -> {
+        // `c` is Microsoft's C runtime (isLibCLibName, std/zig/target.zig:580).
+        إذا (هل_هدف_مايكروسوفت(الهدف) && نصان_متساويان(الاسم, &«c»)) { أرجع [«libcmt.lib»]; };
         ألحق(الناتج, ضم_ثلاثة_بحث(«», الاسم, «.lib»));
         ألحق(الناتج, ضم_ثلاثة_بحث(«lib», الاسم, «.a»));
     }
@@ -241,15 +243,15 @@
 
 // Whether programs for the target name the C library (and the math library)
 // on their link line: Linux, FreeBSD and Android, where libc is an ordinary
-// -l c library, and windows-gnu, whose C library is chosen the same way.
-// macOS links libSystem (libc.tbd there is a stub for it that the native
-// Mach-O linker does not read) and windows-msvc its C runtime anyway.
+// -l c library, and Windows, whose C library is chosen the same way.
+// macOS links libSystem anyway (libc.tbd there is a stub for it that the
+// native Mach-O linker does not read).
 عام عرف هدف_يسمي_مكتبة_سي(الهدف: &واصف_هدف): منطقي {
     طابق (*الهدف).المنصة.المنصة مع
     | هوية_منصة.لينكس -> { أرجع صواب; }
     | هوية_منصة.فري_بي_إس_دي -> { أرجع صواب; }
     | هوية_منصة.أندرويد -> { أرجع صواب; }
-    | هوية_منصة.ويندوز -> { أرجع هل_هدف_مينجو(الهدف); }
+    | هوية_منصة.ويندوز -> { أرجع هل_هدف_مينجو(الهدف) || هل_هدف_مايكروسوفت(الهدف); }
     | _ -> { أرجع خطأ; };
 }
 
@@ -268,6 +270,11 @@
     | هوية_منصة.لينكس -> { أرجع [«m», «pthread», «c», «dl», «rt», «util»]; }
     | هوية_منصة.فري_بي_إس_دي -> { أرجع [«m», «pthread», «c», «util»]; }
     | هوية_منصة.أندرويد -> { أرجع [«m», «c», «dl»]; }
+    // The static runtime, as Zig links it (src/link/Lld.zig:677-694) and
+    // Clang asks for it (22.1.8, clang/lib/Driver/ToolChains/MSVC.cpp:90).
+    | هوية_منصة.ويندوز -> {
+        أرجع [«libcmt», «libvcruntime», «libucrt», «legacy_stdio_definitions», «kernel32», «ntdll»];
+    }
     | _ -> {
         ليكن بلا_أجزاء: متجه نص = [];
         أرجع بلا_أجزاء;

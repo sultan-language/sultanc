@@ -15,9 +15,10 @@
 استورد المكتبة.نصوص.من_بايتات;
 
 // The entry point of a DLL, `_DllMainCRTStartup`, which the loader calls and
-// the linker looks for by that name (llvmorg-20.1.2, lld/COFF/Driver.cpp:2332). A C
-// toolchain takes it from the C runtime's dllcrt2.o; here it is a function of
-// the library that, as mingw-w64's crtdll.c,
+// the linker looks for by that name (llvmorg-20.1.2, lld/COFF/Driver.cpp:2332).
+// A C toolchain takes it from the C runtime: a DLL linked with Microsoft's has
+// that library's, and any other has this function, which, as mingw-w64's
+// crtdll.c,
 //
 // - runs the module initializer when the DLL is loaded
 //   (DLL_PROCESS_ATTACH), so the object has no .CRT$XCU entry for it;

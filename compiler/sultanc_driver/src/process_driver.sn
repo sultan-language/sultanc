@@ -10,6 +10,7 @@
 استورد sultanc_driver.driver_model;
 استورد sultanc_interface.session.compile_request;
 استورد sultanc_target.spec.configuration;
+استورد sultanc_target.spec.c_library;
 استورد sultanc_driver.cli;
 استورد sultanc_driver.test_process;
 استورد sultanc_interface.session.diagnostic_result;
@@ -418,12 +419,13 @@ import std.slice.join;
 // The libraries an executable built for `run` links: the C and math
 // libraries, where a program's own C functions find them, on a target whose
 // programs name them (هدف_يسمي_مكتبة_سي; natively they are named with
-// -l c -l m); macOS and Windows link their system libraries anyway.
+// -l c -l m); macOS links its system library anyway, and Microsoft's C
+// runtime is linked where it is installed (c_sources.sn).
 عرف مكتبات_تشغيل_تنفيذي_عملية(الهدف: معرف_هدف): متجه نص {
     ليكن الناتج: متغير متجه نص = [];
     طابق حل_بمعرف_هدف(الهدف) مع
     | نتيجة_حل_هدف.محلول(الواصف) -> {
-        إذا (هدف_يسمي_مكتبة_سي(&الواصف)) {
+        إذا (هدف_يسمي_مكتبة_سي(&الواصف) && !هل_هدف_مايكروسوفت(&الواصف)) {
             ألحق(الناتج, «c»);
             ألحق(الناتج, «m»);
         };

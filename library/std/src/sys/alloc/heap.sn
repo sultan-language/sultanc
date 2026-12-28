@@ -80,11 +80,13 @@
 استورد المكتبة.نظام.تخصيص.مخبأ_الخيط;
 
 // Native heap position: start of the reserved range (0 until first use), its
-// end, and the committed prefix end. Unused on wasm32 (linear memory itself
-// records the heap there).
+// end, its length (what every release compares with) and the committed prefix
+// end. Unused on wasm32 (linear memory itself records the heap there).
 عام ليكن قاعدة_كومة_الآلة: متغير ط64 = 0;
 @@تكوين(ليس(معمارية_الهدف = «wasm32»))
 ليكن نهاية_حجز_كومة_الآلة: متغير ط64 = 0;
+@@تكوين(ليس(معمارية_الهدف = «wasm32»))
+ليكن طول_حجز_كومة_الآلة: متغير ط64 = 0;
 عام ليكن نهاية_تثبيت_كومة_الآلة: متغير ط64 = 0;
 // The state block's address once it is initialized (0 before), so every
 // operation after the first skips placing it again.
@@ -352,7 +354,7 @@
 // stacks lie outside it.
 @@تكوين(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
 عام عرف في_الكومة_مخصص(العنوان: ط64): منطقي {
-    خطر { أرجع طرح_ملتف_بدائيا(العنوان, قاعدة_كومة_الآلة) < طرح_ملتف_بدائيا(نهاية_حجز_كومة_الآلة, قاعدة_كومة_الآلة); }
+    خطر { أرجع طرح_ملتف_بدائيا(العنوان, قاعدة_كومة_الآلة) < طول_حجز_كومة_الآلة; }
 }
 
 // Reserves one address range on first use: the page source's largest
@@ -367,6 +369,7 @@
         إذا (العنوان != 0) {
             خطر { قاعدة_كومة_الآلة := العنوان; }
             خطر { نهاية_حجز_كومة_الآلة := العنوان + الطول; }
+            خطر { طول_حجز_كومة_الآلة := الطول; }
             خطر { نهاية_تثبيت_كومة_الآلة := العنوان; }
             أرجع العنوان;
         };

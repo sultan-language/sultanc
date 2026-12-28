@@ -86,6 +86,13 @@
     أرجع (*الهدف).المنصة.المنصة == هوية_منصة.ويندوز() && (*الهدف).المنصة.البيئة == هوية_بيئة.جنو();
 }
 
+// Whether the C library of the target is Microsoft's, which Visual Studio and
+// the Windows SDK install.
+عام عرف هل_هدف_مايكروسوفت(الهدف: &واصف_هدف): منطقي {
+    أرجع (*الهدف).المنصة.المنصة == هوية_منصة.ويندوز()
+        && (*الهدف).المنصة.البيئة == هوية_بيئة.إم_إس_في_سي();
+}
+
 // Whether the package of the target's C library is sources that the program
 // is compiled with: mingw-w64's own part, and wasi-libc.
 عام عرف مكتبة_سي_من_مصادر(الهدف: &واصف_هدف): منطقي {

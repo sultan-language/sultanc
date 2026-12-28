@@ -50,8 +50,9 @@
 // takes an upstream crate's function and a generic instance into a crate's
 // object only on use (compiler/rustc_monomorphize/src/collector.rs,
 // collect_roots, is_root). An executable is LLVM's internalized module: its
-// entry is the only root. A program without an entry that is not emitted
-// (`check` of a library) keeps everything.
+// entry is the only root, or its `main` when the C library starts it. A
+// program without an entry that is not emitted (`check` of a library) keeps
+// everything.
 //
 // Where it runs (sultanc_interface/src/compiler_driver.sn): once on the finalized program,
 // before it is first verified, for every request; and again after the optimization pipeline
@@ -223,7 +224,7 @@
 عرف قيم_مسير_حية(البرنامج: &برنامج_مسير, تبقى_التعريفات: منطقي): اختياري قيم_عامة_حية_مسير {
     طابق (*البرنامج).دالة_بدء_البرنامج مع
     | اختياري.موجود(_) -> { }
-    | اختياري.لا_شيء -> { إذا (!تبقى_التعريفات) { أرجع اختياري.لا_شيء(); }; };
+    | اختياري.لا_شيء -> { إذا (!تبقى_التعريفات && !(*البرنامج).بدء_بمكتبة_سي) { أرجع اختياري.لا_شيء(); }; };
     ليكن عدد_الدوال: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
     ليكن بيئات_الدوال: متغير متجه طبيعي = [];
     احجز_سعة(بيئات_الدوال, عدد_الدوال);

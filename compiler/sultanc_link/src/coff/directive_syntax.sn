@@ -13,9 +13,9 @@
 // The accepted set is LLD's (LinkerDriver::parseDirectives; options are
 // case-insensitive with a '/' or '-' prefix):
 //   /DEFAULTLIB:<lib>, /NODEFAULTLIB[:<lib>]
-//                                  accepted without effect: SultanC links
-//                                  no C runtime and loads no library it was
-//                                  not given (sultanc_link/src/coff/directives.sn);
+//                                  accepted without effect: no library that
+//                                  was not given is loaded
+//                                  (sultanc_link/src/coff/directives.sn);
 //   /ALTERNATENAME:<a>=<b>         <a>, still undefined at the end, is <b>;
 //   /INCLUDE:<sym>                 <sym> is required and a liveness root;
 //   /EXPORT:<name>[=<sym>|=<dll>.<sym>][,@<ordinal>[,NONAME]][,DATA]

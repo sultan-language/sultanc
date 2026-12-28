@@ -48,7 +48,7 @@ emit.sn        نص الوحدة السلطانية؛ ويدمجه shared.sn و 
 | مدمجات ترويسات المعالجات في Clang (`__builtin_ia32_*` و`__builtin_neon_*`) سي على حارات متجهاتها | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
 | الدوال التي تصرح بها ترويسات المعالج ولا تعرفها (`_mm_pause` و`_InterlockedExchange`، ...) بأسمائها | `compiler/sultanc_jisr/src/preprocessor/library_builtins.sn` |
 | دوال `__builtin_*` التي هي نص سي: تعريف بالماكروهات المعرفة مسبقا أو دالة من مكتبة سي | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
-| `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
+| `#include` و`#include_next` و`#import`، والماكروهات، وحساب `#if`، و`__has_*`، و`#embed`، و`#pragma once/pack/push_macro`، و`_Pragma`، و`__pragma` (في أهداف `-windows-msvc`)، و`#error`/`#warning`، وقارئ خرج `cc -E -dD` | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | أنواع سي، وتخطيط السجلات (حقول البتات بقواعد System V وMicrosoft، وpacked، وaligned، والمصفوفات المرنة)، والتوافق | `compiler/sultanc_jisr/src/translate/types.sn` |
 | تعليمات مدمجات ترويسات المعالج، وما يحتاجه كل منها من ميزات وثوابت | `compiler/sultanc_jisr/src/preprocessor/x86_builtins.sn` و`x86_vector_builtins.sn` و`x86_builtin_rules.sn` و`arm64_builtins.sn` |
 | ميزات الهدف عند كل دالة سي، والنداءات التي تحتاج أكثر منها | `compiler/sultanc_jisr/src/translate/target_features.sn` |
@@ -361,6 +361,12 @@ AT&T على x86-64، وبصيغة إنتل بعد `.intel_syntax` ويقرؤها
 و`usr/lib/TRIPLE`؛ وما ينقص منها خطأ يسميه. والبرنامج الذي له مكتبة مشتركة مستقل عن الموضع، لأن محمل النظام يرفض غيره،
 وهو الذي ينادي المنشئات والهادمات من المصفوفات التي يبدؤها `crtbegin_dynamic.o` وينهيها `crtend_android.o`. أما الساكن
 فعنوانه ثابت. وليس في البرنامج الذي بلا سي شيء من هذا، فيبدأ بنفسه على عنوان ثابت.
+
+**ويندوز مع Visual Studio** ‏(`-windows-msvc`). يربط البرنامج الذي فيه سي بمكتبة سي الساكنة من مايكروسوفت، من مجلدات
+Visual Studio وSDK المثبتين أو من `-L` و`$SULTANC_C_SYSROOT`: ‏`libcmt` و`libvcruntime` و`libucrt` و`legacy_stdio_definitions`
+و`kernel32` و`ntdll` ‏(`أجزاء_مكتبة_سي`، `library_search.sn`). ويبدأ عند `mainCRTStartup` من تلك المكتبة، فتهيئها وتنادي `main`
+السلطان، وتبدأ مكتبة DLL عند `_DllMainCRTStartup`، فتنادي `DllMain` إن كانت في المكتبة. والدالة المضمنة في ترويسة، التي يعرفها
+كل كائن يستعملها، تعريف ضعيف. أما البرنامج الذي بلا سي، أو بلا Visual Studio مثبت، فيبدأ بنفسه.
 
 ### أجزاء مكتبة سي التي في البرنامج
 

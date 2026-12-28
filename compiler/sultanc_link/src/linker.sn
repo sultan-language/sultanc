@@ -245,8 +245,8 @@
 // defined only in an input archive is extracted. COFF inputs then apply their
 // `.drectve` directives and weak aliases (sultanc_link/src/coff/directives.sn): /INCLUDE and
 // /EXPORT roots, alternate names and weak-external defaults, followed by the
-// Windows system imports; default-library directives load nothing, since
-// SultanC links no C runtime. A rejected directive or a
+// Windows system imports; default-library directives load nothing: the
+// compiler names the C runtime's libraries itself. A rejected directive or a
 // /FAILIFMISMATCH conflict fails the link naming the object and the directive
 // (previously both were reported only as an invalid COFF object).
 عرف أكمل_مدخلات_سياق_الربط(
@@ -266,6 +266,15 @@
         };
     };
     إذا (مزود_ربط_للهدف(&(*السياق).الهدف) == هوية_مزود_ربط.كوف()) {
+        // A DLL starts where the C runtime linked with it does (LLD 22.1.8,
+        // lld/COFF/Driver.cpp:2490).
+        إذا ((*السياق).الخطة.الخرج == نوع_خرج_ربط.مكتبة_مشتركة()) {
+            طابق استخرج_عضو_أرشيف_لرمز_جذر_في_السياق(السياق, &بايتات_من_نص(«_DllMainCRTStartup»)) مع
+            | نتيجة_استيعاب_مدخل_ربط.نجح -> { }
+            | نتيجة_استيعاب_مدخل_ربط.خطأ(الخطأ) -> {
+                أرجع اختياري.موجود(خطأ_استيعاب_مدخل_للربط(السياق, الخطأ));
+            };
+        };
         طابق أكمل_مدخلات_كوف_في_السياق(السياق) مع
         | نتيجة_إكمال_مدخلات_كوف.نجح -> { }
         | نتيجة_إكمال_مدخلات_كوف.خطأ(الخطأ) -> {

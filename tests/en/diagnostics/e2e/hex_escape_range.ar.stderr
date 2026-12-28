@@ -1,0 +1,6 @@
+خطأ[SULTANC-LEX-INVALID-TOKEN]: خطأ معجمي — يسمي التهريب ⁨`\x`⁩ محرف أسكي، من ⁨`\x00`⁩ إلى ⁨`\x7F`⁩؛ واكتب أي محرف آخر بـ⁨`\u`⁩ وأرقامه السداسية الأربعة.
+  --> tests/en/diagnostics/e2e/hex_escape_range.sn:8:26..8:30
+   |
+ 8 |     let name: string = "a\xEF\xBB\xBF";
+   |                          ^^^^
+   |

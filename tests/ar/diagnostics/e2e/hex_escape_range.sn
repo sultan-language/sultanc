@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/en/diagnostics/e2e/hex_escape_range.sn
+// خرج-تشخيص-عربي: hex_escape_range.ar.stderr
+// خرج-تشخيص-إنجليزي: hex_escape_range.en.stderr
+// `\x` in a string names an ASCII character: the error is at the first escape past `\x7F`.
+عرف الرئيسية(): ص32 {
+    ليكن النص: نص = "a\xEF\xBB\xBF";
+    أرجع 0;
+}

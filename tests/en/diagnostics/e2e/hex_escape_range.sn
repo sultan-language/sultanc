@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/ar/diagnostics/e2e/hex_escape_range.sn
+// خرج-تشخيص-عربي: hex_escape_range.ar.stderr
+// خرج-تشخيص-إنجليزي: hex_escape_range.en.stderr
+// `\x` in a string names an ASCII character: the error is at the first escape past `\x7F`.
+def main(): i32 {
+    let name: string = "a\xEF\xBB\xBF";
+    return 0;
+}

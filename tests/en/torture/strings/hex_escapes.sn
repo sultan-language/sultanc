@@ -1,0 +1,17 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// فئة: strings
+// نظير: tests/ar/torture/strings/hex_escapes.sn
+def main(): int {
+    // The bounds of `\x`, and the same characters by `\u` and `\U`.
+    if (length("\x00\x41\x7F\x7f") != 4) { return 1; };
+    if ("\x41\x09" != "\u0041\t") { return 2; };
+    if ('\x7F' as u32 != 127) { return 3; };
+    // A character past ASCII takes as many bytes as UTF-8 needs.
+    if (length("\u00EF\uFEFF\U0001F600") != 9) { return 4; };
+    if ("\u00EF" != "ï") { return 5; };
+    if ('\u0633' != 'س') { return 6; };
+    return 42;
+}

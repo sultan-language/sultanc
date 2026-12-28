@@ -1,0 +1,8 @@
+// اختبار: تشغيل
+// أهداف: x86_64-windows-msvc,aarch64-windows-msvc
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_microsoft/main.sn
+// What the headers of Microsoft are written with: `__pragma` and `__inline`.
+import "microsoft.c";
+
+def main(): int { return four_times(10) + twice(1) as int; }

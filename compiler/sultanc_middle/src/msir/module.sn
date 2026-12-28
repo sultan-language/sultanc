@@ -501,8 +501,13 @@
     (*البرنامج).سمات_تحسين_الدوال[المعرف.القيمة] := السمات;
 }
 
-// Whether the function was defined with the C calling convention (@@c_abi).
+// Whether the function has the C calling convention: one defined @@c_abi,
+// and the module initializer, which the C runtime or the loader calls from
+// .init_array, __mod_init_func or .CRT$XCU.
 عام عرف دالة_باتفاقية_سي_مسير(البرنامج: &برنامج_مسير, المعرف: معرف_دالة_مسير): منطقي {
+    طابق (*البرنامج).دالة_تهيئة_الوحدة مع
+    | اختياري.موجود(المهيئ) -> { إذا (المهيئ.القيمة == المعرف.القيمة) { أرجع صواب; }; }
+    | اختياري.لا_شيء -> { };
     أرجع (المعرف.القيمة مثل طبيعي) < (الطول((*البرنامج).دوال_اتفاقية_سي) مثل طبيعي)
         && (*البرنامج).دوال_اتفاقية_سي[المعرف.القيمة];
 }

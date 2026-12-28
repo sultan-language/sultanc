@@ -49,7 +49,7 @@ backends and the interpreter) sees no C.
 | The builtins of Clang's processor headers (`__builtin_ia32_*`, `__builtin_neon_*`) as C over the lanes of their vectors | `compiler/sultanc_jisr/src/translate/processor_builtins.sn` |
 | The functions the processor headers only declare (`_mm_pause`, `_InterlockedExchange`, ...), by their names | `compiler/sultanc_jisr/src/preprocessor/library_builtins.sn` |
 | The `__builtin_*` functions that are C text: a definition over the predefined macros, or a C library function | `compiler/sultanc_jisr/src/preprocessor/builtins.sn` |
-| `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
+| `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `__pragma` (the `-windows-msvc` targets), `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/sultanc_jisr/src/translate/types.sn` |
 | The instructions behind the processor headers' builtins, and the features and constants each needs | `compiler/sultanc_jisr/src/preprocessor/x86_builtins.sn`, `x86_vector_builtins.sn`, `x86_builtin_rules.sn`, `arm64_builtins.sn` |
 | Which target features a C function has, and the calls that need more | `compiler/sultanc_jisr/src/translate/target_features.sn` |
@@ -394,6 +394,13 @@ directories and then in `$SULTANC_C_SYSROOT/usr/lib/TRIPLE/29` and `usr/lib/TRIP
 names it. A program with a shared library is position-independent, since the system's loader refuses any other: it runs
 the constructors and destructors, from the arrays that `crtbegin_dynamic.o` starts and `crtend_android.o` ends. A static one has a fixed
 address. A program without C has none of this and starts by itself, at a fixed address.
+
+**Windows with Visual Studio** (`-windows-msvc`). A program with C code is linked with Microsoft's static C runtime, from
+the folders of the installed Visual Studio and SDK or from `-L` and `$SULTANC_C_SYSROOT`: `libcmt`, `libvcruntime`,
+`libucrt`, `legacy_stdio_definitions`, `kernel32` and `ntdll` (`أجزاء_مكتبة_سي`, `library_search.sn`). It starts at that
+library's `mainCRTStartup`, which sets the library up and calls SultanC's `main`, and a DLL at its `_DllMainCRTStartup`,
+which calls the DLL's `DllMain` when it has one. An inline function of a header, which every object that uses it defines,
+is a weak definition. A program without C, or without an installed Visual Studio, starts by itself.
 
 ### The parts of the C library in the program
 

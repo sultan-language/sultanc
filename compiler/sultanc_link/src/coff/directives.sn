@@ -18,8 +18,9 @@
 // contains, applied as LLD's LinkerDriver::parseDirectives and
 // SymbolTable::resolveRemainingUndefines do:
 //
-//   /DEFAULTLIB, /NODEFAULTLIB  accepted without effect. SultanC links no C
-//                            runtime and loads no library it was not given:
+//   /DEFAULTLIB, /NODEFAULTLIB  accepted without effect. The linker loads no
+//                            library it was not given, and the compiler gives
+//                            it the C runtime's (library_search.sn):
 //                            the libraries an object names (the MSVC C
 //                            runtime's libcmt.lib, ucrt.lib, msvcrt.lib,
 //                            oldnames.lib, the SDK's kernel32.lib) are never

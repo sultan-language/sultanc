@@ -29,6 +29,13 @@ character that cannot be typed directly:
 | `\t` | a tab |
 | `\"` | a double quote |
 | `\\` | a backslash |
+| `\r` | a carriage return |
+| `\x41` | the ASCII character with this number: two hexadecimal digits, `\x00` to `\x7F` |
+| `\u0633` | the Unicode character with this number: four hexadecimal digits |
+| `\U0001F600` | the same with eight digits, for a number past `FFFF` |
+
+`\x` names a character, not a byte, so `"\xEF"` is an error: the letter `ï` is `"\u00EF"`, and bytes that
+are not text go in a vector of `u8`. The same escapes work in a `char`, which writes its own quote as `\'`.
 
 Text can also be written between `«` and `»`. Nothing inside these is an escape, and a `"` needs none,
 which suits text full of quotes or backslashes:

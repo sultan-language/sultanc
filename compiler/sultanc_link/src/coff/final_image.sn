@@ -2172,6 +2172,14 @@
         ليكن فهرس_القسم: متغير طبيعي = الطول(*الأقسام) مثل طبيعي;
         ليكن إزاحة_الجزء: متغير طبيعي = 0;
         ليكن حجم_الجزء: متغير طبيعي = 0;
+        // The edge from a COMDAT section to a section associated with it
+        // (object_ingest.sn), which may be outside the image, a function's
+        // .debug$S for one, only keeps that section: it is no address (LLD
+        // 22.1.8, lld/COFF/MarkLive.cpp:80 walks a chunk's children).
+        إذا ((*الحافة).رمز_صيغة == 0) {
+            الفهرس := الفهرس + 1;
+            استمر;
+        };
         طابق ابحث_قسم_خرج_كوف_بالمعرف(الأقسام, (*الحافة).القسم) مع
         | اختياري.لا_شيء -> { }
         | اختياري.موجود(الموقع) -> {

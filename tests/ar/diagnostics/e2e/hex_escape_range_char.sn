@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/en/diagnostics/e2e/hex_escape_range_char.sn
+// خرج-تشخيص-عربي: hex_escape_range_char.ar.stderr
+// خرج-تشخيص-إنجليزي: hex_escape_range_char.en.stderr
+// The same in a character.
+عرف الرئيسية(): ص32 {
+    ليكن الحرف: حرف = '\x80';
+    أرجع 0;
+}

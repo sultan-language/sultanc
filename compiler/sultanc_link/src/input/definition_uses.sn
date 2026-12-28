@@ -8,6 +8,7 @@
 استورد sultanc_link.elf.dynamic_symbols;
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.spec.target_registry;
+استورد المكتبة.نصوص.من_بايتات;
 
 // Which definitions of a program that is still being compiled the other
 // inputs of its link name: the rest are the program's alone. As LLD resolves
@@ -58,6 +59,14 @@
         | نتيجة_تسجيل_رمز_ربط.نجح(_) -> { }
         | _ -> { أرجع اختياري.لا_شيء(); };
     }
+    // The link itself names the entry (LLD 22.1.8, lld/COFF/Driver.cpp:2488).
+    طابق انسخ_اختيار_بايتات(&السياق.الخطة.رمز_الدخول) مع
+    | اختياري.لا_شيء -> { }
+    | اختياري.موجود(الدخول) -> {
+        طابق سجل_رمزا_غير_معرف_في_سياق_الربط(&متغير السياق, &الدخول, البرنامج) مع
+        | نتيجة_تسجيل_رمز_ربط.نجح(_) -> { }
+        | _ -> { أرجع اختياري.لا_شيء(); };
+    };
     طابق استوعب_كائنات_خطة_الربط_في_السياق(&متغير السياق) مع
     | نتيجة_استيعاب_مدخل_ربط.نجح -> { }
     | نتيجة_استيعاب_مدخل_ربط.خطأ(_) -> { أرجع اختياري.لا_شيء(); };

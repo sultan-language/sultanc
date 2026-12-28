@@ -17,6 +17,9 @@
     // which the lexer rejects. Arabic text needs
     // none of them; the marks U+200E, U+200F and U+061C stay allowed.
     تحكم_اتجاه,
+    // `\x80` to `\xFF` in a literal: two hexadecimal digits name an ASCII character. A value past it would be read by one
+    // author as a byte and by another as a code point (rustc-literal-escaper 0.0.5, lib.rs:531 `hex2unit`).
+    هروب_خارج_أسكي,
 }
 
 عام عرف هل_تحكم_اتجاه_ثنائي(القيمة: ط32): منطقي {

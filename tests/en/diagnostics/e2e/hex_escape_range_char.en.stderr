@@ -1,0 +1,6 @@
+error[SULTANC-LEX-INVALID-TOKEN]: lexical error — A `\x` escape names an ASCII character, `\x00` to `\x7F`; write any other character with `\u` and its four hexadecimal digits.
+  --> tests/en/diagnostics/e2e/hex_escape_range_char.sn:8:25..8:29
+   |
+ 8 |     let letter: char = '\x80';
+   |                         ^^^^
+   |

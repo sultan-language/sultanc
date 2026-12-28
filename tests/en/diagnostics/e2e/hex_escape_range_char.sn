@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LEX-INVALID-TOKEN
+// نظير: tests/ar/diagnostics/e2e/hex_escape_range_char.sn
+// خرج-تشخيص-عربي: hex_escape_range_char.ar.stderr
+// خرج-تشخيص-إنجليزي: hex_escape_range_char.en.stderr
+// The same in a character.
+def main(): i32 {
+    let letter: char = '\x80';
+    return 0;
+}

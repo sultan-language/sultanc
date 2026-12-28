@@ -35,9 +35,11 @@
     | اختياري.لا_شيء -> { أرجع «»; };
 }
 
-// Whether a link input is the C library (libc.so, libc.a, libc.tbd, ...).
+// Whether a link input is the C library (libc.so, libc.a, libc.tbd, ...,
+// and Microsoft's libcmt.lib).
 عرف مكتبة_سي_القياسية(المسار: &نص): منطقي {
     ليكن الاسم: نص = اسم_ملف_سي_للربط(المسار);
+    إذا (نصان_متساويان(&الاسم, &«libcmt.lib»)) { أرجع صواب; };
     أرجع (الطول(الاسم) مثل طبيعي) > 5 && الاسم[0] == 0x6C && الاسم[1] == 0x69 && الاسم[2] == 0x62
         && الاسم[3] == 0x63 && الاسم[4] == 0x2E;
 }
