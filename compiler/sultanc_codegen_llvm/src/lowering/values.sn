@@ -114,17 +114,17 @@
     أرجع عنوان_عام_لحجز_إل_إل_في_إم(الحالة, المكان);
 }
 
-// A stack slot as a pointer of the default address space. AMDGPU allocates
-// stack slots in the private address space (datalayout A5); every pointer
-// SultanC passes, stores and compares is a flat (address space 0) pointer,
-// so the slot is cast once, next to its alloca. Other targets keep it.
+// A stack slot as a pointer of the address space SultanC's pointers have
+// (فضاء_المؤشر). AMDGPU allocates stack slots in the private address space
+// (datalayout A5) and SPIR-V in 0, its private one, so the slot is cast once,
+// next to its alloca. Other targets keep it.
 عام عرف عنوان_عام_لحجز_إل_إل_في_إم(
     الحالة: &حالة_مزود_إل_إل_في_إم,
     الحجز: مرجع_قيمة_إل_إل_في_إم
 ): مرجع_قيمة_إل_إل_في_إم {
-    إذا (LLVMGetPointerAddressSpace(LLVMTypeOf(الحجز)) == 0) { أرجع الحجز; };
+    إذا (LLVMGetPointerAddressSpace(LLVMTypeOf(الحجز)) == (*الحالة).فضاء_المؤشر) { أرجع الحجز; };
     ليكن اسم: متغير متجه ط8 = [0];
-    أرجع LLVMBuildAddrSpaceCast((*الحالة).باني_الحجز, الحجز, LLVMPointerTypeInContext((*الحالة).السياق, 0),
+    أرجع LLVMBuildAddrSpaceCast((*الحالة).باني_الحجز, الحجز, نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة),
         مؤشر_اسم_سي_لإل_إل_في_إم(&متغير اسم));
 }
 
@@ -143,7 +143,7 @@
     محاذاة_المصدر: ط32,
     الحجم: ط64
 ): فراغ {
-    ليكن نوع_مؤشر: مرجع_نوع_إل_إل_في_إم = نوع_مؤشر_إل_إل_في_إم((*الحالة).السياق);
+    ليكن نوع_مؤشر: مرجع_نوع_إل_إل_في_إم = نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة);
     ليكن نوع_الحجم: مرجع_نوع_إل_إل_في_إم = نوع_صحيح_إل_إل_في_إم((*الحالة).السياق, 64);
     ليكن نوع_منطق: مرجع_نوع_إل_إل_في_إم = نوع_صحيح_إل_إل_في_إم((*الحالة).السياق, 1);
     ليكن اسم_الجوهر: متغير متجه ط8 = بايتات_منتهية_بصفر_من_نص(«llvm.memcpy.inline»);

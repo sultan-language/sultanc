@@ -1,0 +1,12 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 10
+// نظير: tests/ar/diagnostics/semantic/gpu_kernel_called.sn
+// Only the card starts a kernel, on every thread at once.
+@@gpu_kernel
+def store(out: *mutable i32, value: i32): unit { unsafe { *out := value; } }
+def main(): i32 {
+    let value: mutable i32 = 0;
+    store(&mutable value, 1);
+    return value;
+}

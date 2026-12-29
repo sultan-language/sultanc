@@ -1,0 +1,58 @@
+استورد sultanc_target.spec.target_model;
+
+// The graphics cards `-march=` names, as GCC's nvptx and gcn targets take
+// them (gcc 15.1.0, gcc/config/nvptx/nvptx.opt:62 and
+// gcc/config/gcn/gcn.opt:24).
+
+// The NVIDIA processors of LLVM (llvmorg-22.1.8,
+// llvm/lib/Target/NVPTX/NVPTX.td) from sm_70 on: earlier ones cannot order
+// atomics (rustc 1.97.0, compiler/rustc_target/src/spec/targets/
+// nvptx64_nvidia_cuda.rs, unsupported_cpus).
+عرف معالجات_إنفيديا(): متجه نص {
+    أرجع [
+        «sm_70», «sm_72», «sm_75», «sm_80», «sm_86», «sm_87», «sm_88», «sm_89»,
+        «sm_90», «sm_90a», «sm_100», «sm_100f», «sm_100a», «sm_101», «sm_101f»,
+        «sm_101a», «sm_103», «sm_103f», «sm_103a», «sm_110», «sm_110f», «sm_110a»,
+        «sm_120», «sm_120f», «sm_120a», «sm_121», «sm_121f», «sm_121a»
+    ];
+}
+
+// The AMD processors of LLVM (llvmorg-22.1.8,
+// llvm/lib/Target/AMDGPU/GCNProcessors.td) that the amdhsa system starts
+// compute kernels on: gfx7 and later.
+عرف معالجات_إيه_إم_دي(): متجه نص {
+    أرجع [
+        «gfx700», «gfx701», «gfx702», «gfx703», «gfx704», «gfx705», «gfx801»,
+        «gfx802», «gfx803», «gfx805», «gfx810», «gfx900», «gfx902», «gfx904»,
+        «gfx906», «gfx908», «gfx909», «gfx90a», «gfx90c», «gfx942», «gfx950»,
+        «gfx9-generic», «gfx9-4-generic», «gfx1010», «gfx1011», «gfx1012», «gfx1013»,
+        «gfx1030», «gfx1031», «gfx1032», «gfx1033», «gfx1034», «gfx1035», «gfx1036»,
+        «gfx10-1-generic», «gfx10-3-generic», «gfx1100», «gfx1101», «gfx1102»,
+        «gfx1103», «gfx1150», «gfx1151», «gfx1152», «gfx1153», «gfx11-generic»,
+        «gfx1200», «gfx1201», «gfx12-generic», «gfx1250», «gfx1251»
+    ];
+}
+
+// Whether الاسم is a card processor of the architecture.
+عام عرف معالج_بطاقة_لمعمارية(الاسم: &نص, المعمارية: هوية_معمارية): منطقي {
+    ليكن المعروفة: متغير متجه نص = [];
+    طابق المعمارية مع
+    | هوية_معمارية.إن_في_بي_تي_إكس_أربعة_وستون -> { المعروفة := معالجات_إنفيديا(); }
+    | هوية_معمارية.إيه_إم_دي_جي_بي_يو -> { المعروفة := معالجات_إيه_إم_دي(); }
+    | _ -> { };
+    لكل المعروف في &المعروفة { إذا (*المعروف == *الاسم) { أرجع صواب; }; }
+    أرجع خطأ;
+}
+
+// Whether الاسم is a card processor of any architecture.
+عام عرف معالج_بطاقة_معروف(الاسم: &نص): منطقي {
+    أرجع معالج_بطاقة_لمعمارية(الاسم, هوية_معمارية.إن_في_بي_تي_إكس_أربعة_وستون())
+        || معالج_بطاقة_لمعمارية(الاسم, هوية_معمارية.إيه_إم_دي_جي_بي_يو());
+}
+
+// An AMD card runs only the code made for its own processor, and none is a
+// good default (rustc 1.97.0, compiler/rustc_target/src/spec/targets/
+// amdgcn_amd_amdhsa.rs, need_explicit_cpu).
+عام عرف هدف_يطلب_معالج_بطاقة(الهدف: &واصف_هدف): منطقي {
+    أرجع (*الهدف).المعمارية.الهوية == هوية_معمارية.إيه_إم_دي_جي_بي_يو();
+}

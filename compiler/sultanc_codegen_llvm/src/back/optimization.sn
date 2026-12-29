@@ -292,7 +292,7 @@
     // AMDGPU stack slots are private-address-space pointers (values.sn).
     ليكن المؤقت: متغير مرجع_قيمة_إل_إل_في_إم = المؤقت_الخاص;
     إذا (LLVMGetPointerAddressSpace(LLVMTypeOf(المؤقت_الخاص)) != 0) {
-        المؤقت := LLVMBuildAddrSpaceCast(الباني, المؤقت_الخاص, LLVMPointerTypeInContext((*الحالة).السياق, 0),
+        المؤقت := LLVMBuildAddrSpaceCast(الباني, المؤقت_الخاص, نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة),
             مؤشر_اسم_سي_لإل_إل_في_إم(&متغير فارغ));
     };
     LLVMPositionBuilderBefore(الباني, التعليمة);

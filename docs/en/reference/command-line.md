@@ -140,7 +140,8 @@ linked with the program, which is how a routine written in a separate assembly f
 Imported C code is compiled for the baseline processor of the target. On x86, `-march=CPU` (`haswell`,
 `x86-64-v3`, ...), `-mFEATURE` (`-mavx2`) and `-mno-FEATURE` choose another, for its predefined macros and the
 functions of `<immintrin.h>` it may call ([Jisr](../internals/jisr.md#compiled-c-imports)). They do not change
-SultanC code, and the program then needs a processor with those features. For another target they are an error.
+SultanC code, and the program then needs a processor with those features. For a graphics
+card `-march=` names the card ([Graphics cards](targets.md#graphics-cards)). For another target they are an error.
 
 ## Optimization levels
 

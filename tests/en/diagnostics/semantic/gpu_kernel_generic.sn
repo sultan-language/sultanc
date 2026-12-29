@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 7
+// نظير: tests/ar/diagnostics/semantic/gpu_kernel_generic.sn
+// The card is given one compiled function, not one for each type.
+@@gpu_kernel
+def store<T>(out: *mutable T, value: i32): unit { }
+def main(): i32 { return 0; }

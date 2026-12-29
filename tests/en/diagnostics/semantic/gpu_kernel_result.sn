@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 7
+// نظير: tests/ar/diagnostics/semantic/gpu_kernel_result.sn
+// The processor starts a kernel and waits for the card; no value comes back.
+@@gpu_kernel
+def twice(x: i32): i32 {
+    return x * 2;
+}
+def main(): i32 { return 0; }

@@ -223,6 +223,7 @@
 عام عرف نص_شرح_فشل_وقت_الترجمة_مطلوب(): نص { أرجع «Compile-time code rejected its input. Correct the issue described by the diagnostic.»; }
 عام عرف نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(): نص { أرجع «A `@@track_caller` function has a body, no type or compile-time parameters, and ends with a std.panic.location `source_location` parameter that each call fills with its place.»; }
 عام عرف نص_شرح_استعمال_اتفاقية_سي_غير_صالح(): نص { أرجع «A `@@c_abi` function has a body, no type parameters, and only scalar, raw-pointer or C struct parameters and result. C calls it at `c_function_address(f)` or by its `@@export_name`; it is no function value.»; }
+عام عرف نص_شرح_نواة_رسومية_غير_صالحة(): نص { أرجع «A graphics card runs a `@@gpu_kernel` function on many threads: no result, no type parameters, and only numbers, `bool`, `char`, raw pointers and `[] T` slices as parameters. Nothing calls it. Build it with --target.»; }
 عام عرف نص_شرح_حجة_موقع_المستدعي_صريحة(): نص { أرجع «A call of a `@@track_caller` function passes every argument but the last: the compiler passes the place of the call there (inside another marked function, the location that function received).»; }
 عام عرف نص_شرح_سمة_تصريح_غير_مدعومة(): نص { أرجع «This declaration attribute is not supported by the current annotation processor.»; }
 عام عرف نص_شرح_محلي_خيط_غير_صالح(): نص { أرجع «`@@thread_local` marks a module-level `let` with a type and an initializer, not external and with no other attribute. Functions, types and locals cannot be thread-local.»; }
@@ -490,6 +491,7 @@
     | مفتاح_شرح.محلي_خيط_غير_صالح -> { أرجع نص_شرح_محلي_خيط_غير_صالح(); }
     | مفتاح_شرح.توقيع_يتتبع_المستدعي_غير_صالح -> { أرجع نص_شرح_توقيع_يتتبع_المستدعي_غير_صالح(); }
     | مفتاح_شرح.استعمال_اتفاقية_سي_غير_صالح -> { أرجع نص_شرح_استعمال_اتفاقية_سي_غير_صالح(); }
+    | مفتاح_شرح.نواة_رسومية_غير_صالحة -> { أرجع نص_شرح_نواة_رسومية_غير_صالحة(); }
     | مفتاح_شرح.حجة_موقع_المستدعي_صريحة -> { أرجع نص_شرح_حجة_موقع_المستدعي_صريحة(); }
     | مفتاح_شرح.نقل_من_مرجع -> { أرجع نص_شرح_نقل_من_مرجع(); }
     | مفتاح_شرح.هدف_لا_يدعم_الميزة -> { أرجع نص_شرح_هدف_لا_يدعم_الميزة(); }

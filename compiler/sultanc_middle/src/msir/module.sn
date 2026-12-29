@@ -118,7 +118,8 @@
     // attributes: سمة_تضمين_مقترح_مسير (inlinehint, `@@inline`),
     // سمة_تضمين_دائم_مسير (alwaysinline, `@@inline(always)`),
     // سمة_بلا_تضمين_مسير (noinline, `@@inline(never)`) and سمة_باردة_مسير
-    // (cold, `@@cold`), or'ed. The inliner and block placement read them
+    // (cold, `@@cold`), or'ed, with سمة_نواة_رسومية_مسير (`@@gpu_kernel`),
+    // which the LLVM provider reads (back/gpu_kernels.sn). The inliner and block placement read them
     // (sultanc_msir_transform/src/interprocedural/inliner.sn,
     // sultanc_msir_transform/src/scalar/block_placement.sn), and the LLVM provider passes them on.
     سمات_تحسين_الدوال: متجه ط8,
@@ -490,6 +491,8 @@
 عام عرف سمة_تضمين_دائم_مسير(): ط8 { أرجع 2; }
 عام عرف سمة_بلا_تضمين_مسير(): ط8 { أرجع 4; }
 عام عرف سمة_باردة_مسير(): ط8 { أرجع 8; }
+// A `@@gpu_kernel` function: its link name is the kernel's.
+عام عرف سمة_نواة_رسومية_مسير(): ط8 { أرجع 16; }
 
 // The optimization attributes of the function المعرف, 0 when it has none.
 عام عرف سمات_تحسين_دالة_مسير(البرنامج: &برنامج_مسير, المعرف: معرف_دالة_مسير): ط8 {
@@ -497,7 +500,7 @@
     أرجع (*البرنامج).سمات_تحسين_الدوال[المعرف.القيمة];
 }
 
-// Whether the function has the attribute السمة (one of the four above).
+// Whether the function has the attribute السمة (one of the five above).
 عام عرف دالة_بسمة_تحسين_مسير(البرنامج: &برنامج_مسير, المعرف: معرف_دالة_مسير, السمة: ط8): منطقي {
     أرجع (سمات_تحسين_دالة_مسير(البرنامج, المعرف) & السمة) != 0;
 }

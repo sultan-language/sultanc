@@ -1,0 +1,11 @@
+// تحقق_الأنوية_الرسومية in tests/runner/suites/objects.sn: the program names two
+// kernels alike, and the card finds a kernel by its name.
+@@gpu_kernel
+@@export_name("store")
+def store_one(out: *mutable i32): unit { unsafe { *out := 1; } }
+
+@@gpu_kernel
+@@export_name("store")
+def store_two(out: *mutable i32): unit { unsafe { *out := 2; } }
+
+def main(): i32 { return 0; }

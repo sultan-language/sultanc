@@ -1,0 +1,19 @@
+// تحقق_الأنوية_الرسومية in tests/runner/suites/objects.sn compiles it for each
+// graphics card.
+// The kernel's body: the card's threads each do one element.
+@@gpu_kernel
+def scale_add(out: *mutable f32, x: [] f32, y: [] f32, a: f32, i: uint, add: bool): unit {
+    let value: mutable f32 = a * x[i];
+    if (add) { value := value + y[i]; };
+    unsafe { out[i] := value; }
+}
+
+// Constant data, which the card keeps in its main memory too, and a kernel the
+// processor knows by another name.
+let weights: vector f32 = [0.25, 0.5, 0.75, 1.0];
+
+@@gpu_kernel
+@@export_name("weight_of")
+def weight(out: *mutable f32, i: uint): unit { unsafe { out[i] := weights[i % 4]; } }
+
+def main(): i32 { return 0; }

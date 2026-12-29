@@ -52,7 +52,8 @@
     تأكيدات_التصحيح: منطقي,
     // `sultanc test`.
     اختبار: منطقي,
-    // `-march=`, "" without one, and `-mFEATURE` and `-mno-FEATURE` as
+    // `-march=`, "" without one: the graphics card the program is compiled
+    // for (gpu_processors.sn). On x86 it, and `-mFEATURE` and `-mno-FEATURE` as
     // `+FEATURE` and `-FEATURE`, in order: what imported C is compiled for
     // (x86_features.sn).
     المعالج: نص,

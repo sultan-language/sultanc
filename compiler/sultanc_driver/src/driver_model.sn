@@ -93,7 +93,9 @@
     // --check-cfg 'cfg(NAME, values(...))': names and values the compilation
     // expects besides the target's and the command line's.
     التكوينات_المعلنة: متجه تكوين_متوقع,
-    // -march=CPU, -mFEATURE and -mno-FEATURE, of x86: what imported C is
+    // -march=CPU: the graphics card the program is compiled for
+    // (sultanc_target/src/spec/gpu_processors.sn). On x86, -march=CPU,
+    // -mFEATURE and -mno-FEATURE: what imported C is
     // compiled for (sultanc_target/src/spec/x86_features.sn).
     المعالج: نص,
     ميزات_المعالج: متجه نص,

@@ -32,6 +32,9 @@
     استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
     // An `asm!` operand found wrong only here: what `sym` names has no symbol.
     تجميع_غير_صالح بنوع (نطاق, خطأ_تجميع_مضمن),
+    // Two `@@gpu_kernel` functions of one name: the program that starts one
+    // finds it by its name (the second one's name span).
+    نواة_رسومية_مكررة بنوع نطاق,
     دالة_دلالية_مفقودة بنوع معرف_رمز,
     سعة_خريطة_غير_قابلة_للتمثيل,
     فهرس_مصدر_مكرر,

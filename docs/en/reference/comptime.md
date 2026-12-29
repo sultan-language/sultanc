@@ -246,8 +246,9 @@ call. Every attribute has an English and an Arabic spelling. Any other `@@name` 
 | `@@track_caller` | `@@يتتبع_المستدعي` | functions | each call fills the last parameter, a std.panic location, with its own place ([Functions and calls](functions-and-calls.md)) |
 | `@@panic_handler` | `@@معالج_الانهيار` | functions | the program's panic handler |
 | `@@c_abi` | `@@اصطلاح_سي` | functions | compiled with the platform's standard calling convention, so foreign code can call it at its address |
-| `@@export_name("NAME")` | `@@اسم_التصدير(«NAME»)` | `@@c_abi` functions | C code calls the function by `NAME`, in the program or linked to its object or shared library ([Callbacks](../internals/jisr.md#callbacks-functions-with-the-c-calling-convention)) |
+| `@@export_name("NAME")` | `@@اسم_التصدير(«NAME»)` | `@@c_abi` and `@@gpu_kernel` functions | C code calls the function by `NAME`, in the program or linked to its object or shared library ([Callbacks](../internals/jisr.md#callbacks-functions-with-the-c-calling-convention)) |
 | `@@naked` | `@@عارية` | `@@c_abi` functions | the code of the function is the text of its one `asm!`, with nothing before or after ([Inline assembly](inline-assembly.md#functions-made-only-of-assembly)) |
+| `@@gpu_kernel` | `@@نواة_رسومية` | functions | a program a graphics card runs on its threads ([Graphics cards](targets.md#graphics-cards)) |
 | `@@global_alloc`, `@@global_realloc`, `@@global_dealloc` | `@@تخصيص_عام`, `@@إعادة_تخصيص_عام`, `@@تحرير_عام` | functions | the global allocator's entry points |
 | `@@scoped_spawn` | `@@إطلاق_محدود` | functions | a scoped thread's spawn: its closures may borrow |
 | `@@derive(...)` | `@@اشتق(...)` | structs, enums | implements the listed traits ([Traits](traits.md#derived-implementations)) |

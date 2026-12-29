@@ -1,4 +1,5 @@
 استورد sultanc_ast.inline_assembly;
+استورد sultanc_error_codes.reason;
 استورد sultanc_middle.types.builtins_generated;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.types.type_model;
@@ -18,6 +19,10 @@
 
 // Canonical Type pipeline result consumed by the real driver. It contains exactly
 // the three Type-owned contexts expected by semantic lowering.
+// A `@@gpu_kernel` function and the span of its declared name.
+@@اشتق(نسخ، استنساخ)
+عام بنية نواة_رسومية_مسجلة { الرمز: معرف_رمز, النطاق: نطاق }
+
 // Canonical declaration/signature Symbol -> Type facts are Type-owned and survive the
 // whole-unit pass. Downstream consumers query this table; they never re-resolve AST Type syntax.
 @@اشتق(استنساخ)
@@ -34,6 +39,9 @@
     // Per Symbol: a function marked `@@track_caller` (its last parameter, a
     // source location, is filled at each call: يتتبع_المستدعي).
     يتتبع_المستدعي: متجه منطقي,
+    // The `@@gpu_kernel` functions: nothing on the card calls one or takes it
+    // as a value.
+    الأنوية_الرسومية: متجه نواة_رسومية_مسجلة,
     // The return Type of the code being typed (its function, closure or
     // compile-time block), for a `return` in an arm of a match expression,
     // which is typed with the expression and not as a statement of the body.
@@ -157,6 +165,9 @@
     // A `@@c_abi` function without a body, with type or compile-time
     // parameters, or with a parameter or result C has no form for.
     استعمال_اتفاقية_سي_غير_صالح بنوع نطاق,
+    // A `@@gpu_kernel` function that breaks a rule of kernels, a use of its
+    // name, or one built for a processor that is no graphics card.
+    نواة_رسومية_غير_صالحة بنوع (نطاق, سبب_تشخيص),
     // A call of a track-caller function that passes its location argument.
     حجة_موقع_المستدعي_صريحة بنوع نطاق,
     حقل_سجل_غير_معروف بنوع نطاق,

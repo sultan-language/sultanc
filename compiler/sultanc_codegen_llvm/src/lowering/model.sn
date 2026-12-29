@@ -1,4 +1,5 @@
 استورد المكتبة.نصوص.من_بايتات;
+استورد sultanc_codegen_llvm.ffi.core;
 استورد sultanc_codegen_llvm.ffi.types;
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_middle.msir.value;
@@ -106,6 +107,12 @@
     // True where instruction selection has no overflow-flag arithmetic
     // (SPIR-V): checked add/sub are expanded with sign and carry tests.
     جمع_التجاوز_يدويا: منطقي,
+    // The address space of the pointers SultanC passes, stores and compares:
+    // one that reaches every other. It is 0 but on SPIR-V, whose 0 is one
+    // thread's own memory and whose generic space is 4 (llvmorg-22.1.8,
+    // clang/lib/Basic/Targets/SPIR.h:62, SPIRDefIsGenMap;
+    // llvm/lib/Target/SPIRV/SPIRVTargetTransformInfo.h:52, getFlatAddressSpace).
+    فضاء_المؤشر: ط32,
     // True where registers are narrower than 64 bits (i386, ARM, 32- and
     // 16-bit embedded targets; not wasm32): i64 division is expanded by
     // wide_division.sn instead of becoming a compiler-rt call.
@@ -264,4 +271,22 @@
         غير_مباشر_الناتج: (*القيمة).غير_مباشر_الناتج
     };
     أرجع الناتج;
+}
+
+// The type of the pointers SultanC passes, stores and compares.
+عام عرف نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم): مرجع_نوع_إل_إل_في_إم {
+    أرجع نوع_مؤشر_إل_إل_في_إم((*الحالة).السياق, (*الحالة).فضاء_المؤشر);
+}
+
+// The address of the global العام as one of those pointers. A graphics card
+// keeps globals in an address space of their own, the one the DataLayout
+// names, which LLVMAddGlobal gives them (rustc 1.97.0,
+// compiler/rustc_codegen_llvm/src/consts.rs, static_addr_of, casts them too).
+عام عرف عنوان_بيانات_عام_إل_إل_في_إم(
+    الحالة: &حالة_مزود_إل_إل_في_إم, العام: مرجع_قيمة_إل_إل_في_إم
+): مرجع_قيمة_إل_إل_في_إم {
+    ليكن النوع: مرجع_نوع_إل_إل_في_إم = LLVMTypeOf(العام);
+    // LLVMPointerTypeKind is 12.
+    إذا (LLVMGetTypeKind(النوع) != 12 || LLVMGetPointerAddressSpace(النوع) == (*الحالة).فضاء_المؤشر) { أرجع العام; };
+    أرجع LLVMConstAddrSpaceCast(العام, نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة));
 }

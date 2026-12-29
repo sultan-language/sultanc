@@ -149,6 +149,31 @@ in a per-thread shared-memory area whose address the VEOS and glibc start-up pla
 control block (`tcbhead_t.shm_offset`, glibc-ve `sysdeps/unix/sysv/linux/ve/sysdep.h`), and then
 `monc` is issued. Porting needs that start-up protocol and VE hardware or an emulator to verify it.
 
+## Graphics cards
+
+`amdgcn-amd-amdhsa`, `nvptx64-nvidia-cuda` and `spirv64-unknown-unknown` (Intel and any card that takes SPIR-V)
+compile for a graphics card. A function marked `@@gpu_kernel` is a program the card runs on many threads at once:
+
+```sultanc
+@@gpu_kernel
+def scale(out: *mutable f32, x: [] f32, a: f32, i: uint): unit {
+    unsafe { out[i] := a * x[i]; }
+}
+```
+
+- It returns nothing and has no type parameters.
+- Its parameters are numbers, `bool`, `char`, raw pointers, and read-only slices of numbers, `bool` or `char`. The
+  processor passes a slice as its address and then its length, and a `bool` as one byte. Addresses are of the card's
+  main memory.
+- No code calls it or takes its address; only the card starts it.
+- The card knows it by its own name, or by the one `@@export_name` gives. NVIDIA's names are of ASCII letters, digits,
+  `_` and `$`, so there any other character is `$u`, its number in hexadecimal and `$`: `ضعف` is `$u636$$u639$$u641$`.
+- A program with a kernel builds for a graphics card only.
+
+`-march=` names the card. For NVIDIA it is `sm_70` or later, and `sm_70` without the option. An AMD card runs only the
+code made for its own model, so a build with a kernel must name it (`-march=gfx1100`). SPIR-V has none: the card's
+driver compiles it.
+
 ## What lives where
 
 | Layer | Owner | Notes |

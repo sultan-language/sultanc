@@ -15,6 +15,7 @@
 استورد sultanc_codegen_llvm.back.emission;
 استورد sultanc_codegen_llvm.freestanding.freestanding_check;
 استورد sultanc_codegen_llvm.back.entry;
+استورد sultanc_codegen_llvm.back.gpu_kernels;
 استورد sultanc_codegen_llvm.debuginfo;
 استورد sultanc_codegen_llvm.back.toolchain;
 
@@ -121,6 +122,8 @@
 
     // Before the process entry, whose assembly names what it adds.
     أعط_التعريفات_ارتباطها_إل_إل_في_إم(&الحالة, المسير, الهدف, مخرج_لملفات_أخرى_إل_إل_في_إم(المسير, دالة_الدخول));
+
+    ابن_أنوية_رسومية_إل_إل_في_إم(&الحالة, المسير, حقائق_الخلفية, الهدف);
 
     طابق أنشئ_مدخل_عملية_إل_إل_في_إم(&الحالة, الهدف, دالة_الدخول, المسير, بدء_عملية_ذاتي) مع
     | اختياري.موجود(الخطأ) -> {

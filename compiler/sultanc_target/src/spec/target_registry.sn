@@ -369,6 +369,11 @@
         الأساس.الميزات := «+64bit,+f,+d»;
         الأساس.الواجهة := «lp64d»;
     }
+    // sm_70 orders atomics, which earlier NVIDIA cards cannot (rustc 1.97.0,
+    // compiler/rustc_target/src/spec/targets/nvptx64_nvidia_cuda.rs:25).
+    | هوية_معمارية.إن_في_بي_تي_إكس_أربعة_وستون -> {
+        الأساس.المعالج := «sm_70»;
+    }
     // aarch64 macOS: Apple M1 (ARMv8.5 with LSE atomics), Clang's default
     // for arm64-apple-macos. Other aarch64 platforms keep LLVM's generic
     // ARMv8.0 (atomics as LDAXR/STLXR loops), since their cores include
