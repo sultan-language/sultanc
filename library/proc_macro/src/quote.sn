@@ -9,18 +9,20 @@
 //       let q: mutable tokens = رموز_فارغة();
 //       ألحق_رمزا__(&mutable q, KIND, "a", SOURCE, START, END);
 //       ألحق_مقتبسا__(&mutable q, &x);
-//       let n: uint = length(y);
+//       let n: uint = مكرر__.مرات(&y);
 //       for (let i: mutable uint = 0; i < n; i := i + 1) {
 //           if (i > 0) { ألحق_رمزا__(&mutable q, KIND, ",", ...); };
 //           ألحق_رمزا__(&mutable q, KIND, "b", ...);
-//           ألحق_مقتبسا__(&mutable q, &(y[i].name()));
+//           ألحق_مقتبسا__(&mutable q, &((*مكرر__.عند(&y, i)).name()));
 //       }
 //       q
 //   }
 //
 // (sultanc_expand/src/expansion.sn, وسع_اقتباسا). Inside a repetition each
-// name a `$` inserts, or the first name of a `$( ... )`, is a vector, and the
-// repetition goes over the elements of the first.
+// name a `$` inserts, or the first name of a `$( ... )`, gives its next element
+// when it is a vector and itself when it is not, and the repetition goes over
+// the elements of the first vector. A repetition inside another goes over what
+// the outer one gives.
 
 عام عرف ألحق_رمزا__(
     الناتج: &متغير رموز, الصنف: طبيعي, النص: نص, المصدر: طبيعي, البداية: طبيعي, النهاية: طبيعي
@@ -31,4 +33,60 @@
 
 عام عرف ألحق_مقتبسا__<ق: إلى_رموز>(الناتج: &متغير رموز, القيمة: &ق): فراغ {
     إلى_رموز.ألحق_إلى(القيمة, الناتج);
+}
+
+// What a name gives in a repetition, and how many times (rustc 1.97.0,
+// library/proc_macro/src/quote.rs:73 and :113): a vector or a slice its
+// elements, any other value a quote inserts itself in every round.
+عام سمة مكرر__ {
+    نوع العنصر;
+    نوع العدد;
+    عرف مرات(هذا: &الذات): الذات.العدد;
+    عرف عند(هذا: &الذات, الفهرس: طبيعي): &الذات.العنصر;
+}
+
+// The times of a value that is not a vector: they do not bound a repetition.
+عام بنية بلا_عدد__ { }
+
+نفذ<ق: إلى_رموز> مكرر__ لكل ق {
+    نوع العنصر = ق;
+    نوع العدد = بلا_عدد__;
+    عرف مرات(هذا: &الذات): بلا_عدد__ {
+        ليكن الناتج: بلا_عدد__ = { };
+        أرجع الناتج;
+    }
+    عرف عند(هذا: &الذات, الفهرس: طبيعي): &ق { أرجع هذا; }
+}
+
+نفذ<ق> مكرر__ لكل متجه ق {
+    نوع العنصر = ق;
+    نوع العدد = طبيعي;
+    عرف مرات(هذا: &الذات): طبيعي { أرجع الطول(*هذا) مثل طبيعي; }
+    عرف عند(هذا: &الذات, الفهرس: طبيعي): &ق { أرجع &(*هذا)[الفهرس]; }
+}
+
+نفذ<ق> مكرر__ لكل [] ق {
+    نوع العنصر = ق;
+    نوع العدد = طبيعي;
+    عرف مرات(هذا: &الذات): طبيعي { أرجع الطول(*هذا) مثل طبيعي; }
+    عرف عند(هذا: &الذات, الفهرس: طبيعي): &ق { أرجع &(*هذا)[الفهرس]; }
+}
+
+// The times of the first of two names that has them (rustc 1.97.0,
+// library/proc_macro/src/quote.rs:16-35, the `|` of HasIter and
+// ThereIsNoIteratorInRepetition): a repetition that names no vector has no
+// number, which is a type error.
+عام سمة أول_عدد__<ق> {
+    نوع الناتج;
+    عرف أو(هذا: الذات, التالي: ق): الذات.الناتج;
+}
+
+نفذ<ق> أول_عدد__<ق> لكل طبيعي {
+    نوع الناتج = طبيعي;
+    عرف أو(هذا: الذات, التالي: ق): طبيعي { أرجع هذا; }
+}
+
+نفذ<ق> أول_عدد__<ق> لكل بلا_عدد__ {
+    نوع الناتج = ق;
+    عرف أو(هذا: الذات, التالي: ق): ق { أرجع التالي; }
 }

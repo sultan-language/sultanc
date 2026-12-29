@@ -17,7 +17,7 @@
 // (up to 4 KiB), and the thread's own counters. A small allocation pops its
 // list and a small free pushes it, with no lock and no atomic; an empty list
 // takes the lock once and refills several blocks, a full one (حد_فئة_مخبأ_الخيط)
-// gives the block back under the lock. Cached blocks keep their allocated
+// gives its older half back in one lock. Cached blocks keep their allocated
 // header, so the shared heap sees them as live and never merges them; the
 // cache never writes a header. The thread hands its blocks back when its
 // work returns (std.thread). The main thread, whose stack is not a slot, has
@@ -107,8 +107,9 @@
     };
     // A reused slot may hold an old cache (FreeBSD's MADV_FREE keeps it).
     ليكن المخبأ: ط64 = مخبأ_خانة_مكدس(القاعدة + حجم_خانة_مكدس_الخيط());
+    هيئ_مخبأ_مخصص(المخبأ);
     ليكن ف: متغير ط64 = 0;
-    طالما (ف < حجم_مخبأ_الخيط() + 64) { اكتب_كلمة_مخصص(المخبأ + ف, 0); ف := ف + 8; }
+    طالما (ف < 64) { اكتب_كلمة_مخصص(المخبأ + حجم_مخبأ_الخيط() + ف, 0); ف := ف + 8; }
     أرجع القاعدة;
 }
 

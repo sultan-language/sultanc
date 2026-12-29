@@ -1,0 +1,92 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// The allocator's arenas (std/src/sys/alloc/arenas.sn): 80 threads at once,
+// more than there are arenas, make vectors of up to 48 KB and send them to
+// the main thread, which checks each, grows it where it lies in another
+// thread's arena, and drops it there. The threads of the next rounds take the
+// arenas of those that ended. After the last round the live bytes are those
+// after the first: every block went back to its arena once. Counterpart:
+// library/std/tests/ar/thread/arenas.sn No pair directive: the interpreter
+// runs one thread.
+import std.sys.alloc.statistics;
+import std.sync.mpmc.list;
+import std.thread.join_handle;
+import std.thread.functions;
+
+def numbers(seed: u64, count: uint): vector u64 {
+    let list: mutable vector u64 = [];
+    let i: mutable uint = 0;
+    while (i < count) { append(list, seed + (i as u64)); i := i + 1; }
+    return list;
+}
+
+def produce(tx: &sender<vector u64>, seed: u64): unit {
+    let i: mutable uint = 0;
+    while (i < 30) {
+        match send(tx, numbers(seed, 1 + (i * i * 7) % 6000)) with
+        | result.ok(_) -> { }
+        | result.err(_) -> { return; };
+        i := i + 1;
+    }
+}
+
+def start(tx: &sender<vector u64>, seed: u64): option join_handle {
+    let mine: sender<vector u64> = sender_clone(tx);
+    match spawn(fn(): unit -> produce(&mine, seed)) with
+    | result.ok(h) -> { return option.some(h); }
+    | result.err(_) -> { return option.none(); };
+}
+
+// Whether the list counts up from its first number, and still does after
+// as many more numbers are added.
+def grows(received: vector u64): bool {
+    let list: mutable vector u64 = received;
+    let first: u64 = list[0];
+    let count: uint = 2 * (length(list) as uint);
+    while ((length(list) as uint) < count) { append(list, first + (length(list) as u64)); }
+    let i: mutable uint = 0;
+    while (i < count) {
+        if (list[i] != first + (i as u64)) { return false; };
+        i := i + 1;
+    }
+    return true;
+}
+
+def round(): bool {
+    let tx: sender<vector u64>;
+    let rx: receiver<vector u64>;
+    let ends: channel_ends<vector u64> = channel();
+    match ends with
+    | { المرسل: s, المستلم: r } -> { tx := s; rx := r; };
+    let handles: mutable vector join_handle = [];
+    let t: mutable u64 = 0;
+    while (t < 80) {
+        match start(&tx, t * 1000000) with
+        | option.some(h) -> { append(handles, h); }
+        | option.none -> { return false; };
+        t := t + 1;
+    }
+    drop_sender(tx);
+    let received: mutable uint = 0;
+    while (true) {
+        match recv(&rx) with
+        | result.ok(list) -> { if (!grows(list)) { return false; }; received := received + 1; }
+        | result.err(_) -> { break; };
+    }
+    let i: mutable uint = 0;
+    while (i < (length(handles) as uint)) { join(&mutable handles[i]); i := i + 1; }
+    return received == 2400;
+}
+
+def main(): i32 {
+    if (!round()) { return 1; };
+    let before: u64 = بايتات_حية_مخصص_النظام();
+    let i: mutable uint = 0;
+    while (i < 4) {
+        if (!round()) { return 2; };
+        i := i + 1;
+    }
+    if (بايتات_حية_مخصص_النظام() != before) { return 3; };
+    return 0;
+}
