@@ -137,12 +137,11 @@ place where it is bound (`compiler/sultanc_msir_build/src/scope/cleanup.sn`, `ث
 - **Provenance.** The origin of `تصريح`'s debug location is the declaration's span. The name
   context maps the symbol to its declaration span (`نطاق_تصريح_رمز_عند`), which is the span a
   diagnostic reports as "declared here".
-- **Debug data.** Every local's place is recorded with its symbol (`مكان_محلي_تصحيح_مسير`, owners
-  included). The slot of a local that is not an owner is bound to its debug variable; an owner's
-  slot is recorded but not bound, since it holds a value only while the owner does. At -O0 the
-  slot of a scalar local is its variable's only location (`اجعل_الخانات_مواقع_المحليات_تصحيح_مسير`,
+- **Debug data.** Every local's place is recorded with its symbol (`مكان_محلي_تصحيح_مسير`), and
+  its slot is bound to its debug variable, an owner's too: its bytes stay there once its value
+  moved away. At -O0 the slot is the variable's only location (`اجعل_الخانات_مواقع_المحليات_تصحيح_مسير`,
   `sultanc_msir_transform/src/utilities/promote_memory_to_register.sn`): a value an assignment also bound to the variable would go stale once the
-  slot is written through a reference.
+  slot is written again or through a reference.
 - **Code shape.** Above -O0, promotion (`compiler/sultanc_msir_transform/src/utilities/promote_memory_to_register.sn`) turns these places back
   into values: a scalar whatever its stores, any other Type when it is stored once before its loads.
   A member read projects a local's place only once the local lives in storage anyway: an owner, a
@@ -313,16 +312,18 @@ through the payload: both analyses walk a payload place whose box is loaded from
 on to that place, with the payload step (`إسقاط_فك_مسار_مسير`, metadata.sn) in the path. The
 legality analysis reads a box loaded only to reach members of its payload as those members
 (`مكان_أعضاء_صندوق_شرعية`), so `(*b).second` stays usable while `b` and `(*b).first` are not.
-Drop elaboration splits the owner as it splits an enum by constructor: the box stays an owner of
-its own, destroyed whole while held, and its parts are the payload's members and the box's cell,
-a part whose place is the payload place. The first move out of the payload in a block gives up
-the box and gives each payload member and the cell their value; destroying the cell releases it
-alone, through the same release on a reference to the payload place, after the members. A part
-place in a payload reads the box, so it is made again in each block that uses it, after the box
-is stored (`جدد_أماكن_صندوقية_تفصيل`); the places made for one part name one owner. Only one box
+Drop elaboration splits the owner as it splits a record, since a box always holds its payload:
+its parts are the payload's members and the box's cell, a part whose place is the payload place,
+and each has a state of its own from the store that gives the box its value. A move out of one
+member, in any branch or loop, changes that member's state alone, and a move of the box or of its
+whole payload changes them all. Destroying the cell releases it alone, through the same release on
+a reference to the payload place, after the members. A part place in a payload reads the box, so
+it is made again in each block that uses it, and after every instruction that may store another
+box in its owner (`جدد_أماكن_صندوقية_تفصيل`); the places made for one part name one owner. Only one box
 is passed this way: a member of a box held in another box's payload would be read through memory
 the outer box may no longer hold, so it stays a move out of borrowed storage
-(`tests/*/language/destructors/box_member_moves.sn`, `diagnostics/e2e/box_member_move_uses.sn`).
+(`tests/*/language/destructors/box_member_moves.sn`, `box_member_moves_in_branches.sn`,
+`diagnostics/e2e/box_member_move_uses.sn`).
 
 ## Legality
 
@@ -412,7 +413,7 @@ expression whose Type carries no borrow, a nested call that returns an owned val
 origins (`قيمة_بلا_استعارة_خفض`); a call whose value carries a borrow in function values alone takes from a
 reference argument only what the value behind it holds (`يستعير_بدوال_فقط_خفض`, `ألحق_حدود_خلف_حجة_خفض`), and a
 result with a lifetime other than the argument reference's own leaves that reference's borrow out
-(`ملخص_فترات_حياة.بلا_غلاف`); a parameter left out has its own origin recorded with flag 8, and a value that leaves the function
+(`ملخص_فترات_حياة.بلا_غلاف`, which an impl's method also takes from its trait's: `سجل_ملخصات_تنفيذات_استعارة_خفض`); a parameter left out has its own origin recorded with flag 8, and a value that leaves the function
 borrowing from it is `SULTANC-LIFETIME-TOO-SHORT`, `compiler/sultanc_msir_dataflow/src/borrow_flow.sn` `المنفصلة`).
 A borrow of a place reached through a shared reference has the origins of that reference and none of the place's
 (`ألحق_حدود_عبر_مشترك_خفض`), as does the borrow a call argument takes of one (`هل_مكان_عبر_مشترك_خفض`). A reference
@@ -570,6 +571,15 @@ comes from the callee's signature (`لخص_إيداعات_دالة`,
 a type parameter that a writable parameter's referent names too. Inside the function the same summary
 is the permission: a value with another parameter's own origin stored behind a parameter the summary
 does not relate to it is `إيداع_بفترة_حياة_قصيرة`, and a borrow of a local stored there escapes.
+
+Three more facts are deposit events (`صنف_استعارة_إيداع_مسير`, flags in `compiler/sultanc_middle/src/msir/metadata.sn`).
+A local whose Type reaches mutable storage through a shared reference and carries a borrow
+(`يحتوي_تخزينا_مشتركا`, `compiler/sultanc_trait_selection/src/memory/memory_classification.sn`) is in one group with
+every local that shares an origin with it (`مجموعات_تخزين_مشترك`), and what is stored behind one is held by the group.
+The arguments of `'static` parameters are recorded with the call (`سجل_حجج_ساكنة_استعارة_خفض`) and may have no origin
+but another `'static` parameter. A function named as a value whose summary its type cannot say is rejected where it is
+named (`سجل_دالة_قيمة_استعارة_خفض`). An impl's method is compared with its trait's in the Type pass
+(`فترات_طريقة_مطابقة`, `compiler/sultanc_typeck/src/semantic_pipeline.sn`).
 
 **A borrow may not outlive its owner.** Lowering records the destruction obligation of every owner
 where its scope ends (the end of its block, a `break` or `continue` that leaves it, the end of a match

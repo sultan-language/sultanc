@@ -248,7 +248,8 @@
 `language/ownership/plain_member_moves.sn` و`diagnostics/e2e/plain_member_move_uses.sn`؛ ويغطي حمولات التعداد والمطابقة ثانية
 `language/destructors/match_payload_moves.sn` و`language/destructors/match_after_member_move.sn`
 و`diagnostics/e2e/payload_move_uses.sn` و`diagnostics/e2e/match_after_member_move.sn`؛ ويغطي حمولات الصناديق
-`language/destructors/box_member_moves.sn` و`diagnostics/e2e/box_member_move_uses.sn`
+`language/destructors/box_member_moves.sn` و`language/destructors/box_member_moves_in_branches.sn`
+و`diagnostics/e2e/box_member_move_uses.sn`
 و`diagnostics/e2e/box_in_box_member_move.sn`.
 
 ### فترات الحياة
@@ -304,6 +305,27 @@
 و`reject_closure_drop_reads_borrow.sn` و`reject_store_behind_reference.sn`
 و`reject_store_unrelated_lifetime.sn` و`reject_store_local_behind_parameter.sn`.
 
+ويخزن الإلحاق كما يخزن الإسناد أينما كتب: في متن دالة مغلقة وفي ذراع `طابق` أيضا.
+
+ومن التخزين ما يكتب عبر مرجع مشترك: القفل، والخلية التي تضبط مرة، والقناة، وما يتشاركه `مشترك`. فما يخزن فيه من استعارة
+يعيش أطول من ذلك التخزين، ويمسكها كل محلي قد يصل إلى التخزين نفسه:
+
+```sultan
+ليكن أول: مشترك<خلية_مرة<&ط64>> = أنشئ_مشترك(أنشئ_خلية_مرة());
+ليكن ثان: مشترك<خلية_مرة<&ط64>> = استنسخ_مشترك(&أول);
+إذا (صواب) {
+    ليكن داخلي: ط64 = 41;
+    ليكن _ضبط: منطقي = اضبط_خلية_مرة(اقرأ_مشترك(&ثان), &داخلي);   // SULTANC-BORROW-REFERENCE-ESCAPE: يمسكها `أول`
+};
+```
+
+والمعامل الذي يستعير مدة `'static` (`النص: &'static نصي`) يأخذ استعارة ما يعيش إلى نهاية البرنامج: قيمة حرفية، أو
+قيمة في مستوى الوحدة، أو معامل `'static` آخر. واستعارة محلي هناك هي `SULTANC-BORROW-REFERENCE-ESCAPE`، واستعارة معامل آخر
+`SULTANC-LIFETIME-TOO-SHORT`. وللدالة أن تعيد المعامل على أنه `&'static` وأن تخزنه وتمرره. ويغطيه `tests/{ar,en}/language/ownership/reject_store_through_shared_cell.sn`
+و`reject_store_through_channel.sn` و`store_through_shared_unrelated.sn` و`static_parameter.sn`
+و`reject_static_parameter_argument.sn` و`reject_static_parameter_passed_on.sn`،
+و`tests/{ar,en}/language/closures/reject_append_through_parameter.sn`.
+
 ولا تعيد الدالة نفسها ما تستعيره عبر معامل كهذا (`أرجع ص;` أعلاه هي `SULTANC-LIFETIME-TOO-SHORT`).
 وللمعامل المرجعي إلى قيمة تحمل مراجع صنفان من فترات الحياة، فترته هو وما خلفه، والدالة مقيدة بكل منهما:
 
@@ -316,21 +338,26 @@
 
 فـ`شجرة` تنسخ وتعيش ما عاشت `'a`؛ و`العد` مخزن في `ك` نفسه الذي يعيره المنادي مدة `'b`. والمرجع الحصري المقروء عبر
 مرجع آخر (`ح.عند` حيث `عند: &'a متغير عدد` و`ح: &'b متغير حامل<'a>`) إعادة استعارة تعيش ما عاشت `'b`. والتخزين مقيد
-بمثله: تحتاج `م.عند := &م.الخاص` إلى `هذا: &'a متغير الذات` في `نظرة<'a>`. ويغطيه
+بمثله: تحتاج `م.عند := &م.الخاص` إلى `هذا: &'a متغير الذات` في `نظرة<'a>`، ويبقي نداء دالة كهذه حجته مستعارة. ويغطيه
 `tests/{ar,en}/language/ownership/reject_result_outlives_reference.sn` و`reject_exclusive_read_out.sn`
-و`reject_store_reference_too_short.sn` و`reject_store_into_itself.sn` و`store_into_itself_same_lifetime.sn`.
+و`reject_store_reference_too_short.sn` و`reject_store_into_itself.sn` و`reject_store_into_itself_by_name.sn`
+و`store_into_itself_same_lifetime.sn`.
 
- والمعامل الذي يسمي
+والمعامل الذي يسمي
 معامل نوع يسميه الناتج (`ص: &'b ن` والناتج `&'a ن`) قد يعير الناتج الاستعارات التي يحملها المشار إليه، ويعيره إياها إن
 كان المشار إليه في الحجة يحمل استعارة. والناتج الذي يسمي بنية أو تعدادًا بلا حجج فترات حياة، أو `الذات` أو نوع دالة
 أو نوع `ديناميكي`، قد يحمل استعارات لا تسميها فترة حياة، فيحتفظ بما تحمله كل حجة؛ ومنها `الذات` ونوع الدالة
 ومعامل النوع لا تحمل الاستعارة التي هي معامل `&` نفسه، فناتج `عرف كرر(هذا: &الذات): الذات` قد يبقى بعد القيمة التي
-استدعي عليها. ونوع قيمة الدالة (`دالة(&ن): &ق`) يحتفظ بفترات حياته لنفسه.
+استدعي عليها. ونوع قيمة الدالة (`دالة(&ن): &ق`) يحتفظ بفترات حياته لنفسه، فالدالة التي
+يربط توقيعها فترتي معاملين، أو فترة معامل بما يشير إليه، أو يطلب `'static`، تنادى باسمها ولا تكون قيمة
+(`SULTANC-LIFETIME-TOO-SHORT`): فمن ينادي القيمة لا يعلم ذلك. ويغطيه
+`tests/{ar,en}/language/closures/reject_function_value_linked_lifetimes.sn` و`reject_function_value_store_into_itself.sn`
+و`function_value_lifetimes.sn`.
 
 والبنية أو التعداد الذي يحمل مراجع يعلن فترات حياتها في قائمة `<...>` الخاصة به، قبل معاملات نوعه، ويسمي كل مرجع في
 حقل أو حمولة إحداها أو `'static` (`SULTANC-LIFETIME-UNDECLARED` لاسم غيرها، و`SULTANC-LIFETIME-MISSING` للمحذوفة). والنوع المكتوب
 بحجج فترات حياة (`نافذة<'a>`) له تلك الفترات، في التوقيع كما للمرجع فترته. ويعلن التنفيذ فترات حياة في قائمة `<...>`
-أيضا، وتسميها دواله؛ والمعامل الذي يسمي `الذات` في تنفيذ كهذا يعير الناتج فترات التنفيذ:
+أيضا، وتسميها دواله؛ والمعامل الذي يسمي `الذات` في تنفيذ كهذا يعير الناتج فترات التنفيذ إذا سمى الناتج إحداها:
 
 ```
 بنية نافذة<'a> { الموضع: &'a عدد }
@@ -751,6 +778,9 @@ wasm32 تصدر تعليمة `i32.store`، وفي LLVM تصدر عملية تخ�
   الاستدعاء. وتعامله المطابَقات وبدائيات القراءة (`الطول`، `استنسخ`) وعروض الشرائح كما تعامل نتائج الاستدعاءات.
 - قيمة تعبير المطابقة قيمة مؤقتة من النوع نفسه: القيمة المملوكة للذراع الذي طابق
   ([نظام الأنواع](type-system.md#تعابير-المطابقة)).
+- المعامل يُنقل حين يُحسب. فإذا غادر معامل لاحق في الاستدعاء أو المنشئ أو الحرفي نفسه (`أرجع` أو `اخرج` أو `تابع` في
+  ذراع) أُتلفت في ذلك المسار المعاملات التي حُسبت قبله، ولا يُستعمل أي منها بعد ذلك
+  (`compiler/sultanc_msir_build/src/scope/pending_operands.sn`، `tests/*/language/destructors/early_exit_in_operand.sn`).
 
 ويغطي هذه الحالات `tests/*/language/surface/temporary_members.sn` (تتفق فيه نتائج الشيفرة الأصلية والمفسر) و`temporary_members_rss_flat.sn`
 (البايتات الحية ثابتة عبر 10^5 دورة).

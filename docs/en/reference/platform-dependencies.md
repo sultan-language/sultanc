@@ -39,7 +39,9 @@ Both texts are nonempty and contain no NUL byte. External data names its library
 One linker symbol is one function or one object. Every extern of a function symbol declares the same parameter and
 result types, and every extern of a data symbol the same type; externs of one data symbol that differ only in
 `mutable` are one object. An address extern (`= "&symbol"`, [jisr.md](../internals/jisr.md)) refers to the symbol another
-declaration declares, a function or data; external data whose link name is `"&symbol"` is an address extern too, whatever its type. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
+declaration declares, a function or data; external data whose link name is `"&symbol"` is an address extern too, whatever its type.
+External data whose link name is `"symbol[]"` is the address of the first element of the array the symbol names, a
+constant of a pointer type `*T` or `*mutable T`. Anything else is `SULTANC-EXTERN-SYMBOL-CONFLICT` at the later declaration.
 
 A link name that exists on only some architectures goes under a `@@cfg` on the architecture
 (`@@cfg(target_arch = "x86_64")`, and `@@cfg(not(target_arch = "x86_64"))` for the others). Darwin's

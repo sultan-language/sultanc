@@ -195,7 +195,9 @@
 عام عرف صنف_استعارة_هروب_محلي_مسير(): ط32 { أرجع 12; }
 
 // A value with the origins of الحدود leaves the function (الأعلام bit 64: a
-// function value; bit 128: to a scoped thread, not the result).
+// function value; bit 128: to a scoped thread, not the result). Bit 256: the
+// function الرمز is used as a value, though its signature relates lifetimes
+// no function type can say.
 عام عرف صنف_استعارة_هروب_مسير(): ط32 { أرجع 13; }
 
 // A closure captures local الرمز (الأعلام: bit 1 its Type owns storage,
@@ -223,9 +225,14 @@
 // refer to, as a part of each (`*m := v`, a call that may store one argument
 // behind another). A place behind a parameter outlives the function. Bit 1 of
 // الأعلام: and to what those places refer to in turn (a call may store at
-// any depth); bit 512: the borrows were checked (a call's arguments). With
-// bit 2 it states the signature instead: what the parameters named by الحدود
-// hold may be stored through parameter الرمز. In a closure's body, bit 4 names
+// any depth); bit 512: the borrows were checked (a call's arguments); bit
+// 1024: a place may keep a borrow of itself (`f(&mutable v)`, f taking
+// `&'a mutable t<'a>`); bit 2048: the place is one that never ends (an
+// argument taken for `'static`), named by no term. With bit 2 it states the
+// signature instead: what the parameters named by الحدود hold may be stored
+// through parameter الرمز. With bit 4096 it states that local الرمز reaches
+// storage a shared reference is enough to write, so it holds what is stored
+// through any local it was copied from or to. In a closure's body, bit 4 names
 // a scope handle parameter and bit 8 a capture, with bit 16 one by reference:
 // the threads of the handle may borrow what the closure captured.
 عام عرف صنف_استعارة_إيداع_مسير(): ط32 { أرجع 17; }

@@ -50,6 +50,12 @@
 
 // Rich debug metadata is owned by compiler/sultanc_middle/src/debuginfo and connected through
 // sultanc_middle/src/debuginfo. MSIR itself keeps only compact IDs per instruction.
+@@اشتق(استنساخ, نسخ)
+عام بنية عام_ثابت_مسير {
+    الرمز: معرف_رمز,
+    العام: معرف_عام_مسير
+}
+
 عام بنية برنامج_مسير {
     الدوال: متجه دالة_مسير,
     أصول_النواة: متجه مصدر_عقد_نواة_مسير,
@@ -184,6 +190,9 @@
     // FunctionID like مصادر_الاستخدامات: recorded by lowering, read once by
     // the legality analysis and cleared.
     أحداث_الاستعارة: متجه متجه حدث_استعارة_مسير,
+    // The static storage of the module constants whose place the program has
+    // borrowed so far, while it is lowered.
+    عوام_الثوابت: متجه عام_ثابت_مسير,
     // The module's types (type.sn), each once, and the type of each source
     // Type ID, as LLVM's context holds a module's types.
     الأنواع: سياق_أنواع_مسير,
@@ -412,6 +421,7 @@
         مصادر_الاستخدامات: [],
         دوال_المصدر: [],
         أحداث_الاستعارة: [],
+        عوام_الثوابت: [],
         الأنواع: انسخ_مملوكا_سياق_أنواع_مسير(&(*القيمة).الأنواع),
         تخطيط_البيانات: (*القيمة).تخطيط_البيانات,
         الثلاثي: انسخ_ثلاثي_مسير(&(*القيمة).الثلاثي),

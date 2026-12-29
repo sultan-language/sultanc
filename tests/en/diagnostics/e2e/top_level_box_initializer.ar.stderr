@@ -1,0 +1,7 @@
+خطأ[SULTANC-PARSE-ITEM]: تعذر تحليل صياغة التصريح أو العنصر البرمجي — لا تهيأ قيمة عليا بصندوق.
+  --> tests/en/diagnostics/e2e/top_level_box_initializer.sn:8:23..8:28
+   |
+ 8 | let origin: box int = box 3;
+   |                       ^^^^^
+   |
+  = مساعدة: صرح بالقيمة داخل الدالة التي تستعملها

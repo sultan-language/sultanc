@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-NOT-CONSTANT
+// نظير: tests/ar/compiler/c_import_errors/enumerator_range.sn
+// An enumerator's value fits the type its enum names.
+import "enumerator_range.h";
+
+def main(): int { return 0; }

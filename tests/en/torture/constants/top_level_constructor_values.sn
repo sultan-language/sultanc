@@ -6,9 +6,8 @@
 // نظير: tests/ar/torture/constants/top_level_constructor_values.sn
 // Module-level values built by enum constructors: without payloads, with
 // constant payloads (numbers, text, a nested constructor), option values,
-// and one named by another. MSIR has no tagged constant, so each read
-// builds the value where it is read; every backend and the interpreter see
-// the instructions of a constructor call.
+// and one named by another. A read builds the value where it is read, on
+// every backend and in the interpreter.
 @@derive(Copy, Clone)
 enum Color { Red, Green, Blue }
 enum Shape { Circle of i32, Square of (i32, i32), Tinted of (Color, i32), Empty }

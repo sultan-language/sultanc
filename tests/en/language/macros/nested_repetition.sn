@@ -1,0 +1,51 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/language/macros/nested_repetition.sn
+// A repetition inside a repetition writes, in each round of the outer one, what
+// the inner one matched there: rounds that matched nothing count, the last one
+// too, and an outer capture may be named in the inner repetition.
+macro rows {
+    ($( [ $( $x: expr ),* ] ),*) -> { [ $( [ $( $x ),* ] ),* ] };
+}
+
+macro functions {
+    ($( $name: ident ( $( $x: expr ),* ) );*) -> {
+        $( def $name(): int { return 0 $( + $x )*; } )*
+    };
+}
+
+macro digits {
+    ($( $name: ident : $( $x: expr ),* );*) -> { $( $( $name := $name * 10 + $x; )* )* };
+}
+
+macro deep {
+    ($( { $( ( $( $x: expr )* ) )* } )*) -> { [ $( [ $( [ $( $x ),* ] ),* ] ),* ] };
+}
+
+macro optional {
+    ($( $x: expr $( times $by: expr )? ),*) -> { 0 $( + $x $( * $by )? )* };
+}
+
+functions!(one(1); six(1, 2, 3); none());
+
+def lengths(v: &vector vector int): int {
+    let total: mutable int = 0;
+    for row in v { total := total * 10 + (length(*row) as int); }
+    return total;
+}
+
+def main(): int {
+    if (lengths(&rows!([1, 2], [], [3, 4, 5])) != 203) { return 1; };
+    if (lengths(&rows!([7], [])) != 10) { return 2; };
+    if (one() != 1 || six() != 6 || none() != 0) { return 3; };
+    let a: mutable int = 0;
+    let b: mutable int = 0;
+    digits!(a: 1, 2; b: 3);
+    if (a != 12 || b != 3) { return 4; };
+    let d: vector vector vector int = deep!({ (1 2) () } { } { (3) });
+    if (length(d) != 3 || length(d[0]) != 2 || length(d[0][1]) != 0 || length(d[1]) != 0) { return 5; };
+    if (d[0][0][1] != 2 || d[2][0][0] != 3) { return 6; };
+    if (optional!(2 times 3, 4, 5 times 2) != 20) { return 7; };
+    return 0;
+}

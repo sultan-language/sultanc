@@ -195,7 +195,7 @@
     | سبب_تشخيص.سبب_محلل_معجمي_هروب_خارج_أسكي -> { أرجع «A `\x` escape names an ASCII character, `\x00` to `\x7F`; write any other character with `\u` and its four hexadecimal digits»; }
     | سبب_تشخيص.سبب_محلل_نحوي_تعشيش_عميق -> { أرجع «The source nests brackets, prefix operators or else-if links more than 256 levels deep; split the expression, the block or the chain (a match, or a table, instead of a long else-if chain)»; }
     | سبب_تشخيص.سبب_محلل_نحوي_ملف_مضمن_غير_مقروء -> { أرجع «The file named by embed_file cannot be read; a relative path is resolved from the source file's directory»; }
-    | سبب_تشخيص.سبب_محلل_نحوي_تهيئة_قيمة_عليا_غير_مدعومة -> { أرجع «A top-level value cannot be initialized with a record, tuple or box literal»; }
+    | سبب_تشخيص.سبب_محلل_نحوي_تهيئة_قيمة_عليا_غير_مدعومة -> { أرجع «A top-level value cannot be initialized with a box»; }
     | سبب_تشخيص.سبب_ربط_كوف_غير_صحيح_كائن -> { أرجع «The COFF input object has an invalid structure»; }
     | سبب_تشخيص.سبب_ربط_كوف_غير_صحيح_تخطيط_صورة -> { أرجع «The layout of the COFF output image is inconsistent»; }
     | سبب_تشخيص.سبب_ربط_كوف_غير_قابل_للترميز_ستب_استيراد -> { أرجع «The import thunk of a function cannot address its import address table slot»; }
@@ -640,7 +640,6 @@
     | سبب_تشخيص.سبب_وقت_الترجمة_نفاد_عمق_الاستدعاء -> { أرجع «Compile-time evaluation reached the maximum call depth»; }
     | سبب_تشخيص.سبب_وقت_الترجمة_فشل_التنفيذ -> { أرجع «Compile-time evaluation failed while running the code»; }
     | سبب_تشخيص.سبب_وقت_الترجمة_فخ_التنفيذ -> { أرجع «The code trapped during compile-time evaluation»; }
-    | سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_منشئ_غير_ثابتة -> { أرجع «A module-level value built by a constructor is immutable, and its arguments are numbers, booleans, characters, text or such constructors»; }
     | سبب_تشخيص.سبب_وقت_الترجمة_قيمة_عليا_غير_ثابتة -> { أرجع «A module-level value is computed while compiling, so it is initialized only from literals and other constant values, without a cycle»; }
     | سبب_تشخيص.سبب_وقت_الترجمة_خلل_المفسر -> { أرجع نص_سبب_سبب_وقت_الترجمة_خلل_المفسر(); }
     | سبب_تشخيص.سبب_وقت_الترجمة_مسير_غير_صالح -> { أرجع نص_سبب_سبب_وقت_الترجمة_مسير_غير_صالح(); }
@@ -728,6 +727,7 @@
     | سبب_تشخيص.سبب_سي_مصمم_مصفوفة_غير_ثابت -> { أرجع «An array designator must be an integer constant»; }
     | سبب_تشخيص.سبب_سي_وسم_حالة_غير_ثابت -> { أرجع «A `case` label must be an integer constant»; }
     | سبب_تشخيص.سبب_سي_قيمة_عنصر_تعداد_غير_ثابتة -> { أرجع «The enumerator's value is not an integer constant expression»; }
+    | سبب_تشخيص.سبب_سي_قيمة_عنصر_تعداد_خارج_نوعه -> { أرجع «The enumerator's value does not fit the enum's type»; }
     | سبب_تشخيص.سبب_سي_تأكيد_ساكن_غير_ثابت -> { أرجع «The static assertion's expression is not an integer constant expression»; }
     | سبب_تشخيص.سبب_سي_استمرار_خارج_حلقة -> { أرجع «`continue` is outside a loop»; }
     | سبب_تشخيص.سبب_سي_كسر_خارج_حلقة -> { أرجع «`break` is outside a loop or `switch`»; }
@@ -863,6 +863,7 @@
     | سبب_تشخيص.سبب_سي_متغيرة_غير_قابلة_للنداء -> { أرجع «A variadic function is not callable on this target, so it is not imported»; }
     | سبب_تشخيص.سبب_سي_نداء_متغير -> { أرجع «A call of a variadic function is not supported on this target»; }
     | سبب_تشخيص.سبب_سي_حالة_مكررة -> { أرجع «Another `case` of this `switch` has the same value»; }
+    | سبب_تشخيص.سبب_سي_افتراضي_مكرر -> { أرجع «The `switch` has an earlier `default`»; }
     | سبب_تشخيص.سبب_سي_مخطى_اسم_بلا_تهجئة -> { أرجع «The declaration is left out of the module: its name has a character that SultanC identifiers do not have (the character is given)»; }
     | سبب_تشخيص.سبب_سي_هروب_غير_صالح -> { أرجع «The literal has an escape sequence that C does not define (the escape is given)»; }
     | سبب_تشخيص.سبب_سي_جسم_دالة_غير_مترجم -> { أرجع «The header defines this function, but Jisr cannot compile its body, so the function is not imported and the import still succeeds; the C error is given as a note»; }
@@ -876,4 +877,7 @@
     | سبب_تشخيص.سبب_اشتقاق_مساواة_ضمنية -> { أرجع «== of an enum needs the enum to implement `Eq`»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_فترة_حياة_قصيرة -> { أرجع «The result borrows from a parameter whose lifetime the signature does not give the result»; }
     | سبب_تشخيص.سبب_تدفق_سلامة_إيداع_بفترة_حياة_قصيرة -> { أرجع «The value stored borrows from a parameter whose lifetime the signature does not relate to where it is stored»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_معامل_غير_ساكن -> { أرجع «The argument borrows from a parameter whose lifetime may end before `'static`»; }
+    | سبب_تشخيص.سبب_تدفق_سلامة_دالة_بفترات_مربوطة -> { أرجع «The signature of the function relates lifetimes, which a function type cannot say, so a call through the value would not check them»; }
+    | سبب_تشخيص.سبب_سمة_فترات_غير_مطابقة -> { أرجع «The method asks of its lifetimes what the trait's method does not, so a call through the trait would not check it»; }
 }

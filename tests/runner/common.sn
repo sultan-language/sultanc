@@ -923,22 +923,13 @@ import std.thread.functions;
 
 // The arguments the compiler under test was built with, so that a compiler
 // the tests build is the same program: -O2 (the level every build of the
-// compiler names; without -O nothing is optimized), the backend that
-// generated Stage2 (SULTANC_TEST_STAGE2_BACKEND, set by the CI scripts;
-// native and llvm give different bytes) and, without LLVM, the stub for its
-// provider (the module source the build driver binds for a Native-only
-// compiler, tools/build).
+// compiler names; without -O nothing is optimized) and, without LLVM, the
+// stub for its provider (the module source the build driver binds for a
+// Native-only compiler, tools/build).
 عام عرف وسائط_بناء_المترجم(): متجه نص {
     // Without the compilation cache: these builds measure or compare what
     // the compiler does (the fixpoint, RSS).
     ليكن الناتج: متغير متجه نص = [«-O2», «--no-cache», خيار_رسم_المترجم()];
-    ليكن اسم_الخلفية: نص = «SULTANC_TEST_STAGE2_BACKEND»;
-    ليكن فارغ: نص = «»;
-    ليكن الخلفية: نص = قيمة_متغير_بيئة_أو(&اسم_الخلفية, &فارغ);
-    إذا (!نصان_متساويان(&الخلفية, &فارغ)) {
-        ليكن أجزاء: متجه نص = [«--backend=», انسخ_نص_اختبار(&الخلفية)];
-        ألحق(الناتج, اجمع_نصوص(&أجزاء));
-    };
     إذا (!المترجم_بإل_إل_في_إم()) {
         ألحق(الناتج, «--module-source=sultanc_codegen_llvm.llvm_codegen=compiler/sultanc_codegen_llvm/src/unavailable.sn»);
     };

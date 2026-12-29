@@ -74,7 +74,8 @@ machine-applicable fix that writes the new form. A type, struct or enum may not 
 The identity of a named record or enum is its resolved declaration, not its spelling. Generic arguments nest, and
 `arc<mutex<i64>>` closes both lists with one `>>` token; the parser takes it as two
 closing angle brackets. A generic call infers a type parameter from the type of the value passed, so a `mutable`
-local passed for a parameter `T` binds `T` to the value's type rather than to `mutable T`
+local passed for a parameter `T` binds `T` to the value's type rather than to `mutable T`, and one passed for
+`vector T`, `option T` or any other type around `T` is matched by its value's type
 (`compiler/sultanc_typeck/src/expressions/call_signature.sn`). A generic instance whose result type is `unit` may bind and return
 that result, as in `let n: R = f(); return n;` with `R` = unit: the binding holds no value. `unit` is otherwise a type like
 any other: `vector unit`, `option unit` and a `unit` argument hold its one value, which takes one
@@ -123,12 +124,10 @@ are the author's to write, so no edit could be applied without asking. Tooling r
 diagnostic and set aside the declaration that holds the read, as for an unknown name
 (`compiler/sultanc_resolve/src/semantic_pipeline.sn`, `أجل_منشئا_غير_مستدعى`).
 
-A constructor call of constants is also a module-level value: `let c: Color = Color.Red();`,
-`let s: Shape = Shape.Circle(2);` or `let o: option int = option.some(3);` at the top of a module, with
-payloads that are numbers, booleans, characters, text, the null pointer, other such constructor calls,
-or names of constants declared before. Such a value is immutable; each read builds it where it is
-read (docs/en/internals/msir-and-codegen.md, "Constants and globals"). A `mutable` one, or one whose
-arguments are not such constants, is `SULTANC-COMPTIME-NON-CONSTANT` at the declaration.
+A constructor call is also a module-level value: `let c: Color = Color.Red();`,
+`let s: Shape = Shape.Circle(2);` or `let o: option int = option.some(3);` at the top of a module. Its
+payloads, like the members of a record or a tuple, may be any value known at compile time
+([Compile-time evaluation](comptime.md)).
 
 ```text
 error[SULTANC-NAME-CONSTRUCTOR-NOT-CALLED]: constructor `Color.Red` is called with `()`: `Color.Red()`

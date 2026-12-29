@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_static_parameter_argument.sn
+// An argument of a `'static` parameter lives to the end of the program: a
+// local does not.
+import std.string.from_bytes;
+
+def keep(text: &'static string): uint { return length(*text) as uint; }
+
+def main(): int {
+    let text: string = copy_text("abc");
+    return keep(&text) as int;
+}

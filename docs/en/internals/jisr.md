@@ -52,9 +52,11 @@ backends and the interpreter) sees no C.
 | `#include`/`#include_next`/`#import`, macros, `#if` arithmetic, `__has_*`, `#embed`, `#pragma once/pack/push_macro`, `_Pragma`, `__pragma` (the `-windows-msvc` targets), `#error`/`#warning`, the `cc -E -dD` reader | `compiler/sultanc_jisr/src/preprocessor/preprocessor.sn` |
 | C types, record layout (System V and Microsoft bit-fields, packed, aligned, flexible arrays), compatibility | `compiler/sultanc_jisr/src/translate/types.sn` |
 | The instructions behind the processor headers' builtins, and the features and constants each needs | `compiler/sultanc_jisr/src/preprocessor/x86_builtins.sn`, `x86_vector_builtins.sn`, `x86_builtin_rules.sn`, `arm64_builtins.sn` |
+| Finding a processor's builtin in those tables by its name | `compiler/sultanc_jisr/src/preprocessor/builtin_tables.sn` |
 | Which target features a C function has, and the calls that need more | `compiler/sultanc_jisr/src/translate/target_features.sn` |
 | How C passes and returns a record by value on the target, as the words of a SultanC record | `compiler/sultanc_jisr/src/translate/value_passing.sn` |
 | Declarations, declarators, extensions, `_Static_assert`, integer constant expressions | `compiler/sultanc_jisr/src/parser/parser.sn` |
+| The arithmetic of integer constants wider than 64 bits | `compiler/sultanc_jisr/src/parser/integer_constants.sn` |
 | Typed expression and statement trees of function bodies and initializers | `compiler/sultanc_jisr/src/translate/body.sn` |
 | Lowering compiled C to SultanC (memory, control flow, va_list, 128-bit and `_BitInt` arithmetic, thread-locals) | `compiler/sultanc_jisr/src/translate/lower.sn` |
 | The builtins of compiled code that are operations: checked arithmetic, bit counts, atomics | `compiler/sultanc_jisr/src/translate/builtin_operations.sn` |
@@ -168,7 +170,8 @@ folder or one below it, as `cc -include` does:
 | an `enum` tag | an alias of the enumeration's integer type, `enum_NAME` when an ordinary identifier has the name |
 | a function | `public extern def` with parameters `p0`, `p1`, ...; an asm label is its link name |
 | a variadic function | its fixed parameters and the link name `SYMBOL...N` (a C variadic call shape) |
-| an object | external data, `public extern let x: T = "x";` |
+| an object | external data, `public extern let x: mutable T = "x";`; without `mutable` when it is `const` |
+| an array object, of known or unknown length | what its name gives in C, the address of its first element: `public extern let a: *mutable T = "a[]";`, `*T` when the elements are `const` |
 | an enumerator, a C23 `constexpr` integer, an object-like macro whose expansion is a constant (`((destructor)-1)`, one cast to a function pointer, too) | `public let`, typed as C types it |
 | a function-like macro whose body is one call of a prototyped function, each parameter a whole argument | a header function (below), typed by the callee's prototype |
 
@@ -176,8 +179,9 @@ A C name that is a SultanC keyword or builtin gets a trailing `_` and keeps its 
 for the implementation (`__x`, `_X`) is not written from a system header. A C name SultanC identifiers cannot spell is
 left out of the module and spelled `_uXXXX` inside compiled code.
 
-A `.c` import provides what it defines: its functions through their wrappers, and the objects compiled code keeps as
-module variables (below). Its prototypes and `extern` object declarations name another file's or a library's, so
+A `.c` import provides what it defines: its functions through their wrappers, and its objects with external linkage,
+each declared as a header declares it and bound to the definition by its symbol; a thread-local scalar is the module
+variable itself, and a thread-local array or record has no SultanC form. Its prototypes and `extern` object declarations name another file's or a library's, so
 they are not written, and a name two imports mention has one declaration.
 
 A declaration with no SultanC form is left out, never written with a wrong type: the module records it as
@@ -189,7 +193,7 @@ from one table: each file is read once, with the offset of every line.
 ## Compiled `.c` imports
 
 `body.sn` builds typed trees of every function body and initializer, and `lower.sn` turns them into SultanC: C memory
-through raw pointers, a frame block per function, a data block per unit, structured control flow with a block
+through raw pointers, a frame block per function, a global per object, structured control flow with a block
 dispatcher for `goto`, irregular `switch` and computed `goto`, and va_list for System V, AAPCS64 and `char *` targets.
 A va_list parameter is what the target's ABI says: a pointer to the caller's list (System V), a 32-byte structure passed
 by value, so the callee moves its own copy (AAPCS64), or a plain pointer (Apple, Windows).
@@ -206,9 +210,9 @@ file itself does (C17 5.1.1.1), and an error in such a definition fails the impo
 `$SULTANC_C_INCLUDE` directories) and inline definitions, which are not external ones (6.7.4p7), are the exceptions.
 
 **Alignment of objects.** An object is aligned as its declaration (`_Alignas`, `aligned`) or its type asks (6.7.5), in
-each storage duration. Frame and data block start at an address aligned to 16 bytes; when an object needs more, the
-block has that much room more and starts at the next address so aligned. The data block's constant bytes move there when
-the unit is initialized, and each thread's copy of the thread-local objects does the same.
+each storage duration. The frame starts at an address aligned to 16 bytes; when an object needs more, the block has
+that much room more and starts at the next address so aligned. Each thread's copy of the thread-local objects does the
+same.
 
 **`switch` and `goto`.** A `switch` whose cases do not nest as SultanC's `match` does, and every `goto`, run in a block
 dispatcher: one `match` over the block's number in a loop. A `switch` picks its block with one `match` too, so the
@@ -220,9 +224,17 @@ the wrapping primitives at the operation's own width: the C result modulo 2^N, o
 Division by zero stops the program with a message and raises no SIGFPE (it is undefined, C17 6.5.5p5). A bit-field in an
 expression has type `int` when `int` holds its values (6.3.1.1p2).
 
-**Data block.** The constant bytes of a unit's objects are one vector of 64-bit words. The program holds them as
-read-only data and copies them in one block when the unit is initialized
-([msir-and-codegen.md](msir-and-codegen.md), "Constants and globals").
+**Objects.** Each array and record, of the file and of a function (`static`), is a global of its own in the section C
+compilers give it: read-only data, data or zeroed data. A scalar is a SultanC module variable, and the unit's string
+literals are one read-only object. A function reaches each by its constant address. The constants of an initializer are
+the object's bytes in the program; the addresses in it are written when the unit is initialized.
+
+**Lines and names in a debugger.** The SultanC text carries the C place of each statement as a comment line,
+`//@LINE:COLUMN FILE`, which holds until the next one; `//@` ends it. The debug writers tell a debugger these places
+(`source_map.sn`), after the `#line` directives before them (C17 6.10.4), and no place for the text that is not C. A C
+function, its parameters, its variables and the unit's scalars have their C names (`c_debug_names.sn`). The function
+through which SultanC code or another file enters the C function `f` is `f{{entry}}`: a breakpoint on `f` stops in the C
+function.
 
 **Initializers.** The elements of each initializer are collected in a list of its own, so an array of unknown size is
 complete before the next constant expression measures it. After a designator the list goes on with the member that
@@ -248,6 +260,11 @@ call, so they work in `_Static_assert`, array bounds and enumerators.
 their lanes. Each operand is evaluated once. The rules are Clang's (CodeGen/CGExprComplex.cpp, CGExprScalar.cpp):
 multiplication and division of complex numbers treat infinities and NaNs as C17 annex G does, and
 `__builtin_shufflevector`, `__builtin_convertvector`, `__builtin_elementwise_*` and `__builtin_reduce_*` are there too.
+
+**Constants.** An integer constant expression is computed at the full width of its type, `__int128` and a `_BitInt` of any
+width included; an operand of a cast may be a `float` or `double` constant. The enumerators of an enum with a value beyond
+`int` all have the enum's type, as GCC gives them. A `switch` on a value wider than 64 bits finds its label by comparisons
+in a balanced tree (`رقم_حالة_واسعة_جسر`).
 
 **The processor headers.** `<immintrin.h>`, `<arm_neon.h>`, `<arm_acle.h>`, `<intrin.h>`, `<cpuid.h>` and those of the
 other processors are Clang's own files. Their functions call builtins of the compiler, and `processor_builtins.sn` gives
@@ -437,12 +454,13 @@ undefined weak name is a null address.
 A header has no object file, so the `static` and `inline` functions it defines have no symbol to link against. A
 header import compiles them the same way (`jisr.sn` sets `أجسام_الترويسة`; `parser.sn` records the bodies of the
 family's static and inline functions, not those of names C reserves for the implementation), and each gets a public
-wrapper, so SultanC calls a header's inline function like its other functions. Its prototypes stay externs. A
+wrapper, so SultanC calls a header's inline function like its other functions. Only those the program can reach are checked and
+lowered (`library_reachability.sn` of `sultanc_interface`). Its prototypes stay externs. A
 function whose body Jisr cannot compile (one that uses `__try`, say) is left out: the warning
 `SULTANC-C-FUNCTION-BODY-UNTRANSLATED` carries the C error as a note, and the module is written again without that
 function (`lower.sn`, `اكتب_وحدة_مترجمة_جسر`). A module whose bodies all compile is written once.
 
-The wrapper is one declaration line that ends with its C definition's file, so two imports whose headers include the
+The wrapper is one declaration line that ends with its C definition's place (line, column and file), so two imports whose headers include the
 same header write the same line, and the second takes the function from the first (`shared.sn`): one public
 function, not an ambiguous name. Each module still compiles its own copy for its own calls, as each C translation unit
 has its own copy of a static function.
@@ -788,7 +806,7 @@ groups, bundles and `naked`. `c_import_asm_scalable` and `c_import_asm_apx`: the
 SME, and of APX. `c_import_wide_vectors`: vectors wider than 16 bytes, target
 attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
 `c_import_vectors`,
-`c_import_complex`, `c_import_wide_integers`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
+`c_import_complex`, `c_import_wide_integers`, `c_import_wide_constants`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,
 `c_import_program_ends`, `c_import_c89`, `c_import_inline_rules`, `c_import_own_names`, `c_import_type_names` and `c_import_details` (bit-fields, designators, flexible
 arrays): the sections above.
 `tests/{en,ar}/target/c_library_calls`: functions of the C library from C, on systems whose library is a package

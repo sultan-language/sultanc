@@ -88,6 +88,11 @@ The compiler checks that:
   method the trait does not declare is (`SULTANC-IMPL-UNKNOWN-METHOD`);
 - each method's parameters and result are the trait's with `Self` as the impl's type; parameter names
   may differ (`SULTANC-IMPL-SIGNATURE-MISMATCH`);
+- it asks of its lifetimes no more than the trait's method says, since a call through the trait checks that alone
+  (`SULTANC-IMPL-SIGNATURE-MISMATCH`): it may not take `&'static T` for `&T`, relate the lifetimes of two
+  parameters, or lend the result an argument the trait's does not. Where the trait's result cannot be the borrow of a
+  parameter itself (`option Self.Item`), an elided reference of the impl's (`option &int`) is one of what `Self`
+  holds, and the body may not return a borrow of the receiver's own fields (`SULTANC-LIFETIME-TOO-SHORT`);
 - a method is defined once in an impl (`SULTANC-IMPL-NAME-CONFLICT`) and is written without `public`;
 - a type implements a trait once (`SULTANC-IMPL-DUPLICATE`).
 

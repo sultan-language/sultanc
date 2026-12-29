@@ -1,0 +1,13 @@
+// A module of macro_uses_counted.sn: only its macros use the import, the
+// alias, `one` and `idle`.
+import std.string.from_bytes;
+
+struct square { side: int }
+type tile = square;
+impl square { def make(side: int): square { return { side: side }; } }
+def one(): int { return 1; }
+def idle(): int { return 0; }
+
+public macro copied { ($x: expr) -> { copy_text($x) }; }
+public macro side_of { ($x: expr) -> { tile.make($x).side * one() }; }
+public macro never { () -> { idle() }; }

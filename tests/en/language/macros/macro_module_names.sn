@@ -1,0 +1,30 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/language/macros/macro_module_names.sn
+// A name a macro's own tokens write is looked up in the macro's module first,
+// also when it owns a member (`trait.method`, `type.function`, `enum.case`),
+// bounds a type parameter or is the trait of an impl: the calling module sees
+// none of these names, and its own `mode` and `tile` are not taken. So is a
+// method: the macro calls a private one, and one of a trait only its module sees.
+import "modules/macro_module_names.sn";
+
+struct bag { count: int }
+struct tile { width: int }
+let mode: int = 100;
+
+implement!(bag);
+bounded!(measure);
+
+def main(): int {
+    if (trait_member!(4) != 4) { return 1; };
+    if (type_member!(5) != 5) { return 2; };
+    if (alias_member!(6) != 6) { return 3; };
+    if (constructors!(2) != 8) { return 4; };
+    let b: bag = { count: 9 };
+    if (measure(&b) != 9 || trait_member!(b) != 9) { return 5; };
+    if (private_method!(new_square(4)) != 16) { return 6; };
+    if (trait_method!(7) != 7) { return 7; };
+    let s: tile = { width: 3 };
+    return s.width + mode - 103;
+}

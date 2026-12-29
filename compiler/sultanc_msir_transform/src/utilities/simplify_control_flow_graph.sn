@@ -61,9 +61,11 @@
         طابق الجديد مع
         | اختياري.موجود(م) -> {
             (*الدالة).الكتل[ك].المنهي := اختياري.موجود(م);
-            // The return keeps the jump's line (a return statement that
-            // jumped to the shared exit), or takes the exit's.
-            إذا ((*الدالة).الكتل[ك].موقع_تصحيح_المنهي.القيمة == مرجع_موقع_تصحيح_مسير_من(اختياري.لا_شيء()).القيمة) {
+            // The return has the copied one's line (llvmorg-22.1.8,
+            // BasicBlockUtils.cpp:1519, FoldReturnIntoUncondBranch clones
+            // it), or the jump's where the shared exit has none (a return
+            // statement jumped to it).
+            إذا ((*الدالة).الكتل[كتلة_الإرجاع].موقع_تصحيح_المنهي.القيمة != مرجع_موقع_تصحيح_مسير_من(اختياري.لا_شيء()).القيمة) {
                 (*الدالة).الكتل[ك].موقع_تصحيح_المنهي := (*الدالة).الكتل[كتلة_الإرجاع].موقع_تصحيح_المنهي;
                 (*الدالة).الكتل[ك].نطاق_تصحيح_المنهي := (*الدالة).الكتل[كتلة_الإرجاع].نطاق_تصحيح_المنهي;
             };

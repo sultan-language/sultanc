@@ -1,0 +1,32 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_lifetimes.sn
+// An impl names its lifetimes as it likes when they say what the trait says.
+trait keeper<T> {
+    def keep(self: &mutable Self, item: T): unit;
+    def first(self: &Self): T;
+}
+
+struct bag<'a> { items: vector &'a int }
+
+impl<'a> keeper<&'a int> for bag<'a> {
+    def keep(self: &mutable Self, item: &'a int): unit { append(self.items, item); }
+    def first(self: &Self): &'a int { return self.items[0]; }
+}
+
+trait picker { def pick<'a>(self: &Self, a: &'a int, b: &int): &'a int; }
+
+struct one { size: int }
+
+impl picker for one {
+    def pick<'b>(self: &Self, a: &'b int, b: &int): &'b int { return a; }
+}
+
+def main(): int {
+    let n: int = 40;
+    let b: mutable bag = { items: [] };
+    b.keep(&n);
+    let o: one = { size: 1 };
+    let two: int = 2;
+    return *b.first() + *o.pick(&two, &n);
+}

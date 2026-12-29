@@ -73,19 +73,26 @@ def main(): int {
 
 ## Propagation: `?`
 
-`EXPR?` passes an error, or an absence, up to the caller. It is accepted only as the last postfix of a statement's
-whole right-hand side, in four forms:
+`EXPR?` passes an error, or an absence, up to the caller, and gives the value otherwise. It is a postfix, like a call
+or an index, and may stand on any operand in a function: a call argument, an operand, a condition, the subject, the
+guard or an arm of a match, an element of a literal, the start of a chain (`open(p)?.read()?`). It binds tighter than
+any operator: `&f()?` borrows the value, `*p?` is `*(p?)`, and `f()? as uint` converts the value.
 
 | Form | Meaning on success |
 |---|---|
+| `f(EXPR?, …)`, `EXPR? + 1`, `EXPR?.name` | the value of the expression |
 | `let x: T = EXPR?;` | `x` takes the value |
 | `x := EXPR?;` | the place takes the value |
 | `return EXPR?;` | the value is returned |
 | `EXPR?;` | the value is dropped |
 
-Anywhere else, inside a call argument or as an operand for instance, `؟` is an unexpected token
-(`SULTANC-PARSE-SYNTAX`). `؟` (U+061F) and `?` are two spellings of one token (`QUESTION_OPERATOR`,
-`tools/generate/registry/token_registry.def`).
+Operands are computed in order, so those before a `?` that leaves have been computed: they are destroyed on the way
+out ([Temporaries](ownership.md#temporaries)). In a closure `?` returns from the closure, whose written result type
+decides what it accepts.
+
+Where no function runs there is nothing to return from: in a module value, a parameter's default and a `comptime`
+value, outside a closure, `؟` is an unexpected token (`SULTANC-PARSE-SYNTAX`). `؟` (U+061F) and `?` are two spellings
+of one token (`QUESTION_OPERATOR`, `tools/generate/registry/token_registry.def`).
 
 ```sultan
 def divide(a: int, b: int): result int, string {
@@ -94,8 +101,7 @@ def divide(a: int, b: int): result int, string {
 }
 
 def half_quotient(a: int, b: int): result int, string {
-    let q: int = divide(a, b)?;
-    return result.ok(q / 2);
+    return result.ok(divide(a, b)? / 2);
 }
 ```
 
@@ -112,7 +118,7 @@ The typing rules are:
   `SULTANC-PATTERN-INVALID` at the `؟`.
 - `return EXPR?;` returns `T` itself, so `T` must be the function's result type.
 
-The arms follow the return type as written. `option …` gives option arms, and `result …` gives result arms. A named
+The arms follow the return type of the function, or of the closure, as written. `option …` gives option arms, and `result …` gives result arms. A named
 type is followed through the type aliases the same file declares, through any number of them and through generic ones,
 so `type MaybeInt = option int;` or `type Maybe<T> = option T;` gives option arms exactly as `option int` does, and
 an alias of a result gives result arms. The expansion runs before name resolution, so it reads the aliases of its own
@@ -122,9 +128,19 @@ generic alias, and `reject_option_alias_in_result.sn` and `reject_result_in_opti
 
 ### How it is built
 
-`compiler/sultanc_expand/src/desugar/propagation.sn` expands every marked statement right after parsing, before name
+`compiler/sultanc_expand/src/desugar/propagation.sn` expands every `?` right after parsing, before name
 resolution, so names, types, patterns, the ownership flow (SSF), MSIR, every backend and the interpreter see
-ordinary statements. For `let x: T = EXPR?;` in a function returning a result, the expansion is:
+ordinary statements and expressions. In a function returning a result, `EXPR?` is the match expression
+
+```text
+(match EXPR with
+ | hidden -> (match hidden with
+     | result.ok(value) -> value
+     | result.err(error) -> { return result.err(error); }))
+```
+
+and a `?` that is a statement's whole right-hand side is a match statement, which gives the value to its place. For
+`let x: T = EXPR?;`:
 
 ```text
 let x: T;

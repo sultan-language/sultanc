@@ -1,0 +1,26 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/traits/impl_result_held_borrow.sn
+// An item is a borrow of what the iterator refers to, and outlives the next
+// call.
+struct walk<'a> { items: &'a vector int, at: uint }
+
+impl<'a> Iterator for walk<'a> {
+    type Item = &int;
+    def next(self: &mutable Self): option &int {
+        if (self.at >= (length(*self.items) as uint)) { return option.none(); };
+        self.at := self.at + 1;
+        return option.some(&(*self.items)[self.at - 1]);
+    }
+}
+
+def main(): int {
+    let items: vector int = [40, 2];
+    let w: mutable walk = { items: &items, at: 0 };
+    let first: option &int = w.next();
+    let second: option &int = w.next();
+    let total: mutable int = 0;
+    match first with | option.some(at) -> { total := *at; } | option.none -> { };
+    match second with | option.some(at) -> { total := total + *at; } | option.none -> { };
+    return total;
+}

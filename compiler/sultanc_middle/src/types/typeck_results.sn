@@ -259,6 +259,9 @@
     // An impl's method whose signature is not the trait's with `Self` as T:
     // the method, the trait, the expected function Type.
     توقيع_غير_مطابق,
+    // An impl's method whose signature relates lifetimes the trait's leaves
+    // apart: the method, the trait, the function Type.
+    فترات_غير_مطابقة,
     // A second impl of a trait with the same header (its type parameters
     // renamed): the trait, the type.
     تنفيذ_مكرر,

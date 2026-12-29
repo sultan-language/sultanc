@@ -2,6 +2,7 @@
 استورد sultanc_middle.types.type_identity;
 استورد sultanc_span.span;
 استورد sultanc_middle.types.type_model;
+استورد sultanc_ast.declarations;
 
 // The trait and impl facts the Type pass owns (sultanc_trait_selection/src/solver/traits.sn), kept in the
 // Type registry so that every later layer reads them: MSIR lowering turns a
@@ -17,7 +18,12 @@
     السمة: معرف_رمز,
     ذات: معرف_رمز,
     الاسم: معرف_اسم,
-    لها_افتراضي: منطقي
+    لها_افتراضي: منطقي,
+    // What its signature says of its lifetimes, and one more than the index
+    // in إيداعات_السمات (type_context.sn) of what it may store where, 0 for
+    // nothing.
+    الفترات: ملخص_فترات_حياة,
+    الإيداعات: طبيعي
 }
 
 // A trait: its Symbol, its `Self`, its type parameters in order with their

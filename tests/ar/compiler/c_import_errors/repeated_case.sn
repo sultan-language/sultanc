@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-DUPLICATE-CASE
+// نظير: tests/en/compiler/c_import_errors/repeated_case.sn
+// لكل قيمة في `switch` من سي وسم `case` واحد، وفي `switch` وسم `default` واحد.
+استورد "repeated_case.c";
+
+عرف الرئيسية(): عدد { أرجع 0; }

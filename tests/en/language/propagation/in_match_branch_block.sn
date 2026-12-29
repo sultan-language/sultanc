@@ -1,0 +1,26 @@
+// اختبار: تفاضلي
+// خروج: 2
+// تفاضلي: نعم
+// نظير: tests/ar/language/propagation/in_match_branch_block.sn
+// `?` in a statement of a branch block of a match value leaves the function,
+// as anywhere else in it.
+def half(n: int): result int, string {
+    if (n % 2 == 0) { return result.ok(n / 2); };
+    return result.err("odd");
+}
+
+def quarter(n: int): result int, string {
+    let q: int = match n with
+    | 0 -> 0
+    | _ -> {
+        let h: int = half(n)?;
+        h / 2
+    };
+    return result.ok(q);
+}
+
+def main(): int {
+    match quarter(8) with
+    | result.ok(v) -> { return v; }
+    | result.err(_) -> { return 1; };
+}

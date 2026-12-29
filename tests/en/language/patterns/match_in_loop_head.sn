@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 21
+// تفاضلي: نعم
+// نظير: tests/ar/language/patterns/match_in_loop_head.sn
+// Match values in the `let` and the step of a counted loop.
+
+def next(n: int): option int {
+    if (n < 6) { return option.some(n + 1); };
+    return option.none();
+}
+
+def sum(first: option int, last: int): int {
+    let total: mutable int = 0;
+    for (let i: mutable int = match first with | some(v) -> v | none -> 4; i <= last; i := match next(i) with | some(v) -> v | none -> last + 1) {
+        total := total + i;
+    }
+    return total;
+}
+
+def main(): int {
+    if (sum(option.none(), 5) != 9) { return 1; };
+    return sum(option.some(1), 6);
+}

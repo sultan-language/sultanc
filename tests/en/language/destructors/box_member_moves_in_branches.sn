@@ -1,0 +1,121 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-wasi
+// خروج: 0
+// خرج-قياسي: [ take 11 take 12 take 13 ] 14 [ take 22 take 23 take 21 ] 24 [ all 34 take 31 ] 32 33 [ all 34 ] 31 32 33 [ take 41 ] 42 43 44 [ box 41 42 43 44 ] [ parts 41 42 43 44 ] [ take 51 all 54 52 53 take 61 62 63 64 ] 61 62 63 64 [ 71 72 73 74 take 81 152 ] 82 83 84 [ take 91 92 93 94 take 101 101 ] 102 103 104 99 done 
+// نظير: tests/ar/language/destructors/box_member_moves_in_branches.sn
+// Members moved out of one box in different branches and loops are each
+// destroyed once, and the members still in the box where its owner's scope
+// ends. A box stored in the owner's place, by an assignment or through a
+// reference, is the one the next move reads
+// (docs/en/reference/ownership.md, "Partial moves").
+import std.io.stdio.print;
+import std.string.number;
+
+struct noisy { id: int }
+impl Drop for noisy {
+    def drop(self: &mutable Self): unit { say(&int_to_text(self.id)); }
+}
+struct parts { first: noisy, items: vector noisy, last: vector noisy, go: bool }
+struct holder { inner: box parts, tag: noisy }
+
+def say(word: &string): unit {
+    let written: result int, int = print(word);
+    let space: result int, int = print(" ");
+}
+
+def take(n: noisy): int { say("take"); return n.id; }
+def take_all(items: vector noisy): int { say("all"); return length(items); }
+def take_box(b: box parts): unit { say("box"); }
+def take_parts(p: parts): unit { say("parts"); }
+
+def make(n: int): box parts {
+    let p: parts = { first: { id: n + 1 }, items: [{ id: n + 2 }, { id: n + 3 }], last: [{ id: n + 4 }], go: true };
+    let b: box parts = box p;
+    return b;
+}
+
+def replace(b: &mutable box parts, n: int): unit { *b := make(n); }
+
+def then_loop(): unit {
+    say("[");
+    let b: box parts = make(10);
+    let x: int = take((*b).first);
+    for item in (*b).items { let y: int = take(item); }
+    say("]");
+}
+
+def loop_then(): unit {
+    say("[");
+    let b: box parts = make(20);
+    for item in (*b).items { let y: int = take(item); }
+    let x: int = take((*b).first);
+    say("]");
+}
+
+def nested(inner: bool): unit {
+    say("[");
+    let b: box parts = make(30);
+    if (take_all((*b).last) == 1) {
+        if (inner) { let x: int = take((*b).first); };
+    };
+    say("]");
+}
+
+// One path moves a member, the other the box or its whole payload.
+def whole(b: box parts, how: int): unit {
+    say("[");
+    if (how == 0) { let x: int = take((*b).first); }
+    else if (how == 1) { take_box(b); }
+    else { take_parts(*b); };
+    say("]");
+}
+
+def assigned_again(): unit {
+    say("[");
+    let b: mutable box parts = make(50);
+    let i: mutable int = 0;
+    while (i < 2) {
+        let x: int = take((*b).first);
+        if (i == 0) { let y: int = take_all((*b).last); };
+        b := make(60);
+        i := i + 1;
+    }
+    say("]");
+}
+
+def through_reference(): unit {
+    say("[");
+    let b: mutable box parts = make(70);
+    let seen: int = (*b).first.id;
+    replace(&mutable b, 80);
+    let x: int = take((*b).first);
+    say(&int_to_text(x + seen));
+    say("]");
+}
+
+def in_member(): unit {
+    say("[");
+    let h: mutable holder = { inner: make(90), tag: { id: 99 } };
+    let x: int = take((*h.inner).first);
+    if (x == 91) {
+        h.inner := make(100);
+        let y: int = take((*h.inner).first);
+        say(&int_to_text(y));
+    };
+    say("]");
+}
+
+def main(): int {
+    then_loop();
+    loop_then();
+    nested(true);
+    nested(false);
+    whole(make(40), 0);
+    whole(make(40), 1);
+    whole(make(40), 2);
+    assigned_again();
+    through_reference();
+    in_member();
+    say("done");
+    return 0;
+}

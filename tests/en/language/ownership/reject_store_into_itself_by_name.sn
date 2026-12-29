@@ -1,0 +1,16 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/ownership/reject_store_into_itself_by_name.sn
+// `&'a mutable view<'a>` lets the call store the borrow of `v` in `v`, which
+// stays borrowed.
+struct view<'a> { own: int, at: &'a int }
+
+def tie<'a>(v: &'a mutable view<'a>): unit { v.at := &v.own; }
+
+def main(): int {
+    let z: int = 3;
+    let v: mutable view = { own: 5, at: &z };
+    tie(&mutable v);
+    v.own := 40;
+    return *v.at;
+}

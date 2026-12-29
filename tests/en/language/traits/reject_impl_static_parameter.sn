@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-SIGNATURE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_static_parameter.sn
+// The trait takes any text; the impl may not ask for a `'static` one.
+trait shower { def show(self: &Self, item: &str): uint; }
+
+struct plain { size: int }
+
+impl shower for plain {
+    def show(self: &Self, item: &'static str): uint { return length(*item) as uint; }
+}
+
+def main(): int { return 0; }

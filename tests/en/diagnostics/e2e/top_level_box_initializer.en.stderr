@@ -1,0 +1,7 @@
+error[SULTANC-PARSE-ITEM]: Cannot parse the declaration or item syntax — A top-level value cannot be initialized with a box.
+  --> tests/en/diagnostics/e2e/top_level_box_initializer.sn:8:23..8:28
+   |
+ 8 | let origin: box int = box 3;
+   |                       ^^^^^
+   |
+  = help: declare the value inside the function that uses it

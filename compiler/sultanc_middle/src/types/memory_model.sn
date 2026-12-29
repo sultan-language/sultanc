@@ -24,7 +24,13 @@
     يحتوي_مرجعا: منطقي,
     // A value of it holds a function value, itself or in a member.
     يحتوي_دالة: منطقي,
-    يحتوي_استعارة_حصرية: منطقي
+    يحتوي_استعارة_حصرية: منطقي,
+    // It reaches storage a shared reference to it is enough to write, and
+    // what that storage holds carries a borrow: a function value that answers
+    // `*mutable T` (`arc T`, and the locks, cells and channels over it). Such
+    // a type is invariant in the lifetimes of T, as `*mut T` is
+    // (rustc_type_ir/src/relate.rs:426-434, RawPtr, 1.97.0).
+    يحتوي_تخزينا_مشتركا: منطقي
 }
 
 // Memory reports Type-contract failures structurally and never substitutes fake Type identities.

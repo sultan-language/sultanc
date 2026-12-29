@@ -1,0 +1,39 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux aarch64-linux
+// خروج: 0
+// نظير: tests/ar/language/calls/postfix_values.sn
+// A member, an index, a call and a method follow a parenthesized value, a
+// literal and a macro call, as they follow a call.
+struct point { x: int, y: int }
+struct action { run: fn(int): int }
+trait Size { def size(self: &Self): int; }
+impl Size for string { def size(self: &Self): int { return length(*self) as int; } }
+impl Size for int { def size(self: &Self): int { return *self * 2; } }
+impl point {
+    def sum(self: &Self): int { return self.x + self.y; }
+}
+
+macro origin { ($x: expr) -> { make($x, 1) }; }
+macro values { ($($x: expr),*) -> { [$($x),*] }; }
+
+def make(x: int, y: int): point { return { x: x, y: y }; }
+def add_one(x: int): int { return x + 1; }
+def list(): vector int { return [4, 5, 6]; }
+
+def main(): int {
+    let p: point = make(3, 4);
+    if ((p).x != 3 || (p).sum() != 7) { return 1; };
+    if ((make(1, 2)).y != 2 || (make(1, 2)).sum() != 3) { return 2; };
+    if ((p.x + p.y).size() != 14) { return 3; };
+    if (-(p).x != -3) { return 4; };
+
+    let a: action = { run: add_one };
+    if ((a.run)(1) != 2 || a.run(1) != 2) { return 5; };
+    if ((list())[1] != 5) { return 6; };
+    if ((if (p.x > 0) p else make(0, 0)).sum() != 7) { return 7; };
+
+    if ("four".size() != 4 || "four"[1] != 111 as u8) { return 8; };
+    if (origin!(5).x != 5 || origin!(5).sum() != 6) { return 9; };
+    if (values!(7, 8, 9)[2] != 9) { return 10; };
+    return 0;
+}

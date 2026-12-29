@@ -444,20 +444,24 @@ its own and the routine copies it in one block; a shorter one is built element b
 (`أصدر_تهيئة_عوام_مملوكة_مسير`, `compiler/sultanc_interface/src/msir/module_builder.sn`). The MSIR verifier admits
 nothing else in that routine.
 
-An immutable top-level value built by an enum constructor (`let c: Color = Color.Red();`,
-`let s: Shape = Shape.Circle(2);`, `let o: option int = option.some(3);`) has no MSIR constant, since
-MSIR has no tagged constant. Lowering evaluates it once into a tagged value of constants
-(`ثابت_موسوم_خفض`, `compiler/sultanc_msir_build/src/expressions/expression_constant.sn`: the constructor's ordinal, the
-value's Type, and each payload as a number, boolean, character, text, null pointer or nested
-constructor value), and every read builds the value where it is read with the instructions of the
-constructor call itself: its payload constants, then the tagged construction
-(`compiler/sultanc_msir_build/src/expressions/expression.sn`, `اخفض_ثابتا_موسوما_إلى_مسير`). A read used as a place gets
-a temporary place, as a scalar constant does. Finalized MSIR thus holds only ordinary instructions,
-which the native backends, the LLVM provider, the wasm backend and the interpreter already handle;
-no consumer reads a tagged global. A value that names another such value declared before it copies
-it. A `mutable` one, a vector whose elements are built by constructors, and a constructor whose
-argument is no such constant (a call, a vector) are `SULTANC-COMPTIME-NON-CONSTANT` with the reason
-`comptime.module-constructor-not-constant`, a user error at the declaration.
+Every top-level value whose initializer is not a literal is evaluated once, when the program is analyzed
+(`compiler/sultanc_const_eval/src/sites.sn`), and its result is what the later stages read. A record, a tuple or an
+enum value is the constant `ثابت_مسير.تجميع` (`compiler/sultanc_middle/src/msir/constants.sn`): the constructor's
+ordinal and the members in order. A function is the constant `ثابت_مسير.قيمة_دالة`: the address of its static
+environment. The address of a global (external data whose link name is `"symbol[]"`) is the constant
+`ثابت_مسير.عنوان_عام`, written `address @global.N`, which the linker fills in. All three are valid only as a global's
+initializer. A read of an immutable value builds what it reads, and
+only that: `origin.x` is a number, `square.sides` a vector, `step` a closure that captures nothing
+(`compiler/sultanc_msir_build/src/expressions/constant_value.sn`).
+
+A reference to an immutable top-level value refers to storage that lasts as long as the program: the first `&origin`,
+or the first reference to one of its members, makes one read-only global that every other reference uses
+(`مكان_ساكن_لثابت_وحدة_خفض`, `compiler/sultanc_msir_build/src/expressions/expression.sn`). The simplifier reads such a
+global back as its constant where the member is known
+(`compiler/sultanc_msir_transform/src/instruction_combining/match_and_simplify.sn`).
+
+A mutable record or enum value that owns text or vectors starts with them empty, and the routine above gives it its
+whole value.
 
 ### Dynamic dispatch
 

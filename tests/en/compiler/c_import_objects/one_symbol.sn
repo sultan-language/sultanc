@@ -1,0 +1,22 @@
+// اختبار: تشغيل
+// تحسين: -O2
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_objects/one_symbol.sn
+// One linker symbol is one object, whatever declares it: a write through this
+// module's own declaration of `counter` is seen by a read through the .c
+// import's, optimized too.
+import "objects.c";
+
+extern let same: mutable i32 = "counter";
+
+@@inline(never)
+def write_both(value: i32): i32 {
+    unsafe {
+        counter := 1;
+        same := value;
+        return counter;
+    }
+}
+
+def main(): int { return write_both(42) as int; }

@@ -76,8 +76,22 @@ in the same evaluation, with no separate context. English and Arabic examples ar
 
 Module-level `let` declarations are constants evaluated at compile time with the run-time semantics. An operation
 that would trap at run time makes the constant a `SULTANC-COMPTIME-EVALUATION-FAILED` error
-(see [Type system](type-system.md#negation-and-constant-arithmetic)). A vector constant may hold texts and other
-vectors, to any depth: `let rows: vector vector int = [[1], [2, 3]];`. Compile-time code reads a module constant by
+(see [Type system](type-system.md#negation-and-constant-arithmetic)). The initializer may be any expression that is
+evaluated at compile time: a literal, a record, a tuple, an enum value, the name of a function, a call of a function
+or a `comptime` block.
+Vectors, records, tuples and enum values may hold one another to any depth, but not a box:
+
+```sultan
+struct point { x: int, y: int }
+def twice(n: int): int { return n * 2; }
+
+let origin: point = { x: 3, y: 4 };
+let rows: vector vector int = [[1], [2, 3]];
+let answer: int = twice(21);
+let step: fn(int): int = twice;
+```
+
+Compile-time code reads a module constant by
 evaluating its initializer the first time it reads it. A writable module variable is the running program's state,
 and reading it is a prohibited effect.
 
@@ -435,8 +449,8 @@ complete, and it is not a compile-time diagnostic.
 
 ## Limitations
 
-- Compile-time results must be compile-time constants: integers, booleans, characters, floats, text, vectors of
-  these, and functions named as values.
+- Compile-time results must be compile-time constants: integers, booleans, characters, floats, text, vectors,
+  records, tuples and enum values of these, and functions named as values.
 - A value block and a statement block cannot use the enclosing function's locals or return from it.
 - At most 4096 instances of functions with compile-time parameters are created for one program.
 - Decorators on types, module values, external functions, generic functions and functions with compile-time

@@ -163,8 +163,8 @@ While the guard runs, the pattern's names are borrowed: the guard reads them and
 `SULTANC-OWNERSHIP-MOVE-OUT-OF-REFERENCE`). Nothing has left the matched value yet, so when the guard is false the next
 arm sees all of it; owned parts move into the names only when the arm is chosen.
 
-A guard cannot return early: `?` is accepted only at the end of a statement's right-hand side, so `| v if check(v)? ->`
-is `SULTANC-PARSE-SYNTAX` at the `?`. Compute the value in a statement first, or match on it.
+A guard can return early: with `| v if check(v)? ->`, an error of `check` leaves the function, before any later arm is
+tried.
 
 ## Naming the whole value: `as`
 
@@ -502,7 +502,7 @@ The rules of a `match` that gives a value:
   after it runs after the branch.
 - A branch value ends at the next `|`: write `(a | b)` for a bitwise or, and put a closure or a further
   `match` in parentheses unless it is in the last branch.
-- `?` cannot be used inside the branches. A `?` after the last branch applies to the value of the whole
-  `match`.
+- `?` in a branch applies to what it follows there, in the last branch too: put the `match` in parentheses
+  for a `?` on the value of the whole of it.
 - A statement that starts with `match` is the `match` statement, whose branches are blocks. `if … else` is a
   statement only.

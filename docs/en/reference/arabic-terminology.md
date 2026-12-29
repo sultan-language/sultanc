@@ -125,7 +125,7 @@ declares.
 
 | English | Arabic | Meaning |
 | --- | --- | --- |
-| `?` | `؟` (U+061F) | Propagation operator: the last postfix of a statement's right-hand side (token `استفهام`, `QUESTION_OPERATOR`) |
+| `?` | `؟` (U+061F) | Propagation operator: a postfix of an expression (token `استفهام`, `QUESTION_OPERATOR`) |
 | `,` | `،` (U+060C) | The comma, in every list (token `فاصلة`, `COMMA_OPERATOR`); `sultanc fmt` writes `،` in Arabic sources and `,` in English ones |
 | `panic` | `إنهيار` | Stop primitive: print a message and end the program (`std.panic.panic_info`) |
 | `SULTANC-RUNTIME-PROGRAM-ERROR` | `انتهى_البرنامج_بخطأ` | Runtime failure identity: `main` returned an error ("the program ended with an error" / «انتهى البرنامج بخطأ») |

@@ -1,0 +1,29 @@
+// A module of macro_module_names.sn: macros whose own tokens name this module's
+// trait, type, alias and enum as the owner of a member, as a bound and as the
+// trait of an impl.
+trait sized { def size(self: &Self): int; }
+impl sized for int { def size(self: &Self): int { return *self; } }
+
+public struct square { side: int }
+impl square {
+    def make(side: int): square { return { side: side }; }
+    def area(self: &Self): int { return self.side * self.side; }
+}
+public def new_square(side: int): square { return square.make(side); }
+type tile = square;
+
+enum mode { plain, times of int }
+def apply(m: mode, n: int): int {
+    match m with | mode.plain -> { return n; } | mode.times(k) -> { return n * k; };
+}
+
+public macro trait_member { ($x: expr) -> { sized.size(&$x) }; }
+public macro type_member { ($x: expr) -> { square.make($x).side }; }
+public macro alias_member { ($x: expr) -> { tile.make($x).side }; }
+public macro constructors { ($x: expr) -> { apply(mode.times(3), $x) + apply(mode.plain(), $x) }; }
+public macro private_method { ($x: expr) -> { $x.area() }; }
+public macro trait_method { ($x: expr) -> { $x.size() }; }
+public macro implement {
+    ($t: type) -> { impl sized for $t { def size(self: &Self): int { return self.count; } } };
+}
+public macro bounded { ($n: ident) -> { def $n<T: sized>(x: &T): int { return sized.size(x); } }; }

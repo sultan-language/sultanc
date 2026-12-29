@@ -1,0 +1,6 @@
+warning[SULTANC-DEAD-CODE]: function `idle` is never used
+  --> ./tests/en/language/macros/modules/macro_uses_counted.sn:9:5..9:9
+   |
+ 9 | def idle(): int { return 0; }
+   |     ^^^^
+   |

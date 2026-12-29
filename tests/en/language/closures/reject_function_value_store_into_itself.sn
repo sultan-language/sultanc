@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/closures/reject_function_value_store_into_itself.sn
+// The function type does not say that the call keeps its argument borrowed.
+struct view<'a> { own: int, at: &'a int }
+
+def tie<'a>(v: &'a mutable view<'a>): unit { v.at := &v.own; }
+
+def run(f: fn(&mutable view): unit): int {
+    let z: int = 3;
+    let v: mutable view = { own: 5, at: &z };
+    f(&mutable v);
+    v.own := 40;
+    return *v.at;
+}
+
+def main(): int { return run(tie); }

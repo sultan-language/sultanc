@@ -33,13 +33,10 @@ print p
 expect x = 3.*y = 4
 print big
 expect a = 1.*b = 2.*c = 3
-# The label's text: LLVM -O2 splits `big` into constants (SROA), and the
-# text's address, a constant global's, gets no DWARF location there.
-only native
-print big
-expect hello
-end
-only llvm -O0
+expect length = 5
+# The label's text: at -O2 `big` is split into constants, and the text's
+# address, a constant global's, gets no DWARF location (LLVM -O2 the same).
+only -O0
 print big
 expect hello
 end
@@ -136,3 +133,16 @@ bt
 expect scaled_sum
 expect math\.sn
 expect main
+
+# Variables with their last values, not their first.
+break @reassigned
+continue
+expect reassigned
+only -O0
+print text
+expect "2
+end
+print pair
+expect x = 77.*y = 2
+print list
+expect length = 2

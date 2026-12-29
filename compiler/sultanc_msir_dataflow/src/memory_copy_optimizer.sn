@@ -963,10 +963,11 @@
         إذا (مرشحة) { أي_مرشحة := صواب; };
         ف := ف + 1;
     }
-    // A local place whose only uses are one store and whole loads.
+    // A local place whose only uses are one store and whole loads. None at
+    // -O0, where a variable is read in its own place at any time.
     ف := 0;
     طالما (ف < العدد) {
-        إذا (!محلية[ف] || عدد_التخزينات[ف] != 1
+        إذا (!مشترك || !محلية[ف] || عدد_التخزينات[ف] != 1
             || عدد_التخزينات[ف] + عدد_التحميلات[ف] != الاستخدامات[ف]
             || المخزنة[ف] == 0 || المخزنة[ف] > العدد) {
             المخزنة[ف] := 0;

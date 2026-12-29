@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNKNOWN-TYPE-NAME
+// نظير: tests/en/compiler/c_import_errors/member_unknown_type.sn
+// يبلغ عن بنية نوع أحد أعضائها غير معروف، ولا يترجم متن يستعمل ذلك العضو.
+استورد "member_unknown_type.h";
+
+عرف الرئيسية(): ط32 { أرجع 0; }

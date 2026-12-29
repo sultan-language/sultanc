@@ -279,7 +279,10 @@
     // A header's function-like macros that call one C function become
     // functions (macro_functions.sn).
     إذا (!وحدة_ترجمة) { حول_ماكروهات_دالية_جسر(&متغير م); };
-    إذا (يترجم || (!وحدة_ترجمة && (الطول(م.التعريفات) مثل طبيعي) > 0)) {
+    // After an error no body is compiled: a name or a type of it may have no
+    // meaning (HandleTranslationUnit, Clang 22.1.8, ModuleBuilder.cpp:290).
+    ليكن سليم: منطقي = !فيها_خطأ_جسر(&م.ع.التشخيصات);
+    إذا (سليم && (يترجم || (!وحدة_ترجمة && (الطول(م.التعريفات) مثل طبيعي) > 0))) {
         أرجع نتيجة.نجح(اكتب_وحدة_مترجمة_جسر(&متغير م, الملف));
     };
     أرجع نتيجة.نجح(اكتب_وحدة_جسر(&متغير م, الملف, وحدة_ترجمة));

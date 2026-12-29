@@ -1,0 +1,70 @@
+// اختبار: تشغيل
+// خروج: 123
+// نظير: tests/ar/language/destructors/early_exit_in_operand.sn
+// معامل يغادر الدالة أو الدورة يتلف المعاملات التي حسبت قبله: البايتات الحية ثابتة.
+import std.sys.alloc.statistics;
+import std.string.from_bytes;
+struct pair { a: string, b: int }
+enum shape { square of (string, int), empty }
+trait Named { def join(self: &Self, a: string, b: int): int; }
+struct one { base: int }
+impl Named for one { def join(self: &Self, a: string, b: int): int { return length(a) as int + b + self.base; } }
+def text(): string { return copy_text("abc"); }
+def two(a: string, b: int, c: string): int { return length(a) as int + b + length(c) as int; }
+def by_call(x: option int): int { return two(text(), match x with | option.some(q) -> q | option.none -> { return 0; }, text()); }
+def by_vector(x: option int): int {
+    let w: vector string = [text(), text(), match x with | option.some(_) -> text() | option.none -> { return 0; }];
+    return length(w) as int;
+}
+def by_vector_value(x: option int): vector string {
+    return [text(), match x with | option.some(_) -> text() | option.none -> { return []; }];
+}
+def by_record(x: option int): int {
+    let p: pair = { a: text(), b: match x with | option.some(q) -> q | option.none -> { return 0; } };
+    return p.b + length(p.a) as int;
+}
+def by_tuple(x: option int): (string, int) {
+    return (text(), match x with | option.some(q) -> q | option.none -> { return (text(), 0); });
+}
+def by_variant(x: option int): shape {
+    return shape.square(text(), match x with | option.some(q) -> q | option.none -> { return shape.empty(); });
+}
+def by_closure(x: option int): int {
+    let f: fn(string, int): int = fn(a: string, b: int): int -> length(a) as int + b;
+    return f(text(), match x with | option.some(q) -> q | option.none -> { return 0; });
+}
+def adder(t: string): fn(int): int { return move fn(b: int): int -> length(t) as int + b; }
+def by_callee(x: option int): int { return adder(text())(match x with | option.some(q) -> q | option.none -> { return 0; }); }
+def by_dyn(x: option int): int {
+    let o: one = { base: 1 };
+    let d: &dyn Named = &o;
+    return d.join(text(), match x with | option.some(q) -> q | option.none -> { return 0; });
+}
+def nested(x: option int): int {
+    return two(text(), two(text(), match x with | option.some(q) -> q | option.none -> { return 0; }, text()), text());
+}
+def by_break(n: int): int {
+    let i: mutable int = 0;
+    let s: mutable int = 0;
+    while (i < 10) {
+        i := i + 1;
+        s := s + two(text(), match i % 3 with | 0 -> { continue; } | 1 -> 1 | _ -> { if (i > n) { break; }; 2 }, text());
+    }
+    return s;
+}
+def run(x: option int): int {
+    let v: vector string = by_vector_value(x);
+    let t: (string, int) = by_tuple(x);
+    let _s: shape = by_variant(x);
+    let m: int = match t with | (a, b) -> length(a) as int + b;
+    return by_call(x) + by_vector(x) + length(v) as int + by_record(x) + m + by_closure(x) + by_callee(x) + by_dyn(x)
+        + nested(x) + by_break(5);
+}
+def main(): int {
+    let warm: int = run(option.some(1)) + run(option.none());
+    let before: u64 = بايتات_حية_مخصص_النظام();
+    let i: mutable int = 0;
+    while (i < 100) { let _a: int = run(option.some(1)); let _b: int = run(option.none()); i := i + 1; }
+    if (بايتات_حية_مخصص_النظام() != before) { return 1; };
+    return warm;
+}

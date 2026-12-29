@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// نظير: tests/ar/language/macros/reject_quote_repeat_no_vector.sn
+// A repetition of a quote must name a vector: `n` alone gives no number.
+from proc_macro import tokens;
+
+def main(): int {
+    let n: int = 5;
+    let t: tokens = quote { $( $n ),* };
+    return t.count() as int;
+}

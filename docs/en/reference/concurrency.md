@@ -285,8 +285,10 @@ lock is one compare-exchange and an uncontended unlock one swap, with no system 
 lock spins 100 rounds, marks the state 2 and sleeps; an unlock that finds 2 wakes one sleeper.
 
 The value is reached only inside a closure that runs with the lock held:
-`with_lock(&m, fn(&mutable T): R): R`, or `try_lock`, which answers
-`none` when another thread holds the lock. The lock is scoped to a call because
+`with_lock(&m, fn(&mutable T): R + FnOnce): R`, or `try_lock`, which answers
+`none` when another thread holds the lock. The closure is called once, so it may change what it
+captures and move it out; the same holds for the closures given to an `rwlock`, a `once`, a
+`once_lock` and a thread-local value, and a condition a condition variable waits on is `FnMut`. The lock is scoped to a call because
 SultanC runs nothing at scope exit: the unlock cannot be forgotten and no reference to the value
 outlives the lock. `mutex_is_locked` reports the state. `mutex_get_mut(&mutable m)` lends the value
 through a mutable borrow of the mutex itself, without locking: while the mutex is borrowed so, no other
@@ -548,12 +550,17 @@ The tests are in `library/std/tests/{ar,en}/thread_local/`.
 Two process-wide tables are made safe for threads.
 
 - The allocator (`library/std/src/sys/alloc/alloc.sn`) serves every thread. A flag set by the first
-  spawn turns on a lock around allocate, reallocate and free; a program that never spawns pays one
-  branch. `هل_بدأت_خيوط` exposes the flag. The lock is the Mutex's three-state futex protocol on a
-  32-bit module word: one compare-exchange when free, at most 100 spins when held, then a sleep in
-  the kernel (`sys.sync.futex`, the untimed calls, which allocate nothing), so a
-  waiting thread uses no CPU. Every thread still shares the one lock; per-thread caches would
-  remove it from most allocations.
+  spawn turns on its locks; a program that never spawns pays one branch. `هل_بدأت_خيوط` exposes the
+  flag. A block of up to 4 KiB comes from the running thread's own cache and goes back to it, with no
+  lock. What the cache lacks comes from the thread's arena (`library/std/src/sys/alloc/arenas.sn`): a
+  part of the heap with its own lock and free lists, so threads that allocate at once do not wait for
+  each other. There are up to 64 arenas besides the main thread's; more threads share them, and the
+  arena of a thread that ended serves the next one. Any thread may free or grow any block: its
+  address tells its arena. An arena takes 512 MiB at most, and what it has no room for comes from the
+  main one. 32-bit systems have one arena and no caches. A lock is the Mutex's three-state futex
+  protocol on a 32-bit word: one compare-exchange when free, at most 100 spins when held, then a
+  sleep in the kernel (`sys.sync.futex`, the untimed calls, which allocate nothing), so a waiting
+  thread uses no CPU.
 - The environment table (`std.sys.env.common`) takes one
   process-wide lock for every read and write once a thread exists, using the three-state protocol
   on a scalar module variable (`wait_on_cell`). Before the first thread, no lock is taken.

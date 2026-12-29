@@ -164,7 +164,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-IMPL-ORPHAN-INHERENT` | impl TYPE declares methods of a type in the package that declares the type; a built-in type's are the standard library's. Wrap the type in a struct of this package. |
 | `SULTANC-IMPL-ORPHAN-UNCOVERED` | In an impl of another package's trait, a type parameter before the first local type may appear only inside another type, as in vector T, not alone or behind &. |
 | `SULTANC-IMPL-OVERLAP` | Two impls of one trait may not apply to the same type, or a call would have two functions to choose from. Make their types differ or remove one. |
-| `SULTANC-IMPL-SIGNATURE-MISMATCH` | A method of an impl has the parameters and result its trait declares, with Self as the impl's type. |
+| `SULTANC-IMPL-SIGNATURE-MISMATCH` | A method of an impl has the parameters and result its trait declares, with Self as the impl's type, and asks no more of its lifetimes. |
 | `SULTANC-IMPL-SUPERTRAIT-MISSING` | trait Ord: Eq means that an impl of Ord for a type needs an impl of Eq for the same type. Add the impl of the supertrait. |
 | `SULTANC-IMPL-TYPE-BOUND` | A trait's associated type may carry bounds (type IntoIter: Iterator). Each impl's definition of it implements those traits. |
 | `SULTANC-IMPL-UNKNOWN-METHOD` | An impl of a trait defines only the trait's methods. Put other methods in an impl of the type itself. |
@@ -257,7 +257,7 @@ See [Traits and implementations](../reference/traits.md).
 | `SULTANC-BORROW-CLOSURE-ESCAPE` | A closure that borrows a local outlives it. Write `move` before `fn` so the closure takes its captures by value. |
 | `SULTANC-LIFETIME-MISSING` | A reference in the result needs a lifetime the elision rules cannot give: name it, and give it to the parameter it borrows from. A reference in a field of a struct or an enum names a lifetime the type declares, or `'static`. |
 | `SULTANC-LIFETIME-UNDECLARED` | A lifetime a type names is declared first in the `<...>` list of the function, the impl, or the struct or enum it is in, or is `'static`. |
-| `SULTANC-LIFETIME-TOO-SHORT` | The function returns, or stores behind a parameter, a borrow that lives no longer than a parameter lifetime the signature does not relate to it. |
+| `SULTANC-LIFETIME-TOO-SHORT` | The function returns, or stores behind a parameter, a borrow that lives no longer than a parameter lifetime the signature does not relate to it; or a `'static` parameter is given a shorter borrow, or a function that relates two lifetimes is used as a value. |
 
 ## Ownership tracking
 

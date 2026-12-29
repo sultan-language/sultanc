@@ -48,9 +48,6 @@
     فرع_إذا_بلا_قيمة بنوع نطاق,
     عبارة_غير_مدعومة بنوع نطاق,
     تعبير_وقت_الترجمة_غير_ثابت بنوع نطاق,
-    // A module-level value built by an enum constructor that is mutable, or
-    // whose arguments are not constants a read can rebuild (the initializer).
-    قيمة_عليا_منشئ_غير_ثابتة بنوع نطاق,
     // A module-level value whose initializer names a module-level value not
     // lowered yet (declared later, or in another unit lowered later): it is
     // retried once the others are lowered (module_builder.sn).

@@ -1,0 +1,50 @@
+# Debugger session for c_lines.sn, run by tools/tests/debugger_tests.sh.
+
+# A breakpoint on the C function's name stops at its first statement, after
+# the parameters have their values.
+break fn total
+run
+expect total
+expect c_lines\.c:9
+# LLVM -O2 inlines the function and does part of its first statement before
+# the point where the inlined parameters start.
+only native
+print items
+expect = [1-9]
+print count
+expect = 3
+end
+only llvm -O0
+print items
+expect = [1-9]
+print count
+expect = 3
+end
+
+# The small functions are inlined above -O0.
+only -O0
+# The header function: the header's line; its callers are C and SultanC.
+break @c_header
+continue
+expect scaled ?\(part=1\)
+expect c_lines\.h:4
+bt
+expect total
+expect unsafe_total
+expect main
+
+# A C variable by its name.
+break @c_return
+continue
+continue
+continue
+expect c_lines\.c:14
+print sum
+expect 19
+
+# After a #line directive: its line and its file.
+break fn from_grammar
+continue
+expect from_grammar ?\(token=0\)
+expect grammar\.y:42
+end

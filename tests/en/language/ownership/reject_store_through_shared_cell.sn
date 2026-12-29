@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_store_through_shared_cell.sn
+// A cell is written through a shared reference, and two handles share it: the
+// borrow stored through one is held by the other.
+import std.sync;
+
+def main(): int {
+    let one: arc<once_lock<&u64>> = arc_new(once_lock_new());
+    let two: arc<once_lock<&u64>> = arc_clone(&one);
+    if (true) {
+        let inner: u64 = 41;
+        let _set: bool = once_lock_set(arc_get(&two), &inner);
+    };
+    match once_lock_get(arc_get(&one)) with
+    | option.some(at) -> { return (**at) as int; }
+    | option.none -> { return 1; };
+}

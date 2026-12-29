@@ -1,0 +1,20 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// نظير: tests/ar/debugger/سطور_سي.sn
+// Program for c_lines.dbg (tools/tests/debugger_tests.sh): inside an imported
+// C function a debugger shows the C file's lines and names, a header's for
+// a header function, and those of `#line` after one (C17 6.10.4).
+import "helpers/c_lines.c";
+
+def main(): int {
+    let items: vector i32 = [1, 2, 3];
+    let result: int = unsafe_total(&items);
+    return result;
+}
+
+def unsafe_total(items: &vector i32): int {
+    unsafe {
+        return (total(&(*items)[0], 3) + from_grammar(0) - 20) as int;
+    }
+}

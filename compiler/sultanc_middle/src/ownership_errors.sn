@@ -118,5 +118,12 @@
     // whose lifetimes the signature does not relate to it (the parameter
     // borrowed from): SULTANC-LIFETIME-TOO-SHORT.
     إيداع_بفترة_حياة_قصيرة بنوع معرف_رمز,
+    // An argument the callee borrows for `'static` borrows from a parameter
+    // whose lifetime is not (the parameter): SULTANC-LIFETIME-TOO-SHORT.
+    معامل_غير_ساكن بنوع معرف_رمز,
+    // A function whose signature relates lifetimes is used as a value of a
+    // function type, which cannot say it (the function and where it is
+    // named): SULTANC-LIFETIME-TOO-SHORT.
+    دالة_بفترات_مربوطة بنوع (معرف_رمز, اختياري نطاق),
     مرجع_بعد_إتلاف بنوع سياق_مرجع_بعد_إتلاف,
 }

@@ -1,0 +1,36 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// نظير: tests/ar/language/macros/quote_nested_repeat.sn
+// A repetition inside a repetition goes over what the outer one gives, and a
+// value that is not a vector is written again in every round.
+from proc_macro import tokens, ident, new_ident;
+
+struct entry { label: ident, sizes: vector int }
+impl entry {
+    def label_text(self: &Self): string { return self.label.text(); }
+    def total(self: &Self): int { return length(self.sizes) as int; }
+}
+
+def main(): int {
+    let rows: vector vector int = [[1, 2], [], [3]];
+    let nested: tokens = quote { $( [ $( $rows ),* ] )* };
+    if (nested.text() != "[ 1 , 2 ] [ ] [ 3 ]") { return 1; };
+
+    let names: vector ident = [new_ident("a"), new_ident("b"), new_ident("c")];
+    let n: int = 7;
+    let named: tokens = quote { $( $( $names $rows $n ; )* )* };
+    if (named.text() != "a 1 7 ; a 2 7 ; c 3 7 ;") { return 2; };
+
+    let same: tokens = quote { $( $n + $names ),* };
+    if (same.text() != "7 + a , 7 + b , 7 + c") { return 3; };
+
+    let entries: vector entry = [{ label: new_ident("x"), sizes: [4] }, { label: new_ident("y"), sizes: [5, 6] }];
+    let fields: tokens = quote { $( $(entries.label_text()) : $(entries.total()) )* };
+    if (fields.text() != "\"x\" : 1 \"y\" : 2") { return 4; };
+
+    let deep: vector vector vector int = [[[1], [2, 3]], [[4]]];
+    let levels: tokens = quote { $( { $( ( $( $deep )* ) )* } )* };
+    if (levels.text() != "{ ( 1 ) ( 2 3 ) } { ( 4 ) }") { return 5; };
+    return 0;
+}

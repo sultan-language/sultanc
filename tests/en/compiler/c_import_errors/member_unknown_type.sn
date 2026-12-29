@@ -1,0 +1,8 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-UNKNOWN-TYPE-NAME
+// نظير: tests/ar/compiler/c_import_errors/member_unknown_type.sn
+// A struct whose member has an unknown type is reported, and the body that uses
+// the member is not compiled.
+import "member_unknown_type.h";
+
+def main(): int { return 0; }

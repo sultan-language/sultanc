@@ -36,26 +36,30 @@
 // (indexing from zero cost every function a table as large as the program's
 // symbol count).
 عام بنية جدول_رموز_متغيرات_تصحيح {
+    // How many of its first variables are the parameters of the C function it
+    // is (c_debug_names.sn); 0 for a SultanC function.
+    معاملات_سي: طبيعي,
     البداية: طبيعي,
     المتغيرات: متجه اختياري معرف_متغير_تصحيح
 }
 
 // The place of a source local (every local lowering declares has one,
 // sultanc_middle/src/msir/instructions.sn, مكان_محلي_مسير): its function, source symbol and slot (the
-// place value). The pipeline binds the slot of a local that is not an owner
-// to its variable (اربط_أماكن_محليات_تصحيح_مسير): at -O0 it is the
-// variable's memory for the rest of the function; at other levels the
+// place value). The pipeline binds the slot to its variable
+// (اربط_أماكن_محليات_تصحيح_مسير): at -O0 it is the variable's memory for
+// the rest of the function, an owner's too, whose bytes stay there once its
+// value moved away (rustc 1.97.0,
+// rustc_codegen_ssa/src/mir/debuginfo.rs:305, debug_introduce_local: a
+// local's place is its variable, whatever it owns); at other levels the
 // binding comes before promotion, which passes it to the values stored into
 // the slot and to the block parameters it adds, and a slot it keeps stays the
-// variable's memory. An owner's slot is recorded with its symbol but not
-// bound: its value is valid only while the owner holds one.
+// variable's memory.
 @@اشتق(نسخ، استنساخ)
 عام بنية مكان_محلي_تصحيح_مسير {
     الدالة: معرف_دالة_مسير,
     الرمز: معرف_رمز,
     المكان: معرف_قيمة_مسير,
-    الموقع: اختياري معرف_موقع_تصحيح,
-    المالك: منطقي
+    الموقع: اختياري معرف_موقع_تصحيح
 }
 
 // Compact MSIR bridge. Rich records stay in compiler/sultanc_middle/src/debuginfo; this contract only
@@ -73,11 +77,9 @@
 
 // A parameter lowering keeps in a frame slot (an owned aggregate's owner
 // slot, which the incoming bytes are copied into): the parameter's value and
-// its slot. Above -O0 the slot has the parameter's variables
+// its slot. The slot has the parameter's variables
 // (اربط_أماكن_معاملات_تصحيح_مسير): where the incoming value is gone, the
-// debugger reads the slot. At -O0 the parameter's value stays live where its
-// variable is in scope, so the record is not used (and -O0 code, whose
-// liveness follows the debug bindings, is unchanged).
+// debugger reads the slot, and at -O0 it reads nothing else.
 @@اشتق(نسخ، استنساخ)
 عام بنية مكان_معامل_تصحيح_مسير {
     المعامل: معرف_قيمة_مسير,
@@ -125,7 +127,7 @@
         ألحق((*العقد).متغيرات_القيم, متغيرات_فارغة);
         ألحق((*العقد).مواقع_القيم, مواقع_فارغة);
         ليكن رموز_فارغة: متجه اختياري معرف_متغير_تصحيح = [];
-        ليكن جدول_فارغ: جدول_رموز_متغيرات_تصحيح = { البداية: 0, المتغيرات: رموز_فارغة };
+        ليكن جدول_فارغ: جدول_رموز_متغيرات_تصحيح = { معاملات_سي: 0, البداية: 0, المتغيرات: رموز_فارغة };
         ألحق((*العقد).متغيرات_بالرمز, جدول_فارغ);
         ليكن نطاقات_فارغة: متجه ربط_نطاق_مصدر_تصحيح = [];
         ألحق((*العقد).نطاقات_المصدر, نطاقات_فارغة);
@@ -380,6 +382,13 @@
     }
 }
 
+// The function is a compiled C function of العدد parameters, whose variables
+// come with its locals (سجل_متغير_تصحيح_مسير).
+عام عرف سجل_معاملات_سي_مسير(التصحيح: &متغير بيانات_تصحيح_مسير, الدالة: معرف_دالة_مسير, العدد: طبيعي): فراغ {
+    ضمن_دالة_تصحيح_مسير(&متغير (*التصحيح).العقد, الدالة);
+    (*التصحيح).العقد.متغيرات_بالرمز[الدالة.القيمة].معاملات_سي := العدد;
+}
+
 عام عرف نطاق_جذري_لتصحيح_دالة_مسير(
     التصحيح: &بيانات_تصحيح_مسير,
     الدالة: معرف_دالة_مسير
@@ -450,17 +459,38 @@
     الاسم: متجه ط8,
     النوع: معرف_نوع,
     نطاق_التصريح: نطاق,
-    نطاق_الإحاطة: معرف_نطاق_تصحيح
+    نطاق_الإحاطة: معرف_نطاق_تصحيح,
+    // The variable at this place of a C function (c_debug_names.sn).
+    الموضع_في_سي: اختياري طبيعي
 ): فراغ {
     ليكن التصحيح_المتغير: متغير &متغير بيانات_تصحيح_مسير = التصحيح;
     ليكن الأصل: معرف_أصل_مصدر = سجل_أصل_مصدر(الأصول, نطاق_التصريح);
     // The name is the caller's own copy: it moves into the record as it is.
     ليكن بعض_الرمز: اختياري معرف_رمز = اختياري.موجود(الرمز);
+    ضمن_دالة_تصحيح_مسير(&متغير (*التصحيح_المتغير).العقد, الدالة);
+    // A C parameter is a variable the function starts by filling: it is told
+    // as the parameter, in the function's own scope.
+    ليكن الصنف: متغير صنف_متغير_تصحيح = صنف_متغير_تصحيح.محلي();
+    ليكن النطاق: متغير معرف_نطاق_تصحيح = نطاق_الإحاطة;
+    طابق الموضع_في_سي مع
+    | اختياري.موجود(الموضع) -> {
+        إذا (الموضع < (*التصحيح_المتغير).العقد.متغيرات_بالرمز[الدالة.القيمة].معاملات_سي) {
+            طابق نطاق_جذري_لتصحيح_دالة_مسير(التصحيح_المتغير, الدالة) مع
+            | اختياري.موجود(الجذر) -> { الصنف := صنف_متغير_تصحيح.معامل(); النطاق := الجذر; }
+            | اختياري.لا_شيء -> { };
+        };
+    }
+    | اختياري.لا_شيء -> { };
+    ليكن معامل: منطقي = الصنف == صنف_متغير_تصحيح.معامل();
     ليكن المعرف: معرف_متغير_تصحيح = أضف_متغير_تصحيح(
         &متغير (*التصحيح_المتغير).الدلالي, بعض_الرمز, الاسم, النوع, الأصل,
-        نطاق_الإحاطة, صنف_متغير_تصحيح.محلي(), خطأ
+        النطاق, الصنف, خطأ
     );
-    ضمن_دالة_تصحيح_مسير(&متغير (*التصحيح_المتغير).العقد, الدالة);
+    إذا (معامل) {
+        طابق دالة_تصحيح_لمسير(&(*التصحيح_المتغير).العقد, الدالة) مع
+        | اختياري.موجود(د) -> { ألحق((*التصحيح_المتغير).الدلالي.الدوال[د.القيمة].المعاملات, المعرف); }
+        | اختياري.لا_شيء -> { };
+    };
     ليكن فهرس_الدالة: طبيعي = الدالة.القيمة;
     ليكن الجدول: &متغير جدول_رموز_متغيرات_تصحيح = &متغير (*التصحيح_المتغير).العقد.متغيرات_بالرمز[فهرس_الدالة];
     إذا ((الطول((*الجدول).المتغيرات) مثل طبيعي) == 0) {
@@ -522,8 +552,36 @@
     ألحق((*التصحيح).العقد.أماكن_المعاملات, السجل);
 }
 
-// Above -O0 (pass_builder_pipelines.sn): each parameter's slot has the
-// parameter's variables.
+// The body of الدالة is gone, and with it all its values but the first
+// عدد_المعاملات, its parameters: what was recorded of them would be read as
+// that of the new body's values (llvmorg-22.1.8, Function.cpp:606,
+// deleteBodyImpl, drops the body's debug records with it).
+عام عرف انس_جسم_الدالة_في_التصحيح(
+    التصحيح: &متغير بيانات_تصحيح_مسير, الدالة: معرف_دالة_مسير, عدد_المعاملات: طبيعي
+): فراغ {
+    ليكن د: طبيعي = الدالة.القيمة;
+    إذا (د < (الطول((*التصحيح).العقد.متغيرات_القيم) مثل طبيعي)
+        && (الطول((*التصحيح).العقد.متغيرات_القيم[د]) مثل طبيعي) > عدد_المعاملات) {
+        اقتطع((*التصحيح).العقد.متغيرات_القيم[د], عدد_المعاملات);
+    };
+    إذا (د < (الطول((*التصحيح).العقد.مواقع_القيم) مثل طبيعي)
+        && (الطول((*التصحيح).العقد.مواقع_القيم[د]) مثل طبيعي) > عدد_المعاملات) {
+        اقتطع((*التصحيح).العقد.مواقع_القيم[د], عدد_المعاملات);
+    };
+    ليكن المحليات: متغير متجه مكان_محلي_تصحيح_مسير = [];
+    لكل المكان في &(*التصحيح).العقد.أماكن_المحليات {
+        إذا ((*المكان).الدالة.القيمة != الدالة.القيمة) { ألحق(المحليات, *المكان); };
+    }
+    (*التصحيح).العقد.أماكن_المحليات := المحليات;
+    ليكن المعاملات: متغير متجه مكان_معامل_تصحيح_مسير = [];
+    لكل المكان في &(*التصحيح).العقد.أماكن_المعاملات {
+        إذا ((*المكان).المكان.الدالة.القيمة != الدالة.القيمة) { ألحق(المعاملات, *المكان); };
+    }
+    (*التصحيح).العقد.أماكن_المعاملات := المعاملات;
+}
+
+// Each parameter's slot has the parameter's variables
+// (pass_builder_pipelines.sn, every level).
 عام عرف اربط_أماكن_معاملات_تصحيح_مسير(التصحيح: &متغير بيانات_تصحيح_مسير): فراغ {
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*التصحيح).العقد.أماكن_المعاملات) مثل طبيعي)) {
@@ -545,16 +603,15 @@
     الدالة: معرف_دالة_مسير,
     الرمز: معرف_رمز,
     المكان: معرف_قيمة_مسير,
-    الموقع: اختياري معرف_موقع_تصحيح,
-    المالك: منطقي
+    الموقع: اختياري معرف_موقع_تصحيح
 ): فراغ {
     ليكن السجل: مكان_محلي_تصحيح_مسير = {
-        الدالة: الدالة, الرمز: الرمز, المكان: المكان, الموقع: الموقع, المالك: المالك
+        الدالة: الدالة, الرمز: الرمز, المكان: المكان, الموقع: الموقع
     };
     ألحق((*التصحيح).العقد.أماكن_المحليات, السجل);
 }
 
-// Each local's slot, but an owner's, is bound to its variable
+// Each local's slot is bound to its variable
 // (pass_builder_pipelines.sn, every level): at -O0 its memory for the
 // rest of the function, so a debugger reads the variable in the loop on every
 // iteration; at other levels before promotion (see مكان_محلي_تصحيح_مسير).
@@ -562,9 +619,7 @@
     ليكن ف: متغير طبيعي = 0;
     طالما (ف < (الطول((*التصحيح).العقد.أماكن_المحليات) مثل طبيعي)) {
         ليكن السجل: مكان_محلي_تصحيح_مسير = (*التصحيح).العقد.أماكن_المحليات[ف];
-        إذا (!السجل.المالك) {
-            اربط_رمز_بقيمة_تصحيح_مسير(التصحيح, السجل.الدالة, السجل.الرمز, السجل.المكان, السجل.الموقع);
-        };
+        اربط_رمز_بقيمة_تصحيح_مسير(التصحيح, السجل.الدالة, السجل.الرمز, السجل.المكان, السجل.الموقع);
         ف := ف + 1;
     }
 }

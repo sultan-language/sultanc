@@ -44,8 +44,10 @@
     أرجع من_بايتات(&الناتج);
 }
 
-// The register name a vector value of البتات moves through.
+// The register name a vector value of البتات moves through. A byte moves alone:
+// what follows it in memory is another value (rustc_codegen_llvm/src/asm.rs:1185, 1.97.0).
 عرف حرف_متجهي_تجميع_ذراع(البتات: طبيعي): ط8 {
+    إذا (البتات <= 8) { أرجع 0x62; };
     إذا (البتات <= 16) { أرجع 0x68; };
     إذا (البتات <= 32) { أرجع 0x73; };
     إذا (البتات <= 64) { أرجع 0x64; };

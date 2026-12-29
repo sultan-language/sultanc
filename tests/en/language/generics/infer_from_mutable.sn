@@ -1,0 +1,39 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,wasm32-wasi
+// خروج: 135
+// نظير: tests/ar/language/generics/infer_from_mutable.sn
+// A type argument is inferred from the value of a mutable local as from any
+// other: `mutable` belongs to the local, not to the value it holds, whatever
+// Type the parameter is written with
+// (docs/en/reference/type-system.md).
+struct pair<T> { a: T, b: int }
+
+def first<T: Copy>(v: vector T): T { return v[0]; }
+def held<T>(v: option T, d: T): T {
+    match v with | option.some(x) -> { return x; } | option.none -> { return d; };
+}
+def worked<T, E>(v: result T, E, d: T): T {
+    match v with | result.ok(x) -> { return x; } | result.err(_) -> { return d; };
+}
+def left<A, B>(v: (A, B)): A { match v with | (a, _) -> { return a; }; }
+def open<T>(b: box T): T { return *b; }
+def field<T>(p: pair<T>): T { return p.a; }
+def call<T>(f: fn(T): T, x: T): T { return f(x); }
+def read<T: Copy>(r: &T): T { return *r; }
+def nested<T: Copy>(v: vector option T, d: T): T {
+    match v[0] with | option.some(x) -> { return x; } | option.none -> { return d; };
+}
+
+def main(): int {
+    let v: mutable vector int = [1];
+    let o: mutable option int = option.some(2);
+    let r: mutable result int, int = result.ok(4);
+    let t: mutable (int, bool) = (8, true);
+    let b: mutable box int = box 16;
+    let p: mutable pair<int> = { a: 32, b: 0 };
+    let f: mutable fn(int): int = fn(x: int): int -> x * 2;
+    let k: mutable int = 3;
+    let q: mutable &int = &k;
+    let n: mutable vector option int = [option.some(5)];
+    return first(v) + held(o, 0) + worked(r, 0) + left(t) + open(b) + field(p) + call(f, 32) + read(q) + nested(n, 0);
+}

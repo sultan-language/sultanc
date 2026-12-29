@@ -42,6 +42,18 @@ def count_up(limit: int): int {
     return total;
 }
 
+// Each variable changes after its first value.
+def reassigned(): int {
+    let text: mutable string = "ab";
+    let list: mutable vector int = [1];
+    let pair: mutable Point = { x: 1, y: 2 };
+    pair.x := 77;
+    append(list, 5);
+    text := "2";
+    println(text);                                          // BP:reassigned
+    return pair.x + pair.y + list[1];
+}
+
 def main(): int {
     let p: Point = { x: 3, y: 4 };
     let big: Big = { a: 1, b: 2, c: 3, label: "hello" };
@@ -55,5 +67,6 @@ def main(): int {
     total := total + scaled_sum(total, counter_global, 2);
     println(int_to_text(total));                            // BP:main_print
     if (length(name) > 0) { println("ok"); };
+    println(int_to_text(reassigned()));
     return 0;
 }

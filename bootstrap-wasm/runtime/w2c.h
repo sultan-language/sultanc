@@ -266,6 +266,21 @@ static inline float w2c_f32_floor(float x) { return (float)w2c_f64_floor((double
 static inline float w2c_f32_ceil(float x) { return (float)w2c_f64_ceil((double)x); }
 static inline float w2c_f32_nearest(float x) { return (float)w2c_f64_nearest((double)x); }
 
+/* Conversions to a float, each rounded to nearest once; a NaN operand gives a
+ * quiet NaN (WABT 1.0.37 src/c-writer.cc:5129-5170). A signed operand comes
+ * as its bits: its value is taken from its magnitude, since C leaves the
+ * conversion of a large unsigned word to a signed one to the compiler. */
+static inline float w2c_f32_from_u32(uint32_t x) { return (float)x; }
+static inline float w2c_f32_from_u64(uint64_t x) { return (float)x; }
+static inline double w2c_f64_from_u32(uint32_t x) { return (double)x; }
+static inline double w2c_f64_from_u64(uint64_t x) { return (double)x; }
+static inline float w2c_f32_from_s32(uint32_t x) { return x >> 31 ? -(float)(0u - x) : (float)x; }
+static inline float w2c_f32_from_s64(uint64_t x) { return x >> 63 ? -(float)(UINT64_C(0) - x) : (float)x; }
+static inline double w2c_f64_from_s32(uint32_t x) { return x >> 31 ? -(double)(0u - x) : (double)x; }
+static inline double w2c_f64_from_s64(uint64_t x) { return x >> 63 ? -(double)(UINT64_C(0) - x) : (double)x; }
+static inline float w2c_f32_from_f64(double x) { return (float)(x != x ? x + x : x); }
+static inline double w2c_f64_from_f32(float x) { return (double)(x != x ? x + x : x); }
+
 /* ---- the module --------------------------------------------------------- */
 
 /* Initializes memory, globals and data, then runs the start function and

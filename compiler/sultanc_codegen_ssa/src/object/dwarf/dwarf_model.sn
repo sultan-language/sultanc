@@ -47,6 +47,8 @@
     محلي_ويب_أسمبلي بنوع (طبيعي, منطقي),
     // A value known at compile time: no storage holds it.
     ثابت بنوع عدد,
+    // A finished expression: the pieces of an aggregate.
+    تعبير بنوع متجه ط8,
 }
 
 عام بنية وصف_معامل_دوارف {

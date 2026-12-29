@@ -32,6 +32,17 @@
     // A value known at compile time (an MSIR constant the variable is bound
     // to): no storage holds it, the debugger shows the value itself.
     ثابت بنوع عدد,
+    // Member by member: this many entries of the function's أجزاء_المواقع
+    // from the first number on.
+    أجزاء بنوع (طبيعي, طبيعي),
+}
+
+// One piece of a variable, after those before it: غير_متاح where the
+// variable's bytes are not known.
+@@اشتق(نسخ، استنساخ)
+عام بنية جزء_موقع_آلة_تصحيح {
+    الحجم: طبيعي,
+    الموقع: موقع_آلة_تصحيح
 }
 
 // A source variable is independent from storage. Transitions are keyed by the
@@ -87,6 +98,7 @@
     انتقالات_بالموقع: متجه فهرس_موقع_آلة_تصحيح,
     رؤوس_المواقع: متجه اختياري طبيعي,
     مديات_المواقع: متجه مدى_موقع_آلة_تصحيح,
+    أجزاء_المواقع: متجه جزء_موقع_آلة_تصحيح,
     مديات_السطور: متجه مدى_سطر_آلة_تصحيح,
     مديات_النطاقات: متجه مدى_نطاق_آلة_تصحيح,
     مديات_النطاقات_بالمعرف: متجه فهرس_نطاق_آلة_تصحيح,

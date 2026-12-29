@@ -1,0 +1,7 @@
+// اختبار: رفض
+// تشخيص: SULTANC-C-DUPLICATE-CASE
+// نظير: tests/ar/compiler/c_import_errors/repeated_case.sn
+// Each value of a C `switch` has one `case`, and the `switch` one `default`.
+import "repeated_case.c";
+
+def main(): int { return 0; }

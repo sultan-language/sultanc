@@ -1,0 +1,34 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_objects/header_and_source.sn
+// The header and the .c file it describes declare each object once between
+// them, so no use of a name is ambiguous.
+import "objects.h";
+import "objects.c";
+
+def check(): int {
+    unsafe {
+        if (table[0] != 1 || table[3] != 4) { return 1; };
+        table[1] := 20;
+        if (table_sum() != 33) { return 2; };
+        if (grid[1][2] != 6) { return 3; };
+        if (banner[0] != 104 || banner[5] != 0) { return 4; };
+        if (origin.x != 10 || origin.y != 20) { return 5; };
+        origin.x := 55;
+        if (origin_x() != 55) { return 6; };
+        if (limit.y != 200) { return 7; };
+        if (corners[2].y != 6) { return 8; };
+        corners[1].x := 8;
+        if (corners[1].x != 8) { return 9; };
+        if (cursor[0] != 3) { return 10; };
+        cursor[0] := 30;
+        if (table[2] != 30) { return 11; };
+        counter := 70;
+        if (read_counter() != 70) { return 12; };
+        if (fixed != 9) { return 13; };
+        return 42;
+    }
+}
+
+def main(): int { return check(); }

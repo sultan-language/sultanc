@@ -1,0 +1,13 @@
+struct point { int x, y; };
+extern int table[4];
+extern int grid[2][3];
+extern const char banner[];
+extern struct point origin;
+extern const struct point limit;
+extern struct point corners[3];
+extern int *cursor;
+extern int counter;
+extern const int fixed;
+int table_sum(void);
+int read_counter(void);
+int origin_x(void);

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PATTERN-NON-EXHAUSTIVE
+// نظير: tests/ar/language/patterns/reject_missing_case_in_loop_head.sn
+// A match value in the step of a counted loop covers every value.
+def next(n: int): option int { return option.some(n + 1); }
+
+def main(): int {
+    for (let i: mutable int = 0; i < 3; i := match next(i) with | some(v) -> v) { }
+    return 0;
+}

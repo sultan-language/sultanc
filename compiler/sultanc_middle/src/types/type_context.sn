@@ -107,6 +107,9 @@
     // (sultanc_middle/src/types/trait_table.sn).
     السمات_المسجلة: متجه سمة_مسجلة,
     دوال_السمات: متجه دالة_سمة_مسجلة,
+    // Which parameters' borrows a trait's method may store through each of
+    // its parameters (إيداعات_المعاملات, sultanc_ast/src/declarations.sn).
+    إيداعات_السمات: متجه متجه ط64,
     تنفيذات_السمات: متجه تنفيذ_سمة_مسجل,
     // The projections on type parameters, the own type parameters of
     // methods, and the obligations the solver has proved or refuted

@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/language/propagation/reject_in_comptime.sn
+// A `comptime` expression is computed while compiling and cannot return from
+// the function around it (docs/en/reference/errors.md).
+def parse(x: int): result int, string { return result.ok(x); }
+
+def twice(x: int): result int, string { return result.ok(x * comptime (parse(1)? + 1)); }
+
+def main(): int { return 0; }

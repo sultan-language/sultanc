@@ -24,13 +24,10 @@ print ن
 expect س = 3.*ص = 4
 print الكبير
 expect أ = 1.*ب = 2.*ج = 3
-# نص الوسم: تقسم LLVM عند -O2 المتغير `الكبير` إلى ثوابت (SROA)، ولا يبقى
-# لعنوان النص، وهو عنوان ثابت عام، موقع DWARF هناك.
-only native
-print الكبير
-expect مرحبا
-end
-only llvm -O0
+expect length = 10
+# نص الوسم: يُقسم `الكبير` عند -O2 إلى ثوابت، ولا يكون لعنوان النص، وهو عنوان
+# ثابت عام، موقع DWARF (وكذلك LLVM عند -O2).
+only -O0
 print الكبير
 expect مرحبا
 end
@@ -123,3 +120,16 @@ bt
 expect المجموع_المضاعف
 expect حساب\.sn
 expect الرئيسية
+
+# المتغيرات بآخر قيمها لا بأولها.
+break @reassigned
+continue
+expect المتغيرة
+only -O0
+print النص
+expect "2
+end
+print الزوج
+expect س = 77.*ص = 2
+print القائمة
+expect length = 2

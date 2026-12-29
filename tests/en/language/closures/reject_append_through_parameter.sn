@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/closures/reject_append_through_parameter.sn
+// An append in a closure stores as an assignment does.
+def apply(list: &mutable vector &int, f: fn(&mutable vector &int): unit): unit { f(list); }
+
+def main(): int {
+    let list: mutable vector &int = [];
+    if (true) {
+        let inner: int = 41;
+        apply(&mutable list, fn(to: &mutable vector &int): unit -> append(*to, &inner));
+    };
+    return *list[0];
+}

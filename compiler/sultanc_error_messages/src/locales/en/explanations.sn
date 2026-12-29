@@ -93,7 +93,7 @@
 عام عرف نص_شرح_ليست_سمة(): نص { أرجع «In impl TRAIT for TYPE the first name is a trait. Write impl TYPE for the type's own methods.»; }
 عام عرف نص_شرح_دالة_تنفيذ_مفقودة(): نص { أرجع «An impl of a trait defines every method the trait gives no default body.»; }
 عام عرف نص_شرح_دالة_تنفيذ_مجهولة(): نص { أرجع «An impl of a trait defines only the trait's methods. Put other methods in an impl of the type itself.»; }
-عام عرف نص_شرح_توقيع_تنفيذ_غير_مطابق(): نص { أرجع «A method of an impl has the parameters and result its trait declares, with Self as the impl's type.»; }
+عام عرف نص_شرح_توقيع_تنفيذ_غير_مطابق(): نص { أرجع «A method of an impl has the parameters and result its trait declares, with Self as the impl's type, and asks no more of its lifetimes.»; }
 عام عرف نص_شرح_تعارض_اسم_تنفيذ(): نص { أرجع «A type's fields, constructors and methods have distinct names. Rename the method.»; }
 عام عرف نص_شرح_علنية_دالة_سمة(): نص { أرجع «A trait's methods and the methods of its impls are visible where the trait is. Remove public.»; }
 عام عرف نص_شرح_تنفيذ_مكرر(): نص { أرجع «A type implements a trait once, so each call of the trait's methods selects one function.»; }
@@ -170,7 +170,7 @@
 عام عرف نص_شرح_استيراد_غير_مستعمل(): نص { أرجع «An import of the module is never used. Remove it; @@allow(unused_imports) silences this.»; }
 عام عرف نص_شرح_فترة_حياة_مفقودة(): نص { أرجع «A reference in the result needs a lifetime. Elision gives one only when the parameters have exactly one, or the first is a `self` reference. Otherwise declare `'a` and write `&'a T`.»; }
 عام عرف نص_شرح_فترة_حياة_غير_معلنة(): نص { أرجع «Declare a lifetime before a type names it (`&'a T`): in the `<...>` list of the function, the impl, or the struct or enum that holds the field. Or use `'static`.»; }
-عام عرف نص_شرح_فترة_حياة_قصيرة(): نص { أرجع «The function returns a borrow of a parameter, or stores it behind another one, and the lifetime there is not the parameter's, so a caller may end the borrow too soon. Give both the same lifetime (`&'a T`).»; }
+عام عرف نص_شرح_فترة_حياة_قصيرة(): نص { أرجع «The borrow ends sooner than where it is returned or stored says. Give both the same lifetime (`&'a T`). `'static` takes only what lives to the program's end; call a function that relates two lifetimes by name.»; }
 عام عرف نص_شرح_مرجع_حقل_معبأ(): نص { أرجع «A packed record has no padding, so this field may be misaligned and cannot be referenced. Copy it into a local and reference the local, or read and write it by value.»; }
 عام عرف نص_شرح_سمة_مدمجة_غير_صالحة(): نص { أرجع «This built-in attribute is on a declaration it does not apply to, is repeated, or has arguments it does not take. The attributes reference lists where each one goes.»; }
 عام عرف نص_شرح_خيط_نطاق_هارب(): نص { أرجع «A thread_scope and its scoped_handle values live only inside the scope call, which joins every thread spawned in it before it returns.»; }

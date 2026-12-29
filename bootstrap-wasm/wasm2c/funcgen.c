@@ -1403,6 +1403,16 @@ static void instruction(unsigned op, size_t at) {
         case 0xa7: op_unary(T_I64, T_I32, "(uint32_t)%s", 1, 1); return;
         case 0xac: op_unary(T_I32, T_I64, "(uint64_t)(%s ^ 0x80000000u) - UINT64_C(0x80000000)", 1, 0); return;
         case 0xad: op_unary(T_I32, T_I64, "(uint64_t)%s", 1, 1); return;
+        case 0xb2: op_unary(T_I32, T_F32, "w2c_f32_from_s32(%s)", 0, 1); return;
+        case 0xb3: op_unary(T_I32, T_F32, "w2c_f32_from_u32(%s)", 0, 1); return;
+        case 0xb4: op_unary(T_I64, T_F32, "w2c_f32_from_s64(%s)", 0, 1); return;
+        case 0xb5: op_unary(T_I64, T_F32, "w2c_f32_from_u64(%s)", 0, 1); return;
+        case 0xb6: op_unary(T_F64, T_F32, "w2c_f32_from_f64(%s)", 0, 1); return;
+        case 0xb7: op_unary(T_I32, T_F64, "w2c_f64_from_s32(%s)", 0, 1); return;
+        case 0xb8: op_unary(T_I32, T_F64, "w2c_f64_from_u32(%s)", 0, 1); return;
+        case 0xb9: op_unary(T_I64, T_F64, "w2c_f64_from_s64(%s)", 0, 1); return;
+        case 0xba: op_unary(T_I64, T_F64, "w2c_f64_from_u64(%s)", 0, 1); return;
+        case 0xbb: op_unary(T_F32, T_F64, "w2c_f64_from_f32(%s)", 0, 1); return;
         case 0xbc: op_unary(T_F32, T_I32, "w2c_f32_bits(%s)", 0, 1); return;
         case 0xbd: op_unary(T_F64, T_I64, "w2c_f64_bits(%s)", 0, 1); return;
         case 0xbe: op_unary(T_I32, T_F32, "w2c_f32_from_bits(%s)", 0, 1); return;
@@ -1415,7 +1425,7 @@ static void instruction(unsigned op, size_t at) {
             op_unary(T_I64, T_I64, "((%s & UINT64_C(0xffffffff)) ^ UINT64_C(0x80000000)) - UINT64_C(0x80000000)", 1, 0);
             return;
     }
-    if (op >= 0xa8 && op <= 0xbb) die("float/int conversion 0x%02x is not supported (SultanC MSIR has none)", op);
+    if (op >= 0xa8 && op <= 0xb1) die("trapping float to integer conversion 0x%02x is not supported (SultanC emits none)", op);
     if (op == 0xfc) {
         uint32_t sub = rd_u32(), hn, hs, hd;
         Val n, s, d;

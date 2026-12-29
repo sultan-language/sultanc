@@ -1,0 +1,11 @@
+// اختبار: رفض
+// تشخيص: SULTANC-OWNERSHIP-USE-AFTER-MOVE
+// نظير: tests/ar/language/ownership/reject_operand_used_by_later_operand.sn
+// معامل نقل إلى استدعاء لا يستعمله معامل يحسب بعده، ولو غادر هذا الدالة.
+import std.string.from_bytes;
+def eat(a: string): int { return length(a) as int; }
+def two(a: string, b: int): int { return length(a) as int + b; }
+def f(x: option int, a: string): int {
+    return two(a, match x with | option.some(q) -> q | option.none -> { return eat(a); });
+}
+def main(): int { return f(option.none(), copy_text("abc")) + f(option.some(1), copy_text("abc")); }

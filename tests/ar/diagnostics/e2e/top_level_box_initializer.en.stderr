@@ -1,0 +1,7 @@
+error[SULTANC-PARSE-ITEM]: Cannot parse the declaration or item syntax — A top-level value cannot be initialized with a box.
+  --> tests/ar/diagnostics/e2e/top_level_box_initializer.sn:8:25..8:32
+   |
+ 8 | ليكن الأصل: صندوق عدد = صندوق 3;
+   |                         ^^^^^^^
+   |
+  = help: declare the value inside the function that uses it

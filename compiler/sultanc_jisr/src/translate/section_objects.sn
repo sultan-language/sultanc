@@ -23,6 +23,8 @@
 // object without one), the flags of its marker, its first bytes.
 عام بنية كائن_قسم_جسر {
     القسم: طبيعي, الأعلام: ط8, المحاذاة: طبيعي, الصورة: متجه ط8,
+    // Nothing outside the file's own code asks for the section (برمز).
+    معتاد: منطقي,
     // The functions whose addresses it holds, when something reads them
     // before the initialization could write them.
     الأبواب: متجه باب_قسم_جسر
@@ -161,10 +163,12 @@
 }
 
 // The file-scope object or static local ع, of الحجم bytes, as an object of
-// its own section; القسم 0 when it asks for none. برمز: it needs a symbol of
-// its own (assembly_symbols.sn), so without a section it has the usual one.
+// its own section; القسم 0 when it asks for none. برمز: it is no SultanC
+// variable, so without a section it has the usual one: each object is a global
+// of its own (llvmorg-22.1.8, clang/lib/CodeGen/CodeGenModule.cpp:5423,
+// GetOrCreateLLVMGlobal, and CGDecl.cpp:256, getOrCreateStaticVarDecl).
 عام عرف كائن_قسم_ل_جسر(م: &متغير محلل_جسر, ش: &شجرة_جسر, ع: &عام_جسم_جسر, الحجم: طبيعي, المحاذاة: طبيعي, برمز: منطقي): كائن_قسم_جسر {
-    ليكن الناتج: متغير كائن_قسم_جسر = { القسم: 0, الأعلام: 0, المحاذاة: المحاذاة, الصورة: [], الأبواب: [] };
+    ليكن الناتج: متغير كائن_قسم_جسر = { القسم: 0, الأعلام: 0, المحاذاة: المحاذاة, الصورة: [], معتاد: خطأ, الأبواب: [] };
     ليكن ب: متغير طبيعي = 0;
     طالما (ب < الحجم) { ألحق(الناتج.الصورة, 0); ب := ب + 1; }
     ليكن ثابت_كله: منطقي = مهيأ_ببايتات_جسر(م, ش, ع);
@@ -181,6 +185,7 @@
     إذا (القسم == 0 && برمز) {
         ليكن المعتاد: نص = قسم_معتاد_كائن_جسر(م, ثابت_ت && ثابت_كله, صفري && ثابت_كله);
         القسم := اعزل_نص_جسر(&متغير (*م).ع.المخزن, &المعتاد);
+        الناتج.معتاد := صواب;
     };
     إذا (القسم == 0) { أرجع الناتج; };
     ليكن الاسم: نص = اسم_م_جسر(م, القسم);
@@ -285,6 +290,17 @@
 
 عرف سطر_علامة_جسر(البادئة: نص, الاسم: &نص, العلامة: نص): نص {
     ليكن الأجزاء: متجه نص = [«extern def », البادئة, انسخ_نص(الاسم), «(): unit = "», العلامة, "\";\n"];
+    أرجع صل_النصوص(&الأجزاء, &«»);
+}
+
+// The definition of an object of this file alone, read only or not.
+عام عرف سطر_كتلة_جسر(م: &محلل_جسر, الاسم: &نص, ثابت: منطقي, المحاذاة: طبيعي, البايتات: &متجه ط8): نص {
+    ليكن الأعلام: متغير ط8 = 0;
+    إذا (ثابت) { الأعلام := 4; };
+    ليكن الأجزاء: متجه نص = [
+        «extern let », انسخ_نص(الاسم), «: unit = "»,
+        اكتب_علامة_قسم_جسر(قسم_معتاد_كائن_جسر(م, ثابت, خطأ), الأعلام, المحاذاة, البايتات), "\";\n"
+    ];
     أرجع صل_النصوص(&الأجزاء, &«»);
 }
 

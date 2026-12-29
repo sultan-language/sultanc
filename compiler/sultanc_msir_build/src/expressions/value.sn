@@ -152,7 +152,10 @@
     المعاملات_المحتجزة: متجه معامل_محتجز_خفض,
     // The temporaries whose address is taken (scope/cleanup.sn,
     // سجل_مؤقتا_معنونا_خفض), while the statement that makes them runs.
-    المؤقتات_المعنونة: متجه مؤقت_معنون_خفض
+    المؤقتات_المعنونة: متجه مؤقت_معنون_خفض,
+    // The name a borrowed or an indexed place starts at, while that place is
+    // lowered (expression.sn, خفض_مكان_ثابت_التخزين_إلى_مسير).
+    جذر_ثابت_التخزين: اختياري نطاق
 }
 
 // The value of the source النطاق, which has no place of its own, is kept in
@@ -316,52 +319,11 @@
     الناتج: اختياري معرف_نوع
 }
 
-// A module-level value an enum constructor builds from constants
-// (`let c: Color = Color.Red();`, `let s: Shape = Shape.Circle(2);`). MSIR
-// has no tagged constant, so a read builds the value where it is read, as
-// the constructor call would: its payload constants, then the tagged
-// construction (lowering/expressions.sn). Finalized MSIR then holds only
-// the instructions of a constructor call, which every consumer (the native
-// and LLVM backends, wasm, the interpreter) already handles. النوع is the
-// value's MSIR representation Type and الترتيب the constructor's ordinal.
-عام بنية ثابت_موسوم_خفض {
-    النوع: معرف_نوع,
-    الترتيب: طبيعي,
-    الحمولات: متجه حمولة_ثابت_موسوم_خفض
-}
-
-// One payload: a scalar or text constant with its payload Type, or a
-// nested constructor value.
-عام تعداد حمولة_ثابت_موسوم_خفض {
-    ثابت بنوع (ثابت_مسير, معرف_نوع),
-    موسوم بنوع صندوق ثابت_موسوم_خفض,
-}
-
-عام عرف انسخ_ثابت_موسوم_خفض(الثابت: &ثابت_موسوم_خفض): ثابت_موسوم_خفض {
-    ليكن الحمولات: متغير متجه حمولة_ثابت_موسوم_خفض = [];
-    ليكن ف: متغير طبيعي = 0;
-    طالما (ف < (الطول((*الثابت).الحمولات) مثل طبيعي)) {
-        طابق (*الثابت).الحمولات[ف] مع
-        | حمولة_ثابت_موسوم_خفض.ثابت(القيمة, النوع) -> {
-            ألحق(الحمولات, حمولة_ثابت_موسوم_خفض.ثابت(انسخ_ثابت_مسير(&القيمة), النوع));
-        }
-        | حمولة_ثابت_موسوم_خفض.موسوم(الداخل) -> {
-            ليكن المنسوخ: ثابت_موسوم_خفض = انسخ_ثابت_موسوم_خفض(&(*الداخل));
-            ليكن الصندوق: صندوق ثابت_موسوم_خفض = صندوق المنسوخ;
-            ألحق(الحمولات, حمولة_ثابت_موسوم_خفض.موسوم(الصندوق));
-        };
-        ف := ف + 1;
-    }
-    ليكن الناتج: ثابت_موسوم_خفض = {
-        النوع: (*الثابت).النوع, الترتيب: (*الثابت).الترتيب, الحمولات: الحمولات
-    };
-    أرجع الناتج;
-}
-
+// What a module-level name is in a function: a constant, whose every read is
+// its value built where it is read (constant_value.sn), or a global.
 عام تعداد هدف_قيمة_عليا_خفض {
     ثابت بنوع ثابت_مسير,
     عام بنوع معرف_عام_مسير,
-    موسوم بنوع ثابت_موسوم_خفض,
 }
 
 عام عرف انسخ_هدف_قيمة_عليا_خفض(الهدف: &هدف_قيمة_عليا_خفض): هدف_قيمة_عليا_خفض {
@@ -370,10 +332,7 @@
         ليكن المنسوخ: ثابت_مسير = انسخ_ثابت_مسير(&الثابت);
         أرجع هدف_قيمة_عليا_خفض.ثابت(المنسوخ);
     }
-    | هدف_قيمة_عليا_خفض.عام(المعرف) -> { أرجع هدف_قيمة_عليا_خفض.عام(المعرف); }
-    | هدف_قيمة_عليا_خفض.موسوم(الموسوم) -> {
-        أرجع هدف_قيمة_عليا_خفض.موسوم(انسخ_ثابت_موسوم_خفض(&الموسوم));
-    };
+    | هدف_قيمة_عليا_خفض.عام(المعرف) -> { أرجع هدف_قيمة_عليا_خفض.عام(المعرف); };
 }
 
 عام بنية ربط_قيمة_عليا_خفض {

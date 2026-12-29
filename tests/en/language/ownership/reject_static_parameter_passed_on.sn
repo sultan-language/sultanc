@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/ownership/reject_static_parameter_passed_on.sn
+// A parameter that is not `'static` may be shorter, so it is not passed on as
+// one.
+def keep(at: &'static int): int { return *at; }
+
+def pass(at: &int): int { return keep(at); }
+
+def main(): int { return pass(&5); }

@@ -60,15 +60,16 @@ def parse(spec_path):
 
 
 def markers(program_dir):
-    """Breakpoint markers `// BP:name` -> (file name, line) in the program's sources."""
+    """Breakpoint markers `// BP:name` -> (file name, line) in the program's sources
+    (`/* BP:name */` in the C files it imports)."""
     found = {}
     for root, _, files in os.walk(program_dir):
         for name in sorted(files):
-            if not name.endswith(".sn"):
+            if not name.endswith((".sn", ".c", ".h")):
                 continue
             with open(os.path.join(root, name), encoding="utf-8") as source:
                 for number, text in enumerate(source, 1):
-                    match = re.search(r"//\s*BP:(\S+)", text)
+                    match = re.search(r"(?://|/\*)\s*BP:(\S+)", text)
                     if match:
                         found[match.group(1)] = (name, number)
     return found

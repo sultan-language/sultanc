@@ -1,0 +1,77 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-darwin,x86_64-windows-msvc,riscv64-linux-gnu,i686-linux-gnu,wasm32-wasi
+// خروج: 0
+// تفاضلي: نعم
+// فئة: constants
+// نظير: tests/ar/torture/constants/top_level_aggregate_values.sn
+// Module-level values that are records, tuples, enum values and vectors of
+// them, written as literals or computed by a function: read whole, by a
+// member, by an element, and through a reference that outlives the function
+// that made it.
+struct point { x: int, y: int }
+struct shape { name: string, at: point, sides: vector int, tag: option string }
+enum kind { empty, sized of (int, string), nested of point }
+
+let origin: point = { x: 3, y: 4 };
+let pair: (int, string) = (7, "seven");
+let square: shape = { name: "square", at: { x: 1, y: 2 }, sides: [5, 6, 7, 8], tag: option.some("s") };
+let table: vector shape = [
+    { name: "a", at: { x: 10, y: 20 }, sides: [1], tag: option.none() },
+    { name: "bc", at: { x: 30, y: 40 }, sides: [], tag: option.some("t") }
+];
+let kinds: vector kind = [kind.empty(), kind.sized(9, "nine"), kind.nested({ x: 5, y: 6 })];
+let only: kind = kind.nested({ x: 11, y: 12 });
+
+def twice(n: int): int { return n * 2; }
+def make(n: int): shape {
+    return { name: "made", at: { x: n, y: n + 1 }, sides: [n, n], tag: option.none() };
+}
+let computed: int = twice(21);
+let from_computed: int = computed + 1;
+let block: int = comptime twice(5);
+let made: shape = make(50);
+
+def sum(v: &vector int): int {
+    let total: mutable int = 0;
+    for x in v { total := total + *x; }
+    return total;
+}
+def value(k: &kind): int {
+    match *k with
+    | kind.empty -> { return 0; }
+    | kind.sized(n, s) -> { return n + (length(s) as int); }
+    | kind.nested(p) -> { return p.x * 100 + p.y; };
+}
+
+def origin_of(): &'static point { return &origin; }
+def number(): &'static int { return &computed; }
+def side(i: int): &'static int { return &square.sides[i]; }
+def kind_of(): &'static kind { return &only; }
+// Writes over the stack the calls before it used.
+def deep(k: int): int {
+    let a: int = k * 7;
+    let b: int = a + 3;
+    if (k > 0) { return deep(k - 1) + b; };
+    return b;
+}
+
+def main(): int {
+    if (origin.x + origin.y != 7) { return 1; };
+    if (pair[0] != 7 || length(pair[1]) != 5) { return 2; };
+    if (length(square.name) != 6 || square.at.y != 2 || square.sides[2] != 7 || sum(&square.sides) != 26) { return 3; };
+    let copy: string = square.name;
+    if (length(copy) != 6) { return 4; };
+    let whole: shape = square;
+    if (sum(&whole.sides) != 26) { return 5; };
+    if (table[1].at.x != 30 || length(table[1].name) != 2 || length(table[1].sides) != 0) { return 6; };
+    if (value(&kinds[0]) != 0 || value(&kinds[1]) != 13 || value(&kinds[2]) != 506 || value(&only) != 1112) { return 7; };
+    if (computed != 42 || from_computed != 43 || block != 10) { return 8; };
+    if (made.at.y != 51 || sum(&made.sides) != 100) { return 9; };
+    let kept: &point = origin_of();
+    let kept_number: &int = number();
+    let kept_side: &int = side(3);
+    let kept_kind: &kind = kind_of();
+    if (deep(9) != 345) { return 10; };
+    if ((*kept).y != 4 || *kept_number != 42 || *kept_side != 8 || value(kept_kind) != 1112) { return 11; };
+    return 0;
+}

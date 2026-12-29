@@ -1,0 +1,65 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux aarch64-linux
+// خروج: 0
+// نظير: tests/ar/language/threads/lock_closures.sn
+// The library calls the closure given to a lock, a once or a thread's value
+// once, so the closure may change what it captures and move it out. A
+// condition a wait tests may change what it captures.
+import std.string.from_bytes;
+import std.sync.nonpoison.condvar;
+import std.sync.nonpoison.mutex;
+import std.sync.nonpoison.rwlock;
+import std.sync.once;
+import std.sync.once_lock;
+import std.thread.local;
+import std.time;
+
+@@thread_local
+let slot: int = 3;
+
+def put(b: &mutable int, by: int): int { *b := *b + by; return *b; }
+def note(count: &mutable int, v: int): int { *count := *count + 1; return v; }
+def count(c: &mutable int): unit { *c := *c + 1; }
+def keep(b: &mutable vector string, s: string): unit { append(*b, s); }
+def twice(c: &mutable int): bool { *c := *c + 1; return *c > 0; }
+
+def main(): int {
+    let calls: mutable int = 0;
+    let lock: mutex<int> = mutex_new(5);
+    let after: int = with_lock(&lock, fn(v: &mutable int): int -> put(v, note(&mutable calls, 2)));
+    if (after != 7 || calls != 1) { return 1; };
+    match try_lock(&lock, fn(v: &mutable int): int -> note(&mutable calls, *v)) with
+    | option.some(v) -> { if (v != 7 || calls != 2) { return 2; }; }
+    | option.none -> { return 3; };
+
+    let shelf: mutex<vector string> = mutex_new([]);
+    let name: string = copy_text("moved");
+    with_lock(&shelf, fn(v: &mutable vector string): unit -> keep(v, name));
+    if (with_lock(&shelf, fn(v: &mutable vector string): int -> length((*v)[0]) as int) != 5) { return 4; };
+
+    let shared: rwlock<int> = rwlock_new(1);
+    if (with_read(&shared, fn(v: &int): int -> note(&mutable calls, *v)) != 1 || calls != 3) { return 5; };
+    with_write(&shared, fn(v: &mutable int): int -> put(v, note(&mutable calls, 9)));
+    if (with_read(&shared, fn(v: &int): int -> *v) != 10 || calls != 4) { return 6; };
+
+    let gate: once = once_new();
+    call_once(&gate, fn(): unit -> count(&mutable calls));
+    call_once(&gate, fn(): unit -> count(&mutable calls));
+    if (calls != 5) { return 7; };
+    let cell: once_lock<string> = once_lock_new();
+    let first: string = copy_text("made once");
+    if (length(*once_lock_get_or_init(&cell, fn(): string -> first)) != 9) { return 8; };
+
+    if (slot.with_value(fn(v: &int): int -> note(&mutable calls, *v)) != 3 || calls != 6) { return 9; };
+
+    // The condition always holds: it is tested before the wait and after it.
+    let changed: condvar = condvar_new();
+    let tests: mutable int = 0;
+    mutex_lock_raw(&lock);
+    let late: bool = condvar_wait_timeout_while(
+        &changed, &lock, duration_from_nanoseconds(20000000), fn(_v: &int): bool -> twice(&mutable tests)
+    );
+    mutex_unlock_raw(&lock);
+    if (!late || tests < 2) { return 10; };
+    return 0;
+}

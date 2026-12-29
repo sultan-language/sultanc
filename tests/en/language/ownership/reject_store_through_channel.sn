@@ -1,0 +1,18 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/ownership/reject_store_through_channel.sn
+// What a sender is given is received later: it outlives the channel.
+import std.sync.mpmc.list;
+
+def main(): int {
+    let ends: channel_ends<&u64> = channel();
+    if (true) {
+        let inner: u64 = 41;
+        match send(channel_ends_sender(&ends), &inner) with
+        | result.ok(_) -> { }
+        | result.err(_) -> { };
+    };
+    match recv(channel_ends_receiver(&ends)) with
+    | result.ok(at) -> { return (*at) as int; }
+    | result.err(_) -> { return 1; };
+}

@@ -1,0 +1,39 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-darwin,x86_64-windows-msvc,riscv64-linux-gnu,i686-linux-gnu,wasm32-wasi
+// خروج: 0
+// تفاضلي: نعم
+// فئة: constants
+// نظير: tests/ar/torture/constants/top_level_function_values.sn
+// Module-level values that are functions, and records, enum values and
+// vectors that hold them, named before or after the function is declared, or
+// chosen by a call.
+struct command { name: string, run: fn(int): int }
+enum action { none, call of fn(int): int }
+
+def inc(x: int): int { return x + 1; }
+def dec(x: int): int { return x - 1; }
+
+let one: fn(int): int = inc;
+let table: vector fn(int): int = [inc, dec, later];
+let commands: vector command = [{ name: "inc", run: inc }, { name: "dec", run: dec }];
+let chosen: action = action.call(dec);
+let current: mutable fn(int): int = inc;
+let picked: fn(int): int = pick(true);
+
+def later(x: int): int { return x * 2; }
+def pick(up: bool): fn(int): int { if (up) { return inc; }; return dec; }
+def apply(f: &fn(int): int, x: int): int { return (*f)(x); }
+def held(): &'static fn(int): int { return &one; }
+def main(): int {
+    if (one(41) != 42) { return 1; };
+    if (table[0](1) != 2 || table[1](1) != 0 || table[2](4) != 8) { return 2; };
+    let total: mutable int = 0;
+    for c in &commands { total := total * 100 + (*c).run(10) + (length((*c).name) as int); }
+    if (total != 1412) { return 3; };
+    match chosen with | action.call(f) -> { if (f(5) != 4) { return 4; }; } | action.none -> { return 5; };
+    unsafe { if (current(1) != 2) { return 6; }; current := dec; if (current(1) != 0) { return 7; }; }
+    if (picked(3) != 4 || apply(&one, 7) != 8 || apply(held(), 8) != 9) { return 8; };
+    let copy: fn(int): int = one;
+    if (copy(1) != 2) { return 9; };
+    return 0;
+}

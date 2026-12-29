@@ -201,7 +201,7 @@
     ملخص_الفترات: ملخص_فترات_حياة,
     // Which parameters' borrows the signature lets the function store through
     // each parameter (sultanc_parse/src/parser/lifetime_elision.sn,
-    // لخص_إيداعات_دالة): two masks per parameter, none when no two are linked.
+    // لخص_إيداعات_دالة): two masks per parameter, none when it may store none.
     إيداعات_المعاملات: متجه ط64
 }
 
@@ -218,21 +218,27 @@
 // بلا_غلاف has bit i set when parameter i is a reference whose own lifetime
 // the result does not have: the result may hold what lies behind it, never
 // the reference; غلاف_داخلي has bit i set when that own lifetime is also one
-// of what lies behind it (`&'a mutable t<'a>`). Bits past 63 stay clear. الخطأ: 0 none, 1 a lifetime no parameter list
-// declares, 2 a result lifetime the elision rules cannot give, at
-// نطاق_الخطأ.
+// of what lies behind it (`&'a mutable t<'a>`); ساكنة has bit i set when
+// parameter i borrows for `'static` alone. Bit i of بلا_فترة: parameter i
+// names no lifetime, not even an elided reference's. Bits past 63 stay clear. الخطأ: 0
+// none, 1 a lifetime no parameter list declares, 2 a result lifetime the
+// elision rules cannot give, at نطاق_الخطأ.
 @@اشتق(نسخ، استنساخ)
 عام بنية ملخص_فترات_حياة {
     غير_المربوطة: ط64,
     بمعامل_نوع: ط64,
     بلا_غلاف: ط64,
     غلاف_داخلي: ط64,
+    ساكنة: ط64,
+    بلا_فترة: ط64,
     الخطأ: ط8,
     نطاق_الخطأ: نطاق
 }
 
 عام عرف ملخص_فترات_حياة_فارغ(): ملخص_فترات_حياة {
-    ليكن الناتج: ملخص_فترات_حياة = { غير_المربوطة: 0, بمعامل_نوع: 0, بلا_غلاف: 0, غلاف_داخلي: 0, الخطأ: 0, نطاق_الخطأ: نطاق_فارغ() };
+    ليكن الناتج: ملخص_فترات_حياة = {
+        غير_المربوطة: 0, بمعامل_نوع: 0, بلا_غلاف: 0, غلاف_داخلي: 0, ساكنة: 0, بلا_فترة: 0, الخطأ: 0, نطاق_الخطأ: نطاق_فارغ()
+    };
     أرجع الناتج;
 }
 

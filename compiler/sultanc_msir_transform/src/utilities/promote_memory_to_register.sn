@@ -1319,48 +1319,14 @@
     أرجع الناتج;
 }
 
-// Whether a local of this Type holds one scalar its slot holds whole: a
-// promotable scalar (صنف_نوع_قابل_للترقية), a character, a reference or a
-// raw pointer (both laid out as one address).
-عام عرف محلي_عددي_تصحيح_مسير(الأنواع: &سجل_أنواع, النوع: معرف_نوع): منطقي {
-    طابق صنف_نوع_قابل_للترقية(الأنواع, النوع) مع
-    | اختياري.موجود(_) -> { أرجع صواب; }
-    | اختياري.لا_شيء -> { };
-    طابق أزل_غلاف_متغير(الأنواع, النوع) مع
-    | اختياري.لا_شيء -> { أرجع خطأ; }
-    | اختياري.موجود(المعرف) -> {
-        طابق وصف_شكل_نوع_دلالي_عند(الأنواع, المعرف) مع
-        | اختياري.لا_شيء -> { أرجع خطأ; }
-        | اختياري.موجود(الوصف) -> {
-            طابق الوصف.الصنف مع
-            // `&string` is a text header, an aggregate
-            // (هل_مرجع_نص_مشترك_دلالي).
-            | صنف_شكل_نوع_دلالي.مرجع -> { أرجع !هل_مرجع_نص_مشترك_دلالي(الأنواع, المعرف); }
-            | صنف_شكل_نوع_دلالي.مؤشر -> { أرجع صواب; }
-            | صنف_شكل_نوع_دلالي.بدائي(البدائي) -> {
-                أرجع صنف_النوع_البدائي(البدائي) == صنف_نوع_بدائي.حرف();
-            }
-            | _ -> { أرجع خطأ; };
-        };
-    };
-}
-
-// At -O0 (pass_builder_pipelines.sn) the slot of a scalar local that is
-// not an owner is its variable's only location. Every assignment stores into
-// the slot, so the slot is always current, while a value an assignment also
-// bound to the variable goes stale once the slot is written through a
-// reference. Those variables are therefore taken off every other value of the
-// function. An aggregate local keeps the values bound to it as well.
-// A reference, a raw pointer and a character are such scalars too. While
-// they kept the values they are given, the LLVM backend stored each of those
-// into the variable's slot right after the value's definition: `r := &b`
-// stored the alloca of b's slot at the function's entry, before the slot it
-// wrote was defined (a module LLVM rejects), and a constant (a character, a
-// global's address) was stored at the end of its block, after the
-// assignments that follow it there.
+// At -O0 (pass_builder_pipelines.sn) the slot of a local, or of a parameter
+// copied into one, is its variable's only location (LLVM 22.1.8, SelectionDAGISel.cpp:1597, processDbgDeclare:
+// the variable of an alloca is its frame index in the whole scope). Every
+// assignment stores into the slot, so the slot is always current, while a
+// value an assignment also bound to the variable goes stale once the slot is
+// written again or through a reference. Those variables are therefore taken
+// off every other value of the function.
 عام عرف اجعل_الخانات_مواقع_المحليات_تصحيح_مسير(
-    البرنامج: &برنامج_مسير,
-    الأنواع: &سجل_أنواع,
     التصحيح: &متغير بيانات_تصحيح_مسير
 ): فراغ {
     ليكن عدد_الدوال: طبيعي = الطول((*التصحيح).العقد.متغيرات_القيم) مثل طبيعي;
@@ -1380,19 +1346,7 @@
     طالما (ف < (الطول((*التصحيح).العقد.أماكن_المحليات) مثل طبيعي)) {
         ليكن السجل: مكان_محلي_تصحيح_مسير = (*التصحيح).العقد.أماكن_المحليات[ف];
         ليكن فهرس: طبيعي = السجل.الدالة.القيمة مثل طبيعي;
-        ليكن عددي: متغير منطقي = خطأ;
-        إذا (فهرس < (الطول((*البرنامج).الدوال) مثل طبيعي)
-            && (السجل.المكان.القيمة مثل طبيعي) < (الطول((*البرنامج).الدوال[فهرس].القيم) مثل طبيعي)) {
-            // What the slot holds (its address is a pointer to it).
-            ليكن نوع_الخانة: معرف_نوع = (*البرنامج).الدوال[فهرس].القيم[السجل.المكان.القيمة].المصدر;
-            ليكن المحتوى: متغير معرف_نوع = نوع_الخانة;
-            طابق نوع_مشار_مسير(الأنواع, نوع_الخانة) مع
-            | اختياري.موجود(ن) -> { المحتوى := ن; }
-            | اختياري.لا_شيء -> { };
-            عددي := محلي_عددي_تصحيح_مسير(الأنواع, المحتوى);
-        };
-        إذا (عددي && !السجل.المالك && فهرس < عدد_الدوال
-            && فهرس < (الطول((*التصحيح).العقد.متغيرات_بالرمز) مثل طبيعي)) {
+        إذا (فهرس < عدد_الدوال && فهرس < (الطول((*التصحيح).العقد.متغيرات_بالرمز) مثل طبيعي)) {
             ليكن البداية: طبيعي = (*التصحيح).العقد.متغيرات_بالرمز[فهرس].البداية;
             ليكن الطول_المسجل: طبيعي = الطول((*التصحيح).العقد.متغيرات_بالرمز[فهرس].المتغيرات) مثل طبيعي;
             ليكن الرمز: طبيعي = السجل.الرمز.القيمة مثل طبيعي;
@@ -1405,6 +1359,19 @@
                 }
                 | اختياري.لا_شيء -> { };
             };
+        };
+        ف := ف + 1;
+    }
+    ف := 0;
+    طالما (ف < (الطول((*التصحيح).العقد.أماكن_المعاملات) مثل طبيعي)) {
+        ليكن السجل: مكان_معامل_تصحيح_مسير = (*التصحيح).العقد.أماكن_المعاملات[ف];
+        ليكن فهرس: طبيعي = السجل.المكان.الدالة.القيمة مثل طبيعي;
+        إذا (فهرس < عدد_الدوال) {
+            لكل المتغير في متغيرات_تصحيح_لقيمة(&(*التصحيح).العقد, السجل.المكان) {
+                ألحق(المتغيرات[فهرس], المتغير.القيمة);
+                ألحق(الخانات[فهرس], السجل.المكان.القيمة مثل طبيعي);
+                وجد_سجل := صواب;
+            }
         };
         ف := ف + 1;
     }

@@ -62,6 +62,8 @@
     // when one does not apply, keeps its span in الخاطئة_في_المواضع for
     // the type phase to report (sultanc_attr_parsing/src/definition_decorators.sn).
     سمات_المواضع: متجه سمات_موضع,
+    // Whether the parser read a `؟` (sultanc_expand/src/desugar/propagation.sn).
+    فيها_انتشار: منطقي,
     المسموحات: متجه سماح_موضع,
     الخاطئة_في_المواضع: متجه نطاق,
     // The names `@@allow(...)` gives that name no lint, for the warning

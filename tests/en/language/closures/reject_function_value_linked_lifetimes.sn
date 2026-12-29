@@ -1,0 +1,17 @@
+// اختبار: رفض
+// تشخيص: SULTANC-LIFETIME-TOO-SHORT
+// نظير: tests/ar/language/closures/reject_function_value_linked_lifetimes.sn
+// A function type says nothing of lifetimes, so its caller would not know that
+// `put` keeps the second argument in the first.
+def put<'a>(list: &mutable vector &'a int, item: &'a int): unit { append(*list, item); }
+
+def run(f: fn(&mutable vector &int, &int): unit): int {
+    let list: mutable vector &int = [];
+    if (true) {
+        let inner: int = 41;
+        f(&mutable list, &inner);
+    };
+    return *list[0];
+}
+
+def main(): int { return run(put); }

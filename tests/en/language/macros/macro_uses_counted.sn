@@ -1,0 +1,20 @@
+// اختبار: قبول
+// تشخيص: SULTANC-DEAD-CODE
+// نظير: tests/ar/language/macros/macro_uses_counted.sn
+// خرج-تشخيص-عربي: macro_uses_counted.ar.stderr
+// خرج-تشخيص-إنجليزي: macro_uses_counted.en.stderr
+// What the expansion of a macro names is used: the import the macro's module
+// reads the name through, and the functions, types and aliases of that module
+// or of this one, also when one expansion holds another. `idle` is named only
+// by a macro nothing calls, so it is reported.
+import "modules/macro_uses_counted.sn";
+
+type count = int;
+def third(): int { return 3; }
+macro three { () -> { third() as count }; }
+macro six { () -> { three!() + three!() }; }
+
+def main(): int {
+    let text: string = copied!("abc");
+    return length(text) as int + side_of!(3) - six!();
+}

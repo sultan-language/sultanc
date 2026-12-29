@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-PARSE-SYNTAX
+// نظير: tests/ar/language/propagation/reject_without_function.sn
+// A parameter's default runs in no function the operator could return from
+// (docs/en/reference/errors.md), so `?` is an unexpected token there.
+def parse(x: int): result int, string { return result.ok(x); }
+
+def twice(x: int = parse(1)?): result int, string { return result.ok(x * 2); }
+
+def main(): int { return 0; }

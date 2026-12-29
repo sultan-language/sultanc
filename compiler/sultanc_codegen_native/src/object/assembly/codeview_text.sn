@@ -37,6 +37,9 @@
     إذا (النوع == 0x113E) { أرجع «42z»; }; // write_s_local 2278
     إذا (النوع == 0x1141) { أرجع «22al»; }; // write_defrange_register 2659
     إذا (النوع == 0x1142) { أرجع «4al»; }; // S_DEFRANGE_FRAMEPOINTER_REL
+    // S_DEFRANGE_SUBFIELD_REGISTER (LLVM 22.1.8, llvm/include/llvm/DebugInfo/
+    // CodeView/SymbolRecord.h:533); GCC does not write it.
+    إذا (النوع == 0x1143) { أرجع «224al»; };
     إذا (النوع == 0x1145) { أرجع «224al»; }; // write_defrange_register_rel 2739
     أرجع «»;
 }

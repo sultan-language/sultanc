@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/language/ownership/store_through_shared_unrelated.sn
+// Two locks that share nothing keep the borrows of each apart.
+import std.sync;
+import std.sync.nonpoison.mutex;
+
+def main(): int {
+    let a: u64 = 20;
+    let one: mutex<&u64> = mutex_new(&a);
+    let cell: once_lock<&u64> = once_lock_new();
+    let _set: bool = once_lock_set(&cell, &a);
+    let total: mutable u64 = 0;
+    if (true) {
+        let b: u64 = 2;
+        let two: mutex<&u64> = mutex_new(&b);
+        total := with_lock(&two, fn(at: &mutable &u64): u64 -> **at);
+    };
+    match once_lock_get(&cell) with
+    | option.some(at) -> { total := total + **at; }
+    | option.none -> { };
+    return (total + with_lock(&one, fn(at: &mutable &u64): u64 -> **at)) as int;
+}

@@ -1,9 +1,9 @@
 /* module.c: parsing and validating the module.
  *
  * Accepted: the integer MVP, sign-extension operators, f32/f64 loads, stores,
- * constants, arithmetic, comparisons and reinterpretation, bulk memory.copy
- * and memory.fill, one funcref table, one 32-bit memory, mutable and
- * immutable globals, active element and data segments, a start function, and
+ * constants, arithmetic, comparisons, reinterpretation and conversions to
+ * f32/f64, bulk memory.copy and memory.fill, one funcref table, one 32-bit
+ * memory, mutable and immutable globals, active element and data segments, a start function, and
  * function imports from wasi_snapshot_preview1 whose names and signatures
  * match `wasi_imports` below. Anything else is rejected with a diagnostic.
  */

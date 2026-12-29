@@ -1,0 +1,32 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-darwin,x86_64-windows-msvc,wasm32-wasi
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/ownership/raw_pointer_result.sn
+// A reference returned as a raw pointer borrows nothing after the return:
+// the result needs no lifetime, written as `*T` or as a name of it.
+type byte_pointer = *u8;
+
+def first(bytes: &mutable vector u8): byte_pointer {
+    if (length(*bytes) == 0) { append(*bytes, 7); };
+    return &mutable (*bytes)[0];
+}
+def address(value: &int): *int { return value; }
+def through_local(value: &int): *int {
+    let held: &int = value;
+    return held;
+}
+
+def main(): int {
+    let bytes: mutable vector u8 = [];
+    let byte: *u8 = first(&mutable bytes);
+    let number: int = 5;
+    let direct: *int = address(&number);
+    let held: *int = through_local(&number);
+    unsafe {
+        if (*byte != 7) { return 1; };
+        if (*direct + *held != 10) { return 2; };
+    }
+    append(bytes, 8);
+    return length(bytes) as int - 2;
+}

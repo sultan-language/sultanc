@@ -1,0 +1,24 @@
+// اختبار: تشغيل
+// خروج: 42
+// نظير: tests/ar/language/ownership/static_parameter.sn
+// A `'static` parameter is returned, stored and passed on without a named
+// lifetime.
+struct name { text: &'static str }
+
+def tag(text: &'static str): name { return { text: text }; }
+
+def again(text: &'static str): name { return tag(text); }
+
+def pick(a: &'static str, b: &'static str, first: bool): &'static str {
+    if (first) { return a; };
+    return b;
+}
+
+def put(list: &mutable vector &'static str, text: &'static str): unit { append(*list, text); }
+
+def main(): int {
+    let list: mutable vector &'static str = [];
+    put(&mutable list, "abc");
+    put(&mutable list, pick("d", "ef", false));
+    return (length(*again("x").text) + length(*list[0]) + length(*list[1])) as int + 36;
+}

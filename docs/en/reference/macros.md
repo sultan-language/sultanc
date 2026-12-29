@@ -57,8 +57,10 @@ when it is more than one token tree, the expansion puts it in parentheses, so `$
 `$( ... ) SEP? OP` repeats the tokens inside: `*` zero or more times, `+` one or more, `?` zero or one. `SEP` is
 an optional separator token between repetitions, such as `,` or `;`. A repetition matches greedily. In the
 expansion, `$( ... ) SEP? OP` repeats once for each match of the captures it names; every capture keeps the depth
-of repetitions it has in the pattern. A rule that names an unknown capture, uses one at the wrong depth, writes an
-unknown kind or ends a repetition with anything but `*`, `+` or `?` is `SULTANC-MACRO-DEFINITION`.
+of repetitions it has in the pattern. A repetition may stand inside another: `[ $( [ $( $x ),* ] ),* ]` writes the
+rows that `$( [ $( $x: expr ),* ] ),*` matched, an empty one included, and a capture of the outer repetition may be
+named in the inner one. A rule that names an unknown capture, uses one outside its repetitions, repeats no capture,
+writes an unknown kind or ends a repetition with anything but `*`, `+` or `?` is `SULTANC-MACRO-DEFINITION`.
 
 ## Where a call may stand
 
@@ -76,7 +78,8 @@ Hygiene is mixed-site:
   the same expansion. A caller's local of the same name is a different variable, and the expansion's local does not
   shadow it.
 - A name the expansion uses and does not declare is looked up in the macro's own module first and then at the
-  call site. A captured fragment keeps the caller's names.
+  call site, also when it owns a member, names a method, bounds a type parameter or is the trait of an impl; what is
+  private to the macro's module is open to it. A captured fragment keeps the caller's names.
 - `Self` is the type of the impl or trait around it, and a method's first parameter `self` is its receiver, whichever
   tokens wrote them.
 - `$module.name` / `$أصل.الاسم` names a declaration of the macro's module explicitly.
@@ -113,7 +116,10 @@ start with `public` when it is public.
 
 - `$x` interpolates the value of the local `x`; `$(expression)` interpolates an expression.
 - `$( ... ) sep? *|+|?` repeats its body once per element of the vectors it names (by `$v`), indexing each one,
-  with the separator between rounds. Every vector a repetition names must have as many elements as the first.
+  with the separator between rounds. Every vector a repetition names must have as many elements as the first. A
+  value that is not a vector is written again in every round; a repetition that names no vector is an error.
+- A repetition inside another goes over what the outer one gives: with `rows` a `vector vector int`,
+  `$( [ $( $rows ),* ] )*` writes each row.
 - A token from the program keeps its place, so an error reported on it points into the program.
 
 Names in a quote are resolved where the quote's output is used: a generator's output is resolved at its site.

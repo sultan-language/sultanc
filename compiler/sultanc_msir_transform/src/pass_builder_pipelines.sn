@@ -156,10 +156,11 @@
     // and extractvalue, not the structured operations.
     طابق المستوى مع
     | مستوى_تحسين_مسير.بلا -> {
-        // Locals kept in frame slots are read from them, and only from them
-        // (debug_information_metadata.sn).
+        // Locals and parameters kept in frame slots are read from them, and
+        // only from them (debug_information_metadata.sn).
         اربط_أماكن_محليات_تصحيح_مسير(التصحيح);
-        اجعل_الخانات_مواقع_المحليات_تصحيح_مسير(البرنامج, الأنواع, التصحيح);
+        اربط_أماكن_معاملات_تصحيح_مسير(التصحيح);
+        اجعل_الخانات_مواقع_المحليات_تصحيح_مسير(التصحيح);
         // No optimization, but capture-free closures still get static
         // environments (a function without an allocator relies on it).
         ليكن المبقاة: متجه منطقي = دوال_محسنة_مسير(البرنامج);

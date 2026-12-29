@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-IMPL-SIGNATURE-MISMATCH
+// نظير: tests/ar/language/traits/reject_impl_linked_lifetimes.sn
+// A call through the trait knows only the trait's signature, which does not ask
+// that `item` live as long as the bag's items.
+trait keeper { def keep(self: &mutable Self, item: &int): unit; }
+
+struct bag<'a> { items: vector &'a int }
+
+impl<'a> keeper for bag<'a> {
+    def keep(self: &mutable Self, item: &'a int): unit { append(self.items, item); }
+}
+
+def main(): int { return 0; }

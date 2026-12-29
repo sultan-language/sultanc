@@ -275,7 +275,8 @@ take_pair(p);               // accepted: every member holds a value
 `diagnostics/e2e/plain_member_move_uses.sn` cover members that own no memory; `language/destructors/match_payload_moves.sn`,
 `language/destructors/match_after_member_move.sn`, `diagnostics/e2e/payload_move_uses.sn` and
 `diagnostics/e2e/match_after_member_move.sn` cover enum payloads and matching again;
-`language/destructors/box_member_moves.sn`, `diagnostics/e2e/box_member_move_uses.sn` and
+`language/destructors/box_member_moves.sn`, `language/destructors/box_member_moves_in_branches.sn`,
+`diagnostics/e2e/box_member_move_uses.sn` and
 `diagnostics/e2e/box_in_box_member_move.sn` cover box payloads.
 
 ### Lifetimes
@@ -335,6 +336,27 @@ there (`SULTANC-LIFETIME-TOO-SHORT`), nor a borrow of its own locals (`SULTANC-B
 `reject_drop_reads_borrow.sn`, `reject_drop_outlives_borrowed.sn`, `reject_closure_drop_reads_borrow.sn`, `reject_store_behind_reference.sn`, `reject_store_unrelated_lifetime.sn` and
 `reject_store_local_behind_parameter.sn` cover it.
 
+An append stores as an assignment does, wherever it is written: in a closure's body or a `match` arm too.
+
+Some storage is written through a shared reference: a lock, a cell that is set once, a channel, and whatever an `arc`
+shares. A borrow stored there outlives that storage, and every local that may reach the same storage holds it:
+
+```
+let one: arc<once_lock<&u64>> = arc_new(once_lock_new());
+let two: arc<once_lock<&u64>> = arc_clone(&one);
+if (true) {
+    let inner: u64 = 41;
+    let _set: bool = once_lock_set(arc_get(&two), &inner);   // SULTANC-BORROW-REFERENCE-ESCAPE: `one` holds it
+};
+```
+
+A parameter that borrows for `'static` (`text: &'static str`) takes a borrow of what lives to the end of the program: a
+literal, a module-level value, another `'static` parameter. A borrow of a local is `SULTANC-BORROW-REFERENCE-ESCAPE` there,
+and one of another parameter `SULTANC-LIFETIME-TOO-SHORT`. The function may return the parameter as `&'static`, store it and pass it on.
+`tests/{ar,en}/language/ownership/reject_store_through_shared_cell.sn`, `reject_store_through_channel.sn`,
+`store_through_shared_unrelated.sn`, `static_parameter.sn`, `reject_static_parameter_argument.sn` and
+`reject_static_parameter_passed_on.sn`, and `tests/{ar,en}/language/closures/reject_append_through_parameter.sn` cover it.
+
 The function itself may not return what it borrows through such a parameter (`return y;` above is
 `SULTANC-LIFETIME-TOO-SHORT`). A reference parameter to a value that holds references has two kinds of lifetime, its
 own and those behind it, and the function is held to each:
@@ -349,22 +371,27 @@ def total<'a, 'b>(w: &'b work<'a>): &'a int { return &w.count; }  // SULTANC-LIF
 `tree` is copied out and lives as long as `'a`; `count` is stored in `w` itself, which the caller lends for `'b`.
 An exclusive reference read out through another (`h.at` with `at: &'a mutable int` and `h: &'b mutable holder<'a>`) is
 a reborrow and lives as long as `'b`. A store is held to the same: `v.at := &v.own` needs
-`self: &'a mutable Self` on a `view<'a>`. `tests/{ar,en}/language/ownership/reject_result_outlives_reference.sn`,
-`reject_exclusive_read_out.sn`, `reject_store_reference_too_short.sn`, `reject_store_into_itself.sn` and
-`store_into_itself_same_lifetime.sn` cover it.
- A parameter that names a type parameter the result names (`y: &'b T` with a result
+`self: &'a mutable Self` on a `view<'a>`, and a call of such a function keeps its argument borrowed. `tests/{ar,en}/language/ownership/reject_result_outlives_reference.sn`,
+`reject_exclusive_read_out.sn`, `reject_store_reference_too_short.sn`, `reject_store_into_itself.sn`,
+`reject_store_into_itself_by_name.sn` and `store_into_itself_same_lifetime.sn` cover it.
+
+A parameter that names a type parameter the result names (`y: &'b T` with a result
 `&'a T`) may still lend the result the borrows its referent holds, and does when the argument's referent carries
 one. A result that names a struct or an enum without lifetime arguments, `Self`, a function type or a `dyn` type may
 hold borrows no lifetime names, and keeps what every argument holds; of those, `Self`, a function type and a type
 parameter never hold the borrow a `&` parameter itself is, so `def again(self: &Self): Self` returns a value that may
 outlive the one it was called on. A function value's type (`fn(&T): &U`) keeps its
-lifetimes to itself.
+lifetimes to itself, so a function whose signature relates the lifetimes of two parameters, or a parameter's to what it
+refers to, or asks for `'static`, is called by its name and is not a value (`SULTANC-LIFETIME-TOO-SHORT`): a caller of
+the value would not know. `tests/{ar,en}/language/closures/reject_function_value_linked_lifetimes.sn`,
+`reject_function_value_store_into_itself.sn` and `function_value_lifetimes.sn` cover it.
 
 A struct or an enum that holds references declares their lifetimes in its own `<...>` list, before its type
 parameters, and every reference in a field or a payload names one of them or `'static` (`SULTANC-LIFETIME-UNDECLARED`
 for another name, `SULTANC-LIFETIME-MISSING` for an elided one). A type written with lifetime arguments (`view<'a>`) has those
 lifetimes, in a signature as a reference's own are. An impl declares lifetimes in its `<...>` list too, and its
-methods may name them; a parameter that names `Self` in such an impl lends the result the impl's lifetimes:
+methods may name them; a parameter that names `Self` in such an impl lends the result the impl's lifetimes when the
+result names one of them:
 
 ```
 struct view<'a> { at: &'a int }
@@ -825,6 +852,10 @@ lowering destroys temporaries by these rules (`هل_أصل_مؤقت_للخفض`,
   treat it as they treat the call results.
 - The value of a match expression is a temporary of the same kind: the owned value of the arm that matched
   ([Type system](type-system.md#match-expressions)).
+- An operand is moved when it is computed. When a later operand of the same call, constructor or literal leaves
+  (`return`, `break` or `continue` in an arm), the operands computed before it are destroyed on that path, and none of
+  them can be used again (`compiler/sultanc_msir_build/src/scope/pending_operands.sn`,
+  `tests/*/language/destructors/early_exit_in_operand.sn`).
 
 `tests/*/language/surface/temporary_members.sn` (native and interpreter agree) and `temporary_members_rss_flat.sn`
 (live bytes flat over 10^5 rounds) cover them.

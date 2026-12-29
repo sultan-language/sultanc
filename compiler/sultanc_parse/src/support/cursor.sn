@@ -37,7 +37,13 @@
     // removal, so no snapshot drops it.
     أسماء_مستبعدة_بالتكوين: متجه نطاق,
     // The span of each public import the unit keeps, recorded with it.
-    استيرادات_علنية: متجه نطاق
+    استيرادات_علنية: متجه نطاق,
+    // The expression being read runs in no function or closure (a module
+    // value, a parameter's default, a comptime value): `؟` has nothing to
+    // return from, and is not accepted.
+    خارج_دالة: منطقي,
+    // A `؟` was read; the unit keeps it (وحدة_مصدر.فيها_انتشار).
+    فيه_انتشار: منطقي
 }
 
 // Where the parser stood, to return to it after a form it tried: the
@@ -197,7 +203,9 @@
         تكوينات_غير_متوقعة: [],
         المستبعدة_بالتكوين: [],
         أسماء_مستبعدة_بالتكوين: [],
-        استيرادات_علنية: []
+        استيرادات_علنية: [],
+        خارج_دالة: خطأ,
+        فيه_انتشار: خطأ
     };
     أرجع الناتج;
 }

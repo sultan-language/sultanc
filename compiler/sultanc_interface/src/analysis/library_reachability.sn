@@ -6,6 +6,8 @@
 // library was built, and the library's own check does that here: a
 // compilation whose root is a library module checks every body.
 //
+// The functions of an imported C header are treated the same.
+//
 // Reaching is decided by name, before Name binds the modules: a word of a
 // reached text reaches every library item of that name. So it takes too much
 // and never too little: a name written in a reached text is all a program
@@ -250,7 +252,9 @@
         // `sultanc test` calls these from the entry it writes (sultanc_test_harness/src/harness.sn).
         «اختبار_مطلوب_تشغيله», «أنه_نتيجة_اختبار», «اختبار_بلا_ناتج»,
         // A generator runs through one of these (شغل_مولدا_في_واجهة).
-        «شغل_مولد_نداء__», «شغل_مولد_اشتقاق__», «شغل_مولد_وسم__»
+        «شغل_مولد_نداء__», «شغل_مولد_اشتقاق__», «شغل_مولد_وسم__»,
+        // The errors of an imported C header (sultanc_jisr/src/translate/emit.sn).
+        «jisr_c_errors»
     ];
     ف := 0;
     طالما (ف < (الطول(التشغيل) مثل طبيعي)) {
@@ -497,7 +501,8 @@
 }
 
 // Sets aside the body of every library function the program cannot reach.
-// من_المكتبة: for each tree, whether its module is the standard library's.
+// من_المكتبة: for each tree, whether its module is the standard library's or
+// an imported C header's.
 عام عرف أجل_أجسام_المكتبة(
     الأشجار: &متغير متجه وحدة_مصدر, من_المكتبة: &متجه منطقي, المصادر: &خريطة_مصادر
 ): فراغ {

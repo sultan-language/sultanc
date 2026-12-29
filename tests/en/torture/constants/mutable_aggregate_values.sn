@@ -1,0 +1,56 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu,x86_64-darwin
+// خروج: 0
+// تفاضلي: نعم
+// فئة: constants
+// نظير: tests/ar/torture/constants/mutable_aggregate_values.sn
+// Mutable module-level records and enum values: what they own is made when
+// the program starts, an assignment releases what it replaces, and reading
+// an immutable one leaves nothing allocated behind.
+import std.sys.alloc.statistics;
+
+struct point { x: int, y: int }
+struct shape { name: string, at: point, sides: vector int, tag: option string }
+enum kind { empty, sized of (int, string), nested of point }
+
+let fixed: shape = { name: "fixed", at: { x: 1, y: 2 }, sides: [5, 6, 7], tag: option.some("t") };
+let state: mutable shape = { name: "state", at: { x: 0, y: 0 }, sides: [1, 2], tag: option.some("old") };
+let current: mutable kind = kind.sized(1, "one");
+
+def value(k: &kind): int {
+    match *k with
+    | kind.empty -> { return 0; }
+    | kind.sized(n, s) -> { return n + (length(s) as int); }
+    | kind.nested(p) -> { return p.x * 100 + p.y; };
+}
+def read(): int {
+    let whole: shape = fixed;
+    let name: string = fixed.name;
+    return length(whole.sides) as int + (length(name) as int) + fixed.sides[1];
+}
+def change(i: int): int {
+    unsafe {
+        state.at.x := i;
+        state.name := "changed";
+        state.sides := [i, i + 1, i + 2];
+        if (state.at.x + state.sides[2] != 2 * i + 2 || length(state.name) != 7) { return 1; };
+        current := kind.sized(i, "again");
+        if (value(&current) != i + 5) { return 2; };
+        current := kind.nested({ x: i, y: i });
+        if (value(&current) != i * 101) { return 3; };
+    }
+    return 0;
+}
+def main(): int {
+    unsafe {
+        if (length(state.sides) != 2 || state.sides[1] != 2 || length(state.name) != 5) { return 10; };
+        if (value(&current) != 4) { return 11; };
+    }
+    if (change(1) != 0 || read() != 14) { return 12; };
+    let before: u64 = بايتات_حية_مخصص_النظام();
+    for (let i: mutable int = 0; i < 100; i := i + 1) {
+        if (change(i) != 0 || read() != 14) { return 13; };
+    }
+    if (بايتات_حية_مخصص_النظام() != before) { return 14; };
+    return 0;
+}

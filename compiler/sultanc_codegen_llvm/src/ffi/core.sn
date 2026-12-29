@@ -148,6 +148,10 @@
 عام خارجي عرف LLVMInstructionEraseFromParent(التعليمة: مرجع_قيمة_إل_إل_في_إم): فراغ;
 عام خارجي عرف LLVMReplaceAllUsesWith(القديمة: مرجع_قيمة_إل_إل_في_إم, الجديدة: مرجع_قيمة_إل_إل_في_إم): فراغ;
 عام خارجي عرف LLVMGetAllocatedType(الحجز: مرجع_قيمة_إل_إل_في_إم): مرجع_نوع_إل_إل_في_إم;
+عام خارجي عرف LLVMBasicBlockAsValue(الكتلة: مرجع_كتلة_إل_إل_في_إم): مرجع_قيمة_إل_إل_في_إم;
+// The uses of a value, as a list: LLVMUseRef, null at its end.
+عام خارجي عرف LLVMGetFirstUse(القيمة: مرجع_قيمة_إل_إل_في_إم): *متغير ط8;
+عام خارجي عرف LLVMGetNextUse(الاستعمال: *متغير ط8): *متغير ط8;
 عام خارجي عرف LLVMInstructionRemoveFromParent(التعليمة: مرجع_قيمة_إل_إل_في_إم): فراغ;
 عام خارجي عرف LLVMInsertIntoBuilder(الباني: مرجع_بان_إل_إل_في_إم, التعليمة: مرجع_قيمة_إل_إل_في_إم): فراغ;
 عام خارجي عرف LLVMConstIntGetZExtValue(القيمة: مرجع_قيمة_إل_إل_في_إم): ط64;

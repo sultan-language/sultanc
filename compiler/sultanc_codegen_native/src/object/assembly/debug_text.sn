@@ -256,8 +256,8 @@
             // DW_OP_deref, _call_frame_cfa, _form_tls_address, _stack_value,
             // _GNU_push_tls_address.
             || العملية == 0x06 || العملية == 0x9C || العملية == 0x9B || العملية == 0x9F || العملية == 0xE0;
-        // DW_OP_addrx, _constu, _regx, _plus_uconst.
-        ليكن ليب: منطقي = العملية == 0xA1 || العملية == 0x10 || العملية == 0x90 || العملية == 0x23;
+        // DW_OP_addrx, _constu, _regx, _plus_uconst, _piece.
+        ليكن ليب: منطقي = العملية == 0xA1 || العملية == 0x10 || العملية == 0x90 || العملية == 0x23 || العملية == 0x93;
         // DW_OP_breg0 to _breg31, _fbreg, _consts.
         ليكن سليب: منطقي = (العملية >= 0x70 && العملية <= 0x8F) || العملية == 0x91 || العملية == 0x11;
         إذا (ليب) { سطر_ليب(النص, س, ق); }

@@ -164,9 +164,10 @@
     | اختياري.لا_شيء -> { أرجع الناتج; }
     | اختياري.موجود(وصف) -> {
         الناتج.الملف := ملف_تصحيح_إل_إل_في_إم(الحالة, وصف.النطاق.البداية.المصدر);
-        طابق إحداثي_من_الخريطة(المصادر, وصف.النطاق.البداية) مع
+        طابق موضع_معروض_من_الخريطة(المصادر, وصف.النطاق.البداية) مع
         | اختياري.لا_شيء -> { }
         | اختياري.موجود(إحداثي) -> {
+            الناتج.الملف := ملف_تصحيح_إل_إل_في_إم(الحالة, إحداثي.المصدر);
             الناتج.السطر := إحداثي.السطر;
             // SourceMap is zero-based for columns; debugger coordinates are one-based.
             الناتج.العمود := إحداثي.العمود + 1;
@@ -1307,9 +1308,12 @@
 // instruction, before the stores of the parameters to their slots, and a
 // breakpoint on the function read them unset. The jump is the last
 // instruction of the prologue, so the breakpoint now stops after the stores,
-// on the function's first line, as Clang's (one entry block) does.
+// on the function's first line, as Clang's (one entry block) does. What the
+// blocks do before that line has no line either (the start values of a C
+// function's variables): it moves before the jump, where Clang has it.
 عام عرف ضع_موقع_نهاية_المقدمة_تصحيح_إل_إل_في_إم(
     حالة_التصحيح: &حالة_تصحيح_إل_إل_في_إم,
+    باني_الحجز: مرجع_بان_إل_إل_في_إم,
     الفرع: مرجع_قيمة_إل_إل_في_إم,
     المدخل: مرجع_كتلة_إل_إل_في_إم
 ): فراغ {
@@ -1319,11 +1323,17 @@
     // one it keeps ends its search just the same.
     ليكن القفزات: متغير متجه مرجع_قيمة_إل_إل_في_إم = [];
     ألحق(القفزات, الفرع);
+    // Only a block the jump alone enters can give its instructions up.
+    ليكن قبل_السطر: متغير متجه مرجع_قيمة_إل_إل_في_إم = [];
+    ليكن تنقل: متغير منطقي = صواب;
     ليكن الكتلة: متغير مرجع_كتلة_إل_إل_في_إم = المدخل;
     ليكن الخطوات: متغير طبيعي = 0;
     طالما (الكتلة != الفارغ && الخطوات < 64) {
         ليكن التعليمة: متغير مرجع_قيمة_إل_إل_في_إم = LLVMGetFirstInstruction(الكتلة);
         ليكن الأخيرة: متغير مرجع_قيمة_إل_إل_في_إم = الفارغ;
+        ليكن المنهي: مرجع_قيمة_إل_إل_في_إم = LLVMGetBasicBlockTerminator(الكتلة);
+        ليكن الدخول: *متغير ط8 = LLVMGetFirstUse(LLVMBasicBlockAsValue(الكتلة));
+        إذا (الدخول == الفارغ || LLVMGetNextUse(الدخول) != الفارغ) { تنقل := خطأ; };
         طالما (التعليمة != الفارغ) {
             ليكن الموقع: مرجع_بيانات_وصفية_إل_إل_في_إم = LLVMInstructionGetDebugLoc(التعليمة);
             ليكن له_سطر: متغير منطقي = خطأ;
@@ -1334,8 +1344,23 @@
                     LLVMInstructionSetDebugLoc(القفزات[ق], الموقع);
                     ق := ق + 1;
                 }
+                LLVMPositionBuilderBefore(باني_الحجز, الفرع);
+                // The builder now has the jump's location, which the slots of
+                // the next function must not get (llvmorg-22.1.8,
+                // IRBuilder.h:214 SetInsertPoint).
+                LLVMSetCurrentDebugLocation2(باني_الحجز, الفارغ);
+                لكل المنقولة في &قبل_السطر {
+                    // The builder gives what it inserts its own location.
+                    ليكن موقعها: مرجع_بيانات_وصفية_إل_إل_في_إم = LLVMInstructionGetDebugLoc(*المنقولة);
+                    LLVMInstructionRemoveFromParent(*المنقولة);
+                    LLVMInsertIntoBuilder(باني_الحجز, *المنقولة);
+                    LLVMInstructionSetDebugLoc(*المنقولة, موقعها);
+                }
                 أرجع;
             };
+            // Opcode 44 is a phi's.
+            إذا (LLVMGetInstructionOpcode(التعليمة) == 44) { تنقل := خطأ; };
+            إذا (تنقل && التعليمة != المنهي) { ألحق(قبل_السطر, التعليمة); };
             الأخيرة := التعليمة;
             التعليمة := LLVMGetNextInstruction(التعليمة);
             الخطوات := الخطوات + 1;
