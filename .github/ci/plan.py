@@ -206,8 +206,8 @@ SHARDS = {
         ["compiler/tooling/partial*", "compiler/tooling/broken_workspace*", "compiler/tooling/cancel_from_thread*"],
         ["compiler/tooling/let_tuple*", "compiler/tooling/compiler_tooling_capabilities*",
          "compiler/tooling/completion*", "compiler/tooling/hierarchy", "compiler/tooling/recovery",
-         "compiler/semantic", "compiler/documentation", "compiler/c_*", "compiler/link", "compiler/repl",
-         "compiler/target"],
+         "compiler/semantic", "compiler/documentation", "compiler/c_*", "compiler/link", "compiler/offload_*",
+         "compiler/repl", "compiler/target"],
     ],
 }
 
