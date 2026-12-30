@@ -167,8 +167,10 @@
                 // attributed to the function's declaration and the first
                 // statement row marks its end, as C compilers emit: a
                 // breakpoint by function name then stops after the prologue,
-                // where parameters and the frame are in place.
-                ليكن مقدمة_مفتوحة: متغير منطقي = خطأ;
+                // where parameters and the frame are in place. The mark is on
+                // the first row of a function without a prologue too
+                // (DwarfDebug.cpp:2196, 2402).
+                ليكن مقدمة_مفتوحة: متغير منطقي = صواب;
                 إذا ((*دالة_الآلة).مديات_السطور[0].بداية_بايت > 0) {
                     طابق (*دالة_الآلة).دالة_التصحيح مع
                     | اختياري.لا_شيء -> { }
@@ -176,7 +178,7 @@
                         إذا (معرف_دالة_التصحيح.القيمة < (الطول((*الدلالي).الدوال) مثل طبيعي)) {
                             طابق صف_أصل_دوارف(الخريطة, سجل_الأصول, السياسة, (*الدلالي).الدوال[معرف_دالة_التصحيح.القيمة].الأصل, البداية) مع
                             | اختياري.لا_شيء -> { }
-                            | اختياري.موجود(الصف) -> { ألحق(الصفوف, الصف); مقدمة_مفتوحة := صواب; };
+                            | اختياري.موجود(الصف) -> { ألحق(الصفوف, الصف); };
                         };
                     };
                 };

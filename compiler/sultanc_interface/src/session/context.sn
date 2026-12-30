@@ -189,6 +189,12 @@
     };
 }
 
+// The context of a compilation that starts at MSIR the caller holds: a card's
+// code, made of the program that starts it (output/offload_images.sn).
+عام عرف سياق_من_مسير_مأخوذ(): سياق_التجميع {
+    أرجع ابن_سياق_تجميع_بحالة(حالة_إلغاء_واجهة_جديدة(), حالة_سياق_التجميع.نقل_مسير());
+}
+
 عام عرف خذ_مسير_التجميع(
     السياق: سياق_التجميع
 ): نتيجة_خذ_مسير_التجميع {

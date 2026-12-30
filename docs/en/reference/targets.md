@@ -124,6 +124,7 @@ depend on an operating system.
 | `bpfel-unknown-none` | bpf | objects, assembly |
 | `amdgcn-amd-amdhsa` | amdgpu | objects, assembly |
 | `spirv64-unknown-unknown` | spirv64 | SPIR-V objects, assembly |
+| `metal` | metal | the text of Apple's Metal language (`--emit=asm`), without LLVM |
 | `nvptx64-nvidia-cuda` | nvptx64 | assembly only |
 | `xcore-unknown-unknown` | xcore | assembly only |
 
@@ -151,28 +152,145 @@ control block (`tcbhead_t.shm_offset`, glibc-ve `sysdeps/unix/sysv/linux/ve/sysd
 
 ## Graphics cards
 
-`amdgcn-amd-amdhsa`, `nvptx64-nvidia-cuda` and `spirv64-unknown-unknown` (Intel and any card that takes SPIR-V)
-compile for a graphics card. A function marked `@@gpu_kernel` is a program the card runs on many threads at once:
+`amdgcn-amd-amdhsa`, `nvptx64-nvidia-cuda`, `spirv64-unknown-unknown` (Intel and any card that takes SPIR-V) and
+`metal` (Apple) compile for a graphics card. A function marked `@@gpu_kernel` is a program the card runs on many threads at once:
 
 ```sultanc
 @@gpu_kernel
-def scale(out: *mutable f32, x: [] f32, a: f32, i: uint): unit {
+def scale(out: *mutable f32, x: [] f32, a: f32): unit {
+    let i: uint = thread_index();
     unsafe { out[i] := a * x[i]; }
 }
 ```
 
 - It returns nothing and has no type parameters.
-- Its parameters are numbers, `bool`, `char`, raw pointers, and read-only slices of numbers, `bool` or `char`. The
-  processor passes a slice as its address and then its length, and a `bool` as one byte. Addresses are of the card's
-  main memory.
-- No code calls it or takes its address; only the card starts it.
+- Its parameters are numbers, `bool`, `char`, raw pointers, read-only slices of numbers, `bool` or `char`, and
+  `disjoint_slice` and `group_memory` of the same. The processor passes a slice, disjoint or not, as its address and then its length, and a `bool` as one
+  byte. Addresses are of the card's main memory.
+- No code calls it; only the card starts it. Its name is a value in a program built with `--offload-arch=`
+  ([A program that starts its kernels](#a-program-that-starts-its-kernels)).
 - The card knows it by its own name, or by the one `@@export_name` gives. NVIDIA's names are of ASCII letters, digits,
   `_` and `$`, so there any other character is `$u`, its number in hexadecimal and `$`: `ضعف` is `$u636$$u639$$u641$`.
-- A program with a kernel builds for a graphics card only.
+  Metal's are of letters, digits and `_`, so there it is `u`, the number and `_` (`u0636_u0639_u0641_`), and a `_`
+  follows a name that is a word of Metal: `kernel` is `kernel_`.
+- A program with a kernel builds for a graphics card, or with `--offload-arch=`. `sultanc check` and `sultanc doc` make
+  no program, so they need neither.
 
 `-march=` names the card. For NVIDIA it is `sm_70` or later, and `sm_70` without the option. An AMD card runs only the
 code made for its own model, so a build with a kernel must name it (`-march=gfx1100`). SPIR-V has none: the card's
 driver compiles it.
+
+### Threads and groups
+
+The card runs the threads of a kernel in one row, cut into groups of one size. `import std.gpu;` gives a thread its
+place, and lets the threads of a group work together:
+
+| Name | Meaning |
+| --- | --- |
+| `thread_index()` | the place of this thread among all the threads, from 0 |
+| `thread_count()` | the number of all the threads |
+| `group_index()` | the place of this thread's group, from 0 |
+| `index_in_group()` | the place of this thread in its group, from 0 |
+| `wait_for_group()` | waits until every thread of the group has come here |
+| `group_memory<T>` | a small fast memory the threads of one group share |
+| `disjoint_slice<T>` | main memory in which each thread has one place of its own |
+
+```sultanc
+import std.gpu;
+
+@@gpu_kernel
+def add_neighbour(out: *mutable f32, x: [] f32, shared: mutable group_memory<f32>): unit {
+    let mine: uint = index_in_group();
+    shared[mine] := x[thread_index()];
+    wait_for_group();
+    let next: uint = (mine + 1) % shared.length();
+    unsafe { out[thread_index()] := shared[mine] + shared[next]; }
+}
+```
+
+- The places are of type `uint`. The program that starts the kernel chooses the number of threads and the size of a
+  group.
+- `wait_for_group()` also orders memory: what each thread of the group wrote before it, all of them read after it.
+  Every thread of the group calls it, or none does; the compiler does not check this, nor that a wait is missing.
+- `group_memory<T>` is a parameter of a kernel, `mutable` when the threads write it. It holds no value until a thread
+  writes one. `shared[i]` checks the place, and `shared.length()` is the number of its elements.
+- `disjoint_slice<T>` is a parameter of a kernel too. `out.write(value)` writes the place of this thread's number and
+  `out.read()` reads it; no thread reaches the place of another, so nothing in it is `unsafe`. Both check the place, and
+  `out.length()` is the number of all the places.
+- For AMD and SPIR-V the processor passes a `group_memory` as local memory and then its length. For NVIDIA it passes the
+  length alone, and reserves one block for all of them: one after the other in their order, each from a multiple of 16
+  bytes.
+- A failed check, such as a place outside a slice, stops the kernel on NVIDIA and AMD. In SPIR-V and Metal it ends its
+  thread alone, and tells nothing; in a program that holds its kernels they do tell
+  ([A program that starts its kernels](#a-program-that-starts-its-kernels)).
+- A SPIR-V kernel reaches no function that calls itself: it is `SULTANC-TARGET-FEATURE-UNSUPPORTED` at the call.
+- In a program for any other target, a call to one of these functions that the program reaches is
+  `SULTANC-TARGET-FEATURE-UNSUPPORTED`.
+
+### Apple
+
+`--target metal --emit=asm` writes the kernels of the program in Metal's own language, into `NAME.metal`; Apple's driver
+compiles that text on the computer that runs it. The compiler writes it itself, so it needs no LLVM.
+
+- The processor passes the addresses (a pointer, or a slice's address) as buffers in their order, from 0. The numbers
+  and the lengths go together in one buffer after them, each at a multiple of its own size. `group_memory` is
+  `threadgroup` memory in its order, and its length is among the numbers.
+- Metal has no `f64`, no integer wider than 64 bits, no function that calls itself, no function kept in a value and no
+  module value that the threads change. A kernel that reaches one of these is `SULTANC-TARGET-FEATURE-UNSUPPORTED` at
+  the line that needs it.
+
+### A program that starts its kernels
+
+`--offload-arch=` builds one program for the processor that holds the code of its kernels for the cards it names,
+separated by commas:
+
+```sh
+sultanc -O2 --offload-arch=metal scale.sn -o scale
+sultanc -O2 --offload-arch=intel,nvidia:sm_80 scale.sn -o scale
+```
+
+| Value | Code in the program |
+| --- | --- |
+| `metal` | Metal's text, for Apple |
+| `intel` | SPIR-V, for Intel and any driver that takes it; needs the LLVM backend |
+| `nvidia`, `nvidia:sm_80` | NVIDIA's assembly; needs the LLVM backend |
+| `amd:gfx1100` | an AMD shared object for that model; needs the LLVM backend and LLVM's linker `ld.lld` |
+
+In such a program the name of a kernel is a value of the type `gpu_kernel<P>` of `std.gpu`, where `P` is the tuple of
+its parameters' types. The [offload](https://github.com/supax0/offload) package takes that value and starts the kernel:
+
+```sultanc
+import std.gpu;
+import offload;
+
+@@gpu_kernel
+def scale(out: *mutable f32, x: [] f32, a: f32): unit {
+    let i: uint = thread_index();
+    unsafe { out[i] := a * x[i]; }
+}
+
+def scaled(values: [] f32, a: f32): result vector f32, offload_error {
+    let card: device = open_device()?;
+    let count: uint = length(values) as uint;
+    let x: mutable device_memory<f32> = card.allocate<f32>(count)?;
+    let out: mutable device_memory<f32> = card.allocate<f32>(count)?;
+    x.write(values)?;
+    card.launch(scale, count, (&mutable out, &x, a))?;
+    return out.read();
+}
+```
+
+- The kernels are compiled with the program, once, and each card's code is made of that. So `@@cfg(target_arch = …)`
+  in a kernel, or in what it calls, sees the program's own target.
+- A kernel that one of the cards cannot run is an error of the build. `sultanc check --offload-arch=…` finds it without
+  building.
+- A function that asks the card for a place, such as `thread_index()`, is called by kernels only.
+- In the code for `metal` and `intel` each kernel has one more parameter, last: the address of a `u32` that the
+  program sets to 0. A thread whose check fails writes the number of the check there and ends. The `offload` package
+  passes it, and returns `offload_error.kernel_panicked` with the file, line and column of the check. NVIDIA's and AMD's
+  drivers say themselves that a kernel stopped, without the place.
+- The code is in the format LLVM calls an offload binary: one for each card, with its triple, its model, the name the
+  card's code gives each kernel, and the places of the checks.
 
 ## What lives where
 

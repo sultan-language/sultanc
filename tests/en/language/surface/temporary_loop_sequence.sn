@@ -1,0 +1,41 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/temporary_loop_sequence.sn
+// خرج-قياسي-ملف: temporary_loop_sequence.stdout
+// The temporary of a loop's sequence outlives the loop's iterator, whichever way the loop ends.
+import std.io.stdio;
+struct Shelf { name: string, items: vector int }
+struct Walk<'a> { shelf: &'a Shelf, at: uint }
+
+impl Drop for Shelf { def drop(self: &mutable Self): unit { print("shelf "); println((*self).name); } }
+impl<'a> Drop for Walk<'a> { def drop(self: &mutable Self): unit { print("walk "); println((*(*self).shelf).name); } }
+impl<'a> Iterator for Walk<'a> {
+    type Item = int;
+    def next(self: &mutable Self): option int {
+        let at: uint = (*self).at;
+        if (at >= (length((*(*self).shelf).items) as uint)) { return none(); };
+        (*self).at := at + 1;
+        return some((*(*self).shelf).items[at]);
+    }
+}
+
+def make(name: string): Shelf { return { name: name, items: [1, 2, 3] }; }
+def walk<'a>(shelf: &'a Shelf): Walk<'a> { return { shelf: shelf, at: 0 }; }
+
+def first(): int {
+    for n in walk(&make("returned")) { return n; }
+    return 0;
+}
+
+def main(): int {
+    let sum: mutable int = 0;
+    for n in walk(&make("whole")) { sum := sum + n; }
+    for n in walk(&make("left")) { if (n == 2) { break; }; sum := sum + n; }
+    for n in walk(&make("outer")) {
+        if (n > 1) { continue; };
+        for k in walk(&make("inner")) { sum := sum + k * n; }
+    }
+    return sum + first() - 14;
+}

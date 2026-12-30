@@ -672,6 +672,41 @@ to `llvm.ctlz`, `llvm.cttz`, `llvm.ctpop`, `llvm.bswap`, `llvm.fshl` and `llvm.f
 sequences copy the value to an encoder scratch register first (R11, X16) and write the destination last.
 [Intrinsics](../reference/intrinsics.md) gives the instructions per target and the fallbacks.
 
+### Graphics cards
+
+What a kernel's thread asks its card (std.gpu) is one primitive too, `هوية_بدائي_مترجم.عملية_بطاقة`, which only a
+graphics card supports. The places are pure; the barrier orders memory, so no pass moves an access across it.
+`sultanc_codegen_llvm/src/lowering/gpu_operations.sn` lowers it to the card's own intrinsics, and every function of
+such a build is `convergent`. `sultanc_codegen_llvm/src/back/gpu_kernels.sn` builds the function the card starts,
+which gives the SultanC function its slices, its `disjoint_slice` and its `group_memory` as the headers it expects.
+
+Metal's text comes from `sultanc_codegen_native/src/metal/`, straight from MSIR. Its language has no jump, no recursion
+and no pointer without a memory, so:
+
+- `ضمن_كل_نداءات_الأنوية_مسير` inlines everything a kernel reaches, at every level, before the other passes.
+- `metal_values.sn` cuts each value into scalars, turns local storage into variables where its address is not computed,
+  and follows every address back to its memory (`device`, `threadgroup`, `constant` or the thread's own).
+- `kernel_writer.sn` writes the CFG as loops and blocks over the dominator tree, with the wasm32 selector's analysis
+  (`structured_control_flow.sn`); a jump out of several of them sets a number each one tests. A loop that is not shown
+  to end counts its turns, because Metal may otherwise take it as one that ends.
+- `metal_operations.sn` writes each operation, and `metal_text.sn` holds the names and the helper functions.
+  A comparison that divides a 64-bit product back to see whether it fitted is written from the halves of its operands:
+  Apple's compiler of kernels fails on what LLVM makes of the division. That compiler optimizes at every level, so
+  Metal's text is written from the program that the pipeline of `-O1`, or of the level asked for above it, leaves.
+
+With `--offload-arch=` one analysis serves the processor and every card. `حمل_شفرات_البطاقات` (`compiler_driver.sn`)
+copies the lowered program before what only the processor needs, and compiles each copy for its card. The kernel's name
+is lowered to a `gpu_kernel` record of two addresses: that of its name, and that of the module value which holds the
+code of all the cards. `sultanc_interface/src/output/offload_images.sn` fills that value in LLVM's OffloadBinary format,
+where `kernel.NAME` gives the name the card's code has for each kernel. AMD's runtime loads a shared object, so the
+object of an AMD card is linked first by `ld.lld -shared` (`external_linker.sn`, `اربط_شفرة_إيه_إم_دي`).
+
+Metal and SPIR-V have nothing that stops a kernel and says so. For them the copy keeps the report of the runtime checks,
+and `sultanc_msir_transform/src/lowering/kernel_panics.sn` gives each check's report the number of its place and, once
+the kernel is whole and optimized, makes it an atomic write to the kernel's added last parameter, followed by a return.
+The key `panics` of the image holds the places, a line `file:line:column` for each number from 2; 1 is a check that
+stayed inside an operation, whose place is not known.
+
 ### Division and remainder by a constant
 
 When the divisor of a division or remainder is an MSIR integer constant (`ثابت_صحيح_لقيمة_مسير`,
@@ -1047,6 +1082,13 @@ passes, on the bodies in their last form.
 
 The original loop stays, and does what is left. A vector loop goes before it and does only iterations that take no exit:
 
+- **Before the loop.** The number of iterations is looked at first, so a loop shorter than a vector goes straight to the
+  original one. Each other check (the length another exit leaves, an index that would wrap, two ranges of memory that
+  overlap) is one comparison and one branch to the original loop, in
+  `compiler/sultanc_msir_transform/src/vectorize/loop_entry_checks.sn`.
+- **After the loop.** When the vectors did every iteration, control goes past the original loop. What the code after it
+  reads, such as the index or a sum, is then the value the vectors ended with
+  (`compiler/sultanc_msir_transform/src/vectorize/loop_exit_values.sn`).
 - **Exits.** A loop is counted when an exit compares an index that grows by one with a value the loop does not change. Any
   other exit (`return` at the element looked for, the overflow of a checked operation) is a mask: when an element of
   the vector takes it, the original loop does those iterations again from the first, and takes the exit itself. So an
@@ -1057,15 +1099,21 @@ The original loop stays, and does what is left. A vector loop goes before it and
 - **Counters of 32 bits.** `int i` in C and `i32` count in a type narrower than an address. The loop is then one of 64 bits
   (`compiler/sultanc_msir_transform/src/scalar/widen_induction_variables.sn`), or its vectors stop before the counter
   could wrap. Where the loop uses the index as a value, the index is a vector of its own.
+- **Indexes.** An index is a counter plus what the loop does not change, through any conversion between widths
+  (`compiler/sultanc_msir_transform/src/vectorize/index_recurrences.sn`): `a[i + k]`, `a[i - low]`, `a[row * n + j]`, and
+  a counter kept in a `short` or an `unsigned char`. Its start is computed once before the vector loop, which stops
+  before the index could wrap in its own width.
 - **Narrow values.** C computes a `char` or a `short` as an `int`. Where the loop keeps only the low bits, it is computed in
   8 or 16 bits (`compiler/sultanc_msir_transform/src/scalar/narrow_truncated_values.sn`), so a vector holds more of them.
-- **Memory.** The vector loop loads before it stores. When a store and another access may be in the same memory, the two
-  ranges are compared before the loop, and one that overlaps leaves all of it to the original loop.
+- **Memory.** The vector loop loads before it stores. When a store and another access may be in the same memory, they are
+  compared before the loop. Two that move together, such as `a[i]` and `b[i]`, only need to be a vector apart, or in the
+  order that the vectors keep; for others the two ranges must not overlap. Otherwise the original loop does all of it. A
+  value read from one place at each iteration, such as `a[i * n + k]` in the loop over `j`, is read once, when no store
+  of the loop is in that place.
 - **Conditions.** What an `if` in the body computes is computed for every lane, and a mask chooses. A store under a condition
   is not vectorized.
 
-The loops of an imported C file are treated the same way. A loop too short for its cost, one with a call, one with a
-`short` counter, or one whose elements are not consecutive stays as it is. The tests are
+The loops of an imported C file are treated the same way. A loop too short for its cost, one with a call, or one whose elements are not consecutive stays as it is. The tests are
 `tests/*/language/optimization/loop_vectorize.sn` and `tests/*/compiler/c_import_vectorized_loops`.
 
 ### Index checks the dominating branches prove
@@ -1930,7 +1978,7 @@ forms.
 WebAssembly has typed locals and structured control instead of registers and jumps, so
 `compiler/sultanc_codegen_native/src/wasm32/` replaces the selection, allocation and encoding stages with
 one lowering. Every MSIR value owns a local: a scalar, or the i32 address of aggregate storage in a
-shadow-stack frame. The CFG is structured over the dominator tree (`control_flow.sn`): loop headers
+shadow-stack frame. The CFG is structured over the dominator tree (`structured_control_flow.sn`): loop headers
 become `loop` and merge nodes `block`, after Ramsey's "Beyond Relooper". A cycle entered at more
 than one block is made reducible first, as LLVM's WebAssemblyFixIrreducibleControlFlow does: a
 dispatch node with its own i32 label local becomes the cycle's single entry, every edge into one of

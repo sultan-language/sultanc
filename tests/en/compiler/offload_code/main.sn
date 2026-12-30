@@ -1,0 +1,37 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/compiler/offload_code/main.sn
+// A program built with `--offload-arch=` holds the code of its kernels, and a
+// kernel's name where a value is written says which one it is. A function that
+// asks the card is called by kernels only, and none of it is left in the
+// program.
+import std.gpu;
+import std.str;
+
+def mine(): uint { return thread_index() + 1; }
+
+@@gpu_kernel
+def add(out: *mutable f32, x: [] f32, by: f32): unit {
+    unsafe { out[thread_index()] := x[thread_index()] + by; }
+}
+
+@@gpu_kernel
+def number(out: *mutable u64): unit { unsafe { out[mine() - 1] := mine() as u64; } }
+
+def named<P>(kernel: gpu_kernel<P>, name: &str): bool { unsafe { return *kernel.الاسم == *name; } }
+def code_of<P>(kernel: gpu_kernel<P>): string { unsafe { return (*kernel.الصور).clone(); } }
+
+def main(): i32 {
+    let first: gpu_kernel<(*mutable f32, [] f32, f32)> = add;
+    let second: gpu_kernel<(*mutable u64,)> = number;
+    if (!named(first, &"add") || !named(second, &"number")) { return 1; };
+    let code: string = code_of(first);
+    if (code != code_of(second)) { return 2; };
+    if (!contains(&code, &"kernel void add(") || !contains(&code, &"kernel void number(")) { return 3; };
+    if (!contains(&code, &"kernel.add") || !contains(&code, &"triple")) { return 4; };
+    // The kernel tells the place of a check that fails: that of `x[...]`.
+    if (!contains(&code, &"atomic_store_explicit") || !contains(&code, &"main.sn:17:37\n")) { return 5; };
+    return 0;
+}

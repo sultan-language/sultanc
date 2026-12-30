@@ -2078,8 +2078,11 @@
             استمر;
         };
         // A section of zeros has nothing in the file, no padding either: the
-        // relocations start right after the last bytes written.
-        موضع_الملف := حاذ_لأعلى(موضع_الملف, المحاذاة);
+        // relocations start right after the last bytes written. The others are
+        // aligned from the start of the sections, as their addresses are
+        // (MachObjectWriter.cpp:920), so the segment in the file is never
+        // larger than in memory.
+        موضع_الملف := بداية_بيانات_الأقسام + حاذ_لأعلى(موضع_الملف - بداية_بيانات_الأقسام, المحاذاة);
         ألحق(إزاحات_الأقسام, موضع_الملف); ألحق(عناوين_الأقسام, عنوان_افتراضي);
         موضع_الملف := موضع_الملف + حجم_القسم; عنوان_افتراضي := عنوان_افتراضي + حجم_القسم;
         ف := ف + 1;

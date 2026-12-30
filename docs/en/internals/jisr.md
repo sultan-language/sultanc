@@ -210,9 +210,14 @@ file itself does (C17 5.1.1.1), and an error in such a definition fails the impo
 `$SULTANC_C_INCLUDE` directories) and inline definitions, which are not external ones (6.7.4p7), are the exceptions.
 
 **Alignment of objects.** An object is aligned as its declaration (`_Alignas`, `aligned`) or its type asks (6.7.5), in
-each storage duration. The frame starts at an address aligned to 16 bytes; when an object needs more, the block has
+each storage duration. On x86-64 an array of 16 bytes or more that asks for none is aligned to 16 bytes, as the ABI
+wants. The frame starts at an address aligned to 16 bytes; when an object needs more, the block has
 that much room more and starts at the next address so aligned. Each thread's copy of the thread-local objects does the
 same.
+
+Nothing is written in the frame when a function begins: an object without an initializer holds what was there (6.2.4p6,
+6.7.9p10), and one with an initializer is written where its declaration stands, the rest of an array or a structure with
+zeros (6.7.9p21). So a large array in a block costs only the elements the program uses.
 
 **`switch` and `goto`.** A `switch` whose cases do not nest as SultanC's `match` does, and every `goto`, run in a block
 dispatcher: one `match` over the block's number in a loop. A `switch` picks its block with one `match` too, so the
@@ -235,6 +240,13 @@ the object's bytes in the program; the addresses in it are written when the unit
 function, its parameters, its variables and the unit's scalars have their C names (`c_debug_names.sn`). The function
 through which SultanC code or another file enters the C function `f` is `f{{entry}}`: a breakpoint on `f` stops in the C
 function.
+
+**C types in a debugger.** The comment lines before a function or an object also give its C type and those of its
+variables (`debug_types.sn` states their form): base types, pointers, arrays, structs, unions, bit-fields, enumerations,
+typedefs, qualifiers and function types. `c_debug_records.sn` reads them, `c_debug_registration.sn` joins each variable
+to its value, its place in the function's frame or its address, and the DWARF, CodeView and LLVM writers describe them as
+C compilers do. A block with variables is a scope of its own, and a static object belongs to the block that declares it.
+An array of variable length is shown by its address, since its number of elements is not described.
 
 **Initializers.** The elements of each initializer are collected in a list of its own, so an array of unknown size is
 complete before the next constant expression measures it. After a designator the list goes on with the member that
@@ -273,8 +285,10 @@ processor without the instruction. `asm` is used only for what C cannot say: con
 random numbers, and for the instructions after SSE4.2, which need the processor to have them. Their builtins are tables:
 `x86_builtins.sn` and `x86_vector_builtins.sn` give the instruction and operands of each, `x86_builtin_rules.sn` the
 features it needs and its constants' ranges, and `arm64_builtins.sn` those of NEON. x86 has the builtins of every
-extension but AMX and AVX10.2, and AArch64 all of `<arm_neon.h>`; a function whose builtin is not there is reported where
-it is used. `__builtin_cpu_supports` asks the processor. Some functions are only declared in these
+extension, AMX and AVX10.2 included, and AArch64 all of `<arm_neon.h>`; a function whose builtin is not there is reported
+where it is used. The tiles of AMX have either the numbers the program gives them (`_tile_dpbssd`) or are values
+(`__tile1024i`): such a value is kept in memory, and each function of values sets the shapes of the tiles, loads its
+operands, stores the result and releases the tiles. `__builtin_cpu_supports` asks the processor. Some functions are only declared in these
 headers and known to the compiler by their names, `_mm_pause` and `_mm_getcsr` among them and, for Windows, the
 `_Interlocked` and bit functions of `<intrin.h>`; `library_builtins.sn` has them. A program that defines one of them
 itself calls its own.
@@ -325,7 +339,9 @@ compiler's: on x86-64, and on AArch64 for Apple systems and Windows; elsewhere t
 (`compiler/sultanc_middle/src/msir/inline_assembly.sn`). No such symbol is linked: each backend puts the statement where
 the call is. The Native backends assign the operands' registers, save what the statement changes, and assemble the text
 (`inline_assembler.sn` of each architecture; the AT&T syntax on x86-64, and Intel's after `.intel_syntax`, which
-`intel_syntax.sn` reads), byte for byte as the GNU assembler does. The
+`intel_syntax.sn` reads), byte for byte as the GNU assembler does: they are those of binutils 2.42 and, with them, what
+2.47 added. `.code16`, `.code16gcc` and `.code32` begin code of the processor's other modes, until `.code64` or the end
+of the text. The
 instructions are its own tables (`instruction_templates.sn`, `apx_templates.sn` for what APX adds, and `vector_templates.sn` for AVX,
 AVX-512 and the others with a VEX or EVEX prefix; on AArch64 `scalable_templates.sn` and `scalable_matcher.sn` for SVE and SME); its data and alignment directives and the numbers in them are in
 `inline_assembly_text.sn` and `inline_assembly_float.sn`, its macros, repetitions, conditions and symbols with a value
@@ -339,7 +355,8 @@ statement's line. SultanC's own [`asm!(...)`](../reference/inline-assembly.md) l
 MSIR is one implementation.
 
 An `asm goto` answers the number of the label it left by, and the block dispatcher goes there. An operand in an x87
-register is loaded before the text and stored after it. `asm` outside functions defines functions: each becomes a function
+register, `t`, `u` or any of them (`f`), is loaded before the text and stored after it, and one in an MMX register (`y`)
+is moved there and back; the text itself ends with `emms`. `asm` outside functions defines functions: each becomes a function
 whose whole code is its text (`file_assembly.sn`). A global variable declared in a register is read only, and only for the
 stack or frame pointer.
 
@@ -740,9 +757,9 @@ Not C itself, and reported (`SULTANC-C-UNSUPPORTED` or a syntax error):
 - Structured exception handling (`__try`, `__except`, `__finally`); nested functions and arrays of variable length inside
   a structure (GCC's own; Clang rejects both); `_Decimal32` and its like; `__builtin_apply` and `__builtin_va_arg_pack`.
 - `scalar_storage_order` of the other byte order; `_Atomic` objects over 8 bytes and `_Atomic` records.
-- In `asm`: operands in MMX registers, the Intel syntax (`.intel_syntax`), the constraint `f`, and a statement
-  with text on a target other than x86-64 and AArch64. On x86-64 also `.code16` and `.code32`, `.arch .nonop`, and those instructions
-  of APX that came after binutils 2.42 (`{nf}`, `ccmp`, `ctest`, `cfcmov`); an instruction the processor of `.arch` does not have is taken.
+- In `asm`: a statement with text on a target other than x86-64 and AArch64. On x86-64 also `.arch .nonop`; an instruction
+  the processor of `.arch` does not have is taken, but for those of AMX-TRANSPOSE and AMX-TF32, which need
+  `.arch .amx_transpose` and `.arch .amx_tf32` as GNU's do.
   On AArch64 `name@GOTPAGE` and the thread-local forms of Apple systems.
 - Bundles still on at the end of a text (`.bundle_align_mode 0` ends them), and an alignment of a bundle above 4096 bytes.
 - `.linkonce` in `.text`, `.data`, `.bss` or the section of the function. The size of a C function in the symbol `.symver` gives it.
@@ -803,7 +820,10 @@ AArch64. `tests/{en,ar}/compiler/c_import_sse_control`: the control register of 
 sections, labels and addresses of `asm` statements. `c_import_asm_forms`: instructions
 and directives of many kinds, their bytes compared. `c_import_asm_directives`: symbols without a label, lengths, files,
 groups, bundles and `naked`. `c_import_asm_scalable` and `c_import_asm_apx`: the same of SVE and
-SME, and of APX. `c_import_wide_vectors`: vectors wider than 16 bytes, target
+SME, and of APX. `c_import_asm_modes`: 16- and 32-bit code, and the instructions of later processors.
+`c_import_asm_registers`: operands in MMX and x87 registers. `c_import_tiles`: the functions for the tiles of AMX and for
+AVX10.2, where the processor has them. `c_import_local_storage`: objects of a block with and without an initializer.
+`c_import_wide_vectors`: vectors wider than 16 bytes, target
 attributes, over-aligned records by value, wide and mask registers, and edge values of the processor headers.
 `c_import_vectors`,
 `c_import_complex`, `c_import_wide_integers`, `c_import_wide_constants`, `c_import_processor_headers`, `c_import_atomics`, `c_import_variable_arrays`,

@@ -159,7 +159,8 @@
     // What stood before the padding.
     السابق: ط8,
     // The distance's field, its bytes, and the label it is to; what is added
-    // to it. Between two labels, النهاية is where the second is.
+    // to it, or to a jump's target. An alignment's bytes: حشو_قصير_تجميع, or a
+    // number of ألحق_محاذاة_بلا_كلمة. Between two labels, النهاية is where the second is.
     الحقل: طبيعي,
     العرض: طبيعي,
     الهدف: طبيعي,
@@ -1633,6 +1634,9 @@
     };
     ألحق(*القطع, القطعة);
 }
+
+// The العرض of an alignment in 16-bit code of x86-64.
+عام عرف حشو_قصير_تجميع(): طبيعي { أرجع 3; }
 
 // Whether the text after القطع need not begin a word where its place says so.
 عام عرف كلمة_مجهولة_تجميع(القطع: &متجه قطعة_تجميع): منطقي {

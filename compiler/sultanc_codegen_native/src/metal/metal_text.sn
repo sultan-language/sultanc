@@ -1,0 +1,254 @@
+استورد المكتبة.نصوص.من_بايتات;
+استورد المكتبة.نصوص.أعداد;
+استورد sultanc_span.names.edit_distance;
+استورد sultanc_codegen_native.metal.metal_values;
+
+// The words of Metal's text: its types, its names, and the few functions a
+// kernel needs that Metal has not.
+
+عام عرف ألحق_نص_ميتال(الناتج: &متغير متجه ط8, النص: نص): فراغ {
+    ليكن البايتات: متجه ط8 = بايتات_من_نص(النص);
+    ألحق_من(*الناتج, &البايتات, 0, الطول(البايتات) مثل طبيعي);
+}
+
+عام عرف ألحق_بايتات_ميتال(الناتج: &متغير متجه ط8, البايتات: &متجه ط8): فراغ {
+    ألحق_من(*الناتج, البايتات, 0, الطول(*البايتات) مثل طبيعي);
+}
+
+عام عرف ألحق_عددا_ميتال(الناتج: &متغير متجه ط8, العدد: طبيعي): فراغ {
+    ألحق_نص_ميتال(الناتج, طبيعي_إلى_نص(العدد));
+}
+
+عام عرف متنه_ميتال(النص: نص): متجه ط8 { أرجع بايتات_من_نص(النص); }
+
+// «أ», ب and «ج» in one.
+عام عرف بين_ميتال(قبل: نص, الوسط: &متجه ط8, بعد: نص): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = بايتات_من_نص(قبل);
+    ألحق_بايتات_ميتال(&متغير الناتج, الوسط);
+    ألحق_نص_ميتال(&متغير الناتج, بعد);
+    أرجع الناتج;
+}
+
+// «أ عملية ب».
+عام عرف ثنائي_ميتال(أ: &متجه ط8, العملية: نص, ب: &متجه ط8): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = (*أ).استنسخ();
+    ألحق_نص_ميتال(&متغير الناتج, « »);
+    ألحق_نص_ميتال(&متغير الناتج, العملية);
+    ألحق_نص_ميتال(&متغير الناتج, « »);
+    ألحق_بايتات_ميتال(&متغير الناتج, ب);
+    أرجع الناتج;
+}
+
+// The type of a leaf that is not an address. Integers are held unsigned; an
+// operation that reads a sign converts.
+عام عرف نوع_صنف_ميتال(الصنف: طبيعي): نص {
+    إذا (الصنف == ورقة_منطقية()) { أرجع «bool»; };
+    إذا (الصنف == ورقة_عائمة()) { أرجع «float»; };
+    إذا (الصنف == 8) { أرجع «uchar»; };
+    إذا (الصنف == 16) { أرجع «ushort»; };
+    إذا (الصنف == 32) { أرجع «uint»; };
+    أرجع «ulong»;
+}
+
+عام عرف نوع_موقع_ميتال(الصنف: طبيعي): نص {
+    إذا (الصنف == 8) { أرجع «char»; };
+    إذا (الصنف == 16) { أرجع «short»; };
+    إذا (الصنف == 32) { أرجع «int»; };
+    أرجع «long»;
+}
+
+// The type a leaf is read and written in memory as: one that may alias any
+// other, since a program may read bytes it wrote as another type (llvmorg-22.1.8,
+// clang/lib/CodeGen/CodeGenTBAA.cpp:119, TypeHasMayAlias).
+عام عرف نوع_ذاكرة_ميتال(الصنف: طبيعي): نص {
+    إذا (الصنف <= 8) { أرجع «uchar»; };
+    إذا (الصنف == 16) { أرجع «sultanc_ushort»; };
+    إذا (الصنف == 32) { أرجع «sultanc_uint»; };
+    إذا (الصنف == ورقة_عائمة()) { أرجع «sultanc_float»; };
+    أرجع «sultanc_ulong»;
+}
+
+عام عرف اسم_ذاكرة_ميتال(الذاكرة: طبيعي): نص {
+    إذا (الذاكرة == ذاكرة_ميتال_مجموعة()) { أرجع «threadgroup»; };
+    إذا (الذاكرة == ذاكرة_ميتال_ثابتة()) { أرجع «constant»; };
+    إذا (الذاكرة == ذاكرة_ميتال_خيط()) { أرجع «thread»; };
+    أرجع «device»;
+}
+
+// ---- the functions Metal has not ----
+@@اشتق(نسخ، استنساخ، تساوي)
+عام تعداد دالة_مساعدة_ميتال {
+    فيض_الضرب,
+    فيض_الضرب_الموقع,
+    الأدنى,
+    الأقصى,
+    أصفار_بادئة,
+    أصفار_تابعة,
+}
+
+عام عرف نص_دالة_مساعدة_ميتال(الدالة: دالة_مساعدة_ميتال): نص {
+    طابق الدالة مع
+    // Whether a * b takes more than 64 bits, from the products of their halves.
+    | دالة_مساعدة_ميتال.فيض_الضرب -> { أرجع «static inline bool sultanc_multiply_overflows(ulong a, ulong b) {
+    ulong a_high = a >> 32, b_high = b >> 32;
+    if ((a_high | b_high) == 0ul) { return false; }
+    if (a_high != 0ul && b_high != 0ul) { return true; }
+    ulong a_low = a & 0xffffffff, b_low = b & 0xffffffff;
+    ulong middle = a_high * b_low + a_low * b_high;
+    return (middle >> 32) != 0ul || middle + ((a_low * b_low) >> 32) > 0xfffffffful;
+}
+»; }
+    | دالة_مساعدة_ميتال.فيض_الضرب_الموقع -> { أرجع «static inline bool sultanc_signed_multiply_overflows(ulong a, ulong b) {
+    ulong a_size = (a >> 63) != 0ul ? 0ul - a : a, b_size = (b >> 63) != 0ul ? 0ul - b : b;
+    if (sultanc_multiply_overflows(a_size, b_size)) { return true; }
+    ulong size = a_size * b_size, limit = 0x8000000000000000ul;
+    return ((a ^ b) >> 63) != 0ul ? size > limit : size >= limit;
+}
+»; }
+    // IEEE 754-2019 minimum and maximum: NaN when either is, -0 below +0.
+    | دالة_مساعدة_ميتال.الأدنى -> { أرجع «static inline float sultanc_minimum(float a, float b) {
+    if (a != a || b != b) { return as_type<float>(0x7fc00000u); }
+    if (a == b) { return as_type<float>(as_type<uint>(a) | as_type<uint>(b)); }
+    return a < b ? a : b;
+}
+»; }
+    | دالة_مساعدة_ميتال.الأقصى -> { أرجع «static inline float sultanc_maximum(float a, float b) {
+    if (a != a || b != b) { return as_type<float>(0x7fc00000u); }
+    if (a == b) { return as_type<float>(as_type<uint>(a) & as_type<uint>(b)); }
+    return a > b ? a : b;
+}
+»; }
+    | دالة_مساعدة_ميتال.أصفار_بادئة -> { أرجع «static inline uint sultanc_leading_zeros(ulong a) {
+    uint high = uint(a >> 32);
+    return high != 0u ? metal::clz(high) : 32u + metal::clz(uint(a));
+}
+»; }
+    | دالة_مساعدة_ميتال.أصفار_تابعة -> { أرجع «static inline uint sultanc_trailing_zeros(ulong a) {
+    uint low = uint(a);
+    return low != 0u ? metal::ctz(low) : 32u + metal::ctz(uint(a >> 32));
+}
+»; };
+}
+
+// Metal calculates with the fast mode unless told: a NaN may be taken for no
+// NaN, and a product and a sum be one step (KhronosGroup/SPIRV-Cross,
+// spirv_msl.cpp, emit_header). The program that compiles this text turns the
+// fast mode off too, for a Metal older than 3.2.
+عام عرف رأس_نص_ميتال(): نص {
+    أرجع «#include <metal_stdlib>
+
+#if __METAL_VERSION__ >= 320
+#pragma metal fp math_mode(safe)
+#pragma metal fp contract(off)
+#else
+#pragma clang fp contract(off)
+#endif
+
+typedef ushort __attribute__((may_alias)) sultanc_ushort;
+typedef uint __attribute__((may_alias)) sultanc_uint;
+typedef ulong __attribute__((may_alias)) sultanc_ulong;
+typedef float __attribute__((may_alias)) sultanc_float;
+»;
+}
+
+// ---- the names of kernels ----
+
+// A name of Metal is of ASCII letters, digits and `_`, and is none of its own
+// words: any other character is `u`, its number in hexadecimal and `_`, and a
+// word of Metal or a name of this writer gets a `_` after it (gfx-rs/wgpu,
+// naga/src/proc/namer.rs, sanitize and call).
+عام عرف اسم_نواة_لميتال(الاسم: &متجه ط8): متجه ط8 {
+    ليكن الناتج: متغير متجه ط8 = [];
+    ليكن المحارف: متجه ط32 = سلالم_هوية(الاسم);
+    لكل المحرف في &المحارف {
+        ليكن الرقم: ط32 = *المحرف;
+        ليكن حرف_لاتيني: منطقي = (الرقم >= 0x61 && الرقم <= 0x7A) || (الرقم >= 0x41 && الرقم <= 0x5A) || الرقم == 0x5F;
+        ليكن خانة: منطقي = الرقم >= 0x30 && الرقم <= 0x39;
+        إذا (حرف_لاتيني || (خانة && (الطول(الناتج) مثل طبيعي) > 0)) { ألحق(الناتج, الرقم مثل ط8); }
+        وإلا {
+            إذا ((الطول(الناتج) مثل طبيعي) > 0 && الناتج[(الطول(الناتج) مثل طبيعي) - 1] != 0x5F) { ألحق(الناتج, 0x5F); };
+            ألحق(الناتج, 0x75);
+            ليكن الإزاحة: متغير ط32 = 28;
+            طالما (الإزاحة > 12 && (الرقم >> الإزاحة) == 0) { الإزاحة := الإزاحة - 4; }
+            ليكن انتهى: متغير منطقي = خطأ;
+            طالما (!انتهى) {
+                ليكن خانة_ست_عشرية: ط8 = ((الرقم >> الإزاحة) & 15) مثل ط8;
+                إذا (خانة_ست_عشرية < 10) { ألحق(الناتج, 0x30 + خانة_ست_عشرية); } وإلا { ألحق(الناتج, 0x57 + خانة_ست_عشرية); };
+                انتهى := الإزاحة == 0;
+                إذا (!انتهى) { الإزاحة := الإزاحة - 4; };
+            }
+            ألحق(الناتج, 0x5F);
+        };
+    }
+    إذا (كلمة_محجوزة_ميتال(&الناتج) || اسم_من_نص_المترجم(&الناتج)) { ألحق(الناتج, 0x5F); };
+    أرجع الناتج;
+}
+
+// The names this writer gives begin with `sultanc_`.
+عرف اسم_من_نص_المترجم(الاسم: &متجه ط8): منطقي {
+    ليكن البادئة: نص = «sultanc_»;
+    ليكن الطول_البادئة: طبيعي = الطول(البادئة) مثل طبيعي;
+    إذا ((الطول(*الاسم) مثل طبيعي) < الطول_البادئة) { أرجع خطأ; };
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < الطول_البادئة) {
+        إذا ((*الاسم)[ف] != البادئة[ف]) { أرجع خطأ; };
+        ف := ف + 1;
+    }
+    أرجع صواب;
+}
+
+عرف كلمة_محجوزة_ميتال(الاسم: &متجه ط8): منطقي {
+    ليكن الكلمات: متجه ط8 = كلمات_ميتال_المحجوزة();
+    ليكن البداية: متغير طبيعي = 0;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < (الطول(الكلمات) مثل طبيعي)) {
+        إذا (الكلمات[ف] == 0x20) {
+            إذا (ف - البداية == (الطول(*الاسم) مثل طبيعي)) {
+                ليكن م: متغير طبيعي = 0;
+                طالما (م < ف - البداية && الكلمات[البداية + م] == (*الاسم)[م]) { م := م + 1; }
+                إذا (م == ف - البداية) { أرجع صواب; };
+            };
+            البداية := ف + 1;
+        };
+        ف := ف + 1;
+    }
+    أرجع خطأ;
+}
+
+// The words of C++14 and Metal and the macros of metal_stdlib, each closed by
+// a space (gfx-rs/wgpu, naga/src/back/msl/keywords.rs).
+عرف كلمات_ميتال_المحجوزة(): متجه ط8 {
+    ليكن الكلمات: متغير متجه ط8 = [];
+    ألحق_نص_ميتال(&متغير الكلمات, «assert and bitor or xor compl bitand and_eq or_eq xor_eq not not_eq alignas alignof asm auto »);
+    ألحق_نص_ميتال(&متغير الكلمات, «bool break case catch char char16_t char32_t class const constexpr const_cast continue decltype »);
+    ألحق_نص_ميتال(&متغير الكلمات, «default delete do double dynamic_cast else enum explicit export extern false float for friend »);
+    ألحق_نص_ميتال(&متغير الكلمات, «goto if inline int long mutable namespace new noexcept nullptr operator private protected »);
+    ألحق_نص_ميتال(&متغير الكلمات, «public register reinterpret_cast return short signed sizeof static static_assert static_cast »);
+    ألحق_نص_ميتال(&متغير الكلمات, «struct switch template this thread_local throw true try typedef typeid typename union unsigned »);
+    ألحق_نص_ميتال(&متغير الكلمات, «using virtual void volatile wchar_t while main int8_t uchar uint8_t int16_t ushort uint16_t »);
+    ألحق_نص_ميتال(&متغير الكلمات, «int32_t uint uint32_t int64_t uint64_t half bfloat size_t ptrdiff_t bool2 bool3 bool4 char2 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «char3 char4 short2 short3 short4 int2 int3 int4 long2 long3 long4 uchar2 uchar3 uchar4 ushort2 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «ushort3 ushort4 uint2 uint3 uint4 ulong2 ulong3 ulong4 half2 half3 half4 bfloat2 bfloat3 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «bfloat4 float2 float3 float4 vec packed_bool2 packed_bool3 packed_bool4 packed_char2 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «packed_char3 packed_char4 packed_short2 packed_short3 packed_short4 packed_int2 packed_int3 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «packed_int4 packed_uchar2 packed_uchar3 packed_uchar4 packed_ushort2 packed_ushort3 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «packed_ushort4 packed_uint2 packed_uint3 packed_uint4 packed_half2 packed_half3 packed_half4 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «packed_bfloat2 packed_bfloat3 packed_bfloat4 packed_float2 packed_float3 packed_float4 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «packed_long2 packed_long3 packed_long4 packed_vec half2x2 half2x3 half2x4 half3x2 half3x3 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «half3x4 half4x2 half4x3 half4x4 float2x2 float2x3 float2x4 float3x2 float3x3 float3x4 float4x2 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «float4x3 float4x4 matrix atomic atomic_int atomic_uint atomic_bool atomic_ulong atomic_float »);
+    ألحق_نص_ميتال(&متغير الكلمات, «as_type device constant thread threadgroup threadgroup_imageblock ray_data object_data vertex »);
+    ألحق_نص_ميتال(&متغير الكلمات, «fragment kernel metal restrict llong ullong quad complex imaginary CHAR_BIT SCHAR_MAX SCHAR_MIN »);
+    ألحق_نص_ميتال(&متغير الكلمات, «UCHAR_MAX CHAR_MAX CHAR_MIN USHRT_MAX SHRT_MAX SHRT_MIN UINT_MAX INT_MAX INT_MIN ULONG_MAX »);
+    ألحق_نص_ميتال(&متغير الكلمات, «LONG_MAX LONG_MIN ULLONG_MAX LLONG_MAX LLONG_MIN FLT_DIG FLT_MANT_DIG FLT_MAX_10_EXP »);
+    ألحق_نص_ميتال(&متغير الكلمات, «FLT_MAX_EXP FLT_MIN_10_EXP FLT_MIN_EXP FLT_RADIX FLT_MAX FLT_MIN FLT_EPSILON FLT_DECIMAL_DIG »);
+    ألحق_نص_ميتال(&متغير الكلمات, «FP_ILOGB0 FP_ILOGBNAN MAXFLOAT HUGE_VALF INFINITY NAN M_E_F M_LOG2E_F M_LOG10E_F M_LN2_F »);
+    ألحق_نص_ميتال(&متغير الكلمات, «M_LN10_F M_PI_F M_PI_2_F M_PI_4_F M_1_PI_F M_2_PI_F M_2_SQRTPI_F M_SQRT2_F M_SQRT1_2_F HALF_DIG »);
+    ألحق_نص_ميتال(&متغير الكلمات, «HALF_MANT_DIG HALF_MAX_10_EXP HALF_MAX_EXP HALF_MIN_10_EXP HALF_MIN_EXP HALF_RADIX HALF_MAX »);
+    ألحق_نص_ميتال(&متغير الكلمات, «HALF_MIN HALF_EPSILON HALF_DECIMAL_DIG MAXHALF HUGE_VALH M_E_H M_LOG2E_H M_LOG10E_H M_LN2_H »);
+    ألحق_نص_ميتال(&متغير الكلمات, «M_LN10_H M_PI_H M_PI_2_H M_PI_4_H M_1_PI_H M_2_PI_H M_2_SQRTPI_H M_SQRT2_H M_SQRT1_2_H DBL_DIG »);
+    ألحق_نص_ميتال(&متغير الكلمات, «DBL_MANT_DIG DBL_MAX_10_EXP DBL_MAX_EXP DBL_MIN_10_EXP DBL_MIN_EXP DBL_RADIX DBL_MAX DBL_MIN »);
+    ألحق_نص_ميتال(&متغير الكلمات, «DBL_EPSILON DBL_DECIMAL_DIG MAXDOUBLE HUGE_VAL M_E M_LOG2E M_LOG10E M_LN2 M_LN10 M_PI M_PI_2 »);
+    ألحق_نص_ميتال(&متغير الكلمات, «M_PI_4 M_1_PI M_2_PI M_2_SQRTPI M_SQRT2 M_SQRT1_2 »);
+    أرجع الكلمات;
+}

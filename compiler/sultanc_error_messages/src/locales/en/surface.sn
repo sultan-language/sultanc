@@ -72,7 +72,7 @@
     | مفتاح_نص_مترجم.أمر_الإصدار -> { أرجع "    version                Show version\n\n"; }
     | مفتاح_نص_مترجم.عنوان_الخيارات_الشائعة -> { أرجع "Common options:\n"; }
     | مفتاح_نص_مترجم.خيار_المخرج -> { أرجع "    -o <file>              Output path\n"; }
-    | مفتاح_نص_مترجم.خيار_الهدف -> { أرجع "    -t, --target <target>  Target platform\n    -march=<cpu>, -mFEATURE, -mno-FEATURE  The x86 processor imported C is compiled for\n                           -march= also names the graphics card, on a card target\n"; }
+    | مفتاح_نص_مترجم.خيار_الهدف -> { أرجع "    -t, --target <target>  Target platform\n    -march=<cpu>, -mFEATURE, -mno-FEATURE  The x86 processor imported C is compiled for\n                           -march= also names the graphics card, on a card target\n    --offload-arch=<cards> The cards the program holds its kernels for:\n                           metal, intel, nvidia[:sm_80], amd:gfx1100\n"; }
     | مفتاح_نص_مترجم.خيار_الكائن -> { أرجع "    -c                     Emit object file\n\n"; }
     | مفتاح_نص_مترجم.عنوان_الخيارات_المتقدمة -> { أرجع "Advanced options:\n"; }
     | مفتاح_نص_مترجم.خيار_الخلفية -> { أرجع "    -b, --backend <name>   native | llvm\n"; }

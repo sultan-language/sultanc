@@ -87,7 +87,7 @@ splat(2);`).
 
 ## How it is compiled
 
-Each shape is a record of its N lanes in `library/portable-simd/crates/core_simd/src/core_simd.sn`, with
+Each shape is a record of its N lanes in `library/simd/src/simd.sn`, with
 the operator traits implemented by one compiler operation on the whole value each. The compiler
 names the record for the written type: the parser reads `simd<T, N>` as a name of the kind
 `صنف_اسم_تركيبي.حزمة` (`compiler/sultanc_parse/src/parser/types.sn`), and Name binds it to the record its shape

@@ -171,6 +171,33 @@
     }
 }
 
+// Every function a graphics card runs is `convergent`: it may hold a barrier,
+// which LLVM must then not make depend on a condition that differs between
+// the threads. LLVM takes the attribute off each function it finds to have
+// none (llvmorg-22.1.8, clang/lib/CodeGen/CGCall.cpp:2076).
+عام عرف علم_الدوال_المتقاربة_إل_إل_في_إم(الحالة: &حالة_مزود_إل_إل_في_إم): فراغ {
+    ليكن الصفة: مرجع_صفة_إل_إل_في_إم = صفة_تعداد_بالاسم_إل_إل_في_إم(الحالة, «convergent»);
+    ليكن الدالة: متغير مرجع_قيمة_إل_إل_في_إم = LLVMGetFirstFunction((*الحالة).الوحدة);
+    طالما (الدالة != الفارغ) {
+        // An intrinsic has LLVM's own attributes.
+        إذا (LLVMGetIntrinsicID(الدالة) == 0) { LLVMAddAttributeAtIndex(الدالة, 4294967295, الصفة); };
+        ليكن الكتلة: متغير مرجع_كتلة_إل_إل_في_إم = LLVMGetFirstBasicBlock(الدالة);
+        طالما (الكتلة != الفارغ) {
+            ليكن التعليمة: متغير مرجع_قيمة_إل_إل_في_إم = LLVMGetFirstInstruction(الكتلة);
+            طالما (التعليمة != الفارغ) {
+                // A call through an address knows no function's attributes.
+                إذا (LLVMIsACallInst(التعليمة) != الفارغ
+                    && LLVMIsAFunction(LLVMGetCalledValue(التعليمة)) == الفارغ) {
+                    LLVMAddCallSiteAttribute(التعليمة, 4294967295, الصفة);
+                };
+                التعليمة := LLVMGetNextInstruction(التعليمة);
+            }
+            الكتلة := LLVMGetNextBasicBlock(الكتلة);
+        }
+        الدالة := LLVMGetNextFunction(الدالة);
+    }
+}
+
 // The optimization attributes MSIR gives each defined function
 // (برنامج_مسير.سمات_تحسين_الدوال, from `@@inline`, `@@inline(always)`,
 // `@@inline(never)` and `@@cold`) become its LLVM function attributes:

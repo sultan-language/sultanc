@@ -1,0 +1,18 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_modes/main.sn
+// `asm` statements of an imported C file with code of the 16- and 32-bit modes,
+// and with instructions of later processors. Every C function returns 0, or
+// the number of the first byte that is another.
+import "modes.c";
+
+def main(): int {
+    if (real() != 0) { return 1; };
+    if (real_gcc() != 0) { return 2; };
+    if (protected() != 0) { return 3; };
+    if (described() != 0) { return 4; };
+    if (tiles() != 0) { return 5; };
+    if (newer() != 0) { return 6; };
+    return 42;
+}

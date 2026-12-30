@@ -1,0 +1,20 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/cast_after_unary.sn
+// A cast converts the whole of a unary operator's operand: `*p as f64` is `(*p) as f64`.
+def half(p: &int): f64 { return *p as f64 / 2.0; }
+def low(n: int): u8 { return ~n as u8; }
+
+def main(): int {
+    let n: int = 5;
+    if (half(&n) != 2.5) { return 1; };
+    if (-n as f64 != -5.0) { return 2; };
+    if (low(0xF0) != 15) { return 3; };
+    if (*&n as u8 as int + -1 as int != 4) { return 4; };
+    let bytes: vector u8 = [7, 9];
+    let first: *u8 = &bytes[0] as *u8;
+    unsafe { if (*first as int != 7) { return 5; }; }
+    return 0;
+}

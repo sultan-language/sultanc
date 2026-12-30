@@ -1,0 +1,43 @@
+// تحقق_الأنوية_الرسومية in tests/runner/suites/objects.sn compiles it for each
+// graphics card.
+import std.gpu;
+
+// Each thread adds the element of the next thread of its group.
+@@gpu_kernel
+def add_neighbour(out: *mutable f32, x: [] f32, shared: mutable group_memory<f32>): unit {
+    let mine: uint = index_in_group();
+    shared[mine] := x[thread_index()];
+    wait_for_group();
+    let next: uint = (mine + 1) % shared.length();
+    unsafe { out[thread_index()] := shared[mine] + shared[next]; }
+}
+
+// Two memories of the group, and every place a thread asks for.
+@@gpu_kernel
+def places(out: *mutable u64, first: mutable group_memory<u8>, second: mutable group_memory<f64>): unit {
+    let mine: uint = index_in_group();
+    first[mine] := (mine + 1) as u8;
+    second[mine] := 0.5;
+    wait_for_group();
+    if (mine == 0) { first[0] := 7; };
+    wait_for_group();
+    let at: uint = thread_index() * 6;
+    let halves: f64 = second[second.length() - 1] + second[0];
+    unsafe {
+        out[at] := thread_index() as u64;
+        out[at + 1] := thread_count() as u64;
+        out[at + 2] := group_index() as u64;
+        out[at + 3] := mine as u64;
+        out[at + 4] := first[0] as u64 + first[first.length() - 1] as u64;
+        out[at + 5] := halves as u64;
+    }
+}
+
+// Each thread writes the place of its own number, and reads it again.
+@@gpu_kernel
+def double_each(out: mutable disjoint_slice<f32>, x: [] f32): unit {
+    out.write(x[thread_index()] * 2.0);
+    if (thread_index() + 1 < out.length()) { out.write(out.read() + 1.0); };
+}
+
+def main(): i32 { return 0; }

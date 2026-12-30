@@ -79,7 +79,9 @@ local passed for a parameter `T` binds `T` to the value's type rather than to `m
 (`compiler/sultanc_typeck/src/expressions/call_signature.sn`). A generic instance whose result type is `unit` may bind and return
 that result, as in `let n: R = f(); return n;` with `R` = unit: the binding holds no value. `unit` is otherwise a type like
 any other: `vector unit`, `option unit` and a `unit` argument hold its one value, which takes one
-byte where a vector, an option or a record stores it, and none where a function takes or returns it.
+byte where a vector, an option or a record stores it, and none where a function takes or returns it. `()` is that value:
+`return ok(());` ends a function of type `result unit, E`
+(`tests/{ar,en}/language/surface/unit_literal.sn`).
 
 A generic call may also infer its type parameters from the type its destination expects. The result it then has is
 checked against that destination like any other value, so `let removed: int = remove_at(&mutable values, 1);`,
@@ -140,7 +142,8 @@ A slice `[] T` is a non-owning view with the vector layout. A `vector T` value o
 is expected: as a call argument, or in a declaration or assignment of a slice. It is not accepted as a returned
 value. The slice views the vector's buffer without a copy, and the vector keeps owning it
 (`هل_عرض_متجه_كشريحة`, `compiler/sultanc_middle/src/types/compatibility.sn`). SSF treats the view as a shared borrow of the
-vector's root local. A vector argument viewed as a slice is borrowed for the call, not moved, and a slice local
+vector's root local. A vector literal in such a place (`mean([1.0, 2.0])`, `[]`) takes the slice's element type
+(`tests/{ar,en}/language/surface/vector_literal_as_slice.sn`). A vector argument viewed as a slice is borrowed for the call, not moved, and a slice local
 viewing a vector place holds a shared borrow, so the vector cannot be changed while the view is alive. MSIR retypes
 the vector header with `نقل_تسلسل_مملوك`.
 
@@ -477,7 +480,8 @@ def main(): int {
 
 ## Numeric casts
 
-`x as T` converts between scalar types. The type checker accepts a cast between two scalar types only
+`x as T` converts between scalar types. It applies to a whole operand with its unary operators: `*p as f64` is
+`(*p) as f64` and `-n as u8` is `(-n) as u8` (`tests/{ar,en}/language/surface/cast_after_unary.sn`). The type checker accepts a cast between two scalar types only
 when a conversion joins them (`تحويل_سلمي_مرفوض`, `compiler/sultanc_middle/src/types/compatibility.sn`). Any other pair, such
 as `bool as int`, is `SULTANC-TYPE-MISMATCH` at the cast, with the reason `type.invalid-cast`; so is a reference
 cast to a number, a `bool` or a `char` (`(*r) as u64` converts the value, `(r as *T) as u64` the address), and a reference cast to

@@ -110,6 +110,14 @@ import std.fs.write_file;
     ليكن اسم_فحص_هدف_ع: نص = «check --target للهدف المختار (عربي)»;
     ليكن و_فحص_هدف_ع: متجه نص = [«check», «--target», «wasm32-wasi», «tests/ar/diagnostics/semantic/check_for_target.sn»];
     تحقق_أمر(الملخص, &اسم_فحص_هدف_ع, &و_فحص_هدف_ع, 0, &علامة_فارغة, صواب);
+    // A check makes no program, so its kernels need no `--offload-arch=`.
+    لكل اللغة في &[«en», «ar»] {
+        ليكن اسم_فحص_أنوية: نص = اجمع_نصوص(&[«check لأنوية بلا --offload-arch (», انسخ_نص_اختبار(اللغة), «)»]);
+        ليكن و_فحص_أنوية: متجه نص = [
+            «check», اجمع_نصوص(&[«tests/», انسخ_نص_اختبار(اللغة), «/diagnostics/semantic/offload_build_no_card.sn»])
+        ];
+        تحقق_أمر(الملخص, &اسم_فحص_أنوية, &و_فحص_أنوية, 0, &علامة_فارغة, صواب);
+    }
     ليكن اسم_فحص_هدف_مجهول: نص = «check --target بهدف مجهول»;
     ليكن و_فحص_هدف_مجهول: متجه نص = [«--lang», «en», «check», «--target=plan9-unknown», «tests/en/diagnostics/semantic/check_for_target.sn»];
     ليكن علامة_هدف_مجهول: نص = «SULTANC-TARGET-UNKNOWN»;

@@ -415,6 +415,10 @@ Vectors that fill a register.
 
 Bit counts, byte swaps, rotations, fences and the cycle counter.
 
+## `std.gpu`, `المكتبة.بطاقة_الرسوميات`
+
+What a thread of a graphics card's kernel asks the card ([Threads and groups](../reference/targets.md#threads-and-groups)).
+
 ## `std.ffi`, `المكتبة.واجهة_سي`
 
 C text and types.

@@ -12,9 +12,9 @@ ar = "المكتبة"
 alloc = { path = "../alloc" }
 core = { path = "../core" }
 backtrace = { path = "../backtrace" }
-core_simd = { path = "../portable-simd/crates/core_simd" }
 hashbrown = "0.1.2"
 libm = { path = "../compiler-builtins/libm" }
+simd = { path = "../simd" }
 
 [lib]
 path = "src/std.sn"

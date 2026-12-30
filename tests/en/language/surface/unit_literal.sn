@@ -1,0 +1,26 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/unit_literal.sn
+// `()` is the value of the type `unit`, wherever a value may stand.
+enum Problem { Bad }
+
+def check(good: bool): result unit, Problem {
+    if (good) { return ok(()); };
+    return err(Problem.Bad());
+}
+def take(_nothing: unit, n: int): int { return n; }
+def pass<T>(value: T): T { return value; }
+def last(): unit { return (); }
+
+def main(): int {
+    match check(true) with | ok(_) -> { } | err(_) -> { return 1; };
+    match check(false) with | ok(_) -> { return 2; } | err(_) -> { };
+    let nothing: unit = ();
+    let pair: (unit, int) = ((), 3);
+    let list: vector unit = [(), (), nothing];
+    pass(());
+    last();
+    return take((), pair[1]) - length(list);
+}

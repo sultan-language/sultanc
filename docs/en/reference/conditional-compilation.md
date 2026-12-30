@@ -80,6 +80,7 @@ The target, the optimization level, the request and the command line set the opt
 | `sparcv9` | `"sparcv9"` |
 | `spirv64` | `"spirv64"` |
 | `amdgcn` | `"amdgpu"` |
+| `metal` | `"metal"` |
 | `bpfel` | `"bpf"` |
 | `nvptx64` | `"nvptx64"` |
 | `avr`, `hexagon`, `lanai`, `msp430`, `ve`, `xcore` | the same name |

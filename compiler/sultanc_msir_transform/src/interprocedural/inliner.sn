@@ -5,6 +5,7 @@
 استورد sultanc_middle.msir.instruction;
 استورد sultanc_middle.msir.basic_block;
 استورد sultanc_middle.msir.function;
+استورد sultanc_middle.msir.call_reachability;
 استورد sultanc_middle.msir.module;
 استورد sultanc_middle.msir.value;
 استورد sultanc_middle.msir.debug_information_metadata;
@@ -12,6 +13,7 @@
 استورد sultanc_msir_dataflow.function_effects;
 استورد sultanc_msir_transform.scalar.tail_call_elimination;
 استورد sultanc_msir_transform.utilities.inline_function;
+استورد sultanc_msir_transform.utilities.promote_memory_to_register;
 
 عام عرف حد_تعليمات_التضمين(): طبيعي { أرجع 16; }
 
@@ -559,5 +561,67 @@
         إذا (!جولة_تضمين_مسير(البرنامج, المحسنة, &متغير المعدلة, التصحيح, الضرب_المدمج_بميزة, الجولة == 0)) { أرجع المعدلة; };
         الجولة := الجولة + 1;
     }
+    أرجع المعدلة;
+}
+
+// ---- a kernel with every call its function's body ----
+
+// Every function a card's kernel reaches, by position, the kernels among them.
+عام عرف دوال_تبلغها_الأنوية_مسير(البرنامج: &برنامج_مسير): متجه منطقي {
+    ليكن البالغة: متغير متجه منطقي = [];
+    ليكن المنتظرة: متغير متجه طبيعي = [];
+    ليكن العدد: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) {
+        ليكن نواة: منطقي = دالة_بسمة_تحسين_مسير(
+            البرنامج, (*البرنامج).الدوال[ف].المعرف, سمة_نواة_رسومية_مسير()
+        );
+        ألحق(البالغة, نواة);
+        إذا (نواة) { ألحق(المنتظرة, ف); };
+        ف := ف + 1;
+    }
+    أتبع_النداءات_مسير(البرنامج, &متغير البالغة, &متغير المنتظرة);
+    أرجع البالغة;
+}
+
+// Puts, in every kernel, the body of each function in place of its call, and
+// returns by position the functions it changed. A card's text names the memory
+// of each address (sultanc_codegen_native/src/metal/metal_values.sn), and one
+// function takes addresses of any: only inside the kernel is each known.
+// LLVM does the same for the cards that need it (llvmorg-22.1.8,
+// llvm/lib/Target/AMDGPU/AMDGPUAlwaysInlinePass.cpp, alwaysInlineImpl). A call
+// of a function that calls itself stays.
+عام عرف ضمن_كل_نداءات_الأنوية_مسير(
+    البرنامج: &متغير برنامج_مسير, التصحيح: &متغير بيانات_تصحيح_مسير
+): متجه منطقي {
+    ليكن البالغة: متجه منطقي = دوال_تبلغها_الأنوية_مسير(البرنامج);
+    ليكن المعدلة: متغير متجه منطقي = [];
+    ليكن العدد: طبيعي = الطول((*البرنامج).الدوال) مثل طبيعي;
+    ليكن ف: متغير طبيعي = 0;
+    طالما (ف < العدد) {
+        ألحق(المعدلة, خطأ);
+        إذا (البالغة[ف]) {
+            ليكن المعرف: معرف_دالة_مسير = (*البرنامج).الدوال[ف].المعرف;
+            ليكن السمات: متغير ط8 = سمات_تحسين_دالة_مسير(البرنامج, المعرف) & سمة_نواة_رسومية_مسير();
+            إذا (دالة_تنادي_نفسها_مسير(البرنامج, المعرف)) { السمات := السمات | سمة_بلا_تضمين_مسير(); }
+            وإلا { السمات := السمات | سمة_تضمين_دائم_مسير(); };
+            // The report of a failed check is a call until the kernel is whole
+            // (sultanc_msir_transform/src/lowering/kernel_panics.sn).
+            طابق (*البرنامج).دالة_فشل_فحص_التشغيل مع
+            | اختياري.موجود(المبلغ) -> {
+                إذا (المبلغ.القيمة == المعرف.القيمة) { السمات := سمة_بلا_تضمين_مسير(); };
+            }
+            | اختياري.لا_شيء -> { };
+            ضع_سمات_تحسين_دالة_مسير(البرنامج, المعرف, السمات);
+        };
+        ف := ف + 1;
+    }
+    طالما (جولة_تضمين_مسير(البرنامج, &البالغة, &متغير المعدلة, التصحيح, خطأ, خطأ)) { }
+    ف := 0;
+    طالما (ف < العدد) {
+        إذا (المعدلة[ف]) { أعد_تقنين_دالة_مرقاة(&متغير (*البرنامج).الدوال[ف], التصحيح); };
+        ف := ف + 1;
+    }
+    ضع_أنواع_قيم_مسير(البرنامج);
     أرجع المعدلة;
 }

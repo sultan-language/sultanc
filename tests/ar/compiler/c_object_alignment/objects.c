@@ -19,6 +19,19 @@ char later[3] = {9};
 _Thread_local char thread32[3] __attribute__((aligned(32))) = {4};
 _Thread_local struct record64 thread_record;
 
+/* x86-64 aligns an array of 16 bytes or more to 16 bytes. */
+#ifdef __x86_64__
+#define LARGE 16
+#else
+#define LARGE 4
+#endif
+static char between1;
+static float large[5];
+static char between2 = 2;
+float large_values[4] = {1};
+static char between3 = 3;
+static const char large_text[16] = {4};
+
 static int misaligned(const void *p, address n) { return ((address)p & (n - 1)) != 0; }
 
 int file_objects(void) {
@@ -31,6 +44,13 @@ int file_objects(void) {
     r |= misaligned(later, 64) << 5;
     r |= misaligned(thread32, 32) << 6;
     r |= misaligned(&thread_record, 64) << 7;
+    r |= misaligned(large, LARGE) << 8;
+    r |= misaligned(large_values, LARGE) << 9;
+    r |= (__alignof__(large) != 4) << 10;
+#ifdef __x86_64__
+    r |= misaligned(large_text, LARGE) << 11;
+#endif
+    r |= (between1 + between2 + between3 != 5) << 12;
     return r;
 }
 
@@ -47,12 +67,13 @@ int block_objects(void) {
     char local64[3] __attribute__((aligned(64))) = {4};
     struct record16 record16 = {5, 6};
     struct record64 record64 = {7};
+    float large_local[4] = {9};
     static char static64[3] __attribute__((aligned(64))) = {8};
     /* An array of unknown size whose initializer uses the block's objects. */
-    const void *objects[] = {local16, &local32, local64, &record16, &record64, static64};
-    address needed[] = {16, 32, 64, 16, 64, 64};
+    const void *objects[] = {local16, &local32, local64, &record16, &record64, static64, large_local};
+    address needed[] = {16, 32, 64, 16, 64, 64, LARGE};
     int r = 0;
     for (int i = 0; i < (int)(sizeof objects / sizeof *objects); i++) r |= misaligned(objects[i], needed[i]) << i;
-    if (first + local16[1] + local32 + local64[0] + record16.b + record64.c + static64[0] != 31) r |= 1 << 8;
+    if (first + local16[1] + local32 + local64[0] + record16.b + record64.c + static64[0] + (int)large_local[0] != 40) r |= 1 << 8;
     return r;
 }

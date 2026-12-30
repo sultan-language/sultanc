@@ -1,0 +1,14 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_local_storage/main.sn
+// The objects of a C block: without an initializer nothing is written in them,
+// with one all it gives is. Every C function returns 0, or the line that failed.
+import "storage.c";
+
+def main(): int {
+    if (leave_bytes() != 0) { return 1; };
+    if (initialized(5) != 0) { return 2; };
+    if (written_objects() != 0) { return 3; };
+    return 42;
+}

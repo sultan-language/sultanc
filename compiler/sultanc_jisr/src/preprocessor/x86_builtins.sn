@@ -8,9 +8,8 @@
 // instruction is an `asm` statement, whose operands name the registers and
 // the constants it takes.
 //
-// The builtins of the wide vectors are in x86_vector_builtins.sn. AMX and
-// AVX10.2 are not here: the backends have no registers for the first and the
-// assembler has no instructions of the second, and a call of one is reported.
+// The builtins of the wide vectors and of the tiles of AMX are in
+// x86_vector_builtins.sn.
 استورد المكتبة.شرائح_نصية.تحويل;
 استورد المكتبة.شرائح.وصل;
 استورد المكتبة.شرائح_نصية.سمات;

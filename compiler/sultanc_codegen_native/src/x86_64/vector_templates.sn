@@ -3,9 +3,8 @@
 // (inline_assembler.sn). They are the GNU assembler's (binutils 2.42,
 // opcodes/i386-opc.tbl), one row for each size of the operands, every name's
 // in that table's order: the first that takes the operands is the encoding
-// (gas/config/tc-i386.c:8425, match_template). Those of the processors without
-// a 64-bit mode are left out; those APX adds in opcode map 4 are in
-// apx_templates.sn.
+// (gas/config/tc-i386.c:8425, match_template), with the instructions 2.47 added.
+// Those APX adds in opcode map 4 are in apx_templates.sn.
 //
 // A group is `OPERANDS PLACES ENCODING OPCODES FLAGS | NAME=OPCODE ...`; `-`
 // stands for nothing.
@@ -45,6 +44,8 @@
 //   D   the destination is none of the sources
 //   T   every register is another
 //   L   with registers alone it is the load of two, the store comes next
+//   F   it may leave the flags as they are (`{nf}`)
+//   x   of 64-bit mode alone, as every one with an operand `q` or `t` is
 //
 // NAME=OPCODE[/EXTENSION][.LAST BYTE][^PREFIX OPCODE], the last those of the same
 // move with its registers the other way round.
@@ -177,8 +178,9 @@
         «xm,x,x mvr V00 21 - | vpackusdw=2b vpcmpeqq=29 vpcmpgtq=37 vpermilpd=0d vphaddd=02 vphaddsw=03 vphaddw=01 vphsubd=06 vphsubsw=07 vphsubw=05 vpmaddubsw=04 vpmaxsb=3c vpmaxsd=3d vpmaxud=3f vpmaxuw=3e vpminsb=38 vpminsd=39 vpminud=3b vpminuw=3a vpmuldq=28 vpmulhrsw=0b vpmulld=40 vpshufb=00 vpsignb=08 vpsignw=09 vpsignd=0a vaesdec=de vaesdeclast=df vaesenc=dc vaesenclast=dd vsm3msg2=da vpdpwusd=d2 vpdpwusds=d3»,
         «ym,y,y mvr V10 21 - | vpackusdw=2b vpcmpeqq=29 vpcmpgtq=37 vpermilpd=0d vphaddd=02 vphaddsw=03 vphaddw=01 vphsubd=06 vphsubsw=07 vphsubw=05 vpmaddubsw=04 vpmaxsb=3c vpmaxsd=3d vpmaxud=3f vpmaxuw=3e vpminsb=38 vpminsd=39 vpminud=3b vpminuw=3a vpmuldq=28 vpmulhrsw=0b vpmulld=40 vpshufb=00 vpsignb=08 vpsignw=09 vpsignd=0a vpdpwusd=d2 vpdpwusds=d3»,
         «i,ym,y,y imvr V10 31 - | vpalignr=0f»,
-        «i,xm,x imr V00 31 - | vpcmpestri=61 vpcmpestrm=60 vpcmpistri=63 vpcmpistrm=62 vroundps=08 vroundpd=09 vaeskeygenassist=df vpcmpestril=61 vpcmpestrml=60»,
-        «i,xm,x imr V01 31 - | vpcmpestri=61 vpcmpestrm=60 vpcmpestriq=61 vpcmpestrmq=60»,
+        «i,xm,x imr V00 31 - | vpcmpestri=61 vpcmpestrm=60 vpcmpistri=63 vpcmpistrm=62 vroundps=08 vroundpd=09 vaeskeygenassist=df»,
+        «i,xm,x imr V00 31 x | vpcmpestril=61 vpcmpestrml=60»,
+        «i,xm,x imr V01 31 x | vpcmpestri=61 vpcmpestrm=60 vpcmpestriq=61 vpcmpestrmq=60»,
         «xm,x,x mvr B00 21 Kd4b24 | vpermilps=0c vpsllvd=47 vpsravd=46 vpsrlvd=45 vfmadd132ps=98 vfmadd213ps=a8 vfmadd231ps=b8 vfmaddsub132ps=96 vfmaddsub213ps=a6 vfmaddsub231ps=b6 vfmsub132ps=9a vfmsub213ps=aa vfmsub231ps=ba vfmsubadd132ps=97 vfmsubadd213ps=a7 vfmsubadd231ps=b7 vfnmadd132ps=9c vfnmadd213ps=ac vfnmadd231ps=bc vfnmsub132ps=9e vfnmsub213ps=ae vfnmsub231ps=be»,
         «ym,y,y mvr B10 21 Kd5b28 | vpermilps=0c vpermd=36 vpermps=16 vpsllvd=47 vpsravd=46 vpsrlvd=45 vfmadd132ps=98 vfmadd213ps=a8 vfmadd231ps=b8 vfmaddsub132ps=96 vfmaddsub213ps=a6 vfmaddsub231ps=b6 vfmsub132ps=9a vfmsub213ps=aa vfmsub231ps=ba vfmsubadd132ps=97 vfmsubadd213ps=a7 vfmsubadd231ps=b7 vfnmadd132ps=9c vfnmadd213ps=ac vfnmadd231ps=bc vfnmsub132ps=9e vfnmsub213ps=ae vfnmsub231ps=be»,
         «zm,z,z mvr E20 21 Kd6b2g | vpermilps=0c vpermd=36 vpermps=16 vpsllvd=47 vpsravd=46 vpsrlvd=45»,
@@ -269,8 +271,8 @@
         «xm,x,x mvr B00 21 KRd2 | vfmadd132ss=99 vfmadd213ss=a9 vfmadd231ss=b9 vfmsub132ss=9b vfmsub213ss=ab vfmsub231ss=bb vfnmadd132ss=9d vfnmadd213ss=ad vfnmadd231ss=bd vfnmsub132ss=9f vfnmsub213ss=af vfnmsub231ss=bf»,
         «xm,x,x mvr B01 21 KRd3 | vfmadd132sd=99 vfmadd213sd=a9 vfmadd231sd=b9 vfmsub132sd=9b vfmsub213sd=ab vfmsub231sd=bb vfnmadd132sd=9d vfnmadd213sd=ad vfnmadd231sd=bd vfnmsub132sd=9f vfnmsub213sd=af vfnmsub231sd=bf»,
         «xm,x,x mvr E00 61 KRd1 | vfmadd132sh=99 vfmadd213sh=a9 vfmadd231sh=b9 vfmsub132sh=9b vfmsub213sh=ab vfmsub231sh=bb vfnmadd132sh=9d vfnmadd213sh=ad vfnmadd231sh=bd vfnmsub132sh=9f vfnmsub213sh=af vfnmsub231sh=bf vscalefsh=2d»,
-        «l,lm,l vmr B00 20 - | bzhi=f5 bextr=f7 bzhil=f5 bextrl=f7»,
-        «q,qm,q vmr B01 20 - | bzhi=f5 bextr=f7 bzhiq=f5 bextrq=f7»,
+        «l,lm,l vmr B00 20 F | bzhi=f5 bextr=f7 bzhil=f5 bextrl=f7»,
+        «q,qm,q vmr B01 20 F | bzhi=f5 bextr=f7 bzhiq=f5 bextrq=f7»,
         «lm,l,l mvr B00 23 - | mulx=f6 pdep=f5 mulxl=f6 pdepl=f5»,
         «qm,q,q mvr B01 23 - | mulx=f6 pdep=f5 mulxq=f6 pdepq=f5»,
         «lm,l,l mvr B00 22 - | pext=f5 pextl=f5»,
@@ -312,10 +314,10 @@
         «q m X01 90 - | llwpcb=12/0 slwpcb=12/1»,
         «j,lm,l imv X00 a0 - | lwpval=12/1 lwpins=12/0»,
         «j,lm,q imv X01 a0 - | lwpval=12/1 lwpins=12/0»,
-        «lm,l,l mvr B00 20 - | andn=f2 andnl=f2»,
-        «qm,q,q mvr B01 20 - | andn=f2 andnq=f2»,
-        «lm,l mv B00 20 - | blsi=f3/3 blsmsk=f3/2 blsr=f3/1 blsil=f3/3 blsmskl=f3/2 blsrl=f3/1»,
-        «qm,q mv B01 20 - | blsi=f3/3 blsmsk=f3/2 blsr=f3/1 blsiq=f3/3 blsmskq=f3/2 blsrq=f3/1»,
+        «lm,l,l mvr B00 20 F | andn=f2 andnl=f2»,
+        «qm,q,q mvr B01 20 F | andn=f2 andnq=f2»,
+        «lm,l mv B00 20 F | blsi=f3/3 blsmsk=f3/2 blsr=f3/1 blsil=f3/3 blsmskl=f3/2 blsrl=f3/1»,
+        «qm,q mv B01 20 F | blsi=f3/3 blsmsk=f3/2 blsr=f3/1 blsiq=f3/3 blsmskq=f3/2 blsrq=f3/1»,
         «j,lm,l imr X00 a0 - | bextr=10 bextrl=10»,
         «j,qm,q imr X01 a0 - | bextr=10 bextrq=10»,
         «lm,l mv X00 90 - | blcfill=01/1 blci=02/6 blcic=01/5 blcmsk=02/1 blcs=01/3 blsfill=01/2 blsic=01/6 t1mskc=01/7 tzmsk=01/4 blcfilll=01/1 blcil=02/6 blcicl=01/5 blcmskl=02/1 blcsl=01/3 blsfilll=01/2 blsicl=01/6 t1mskcl=01/7 tzmskl=01/4»,
@@ -925,8 +927,8 @@
         «xm,x,k mvr E01 23 d4b32 | vp2intersectq=68»,
         «ym,y,k mvr E11 23 d5b34 | vp2intersectq=68»,
         «zm,z,k mvr E21 23 d6b38 | vp2intersectq=68»,
-        «m m B00 20 m- | ldtilecfg=49/0»,
-        «m m B00 21 m- | sttilecfg=49/0»,
+        «m m B00 20 m-x | ldtilecfg=49/0»,
+        «m m B00 21 m-x | sttilecfg=49/0»,
         «t,t,t vmr V00 21 T | tcmmimfp16ps=6c tdpbusd=5e»,
         «t,t,t vmr V00 20 T | tcmmrlfp16ps=6c tdpbuud=5e»,
         «t,t,t vmr V00 22 T | tdpbf16ps=5c tdpbsud=5e»,
@@ -934,7 +936,7 @@
         «M,t mr B00 23 m- | tileloadd=4b»,
         «M,t mr B00 21 m- | tileloaddt1=4b»,
         «t,M rm B00 22 m- | tilestored=4b»,
-        «- - V00 20 - | tilerelease=49.c0»,
+        «- - V00 20 x | tilerelease=49.c0»,
         «t r V00 23 - | tilezero=49»,
         «xm,x,x mvr E00 63 Kd4b24D | vfcmaddcph=56 vfcmulcph=d6»,
         «ym,y,y mvr E10 63 Kd5b28D | vfcmaddcph=56 vfcmulcph=d6»,
@@ -1033,7 +1035,7 @@
         «l,x mr E00 51 - | vmovw=6e»,
         «zm,z mr E20 61 Kd6b1t | vrcpph=4c vrsqrtph=4e»,
         «xm,x,x mvr E00 61 Kd1 | vrcpsh=4d vrsqrtsh=4f»,
-        «l,l,m vrm B00 21 m2 | cmpoxadd=e0 cmpnoxadd=e1 cmpbxadd=e2 cmpcxadd=e2 cmpnaexadd=e2 cmpnbxadd=e3 cmpncxadd=e3 cmpaexadd=e3 cmpexadd=e4 cmpzxadd=e4 cmpnexadd=e5 cmpnzxadd=e5 cmpbexadd=e6 cmpnaxadd=e6 cmpnbexadd=e7 cmpaxadd=e7 cmpsxadd=e8 cmpnsxadd=e9 cmppxadd=ea cmppexadd=ea cmpnpxadd=eb cmppoxadd=eb cmplxadd=ec cmpngexadd=ec cmpnlxadd=ed cmpgexadd=ed cmplexadd=ee cmpngxadd=ee cmpnlexadd=ef cmpgxadd=ef»,
+        «l,l,m vrm B00 21 m2x | cmpoxadd=e0 cmpnoxadd=e1 cmpbxadd=e2 cmpcxadd=e2 cmpnaexadd=e2 cmpnbxadd=e3 cmpncxadd=e3 cmpaexadd=e3 cmpexadd=e4 cmpzxadd=e4 cmpnexadd=e5 cmpnzxadd=e5 cmpbexadd=e6 cmpnaxadd=e6 cmpnbexadd=e7 cmpaxadd=e7 cmpsxadd=e8 cmpnsxadd=e9 cmppxadd=ea cmppexadd=ea cmpnpxadd=eb cmppoxadd=eb cmplxadd=ec cmpngexadd=ec cmpnlxadd=ed cmpgexadd=ed cmplexadd=ee cmpngxadd=ee cmpnlexadd=ef cmpgxadd=ef»,
         «q,q,m vrm B01 21 m3 | cmpoxadd=e0 cmpnoxadd=e1 cmpbxadd=e2 cmpcxadd=e2 cmpnaexadd=e2 cmpnbxadd=e3 cmpncxadd=e3 cmpaexadd=e3 cmpexadd=e4 cmpzxadd=e4 cmpnexadd=e5 cmpnzxadd=e5 cmpbexadd=e6 cmpnaxadd=e6 cmpnbexadd=e7 cmpaxadd=e7 cmpsxadd=e8 cmpnsxadd=e9 cmppxadd=ea cmppexadd=ea cmpnpxadd=eb cmppoxadd=eb cmplxadd=ec cmpngexadd=ec cmpnlxadd=ed cmpgexadd=ed cmplexadd=ee cmpngxadd=ee cmpnlexadd=ef cmpgxadd=ef»,
         «u,q im B00 73 - | urdmsr=f8/0»,
         «q,u mi B00 72 - | uwrmsr=f8/0»,
@@ -1042,7 +1044,178 @@
         «m,x,x mvr E01 13 m2d3 | vcvtsi2sdq=2a vcvtusi2sdq=7b»,
         «qm,x,x mvr E01 13 Rd3 | vcvtsi2sdq=2a vcvtusi2sdq=7b»,
         «qm,x,x mvr E01 12 Rd3 | vcvtsi2ssq=2a vcvtusi2ssq=7b»,
-        «qm,x,x mvr E01 52 Rd3 | vcvtsi2shq=2a vcvtusi2shq=7b»
+        «qm,x,x mvr E01 52 Rd3 | vcvtsi2shq=2a vcvtusi2shq=7b»,
+        // Those of AVX10.2, AMX and their like that binutils 2.47 added.
+        «xm,x,x mvr E00 22 d4 | vsm4key4=da»,
+        «ym,y,y mvr E10 22 d5 | vsm4key4=da»,
+        «zm,z,z mvr E20 22 d6 | vsm4key4=da»,
+        «xm,x,x mvr E00 23 d4 | vsm4rnds4=da»,
+        «ym,y,y mvr E10 23 d5 | vsm4rnds4=da»,
+        «zm,z,z mvr E20 23 d6 | vsm4rnds4=da»,
+        «xm,x,x mvr E00 20 Kd4b24 | vpdpbuud=50 vpdpbuuds=51 vpdpwuud=d2 vpdpwuuds=d3 vdpphps=52»,
+        «ym,y,y mvr E10 20 Kd5b28 | vpdpbuud=50 vpdpbuuds=51 vpdpwuud=d2 vpdpwuuds=d3 vdpphps=52»,
+        «zm,z,z mvr E20 20 Kd6b2g | vpdpbuud=50 vpdpbuuds=51 vpdpwuud=d2 vpdpwuuds=d3 vdpphps=52»,
+        «xm,x,x mvr E00 23 Kd4b24 | vpdpbssd=50 vpdpbssds=51»,
+        «ym,y,y mvr E10 23 Kd5b28 | vpdpbssd=50 vpdpbssds=51»,
+        «zm,z,z mvr E20 23 Kd6b2g | vpdpbssd=50 vpdpbssds=51»,
+        «xm,x,x mvr E00 22 Kd4b24 | vpdpbsud=50 vpdpbsuds=51 vpdpwsud=d2 vpdpwsuds=d3»,
+        «ym,y,y mvr E10 22 Kd5b28 | vpdpbsud=50 vpdpbsuds=51 vpdpwsud=d2 vpdpwsuds=d3»,
+        «zm,z,z mvr E20 22 Kd6b2g | vpdpbsud=50 vpdpbsuds=51 vpdpwsud=d2 vpdpwsuds=d3»,
+        «xm,x,x mvr E00 21 Kd4b24 | vpdpwusd=d2 vpdpwusds=d3 vcvt2ps2phx=67»,
+        «ym,y,y mvr E10 21 Kd5b28 | vpdpwusd=d2 vpdpwusds=d3 vcvt2ps2phx=67»,
+        «zm,z,z mvr E20 21 Kd6b2g | vpdpwusd=d2 vpdpwusds=d3»,
+        «ym,y,y mvr E10 60 d5 | vbmacor16x16x16=80»,
+        «zm,z,z mvr E20 60 d6 | vbmacor16x16x16=80»,
+        «ym,y,y mvr E11 60 d5 | vbmacxor16x16x16=80»,
+        «zm,z,z mvr E21 60 d6 | vbmacxor16x16x16=80»,
+        «xm,x mr E00 60 Kd4 | vbitrevb=81»,
+        «ym,y mr E10 60 Kd5 | vbitrevb=81»,
+        «zm,z mr E20 60 Kd6 | vbitrevb=81»,
+        «M,t mr B00 23 m- | tileloaddrs=4a»,
+        «M,t mr B00 21 m- | tileloaddrst1=4a»,
+        // After `.arch .amx_transpose` and `.arch .amx_tf32`.
+        «M,t mr B00 20 m- | t2rpntlvwz0=6e t2rpntlvwz0t1=6f»,
+        «M,t mr B00 21 m- | t2rpntlvwz1=6e t2rpntlvwz1t1=6f»,
+        «M,t mr B00 50 m- | t2rpntlvwz0rs=f8 t2rpntlvwz0rst1=f9»,
+        «M,t mr B00 51 m- | t2rpntlvwz1rs=f8 t2rpntlvwz1rst1=f9»,
+        «t,t,t vmr V00 20 T | tconjtcmmimfp16ps=6b ttmmultf32ps=48»,
+        «t,t mr V00 21 - | tconjtfp16=6b»,
+        «t,t,t vmr V00 23 T | ttcmmimfp16ps=6b ttdpfp16ps=6c»,
+        «t,t,t vmr V00 22 T | ttcmmrlfp16ps=6b ttdpbf16ps=6c»,
+        «t,t mr V00 22 - | ttransposed=5f»,
+        «t,t,t vmr V00 21 T | tmmultf32ps=48»,
+        «t,t,t vmr V00 50 T | tdpbf8ps=fd»,
+        «t,t,t vmr V00 53 T | tdpbhf8ps=fd»,
+        «t,t,t vmr V00 52 T | tdphbf8ps=fd»,
+        «t,t,t vmr V00 51 T | tdphf8ps=fd»,
+        «l,t,z vmr E20 22 - | tcvtrowd2ps=4a tcvtrowps2bf16l=6d»,
+        «i,t,z imr E20 32 - | tcvtrowd2ps=07 tcvtrowps2bf16l=77»,
+        «l,t,z vmr E20 23 - | tcvtrowps2bf16h=6d»,
+        «i,t,z imr E20 33 - | tcvtrowps2bf16h=07»,
+        «l,t,z vmr E20 20 - | tcvtrowps2phh=6d»,
+        «i,t,z imr E20 30 - | tcvtrowps2phh=07»,
+        «l,t,z vmr E20 21 - | tcvtrowps2phl=6d tilemovrow=4a»,
+        «i,t,z imr E20 33 - | tcvtrowps2phl=77»,
+        «i,t,z imr E20 31 - | tilemovrow=07»,
+        «u,q im B00 73 - | rdmsr=f6/0»,
+        «q,u mi B00 72 - | wrmsrns=f6/0»,
+        «i,xm,x,x imvr E00 32 Kd4 | vmpsadbw=42»,
+        «i,ym,y,y imvr E10 32 Kd5 | vmpsadbw=42»,
+        «i,zm,z,z imvr E20 32 Kd6 | vmpsadbw=42»,
+        «zm,z,z mvr E20 21 KRd6b2g | vcvt2ps2phx=67»,
+        «xm,x,x mvr E00 20 Kd4b18 | vcvtbiasph2bf8=74»,
+        «ym,y,x mvr E10 20 Kd5b1g | vcvtbiasph2bf8=74»,
+        «xm,x,x mvr E00 50 Kd4b18 | vcvtbiasph2bf8s=74 vcvtbiasph2hf8=18 vcvtbiasph2hf8s=1b»,
+        «ym,y,x mvr E10 50 Kd5b1g | vcvtbiasph2bf8s=74 vcvtbiasph2hf8=18 vcvtbiasph2hf8s=1b»,
+        «zm,z,y mvr E20 20 Kd6b1t | vcvtbiasph2bf8=74»,
+        «zm,z,y mvr E20 50 Kd6b1t | vcvtbiasph2bf8s=74 vcvtbiasph2hf8=18 vcvtbiasph2hf8s=1b»,
+        «xm,x,x mvr E00 23 Kd4b18 | vcvt2ph2bf8=74»,
+        «ym,y,y mvr E10 23 Kd5b1g | vcvt2ph2bf8=74»,
+        «zm,z,z mvr E20 23 Kd6b1t | vcvt2ph2bf8=74»,
+        «xm,x,x mvr E00 53 Kd4b18 | vcvt2ph2bf8s=74 vcvt2ph2hf8=18 vcvt2ph2hf8s=1b»,
+        «ym,y,y mvr E10 53 Kd5b1g | vcvt2ph2bf8s=74 vcvt2ph2hf8=18 vcvt2ph2hf8s=1b»,
+        «zm,z,z mvr E20 53 Kd6b1t | vcvt2ph2bf8s=74 vcvt2ph2hf8=18 vcvt2ph2hf8s=1b»,
+        «zm,y mr E20 22 Kd6b1t | vcvtph2bf8=74»,
+        «xn,x mr E00 22 Kd4b18 | vcvtph2bf8=74»,
+        «yn,x mr E10 22 Kd5b1g | vcvtph2bf8=74»,
+        «xm,x mr E00 22 Kd4b18 | vcvtph2bf8x=74»,
+        «ym,x mr E10 22 Kd5b1g | vcvtph2bf8y=74»,
+        «zm,y mr E20 52 Kd6b1t | vcvtph2bf8s=74 vcvtph2hf8=18 vcvtph2hf8s=1b»,
+        «xn,x mr E00 52 Kd4b18 | vcvtph2bf8s=74 vcvtph2hf8=18 vcvtph2hf8s=1b»,
+        «yn,x mr E10 52 Kd5b1g | vcvtph2bf8s=74 vcvtph2hf8=18 vcvtph2hf8s=1b»,
+        «xm,x mr E00 52 Kd4b18 | vcvtph2bf8sx=74 vcvtph2hf8x=18 vcvtph2hf8sx=1b»,
+        «ym,x mr E10 52 Kd5b1g | vcvtph2bf8sy=74 vcvtph2hf8y=18 vcvtph2hf8sy=1b»,
+        «xm,x mr E00 53 Kd3 | vcvthf82ph=1e»,
+        «xm,y mr E10 53 Kd4 | vcvthf82ph=1e»,
+        «ym,z mr E20 53 Kd5 | vcvthf82ph=1e»,
+        «xm,x,x mvr E00 51 Kd4b18 | vaddbf16=58 vsubbf16=5c vmulbf16=59 vdivbf16=5e vminbf16=5d vmaxbf16=5f»,
+        «ym,y,y mvr E10 51 Kd5b1g | vaddbf16=58 vsubbf16=5c vmulbf16=59 vdivbf16=5e vminbf16=5d vmaxbf16=5f»,
+        «zm,z,z mvr E20 51 Kd6b1t | vaddbf16=58 vsubbf16=5c vmulbf16=59 vdivbf16=5e vminbf16=5d vmaxbf16=5f»,
+        «xm,x,x mvr E00 60 Kd4b18 | vfmadd132bf16=98 vfmadd213bf16=a8 vfmadd231bf16=b8 vfmsub132bf16=9a vfmsub213bf16=aa vfmsub231bf16=ba vfnmadd132bf16=9c vfnmadd213bf16=ac vfnmadd231bf16=bc vfnmsub132bf16=9e vfnmsub213bf16=ae vfnmsub231bf16=be vscalefbf16=2c»,
+        «ym,y,y mvr E10 60 Kd5b1g | vfmadd132bf16=98 vfmadd213bf16=a8 vfmadd231bf16=b8 vfmsub132bf16=9a vfmsub213bf16=aa vfmsub231bf16=ba vfnmadd132bf16=9c vfnmadd213bf16=ac vfnmadd231bf16=bc vfnmsub132bf16=9e vfnmsub213bf16=ae vfnmsub231bf16=be vscalefbf16=2c»,
+        «zm,z,z mvr E20 60 Kd6b1t | vfmadd132bf16=98 vfmadd213bf16=a8 vfmadd231bf16=b8 vfmsub132bf16=9a vfmsub213bf16=aa vfmsub231bf16=ba vfnmadd132bf16=9c vfnmadd213bf16=ac vfnmadd231bf16=bc vfnmsub132bf16=9e vfnmsub213bf16=ae vfnmsub231bf16=be vscalefbf16=2c»,
+        «i,xm,x,k imvr E00 33 Kd4b18 | vcmpbf16=c2»,
+        «i,ym,y,k imvr E10 33 Kd5b1g | vcmpbf16=c2»,
+        «i,zm,z,k imvr E20 33 Kd6b1t | vcmpbf16=c2»,
+        «i,xn,k imr E00 33 Kd4b18 | vfpclassbf16=66»,
+        «i,yn,k imr E10 33 Kd5b1g | vfpclassbf16=66»,
+        «i,zn,k imr E20 33 Kd6b1t | vfpclassbf16=66»,
+        «i,xm,k imr E00 33 Kd4 | vfpclassbf16x=66»,
+        «i,ym,k imr E10 33 Kd5 | vfpclassbf16y=66»,
+        «i,zm,k imr E20 33 Kd6 | vfpclassbf16z=66»,
+        «xm,x mr E00 60 Kd4b18 | vgetexpbf16=42 vrcpbf16=4c vrsqrtbf16=4e»,
+        «ym,y mr E10 60 Kd5b1g | vgetexpbf16=42 vrcpbf16=4c vrsqrtbf16=4e»,
+        «zm,z mr E20 60 Kd6b1t | vgetexpbf16=42 vrcpbf16=4c vrsqrtbf16=4e»,
+        «i,xm,x imr E00 33 Kd4b18 | vgetmantbf16=26 vreducebf16=56 vrndscalebf16=08»,
+        «i,ym,y imr E10 33 Kd5b1g | vgetmantbf16=26 vreducebf16=56 vrndscalebf16=08»,
+        «i,zm,z imr E20 33 Kd6b1t | vgetmantbf16=26 vreducebf16=56 vrndscalebf16=08»,
+        «xm,x mr E00 51 Kd4b18 | vsqrtbf16=51»,
+        «ym,y mr E10 51 Kd5b1g | vsqrtbf16=51»,
+        «zm,z mr E20 51 Kd6b1t | vsqrtbf16=51»,
+        «xm,x mr E00 51 d1 | vcomisbf16=2f»,
+        «xm,x mr E00 53 Kd4b18 | vcvtbf162ibs=69 vcvtbf162iubs=6b vcvttbf162ibs=68 vcvttbf162iubs=6a»,
+        «ym,y mr E10 53 Kd5b1g | vcvtbf162ibs=69 vcvtbf162iubs=6b vcvttbf162ibs=68 vcvttbf162iubs=6a»,
+        «zm,z mr E20 53 Kd6b1t | vcvtbf162ibs=69 vcvtbf162iubs=6b vcvttbf162ibs=68 vcvttbf162iubs=6a»,
+        «xm,x mr E00 50 Kd4b18 | vcvtph2ibs=69 vcvtph2iubs=6b vcvttph2ibs=68 vcvttph2iubs=6a»,
+        «ym,y mr E10 50 Kd5b1g | vcvtph2ibs=69 vcvtph2iubs=6b vcvttph2ibs=68 vcvttph2iubs=6a»,
+        «zm,z mr E20 50 KRd6b1t | vcvtph2ibs=69 vcvtph2iubs=6b»,
+        «xm,x mr E00 51 Kd4b24 | vcvtps2ibs=69 vcvtps2iubs=6b vcvttps2ibs=68 vcvttps2iubs=6a»,
+        «ym,y mr E10 51 Kd5b28 | vcvtps2ibs=69 vcvtps2iubs=6b vcvttps2ibs=68 vcvttps2iubs=6a»,
+        «zm,z mr E20 51 KRd6b2g | vcvtps2ibs=69 vcvtps2iubs=6b»,
+        «zm,z mr E20 50 KSd6b1t | vcvttph2ibs=68 vcvttph2iubs=6a»,
+        «zm,z mr E20 51 KSd6b2g | vcvttps2ibs=68 vcvttps2iubs=6a»,
+        «zm,y mr E21 50 KSd6b38 | vcvttpd2dqs=6d vcvttpd2udqs=6c»,
+        «xn,x mr E01 50 Kd4b32 | vcvttpd2dqs=6d vcvttpd2udqs=6c»,
+        «yn,x mr E11 50 Kd5b34 | vcvttpd2dqs=6d vcvttpd2udqs=6c»,
+        «xm,x mr E01 50 Kd4b32 | vcvttpd2dqsx=6d vcvttpd2udqsx=6c»,
+        «ym,x mr E11 50 Kd5b34 | vcvttpd2dqsy=6d vcvttpd2udqsy=6c»,
+        «xm,x mr E01 51 Kd4b32 | vcvttpd2qqs=6d vcvttpd2uqqs=6c»,
+        «ym,y mr E11 51 Kd5b34 | vcvttpd2qqs=6d vcvttpd2uqqs=6c»,
+        «zm,z mr E21 51 KSd6b38 | vcvttpd2qqs=6d vcvttpd2uqqs=6c»,
+        «xm,x mr E00 50 Kd4b24 | vcvttps2dqs=6d vcvttps2udqs=6c»,
+        «ym,y mr E10 50 Kd5b28 | vcvttps2dqs=6d vcvttps2udqs=6c»,
+        «zm,z mr E20 50 KSd6b2g | vcvttps2dqs=6d vcvttps2udqs=6c»,
+        «xm,x mr E00 51 Kd3b22 | vcvttps2qqs=6d vcvttps2uqqs=6c»,
+        «xm,y mr E10 51 Kd4b24 | vcvttps2qqs=6d vcvttps2uqqs=6c»,
+        «ym,z mr E20 51 KSd5b28 | vcvttps2qqs=6d vcvttps2uqqs=6c»,
+        «xm,l mr E00 53 Sd3 | vcvttsd2sis=6d vcvttsd2usis=6c»,
+        «xm,q mr E01 53 Sd3 | vcvttsd2sis=6d vcvttsd2usis=6c»,
+        «xm,l mr E00 52 Sd2 | vcvttss2sis=6d vcvttss2usis=6c»,
+        «xm,q mr E01 52 Sd2 | vcvttss2sis=6d vcvttss2usis=6c»,
+        «i,xm,x,x imvr E00 33 Kd4b18 | vminmaxbf16=52»,
+        «i,ym,y,y imvr E10 33 Kd5b1g | vminmaxbf16=52»,
+        «i,zm,z,z imvr E20 33 Kd6b1t | vminmaxbf16=52»,
+        «i,xm,x,x imvr E00 31 Kd4b24 | vminmaxps=52»,
+        «i,ym,y,y imvr E10 31 Kd5b28 | vminmaxps=52»,
+        «i,zm,z,z imvr E20 31 KSd6b2g | vminmaxps=52»,
+        «i,xm,x,x imvr E01 31 Kd4b32 | vminmaxpd=52»,
+        «i,ym,y,y imvr E11 31 Kd5b34 | vminmaxpd=52»,
+        «i,zm,z,z imvr E21 31 KSd6b38 | vminmaxpd=52»,
+        «i,xm,x,x imvr E00 30 Kd4b18 | vminmaxph=52»,
+        «i,ym,y,y imvr E10 30 Kd5b1g | vminmaxph=52»,
+        «i,zm,z,z imvr E20 30 KSd6b1t | vminmaxph=52»,
+        «i,xm,x,x imvr E00 31 KSd2 | vminmaxss=53»,
+        «i,xm,x,x imvr E01 31 KSd3 | vminmaxsd=53»,
+        «i,xm,x,x imvr E00 30 KSd1 | vminmaxsh=53»,
+        «xm,x mr E00 12 d2L | vmovd=7e»,
+        «x,xm rm E00 11 d2 | vmovd=d6»,
+        «xm,x mr E00 52 d1L | vmovw=6e»,
+        «x,xm rm E00 52 d1 | vmovw=7e»,
+        «xm,x mr E00 12 Sd2 | vcomxss=2f vucomxss=2e»,
+        «xm,x mr E01 13 Sd3 | vcomxsd=2f vucomxsd=2e»,
+        «xm,x mr E00 52 Sd1 | vcomxsh=2f vucomxsh=2e»,
+        «m,x mr E00 53 Kd4x | vmovrsb=6f»,
+        «m,y mr E10 53 Kd5x | vmovrsb=6f»,
+        «m,z mr E20 53 Kd6x | vmovrsb=6f»,
+        «m,x mr E01 53 Kd4x | vmovrsw=6f»,
+        «m,y mr E11 53 Kd5x | vmovrsw=6f»,
+        «m,z mr E21 53 Kd6x | vmovrsw=6f»,
+        «m,x mr E00 52 Kd4x | vmovrsd=6f»,
+        «m,y mr E10 52 Kd5x | vmovrsd=6f»,
+        «m,z mr E20 52 Kd6x | vmovrsd=6f»,
+        «m,x mr E01 52 Kd4x | vmovrsq=6f»,
+        «m,y mr E11 52 Kd5x | vmovrsq=6f»,
+        «m,z mr E21 52 Kd6x | vmovrsq=6f»
     ];
 }
 
@@ -1068,6 +1241,11 @@
     وجهة_مميزة: منطقي,
     بتحميل: منطقي,
     متمايزة: منطقي,
+    يبقي_الأعلام: منطقي,
+    // Of `.insn` alone: EVEX.ND is set; the condition in place of the mask and
+    // the vector length's bit (256: none).
+    بخيار: منطقي,
+    الشرط: طبيعي,
     الرمز: طبيعي,
     // 256: none, for each.
     الامتداد: طبيعي,
@@ -1094,7 +1272,8 @@
         المعاملات: المعاملات, الأماكن: الأماكن, الترميز: الترميز[0],
         الطول: قيمة_رقم_أسكي(الترميز[1]) مثل طبيعي, الواسع: قيمة_رقم_أسكي(الترميز[2]) مثل طبيعي,
         الخريطة: قيمة_رقم_أسكي(الخريطة[0]) مثل طبيعي, البادئة: قيمة_رقم_أسكي(الخريطة[1]) مثل طبيعي,
-        بقناع: خطأ, يلزمه_قناع: خطأ, التقريب: 0, وحدة_الإزاحة: 0, حجم_الذاكرة: 0, العنصر: 0, التكرارات: «», وجهة_مميزة: خطأ, بتحميل: خطأ, متمايزة: خطأ,
+        بقناع: خطأ, يلزمه_قناع: خطأ, التقريب: 0, وحدة_الإزاحة: 0, حجم_الذاكرة: 0, العنصر: 0, التكرارات: «», وجهة_مميزة: خطأ, بتحميل: خطأ, متمايزة: خطأ, يبقي_الأعلام: خطأ,
+        بخيار: خطأ, الشرط: 256,
         الرمز: رقمان_قالب_إكس(المجموعة, ف), الامتداد: 256, الأخير: 256, المعكوس: 256, بادئة_المعكوس: 0
     };
     ليكن ن: متغير طبيعي = الطول(الأعلام) مثل طبيعي;
@@ -1116,13 +1295,14 @@
         إذا (ع == 0x52 || ع == 0x53) { ق.التقريب := ع; };
         إذا (ع == 0x4C) { ق.بتحميل := صواب; };
         إذا (ع == 0x54) { ق.متمايزة := صواب; };
+        إذا (ع == 0x46) { ق.يبقي_الأعلام := صواب; };
         إذا (ع == 0x44) { ق.وجهة_مميزة := صواب; };
         إذا (ع == 0x64) { ق.وحدة_الإزاحة := قيمة_رقم_أسكي(الأعلام[م]) مثل طبيعي; بوحدة := ق.وحدة_الإزاحة + 1; م := م + 1; };
         إذا (ع == 0x62) {
             ق.العنصر := قيمة_رقم_أسكي(الأعلام[م]) مثل طبيعي;
             م := م + 1;
             ليكن البداية: طبيعي = م;
-            طالما (م < ن && الأعلام[م] != 0x44 && الأعلام[م] != 0x4C) { م := م + 1; }
+            طالما (م < ن && الأعلام[م] != 0x44 && الأعلام[م] != 0x4C && الأعلام[م] != 0x78) { م := م + 1; }
             ق.التكرارات := جزء_تجميع(&الأعلام, البداية, م);
         };
     }
@@ -1150,15 +1330,40 @@
     أرجع ق;
 }
 
-// The templates of the instruction الاسم, in their order; empty when there
-// is no such name.
-عام عرف قوالب_متجهة_باسم_إكس(الاسم: &نص): متجه قالب_متجه_إكس {
+// Whether المجموعة is of 64-bit mode alone: APX, a general register of 64 bits,
+// a TMM register, or the flag `x`.
+عرف مجموعة_واسعة_إكس(المجموعة: &نص): منطقي {
+    ليكن م: متغير طبيعي = 0;
+    ليكن المعاملات: نص = كلمة_قالب_إكس(المجموعة, &متغير م);
+    ليكن الأماكن: نص = كلمة_قالب_إكس(المجموعة, &متغير م);
+    ليكن الترميز: نص = كلمة_قالب_إكس(المجموعة, &متغير م);
+    ليكن الخريطة: نص = كلمة_قالب_إكس(المجموعة, &متغير م);
+    ليكن الأعلام: نص = كلمة_قالب_إكس(المجموعة, &متغير م);
+    إذا (الخريطة[0] == 0x34) { أرجع صواب; };
+    م := 0;
+    طالما (م < (الطول(المعاملات) مثل طبيعي)) {
+        إذا (المعاملات[م] == 0x71 || المعاملات[م] == 0x74) { أرجع صواب; };
+        م := م + 1;
+    }
+    أرجع الأعلام[(الطول(الأعلام) مثل طبيعي) - 1] == 0x78;
+}
+
+// The templates of the instruction الاسم in code of the mode الوضع, 64, 32 or
+// 16, in their order; empty when there is no such name.
+عام عرف قوالب_متجهة_باسم_إكس(الاسم: &نص, الوضع: طبيعي): متجه قالب_متجه_إكس {
     ليكن الناتج: متغير متجه قالب_متجه_إكس = [];
     ليكن المجموعات: متجه نص = مجموعات_قوالب_متجهة_إكس();
     ليكن ج: متغير طبيعي = 0;
     طالما (ج < (الطول(المجموعات) مثل طبيعي)) {
         طابق موضع_اسم_قالب_إكس(&المجموعات[ج], الاسم) مع
-        | اختياري.موجود(ف) -> { ألحق(الناتج, قالب_متجه_من_مجموعة_إكس(&المجموعات[ج], ف)); }
+        | اختياري.موجود(ف) -> {
+            إذا (الوضع == 64 || !مجموعة_واسعة_إكس(&المجموعات[ج])) {
+                ليكن القالب: متغير قالب_متجه_إكس = قالب_متجه_من_مجموعة_إكس(&المجموعات[ج], ف);
+                // The EVEX form of a name without `v` is of APX.
+                إذا (الوضع != 64 && القالب.الترميز == 0x42 && (*الاسم)[0] != 0x76) { القالب.الترميز := 0x56; };
+                ألحق(الناتج, القالب);
+            };
+        }
         | اختياري.لا_شيء -> { };
         ج := ج + 1;
     }

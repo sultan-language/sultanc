@@ -107,6 +107,13 @@
     // True where instruction selection has no overflow-flag arithmetic
     // (SPIR-V): checked add/sub are expanded with sign and carry tests.
     جمع_التجاوز_يدويا: منطقي,
+    // True where nothing stops a thread (SPIR-V): LLVM drops llvm.trap there
+    // (llvmorg-22.1.8, llvm/lib/Target/SPIRV/SPIRVInstructionSelector.cpp:1221,
+    // G_TRAP), and what follows it as unreachable is undefined. A failed check
+    // returns from the kernel, which everything it calls was put in, so the
+    // thread does no more (rust-gpu 6d59a7f, crates/rustc_codegen_spirv/src/
+    // linker/spirt_passes/controlflow.rs:12, its default).
+    فخ_بإرجاع: منطقي,
     // The address space of the pointers SultanC passes, stores and compares:
     // one that reaches every other. It is 0 but on SPIR-V, whose 0 is one
     // thread's own memory and whose generic space is 4 (llvmorg-22.1.8,
@@ -290,3 +297,7 @@
     إذا (LLVMGetTypeKind(النوع) != 12 || LLVMGetPointerAddressSpace(النوع) == (*الحالة).فضاء_المؤشر) { أرجع العام; };
     أرجع LLVMConstAddrSpaceCast(العام, نوع_مؤشر_الحالة_إل_إل_في_إم(الحالة));
 }
+
+// A kernel that tells of a failed check at its last parameter's address
+// (sultanc_msir_transform/src/lowering/kernel_panics.sn).
+عام عرف اسم_صفة_نواة_مبلغة(): نص { أرجع «sultanc-kernel-panic»; }

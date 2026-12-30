@@ -1,0 +1,54 @@
+// تحقق_نص_ميتال in tests/runner/suites/objects.sn compiles it to Metal's text.
+import std.gpu;
+
+// The waits of a group and two of its memories.
+@@gpu_kernel
+def add_neighbour(out: *mutable f32, x: [] f32, shared: mutable group_memory<f32>, seen: mutable group_memory<u8>): unit {
+    let mine: uint = index_in_group();
+    shared[mine] := x[thread_index()];
+    seen[mine] := 1;
+    wait_for_group();
+    let next: uint = (mine + 1) % shared.length();
+    unsafe { out[thread_index()] := shared[mine] + shared[next] + (seen[next] as f32); }
+}
+
+// Jumps out of two loops, and constants of the module. Metal has no name in
+// Arabic letters, nor a program named `kernel`.
+let weights: vector i32 = [2, 3, 5, 7];
+
+def weighted(n: u32): i32 {
+    let total: mutable i32 = 0;
+    let a: mutable u32 = 0;
+    while (a < n) {
+        a := a + 1;
+        let b: mutable u32 = a;
+        while (true) {
+            if (b % 5 == 0) { break; };
+            if (total > 1000) { return total; };
+            total := total + weights[(b % 4) as uint];
+            b := b + 1;
+        }
+    }
+    return total;
+}
+
+@@gpu_kernel
+@@export_name("kernel")
+def sums(out: *mutable i32, n: u32, add: bool): unit {
+    let value: mutable i32 = weighted(n + (thread_index() as u32));
+    if (add) { value := value + 1; };
+    unsafe { out[thread_index()] := value; }
+}
+
+@@gpu_kernel
+@@export_name("ضعف")
+def twice(out: *mutable f32): unit { unsafe { out[thread_index()] := out[thread_index()] * 2.0; } }
+
+// Each thread writes the place of its own number, and reads it again.
+@@gpu_kernel
+def double_each(out: mutable disjoint_slice<f32>, x: [] f32): unit {
+    out.write(x[thread_index()] * 2.0);
+    if (thread_index() + 1 < out.length()) { out.write(out.read() + 1.0); };
+}
+
+def main(): i32 { return 0; }

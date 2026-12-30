@@ -1,0 +1,14 @@
+// اختبار: رفض
+// تشخيص: SULTANC-TYPE-MISMATCH
+// سطر: 12
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/diagnostics/semantic/offload_kernel_type.sn
+// The value of a kernel has the types of its parameters.
+import std.gpu;
+@@gpu_kernel
+def store(out: *mutable i32, value: i32): unit { unsafe { *out := value; } }
+def main(): i32 {
+    let right: gpu_kernel<(*mutable i32, i32)> = store;
+    let wrong: gpu_kernel<(*mutable i32, f32)> = store;
+    return 0;
+}

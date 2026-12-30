@@ -31,6 +31,7 @@ module clone = core.clone { ar: استنساخ };
 module cmp = core.cmp { ar: مقارنة };
 module default = core.default { ar: افتراضي };
 module future = core.future { ar: مستقبل };
+module gpu = core.gpu { ar: بطاقة_الرسوميات };
 module intrinsics = core.intrinsics { ar: مضمنات };
 module iter = core.iter { ar: تكرار };
 module marker = core.marker { ar: علامات };

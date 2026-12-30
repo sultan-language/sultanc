@@ -1940,7 +1940,7 @@ folder must not take that spelling.
 
 Where the implementation differs from this design:
 
-- **SIMD.** The `simd` types are records of their lanes (`library/portable-simd/crates/core_simd/src/core_simd.sn`),
+- **SIMD.** The `simd` types are records of their lanes (`library/simd/src/simd.sn`),
   aligned to their size. The LLVM and native backends
   compile their operations to vector instructions (SSE2 on x86-64, NEON on ARM64); wasm32 and the interpreters
   run them lane by lane. A literal operand nested inside another operand of a vector operation is

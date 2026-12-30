@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 11
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/diagnostics/semantic/offload_kernel_called.sn
+// In a program that can start its kernels, the processor still calls none.
+@@gpu_kernel
+def store(out: *mutable i32, value: i32): unit { unsafe { *out := value; } }
+def main(): i32 {
+    let value: mutable i32 = 0;
+    store(&mutable value, 1);
+    return value;
+}

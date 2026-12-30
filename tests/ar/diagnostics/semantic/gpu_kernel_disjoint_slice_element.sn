@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 9
+// نظير: tests/en/diagnostics/semantic/gpu_kernel_disjoint_slice_element.sn
+// What each thread writes is a number, a bool or a char, as in a slice.
+استورد المكتبة.بطاقة_الرسوميات;
+
+@@نواة_رسومية
+عرف احفظ(الناتج: متغير شريحة_منفصلة<متجه ع32>): فراغ { }
+عرف الرئيسية(): ص32 { أرجع 0; }

@@ -1,0 +1,37 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/compiler/offload_products/main.sn
+// Apple's compiler of kernels has no answer to a 64-bit product that is divided
+// back to see whether it fitted, so Metal's text asks the halves of its
+// operands, whoever wrote the division: the program or std.
+import std.gpu;
+import std.num;
+import std.str;
+
+@@gpu_kernel
+def divided(out: *mutable u32, a: u64, b: u64): unit {
+    unsafe { out[0] := if (a != 0 && wrapping_mul_u64(a, b) / a != b) { 1 } else { 0 }; }
+}
+
+@@gpu_kernel
+def limited(out: *mutable u32, a: u64, b: u64): unit {
+    unsafe { out[0] := if (a == 0 || b <= 18446744073709551615 / a) { 1 } else { 0 }; }
+}
+
+@@gpu_kernel
+def checked(out: *mutable u32, a: i64, b: i64): unit {
+    unsafe { out[0] := match checked_mul_i64(a, b) with | some(_) -> 1 | none -> 0; }
+}
+
+def code_of<P>(kernel: gpu_kernel<P>): string { unsafe { return (*kernel.الصور).clone(); } }
+
+def main(): i32 {
+    let code: string = code_of(divided);
+    if (code != code_of(limited) || code != code_of(checked)) { return 1; };
+    if (!contains(&code, &" = sultanc_multiply_overflows(")) { return 2; };
+    if (!contains(&code, &" = !sultanc_multiply_overflows(")) { return 3; };
+    if (!contains(&code, &" = sultanc_signed_multiply_overflows(")) { return 4; };
+    return 0;
+}

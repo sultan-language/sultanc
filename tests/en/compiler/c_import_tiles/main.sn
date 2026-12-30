@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_tiles/main.sn
+// The functions of `<immintrin.h>` for the tiles of AMX and for AVX10.2. Every
+// C function returns 0, or the line that failed.
+import "tiles.c";
+
+def main(): int {
+    if (tiles() != 0) { return 1; };
+    if (vectors() != 0) { return 2; };
+    return 42;
+}

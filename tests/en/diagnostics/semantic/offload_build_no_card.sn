@@ -1,0 +1,15 @@
+// اختبار: رفض-بناء
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 15
+// نظير: tests/ar/diagnostics/semantic/offload_build_no_card.sn
+// A program that starts its kernels names the cards whose code it holds. A check makes no program, so it accepts this
+// file (tests/runner/suites/cli.sn), where a variable has the name of a function that only a card answers.
+import std.gpu;
+
+@@gpu_kernel
+def number(out: mutable disjoint_slice<i32>): unit { out.write(thread_index() as i32); }
+
+struct launch { thread_count: int }
+public def threads(thread_count: int): int { let made: launch = { thread_count: thread_count }; return made.thread_count; }
+
+public def start(): unit { let _kernel: gpu_kernel<(disjoint_slice<i32>,)> = number; }

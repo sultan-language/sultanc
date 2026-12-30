@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/compiler/c_import_tiles/main.sn
+// دوال `<immintrin.h>` لمربعات AMX ولـAVX10.2. ترجع كل دالة سي 0 أو السطر الذي
+// فشل.
+استورد "tiles.c";
+
+عرف الرئيسية(): عدد {
+    إذا (tiles() != 0) { أرجع 1; };
+    إذا (vectors() != 0) { أرجع 2; };
+    أرجع 42;
+}

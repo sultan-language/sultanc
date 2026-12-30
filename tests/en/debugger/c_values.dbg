@@ -1,0 +1,47 @@
+# Debugger session for c_values.sn, run by tools/tests/debugger_tests.sh.
+
+# Variables kept in the function's frame: whole arrays and structs, at every
+# level.
+break @v_all
+run
+expect c_values\.c
+print local
+expect-gdb = \{10, 22, 34\}
+expect-lldb \[0\] = 10, \[1\] = 22, \[2\] = 34
+print here
+expect-gdb x = 1, y = 2, name = "abc
+expect-lldb name = "abc
+print origin
+expect-gdb x = 7, y = 8, name = "zero
+expect-lldb name = "zero
+print table
+expect-gdb = \{1, 2, 3, 4\}
+expect-lldb \[2\] = 3, \[3\] = 4
+
+only -O0
+print place->next->name
+expect "zero
+print grid
+expect-gdb = \{\{1, 2, 3\}, \{4, 5, 6\}\}
+expect-lldb \[0\] = 4, \[1\] = 5, \[2\] = 6
+print both
+expect-gdb = \{bits = 1065353216, number = 1\}
+expect-lldb bits = 1065353216, number = 1
+print shade
+expect = GREEN
+print packed
+expect low = 5, mid = 9, full = -3
+print run
+expect <?add
+print *second
+expect = 22
+print half
+expect = 2\.5
+print copy
+expect-gdb x = 7, y = 8, name = "zero
+expect-lldb name = "zero
+print calls
+expect = 1
+print sizeof(struct point)
+expect-gdb = 24
+end

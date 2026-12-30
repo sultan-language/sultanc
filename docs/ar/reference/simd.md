@@ -85,7 +85,7 @@ def main(): int {
 
 ## كيف تترجم
 
-كل شكل سجل من مساراته الع في `library/portable-simd/crates/core_simd/src/core_simd.sn`، وكل من سمات
+كل شكل سجل من مساراته الع في `library/simd/src/simd.sn`، وكل من سمات
 العوامل منفذة له بعملية واحدة من المترجم على القيمة كلها. ويسمي المترجم السجل للنوع المكتوب: يقرأ المحلل `حزمة<ن، ع>` اسما من الصنف
 `صنف_اسم_تركيبي.حزمة` (`compiler/sultanc_parse/src/parser/types.sn`)، ويربطه طور الأسماء بالسجل الذي يسميه شكله،
 وتسجله الواجهة عنصرا لغويا (`شكل_حزمة_مكتوب`، `compiler/sultanc_middle/src/types/language_traits.sn`).

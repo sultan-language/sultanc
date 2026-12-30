@@ -35,6 +35,7 @@ kernel calls; 64-bit, i686 and armv7), FreeBSD (the same direct-kernel provider)
 | `std.random.*` | drawing random values from the operating system or any generator |
 | `std.future.*`, `std.task.*` | futures, polling and wakers |
 | `std.intrinsics` | bit counts, byte swaps, rotations, spin hint, fences, cycle counter ([Intrinsics](intrinsics.md)) |
+| `std.gpu` | the threads, groups, barrier and shared memory of a graphics card ([Targets](targets.md#threads-and-groups)) |
 | `std.sys.random` | OS entropy |
 | `std.string.*` | UTF-8, UTF-16 and fixed-width binary integers |
 | `std.hash.*` | the Hash and Hasher traits, SipHash-1-3 and RandomState |

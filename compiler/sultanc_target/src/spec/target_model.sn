@@ -43,6 +43,8 @@
     سيستم_زد,
     في_إي,
     إكس_كور,
+    // An Apple graphics card, whose driver compiles Metal text itself.
+    ميتال,
 }
 
 @@اشتق(نسخ، استنساخ، تساوي)
@@ -187,6 +189,8 @@
     // wasm32 WebAssembly modules (WASI command or browser): the native wasm32
     // selector and the WebAssembly object writer; runtime facts as delegated.
     ويب_أسمبلي_اثنان_وثلاثون_وحدة,
+    // The kernels of a program as Metal text (sultanc_codegen_native/src/metal).
+    نص_ميتال,
     ترجمة_متقاطعة_مفوضة,
 }
 
@@ -231,6 +235,7 @@
     | هوية_معمارية.إيه_إم_دي_جي_بي_يو -> { أرجع صواب; }
     | هوية_معمارية.إن_في_بي_تي_إكس_أربعة_وستون -> { أرجع صواب; }
     | هوية_معمارية.سبير_في_أربعة_وستون -> { أرجع صواب; }
+    | هوية_معمارية.ميتال -> { أرجع صواب; }
     | _ -> { أرجع خطأ; };
 }
 

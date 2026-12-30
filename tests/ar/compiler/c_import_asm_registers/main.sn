@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/en/compiler/c_import_asm_registers/main.sn
+// معاملات `asm` في سجلات MMX وفي أي سجل من سجلات x87. ترجع كل دالة سي 0 أو
+// السطر الذي فشل.
+استورد "registers.c";
+
+عرف الرئيسية(): عدد {
+    إذا (mmx_registers() != 0) { أرجع 1; };
+    إذا (x87_registers() != 0) { أرجع 2; };
+    أرجع 42;
+}

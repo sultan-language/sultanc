@@ -153,6 +153,8 @@
     // The temporaries whose address is taken (scope/cleanup.sn,
     // سجل_مؤقتا_معنونا_خفض), while the statement that makes them runs.
     المؤقتات_المعنونة: متجه مؤقت_معنون_خفض,
+    // The code comes from a C file (cleanup.sn, ثبّت_تخزين_سي_خفض).
+    من_سي: منطقي,
     // The name a borrowed or an indexed place starts at, while that place is
     // lowered (expression.sn, خفض_مكان_ثابت_التخزين_إلى_مسير).
     جذر_ثابت_التخزين: اختياري نطاق

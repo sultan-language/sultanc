@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 9
+// نظير: tests/ar/diagnostics/semantic/gpu_kernel_group_memory_element.sn
+// The memory of a group is made of numbers, bool or char, as a slice's is.
+import std.gpu;
+
+@@gpu_kernel
+def keep(shared: mutable group_memory<vector f32>): unit { }
+def main(): i32 { return 0; }

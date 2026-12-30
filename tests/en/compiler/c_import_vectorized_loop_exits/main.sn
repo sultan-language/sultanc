@@ -1,0 +1,28 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 0
+// نظير: tests/ar/compiler/c_import_vectorized_loop_exits/main.sn
+// What is read after a vector loop that did every iteration, and what is written when the arrays are near each other
+// (docs/en/internals/msir-and-codegen.md), is what one element at a time gives: at every length from 0 to 40, and at
+// every distance from -18 to 18. So is what a loop of a known count gives.
+import "loops.c";
+
+def main(): int {
+    let count: mutable i32 = 0;
+    while (count <= 40) {
+        let failed: i32 = check_after(count);
+        if (failed != 0) { return failed as int; };
+        count := count + 1;
+    }
+    let distance: mutable i32 = -18;
+    while (distance <= 18) {
+        count := 0;
+        while (count <= 40) {
+            let failed: i32 = check_near(distance, count);
+            if (failed != 0) { return failed as int; };
+            count := count + 1;
+        }
+        distance := distance + 1;
+    }
+    return check_fixed() as int;
+}

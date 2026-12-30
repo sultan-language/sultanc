@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-CONFLICT
+// نظير: tests/ar/language/surface/reject_view_member_conflict.sn
+// A writable view kept in a record borrows its vector while the record is used.
+struct Window { cells: mutable [] int }
+
+def main(): int {
+    let cells: mutable vector int = [1, 2, 3];
+    let window: mutable Window = { cells: &mutable cells[..] };
+    cells[0] := 5;
+    window.cells[1] := 7;
+    return cells[1];
+}

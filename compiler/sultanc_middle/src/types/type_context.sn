@@ -133,6 +133,15 @@
     // (sultanc_abi/src/layout/layout_resolution.sn). Set by the
     // Type pass.
     رموز_أنواع_الحزم: متجه معرف_رمز,
+    // The record of std.gpu for the memory of a workgroup, when the loaded
+    // modules declare it. Set by the Type pass, and read by it alone.
+    رمز_ذاكرة_المجموعة: اختياري معرف_رمز,
+    // The record of std.gpu for the main memory with a place for each thread,
+    // the same way; the backends read it too (نوع_شريحة_منفصلة).
+    رمز_الشريحة_المنفصلة: اختياري معرف_رمز,
+    // The record of std.gpu for a kernel's name as a value, the same way; none
+    // in a program that holds no code for a card.
+    رمز_نوع_النواة: اختياري معرف_رمز,
     // The records and enums written with `@@repr(...)` (تمثيل_نوع_مسجل). Set
     // by the Type pass.
     تمثيلات_الأنواع: متجه تمثيل_نوع_مسجل,

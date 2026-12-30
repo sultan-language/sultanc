@@ -1,0 +1,10 @@
+// اختبار: رفض-بناء
+// تشخيص: SULTANC-TARGET-FEATURE-UNSUPPORTED
+// سطر: 9
+// خروج: 3
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/diagnostics/semantic/offload_card_refuses.sn
+// A kernel the card cannot run stops the build of the whole program.
+@@gpu_kernel
+def twice(out: *mutable f64): unit { unsafe { *out := *out * 2.0; } }
+def main(): i32 { return 0; }

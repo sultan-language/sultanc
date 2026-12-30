@@ -495,10 +495,10 @@
     | سبب_تشخيص.سبب_تجميع_سجلات_لا_تكفي -> { أرجع «The operands need more registers than there are»; }
     | سبب_تشخيص.سبب_نواة_رسومية_بناتج -> { أرجع «A `@@gpu_kernel` function gives nothing back: write its result type as `unit`, and put its results in memory»; }
     | سبب_تشخيص.سبب_نواة_رسومية_عامة -> { أرجع «A `@@gpu_kernel` function has no type parameters and no compile-time parameters: the card starts one program»; }
-    | سبب_تشخيص.سبب_نواة_رسومية_بمعامل -> { أرجع «A parameter of a `@@gpu_kernel` function is a number, a `bool`, a `char`, a raw pointer, or a slice `[] T` of the first three»; }
+    | سبب_تشخيص.سبب_نواة_رسومية_بمعامل -> { أرجع «A parameter of a `@@gpu_kernel` function is a number, a `bool`, a `char`, a raw pointer, or `[] T`, `disjoint_slice<T>` or `group_memory<T>` of the first three»; }
     | سبب_تشخيص.سبب_نواة_رسومية_بسمة_أخرى -> { أرجع «A `@@gpu_kernel` function has a body, and no other mark that says who calls it, such as `@@c_abi`, `@@naked` or `@@test`»; }
     | سبب_تشخيص.سبب_نواة_رسومية_مستعملة -> { أرجع «A `@@gpu_kernel` function is started on the graphics card from outside: code cannot call it or use its name as a value»; }
-    | سبب_تشخيص.سبب_نواة_رسومية_بلا_بطاقة -> { أرجع «The target of this build is no graphics card, so it cannot run a `@@gpu_kernel` function»; }
+    | سبب_تشخيص.سبب_نواة_رسومية_بلا_بطاقة -> { أرجع «The target of this build is no graphics card, so it cannot run a `@@gpu_kernel` function; `--offload-arch=` names the cards that do»; }
     | سبب_تشخيص.سبب_نواة_رسومية_باسم_مكرر -> { أرجع «Another `@@gpu_kernel` function of the program has this name; give one of them a name of its own with `@@export_name`»; }
     | سبب_تشخيص.سبب_نواة_رسومية_بلا_معالج -> { أرجع «An AMD card runs only the code made for its model, and this build names none. Name it with `-march=`, for example `-march=gfx1100`»; }
     | سبب_تشخيص.سبب_محلل_نحوي_عنصر -> { أرجع «The parser could not recognize a declaration or item»; }

@@ -12,7 +12,7 @@
 عام عرف كلمات_عوامل_إنتل(): نص { أرجع «and eq ge gt le lt mod ne or shl shr xor»; }
 
 عرف سجلات_إنتل(): نص {
-    أرجع «al cl dl bl ah ch dh bh spl bpl sil dil ax cx dx bx sp bp si di eax ecx edx ebx esp ebp esi edi rax rcx rdx rbx rsp rbp rsi rdi rip eip es cs ss ds fs gs flat»;
+    أرجع «al cl dl bl ah ch dh bh spl bpl sil dil axl cxl dxl bxl ax cx dx bx sp bp si di eax ecx edx ebx esp ebp esi edi rax rcx rdx rbx rsp rbp rsi rdi rip eip es cs ss ds fs gs flat»;
 }
 
 عرف رقم_من_حروف_إنتل(الاسم: &نص, البداية: طبيعي, النهاية: طبيعي, الحد: طبيعي): منطقي {
@@ -43,8 +43,11 @@
         إذا ((*الاسم)[0] == 0x78 || (*الاسم)[0] == 0x79 || (*الاسم)[0] == 0x7A) { أرجع رقم_من_حروف_إنتل(الاسم, 3, ن, 32); };
         إذا ((*الاسم)[0] == 0x74) { أرجع رقم_من_حروف_إنتل(الاسم, 3, ن, 8); };
     };
-    إذا (يبدأ_بـ(الاسم, &«mm») || يبدأ_بـ(الاسم, &«cr») || يبدأ_بـ(الاسم, &«dr»)) { أرجع رقم_من_حروف_إنتل(الاسم, 2, ن, 16); };
-    إذا (يبدأ_بـ(الاسم, &«db») || يبدأ_بـ(الاسم, &«tr»)) { أرجع رقم_من_حروف_إنتل(الاسم, 2, ن, 16); };
+    إذا (يبدأ_بـ(الاسم, &«mm»)) { أرجع رقم_من_حروف_إنتل(الاسم, 2, ن, 8); };
+    إذا (يبدأ_بـ(الاسم, &«cr») || يبدأ_بـ(الاسم, &«dr»)) { أرجع رقم_من_حروف_إنتل(الاسم, 2, ن, 16); };
+    // The test registers are of processors before 64-bit mode: names there are
+    // symbols (gas/config/tc-i386.c:15614, check_register).
+    إذا (يبدأ_بـ(الاسم, &«db»)) { أرجع رقم_من_حروف_إنتل(الاسم, 2, ن, 16); };
     إذا (يبدأ_بـ(الاسم, &«bnd»)) { أرجع رقم_من_حروف_إنتل(الاسم, 3, ن, 4); };
     أرجع يبدأ_بـ(الاسم, &«k») && رقم_من_حروف_إنتل(الاسم, 1, ن, 8);
 }

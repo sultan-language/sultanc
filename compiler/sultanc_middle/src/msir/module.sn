@@ -56,6 +56,16 @@
     العام: معرف_عام_مسير
 }
 
+// A global a kernel's value names (أصدر_قيمة_نواة_مسير,
+// sultanc_msir_build/src/expressions/constant_value.sn): the kernel's name, or
+// with no kernel the codes of the cards, which are empty until the kernels are
+// compiled (sultanc_interface/src/output/offload_images.sn).
+@@اشتق(استنساخ, نسخ)
+عام بنية عام_نواة_مسير {
+    النواة: اختياري معرف_دالة_مسير,
+    العام: معرف_عام_مسير
+}
+
 عام بنية برنامج_مسير {
     الدوال: متجه دالة_مسير,
     أصول_النواة: متجه مصدر_عقد_نواة_مسير,
@@ -194,6 +204,9 @@
     // The static storage of the module constants whose place the program has
     // borrowed so far, while it is lowered.
     عوام_الثوابت: متجه عام_ثابت_مسير,
+    // The globals of the values made of kernels, until the driver has put the
+    // codes of the cards in the program.
+    عوام_الأنوية: متجه عام_نواة_مسير,
     // The module's types (type.sn), each once, and the type of each source
     // Type ID, as LLVM's context holds a module's types.
     الأنواع: سياق_أنواع_مسير,
@@ -423,6 +436,7 @@
         دوال_المصدر: [],
         أحداث_الاستعارة: [],
         عوام_الثوابت: [],
+        عوام_الأنوية: [],
         الأنواع: انسخ_مملوكا_سياق_أنواع_مسير(&(*القيمة).الأنواع),
         تخطيط_البيانات: (*القيمة).تخطيط_البيانات,
         الثلاثي: انسخ_ثلاثي_مسير(&(*القيمة).الثلاثي),
@@ -493,6 +507,11 @@
 عام عرف سمة_باردة_مسير(): ط8 { أرجع 8; }
 // A `@@gpu_kernel` function: its link name is the kernel's.
 عام عرف سمة_نواة_رسومية_مسير(): ط8 { أرجع 16; }
+// A kernel whose last parameter is where it tells that a check failed
+// (sultanc_msir_transform/src/lowering/kernel_panics.sn).
+عام عرف سمة_نواة_مبلغة_مسير(): ط8 { أرجع 32; }
+// What it tells when the place of the check is unknown.
+عام عرف مكان_توقف_مجهول(): طبيعي { أرجع 1; }
 
 // The optimization attributes of the function المعرف, 0 when it has none.
 عام عرف سمات_تحسين_دالة_مسير(البرنامج: &برنامج_مسير, المعرف: معرف_دالة_مسير): ط8 {

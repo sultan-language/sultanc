@@ -357,7 +357,7 @@ See [Traits and implementations](../reference/traits.md).
 | Identity | Explanation |
 | --- | --- |
 | `SULTANC-FORMAT-STRING` | A literal format string is checked against its arguments at compile time. Correct the placeholder or the arguments. |
-| `SULTANC-GPU-KERNEL` | A graphics card runs a `@@gpu_kernel` function on many threads: no result, no type parameters, and only numbers, `bool`, `char`, raw pointers and `[] T` slices as parameters. Nothing calls it. Build it with --target. |
+| `SULTANC-GPU-KERNEL` | A graphics card runs a `@@gpu_kernel` function on many threads. It has no result and no type parameters, takes numbers, `bool`, `char`, raw pointers and `[] T`, and nothing calls it. Use --target or --offload-arch. |
 
 ## Format strings
 

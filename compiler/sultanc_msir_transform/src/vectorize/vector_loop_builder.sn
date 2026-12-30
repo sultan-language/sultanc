@@ -1,6 +1,7 @@
 استورد sultanc_middle.msir.instruction_types;
 استورد sultanc_middle.msir.instructions;
 استورد sultanc_middle.msir.instruction;
+استورد sultanc_middle.msir.basic_block;
 استورد sultanc_middle.msir.debug_location;
 استورد sultanc_middle.msir.function;
 استورد sultanc_middle.msir.value;
@@ -33,6 +34,7 @@
 عام عرف كتلة_التخزين(): طبيعي { أرجع 4; }
 عام عرف كتلة_الجمع(): طبيعي { أرجع 5; }
 عام عرف كتلة_الخروج(): طبيعي { أرجع 6; }
+عام عرف كتلة_الفحوص(): طبيعي { أرجع 7; }
 
 // An access to memory at a running index of the loop.
 @@اشتق(نسخ، استنساخ)
@@ -48,7 +50,9 @@
     // The base is a number the element's place is added to in bytes, as C
     // code's addresses are, and not a pointer.
     عددي: منطقي,
-    // The index: a header parameter plus a constant.
+    // A load whose address the loop does not change; it has no index.
+    دائم: منطقي,
+    // The index: one of the loop's plus a constant.
     المحث: طبيعي,
     الإزاحة: عدد,
     الموضع: طبيعي,
@@ -63,19 +67,30 @@
     الإزاحة: عدد,
     الحد: طبيعي,
     العملية: عملية_مقارنة_صحيح,
-    // The compare is of 32 bits, and so is الحد.
-    ضيق: منطقي
+    // The compare is of the index's own width, and so is الحد.
+    ضيق: منطقي,
+    // The compare is of 32 bits and the index of fewer: how الحد is extended.
+    ممدود: منطقي,
+    بإشارة: منطقي,
+    // The greatest value of the index's Type, when الحد is it.
+    الأقصى: اختياري عدد
 }
 
-// An index of 32 bits, as C's `int i` where the way back is not one that
-// widen_induction_variables.sn follows (`i <= n`). The vector loop stops
+// An index of fewer than 64 bits, as C's `int i` where the way back is not
+// one that widen_induction_variables.sn follows (`i <= n`), its `short i`,
+// and an `int` sum with what the loop does not change. The vector loop stops
 // where the extension would no longer be the index of the first iteration
 // plus the iterations done, the predicate LLVM adds for it (LLVM 22.1.8,
 // llvm/lib/Analysis/ScalarEvolution.cpp:14939, IncrementNSSW).
 @@اشتق(نسخ، استنساخ)
 عام بنية محث_ضيق_توجيه {
-    // Whether the index has 32 bits.
+    // Whether the index has fewer than 64 bits, and how many.
     ضيق: منطقي,
+    البتات: طبيعي,
+    // Its header parameter is wider, of بتات_المعامل bits, and holds it
+    // extended.
+    ممدود: منطقي,
+    بتات_المعامل: طبيعي,
     // Extended with its sign, or with zeros.
     بإشارة: منطقي,
     بأصفار: منطقي,
@@ -83,6 +98,22 @@
     // extended.
     الأعلى: عدد,
     الأدنى: عدد
+}
+
+// What the loop does not change, added to an index or taken from it.
+@@اشتق(نسخ، استنساخ)
+عام بنية مضاف_توجيه { القيمة: طبيعي, بطرح: منطقي }
+
+// An index that is another, extended to البتات bits if it has fewer, plus a
+// constant and what the loop does not change; its value on entry once it is
+// computed.
+@@اشتق(استنساخ)
+عام بنية فهرس_مشتق_توجيه {
+    الأصل: طبيعي,
+    البتات: طبيعي,
+    الثابت: عدد,
+    المضافات: متجه مضاف_توجيه,
+    البداية: اختياري معرف_قيمة_مسير
 }
 
 // An index as a vector the loop steps: its first iterations' values, and
@@ -99,6 +130,20 @@
     مفحوص: منطقي,
     الموضع: طبيعي
 }
+
+// Where accesses from one base at one index are in an iteration: the base
+// moved to the index's first value plus الإزاحة, the least constant one of
+// them adds to it, and there moved by the iterations done. Each access is a
+// constant from zero up away from it, so that an iteration computes one
+// address for all of them (LLVM 22.1.8,
+// llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp:1269, the uses that
+// share a register and differ by an offset).
+@@اشتق(نسخ، استنساخ)
+عام بنية مؤشر_توجيه { الأساس: طبيعي, المحث: طبيعي, النوع: طبيعي, الإزاحة: عدد, الناتج: معرف_قيمة_مسير }
+
+// A check before the vector loop, a block of its own: its instructions, and
+// the condition it goes on with.
+عام بنية فحص_توجيه { التعليمات: متجه تعليمة_مسير, الشرط: معرف_قيمة_مسير }
 
 @@اشتق(نسخ، استنساخ)
 بنية مكرر_توجيه { الموضع: طبيعي, الثابت: عدد, الناتج: معرف_قيمة_مسير }
@@ -120,13 +165,16 @@
     تعليمة_القيمة: متجه طبيعي,
     // By value: 1 + the constant's position (جدول_ثوابت_دالة_مسير).
     الثوابت: متجه ط32,
-    // By header parameter: its value on entry and after an iteration, and
-    // whether an iteration adds one to it.
+    // By header parameter: its value on entry and after an iteration.
     البدايات: متجه معرف_قيمة_مسير,
     العوائد: متجه معرف_قيمة_مسير,
+    // By index, the header parameters and then المشتقات: whether an iteration
+    // adds one to it, how one of fewer than 64 bits is extended, and whether
+    // a derived one is an access's.
     محث: متجه منطقي,
-    // By header parameter: for an index of 32 bits, how it is extended.
     ضيق: متجه محث_ضيق_توجيه,
+    للذاكرة: متجه منطقي,
+    المشتقات: متجه فهرس_مشتق_توجيه,
     الوصولات: متجه وصول_توجيه,
     الحدود: متجه حد_توجيه,
     الاختزالات: متجه اختزال_توجيه,
@@ -141,6 +189,8 @@
     الهدف: حزم_الهدف_مسير,
     // The iterations done at once.
     العدد: طبيعي,
+    // The checks before the vector loop that are complete, in their order.
+    الفحوص: متجه فحص_توجيه,
     // The blocks being built; what a value of the loop needs goes into
     // الحالية.
     القوائم: متجه متجه تعليمة_مسير,
@@ -154,10 +204,17 @@
     عروض_أقنعة_الكتل: متجه طبيعي,
     المكررات: متجه مكرر_توجيه,
     الثوابت_الجديدة: متجه ثابت_توجيه,
-    // By header parameter: its value at the iterations being done.
+    // By index: its value at the iterations being done.
     الفهارس: متجه اختياري معرف_قيمة_مسير,
-    // The iterations done before the strip, and the indices as vectors.
+    المؤشرات: متجه مؤشر_توجيه,
+    // The block where a derived index's first value is computed when one is
+    // asked for.
+    كتلة_البدايات: طبيعي,
+    // The iterations done before the strip, 0 without strips, and those done
+    // before the vector iteration; the indices as vectors.
+    بشرائح: منطقي,
     المنجزة: معرف_قيمة_مسير,
+    العداد: معرف_قيمة_مسير,
     محثات_الحزم: متجه محث_حزم_توجيه,
     الموقع: مرجع_موقع_تصحيح_مسير,
     النطاق: مرجع_نطاق_تصحيح_مسير,
@@ -282,6 +339,14 @@
     ألحق_توجيه(ح, القائمة, اختياري.لا_شيء(), نداء_حزمة_توجيه(عملية_حزمة_بدائية.تخزين(), [القيمة, العنوان]));
 }
 
+// Ends a check: what كتلة_الفحوص has so far is its block.
+عام عرف أنه_فحصا_توجيه(ح: &متغير حالة_توجيه, الشرط: معرف_قيمة_مسير): فراغ {
+    ليكن التعليمات: متغير متجه تعليمة_مسير = [];
+    بدّل((*ح).القوائم[كتلة_الفحوص()], التعليمات);
+    ليكن الجديد: فحص_توجيه = { التعليمات: التعليمات, الشرط: الشرط };
+    ألحق((*ح).الفحوص, الجديد);
+}
+
 // Whether a lane of the vector is negative.
 عام عرف أي_سالب_توجيه(
     د: &متغير دالة_مسير, ح: &متغير حالة_توجيه, القائمة: طبيعي, القيمة: معرف_قيمة_مسير
@@ -401,6 +466,39 @@
     طابق (*د).الثوابت[((*ح).الثوابت[القيمة] مثل طبيعي) - 1].الثابت مع
     | ثابت_مسير.صحيح_موقع(ق) -> { أرجع اختياري.موجود(ق); }
     | ثابت_مسير.صحيح_طبيعي(ق) -> { أرجع اختياري.موجود(ق مثل عدد); }
+    | _ -> { أرجع اختياري.لا_شيء(); };
+}
+
+// The operation that defines a value of the loop (none for a parameter).
+عام عرف عملية_قيمة_توجيه(د: &دالة_مسير, ح: &حالة_توجيه, القيمة: طبيعي): اختياري عملية_مسير {
+    إذا (القيمة >= (الطول((*ح).تعليمة_القيمة) مثل طبيعي) || (*ح).تعليمة_القيمة[القيمة] == 0) {
+        أرجع اختياري.لا_شيء();
+    };
+    ليكن الكتلة: طبيعي = (*ح).كتلة_القيمة[القيمة] - 1;
+    ليكن التعليمة: طبيعي = (*ح).تعليمة_القيمة[القيمة] - 1;
+    أرجع اختياري.موجود(انسخ_مملوكا_عملية_مسير(&(*د).الكتل[الكتلة].التعليمات[التعليمة].العملية));
+}
+
+عام عرف في_حلقة_التوجيه(ح: &حالة_توجيه, القيمة: طبيعي): منطقي {
+    أرجع القيمة < (الطول((*ح).كتلة_القيمة) مثل طبيعي) && (*ح).كتلة_القيمة[القيمة] != 0;
+}
+
+// The vector operation an integer operation is on every lane, where one is:
+// a checked operation's overflow is an exit of its own (فيض_توجيه).
+عام عرف حزمة_حساب_صحيح_توجيه(العملية: عملية_حساب_صحيح): اختياري عملية_حزمة_بدائية {
+    طابق العملية مع
+    | عملية_حساب_صحيح.جمع -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.جمع()); }
+    | عملية_حساب_صحيح.جمع_موقع -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.جمع()); }
+    | عملية_حساب_صحيح.جمع_ملتف -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.جمع()); }
+    | عملية_حساب_صحيح.طرح -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.طرح()); }
+    | عملية_حساب_صحيح.طرح_موقع -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.طرح()); }
+    | عملية_حساب_صحيح.طرح_ملتف -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.طرح()); }
+    | عملية_حساب_صحيح.ضرب -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.ضرب()); }
+    | عملية_حساب_صحيح.ضرب_موقع -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.ضرب()); }
+    | عملية_حساب_صحيح.ضرب_ملتف -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.ضرب()); }
+    | عملية_حساب_صحيح.و_بتي -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.و_بتي()); }
+    | عملية_حساب_صحيح.أو_بتي -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.أو_بتي()); }
+    | عملية_حساب_صحيح.أو_حصري -> { أرجع اختياري.موجود(عملية_حزمة_بدائية.أو_حصري()); }
     | _ -> { أرجع اختياري.لا_شيء(); };
 }
 

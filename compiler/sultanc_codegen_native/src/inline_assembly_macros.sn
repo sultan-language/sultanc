@@ -85,7 +85,7 @@
 }
 
 عرف توجيهات_التفصيل(): نص {
-    أرجع «.macro .endm .exitm .mexit .purgem .altmacro .noaltmacro .irp .irep .irpc .irepc .rept .rep .endr .if .ifb .ifnb .ifc .ifnc .ifeqs .ifnes .ifdef .ifndef .ifnotdef .ifeq .ifne .ifge .ifgt .ifle .iflt .else .elseif .elsec .endif .endc .set .equ .equiv .eqv .err .error .fail .warning .print .line .loc_mark_labels .linkonce .end .code64 .version .ident .comm .common .tls_common .lcomm .struct .offset .weakref .symver .unreq .stabs .stabn .stabd .xstabs .include»;
+    أرجع «.macro .endm .exitm .mexit .purgem .altmacro .noaltmacro .irp .irep .irpc .irepc .rept .rep .endr .if .ifb .ifnb .ifc .ifnc .ifeqs .ifnes .ifdef .ifndef .ifnotdef .ifeq .ifne .ifge .ifgt .ifle .iflt .else .elseif .elsec .endif .endc .set .equ .equiv .eqv .err .error .fail .warning .print .line .loc_mark_labels .linkonce .end .code64 .code32 .code16 .code16gcc .version .ident .comm .common .tls_common .lcomm .struct .offset .weakref .symver .unreq .stabs .stabn .stabd .xstabs .include»;
 }
 
 // Whether العبارات hold anything that is done here.
@@ -1436,7 +1436,7 @@
         | اختياري.موجود(المحتوى) -> { إذا (!أدخل_تفصيل(م, &المحتوى, خطأ)) { أرجع اختياري.موجود(مرفوضة); }; };
         أرجع اختياري.موجود(خطوة_تفصيل.تم());
     };
-    طابق فهرس_كلمة_تجميع(&«.comm .common .tls_common .lcomm .line .loc_mark_labels .struct .offset .linkonce .end .code64 .version .ident .weakref .symver .unreq .stabs .stabn .stabd .xstabs», الكلمة) مع
+    طابق فهرس_كلمة_تجميع(&«.comm .common .tls_common .lcomm .line .loc_mark_labels .struct .offset .linkonce .end .code64 .version .ident .weakref .symver .unreq .stabs .stabn .stabd .xstabs .code32 .code16 .code16gcc», الكلمة) مع
     | اختياري.لا_شيء -> { أرجع اختياري.لا_شيء(); }
     | اختياري.موجود(ف) -> {
         إذا (ف < 4) { أرجع اختياري.موجود(مشترك_تفصيل(م, النص, الكلمة, الباقي, الجواب)); };
@@ -1472,9 +1472,12 @@
             إذا (!ماتشو) { أرجع اختياري.موجود(خطوة_تفصيل.تم()); };
             نجح := فارغ;
             (*م).الشروط := [];
-        } وإلا إذا (ف == 10) {
-            // The code is of 64 bits (gas/config/tc-i386.c:2696, set_code_flag).
+        } وإلا إذا (ف == 10 || ف > 19) {
+            // The assembler takes the mode, and what is left of the line is
+            // the next statement (binutils 2.42, gas/config/tc-i386.c:2696,
+            // set_code_flag).
             إذا ((*م).ذراع || (ماتشو && !فارغ)) { أرجع اختياري.موجود(مرفوضة); };
+            ألحق_عبارة_تفصيل(م, انسخ_نص(الكلمة));
             أكمل_السطر_تفصيل(م, الباقي);
         } وإلا إذا (ف == 11) {
             // COFF ignores it (obj-coff.c:1876).

@@ -1,0 +1,8 @@
+// تحقق_نص_ميتال in tests/runner/suites/objects.sn: Metal has no value of a
+// module that the threads change.
+let count: mutable u32 = 0;
+
+@@gpu_kernel
+def next(out: *mutable u32): unit { unsafe { count := count + 1; *out := count; } }
+
+def main(): i32 { return 0; }

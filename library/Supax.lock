@@ -21,13 +21,6 @@ path = "backtrace"
 dependencies = ["alloc", "core"]
 
 [[package]]
-name = "core_simd"
-version = "0.1.2"
-source = "path"
-path = "portable-simd/crates/core_simd"
-dependencies = ["core"]
-
-[[package]]
 name = "coretests"
 version = "0.1.2"
 source = "root"
@@ -62,10 +55,17 @@ path = "proc_macro"
 dependencies = ["core", "std"]
 
 [[package]]
+name = "simd"
+version = "0.1.2"
+source = "path"
+path = "simd"
+dependencies = ["core"]
+
+[[package]]
 name = "std"
 version = "0.1.2"
 source = "root"
-dependencies = ["alloc", "backtrace", "core", "core_simd", "hashbrown", "libm"]
+dependencies = ["alloc", "backtrace", "core", "hashbrown", "libm", "simd"]
 
 [[package]]
 name = "sysroot"

@@ -1,0 +1,154 @@
+// std.gpu (المكتبة.بطاقة_الرسوميات): what a thread of a `@@gpu_kernel`
+// function asks the graphics card (docs/en/reference/targets.md, "Graphics
+// cards"). The card runs a kernel on a row of threads, cut into groups of one
+// size whose threads can wait for each other and share a small fast memory.
+// Only a build for a graphics card has these functions.
+//
+// A build for NVIDIA gives a kernel all its `group_memory` parameters in the
+// one block the program reserves when it starts the kernel: one after the
+// other in their order, each from an address that is a multiple of 16.
+
+استورد الأساس.عوامل.فهارس;
+
+مرادف فهرس_الخيط_بدائيا = بدائي_فهرس_الخيط;
+مرادف عدد_الخيوط_بدائيا = بدائي_عدد_الخيوط;
+مرادف فهرس_مجموعة_العمل_بدائيا = بدائي_فهرس_مجموعة_العمل;
+مرادف الفهرس_المحلي_بدائيا = بدائي_الفهرس_المحلي;
+مرادف حاجز_المجموعة_بدائيا = بدائي_حاجز_المجموعة;
+
+// The place of this thread among all the threads of the kernel, from 0.
+@@تضمين
+عام عرف فهرس_الخيط(): طبيعي { أرجع فهرس_الخيط_بدائيا() مثل طبيعي; }
+عام مرادف thread_index = فهرس_الخيط;
+
+// The number of threads of the kernel, in all the groups together.
+@@تضمين
+عام عرف عدد_الخيوط(): طبيعي { أرجع عدد_الخيوط_بدائيا() مثل طبيعي; }
+عام مرادف thread_count = عدد_الخيوط;
+
+// The place of this thread's group among the groups, from 0.
+@@تضمين
+عام عرف فهرس_مجموعة_العمل(): طبيعي { أرجع فهرس_مجموعة_العمل_بدائيا() مثل طبيعي; }
+عام مرادف group_index = فهرس_مجموعة_العمل;
+
+// The place of this thread within its group, from 0.
+@@تضمين
+عام عرف الفهرس_المحلي(): طبيعي { أرجع الفهرس_المحلي_بدائيا() مثل طبيعي; }
+عام مرادف index_in_group = الفهرس_المحلي;
+
+// Waits until every thread of the group has come here. What each wrote before
+// it, all of them read after it. All the threads of a group call it, or none.
+@@تضمين
+عام عرف انتظر_حاجز_المجموعة(): فراغ { حاجز_المجموعة_بدائيا(); }
+عام مرادف wait_for_group = انتظر_حاجز_المجموعة;
+
+// The memory the threads of a group share, as a kernel's parameter: the
+// program that starts the kernel chooses its length. It holds no value until
+// a thread writes one, and is gone when the group ends. Two threads of the
+// group may use one place at the same time only if both read it.
+@@تمثيل(سي)
+@@اشتق(نسخ، استنساخ)
+عام بنية ذاكرة_محلية<ق> {
+    العنوان: *متغير ق,
+    العدد: طبيعي
+}
+عام مرادف group_memory = ذاكرة_محلية;
+
+// The card's main memory cut into one place for each thread, as a kernel's
+// parameter: a thread writes and reads the place of its own number and no
+// other, so no two threads meet in it. The program that starts the kernel gives
+// it as many elements as there are threads, or more.
+@@تمثيل(سي)
+@@اشتق(نسخ، استنساخ)
+عام بنية شريحة_منفصلة<ق> {
+    العنوان: *متغير ق,
+    العدد: طبيعي
+}
+عام مرادف disjoint_slice = شريحة_منفصلة;
+
+// A `@@gpu_kernel` function as a value: its name where a value is written, in a
+// program that holds the code of its kernels for a card (`--offload-arch=`).
+// ق is the tuple of its parameters. What starts the kernel on the card finds it
+// by its name in the codes of the cards.
+@@تمثيل(سي)
+عام بنية نواة_رسومية<ق> {
+    الاسم: *نص,
+    الصور: *نص
+}
+عام مرادف gpu_kernel = نواة_رسومية;
+
+نفذ<ق> استنساخ لكل نواة_رسومية<ق> {
+    عرف استنسخ(هذا: &الذات): نواة_رسومية<ق> { أرجع { الاسم: هذا.الاسم, الصور: هذا.الصور }; }
+}
+
+نفذ<ق> نسخ لكل نواة_رسومية<ق> { }
+
+// The memory as a slice, whose header is laid out the same; indexing it
+// checks the place.
+@@تضمين
+عرف شريحة_الذاكرة<'a, ق>(الذاكرة: &'a ذاكرة_محلية<ق>): &'a [] ق {
+    خطر {
+        ليكن الشريحة: *[] ق = ((الذاكرة مثل *ذاكرة_محلية<ق>) مثل طبيعي) مثل *[] ق;
+        أرجع &*الشريحة;
+    };
+}
+
+@@تضمين
+عرف شريحة_المنفصلة<'a, ق>(المنفصلة: &'a شريحة_منفصلة<ق>): &'a [] ق {
+    خطر {
+        ليكن الشريحة: *[] ق = ((المنفصلة مثل *شريحة_منفصلة<ق>) مثل طبيعي) مثل *[] ق;
+        أرجع &*الشريحة;
+    };
+}
+
+@@تضمين
+عرف موضع_يكتب<ق>(الموضع: &ق): &متغير ق {
+    خطر { أرجع &متغير *(((الموضع مثل *ق) مثل طبيعي) مثل *متغير ق); };
+}
+
+نفذ<ق> ذاكرة_محلية<ق> {
+    @@تضمين
+    عام عرف الطول مرادف length(هذا: &الذات): طبيعي { أرجع هذا.العدد; }
+}
+
+نفذ<ق: نسخ> شريحة_منفصلة<ق> {
+    // The number of the elements of all the threads.
+    @@تضمين
+    عام عرف الطول مرادف length(هذا: &الذات): طبيعي { أرجع هذا.العدد; }
+
+    // Puts the value in the place of this thread.
+    @@تضمين
+    عام عرف اكتب مرادف write(هذا: &متغير الذات, القيمة: ق): فراغ {
+        *موضع_يكتب(&(*شريحة_المنفصلة(هذا))[فهرس_الخيط()]) := القيمة;
+    }
+
+    // The value in the place of this thread.
+    @@تضمين
+    عام عرف اقرأ مرادف read(هذا: &الذات): ق { أرجع (*شريحة_المنفصلة(هذا))[فهرس_الخيط()]; }
+}
+
+نفذ<ق> فهرسة<طبيعي> لكل ذاكرة_محلية<ق> {
+    نوع الناتج = ق;
+    @@تضمين
+    عرف عند(هذا: &الذات, المفتاح: طبيعي): &ق { أرجع &(*شريحة_الذاكرة(هذا))[المفتاح]; }
+}
+
+نفذ<ق> فهرسة_متغيرة<طبيعي> لكل ذاكرة_محلية<ق> {
+    @@تضمين
+    عرف عند_متغير(هذا: &متغير الذات, المفتاح: طبيعي): &متغير ق {
+        أرجع موضع_يكتب(&(*شريحة_الذاكرة(هذا))[المفتاح]);
+    }
+}
+
+نفذ<ق> فهرسة<عدد> لكل ذاكرة_محلية<ق> {
+    نوع الناتج = ق;
+    @@تضمين
+    عرف عند(هذا: &الذات, المفتاح: عدد): &ق { أرجع &(*شريحة_الذاكرة(هذا))[المفتاح]; }
+}
+
+نفذ<ق> فهرسة_متغيرة<عدد> لكل ذاكرة_محلية<ق> {
+    @@تضمين
+    عرف عند_متغير(هذا: &متغير الذات, المفتاح: عدد): &متغير ق {
+        أرجع موضع_يكتب(&(*شريحة_الذاكرة(هذا))[المفتاح]);
+    }
+}

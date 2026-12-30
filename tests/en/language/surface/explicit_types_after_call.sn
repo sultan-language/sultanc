@@ -1,0 +1,21 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/explicit_types_after_call.sn
+// Explicit type arguments of a method called on a call's result and on a dereferenced pointer.
+struct Maker { n: int }
+impl Maker {
+    def same(self: &Self): &Self { return self; }
+    def count<T>(self: &Self, items: vector T): int { return (*self).n + length(items); }
+}
+def new_maker(): Maker { return { n: 1 }; }
+def through(maker: &Maker): int { return (*maker).count<u8>([]); }
+
+def main(): int {
+    let maker: Maker = new_maker();
+    let sum: int = maker.same().count<string>([]) + new_maker().count<f64>([1.5]) + through(&maker);
+    // A comparison stays one.
+    if (maker.same().n < sum) { return sum - 4; };
+    return 1;
+}

@@ -1,0 +1,12 @@
+// اختبار: تشغيل
+// أهداف: x86_64-linux
+// خروج: 0
+// نظير: tests/ar/debugger/قيم_سي.sn
+// Program for c_values.dbg (tools/tests/debugger_tests.sh): the values of an
+// imported C function's variables with their C types: arrays, structs,
+// unions, bit-fields, enumerations, typedefs, pointers and functions.
+import "helpers/c_values.c";
+
+def main(): int {
+    unsafe { return (start() - 72) as int; }
+}

@@ -1,0 +1,50 @@
+// اختبار: تشغيل
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/propagation_in_generic.sn
+// `?` anywhere in an expression of a function with type parameters.
+import std.panicking;
+
+struct pair<T> { first: T, second: int }
+
+def positive(n: int): result int, string { if (n > 0) { return ok(n); }; return err("not positive"); }
+def last<T: Copy>(n: int, value: T): T { return value; }
+def many<T: Copy>(value: T, count: int): vector T {
+    let made: mutable vector T = [];
+    for _ in 0..count { append(made, value); }
+    return made;
+}
+def inner(n: int): result (result int, string), string { return ok(positive(n)); }
+
+def argument<T: Copy>(value: T, n: int): result vector T, string { let made: vector T = many(value, positive(n)?); return ok(made); }
+def operand<T: Copy>(value: T, n: int): result int, string { return ok(length(many(value, 2)) + positive(n)?); }
+def member<T: Copy>(value: T, n: int): result pair<T>, string { return ok({ first: value, second: positive(n)? }); }
+def nested<T: Copy>(value: T, n: int): result T, string { return ok(last(positive(positive(n)? - 1)?, value)); }
+def twice<T: Copy>(value: T, n: int): result int, string { let k: int = inner(n)??; return ok(k); }
+def in_arm<T: Copy>(value: T, n: int): result int, string {
+    let k: int = 1 + (match positive(n) with | ok(v) -> { let w: int = 1 + positive(v - 1)?; w } | err(_) -> 0);
+    return ok(k);
+}
+def in_loop<T: Copy>(value: T, n: int): result int, string {
+    let sum: mutable int = 0;
+    for i in 0..positive(n)? { if (positive(i + 1)? > 1) { sum := sum + positive(i)?; }; }
+    return ok(sum);
+}
+
+def value_of(found: result int, string): int { return match found with | ok(v) -> v | err(_) -> -1; }
+
+def main(): i32 {
+    match argument(5 as i32, 3) with | ok(made) -> { assert(length(made) == 3 && made[2] == 5); } | err(_) -> { return 1; };
+    match argument(5 as i32, 0) with | ok(_) -> { return 2; } | err(text) -> { assert(text == "not positive"); };
+    assert(value_of(operand(1.5, 4)) == 6);
+    assert(value_of(operand(1.5, -4)) == -1);
+    match member('a', 7) with | ok(found) -> { assert(found.first == 'a' && found.second == 7); } | err(_) -> { return 3; };
+    match nested(4, 2) with | ok(n) -> { assert(n == 4); } | err(_) -> { return 4; };
+    match nested(true, 1) with | ok(_) -> { return 5; } | err(_) -> { };
+    assert(value_of(twice(1 as u8, 9)) == 9);
+    assert(value_of(twice(1 as u8, 0)) == -1);
+    assert(value_of(in_arm(1 as u8, 5)) == 6);
+    assert(value_of(in_arm(1 as u8, 1)) == -1);
+    assert(value_of(in_loop(1 as u8, 5)) == 10);
+    return 0;
+}

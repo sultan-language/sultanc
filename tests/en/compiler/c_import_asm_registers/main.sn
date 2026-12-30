@@ -1,0 +1,13 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// نظير: tests/ar/compiler/c_import_asm_registers/main.sn
+// Operands of `asm` in MMX registers and in any register of the x87. Every C
+// function returns 0, or the line that failed.
+import "registers.c";
+
+def main(): int {
+    if (mmx_registers() != 0) { return 1; };
+    if (x87_registers() != 0) { return 2; };
+    return 42;
+}

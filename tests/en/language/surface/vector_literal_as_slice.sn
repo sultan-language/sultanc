@@ -1,0 +1,24 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/vector_literal_as_slice.sn
+// A literal given where a slice is expected takes the slice's element type, and may be empty.
+struct Table { cells: [] f32 }
+
+def count(cells: [] f32): int { return length(cells); }
+def total(cells: [] f32): f32 {
+    let sum: mutable f32 = 0.0;
+    for cell in cells { sum := sum + *cell; }
+    return sum;
+}
+def fill(cells: mutable [] u8): u8 { cells[0] := 9; return cells[0]; }
+
+def main(): int {
+    if (count([]) != 0) { return 1; };
+    if (total([1.5, 2.5]) != 4.0) { return 2; };
+    let table: Table = { cells: [0.5, 0.25] };
+    if (total(table.cells) != 0.75) { return 3; };
+    if (fill([1, 2]) != 9) { return 4; };
+    return 0;
+}

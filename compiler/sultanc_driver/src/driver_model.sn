@@ -1,3 +1,4 @@
+استورد sultanc_target.spec.offload_architectures;
 استورد sultanc_codegen_llvm.lowering.model;
 استورد المكتبة.نظام.بيئة;
 استورد المكتبة.نصوص.من_بايتات;
@@ -99,6 +100,9 @@
     // compiled for (sultanc_target/src/spec/x86_features.sn).
     المعالج: نص,
     ميزات_المعالج: متجه نص,
+    // --offload-arch=: the graphics cards the program holds kernels for
+    // (sultanc_target/src/spec/offload_architectures.sn).
+    بطاقات_التفريغ: متجه بطاقة_تفريغ,
     // --msir-lang=ar: --emit=msir writes the program's text in Arabic
     // (sultanc_middle/src/msir/assembly_vocabulary.sn); English
     // otherwise. A .msir file is read in either.
@@ -121,6 +125,7 @@
         التكوينات_المعلنة: [],
         المعالج: «»,
         ميزات_المعالج: [],
+        بطاقات_التفريغ: [],
         مسير_بالعربية: خطأ
     };
     أرجع الناتج;
@@ -139,6 +144,7 @@
         التكوينات_المعلنة: استنسخ(&(*الإعداد).التكوينات_المعلنة),
         المعالج: انسخ_نص(&(*الإعداد).المعالج),
         ميزات_المعالج: استنسخ(&(*الإعداد).ميزات_المعالج),
+        بطاقات_التفريغ: استنسخ(&(*الإعداد).بطاقات_التفريغ),
         مسير_بالعربية: (*الإعداد).مسير_بالعربية
     };
     أرجع الناتج;

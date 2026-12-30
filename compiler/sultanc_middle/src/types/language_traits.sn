@@ -889,7 +889,21 @@
 // The records std.simd declares for the shapes `simd<T, N>` names, at the
 // positions of the language items from أول_موضع_نوع_حزمة on.
 عام عرف أول_موضع_نوع_حزمة(): طبيعي { أرجع 3000; }
-عام عرف وحدة_أنواع_الحزم(): نص { أرجع «core_simd/vector.sn»; }
+عام عرف وحدة_أنواع_الحزم(): نص { أرجع «simd/vector.sn»; }
+
+// The record std.gpu declares for the memory of a workgroup, which only a
+// kernel's parameters and the backend treat apart (sultanc_typeck/src/semantic_pipeline.sn,
+// نوع_معامل_نواة_رسومية): its module, its declared name and its position.
+عام عرف وحدة_ذاكرة_المجموعة(): نص { أرجع «core/gpu.sn»; }
+عام عرف اسم_ذاكرة_المجموعة(): نص { أرجع «ذاكرة_محلية»; }
+عام عرف موضع_ذاكرة_المجموعة(): طبيعي { أرجع 3100; }
+// The record a kernel's name is when it is read as a value.
+عام عرف اسم_نوع_النواة(): نص { أرجع «نواة_رسومية»; }
+عام عرف موضع_نوع_النواة(): طبيعي { أرجع 3101; }
+// The record of the main memory whose places the threads share out: a kernel
+// takes it as a slice.
+عام عرف اسم_الشريحة_المنفصلة(): نص { أرجع «شريحة_منفصلة»; }
+عام عرف موضع_الشريحة_المنفصلة(): طبيعي { أرجع 3102; }
 
 // The lane types (Arabic, English) and lane counts of the shapes, in order.
 عرف مسارات_أشكال_الحزم(): متجه نص {

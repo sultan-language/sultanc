@@ -1,0 +1,11 @@
+// اختبار: رفض-بناء
+// تشخيص: SULTANC-TARGET-FEATURE-UNSUPPORTED
+// سطر: 11
+// خروج: 3
+// تكوين: --offload-arch=metal
+// نظير: tests/ar/diagnostics/semantic/offload_card_only.sn
+// What only a card answers is refused in what the processor runs.
+import std.gpu;
+@@gpu_kernel
+def places(out: *mutable u64): unit { unsafe { out[thread_index()] := thread_index() as u64; } }
+def main(): i32 { return thread_index() as i32; }

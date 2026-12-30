@@ -4,6 +4,7 @@
 استورد sultanc_target.spec.target_model;
 استورد sultanc_target.spec.target_spelling;
 استورد sultanc_target.spec.target_registry;
+استورد sultanc_target.spec.offload_architectures;
 استورد sultanc_span.names.identifier_identity;
 
 // Conditional compilation's configuration (docs/en/reference/conditional-
@@ -58,9 +59,15 @@
     // (x86_features.sn).
     المعالج: نص,
     ميزات_المعالج: متجه نص,
+    // `--offload-arch=`: the graphics cards the program holds the code of its
+    // kernels for (offload_architectures.sn).
+    بطاقات_التفريغ: متجه بطاقة_تفريغ,
     // The output is linked with other files, now (an executable) or later, so
     // the C definitions in it have their C names.
-    أسماء_ربط: منطقي
+    أسماء_ربط: منطقي,
+    // The request makes no program: it checks, documents or expands the
+    // source, or a tool reads it.
+    بلا_برنامج: منطقي
 }
 
 // The configuration a source is parsed with.
@@ -501,7 +508,7 @@
 // A compilation without a session (a tool parsing a source) is unoptimized
 // and not a test build.
 عام عرف تكوين_جلسة_افتراضي(): تكوين_الجلسة {
-    ليكن التكوين: تكوين_الجلسة = { المضافة: [], المعلنة: [], تأكيدات_التصحيح: صواب, اختبار: خطأ, المعالج: «», ميزات_المعالج: [], أسماء_ربط: خطأ };
+    ليكن التكوين: تكوين_الجلسة = { المضافة: [], المعلنة: [], تأكيدات_التصحيح: صواب, اختبار: خطأ, المعالج: «», ميزات_المعالج: [], بطاقات_التفريغ: [], أسماء_ربط: خطأ, بلا_برنامج: صواب };
     أرجع التكوين;
 }
 
@@ -514,6 +521,15 @@
         اقتطع(مجموعات_التكوين, 0);
         اقتطع(أهداف_مجموعات_التكوين, 0);
     }
+}
+
+// Whether a program for another processor may have kernels. The cards that a
+// program is for are asked of what makes it: without one its source is correct
+// all the same (llvmorg-22.1.8, clang/lib/CodeGen/CGCUDANV.cpp:764 compiles
+// the processor's side of a program that holds no code for a card).
+عام عرف جلسة_بتفريغ(): منطقي {
+    ليكن الجلسة: تكوين_الجلسة = تكوين_الجلسة_الحالي();
+    أرجع الجلسة.بلا_برنامج || (الطول(الجلسة.بطاقات_التفريغ) مثل طبيعي) > 0;
 }
 
 عام عرف تكوين_الجلسة_الحالي(): تكوين_الجلسة {
@@ -849,6 +865,11 @@
     }
     إذا ((الطول((*الجلسة).المعالج) مثل طبيعي) > 0) { ألحق(الأسطر, صل_نصين(&«march:», &(*الجلسة).المعالج)); };
     لكل الميزة في &(*الجلسة).ميزات_المعالج { ألحق(الأسطر, صل_نصين(&«m:», الميزة)); }
+    لكل البطاقة في &(*الجلسة).بطاقات_التفريغ {
+        ليكن الهدف: نص = صل_نصين(&«offload:», &(*البطاقة).الهدف);
+        ألحق(الأسطر, صل_نصين(&صل_نصين(&الهدف, &«:»), &(*البطاقة).المعالج));
+    }
     إذا ((*الجلسة).أسماء_ربط) { ألحق(الأسطر, «names»); };
+    إذا ((*الجلسة).بلا_برنامج) { ألحق(الأسطر, «no program»); };
     أرجع الأسطر;
 }

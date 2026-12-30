@@ -520,6 +520,10 @@ A child's standard error is `أخطاء` ("errors"), so it never reads as the bo
 | | `byte_swap_T / rotate_left_T / rotate_right_T` | `قلب_البايتات_T / تدوير_لليسار_T / تدوير_لليمين_T` | byte swap; rotation by a u32 amount modulo the width |
 | | `spin_hint / fence_acquire / fence_release / fence_sequential` | `تلميح_الانتظار / سور_الاكتساب / سور_الإطلاق / سور_تسلسلي` | the spin-wait hint and memory fences |
 | | `cycle_counter / cycle_counter_error.unavailable` | `عداد_الدورات / خطأ_عداد_الدورات.غير_متاح` | the hardware tick counter, or none on the target |
+| std.gpu | `thread_index / thread_count` | `فهرس_الخيط / عدد_الخيوط` | the place of a graphics card's thread, and the number of threads ([Targets](targets.md#threads-and-groups)) |
+| | `group_index / index_in_group` | `فهرس_مجموعة_العمل / الفهرس_المحلي` | the place of the thread's group, and of the thread in it |
+| | `wait_for_group / group_memory<T> (length)` | `انتظر_حاجز_المجموعة / ذاكرة_محلية<ق> (الطول)` | the barrier of a group, and the memory it shares |
+| | `disjoint_slice<T> (write, read, length)` | `شريحة_منفصلة<ق> (اكتب، اقرأ، الطول)` | main memory with one place for each thread |
 | compiler intrinsics | — | `بدائي_أصفار_بادئة`, `بدائي_أصفار_تابعة`, `بدائي_عدد_الآحاد`, `بدائي_قلب_البايتات`, `بدائي_تدوير_يسار`, `بدائي_تدوير_يمين`, `بدائي_تلميح_انتظار`, `بدائي_عداد_الدورات` | the primitives behind std.intrinsics |
 
 `T` is the type's own spelling (`ص8`…`ص64`, `ط8`…`ط64`, `عدد`, `طبيعي`) in Arabic and `i8`…`u64`, `int`, `uint` in English.

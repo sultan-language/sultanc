@@ -362,15 +362,17 @@
     ليكن الأسطر: متجه نص = أسطر_النص_جسر(م, النص);
     ليكن داروين: منطقي = (*م).النموذج.داروين;
     // About unwinding and the object file: nothing for the code.
-    ليكن المتروكة: نص = «.extern .file .loc .loc_mark_labels .line .def .scl .endef .att_syntax .code64 .subsections_via_symbols .build_version .addrsig .addrsig_sym .seh_proc .seh_endproc .seh_endprologue .seh_pushreg .seh_stackalloc .seh_setframe .seh_savereg .seh_savexmm»;
+    ليكن المتروكة: نص = «.extern .file .loc .loc_mark_labels .line .def .scl .endef .subsections_via_symbols .build_version .addrsig .addrsig_sym .seh_proc .seh_endproc .seh_endprologue .seh_pushreg .seh_stackalloc .seh_setframe .seh_savereg .seh_savexmm»;
     // About symbols: said here of a function, which is a symbol of the program
     // whatever they say, or of a label in another section.
     ليكن الرمزية: نص = «.globl .global .type .size .hidden .protected .internal .weak .local .private_extern .weak_definition .weak_reference .no_dead_strip»;
     // About symbols and sections of their own, wherever they stand.
     ليكن المنقولة: نص = «.comm .common .lcomm .tls_common .weakref .symver .ident .version»;
     // What the assembler keeps for the statements after them, so each function
-    // begins with those before it.
-    ليكن الحالية: نص = «.arch .cpu .arch_extension .unreq»;
+    // begins with those before it; the text is one for it, of all of the file's
+    // functions (llvmorg-22.1.8, llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp:584,
+    // doInitialization).
+    ليكن الحالية: نص = «.arch .cpu .arch_extension .unreq .intel_syntax .att_syntax .code16 .code16gcc .code32 .code64»;
     ليكن الحالة: متغير متجه نص = [];
     ليكن اللقطات: متغير متجه متجه نص = [];
     ليكن أصحابها: متغير متجه طبيعي = [];

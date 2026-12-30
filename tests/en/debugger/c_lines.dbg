@@ -10,13 +10,13 @@ expect c_lines\.c:9
 # the point where the inlined parameters start.
 only native
 print items
-expect = [1-9]
+expect 0x[0-9a-f]+
 print count
 expect = 3
 end
 only llvm -O0
 print items
-expect = [1-9]
+expect 0x[0-9a-f]+
 print count
 expect = 3
 end

@@ -1,0 +1,38 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 0
+// تفاضلي: نعم
+// نظير: tests/ar/language/surface/temporary_borrow_positions.sn
+// `&` of a value in an element, a field, a payload, a tuple, the subject of a match and the
+// sequence of a loop: the temporary lives to the end of its statement.
+enum Problem { Bad }
+struct Item { name: string, n: int }
+struct Holder<'a> { item: &'a Item, k: int }
+
+def make(n: int): Item { return { name: "item", n: n }; }
+def try_make(n: int): result Item, Problem { return ok(make(n)); }
+def list(): vector int { return [1, 2, 3]; }
+
+def sum(items: [] &Item): int {
+    let total: mutable int = 0;
+    for item in items { total := total + (*item).n + length((*item).name); }
+    return total;
+}
+def held(holder: Holder<'_>): int { return (*holder.item).n + holder.k; }
+def paid(item: option (&Item)): int { return match item with | some(found) -> (*found).n | none -> 0; }
+def both(pair: (&Item, &Item)): int { return (*pair[0]).n - (*pair[1]).n; }
+def summed(): result int, Problem { return ok(sum([&try_make(10)?, &try_make(20)?])); }
+
+def main(): int {
+    if (sum([&make(1), &make(2)]) != 11) { return 1; };
+    if (held({ item: &make(5), k: 1 }) != 6) { return 2; };
+    if (paid(some(&make(7))) != 7) { return 3; };
+    if (both((&make(9), &make(4))) != 5) { return 4; };
+    match summed() with | ok(total) -> { if (total != 38) { return 5; }; } | err(_) -> { return 6; };
+    if ((*&make(8)).n != 8) { return 7; };
+    let seen: mutable int = 1;
+    match &make(6) with | item -> { seen := seen + (*item).n; };
+    if (seen != 7) { return 8; };
+    for n in &list() { seen := seen + *n; }
+    return seen - 13;
+}

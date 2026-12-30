@@ -304,6 +304,10 @@ links a C library on an architecture other than x86_64 and aarch64 is linked wit
 Linux and FreeBSD that link no C library are static. The
 [Targets](targets.md) reference says what each target supports today.
 
+`--offload-arch=metal` (or `intel`, `nvidia`, `amd:MODEL`) puts the code of the program's `@@gpu_kernel` functions for
+those cards in the program, which can then start them
+([Graphics cards](targets.md#a-program-that-starts-its-kernels)).
+
 ## The LLVM backend
 
 Two code generators exist. The Native backend generates x86_64, arm64 and wasm32 code directly. The LLVM

@@ -871,7 +871,8 @@ to the end of the enclosing statement, in every expression position: a call argu
 (`larger(&make(), &20)`), the receiver of a method (`a.view().first()`), a constructor argument
 (`[fmt_arg.text(&name())]` passed to `format`), a record field, an element. A member borrowed from such a value
 (`&make().name`) borrows the whole temporary. In a match arm that is a value, the temporary lives to the end of the
-arm. The language has no `&mutable` of a temporary.
+arm, and in the sequence of a loop (`for x in &make()`) to the end of the loop
+(`tests/{ar,en}/language/surface/temporary_borrow_positions.sn`). The language has no `&mutable` of a temporary.
 
 A borrow of a temporary is followed as a borrow of a local is. Reading a value that carries it after the temporary is
 destroyed is `SULTANC-BORROW-REFERENCE-ESCAPE`, with the reason that a temporary is destroyed at the end of its

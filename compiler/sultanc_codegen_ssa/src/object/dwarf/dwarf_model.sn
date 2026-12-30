@@ -43,6 +43,9 @@
     // address is stored there.
     إطار بنوع عدد,
     إطار_غير_مباشر بنوع عدد,
+    // Memory at an offset from the first address of the given alignment at or
+    // after an offset from DW_AT_frame_base: (offset, alignment, offset).
+    إطار_محاذى بنوع (عدد, طبيعي, طبيعي),
     // A WebAssembly local (index); true when it holds the value's address.
     محلي_ويب_أسمبلي بنوع (طبيعي, منطقي),
     // A value known at compile time: no storage holds it.
@@ -116,6 +119,8 @@
     // A tag's values named by their constructors (underlying integer Type,
     // constructors with their tag values; their payloads are unused here).
     تعداد_وسم بنوع (طبيعي, متجه وصف_بديل_دوارف),
+    // A C Type: its number in سياق_تصحيح.أنواع_سي.
+    سي بنوع طبيعي,
     غير_محدد,
 }
 
@@ -142,7 +147,10 @@
     المحليات: متجه وصف_متغير_دوارف,
     علني: منطقي,
     إعلان_فقط: منطقي,
-    اصطناعي: منطقي
+    اصطناعي: منطقي,
+    // A C function, and its Type's flags (صنف_نوع_سي.دالة).
+    سي: منطقي,
+    علامات_سي: طبيعي
 }
 
 @@اشتق(نسخ، استنساخ)

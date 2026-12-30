@@ -221,10 +221,12 @@
     (*الرموز)[الموضع] := الرمز;
 }
 
-// Statements spliced into a function from text generated after the unit
-// (the `؟` expansion, sultanc_expand/src/desugar/propagation.sn) lie outside the
-// function's own span. Each such statement becomes one more owned range of
-// the function, so the facts of a generic function's expansion stay with it.
+// Statements and match expressions spliced into a function from text generated
+// after the unit (the `؟` expansion, sultanc_expand/src/desugar/propagation.sn)
+// lie outside the function's own span. Each becomes one more owned range of
+// the function, so the facts of a generic function's expansion stay with it
+// (rustc 1.97.0, rustc_ast_lowering/src/expr.rs:1902, lower_expr_try: what `?`
+// is lowered to has the owner of the body it is in).
 عرف أضف_نطاقات_مولدة_كتلة_خفض(
     الكتلة: &كتلة_عبارات,
     الرمز: معرف_رمز,
@@ -255,11 +257,34 @@
     الدوال: &متغير متجه ربط_نطاق_دالة_خفض
 ): فراغ {
     ليكن نطاق_العبارة_الحالية: نطاق = نطاق_عبارة(العبارة);
-    إذا (!نطاق_داخل_نطاق(نطاق_العبارة_الحالية, نطاق_الدالة)) {
+    ليكن عبارة_مولدة: منطقي = !نطاق_داخل_نطاق(نطاق_العبارة_الحالية, نطاق_الدالة);
+    إذا (عبارة_مولدة) {
         ليكن الربط: ربط_نطاق_دالة_خفض = { الرمز: الرمز, النطاق: نطاق_العبارة_الحالية };
         أضف_نطاق_دالة_خفض_مرتبا(الدوال, الربط);
-        أرجع;
     };
+    // The outer ones first: what a generated one holds of its own text is in
+    // its range, and the operand of its `؟` is where it was written.
+    ليكن المطابقات: متجه تعبير = مطابقات_تعبيرية_متداخلة_عبارة(العبارة, صواب);
+    لكل المطابقة في &المطابقات {
+        ليكن نطاقها: نطاق = نطاق_تعبير(المطابقة);
+        إذا (نطاق_داخل_نطاق(نطاقها, نطاق_الدالة)) {
+            طابق *المطابقة مع
+            | تعبير.مطابقة(_, المحتوى) -> {
+                لكل الذراع في &(*المحتوى).الأذرع {
+                    أضف_نطاقات_مولدة_كتلة_خفض(&(*الذراع).الجسم, الرمز, نطاق_الدالة, الدوال);
+                }
+            }
+            | _ -> { };
+        } وإلا {
+            طابق رمز_دالة_خفض_مالكة_لنطاق(الدوال, نطاقها) مع
+            | اختياري.موجود(_) -> { }
+            | اختياري.لا_شيء -> {
+                ليكن ربط_المطابقة: ربط_نطاق_دالة_خفض = { الرمز: الرمز, النطاق: نطاقها };
+                أضف_نطاق_دالة_خفض_مرتبا(الدوال, ربط_المطابقة);
+            };
+        };
+    }
+    إذا (عبارة_مولدة) { أرجع; };
     طابق *العبارة مع
     | عبارة.طالما(_, _, الجسم) -> { أضف_نطاقات_مولدة_كتلة_خفض(&الجسم, الرمز, نطاق_الدالة, الدوال); }
     | عبارة.لكل_في(_, _, _, الجسم) -> { أضف_نطاقات_مولدة_كتلة_خفض(&الجسم, الرمز, نطاق_الدالة, الدوال); }

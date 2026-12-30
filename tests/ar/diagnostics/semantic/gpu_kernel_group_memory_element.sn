@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 9
+// نظير: tests/en/diagnostics/semantic/gpu_kernel_group_memory_element.sn
+// The memory of a group is made of numbers, bool or char, as a slice's is.
+استورد المكتبة.بطاقة_الرسوميات;
+
+@@نواة_رسومية
+عرف احفظ(الذاكرة: متغير ذاكرة_محلية<متجه ع32>): فراغ { }
+عرف الرئيسية(): ص32 { أرجع 0; }

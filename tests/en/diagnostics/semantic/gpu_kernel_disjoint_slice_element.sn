@@ -1,0 +1,10 @@
+// اختبار: رفض
+// تشخيص: SULTANC-GPU-KERNEL
+// سطر: 9
+// نظير: tests/ar/diagnostics/semantic/gpu_kernel_disjoint_slice_element.sn
+// What each thread writes is a number, a bool or a char, as in a slice.
+import std.gpu;
+
+@@gpu_kernel
+def keep(out: mutable disjoint_slice<vector f32>): unit { }
+def main(): i32 { return 0; }

@@ -1,0 +1,13 @@
+// اختبار: رفض
+// تشخيص: SULTANC-BORROW-REFERENCE-ESCAPE
+// نظير: tests/ar/language/surface/reject_field_borrows_temporary.sn
+// A record kept in a local borrows a temporary that its statement destroys.
+struct Item { name: string, n: int }
+struct Holder<'a> { item: &'a Item, k: int }
+
+def make(n: int): Item { return { name: "item", n: n }; }
+
+def main(): int {
+    let holder: Holder<'_> = { item: &make(5), k: 1 };
+    return (*holder.item).n;
+}
