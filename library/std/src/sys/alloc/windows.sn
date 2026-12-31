@@ -50,6 +50,33 @@
 // Kernel32 page-prefetch hint: WIN32_MEMORY_RANGE_ENTRY is two 64-bit
 // fields on Win64, a pointer and SIZE_T. Available since Windows 8.
 خارجي «kernel32.dll» عرف GetCurrentProcess(): ط64;
+
+// MEMORY_BASIC_INFORMATION of Win64: AllocationProtect with PartitionId, and
+// State with Protect, are each one word here.
+بنية معلومات_منطقة_ذاكرة_ويندوز {
+    العنوان: ط64,
+    بداية_الحجز: ط64,
+    حماية_الحجز: ط64,
+    الطول: ط64,
+    الحالة: ط64,
+    النوع: ط64
+}
+خارجي «kernel32.dll» عرف VirtualQuery(
+    العنوان: ط64, المعلومات: *متغير معلومات_منطقة_ذاكرة_ويندوز, الطول: ط64
+): ط64;
+
+// The end of the running thread's stack, which العنوان lies on: the stack's
+// committed pages are one region up to it (llvmorg-22.1.8 compiler-rt/lib/
+// sanitizer_common/sanitizer_win.cpp:118, GetThreadStackTopAndBottom). The
+// system may place another thread's stack right above it.
+@@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
+عام عرف قمة_مكدس_الخيط_الحالي(العنوان: ط64): ط64 {
+    ليكن المعلومات: متغير معلومات_منطقة_ذاكرة_ويندوز = {
+        العنوان: 0, بداية_الحجز: 0, حماية_الحجز: 0, الطول: 0, الحالة: 0, النوع: 0
+    };
+    إذا (VirtualQuery(العنوان, &متغير المعلومات, 48) == 0) { أرجع العنوان; };
+    أرجع المعلومات.العنوان + المعلومات.الطول;
+}
 عام بنية منطقة_استباق_ويندوز {
     العنوان: ط64,
     الطول: ط64

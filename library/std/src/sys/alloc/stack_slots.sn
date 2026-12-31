@@ -30,9 +30,10 @@
 // refused it), and the in-use bitmap's page.
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 ليكن حجز_خانات_مكادس_الخيوط: متغير ط64 = 0;
-عام ليكن مرساة_مكدس_رئيسي: متغير ط64 = 0;
+// The end of the main thread's stack (قمة_مكدس_الخيط_الحالي).
+عام ليكن قمة_مكدس_رئيسي: متغير ط64 = 0;
 // The top of the addresses that are the main thread's without asking about
-// the slots: its anchor and 1 MiB. 0 (then no address is) before the main
+// the slots: the end of its stack. 0 (then no address is) before the main
 // cache is made, and when a slot could lie in the window under it.
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 عام ليكن قمة_نافذة_الرئيسي: متغير ط64 = 0;
@@ -76,7 +77,7 @@
             بداية_خانات_مكادس_الخيوط := العنوان + حجم_خانة_مكدس_الخيط();
             نهاية_خانات_مكادس_الخيوط := العنوان + الطول;
             إذا (قمة_نافذة_الرئيسي != 0 && العنوان <= قمة_نافذة_الرئيسي
-                && العنوان + الطول >= قمة_نافذة_الرئيسي - (1048576 + عمق_نافذة_مكدس_رئيسي())) {
+                && العنوان + الطول >= قمة_نافذة_الرئيسي - عمق_نافذة_مكدس_رئيسي()) {
                 قمة_نافذة_الرئيسي := 0;
             };
         };
@@ -156,7 +157,7 @@
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 @@تضمين(دائما)
 عام عرف مخبأ_من_عنوان_مكدس_مخصص(العنوان: ط64): ط64 {
-    خطر { إذا (طرح_ملتف_بدائيا(قمة_نافذة_الرئيسي, العنوان) <= 1048576 + عمق_نافذة_مكدس_رئيسي()) {
+    خطر { إذا (طرح_ملتف_بدائيا(قمة_نافذة_الرئيسي, العنوان) <= عمق_نافذة_مكدس_رئيسي()) {
         أرجع مخبأ_الخيط_الرئيسي;
     } };
     أرجع مخبأ_من_عنوان_خانة_مخصص(العنوان);
@@ -177,14 +178,14 @@
     أرجع المخبأ;
 }
 
-// How far below its anchor a main-thread frame may lie and still use the
+// How far below the end of the main stack a frame may lie and still use the
 // main cache (مخبأ_رئيسي_مخصص): inside the main stack's reservation, the
-// linker's 1 MiB reserve on Windows, RLIMIT_STACK (8 MiB by default)
-// elsewhere, where Linux also keeps at least 128 MiB of gap below it.
+// linkers' 1 MiB on Windows, RLIMIT_STACK (8 MiB by default) elsewhere, where
+// Linux also keeps at least 128 MiB of gap below it.
 @@تكوين(كل(نظام_تشغيل_الهدف = «windows», عرض_مؤشر_الهدف = «64»))
-عام عرف عمق_نافذة_مكدس_رئيسي(): ط64 { أرجع 524288; }
+عام عرف عمق_نافذة_مكدس_رئيسي(): ط64 { أرجع 1048576; }
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos»), عرض_مؤشر_الهدف = «64»))
-عام عرف عمق_نافذة_مكدس_رئيسي(): ط64 { أرجع 4194304; }
+عام عرف عمق_نافذة_مكدس_رئيسي(): ط64 { أرجع 5242880; }
 
 // No per-thread caches on 32-bit targets: std threads keep their own
 // stack mappings and every allocation locks.

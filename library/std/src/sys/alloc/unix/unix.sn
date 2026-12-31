@@ -16,6 +16,14 @@ module linux { ar: لينكس };
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
 استورد المكتبة.نظام.مزامنة.فيوتكس.يونكس.لينكس;
 
+// The end of the main thread's stack, which العنوان lies on, or an address
+// above it. The frames of the process entry are within 1 MiB, and no other
+// thread's stack is there: the kernel maps memory below the stack (Linux v6.12
+// mm/util.c:471, mmap_base; arch/x86/mm/mmap.c:105), and libthr's stacks start
+// below it (FreeBSD 14.2 lib/libthr/thread/thr_stack.c:244).
+@@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»), عرض_مؤشر_الهدف = «64»))
+عام عرف قمة_مكدس_الخيط_الحالي(العنوان: ط64): ط64 { أرجع العنوان + 1048576; }
+
 @@تكوين(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android»), ليس(معمارية_الهدف = «ve»)))
 عام عرف نم_على_خلية_المخصص(الخلية: &ط32): فراغ {
     ليكن _تجاهل: منطقي = انتظر_عند_عنوان_لينكس(الخلية, 2 مثل ط32, اختياري.لا_شيء());

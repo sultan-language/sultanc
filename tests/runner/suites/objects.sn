@@ -485,6 +485,33 @@ import std.string.number;
         ليكن سبب: نص = «الصورة لا تحمل LC_LOAD_DYLIB لاسم تثبيت المكتبة النصية»;
         سجل_فشل(الملخص, &اسم_مكتبة, &سبب);
     };
+    // A weak reference of C that no library has is bound with the weak import
+    // flag: `A` is BIND_OPCODE_SET_SYMBOL_TRAILING_FLAGS_IMM with it, before the
+    // name. Without the flag the loader of macOS stops the program.
+    ليكن أهداف_ضعيف: متجه نص = [«arm64-darwin», «x86_64-darwin»];
+    ليكن ض: متغير طبيعي = 0;
+    طالما (ض < 2) {
+        ليكن اسم_ضعيف: نص = اجمع_نصوص(&[«مرجع ضعيف بلا تعريف لـ », انسخ_نص_اختبار(&أهداف_ضعيف[ض])]);
+        ليكن ناتج_ضعيف: نص = اجمع_نصوص(&[«build/tests-sultanc/weak-import-», انسخ_نص_اختبار(&أهداف_ضعيف[ض])]);
+        ليكن و_ضعيف: متجه نص = [
+            «tests/runner/fixtures/weak_import/main.sn», «--target», انسخ_نص_اختبار(&أهداف_ضعيف[ض]),
+            «-o», انسخ_نص_اختبار(&ناتج_ضعيف)
+        ];
+        ليكن نتيجة_ضعيف: نتيجة_أمر = نفذ_أمرا(&مترجم, &و_ضعيف, &اسم_ضعيف);
+        ليكن صورة_ضعيف: متغير متجه ط8 = [];
+        إذا (نتيجة_ضعيف.الحالة == 0) {
+            طابق اقرأ_بايتات_ملف(&ناتج_ضعيف) مع
+            | نتيجة.نجح(البايتات) -> { صورة_ضعيف := البايتات; }
+            | نتيجة.فشل(_) -> { };
+        };
+        إذا (بايتات_تحتوي(&صورة_ضعيف, &«A_absent»)) {
+            سجل_نجاح(الملخص, &اسم_ضعيف);
+        } وإلا {
+            ليكن سبب: نص = «المرجع الضعيف مربوط بلا علم الاستيراد الضعيف»;
+            سجل_فشل(الملخص, &اسم_ضعيف, &سبب);
+        };
+        ض := ض + 1;
+    }
     // Archives with nothing to link (only `!<arch>\n`; members that are not
     // objects, no symbol index), named with -l: they contribute nothing, as
     // with GNU ld, never an internal error. In both languages.

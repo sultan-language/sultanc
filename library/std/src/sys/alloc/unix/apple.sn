@@ -14,6 +14,17 @@
 عام خارجي «/usr/lib/libSystem.B.dylib» عرف mlock(العنوان: ط64, الطول: ط64): ص32;
 عام خارجي «/usr/lib/libSystem.B.dylib» عرف munlock(العنوان: ط64, الطول: ط64): ص32;
 عام خارجي «/usr/lib/libSystem.B.dylib» عرف getpagesize(): ص32;
+// <pthread.h>: the highest address of a thread's stack (Rust 1.97.0
+// library/std/src/sys/pal/unix/stack_overflow.rs:331, get_stack_start).
+خارجي «/usr/lib/libSystem.B.dylib» عرف pthread_self(): ط64;
+خارجي «/usr/lib/libSystem.B.dylib» عرف pthread_get_stackaddr_np(الخيط: ط64): ط64;
+
+// The end of the running thread's stack. On ARM64 the stacks of the threads
+// of C start where the main thread's ends (libpthread
+// kern/kern_support.c:203, stack_addr_hint), so nothing above it is its own.
+عام عرف قمة_مكدس_الخيط_الحالي(_العنوان: ط64): ط64 {
+    أرجع pthread_get_stackaddr_np(pthread_self());
+}
 
 // PROT_NONE (0) with MAP_PRIVATE | MAP_ANON (0x0002 | 0x1000) reserves
 // addresses without committing memory. MAP_FAILED is the all-ones word.

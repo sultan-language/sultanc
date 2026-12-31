@@ -25,7 +25,9 @@
 //     undefined symbol, a COFF weak external with SEARCH_NOLIBRARY or
 //     SEARCH_ALIAS). A symbol with only such references stays lazy when an
 //     archive offers it, and is an undefined weak symbol at the end of the
-//     link: zero in an ELF executable, its alias's definition in COFF.
+//     link: zero in an ELF executable, its alias's definition in COFF. The
+//     weak references of Mach-O (N_WEAK_REF) are here too, though they do
+//     extract the member: zero when no library of the process has the symbol.
 عام بنية مراجع_رمز_ربط {
     مرجع_جالب: منطقي,
     مرجع_ضعيف: منطقي
@@ -226,8 +228,8 @@
     };
 }
 
-// Whether every regular-object reference to the symbol is one that does not
-// extract archive members (and there is at least one).
+// Whether every regular-object reference to the symbol is a weak one (and
+// there is at least one).
 عام عرف رمز_مرجعه_ضعيف_فقط_في_سياق_الربط(
     السياق: &سياق_ربط,
     المعرف: معرف_رمز_ربط
@@ -372,6 +374,25 @@
         &متغير (*السياق).الرموز,
         الاسم,
         المدخل
+    );
+    طابق النتيجة مع
+    | نتيجة_تسجيل_رمز_ربط.نجح(المعرف) -> {
+        علّم_مرجع_رمز_في_سياق_الربط(السياق, المعرف, خطأ);
+    }
+    | _ -> { };
+    أرجع النتيجة;
+}
+
+// A weak reference that extracts the member an archive offers, as Mach-O's do
+// (llvmorg-22.1.8 lld/MachO/SymbolTable.cpp:236, addUndefined).
+عام عرف سجل_مرجعا_ضعيفا_جالبا_في_سياق_الربط(
+    السياق: &متغير سياق_ربط,
+    الاسم: &متجه ط8,
+    المدخل: معرف_مدخل_ربط
+): نتيجة_تسجيل_رمز_ربط {
+    ليكن النتيجة: نتيجة_تسجيل_رمز_ربط = طبق_استخراج_تسجيل_في_سياق_الربط(
+        السياق,
+        سجل_رمزا_غير_معرف_للربط(&متغير (*السياق).الرموز, الاسم, المدخل)
     );
     طابق النتيجة مع
     | نتيجة_تسجيل_رمز_ربط.نجح(المعرف) -> {

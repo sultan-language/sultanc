@@ -1,6 +1,8 @@
 @@تكوين(أي(معمارية_الهدف = «wasm32», كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»))
 استورد المكتبة.نظام.تخصيص.إحصاءات;
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
+استورد المكتبة.نظام.تخصيص;
+@@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 استورد المكتبة.نظام.تخصيص.خانات_المكدس;
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 استورد المكتبة.نظام.تخصيص.كتل;
@@ -12,7 +14,7 @@
 استورد المكتبة.نظام.دخ.أخطاء.ويندوز;
 
 // The main thread's cache (0 until the first allocation, or when it could
-// not be made: then مخبأ_رئيسي_متعذر is set) and its stack anchor.
+// not be made: then مخبأ_رئيسي_متعذر is set).
 عام ليكن مخبأ_الخيط_الرئيسي: متغير ط64 = 0;
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 ليكن مخبأ_رئيسي_متعذر: متغير منطقي = خطأ;
@@ -110,18 +112,19 @@
 // The main thread's cache (its stack is not a slot), as glibc's and
 // mimalloc's main-thread caches. It is made by the first allocation,
 // which runs on the main thread before any thread exists, and the
-// address of that call's local anchors the main stack. Later, an address
-// off the slots is the main thread's when it lies in the stack window
-// around the anchor: the main stack's own reservation (RLIMIT_STACK, the
-// linker's reserve on Windows), where no other thread's stack can be.
+// address of that call's local lies on the main stack, whose end the system
+// tells (قمة_مكدس_الخيط_الحالي). Later, an address off the slots is the main
+// thread's when it lies in the window below that end: the main stack's own
+// reservation (RLIMIT_STACK, the linker's reserve on Windows), where no other
+// thread's stack can be.
 // Anything else, a foreign thread or a main-thread frame deeper than the
 // window, takes the locked path as before, which is always correct:
 // cached blocks keep their allocated header.
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
 عام عرف مخبأ_رئيسي_مخصص(العنوان: ط64): ط64 {
     خطر { إذا (مخبأ_الخيط_الرئيسي != 0) {
-        ليكن العمق: ط64 = طرح_ملتف_بدائيا(جمع_ملتف_بدائيا(مرساة_مكدس_رئيسي, 1048576), العنوان);
-        إذا (العمق <= 1048576 + عمق_نافذة_مكدس_رئيسي()) { أرجع مخبأ_الخيط_الرئيسي; };
+        ليكن العمق: ط64 = طرح_ملتف_بدائيا(قمة_مكدس_رئيسي, العنوان);
+        إذا (العمق <= عمق_نافذة_مكدس_رئيسي()) { أرجع مخبأ_الخيط_الرئيسي; };
         أرجع 0;
     } };
     أرجع أنشئ_مخبأ_رئيسي_مخصص(العنوان);
@@ -136,9 +139,10 @@
     ليكن الكتلة: ط64 = خصص_كتلة_مخصص(حالة_المخصص(), حجم_مخبأ_الخيط() + 64);
     إذا (الكتلة == 0) { خطر { مخبأ_رئيسي_متعذر := صواب; } أرجع 0; };
     هيئ_مخبأ_مخصص(الكتلة);
-    خطر { مرساة_مكدس_رئيسي := العنوان; }
+    ليكن القمة: ط64 = قمة_مكدس_الخيط_الحالي(العنوان);
+    خطر { قمة_مكدس_رئيسي := القمة; }
     خطر { مخبأ_الخيط_الرئيسي := الكتلة; }
-    خطر { قمة_نافذة_الرئيسي := جمع_ملتف_بدائيا(العنوان, 1048576); }
+    خطر { قمة_نافذة_الرئيسي := القمة; }
     أرجع الكتلة;
 }
 @@تكوين(كل(أي(كل(أي(نظام_تشغيل_الهدف = «linux», نظام_تشغيل_الهدف = «android», نظام_تشغيل_الهدف = «freebsd»), ليس(معمارية_الهدف = «ve»)), نظام_تشغيل_الهدف = «macos», نظام_تشغيل_الهدف = «windows»), عرض_مؤشر_الهدف = «64»))
