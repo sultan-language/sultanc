@@ -1,0 +1,19 @@
+// اختبار: تشغيل
+// أهداف: arm64-darwin,x86_64-linux,aarch64-linux-gnu
+// خروج: 42
+// تحسين: -O2
+// نظير: tests/ar/compiler/c_import_thread_local/main.sn
+// The address of a thread-local variable is the answer of a call on some
+// targets: it must stay whole over later calls and beside the addresses of
+// other thread-local variables.
+import "state.c";
+
+def main(): int {
+    if (across_call() != 17) { return 1; };
+    if (two_at_once(3) != 612) { return 2; };
+    if (calls() != 5) { return 3; };
+    let p: *mutable i32 = address_of_first();
+    unsafe { if (*p != 20) { return 4; }; }
+    if (calls() != 6) { return 5; };
+    return 42;
+}
