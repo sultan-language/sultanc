@@ -833,7 +833,9 @@ static void fetch_source(const package *p, const char *directory) {
     /* Supax removes the repositories that this file shows are not used. */
     if ((used = fopen(fmt("%s.used", repository), "wb")) != NULL) fclose(used);
     if (file_exists(directory)) remove_dir(directory);
-    run(fmt("git clone -q --local --no-checkout %s %s", quote(repository), quote(directory)));
+    /* No --local: with it git stops where it cannot link, as between two disks;
+       without it, it copies there (git 2.51.0, builtin/clone.c:313-337). */
+    run(fmt("git clone -q --no-checkout %s %s", quote(repository), quote(directory)));
     run(fmt("git -C %s -c core.autocrlf=false checkout -q -f --detach %s", quote(directory), p->commit));
     write_stamp(ok, p->commit);
     unlock_repository(lock);
