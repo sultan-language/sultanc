@@ -54,7 +54,7 @@ import std.env.variables;
         "  --jobs=N, -jN      parallel C compilations (Stage1, the chain's Stage0; default: the processors)\n",
         "  --verbose          show each command as it runs\n",
         "  OUTPUT             also copy the built compiler there\n",
-        "Environment: CC (the C compiler), SUPAX (the Supax that fetches the packages), LLVM_CONFIG, SULTANC_LLVM_LIBRARY, SULTANC_COMPILE_TIMEOUT (seconds)."
+        "Environment: CC (the C compiler), SUPAX (the Supax that fetches the packages; the installed one), SUPAX_HOME (where it keeps them; ~/.supax), LLVM_CONFIG, SULTANC_LLVM_LIBRARY, SULTANC_COMPILE_TIMEOUT (seconds)."
     ];
     طابق اطبع_سطر(صل(&الأسطر)) مع | نتيجة.نجح(_) -> { } | نتيجة.فشل(_) -> { };
 }

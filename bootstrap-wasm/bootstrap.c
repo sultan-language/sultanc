@@ -30,11 +30,13 @@
  * clang, MinGW, tcc...) or MSVC-style options (cl, clang-cl: chosen by the
  * compiler's name, or with --msvc).
  *
- * The compiler and the library import packages. Before Stage1 compiles them, git
+ * The compiler and the library import packages, which Supax gets for build.sh
+ * where it is installed. Here, for a machine without it, git
  * fetches the sources of the ones Supax.lock and library/Supax.lock pin into
- * build/packages/ (docs/en/internals/bootstrap.md, "Packages"). The first build
- * therefore needs the network and git; later ones do not, until a lock file
- * changes.
+ * build/packages/ (docs/en/internals/bootstrap.md, "Packages"). Their
+ * repositories are kept where Supax keeps its own ($SUPAX_HOME/git or
+ * ~/.supax/git), so a build needs the network only for a commit this machine
+ * never had.
  *
  * Options
  *   --cc=CC          C compiler command (default: $CC, else "cc")
@@ -77,9 +79,17 @@
 #include <direct.h>
 #include <windows.h>
 #else
+/* The other systems declare everything unless one of these asks for less. */
+#if defined(__linux__)
 #if !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
+#if !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE
+#endif
+#endif
+#include <fcntl.h>
+#include <sys/file.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -239,7 +249,8 @@ static void command_failed(const char *cmd, const char *log, int status) {
     exit(1);
 }
 
-static void run(const char *cmd) {
+/* The status of a command, 0 when it succeeds. */
+static int status_of(const char *cmd) {
     int rc;
     if (verbose) printf("+ %s\n", cmd);
     fflush(stdout);
@@ -247,6 +258,11 @@ static void run(const char *cmd) {
 #if !defined(_WIN32)
     if (rc != -1) rc = WIFEXITED(rc) ? WEXITSTATUS(rc) : 128;
 #endif
+    return rc;
+}
+
+static void run(const char *cmd) {
+    int rc = status_of(cmd);
     if (rc != 0) command_failed(cmd, command_log, rc);
 }
 
@@ -334,10 +350,12 @@ static int file_exists(const char *path) {
     return stat(path, &st) == 0;
 }
 
-static void make_dir(const char *path) {
+/* Creates a directory and those above it. Returns whether it is there. */
+static int try_make_dir(const char *path) {
     char *copy = fmt("%s", path), *p;
-    for (p = copy + 1;; p++) {
-        if (*p == '/' || *p == '\\' || *p == 0) {
+    int made = 1;
+    for (p = copy + 1; made; p++) {
+        if ((*p == '/' || *p == '\\' || *p == 0) && p[-1] != ':') {
             char c = *p;
             int rc;
             *p = 0;
@@ -346,12 +364,30 @@ static void make_dir(const char *path) {
 #else
             rc = mkdir(copy, 0777);
 #endif
-            if (rc != 0 && errno != EEXIST && !file_exists(copy)) fail("cannot create %s", copy);
+            made = rc == 0 || errno == EEXIST || file_exists(copy);
             *p = c;
-            if (c == 0) break;
         }
+        if (*p == 0) break;
     }
     free(copy);
+    return made;
+}
+
+static void make_dir(const char *path) {
+    if (!try_make_dir(path)) fail("cannot create %s", path);
+}
+
+/* Removes a directory and what it has. */
+static void remove_dir(const char *path) {
+#if defined(_WIN32)
+    char *copy = fmt("%s", path), *p;
+    for (p = copy; *p; p++)
+        if (*p == '/') *p = '\\';
+    run(fmt("rmdir /s /q %s", quote(copy)));
+    free(copy);
+#else
+    run(fmt("rm -rf %s", quote(path)));
+#endif
 }
 
 /* The directory part of a path ("" for a bare name). */
@@ -553,9 +589,9 @@ static int stamp_matches(const char *path, const char *hex) {
     FILE *f = fopen(path, "rb");
     size_t n;
     if (!f) return 0;
-    n = fread(have, 1, 64, f);
+    n = fread(have, 1, strlen(hex), f);
     fclose(f);
-    return n == 64 && strcmp(have, hex) == 0;
+    return n == strlen(hex) && strcmp(have, hex) == 0;
 }
 
 /* ---- host ----------------------------------------------------------------------- */
@@ -695,13 +731,112 @@ static int read_lock(const char *lock, package all[MAX_PACKAGES]) {
     return count;
 }
 
+/* The store of the packages' repositories, a bare one for each address: the one
+ * of Supax ($SUPAX_HOME/git/db or ~/.supax/git/db), or one in build/packages/
+ * when there is no home directory to write in. */
+static const char *package_store(void) {
+    static const char *store = NULL;
+    const char *home;
+#if defined(_WIN32)
+    const char *user = getenv("USERPROFILE");
+#else
+    const char *user = getenv("HOME");
+#endif
+    if (store) return store;
+    if ((home = getenv("SUPAX_HOME")) != NULL && *home) store = fmt("%s/git/db", home);
+    else if (user && *user) store = fmt("%s/.supax/git/db", user);
+    if (!store || !try_make_dir(store)) {
+        store = PACKAGES_DIR "/db";
+        make_dir(store);
+    }
+    return store;
+}
+
+/* The repository of an address in the store. Its name is Supax's: the first 16
+ * digits of the SHA-256 of the address, with its scheme and host in lowercase
+ * and without a last "/" or ".git". */
+static char *stored_repository(const char *address) {
+    char *name = fmt("%s", address), *p, *host = strstr(name, "://"), hex[65];
+    sha256_state s;
+    size_t n;
+    if (host)
+        for (p = name; *p && !(p >= host + 3 && *p == '/'); p++)
+            if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');
+    for (;;) {
+        n = strlen(name);
+        if (n > 1 && name[n - 1] == '/') name[n - 1] = 0;
+        else if (n > 4 && strcmp(name + n - 4, ".git") == 0) name[n - 4] = 0;
+        else break;
+    }
+    sha256_init(&s);
+    sha256_update(&s, (const unsigned char *)name, strlen(name));
+    sha256_hex(&s, hex);
+    free(name);
+    return fmt("%s/%.16s", package_store(), hex);
+}
+
+/* Holds a repository of the store against another build or Supax, which take the
+ * same lock; the lock ends with the handle. A store that cannot be written to
+ * is read without one. */
+#if defined(_WIN32)
+typedef HANDLE store_lock;
+static store_lock lock_repository(const char *repository) {
+    OVERLAPPED at;
+    HANDLE file = CreateFileA(fmt("%s.lock", repository), GENERIC_READ | GENERIC_WRITE,
+                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_ALWAYS,
+                              FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) return file;
+    memset(&at, 0, sizeof(at));
+    if (!LockFileEx(file, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, MAXDWORD, MAXDWORD, &at)) {
+        say("waiting for another process that uses %s", repository);
+        memset(&at, 0, sizeof(at));
+        LockFileEx(file, LOCKFILE_EXCLUSIVE_LOCK, 0, MAXDWORD, MAXDWORD, &at);
+    }
+    return file;
+}
+static void unlock_repository(store_lock lock) {
+    if (lock != INVALID_HANDLE_VALUE) CloseHandle(lock);
+}
+#else
+typedef int store_lock;
+static store_lock lock_repository(const char *repository) {
+    int file = open(fmt("%s.lock", repository), O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+    if (file >= 0 && flock(file, LOCK_EX | LOCK_NB) != 0 && errno == EWOULDBLOCK) {
+        say("waiting for another process that uses %s", repository);
+        while (flock(file, LOCK_EX) != 0 && errno == EINTR) {}
+    }
+    return file;
+}
+static void unlock_repository(store_lock lock) {
+    if (lock >= 0) close(lock);
+}
+#endif
+
 /* The sources of a package from outside, at its commit, whose hash git checks
- * them against. */
+ * them against. A complete copy has the commit in .git/sultanc-ok, written last,
+ * and is used as it is; another is made again from the repository of the store,
+ * which gets the commit from the network only when it does not have it. */
 static void fetch_source(const package *p, const char *directory) {
-    say("fetching %s (%s)", p->name, p->git);
-    run(fmt("git init -q %s", quote(directory)));
-    run(fmt("git -C %s fetch -q --depth 1 %s %s", quote(directory), quote(p->git), p->commit));
+    const char *ok = fmt("%s/.git/sultanc-ok", directory);
+    char *repository, *git;
+    store_lock lock;
+    FILE *used;
+    if (stamp_matches(ok, p->commit)) return;
+    repository = stored_repository(p->git);
+    git = fmt("git --git-dir=%s", quote(repository));
+    lock = lock_repository(repository);
+    if (!file_exists(fmt("%s/HEAD", repository))) run(fmt("git init -q --bare %s", quote(repository)));
+    if (status_of(fmt("%s cat-file -e %s", git, quote(fmt("%s^{commit}", p->commit)))) != 0) {
+        say("fetching %s (%s)", p->name, p->git);
+        run(fmt("%s fetch -q --no-tags %s +%s:refs/commit/%s", git, quote(p->git), p->commit, p->commit));
+    }
+    /* Supax removes the repositories that this file shows are not used. */
+    if ((used = fopen(fmt("%s.used", repository), "wb")) != NULL) fclose(used);
+    if (file_exists(directory)) remove_dir(directory);
+    run(fmt("git clone -q --local --no-checkout %s %s", quote(repository), quote(directory)));
     run(fmt("git -C %s -c core.autocrlf=false checkout -q -f --detach %s", quote(directory), p->commit));
+    write_stamp(ok, p->commit);
+    unlock_repository(lock);
 }
 
 /* What the manifest of a package says of its Arabic name and its sources:
@@ -803,7 +938,7 @@ static void workspace_packages(void) {
     for (i = 0; i < 4; i++) write_graph(programs[i][2], "The packages of a program", all, count, programs[i][0]);
 }
 
-/* Fetches the packages the two lock files pin and writes their graphs, unless
+/* Gets the packages the two lock files pin and writes their graphs, unless
  * the ones there are of the same files. */
 static void fetch_packages(void) {
     static const char *const inputs[5] = {"Supax.toml", "Supax.lock", "library/Supax.toml", "library/Supax.lock", SELF};

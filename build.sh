@@ -55,10 +55,55 @@ seed_stage1() {
     printf '%s' "$stamp" > "$seed_dir/seed.stamp"
 }
 
-# The packages the compiler, the driver and the library import, into
-# build/packages/, when the ones there are not those of the lock files. bootstrap.c fetches them and
-# writes the stamp (stamp_of).
+# The Supax that gets the packages: the one $SUPAX names, else the installed
+# one. None for the seed, which holds the places bootstrap.c gives its packages.
+find_supax() {
+    supax=
+    case "$command" in seed-check|seed-update) return ;; esac
+    if [ -n "${SUPAX:-}" ]; then
+        supax=$(command -v "$SUPAX") || fail "SUPAX: no program $SUPAX"
+        case "$supax" in /*) ;; *) supax=$root/$supax ;; esac
+        return
+    fi
+    installed=${SUPAX_HOME:-${HOME:-}/.supax}/bin/supax
+    if [ ! -x "$installed" ]; then return; fi
+    if "$installed" vendor --help > /dev/null 2>&1; then supax=$installed
+    else say "$installed is older than this checkout needs; the packages are fetched with git"
+    fi
+}
+
+# Supax fetches the packages of the lock files that its store does not have, and
+# writes the graph of each program, which names their sources in the store. The
+# library's are copied, since the compiler reads them wherever it is used. It
+# runs in each build, as the store may have been cleaned.
+supax_packages() {
+    mkdir -p build/packages
+    rm -f build/packages/packages.stamp
+    for program in sultanc:package sultanc_build:build tests:tests format_corpus:format; do
+        "$supax" metadata --locked --relative "--package=${program%:*}" "--output=build/packages/${program#*:}-graph.toml" ||
+            fail "$supax cannot give the packages of Supax.lock"
+    done
+    printf '[source.index]\nreplace-with = "copied"\n\n[source.copied]\ndirectory = "../build/packages/library"\n' > build/packages/library-source.toml
+    # Its advice on settings is for a project; what it says is shown when it fails.
+    if ! said=$(cd library && "$supax" vendor --locked ../build/packages/library 2>&1); then
+        printf '%s\n' "$said" >&2
+        fail "$supax cannot copy the packages of library/Supax.lock (a Supax older than this checkout cannot)"
+    fi
+    (
+        cd library
+        "$supax" metadata --locked --relative --package=sysroot --config ../build/packages/library-source.toml --output=package-graph.toml
+    ) || fail "$supax cannot give the packages of library/Supax.lock"
+}
+
+# The packages the compiler, the driver and the library import, and their
+# graphs in build/packages/. Without Supax, bootstrap.c fetches them, when the
+# ones there are not those of the lock files, and writes the stamp (stamp_of).
 fetch_packages() {
+    find_supax
+    if [ -n "$supax" ]; then
+        supax_packages
+        return
+    fi
     stamp=$(sha256 Supax.toml Supax.lock library/Supax.toml library/Supax.lock bootstrap-wasm/bootstrap.c | digest)
     if [ -f build/packages/package-graph.toml ] && [ -f library/package-graph.toml ] \
         && [ "$(cat build/packages/packages.stamp 2>/dev/null)" = "$stamp" ]; then
